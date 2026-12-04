@@ -222,7 +222,7 @@ behaviors:
     source: |
       @behavior static directoryTree(self: Self, directoryEntries: DirectoryEntry[]): DirectoryTree {
         const rows: DirectoryRow[] = directoryEntries.map((d) => ({ path: d.path, description: d.description, children: d.children }));
-        const lines: TreeLine[] = SpeckeeperDocs.directoryTree(rows);
+        const lines: TreeLine[] = SpeckeeperDocs.directoryTree(rows, false);
         return { lines: lines };
       }
   humanActors:
@@ -236,115 +236,119 @@ behaviors:
       }
   docActors:
     kind: operation
-    description: docs/design/actors.md の本文。
+    description: docs/design/actors.md の入力（アクターの行）。
     source: |
-      @behavior static docActors(self: Self, actors: Actor[]): ExportDocument {
+      @behavior static docActors(self: Self, actors: Actor[]): ActorsDocument {
         const rows: ActorDocRow[] = actors.map((a) => ({ id: a.id, name: a.name, type: a.type, description: a.description }));
-        return { text: SpeckeeperExport.actors(rows) };
+        return { specs: rows };
       }
   docArchActors:
     kind: operation
-    description: docs/design/arch-actors.md の本文。
+    description: docs/design/arch-actors.md の入力（アーキテクチャのアクターの行）。
     source: |
-      @behavior static docArchActors(self: Self, actorComponents: ActorComponent[]): ExportDocument {
+      @behavior static docArchActors(self: Self, actorComponents: ActorComponent[]): ComponentsDocument {
         const rows: ComponentDocRow[] = actorComponents.map((c) => ({ id: c.id, name: c.name, type: c.type, description: c.description, technology: c.technology }));
-        return { text: SpeckeeperExport.components(rows) };
+        return { specs: rows };
       }
   docExternalSystems:
     kind: operation
-    description: docs/design/external-systems.md の本文。
+    description: docs/design/external-systems.md の入力（外部システムの行）。
     source: |
-      @behavior static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): ExportDocument {
+      @behavior static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): ComponentsDocument {
         const rows: ComponentDocRow[] = externalSystems.map((c) => ({ id: c.id, name: c.name, type: c.type, description: c.description, technology: c.technology }));
-        return { text: SpeckeeperExport.components(rows) };
+        return { specs: rows };
       }
   docContainers:
     kind: operation
-    description: docs/design/containers.md の本文。
+    description: docs/design/containers.md の入力（コンテナの行）。
     source: |
-      @behavior static docContainers(self: Self, containers: Container[]): ExportDocument {
+      @behavior static docContainers(self: Self, containers: Container[]): ComponentsDocument {
         const rows: ComponentDocRow[] = containers.map((c) => ({ id: c.id, name: c.name, type: c.type, description: c.description, technology: c.technology }));
-        return { text: SpeckeeperExport.components(rows) };
+        return { specs: rows };
       }
   docArtifacts:
     kind: operation
-    description: docs/design/artifacts.md の本文。
+    description: docs/design/artifacts.md の入力（成果物を分類ごとにまとめた行）。
     source: |
-      @behavior static docArtifacts(self: Self, artifacts: Artifact[]): ExportDocument {
+      @behavior static docArtifacts(self: Self, artifacts: Artifact[]): ArtifactsDocument {
         const rows: ArtifactDocRow[] = artifacts.map((a) => ({ id: a.id, name: a.name, category: a.category, location: a.location, purpose: a.purpose, driftTarget: a.driftTarget, generatedFrom: a.generatedFrom }));
-        return { text: SpeckeeperExport.artifacts(rows) };
+        return SpeckeeperExport.artifactGroups(rows);
       }
   docCliCommands:
     kind: operation
-    description: docs/design/cli-commands.md の本文。
+    description: docs/design/cli-commands.md の入力（コマンドの行。パラメータは表に出す形）。
     source: |
-      @behavior static docCliCommands(self: Self, commands: CliCommand[]): ExportDocument {
+      @behavior static docCliCommands(self: Self, commands: CliCommand[]): CommandsDocument {
         const rows: CommandDocRow[] = commands.map((c) => ({ id: c.id, name: c.name, description: c.description, parameters: c.parameters, subCommands: c.subCommands, examples: c.examples, exitCodes: c.exitCodes }));
-        return { text: SpeckeeperExport.commands(rows) };
+        const views: CommandView[] = SpeckeeperExport.commandViews(rows);
+        return { specs: views };
       }
   docFunctionalRequirements:
     kind: operation
-    description: docs/design/functional-requirements.md の本文。
+    description: docs/design/functional-requirements.md の入力（要件を種別ごとにまとめた行）。
     source: |
-      @behavior static docFunctionalRequirements(self: Self, functionalRequirements: FunctionalRequirement[]): ExportDocument {
+      @behavior static docFunctionalRequirements(self: Self, functionalRequirements: FunctionalRequirement[]): RequirementsDocument {
         const rows: RequirementDocRow[] = functionalRequirements.map((r) => ({ id: r.id, name: r.name, type: r.type, priority: r.priority, category: r.category, description: r.description, rationale: r.rationale, acceptanceCriteria: r.acceptanceCriteria }));
-        return { text: SpeckeeperExport.requirements(rows) };
+        return SpeckeeperExport.requirementGroups(rows);
       }
   docNonfunctionalRequirements:
     kind: operation
-    description: docs/design/nonfunctional-requirements.md の本文。
+    description: docs/design/nonfunctional-requirements.md の入力（要件を種別ごとにまとめた行）。
     source: |
-      @behavior static docNonfunctionalRequirements(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): ExportDocument {
+      @behavior static docNonfunctionalRequirements(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): RequirementsDocument {
         const rows: RequirementDocRow[] = nonfunctionalRequirements.map((r) => ({ id: r.id, name: r.name, type: r.type, priority: r.priority, category: r.category, description: r.description, rationale: r.rationale, acceptanceCriteria: r.acceptanceCriteria }));
-        return { text: SpeckeeperExport.requirements(rows) };
+        return SpeckeeperExport.requirementGroups(rows);
       }
   docConstraints:
     kind: operation
-    description: docs/design/constraints.md の本文。
+    description: docs/design/constraints.md の入力（制約を種別ごとにまとめた行）。
     source: |
-      @behavior static docConstraints(self: Self, constraints: Constraint[]): ExportDocument {
+      @behavior static docConstraints(self: Self, constraints: Constraint[]): RequirementsDocument {
         const rows: RequirementDocRow[] = constraints.map((r) => ({ id: r.id, name: r.name, type: r.type, priority: r.priority, category: r.category, description: r.description, rationale: r.rationale, acceptanceCriteria: r.acceptanceCriteria }));
-        return { text: SpeckeeperExport.requirements(rows) };
+        return SpeckeeperExport.requirementGroups(rows);
       }
   docEntities:
     kind: operation
-    description: docs/design/entities.md の本文。
+    description: docs/design/entities.md の入力（エンティティの行）。
     source: |
-      @behavior static docEntities(self: Self, entities: Entity[]): ExportDocument {
+      @behavior static docEntities(self: Self, entities: Entity[]): EntitiesDocument {
         const rows: EntityDocRow[] = entities.map((e) => ({ id: e.id, name: e.name, description: e.description, attributes: e.attributes }));
-        return { text: SpeckeeperExport.entities(rows) };
+        return { specs: rows };
       }
   docGlossary:
     kind: operation
-    description: docs/design/glossary.md の本文。
+    description: docs/design/glossary.md の入力（用語を用語の順に並べた行）。
     source: |
-      @behavior static docGlossary(self: Self, terms: Term[]): ExportDocument {
+      @behavior static docGlossary(self: Self, terms: Term[]): GlossaryDocument {
         const rows: TermDocRow[] = terms.map((t) => ({ id: t.id, term: t.term, category: t.category, definition: t.definition, abbreviation: t.abbreviation, expandedForm: t.expandedForm }));
-        return { text: SpeckeeperExport.glossary(rows) };
+        const sorted: TermDocRow[] = SpeckeeperExport.termsByTerm(rows);
+        return { specs: sorted };
       }
   docTestRefs:
     kind: operation
-    description: docs/design/test-refs.md の本文。
+    description: docs/design/test-refs.md の入力（テスト参照の行）。
     source: |
-      @behavior static docTestRefs(self: Self, testRefs: TestRef[]): ExportDocument {
+      @behavior static docTestRefs(self: Self, testRefs: TestRef[]): TestRefsDocument {
         const rows: TestRefDocRow[] = testRefs.map((t) => ({ id: t.id, description: t.description, source: t.source, verifiesRequirements: t.verifiesRequirements, implementsCommand: t.implementsCommand, testCasePatterns: t.testCasePatterns }));
-        return { text: SpeckeeperExport.testRefs(rows) };
+        return { specs: rows };
       }
   docUseCases:
     kind: operation
-    description: docs/design/usecases.md の本文。
+    description: docs/design/usecases.md の入力（ユースケースの行）。
     source: |
-      @behavior static docUseCases(self: Self, usecases: UseCase[]): ExportDocument {
+      @behavior static docUseCases(self: Self, usecases: UseCase[]): UseCasesDocument {
         const rows: UseCaseDocRow[] = usecases.map((u) => ({ id: u.id, name: u.name, actor: u.actor, mainFlow: u.mainFlow }));
-        return { text: SpeckeeperExport.usecases(rows) };
+        return { specs: rows };
       }
   docDirectoryEntries:
     kind: operation
-    description: docs/directory-entries.md の本文。
+    description: docs/directory-entries.md の入力（1 つの階層だけのパスのエントリを、枝の記号付きの行にする）。
     source: |
-      @behavior static docDirectoryEntries(self: Self, directoryEntries: DirectoryEntry[]): ExportDocument {
-        const rows: DirectoryDocRow[] = directoryEntries.map((d) => ({ path: d.path, description: d.description, children: d.children }));
-        return { text: SpeckeeperExport.directoryEntries(rows) };
+      @behavior static docDirectoryEntries(self: Self, directoryEntries: DirectoryEntry[]): DirectoryTree {
+        const rows: DirectoryRow[] = directoryEntries.map((d) => ({ path: d.path, description: d.description, children: d.children }));
+        const roots: DirectoryRow[] = SpeckeeperDocs.topLevelDirectories(rows);
+        const lines: TreeLine[] = SpeckeeperDocs.directoryTree(roots, true);
+        return { lines: lines };
       }
   specIndex:
     kind: operation

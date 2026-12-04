@@ -1,6 +1,6 @@
-// Leaves of the documents and the machine-readable files that speckeeper's own design is written into (docs/design/*.md, docs/directory-entries.md,
-// specs/): the layout that the `markdown` exporters of the models and the build of the reference graph used to produce. The operations of
-// speckeeper.design hand the Instances in as rows, and the Renderer Contracts (ssot/renderers/export-*.yaml) write the text a Leaf returns.
+// Leaves of the documents and the machine-readable files that speckeeper's own design is written into (docs/design/*.md, docs/directory-entries.md, specs/):
+// the grouping, ordering and derived values (the category headings, the flag of a parameter, the JSON of the reference graph and of the entity schemas).
+// The layout of the Markdown documents (headings, tables, separators) is the handlebars template of each Renderer Contract (ssot/renderers/export-*.md.hbs).
 // `bc` reads the signatures only; the bodies are the TypeScript run path.
 import { leaf } from "behavior-contracts";
 
@@ -171,36 +171,73 @@ export interface UseCaseDocRow {
   mainFlow: MainStepDocRow[];
 }
 
-export interface DirectoryDocLeaf {
-  id: string;
-  path: string;
-  description: string;
-  artifactId?: string;
-  filePattern?: string;
+export interface ActorsDocument {
+  specs: ActorDocRow[];
 }
 
-export interface DirectoryDocChild2 {
-  id: string;
-  path: string;
-  artifactId?: string;
-  filePattern?: string;
-  description: string;
-  children?: DirectoryDocLeaf[];
+export interface ComponentsDocument {
+  specs: ComponentDocRow[];
 }
 
-export interface DirectoryDocChild1 {
-  id: string;
-  path: string;
-  artifactId?: string;
-  filePattern?: string;
-  description: string;
-  children?: DirectoryDocChild2[];
+export interface ArtifactGroup {
+  heading: string;
+  specs: ArtifactDocRow[];
 }
 
-export interface DirectoryDocRow {
-  path: string;
+export interface ArtifactsDocument {
+  groups: ArtifactGroup[];
+  specs: ArtifactDocRow[];
+}
+
+export interface ParameterView {
+  flag: string;
+  kind: string;
+  type: string;
+  required: boolean;
+  hasDefault: boolean;
+  default: string;
   description: string;
-  children: DirectoryDocChild1[];
+}
+
+export interface CommandView {
+  id: string;
+  name: string;
+  description: string;
+  hasSubCommands: boolean;
+  parameters: ParameterView[];
+  subCommands: SubCommandDocRow[];
+  examples: string[];
+  exitCodes: ExitCodeDocRow[];
+}
+
+export interface CommandsDocument {
+  specs: CommandView[];
+}
+
+export interface RequirementGroup {
+  heading: string;
+  specs: RequirementDocRow[];
+}
+
+export interface RequirementsDocument {
+  groups: RequirementGroup[];
+  specs: RequirementDocRow[];
+}
+
+export interface EntitiesDocument {
+  specs: EntityDocRow[];
+}
+
+export interface GlossaryDocument {
+  specs: TermDocRow[];
+}
+
+export interface TestRefsDocument {
+  specs: TestRefDocRow[];
+}
+
+export interface UseCasesDocument {
+  specs: UseCaseDocRow[];
 }
 
 export interface RelationNoteDocRow {
@@ -281,9 +318,6 @@ function groupBy<T>(items: T[], key: (item: T) => string): [string, T[]][] {
   return Array.from(groups.entries());
 }
 
-/** A document whose sections are separated by `---` lines: the last separator is dropped, as the exporters did. */
-const withoutLastSeparator = (lines: string[]): string => lines.join("\n").replace(/\n---\n\n$/, "\n");
-
 /** The JSON Schema keywords of one logical type of an entity attribute. */
 type SchemaProperty = Record<string, unknown>;
 
@@ -339,352 +373,42 @@ function attributeSchema(attr: AttributeDocRow, where: string): SchemaProperty {
 }
 
 export class SpeckeeperExport {
-  /** docs/design/actors.md */
-  @leaf static actors(specs: ActorDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Actors");
-    lines.push("");
-    lines.push("| ID | Name | Type | Description |");
-    lines.push("|----|------|------|-------------|");
-    for (const spec of specs) lines.push(`| ${spec.id} | ${spec.name} | ${spec.type} | ${spec.description || ""} |`);
-    lines.push("");
-    lines.push("---");
-    for (const spec of specs) {
-      lines.push("");
-      lines.push(`## ${spec.id}: ${spec.name}`);
-      lines.push("");
-      lines.push(`**Type**: ${spec.type}`);
-      lines.push("");
-      lines.push("### Description");
-      lines.push("");
-      lines.push(spec.description || "");
-      lines.push("");
-      lines.push("---");
-    }
-    return lines.join("\n");
+  /** The artifacts by category, in the order the categories first occur, with the heading of each category; and the artifacts in that order. */
+  @leaf static artifactGroups(specs: ArtifactDocRow[]): ArtifactsDocument {
+    const groups: ArtifactGroup[] = groupBy(specs, (s) => s.category).map(([category, members]) => ({ heading: ARTIFACT_CATEGORY_HEADINGS[category] || category, specs: members }));
+    return { groups, specs: groups.flatMap((g) => g.specs) };
   }
 
-  /** docs/design/arch-actors.md, external-systems.md and containers.md */
-  @leaf static components(specs: ComponentDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Components");
-    lines.push("");
-    lines.push("| ID | Name | Type | Description |");
-    lines.push("|----|------|------|-------------|");
-    for (const spec of specs) lines.push(`| ${spec.id} | ${spec.name} | ${spec.type} | ${spec.description} |`);
-    lines.push("");
-    lines.push("---");
-    lines.push("");
-    for (const spec of specs) {
-      lines.push(`## ${spec.id}: ${spec.name}`);
-      lines.push("");
-      lines.push(`**Type**: ${spec.type}`);
-      if (spec.technology) lines.push(`**Technology**: ${spec.technology.name}`);
-      lines.push("");
-      lines.push(spec.description);
-      lines.push("");
-      lines.push("---");
-      lines.push("");
-    }
-    return withoutLastSeparator(lines);
+  /** The commands with what the parameter table shows: the flag as it is typed (`-a, --name` or `<name>`), the type with its choices, the default. */
+  @leaf static commandViews(specs: CommandDocRow[]): CommandView[] {
+    return specs.map((spec) => ({
+      id: spec.id,
+      name: spec.name,
+      description: spec.description,
+      hasSubCommands: spec.subCommands.length > 0,
+      parameters: spec.parameters.map((p) => ({
+        flag: p.kind === "option" ? `${p.alias ? `-${p.alias}, ` : ""}--${p.name}` : `<${p.name}>`,
+        kind: p.kind,
+        type: p.choices && p.choices.length > 0 ? `${p.type} (${p.choices.join(", ")})` : p.type,
+        required: p.required,
+        hasDefault: p.default !== undefined,
+        default: p.default !== undefined ? String(p.default) : "",
+        description: p.description,
+      })),
+      subCommands: spec.subCommands,
+      examples: spec.examples,
+      exitCodes: spec.exitCodes,
+    }));
   }
 
-  /** docs/design/artifacts.md */
-  @leaf static artifacts(specs: ArtifactDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Artifacts");
-    lines.push("");
-    const byCategory = groupBy(specs, (s) => s.category);
-    for (const [category, categorySpecs] of byCategory) {
-      lines.push(`## ${ARTIFACT_CATEGORY_HEADINGS[category] || category}`);
-      lines.push("");
-      lines.push("| ID | Name | Location | Purpose | Drift Target |");
-      lines.push("|----|------|----------|---------|--------------|");
-      for (const spec of categorySpecs) {
-        lines.push(`| ${spec.id} | ${spec.name} | \`${spec.location}\` | ${spec.purpose} | ${spec.driftTarget ? "Yes" : "No"} |`);
-      }
-      lines.push("");
-    }
-    lines.push("---");
-    lines.push("");
-    for (const [, categorySpecs] of byCategory) {
-      for (const spec of categorySpecs) {
-        lines.push(`## ${spec.id}: ${spec.name}`);
-        lines.push("");
-        lines.push(`**Category**: ${spec.category} | **Location**: \`${spec.location}\` | **Drift Target**: ${spec.driftTarget ? "Yes" : "No"}`);
-        if (spec.generatedFrom) lines.push(`**Generated From**: ${spec.generatedFrom}`);
-        lines.push("");
-        lines.push("### Purpose");
-        lines.push("");
-        lines.push(spec.purpose);
-        lines.push("");
-        lines.push("---");
-        lines.push("");
-      }
-    }
-    return withoutLastSeparator(lines);
+  /** The requirements by type, in the order the types first occur, with the heading of each type; and the requirements in their own order. */
+  @leaf static requirementGroups(specs: RequirementDocRow[]): RequirementsDocument {
+    return { groups: groupBy(specs, (s) => s.type).map(([type, members]) => ({ heading: REQUIREMENT_TYPE_LABELS[type] || type, specs: members })), specs };
   }
 
-  /** docs/design/cli-commands.md */
-  @leaf static commands(specs: CommandDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# CLI Commands");
-    lines.push("");
-    lines.push("| Command | Description |");
-    lines.push("|---------|-------------|");
-    for (const spec of specs) lines.push(`| ${spec.name} | ${spec.description} |`);
-    lines.push("");
-    lines.push("---");
-    lines.push("");
-    for (const spec of specs) {
-      lines.push(`## ${spec.id}: ${spec.name}`);
-      lines.push("");
-      lines.push(spec.description);
-      lines.push("");
-      lines.push("### Usage");
-      lines.push("");
-      lines.push("```bash");
-      if (spec.subCommands.length > 0) lines.push(`speckeeper ${spec.name} <subcommand> [options]`);
-      else lines.push(`speckeeper ${spec.name} [options]`);
-      lines.push("```");
-      lines.push("");
-      if (spec.parameters.length > 0) {
-        lines.push("### Parameters");
-        lines.push("");
-        lines.push("| Name | Kind | Type | Required | Default | Description |");
-        lines.push("|------|------|------|----------|---------|-------------|");
-        for (const p of spec.parameters) {
-          const alias = p.alias ? `-${p.alias}, ` : "";
-          const flag = p.kind === "option" ? `${alias}--${p.name}` : `<${p.name}>`;
-          const req = p.required ? "✓" : "";
-          const def = p.default !== undefined ? String(p.default) : "-";
-          const type = p.choices && p.choices.length > 0 ? `${p.type} (${p.choices.join(", ")})` : p.type;
-          lines.push(`| ${flag} | ${p.kind} | ${type} | ${req} | ${def} | ${p.description} |`);
-        }
-        lines.push("");
-      }
-      if (spec.subCommands.length > 0) {
-        lines.push("### Subcommands");
-        lines.push("");
-        for (const sub of spec.subCommands) {
-          lines.push(`#### ${sub.name}`);
-          lines.push("");
-          lines.push(sub.description);
-          lines.push("");
-        }
-      }
-      if (spec.examples.length > 0) {
-        lines.push("### Examples");
-        lines.push("");
-        lines.push("```bash");
-        lines.push(spec.examples.join("\n"));
-        lines.push("```");
-        lines.push("");
-      }
-      if (spec.exitCodes.length > 0) {
-        lines.push("### Exit Codes");
-        lines.push("");
-        lines.push("| Code | Description |");
-        lines.push("|------|-------------|");
-        for (const ec of spec.exitCodes) lines.push(`| ${ec.code} | ${ec.description} |`);
-        lines.push("");
-      }
-      lines.push("---");
-      lines.push("");
-    }
-    return lines.join("\n").replace(/\n---\n\n$/s, "\n");
-  }
-
-  /** docs/design/functional-requirements.md, nonfunctional-requirements.md and constraints.md */
-  @leaf static requirements(specs: RequirementDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Requirements");
-    lines.push("");
-    for (const [type, typeSpecs] of groupBy(specs, (s) => s.type)) {
-      lines.push(`## ${REQUIREMENT_TYPE_LABELS[type] || type}`);
-      lines.push("");
-      lines.push("| ID | Name | Priority | Category |");
-      lines.push("|----|------|----------|----------|");
-      for (const spec of typeSpecs) lines.push(`| ${spec.id} | ${spec.name} | ${spec.priority} | ${spec.category || "-"} |`);
-      lines.push("");
-    }
-    lines.push("---");
-    lines.push("");
-    for (let i = 0; i < specs.length; i++) {
-      const spec = specs[i] as RequirementDocRow;
-      lines.push(`## ${spec.id}: ${spec.name}`);
-      lines.push("");
-      lines.push(`**Type**: ${spec.type} | **Priority**: ${spec.priority} | **Category**: ${spec.category || "-"}`);
-      lines.push("");
-      lines.push(spec.description);
-      lines.push("");
-      if (spec.rationale) {
-        lines.push("### Rationale");
-        lines.push("");
-        lines.push(spec.rationale);
-        lines.push("");
-      }
-      lines.push("### Acceptance Criteria");
-      lines.push("");
-      for (const ac of spec.acceptanceCriteria) {
-        const method = ac.verificationMethod ? ` [${ac.verificationMethod}]` : "";
-        lines.push(`- **${ac.id}**: ${ac.description}${method}`);
-      }
-      if (i < specs.length - 1) {
-        lines.push("");
-        lines.push("---");
-        lines.push("");
-      }
-    }
-    return lines.join("\n");
-  }
-
-  /** docs/design/entities.md */
-  @leaf static entities(specs: EntityDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Entities");
-    lines.push("");
-    lines.push("| ID | Name | Description |");
-    lines.push("|----|------|-------------|");
-    for (const spec of specs) lines.push(`| ${spec.id} | ${spec.name} | ${spec.description} |`);
-    lines.push("");
-    lines.push("---");
-    lines.push("");
-    for (const spec of specs) {
-      lines.push(`## ${spec.id}: ${spec.name}`);
-      lines.push("");
-      lines.push(spec.description);
-      lines.push("");
-      lines.push("### Attributes");
-      lines.push("");
-      lines.push("| Name | Type | Required | Description |");
-      lines.push("|------|------|----------|-------------|");
-      for (const attr of spec.attributes) lines.push(`| ${attr.name} | ${attr.type} | ${attr.required ? "Yes" : "No"} | ${attr.description || ""} |`);
-      lines.push("");
-      lines.push("---");
-      lines.push("");
-    }
-    return withoutLastSeparator(lines);
-  }
-
-  /** docs/design/glossary.md */
-  @leaf static glossary(specs: TermDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Glossary");
-    lines.push("");
-    const sorted = [...specs].sort((a, b) => a.term.localeCompare(b.term));
-    for (const spec of sorted) lines.push(`- **${spec.term}**: ${spec.definition}`);
-    lines.push("");
-    lines.push("---");
-    lines.push("");
-    for (let i = 0; i < sorted.length; i++) {
-      const spec = sorted[i] as TermDocRow;
-      lines.push(`## ${spec.id}: ${spec.term}`);
-      lines.push("");
-      lines.push(`**Category**: ${spec.category}`);
-      if (spec.abbreviation) lines.push(`**Abbreviation**: ${spec.abbreviation}`);
-      if (spec.expandedForm) lines.push(`**Expanded Form**: ${spec.expandedForm}`);
-      lines.push("");
-      lines.push("### Definition");
-      lines.push("");
-      lines.push(spec.definition);
-      if (i < sorted.length - 1) {
-        lines.push("");
-        lines.push("---");
-        lines.push("");
-      }
-    }
-    return lines.join("\n");
-  }
-
-  /** docs/design/test-refs.md */
-  @leaf static testRefs(specs: TestRefDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Test Reference List");
-    lines.push("");
-    lines.push("| ID | Description | Framework | Requirements Count |");
-    lines.push("|----|-------------|-----------|-------------------|");
-    for (const spec of specs) lines.push(`| ${spec.id} | ${spec.description} | ${spec.source.framework} | ${spec.verifiesRequirements.length} |`);
-    lines.push("");
-    lines.push("---");
-    lines.push("");
-    for (const spec of specs) {
-      lines.push(`## ${spec.id}: ${spec.description}`);
-      lines.push("");
-      lines.push("### Test Source");
-      lines.push("");
-      lines.push(`- **Path**: \`${spec.source.path}\``);
-      lines.push(`- **Framework**: ${spec.source.framework}`);
-      if (spec.source.resultPath) lines.push(`- **Result JSON**: \`${spec.source.resultPath}\``);
-      lines.push("");
-      lines.push("### Verified Requirements");
-      lines.push("");
-      for (const reqId of spec.verifiesRequirements) lines.push(`- ${reqId}`);
-      lines.push("");
-      if (spec.implementsCommand) {
-        lines.push("### Implemented Command");
-        lines.push("");
-        lines.push(`- ${spec.implementsCommand}`);
-        lines.push("");
-      }
-      if (spec.testCasePatterns.length > 0) {
-        lines.push("### Test Case Patterns");
-        lines.push("");
-        lines.push("| Acceptance Criteria ID | Pattern | Description |");
-        lines.push("|------------------------|---------|-------------|");
-        for (const p of spec.testCasePatterns) lines.push(`| ${p.acceptanceCriteriaId} | \`${p.pattern}\` | ${p.description || "-"} |`);
-        lines.push("");
-      }
-      lines.push("---");
-      lines.push("");
-    }
-    return lines.join("\n").replace(/\n---\n\n$/s, "\n");
-  }
-
-  /** docs/design/usecases.md */
-  @leaf static usecases(specs: UseCaseDocRow[]): string {
-    const lines: string[] = [];
-    lines.push("# Use Cases");
-    lines.push("");
-    lines.push("| ID | Name | Actor |");
-    lines.push("|----|------|-------|");
-    for (const spec of specs) lines.push(`| ${spec.id} | ${spec.name} | ${spec.actor} |`);
-    lines.push("");
-    lines.push("---");
-    for (const spec of specs) {
-      lines.push("");
-      lines.push(`## ${spec.id}: ${spec.name}`);
-      lines.push("");
-      lines.push(`**Actor**: ${spec.actor}`);
-      lines.push("");
-      lines.push("### Main Flow");
-      lines.push("");
-      for (const step of spec.mainFlow) lines.push(`${step.stepNumber}. ${step.description}`);
-      lines.push("");
-      lines.push("---");
-    }
-    return lines.join("\n");
-  }
-
-  /** docs/directory-entries.md: the tree of the entries whose path is a single segment, with their children. */
-  @leaf static directoryEntries(entries: DirectoryDocRow[]): string {
-    type Entry = { path: string; description: string; children?: Entry[] };
-    const lines: string[] = [];
-    lines.push("```");
-    const draw = (entry: Entry, indent: string, isLast: boolean): void => {
-      const prefix = isLast ? "└── " : "├── ";
-      const comment = entry.description ? `  # ${entry.description}` : "";
-      lines.push(`${indent}${prefix}${entry.path}${comment}`);
-      const children = entry.children ?? [];
-      if (children.length > 0) {
-        const childIndent = indent + (isLast ? "    " : "│   ");
-        children.forEach((child, index) => draw(child, childIndent, index === children.length - 1));
-      }
-    };
-    const roots = entries.filter((e) => !e.path.includes("/") || e.path.split("/").filter(Boolean).length === 1);
-    roots.forEach((entry, index) => draw(entry, "", index === roots.length - 1));
-    lines.push("```");
-    return lines.join("\n");
+  /** The terms in alphabetical order of the term. */
+  @leaf static termsByTerm(specs: TermDocRow[]): TermDocRow[] {
+    return [...specs].sort((a, b) => a.term.localeCompare(b.term));
   }
 
   /** specs/index.json: the reference graph of every specification (nodes by ID and model, edges by origin, type and target), as JSON text. */

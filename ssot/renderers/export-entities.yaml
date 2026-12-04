@@ -5,7 +5,7 @@ description: docs/design/entities.md。
 renderer:
   engine: handlebars
   template:
-    $ref: export-text.hbs
+    $ref: export-entities.md.hbs
 output:
   mediaType: text/markdown
 input:
@@ -14,7 +14,7 @@ input:
   maxItems: 1
   items:
     type: object
-    required: [text]
-    additionalProperties: false
+    required: [specs]
     properties:
-      text: { type: string }
+      specs: { type: array, items: { type: object } }
+

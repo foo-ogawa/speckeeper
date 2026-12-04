@@ -5,7 +5,7 @@ description: docs/design/constraints.md。
 renderer:
   engine: handlebars
   template:
-    $ref: export-text.hbs
+    $ref: export-requirements.md.hbs
 output:
   mediaType: text/markdown
 input:
@@ -14,7 +14,7 @@ input:
   maxItems: 1
   items:
     type: object
-    required: [text]
-    additionalProperties: false
+    required: [groups, specs]
     properties:
-      text: { type: string }
+      specs: { type: array, items: { type: object } }
+      groups: { type: array, items: { type: object } }

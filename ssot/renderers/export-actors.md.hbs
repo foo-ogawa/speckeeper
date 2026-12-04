@@ -1,0 +1,22 @@
+# Actors
+
+| ID | Name | Type | Description |
+|----|------|------|-------------|
+{{#each this}}
+{{#each specs}}
+| {{id}} | {{name}} | {{type}} | {{description}} |
+{{/each}}
+
+---
+{{#each specs}}
+
+## {{id}}: {{name}}
+
+**Type**: {{type}}
+
+### Description
+
+{{description}}
+
+---{{#unless @last}}
+{{/unless}}{{/each}}{{/each}}

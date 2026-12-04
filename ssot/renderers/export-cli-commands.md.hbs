@@ -1,0 +1,68 @@
+# CLI Commands
+
+{{#each this}}
+| Command | Description |
+|---------|-------------|
+{{#each specs}}
+| {{name}} | {{description}} |
+{{/each}}
+
+---
+
+{{#each specs}}
+## {{id}}: {{name}}
+
+{{description}}
+
+### Usage
+
+```bash
+speckeeper {{name}} {{#if hasSubCommands}}<subcommand> {{/if}}[options]
+```
+
+{{#if parameters}}
+### Parameters
+
+| Name | Kind | Type | Required | Default | Description |
+|------|------|------|----------|---------|-------------|
+{{#each parameters}}
+| {{flag}} | {{kind}} | {{type}} | {{#if required}}✓{{/if}} | {{#if hasDefault}}{{default}}{{else}}-{{/if}} | {{description}} |
+{{/each}}
+
+{{/if}}
+{{#if hasSubCommands}}
+### Subcommands
+
+{{#each subCommands}}
+#### {{name}}
+
+{{description}}
+
+{{/each}}
+{{/if}}
+{{#if examples}}
+### Examples
+
+```bash
+{{#each examples}}
+{{this}}
+{{/each}}
+```
+
+{{/if}}
+{{#if exitCodes}}
+### Exit Codes
+
+| Code | Description |
+|------|-------------|
+{{#each exitCodes}}
+| {{code}} | {{description}} |
+{{/each}}
+
+{{/if}}
+---
+{{#unless @last}}
+
+{{/unless}}
+{{/each}}
+{{/each}}

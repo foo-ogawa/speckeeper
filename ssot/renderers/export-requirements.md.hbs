@@ -1,0 +1,38 @@
+# Requirements
+
+{{#each this}}
+{{#each groups}}
+## {{heading}}
+
+| ID | Name | Priority | Category |
+|----|------|----------|----------|
+{{#each specs}}
+| {{id}} | {{name}} | {{priority}} | {{#if category}}{{category}}{{else}}-{{/if}} |
+{{/each}}
+
+{{/each}}
+---
+
+{{#each specs}}
+## {{id}}: {{name}}
+
+**Type**: {{type}} | **Priority**: {{priority}} | **Category**: {{#if category}}{{category}}{{else}}-{{/if}}
+
+{{description}}
+
+{{#if rationale}}
+### Rationale
+
+{{rationale}}
+
+{{/if}}
+### Acceptance Criteria
+
+{{#each acceptanceCriteria}}- **{{id}}**: {{description}}{{#if verificationMethod}} [{{verificationMethod}}]{{/if}}{{#unless @last}}
+{{/unless}}{{/each}}{{#unless @last}}
+
+---
+
+{{/unless}}
+{{/each}}
+{{/each}}

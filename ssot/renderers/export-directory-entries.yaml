@@ -5,7 +5,7 @@ description: docs/directory-entries.md。
 renderer:
   engine: handlebars
   template:
-    $ref: export-text.hbs
+    $ref: export-directory-entries.md.hbs
 output:
   mediaType: text/markdown
 input:
@@ -14,7 +14,6 @@ input:
   maxItems: 1
   items:
     type: object
-    required: [text]
-    additionalProperties: false
+    required: [lines]
     properties:
-      text: { type: string }
+      lines: { type: array, items: { type: object } }

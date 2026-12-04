@@ -49,31 +49,10 @@ Below are examples of models of the example project that the tests of speckeeper
 
 ### CLICommand Model (with External SSOT Checker)
 
-<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/cli-command.ts" lang="typescript" title="test/fixtures/project/design/_models/cli-command.ts" no_source="true"-->
-**test/fixtures/project/design/_models/cli-command.ts**
+<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/cli-command.ts" start="22" end="44" lang="typescript" title="design/_models/cli-command.ts (excerpt)" no_source="true"-->
+**design/_models/cli-command.ts (excerpt)**
 
 ```typescript
-/**
- * CLI Command Model Definition
- *
- * Declares the commands of the example program and checks them against the program source as external SSOT verification.
- */
-import { z } from 'zod';
-import { Model, RelationSchema } from '../../../../../src/core/model.ts';
-import type { ExternalChecker, CheckResult, ModelLevel } from '../../../../../src/core/model.ts';
-
-export const CLICommandSchema = z.object({
-  id: z.string(),
-  name: z.string().min(1),
-  description: z.string(),
-  relations: z.array(RelationSchema).optional(),
-});
-
-export type CLICommand = z.infer<typeof CLICommandSchema>;
-
-/** The generated program every command specification is checked against */
-const PROGRAM_PATH = 'src/generated/program.ts';
-
 class CLICommandModel extends Model<typeof CLICommandSchema> {
   readonly id = 'cli-command';
   readonly name = 'CLICommand';
@@ -97,9 +76,6 @@ class CLICommandModel extends Model<typeof CLICommandSchema> {
     },
   };
 }
-
-export { CLICommandModel };
-
 ```
 <!--@embedoc:end-->
 
@@ -107,18 +83,10 @@ export { CLICommandModel };
 
 After adding a model, register it in the `allModels` array in `design/_models/index.ts`:
 
-<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/index.ts" lang="typescript" title="test/fixtures/project/design/_models/index.ts" no_source="true"-->
-**test/fixtures/project/design/_models/index.ts**
+<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/index.ts" start="9" end="15" lang="typescript" title="design/_models/index.ts (excerpt)" no_source="true"-->
+**design/_models/index.ts (excerpt)**
 
 ```typescript
-/**
- * Model registration: every model the project uses, instantiated once (use XXXModel.instance).
- */
-import { FunctionalRequirementModel, NonFunctionalRequirementModel } from './requirement.ts';
-import { UseCaseModel } from './usecase.ts';
-import { CLICommandModel } from './cli-command.ts';
-import { TestRefModel } from './test-ref.ts';
-
 export const allModels = [
   FunctionalRequirementModel.instance,
   NonFunctionalRequirementModel.instance,
@@ -126,7 +94,6 @@ export const allModels = [
   CLICommandModel.instance,
   TestRefModel.instance,
 ];
-
 ```
 <!--@embedoc:end-->
 
@@ -285,82 +252,10 @@ Each relation type allows only some levels for its source and target, and `speck
 
 An example implementing both an external SSOT checker and a coverage checker:
 
-<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/test-ref.ts" lang="typescript" title="test/fixtures/project/design/_models/test-ref.ts" no_source="true"-->
-**test/fixtures/project/design/_models/test-ref.ts**
+<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/test-ref.ts" start="73" end="240" lang="typescript" title="design/_models/test-ref.ts (excerpt)" no_source="true"-->
+**design/_models/test-ref.ts (excerpt)**
 
 ```typescript
-/**
- * Test Reference Model Definition
- *
- * Manages the association between test code and requirements/CLI commands.
- * Checks test code existence and requirement ID mentions as external SSOT verification.
- */
-import { z } from 'zod';
-import { Model, RelationSchema } from '../../../../../src/core/model.ts';
-import type { ExternalChecker, CheckResult, CoverageChecker, CoverageResult, ModelLevel } from '../../../../../src/core/model.ts';
-import { verifyTests } from '../../../../../src/core/dsl/index.ts';
-import { REQUIREMENT_MODEL_IDS } from './requirement.ts';
-
-// ============================================================================
-// Schema Definition
-// ============================================================================
-
-/**
- * Test case pattern - Association between acceptance criteria ID and test case
- */
-export const TestCasePatternSchema = z.object({
-  /** Related acceptance criteria ID (e.g., FR-101-01) */
-  acceptanceCriteriaId: z.string(),
-  /** Test case name pattern (regex) */
-  pattern: z.string(),
-  /** Description (optional, can be derived from acceptance criteria) */
-  description: z.string().optional(),
-});
-
-/**
- * Test source information
- */
-export const TestSourceSchema = z.object({
-  /** Test file path (glob pattern allowed) */
-  path: z.string(),
-  /** Test framework */
-  framework: z.enum(['vitest', 'jest', 'mocha', 'playwright', 'cypress']),
-  /** Test result JSON path (optional) */
-  resultPath: z.string().optional(),
-});
-
-/**
- * TestRef Schema
- */
-export const TestRefSchema = z.object({
-  /** Unique ID */
-  id: z.string(),
-  /** Test suite description */
-  description: z.string(),
-  /** Test source */
-  source: TestSourceSchema,
-  /** Array of requirement IDs this test verifies */
-  verifiesRequirements: z.array(z.string()).min(1),
-  /** CLI command ID this test implements (optional) */
-  implementsCommand: z.string().optional(),
-  /** Association between requirement IDs and test case patterns */
-  testCasePatterns: z.array(TestCasePatternSchema).optional(),
-  /** Inter-model relation */
-  relations: z.array(RelationSchema).optional(),
-});
-
-// ============================================================================
-// Type Export
-// ============================================================================
-
-export type TestCasePattern = z.infer<typeof TestCasePatternSchema>;
-export type TestSource = z.infer<typeof TestSourceSchema>;
-export type TestRef = z.input<typeof TestRefSchema>;
-
-// ============================================================================
-// Model Class
-// ============================================================================
-
 class TestRefModel extends Model<typeof TestRefSchema> {
   readonly id = 'test-ref';
   readonly name = 'TestRef';
@@ -529,10 +424,6 @@ class TestRefModel extends Model<typeof TestRefSchema> {
     },
   };
 }
-
-// Singleton instance
-export { TestRefModel };
-
 ```
 <!--@embedoc:end-->
 

@@ -386,8 +386,8 @@ export class SpeckeeperDocs {
     }));
   }
 
-  /** The tree of the directory entries as lines: the top-level entries are separated by an empty line, the children are drawn with branches. */
-  @leaf static directoryTree(entries: DirectoryRow[]): TreeLine[] {
+  /** The tree of the directory entries as lines. With `drawRoots` the top-level entries are drawn with branches like their children; without it they are plain and separated by an empty line, and their children are drawn with branches. */
+  @leaf static directoryTree(entries: DirectoryRow[], drawRoots: boolean): TreeLine[] {
     type Entry = { path: string; description: string; children?: Entry[] };
     const lines: TreeLine[] = [];
     const draw = (entry: Entry, indent: string, isLast: boolean, isRoot: boolean): void => {
@@ -400,10 +400,15 @@ export class SpeckeeperDocs {
       }
     };
     entries.forEach((entry, i) => {
-      draw(entry, "", i === entries.length - 1, true);
-      if (i < entries.length - 1) lines.push({ separator: true, indent: "", branch: "", path: "", description: "" });
+      draw(entry, "", i === entries.length - 1, !drawRoots);
+      if (!drawRoots && i < entries.length - 1) lines.push({ separator: true, indent: "", branch: "", path: "", description: "" });
     });
     return lines;
+  }
+
+  /** The entries whose path is a single segment (the roots of the tree of the directory entries document). */
+  @leaf static topLevelDirectories(entries: DirectoryRow[]): DirectoryRow[] {
+    return entries.filter((e) => !e.path.includes("/") || e.path.split("/").filter(Boolean).length === 1);
   }
 
   /** The human actors. */
