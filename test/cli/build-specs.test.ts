@@ -12,7 +12,11 @@ import { tmpdir } from 'node:os';
 import { z } from 'zod';
 import { buildCommand } from '../../src/cli/build.js';
 import { Model, RelationSchema } from '../../src/core/model.js';
-import { EntityModel } from '../../design/_models/concept-model.ts';
+import { EntityModel } from '../fixtures/entity-model.ts';
+import { loadLeafModule } from '../support/leaf-loader.ts';
+
+/** The derivation of the entity JSON Schemas that the generation of specs/ runs (ssot/leaves/speckeeper-export.ts). */
+const { SpeckeeperExport } = loadLeafModule(join(import.meta.dirname, '..', '..', 'ssot', 'leaves', 'speckeeper-export.ts'));
 
 vi.mock('../../src/utils/config-loader.js');
 
@@ -131,15 +135,11 @@ describe('FR-302, FR-800: build writes machine-readable artifacts to specs/', ()
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('FR-302-01 maps entity attributes to JSON Schema properties in specs/schemas/entities/', async () => {
-    mockedLoadConfig.mockResolvedValue(configWith([everyTypeEntity, plainEntity]) as never);
+  it('FR-302-01 maps entity attributes to JSON Schema properties in specs/schemas/entities/', () => {
+    const { texts } = SpeckeeperExport.entitySchemas([everyTypeEntity, plainEntity]) as { texts: Record<string, string> };
+    expect(Object.keys(texts)).toEqual(['E-900', 'E-901']);
 
-    await buildCommand({});
-
-    const entitiesDir = join(tempDir, 'specs', 'schemas', 'entities');
-    expect(readdirSync(entitiesDir).sort()).toEqual(['E-900.json', 'E-901.json']);
-
-    const schema = JSON.parse(readFileSync(join(entitiesDir, 'E-900.json'), 'utf-8'));
+    const schema = JSON.parse(texts['E-900'] as string);
 
     expect(schema.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
     expect(schema.$id).toBe('E-900.json');
@@ -231,6 +231,16 @@ describe('FR-302, FR-800: build writes machine-readable artifacts to specs/', ()
       const content = readFileSync(file, 'utf-8');
       expect(() => JSON.parse(content), file).not.toThrow();
     }
+  });
+
+  it('FR-302-01 the derivation of the schemas rejects an enum attribute that declares no values', () => {
+    const brokenEntity = {
+      id: 'E-902',
+      name: 'Broken',
+      description: 'Enum attribute without enumValues',
+      attributes: [{ name: 'status', type: 'enum', required: true }],
+    };
+    expect(() => SpeckeeperExport.entitySchemas([brokenEntity])).toThrow(/E-902\.status.*enumValues/);
   });
 
   it('FR-302-01 fails the build when an enum attribute declares no values', async () => {

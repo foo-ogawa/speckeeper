@@ -1,0 +1,7 @@
+| Model ID | Name | Level | Lint | Export | External SSOT | Coverage | Description |
+|----------|------|-------|------|--------|---------------|----------|-------------|
+{{#each this}}
+{{#each models}}
+| `{{id}}` | {{name}} | {{#if level}}{{level}}{{else}}-{{/if}} | {{#if hasLint}}✅{{else}}❌{{/if}} | {{#if hasExporter}}✅{{else}}❌{{/if}} | {{#if hasExternalChecker}}✅ {{externalSsotType}}{{else}}{{#if externalSsotType}}❌ {{externalSsotType}}{{else}}-{{/if}}{{/if}} | {{#if hasCoverageChecker}}✅{{else}}-{{/if}} | {{#if description}}{{description}}{{else}}-{{/if}} |
+{{/each}}
+{{/each}}

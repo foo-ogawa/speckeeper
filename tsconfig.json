@@ -29,6 +29,6 @@
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["src/**/*", "design/**/*", "embeds/**/*"],
+  "include": ["src/**/*", "embeds/**/*"],
   "exclude": ["node_modules", "dist", "tests"]
 }

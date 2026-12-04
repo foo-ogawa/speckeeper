@@ -1,0 +1,46 @@
+id: speckeeper.artifact
+version: 1.0.0
+typeName: Artifact
+extends: speckeeper.element@1.0.0
+authority: |
+  speckeeper が管理する成果物（モデル artifact）。
+schema:
+  required: [name, category, location, purpose, driftTarget]
+  properties:
+    level: { const: L3 }
+    id: { type: string, pattern: "^ART-\\d+$" }
+    name: { type: string, minLength: 1 }
+    category: { type: string, enum: [ssot, human-readable, machine-readable, implementation] }
+    location: { type: string, minLength: 1 }
+    purpose: { type: string, minLength: 1 }
+    driftTarget: { type: boolean }
+    generatedFrom: { type: string }
+behaviors:
+  hasPurpose:
+    kind: invariant
+    description: purpose が空でない（speckeeper の has-purpose）。
+    source: |
+      @behavior static hasPurpose(self: Self): Verdict {
+        return Std.matches(self.purpose, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "purpose must not be empty" };
+      }
+  artifactIdFormat:
+    kind: invariant
+    description: ID が ART-NNN の形式である（speckeeper の artifact-id-format）。
+    source: |
+      @behavior static artifactIdFormat(self: Self): Verdict {
+        return Std.matches(self.id, "^ART-\\d+$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Artifact ID should follow naming convention (ART-XXX)" };
+      }
+  artifactGeneratedFromValid:
+    kind: invariant
+    severity: warning
+    description: 生成物の生成元が成果物の ID である（speckeeper の artifact-generated-from-valid。生成元が無い場合は対象外）。
+    source: |
+      @behavior static artifactGeneratedFromValid(self: Self): Verdict {
+        return Std.matches(self.generatedFrom ?? "ART-", "^ART-")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Generated artifacts should reference a valid source" };
+      }

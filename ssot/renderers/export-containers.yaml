@@ -1,0 +1,20 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: export-containers
+description: docs/design/containers.md。
+renderer:
+  engine: handlebars
+  template:
+    $ref: export-components.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [specs]
+    properties:
+      specs: { type: array, items: { type: object } }
+

@@ -1,0 +1,108 @@
+id: speckeeper.usecase
+version: 1.0.0
+typeName: UseCase
+extends: speckeeper.element@1.0.0
+authority: |
+  ユースケース（モデル usecase。業務の流れ）。
+schema:
+  required: [name, description, actor, secondaryActors, preconditions, postconditions, relatedRequirements, relatedScreens, relatedProcessFlows, mainFlow, alternativeFlows, exceptions]
+  properties:
+    level: { const: L0 }
+    name: { type: string }
+    description: { type: string }
+    actor: { type: string }
+    phase: { type: string, enum: [REQ, HLD, LLD, IMPL, OPS, CI] }
+    secondaryActors: { type: array, items: { type: string } }
+    preconditions: { type: array, items: { type: string } }
+    postconditions: { type: array, items: { type: string } }
+    relatedRequirements: { type: array, items: { type: string } }
+    relatedScreens: { type: array, items: { type: string } }
+    relatedProcessFlows: { type: array, items: { type: string } }
+    mainFlow:
+      type: array
+      items:
+        type: object
+        required: [stepNumber, type, description]
+        properties:
+          stepNumber: { type: number }
+          type: { type: string, enum: [user_action, system_response, alternative, include, extend] }
+          description: { type: string }
+          actorId: { type: string }
+          screenId: { type: string }
+          notes: { type: string }
+          condition: { type: string }
+          errorCaseId: { type: string }
+          includedUseCaseId: { type: string }
+          extensionPoint: { type: string }
+    alternativeFlows:
+      type: array
+      items:
+        type: object
+        required: [id, name, branchPoint, condition, steps]
+        properties:
+          id: { type: string }
+          name: { type: string }
+          branchPoint: { type: number }
+          condition: { type: string }
+          rejoinsAt: { type: number }
+          steps:
+            type: array
+            items:
+              type: object
+              required: [stepNumber, type, description]
+              properties:
+                stepNumber: { type: number }
+                type: { type: string, enum: [user_action, system_response, alternative, include, extend] }
+                description: { type: string }
+    exceptions:
+      type: array
+      items:
+        type: object
+        required: [id, trigger, description, steps]
+        properties:
+          id: { type: string }
+          trigger: { type: string }
+          description: { type: string }
+          errorCaseId: { type: string }
+          steps:
+            type: array
+            items:
+              type: object
+              required: [stepNumber, type, description]
+              properties:
+                stepNumber: { type: number }
+                type: { type: string, enum: [user_action, system_response, alternative, include, extend] }
+                description: { type: string }
+inverseRelations:
+  satisfyingFunctionalRequirements:
+    source: speckeeper.functional-requirement
+    relation: satisfiesTargets
+behaviors:
+  mainFlowMin1:
+    kind: invariant
+    description: mainFlow が 1 件以上ある（speckeeper の mainFlow-min-1）。
+    source: |
+      @behavior static mainFlowMin1(self: Self): Verdict {
+        return self.mainFlow.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "mainFlow must have at least 1 item(s)" };
+      }
+  hasActor:
+    kind: invariant
+    description: actor が空でない（speckeeper の has-actor）。
+    source: |
+      @behavior static hasActor(self: Self): Verdict {
+        return Std.matches(self.actor, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "actor must not be empty" };
+      }
+  satisfiedByFunctionalRequirement:
+    kind: invariant
+    severity: warning
+    description: ユースケースを、いずれかの機能要件が satisfies で参照している（speckeeper の機能要件の coverageChecker）。非機能要件と制約は参照元に含めない。
+    source: |
+      @behavior static satisfiedByFunctionalRequirement(self: Self, satisfyingFunctionalRequirements: FunctionalRequirement[]): Verdict {
+        return satisfyingFunctionalRequirements.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "no FunctionalRequirement satisfies the use case" };
+      }

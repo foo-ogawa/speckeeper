@@ -49,7 +49,7 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 
 ## 4. Terms and Definitions
 
-<!--@embedoc:model_data model="term" format="spec-terms" include="terms"-->
+<!--@embedoc:ssot_output file="ssot/generated/term-spec-terms.md"-->
 - **TS-SSOT**: A policy where TypeScript is the source of truth and generated artifacts are regeneratable derivatives
 - **External SSOT（External SSOT）**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
 - **External SSOT Reference（External SSOT Reference）**: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
@@ -66,7 +66,7 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 
 ## 5. Stakeholders
 
-<!--@embedoc:model_data model="actor" format="list" include="human"-->
+<!--@embedoc:ssot_output file="ssot/generated/actor-list-human.md"-->
 - 👤 **Requirements Engineer**: PO/PM/Business representative. Defines requirements and acceptance criteria in TS models and generates documentation
 - 👤 **Design Engineer**: Architect/Development lead. Defines logical architecture and concept models in TS models and generates C4/ER diagrams
 - 👤 **Implementation Engineer**: App/Infrastructure developer. Defines screen specifications and process flows, checks consistency with external SSOT
@@ -135,7 +135,7 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 
 ### 6.2 Phase-based Work
 
-<!--@embedoc:model_data model="usecase" format="phase-workflow"-->
+<!--@embedoc:ssot_output file="ssot/generated/usecase-phase-workflow.md"-->
 1. **REQ**
    - **UC-001** Define Requirements: Requirements engineer defines requirements using TypeScript DSL
 
@@ -160,7 +160,7 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 
 ### 7.1 Directory Structure
 
-<!--@embedoc:model_data model="artifact" format="directory-tree"-->
+<!--@embedoc:ssot_output file="ssot/generated/artifact-directory-tree.md"-->
 ```
 design/  # YAML spec data and TypeScript models (source of truth) = upstream SSOT
 ├── _models/  # Model definitions (schemas, lint rules, exporters)
@@ -196,7 +196,7 @@ src/  # Application implementation code (not managed by speckeeper)
 
 ### 7.2 Artifact Classification
 
-<!--@embedoc:model_data model="artifact" format="table"-->
+<!--@embedoc:ssot_output file="ssot/generated/artifact-table.md"-->
 | Category | Location | Purpose | Drift target |
 | --- | --- | --- | --- |
 | **SSOT** | `design/` | TypeScript models (source of truth) = requirement/design definitions | - |
@@ -209,7 +209,7 @@ src/  # Application implementation code (not managed by speckeeper)
 
 ### 7.3 CI Definition
 
-<!--@embedoc:model_data model="cli-command" format="ci-list"-->
+<!--@embedoc:ssot_output file="ssot/generated/cli-command-ci-list.md"-->
 - Execute the following in GitHub Actions (or equivalent)
   - `lint` (Design consistency)
   - `build` (Generate docs/specs)
@@ -226,7 +226,7 @@ This chapter defines the **common system functionality** that the speckeeper fra
 > **Note**: For specific field definitions and usage examples of individual models (Requirement, Entity, Screen, etc.),
 > see **[Model Definition Examples](model-guide.md)**.
 
-<!--@embedoc:model_data model="requirement" format="spec-chapter"-->
+<!--@embedoc:ssot_output file="ssot/generated/requirement-spec-chapter.md"-->
 ### 8.1 Common Requirements (All Models)
 
 Defines common requirements that apply to all models.
@@ -931,7 +931,7 @@ Output aggregated JSON for machine processing
 
 ## 9. Non-Functional Requirements
 
-<!--@embedoc:model_data model="requirement" format="nfr-chapter"-->
+<!--@embedoc:ssot_output file="ssot/generated/requirement-nfr-chapter.md"-->
 ### 9.1 Execution Time
 
 **NFR-001: Command Execution Time**

@@ -1,0 +1,33 @@
+# Artifacts
+
+{{#each this}}
+{{#each groups}}
+## {{heading}}
+
+| ID | Name | Location | Purpose | Drift Target |
+|----|------|----------|---------|--------------|
+{{#each specs}}
+| {{id}} | {{name}} | `{{location}}` | {{purpose}} | {{#if driftTarget}}Yes{{else}}No{{/if}} |
+{{/each}}
+
+{{/each}}
+---
+
+{{#each specs}}
+## {{id}}: {{name}}
+
+**Category**: {{category}} | **Location**: `{{location}}` | **Drift Target**: {{#if driftTarget}}Yes{{else}}No{{/if}}
+{{#if generatedFrom}}
+**Generated From**: {{generatedFrom}}
+{{/if}}
+
+### Purpose
+
+{{purpose}}
+
+---
+{{#unless @last}}
+
+{{/unless}}
+{{/each}}
+{{/each}}

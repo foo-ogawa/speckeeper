@@ -1,0 +1,37 @@
+id: speckeeper.functional-requirement
+version: 1.0.0
+typeName: FunctionalRequirement
+extends: speckeeper.requirement@1.0.0
+authority: |
+  機能要件（モデル functional-requirement、ID の接頭辞 FR）。
+  speckeeper では、機能要件のモデルだけが親の coverageChecker を引き継ぐ（非機能要件と制約は削除する）。ssot-contracts では、
+  網羅性の検査（機能要件がコンテナの implements の対象になっている）を、親の Contract ではなく、これを要するこの Contract にだけ置く。
+schema:
+  properties:
+    id: { type: string }
+inverseRelations:
+  implementingContainers:
+    source: speckeeper.container
+    relation: implementsTargets
+behaviors:
+  reqIdFormat:
+    kind: invariant
+    severity: warning
+    description: ID が FR-NNN または FR-NNNN の形式である（speckeeper の req-id-format）。
+    modifiers: [override]
+    source: |
+      @behavior static reqIdFormat(self: Self): Verdict {
+        return Std.matches(self.id, "^FR-\\d{3,4}$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Requirement ID should follow naming convention (FR-NNN or FR-NNNN)" };
+      }
+  implementedByContainer:
+    kind: invariant
+    severity: warning
+    description: 機能要件を、いずれかのコンテナが implements で参照している（speckeeper の Container の coverageChecker）。
+    source: |
+      @behavior static implementedByContainer(self: Self, implementingContainers: Container[]): Verdict {
+        return implementingContainers.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "no Container implements the functional requirement" };
+      }

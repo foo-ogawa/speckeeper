@@ -1,0 +1,6 @@
+id: speckeeper.actor-component
+version: 1.0.0
+typeName: ActorComponent
+extends: speckeeper.component@1.0.0
+authority: |
+  アクター（モデル actor-component。アーキテクチャの人）。

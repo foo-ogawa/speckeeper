@@ -1,0 +1,15 @@
+id: speckeeper.boundary
+version: 1.0.0
+typeName: Boundary
+extends: speckeeper.element@1.0.0
+authority: |
+  システムの境界（モデル boundary）。speckeeper では検査（lintRules）を持たない。
+schema:
+  required: [name, description, type, allowCrossBoundaryDependencies]
+  properties:
+    level: { const: L2 }
+    name: { type: string }
+    description: { type: string }
+    type: { type: string, enum: [system, context, container, deployment] }
+    parentBoundaryId: { type: string }
+    allowCrossBoundaryDependencies: { type: boolean }

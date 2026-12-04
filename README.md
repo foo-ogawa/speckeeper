@@ -710,7 +710,6 @@ npm test
 
 # Lint
 npm run lint
-npm run lint:design
 
 # Full CI check
 npm run ci

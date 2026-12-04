@@ -15,7 +15,7 @@ This document is a catalog of models defined in speckeeper and registered in the
 
 Models defined in `design/_models/` and registered in speckeeper:
 
-<!--@embedoc:models format="full-table"-->
+<!--@embedoc:ssot_output file="ssot/generated/models-full-table.md"-->
 | Model ID | Name | Level | Lint | Export | External SSOT | Coverage | Description |
 |----------|------|-------|------|--------|---------------|----------|-------------|
 | `usecase` | UseCase | L0 | ✅ | ✅ | - | - | Defines use cases (business flows) |

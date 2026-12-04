@@ -1,0 +1,27 @@
+# Components
+
+| ID | Name | Type | Description |
+|----|------|------|-------------|
+{{#each this}}
+{{#each specs}}
+| {{id}} | {{name}} | {{type}} | {{description}} |
+{{/each}}
+
+---
+
+{{#each specs}}
+## {{id}}: {{name}}
+
+**Type**: {{type}}
+{{#if technology}}
+**Technology**: {{technology.name}}
+{{/if}}
+
+{{description}}
+
+---
+{{#unless @last}}
+
+{{/unless}}
+{{/each}}
+{{/each}}

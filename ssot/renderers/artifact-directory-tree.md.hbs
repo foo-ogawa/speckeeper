@@ -1,0 +1,11 @@
+```
+{{#each this}}
+{{#each lines}}
+{{#if separator}}
+
+{{else}}
+{{indent}}{{branch}}{{path}}{{#if description}}  # {{description}}{{/if}}
+{{/if}}
+{{/each}}
+{{/each}}
+```

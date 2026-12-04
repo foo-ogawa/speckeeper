@@ -1,0 +1,24 @@
+# Use Cases
+
+{{#each this}}
+| ID | Name | Actor |
+|----|------|-------|
+{{#each specs}}
+| {{id}} | {{name}} | {{actor}} |
+{{/each}}
+
+---
+{{#each specs}}
+
+## {{id}}: {{name}}
+
+**Actor**: {{actor}}
+
+### Main Flow
+
+{{#each mainFlow}}
+{{stepNumber}}. {{description}}
+{{/each}}
+
+---{{#unless @last}}
+{{/unless}}{{/each}}{{/each}}

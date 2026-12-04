@@ -1,0 +1,11 @@
+{{#each this}}
+{{#each phases}}
+{{position}}. **{{phase}}**
+{{#each useCases}}
+   - **{{id}}** {{name}}: {{description}}
+{{/each}}
+{{#unless @last}}
+
+{{/unless}}
+{{/each}}
+{{/each}}

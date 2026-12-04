@@ -1,0 +1,5 @@
+- Execute the following in GitHub Actions (or equivalent)
+  - `lint` (Design consistency)
+  - `build` (Generate docs/specs)
+  - `drift` (Detect manual edits to artifacts)
+  - `check` (External SSOT consistency check)

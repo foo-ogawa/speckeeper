@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { buildCommand } from '../../src/cli/build.js';
 import { driftCommand } from '../../src/cli/drift.js';
 import { Model, RelationSchema } from '../../src/core/model.js';
-import { EntityModel } from '../../design/_models/concept-model.ts';
+import { EntityModel } from '../fixtures/entity-model.ts';
 
 vi.mock('../../src/utils/config-loader.js');
 

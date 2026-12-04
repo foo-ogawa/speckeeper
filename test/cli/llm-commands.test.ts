@@ -21,12 +21,13 @@ const executeTask = vi.fn();
 vi.mock('@aaac/runtime', () => ({ executeTask }));
 
 const repoRoot = join(import.meta.dirname, '..', '..');
-const configPath = join(repoRoot, 'speckeeper.config.ts');
+/** The example project the commands read the design of: a project of its own, not the design of speckeeper. */
+const configPath = join(repoRoot, 'test', 'fixtures', 'project', 'speckeeper.config.ts');
 
-/** Spec ids the project actually declares, read from the design data itself. */
+/** Spec ids the example project declares, read from its design data itself. */
 async function declaredSpecIds(): Promise<string[]> {
   const { getSpecsFromConfig } = await import('../../src/core/model.js');
-  const design = (await import('../../design/index.ts')).default;
+  const design = (await import('../fixtures/project/design/index.ts')).default;
   const ids: string[] = [];
   for (const model of design.models) {
     for (const spec of getSpecsFromConfig(design.specs, model.id) as { id: string }[]) {
@@ -112,7 +113,7 @@ describe('FR-1100: audit-requirements prompt construction', () => {
     })) as string;
 
     const ids = await declaredSpecIds();
-    expect(ids.length).toBeGreaterThan(100);
+    expect(ids.length).toBeGreaterThan(5);
 
     const missing = ids.filter((id) => !prompt.includes(id));
     expect(missing).toEqual([]);

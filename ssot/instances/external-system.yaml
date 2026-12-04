@@ -1,0 +1,71 @@
+id: EXT-001
+level: L2
+name: OpenAPI Specification
+type: system
+description: External SSOT managing API specifications. speckeeper references via APIRef
+external: true
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: EXT-002
+level: L2
+name: Database Schema
+type: system
+description: External SSOT managing DB definitions via DDL/Prisma. speckeeper references via TableRef
+external: true
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: EXT-003
+level: L2
+name: Infrastructure as Code
+type: system
+description: IaC definitions like Terraform/CloudFormation. speckeeper references via IaCRef
+external: true
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: EXT-004
+level: L2
+name: GitHub/GitLab
+type: system
+description: Repository managing source code and documentation
+external: true
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

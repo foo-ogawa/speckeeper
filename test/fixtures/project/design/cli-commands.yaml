@@ -1,0 +1,8 @@
+model: cli-command
+specs:
+  - id: CMD-LINT
+    name: lint
+    description: Verify the design
+  - id: CMD-BUILD
+    name: build
+    description: Write the documents

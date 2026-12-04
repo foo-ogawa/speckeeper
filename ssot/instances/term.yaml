@@ -1,0 +1,483 @@
+id: TERM-A001
+level: L0
+term: SSOT
+abbreviation: SSOT
+expandedForm: Single Source of Truth
+definition: The single authoritative source of information. The canonical location for data and design
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A002
+level: L0
+term: TS
+abbreviation: TS
+expandedForm: TypeScript
+definition: Statically typed JavaScript developed by Microsoft
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A003
+level: L0
+term: DSL
+abbreviation: DSL
+expandedForm: Domain Specific Language
+definition: Domain-specific language. A programming language specialized for a particular domain
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A004
+level: L0
+term: CLI
+abbreviation: CLI
+expandedForm: Command Line Interface
+definition: Command line interface
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A005
+level: L0
+term: API
+abbreviation: API
+expandedForm: Application Programming Interface
+definition: Application programming interface
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A006
+level: L0
+term: DDL
+abbreviation: DDL
+expandedForm: Data Definition Language
+definition: Data definition language. A language for defining database schemas
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A007
+level: L0
+term: IaC
+abbreviation: IaC
+expandedForm: Infrastructure as Code
+definition: Infrastructure definition through code
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A008
+level: L0
+term: DTO
+abbreviation: DTO
+expandedForm: Data Transfer Object
+definition: Data transfer object. A structure for passing data between systems
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A009
+level: L0
+term: ER
+abbreviation: ER
+expandedForm: Entity Relationship
+definition: Entity relationship. A data modeling technique
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-A010
+level: L0
+term: C4
+abbreviation: C4
+expandedForm: Context, Container, Component, Code
+definition: Software architecture visualization model
+category: acronym
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-001
+level: L0
+term: TS-SSOT
+category: core
+definition: A policy where TypeScript is the source of truth and generated artifacts are regeneratable derivatives
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets:
+  - FR-100
+relatedToTargets: []
+relationNotes:
+  - type: traces
+    target: FR-100
+    description: Concept referenced in common requirements
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-002
+level: L0
+term: External SSOT
+englishTerm: External SSOT
+category: core
+definition: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets:
+  - FR-200
+  - FR-600
+relatedToTargets: []
+relationNotes:
+  - type: traces
+    target: FR-200
+    description: Concept used in external SSOT reference requirement
+  - type: traces
+    target: FR-600
+    description: Concept used in external SSOT consistency check requirement
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-003
+level: L0
+term: External SSOT Reference
+englishTerm: External SSOT Reference
+category: core
+definition: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets:
+  - FR-200
+relatedToTargets: []
+relationNotes:
+  - type: traces
+    target: FR-200
+    description: Concept defined in external SSOT reference requirement
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-004
+level: L0
+term: Model
+englishTerm: Model
+category: core
+definition: A unit of design information defined in TypeScript. Inherits from Model base class and has schema, lint rules, renderers, etc.
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-010
+level: L0
+term: Design Artifact
+englishTerm: Artifact
+category: core
+definition: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-011
+level: L0
+term: Concretization Slot
+englishTerm: Concretization slot
+category: core
+definition: Items to be filled in subsequent phases (allows TBD while having a deadline phase)
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-012
+level: L0
+term: ID Linkage
+category: core
+definition: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-013
+level: L0
+term: Drift
+englishTerm: drift
+category: process
+definition: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-014
+level: L0
+term: Reconciliation
+englishTerm: Reconciliation
+category: process
+definition: Checks to bridge gaps between design and external SSOT/implementation (design consistency, external SSOT consistency, implementation existence verification)
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false
+---
+id: TERM-015
+level: L0
+term: User-defined Model
+englishTerm: User-defined Model
+category: core
+definition: Project-specific models defined by users inheriting from the Model base class. The standard way to use speckeeper
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+synonyms: []
+relatedTerms: []
+translations: []
+examples: []
+deprecated: false

@@ -1,0 +1,69 @@
+id: speckeeper.term
+version: 1.0.0
+typeName: Term
+extends: speckeeper.element@1.0.0
+authority: |
+  用語（モデル term。用語集）。
+schema:
+  required: [term, definition, category, synonyms, relatedTerms, translations, examples, deprecated]
+  properties:
+    level: { const: L0 }
+    term: { type: string }
+    englishTerm: { type: string }
+    definition: { type: string }
+    category: { type: string, enum: [business, technical, acronym, process, role, status, entity, core, model, contract, integration] }
+    synonyms:
+      type: array
+      items:
+        type: object
+        required: [term, preferred]
+        properties:
+          term: { type: string }
+          preferred: { type: boolean }
+          context: { type: string }
+    relatedTerms: { type: array, items: { type: string } }
+    relatedEntityId: { type: string }
+    abbreviation: { type: string }
+    expandedForm: { type: string }
+    translations:
+      type: array
+      items:
+        type: object
+        required: [language, term]
+        properties:
+          language: { type: string }
+          term: { type: string }
+          definition: { type: string }
+    examples: { type: array, items: { type: string } }
+    deprecated: { type: boolean }
+    deprecatedAlternative: { type: string }
+    tags: { type: array, items: { type: string } }
+    children:
+      type: array
+      items:
+        type: object
+        required: [term, definition]
+        properties:
+          term: { type: string }
+          englishTerm: { type: string }
+          definition: { type: string }
+behaviors:
+  hasDefinition:
+    kind: invariant
+    description: definition が空でない（speckeeper の has-definition）。
+    source: |
+      @behavior static hasDefinition(self: Self): Verdict {
+        return Std.matches(self.definition, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "definition must not be empty" };
+      }
+  termAcronymHasExpandedForm:
+    kind: invariant
+    severity: warning
+    description: 略語の用語に展開形がある（speckeeper の term-acronym-has-expanded-form）。
+    source: |
+      @behavior static termAcronymHasExpandedForm(self: Self): Verdict {
+        return self.category !== "acronym" || Std.matches(self.expandedForm ?? "", "[\\s\\S]")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Acronym terms should have an expanded form" };
+      }

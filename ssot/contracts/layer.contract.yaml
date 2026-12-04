@@ -1,0 +1,14 @@
+id: speckeeper.layer
+version: 1.0.0
+typeName: Layer
+extends: speckeeper.element@1.0.0
+authority: |
+  アーキテクチャの層（モデル layer）。speckeeper では検査（lintRules）を持たない。
+schema:
+  required: [name, description, order]
+  properties:
+    level: { const: L2 }
+    name: { type: string }
+    description: { type: string }
+    order: { type: integer, minimum: 0 }
+    allowedDependencies: { type: array, items: { type: string } }

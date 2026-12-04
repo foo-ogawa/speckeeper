@@ -1,0 +1,101 @@
+id: UC-ACTOR-001
+level: L0
+name: Requirements Engineer
+type: human
+description: PO/PM/Business representative. Defines requirements and acceptance criteria in TS models and generates documentation
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: UC-ACTOR-002
+level: L0
+name: Design Engineer
+type: human
+description: Architect/Development lead. Defines logical architecture and concept models in TS models and generates C4/ER diagrams
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: UC-ACTOR-003
+level: L0
+name: Implementation Engineer
+type: human
+description: App/Infrastructure developer. Defines screen specifications and process flows, checks consistency with external SSOT
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: UC-ACTOR-004
+level: L0
+name: Operations Engineer
+type: human
+description: SRE/Operations staff. Manages observability requirements, Runbook and monitoring configuration consistency
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: UC-ACTOR-005
+level: L0
+name: Reviewer
+type: human
+description: Quality/Security staff. Performs design reviews and verifies consistency check results
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: UC-ACTOR-SYS-001
+level: L0
+name: CI/CD System
+type: system
+description: System that automatically executes lint/drift/check commands
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

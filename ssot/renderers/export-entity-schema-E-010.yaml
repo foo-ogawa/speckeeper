@@ -1,0 +1,22 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: export-entity-schema-E-010
+description: specs/schemas/entities/E-010.json（エンティティ E-010 の JSON Schema）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: export-entity-schema-E-010.hbs
+output:
+  mediaType: application/json
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [texts]
+    additionalProperties: false
+    properties:
+      texts:
+        type: object
+        additionalProperties: { type: string }

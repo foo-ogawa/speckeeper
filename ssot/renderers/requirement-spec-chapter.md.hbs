@@ -1,0 +1,40 @@
+{{#each this}}
+{{#each sections}}
+### {{heading}}
+
+{{#each blocks}}
+{{#if heading}}
+#### {{heading}}
+
+{{/if}}
+{{#if showDescription}}
+{{description}}
+
+{{/if}}
+{{#if criteria.length}}
+{{#each criteria}}
+- **{{id}}**: {{description}}{{#if verificationMethod}} [{{verificationMethod}}]{{/if}}
+{{/each}}
+
+{{/if}}
+{{#if notes}}
+{{notes}}
+
+{{/if}}
+{{#each examples}}
+{{#if description}}
+**{{description}}**
+
+{{/if}}
+```{{language}}
+{{code}}
+```
+
+{{/each}}
+{{#if seeAlso.length}}
+> {{#each seeAlso}}{{#unless @first}} | {{/unless}}[{{label}}]({{href}}){{/each}}
+
+{{/if}}
+{{/each}}
+{{/each}}
+{{/each}}

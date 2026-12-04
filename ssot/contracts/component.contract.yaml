@@ -1,0 +1,36 @@
+id: speckeeper.component
+version: 1.0.0
+typeName: Component
+extends: speckeeper.element@1.0.0
+authority: |
+  アーキテクチャの要素の共通の親。アクター・外部システム・コンテナの 3 つのモデルが継承する。
+schema:
+  required: [name, type, description, external]
+  properties:
+    level: { const: L2 }
+    name: { type: string }
+    type: { type: string, enum: [system, container, component, person] }
+    description: { type: string }
+    technology:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        version: { type: string }
+        description: { type: string }
+    layerId: { type: string }
+    boundaryId: { type: string }
+    tags: { type: array, items: { type: string } }
+    relatedRequirements: { type: array, items: { type: string } }
+    external: { type: boolean }
+behaviors:
+  hasDescription:
+    kind: invariant
+    severity: warning
+    description: description が空でない（speckeeper の has-description）。
+    source: |
+      @behavior static hasDescription(self: Self): Verdict {
+        return Std.matches(self.description, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "description must not be empty" };
+      }

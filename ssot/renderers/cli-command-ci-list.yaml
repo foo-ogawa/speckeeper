@@ -1,0 +1,28 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: cli-command-ci-list
+description: CI の手順の一覧（embedoc の model_data cli-command ci-list と同じ出力）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: cli-command-ci-list.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [steps]
+    additionalProperties: false
+    properties:
+      steps:
+        type: array
+        items:
+          type: object
+          required: [stepName, description]
+          additionalProperties: false
+          properties:
+            stepName: { type: string }
+            description: { type: string }

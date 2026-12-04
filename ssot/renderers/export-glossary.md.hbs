@@ -1,0 +1,27 @@
+# Glossary
+
+{{#each this}}
+{{#each specs}}
+- **{{term}}**: {{definition}}
+{{/each}}
+
+---
+
+{{#each specs}}
+## {{id}}: {{term}}
+
+**Category**: {{category}}
+{{#if abbreviation}}
+**Abbreviation**: {{abbreviation}}
+{{/if}}
+{{#if expandedForm}}
+**Expanded Form**: {{expandedForm}}
+{{/if}}
+
+### Definition
+
+{{definition}}{{#unless @last}}
+
+---
+
+{{/unless}}{{/each}}{{/each}}

@@ -1,0 +1,8 @@
+{{#each this}}
+{{#each terms}}
+- **{{term}}{{#if englishTerm}}（{{englishTerm}}）{{/if}}**: {{definition}}
+{{#each children}}
+  - **{{term}}{{#if englishTerm}}（{{englishTerm}}）{{/if}}**: {{definition}}
+{{/each}}
+{{/each}}
+{{/each}}

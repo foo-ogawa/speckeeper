@@ -1,0 +1,20 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: export-usecases
+description: docs/design/usecases.md。
+renderer:
+  engine: handlebars
+  template:
+    $ref: export-usecases.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [specs]
+    properties:
+      specs: { type: array, items: { type: object } }
+

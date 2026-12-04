@@ -1,0 +1,31 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: artifact-directory-tree
+description: ディレクトリ構成の木（embedoc の model_data artifact directory-tree と同じ出力）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: artifact-directory-tree.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [lines]
+    additionalProperties: false
+    properties:
+      lines:
+        type: array
+        items:
+          type: object
+          required: [separator, indent, branch, path, description]
+          additionalProperties: false
+          properties:
+            separator: { type: boolean }
+            indent: { type: string }
+            branch: { type: string }
+            path: { type: string }
+            description: { type: string }

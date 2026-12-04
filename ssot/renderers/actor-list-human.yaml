@@ -1,0 +1,28 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: actor-list-human
+description: 人のアクターの一覧（embedoc の model_data actor list include=human と同じ出力）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: actor-list-human.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [actors]
+    additionalProperties: false
+    properties:
+      actors:
+        type: array
+        items:
+          type: object
+          required: [name, description]
+          additionalProperties: false
+          properties:
+            name: { type: string }
+            description: { type: string }

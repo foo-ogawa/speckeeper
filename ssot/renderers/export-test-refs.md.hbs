@@ -1,0 +1,50 @@
+# Test Reference List
+
+{{#each this}}
+| ID | Description | Framework | Requirements Count |
+|----|-------------|-----------|-------------------|
+{{#each specs}}
+| {{id}} | {{description}} | {{source.framework}} | {{verifiesRequirements.length}} |
+{{/each}}
+
+---
+
+{{#each specs}}
+## {{id}}: {{description}}
+
+### Test Source
+
+- **Path**: `{{source.path}}`
+- **Framework**: {{source.framework}}
+{{#if source.resultPath}}
+- **Result JSON**: `{{source.resultPath}}`
+{{/if}}
+
+### Verified Requirements
+
+{{#each verifiesRequirements}}
+- {{this}}
+{{/each}}
+
+{{#if implementsCommand}}
+### Implemented Command
+
+- {{implementsCommand}}
+
+{{/if}}
+{{#if testCasePatterns}}
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+{{#each testCasePatterns}}
+| {{acceptanceCriteriaId}} | `{{pattern}}` | {{#if description}}{{description}}{{else}}-{{/if}} |
+{{/each}}
+
+{{/if}}
+---
+{{#unless @last}}
+
+{{/unless}}
+{{/each}}
+{{/each}}

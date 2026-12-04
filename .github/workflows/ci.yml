@@ -53,12 +53,15 @@ jobs:
       - name: Bundle
         run: npm run bundle
       - name: Design consistency
-        run: node dist/speckeeper.bundle.mjs lint
-      - name: Generated artifacts match the models
         run: |
-          node dist/speckeeper.bundle.mjs drift --fail-on-drift
+          npm run ssot:aggregate
+          git diff --exit-code -- ssot/models/design.yaml
+          npm run ssot:validate
+      - name: Generated artifacts match the design
+        run: |
+          npm run ssot:check
           npm run docs
-          git diff --exit-code -- docs/
+          git diff --exit-code -- docs/ ssot/ specs/
           if grep -rn '⚠️' docs/; then
             echo "::error::generated documentation contains an unresolved embed marker"
             exit 1

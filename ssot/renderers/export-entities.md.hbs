@@ -1,0 +1,30 @@
+# Entities
+
+{{#each this}}
+| ID | Name | Description |
+|----|------|-------------|
+{{#each specs}}
+| {{id}} | {{name}} | {{description}} |
+{{/each}}
+
+---
+
+{{#each specs}}
+## {{id}}: {{name}}
+
+{{description}}
+
+### Attributes
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+{{#each attributes}}
+| {{name}} | {{type}} | {{#if required}}Yes{{else}}No{{/if}} | {{description}} |
+{{/each}}
+
+---
+{{#unless @last}}
+
+{{/unless}}
+{{/each}}
+{{/each}}

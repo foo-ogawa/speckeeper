@@ -1,0 +1,214 @@
+# ssot-contracts: the Contracts, the Instances and the generated outputs that speckeeper checks about itself and writes into docs/ (ssot/README.md).
+contracts:
+  - ssot/contracts
+instances:
+  - files: [ssot/instances/functional-requirement.yaml]
+    contract: speckeeper.functional-requirement@1.0.0
+  - files: [ssot/instances/nonfunctional-requirement.yaml]
+    contract: speckeeper.nonfunctional-requirement@1.0.0
+  - files: [ssot/instances/constraint.yaml]
+    contract: speckeeper.constraint@1.0.0
+  - files: [ssot/instances/usecase.yaml]
+    contract: speckeeper.usecase@1.0.0
+  - files: [ssot/instances/actor.yaml]
+    contract: speckeeper.actor@1.0.0
+  - files: [ssot/instances/term.yaml]
+    contract: speckeeper.term@1.0.0
+  - files: [ssot/instances/entity.yaml]
+    contract: speckeeper.entity@1.0.0
+  - files: [ssot/instances/actor-component.yaml]
+    contract: speckeeper.actor-component@1.0.0
+  - files: [ssot/instances/external-system.yaml]
+    contract: speckeeper.external-system@1.0.0
+  - files: [ssot/instances/container.yaml]
+    contract: speckeeper.container@1.0.0
+  - files: [ssot/instances/boundary.yaml]
+    contract: speckeeper.boundary@1.0.0
+  - files: [ssot/instances/layer.yaml]
+    contract: speckeeper.layer@1.0.0
+  - files: [ssot/instances/relation.yaml]
+    contract: speckeeper.arch-relation@1.0.0
+  - files: [ssot/instances/artifact.yaml]
+    contract: speckeeper.artifact@1.0.0
+  - files: [ssot/instances/directory-entry.yaml]
+    contract: speckeeper.directory-entry@1.0.0
+  - files: [ssot/instances/cli-command.yaml]
+    contract: speckeeper.cli-command@1.0.0
+  - files: [ssot/instances/test-ref.yaml]
+    contract: speckeeper.test-ref@1.0.0
+  - files: [ssot/models/design.yaml]
+    contract: speckeeper.design@1.0.0
+  - files: [ssot/models/model-summary.yaml]
+    contract: speckeeper.model-summary@1.0.0
+  - files: [ssot/models/model-catalog.yaml]
+    contract: speckeeper.model-catalog@1.0.0
+leaves:
+  Speckeeper: ./ssot/leaves/speckeeper.ts
+  SpeckeeperDocs: ./ssot/leaves/speckeeper-docs.ts
+  SpeckeeperExport: ./ssot/leaves/speckeeper-export.ts
+generate:
+  - renderer: ssot/renderers/usecase-phase-workflow.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: phaseWorkflow
+    output: ssot/generated/usecase-phase-workflow.md
+  - renderer: ssot/renderers/term-spec-terms.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: glossary
+    output: ssot/generated/term-spec-terms.md
+  - renderer: ssot/renderers/requirement-spec-chapter.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: specChapter
+    output: ssot/generated/requirement-spec-chapter.md
+  - renderer: ssot/renderers/requirement-nfr-chapter.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: nfrChapter
+    output: ssot/generated/requirement-nfr-chapter.md
+  - renderer: ssot/renderers/cli-command-ci-list.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: ciList
+    output: ssot/generated/cli-command-ci-list.md
+  - renderer: ssot/renderers/artifact-table.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: artifactTable
+    output: ssot/generated/artifact-table.md
+  - renderer: ssot/renderers/artifact-directory-tree.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: directoryTree
+    output: ssot/generated/artifact-directory-tree.md
+  - renderer: ssot/renderers/actor-list-human.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: humanActors
+    output: ssot/generated/actor-list-human.md
+  - renderer: ssot/renderers/models-full-table.yaml
+    input:
+      contract: speckeeper.model-catalog@1.0.0
+      operation: modelTable
+    output: ssot/generated/models-full-table.md
+  - renderer: ssot/renderers/export-actors.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docActors
+    output: docs/design/actors.md
+  - renderer: ssot/renderers/export-arch-actors.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docArchActors
+    output: docs/design/arch-actors.md
+  - renderer: ssot/renderers/export-artifacts.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docArtifacts
+    output: docs/design/artifacts.md
+  - renderer: ssot/renderers/export-cli-commands.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docCliCommands
+    output: docs/design/cli-commands.md
+  - renderer: ssot/renderers/export-constraints.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docConstraints
+    output: docs/design/constraints.md
+  - renderer: ssot/renderers/export-containers.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docContainers
+    output: docs/design/containers.md
+  - renderer: ssot/renderers/export-entities.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docEntities
+    output: docs/design/entities.md
+  - renderer: ssot/renderers/export-external-systems.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docExternalSystems
+    output: docs/design/external-systems.md
+  - renderer: ssot/renderers/export-functional-requirements.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docFunctionalRequirements
+    output: docs/design/functional-requirements.md
+  - renderer: ssot/renderers/export-glossary.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docGlossary
+    output: docs/design/glossary.md
+  - renderer: ssot/renderers/export-nonfunctional-requirements.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docNonfunctionalRequirements
+    output: docs/design/nonfunctional-requirements.md
+  - renderer: ssot/renderers/export-test-refs.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docTestRefs
+    output: docs/design/test-refs.md
+  - renderer: ssot/renderers/export-usecases.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docUseCases
+    output: docs/design/usecases.md
+  - renderer: ssot/renderers/export-directory-entries.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: docDirectoryEntries
+    output: docs/directory-entries.md
+  - renderer: ssot/renderers/export-spec-index.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: specIndex
+    output: specs/index.json
+  - renderer: ssot/renderers/export-entity-schema-E-001.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-001.json
+  - renderer: ssot/renderers/export-entity-schema-E-010.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-010.json
+  - renderer: ssot/renderers/export-entity-schema-E-011.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-011.json
+  - renderer: ssot/renderers/export-entity-schema-E-012.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-012.json
+  - renderer: ssot/renderers/export-entity-schema-E-020.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-020.json
+  - renderer: ssot/renderers/export-entity-schema-E-030.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-030.json
+  - renderer: ssot/renderers/export-entity-schema-E-040.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-040.json
+  - renderer: ssot/renderers/export-entity-schema-E-041.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-041.json
+  - renderer: ssot/renderers/export-entity-schema-E-050.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: entitySchemas
+    output: specs/schemas/entities/E-050.json

@@ -1,0 +1,39 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: requirement-nfr-chapter
+description: 非機能要件の章（embedoc の model_data requirement nfr-chapter と同じ出力）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: requirement-nfr-chapter.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [sections]
+    additionalProperties: false
+    properties:
+      sections:
+        type: array
+        items:
+          type: object
+          required: [heading, items]
+          additionalProperties: false
+          properties:
+            heading: { type: string }
+            items:
+              type: array
+              items:
+                type: object
+                required: [id, name, description, criteria, notes]
+                additionalProperties: false
+                properties:
+                  id: { type: string }
+                  name: { type: string }
+                  description: { type: string }
+                  criteria: { type: array, items: { type: string } }
+                  notes: { type: array, maxItems: 1, items: { type: string } }

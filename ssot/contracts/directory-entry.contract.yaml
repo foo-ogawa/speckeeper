@@ -1,0 +1,79 @@
+id: speckeeper.directory-entry
+version: 1.0.0
+typeName: DirectoryEntry
+extends: speckeeper.element@1.0.0
+authority: |
+  プロジェクトのディレクトリの構成（モデル directory-entry）。children は入れ子で、JSON Schema は再帰を表せないため、深さ 4 までの Schema を展開する
+  （変換のスクリプトは、これより深い入れ子を拒否する）。
+schema:
+  required: [path, description, children]
+  properties:
+    level: { const: L3 }
+    id: { type: string, pattern: "^DIR-\\d+(-\\d+)*$" }
+    path: { type: string, minLength: 1 }
+    description: { type: string, minLength: 1 }
+    artifactId: { type: string }
+    filePattern: { type: string }
+    children:
+      type: array
+      items:
+        type: object
+        required: [id, path, description]
+        properties:
+          id: { type: string, pattern: "^DIR-\\d+(-\\d+)*$" }
+          path: { type: string, minLength: 1 }
+          description: { type: string, minLength: 1 }
+          artifactId: { type: string }
+          filePattern: { type: string }
+          children:
+            type: array
+            items:
+              type: object
+              required: [id, path, description]
+              properties:
+                id: { type: string, pattern: "^DIR-\\d+(-\\d+)*$" }
+                path: { type: string, minLength: 1 }
+                description: { type: string, minLength: 1 }
+                artifactId: { type: string }
+                filePattern: { type: string }
+                children:
+                  type: array
+                  items:
+                    type: object
+                    required: [id, path, description]
+                    properties:
+                      id: { type: string, pattern: "^DIR-\\d+(-\\d+)*$" }
+                      path: { type: string, minLength: 1 }
+                      description: { type: string, minLength: 1 }
+                      artifactId: { type: string }
+                      filePattern: { type: string }
+behaviors:
+  dirHasDescription:
+    kind: invariant
+    description: description が空でない（speckeeper の has-description）。
+    source: |
+      @behavior static dirHasDescription(self: Self): Verdict {
+        return Std.matches(self.description, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "description must not be empty" };
+      }
+  dirPathEndsWithSlash:
+    kind: invariant
+    severity: warning
+    description: path が / で終わる（filePattern が有る場合を除く。speckeeper の dir-path-ends-with-slash）。
+    source: |
+      @behavior static dirPathEndsWithSlash(self: Self): Verdict {
+        return Std.matches(self.path, "/$") || Std.matches(self.filePattern ?? "", "[\\s\\S]")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Directory path should end with /" };
+      }
+  dirHasArtifactOrChildren:
+    kind: invariant
+    severity: info
+    description: artifactId か children がある（speckeeper の dir-has-artifact-or-children）。
+    source: |
+      @behavior static dirHasArtifactOrChildren(self: Self): Verdict {
+        return Std.matches(self.artifactId ?? "", "[\\s\\S]") || self.children.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Directory should have artifactId or children" };
+      }
