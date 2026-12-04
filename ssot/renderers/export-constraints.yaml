@@ -1,0 +1,20 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: export-constraints
+description: docs/design/constraints.md。
+renderer:
+  engine: handlebars
+  template:
+    $ref: export-text.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [text]
+    additionalProperties: false
+    properties:
+      text: { type: string }

@@ -2,12 +2,12 @@ id: speckeeper.design
 version: 1.0.0
 typeName: Design
 authority: |
-  speckeeper の design/ の仕様全体を表す集約の Instance（ID は design）。仕様全体を見る検査（関係の循環、テストによる受け入れ基準の網羅、
+  speckeeper の仕様全体を表す集約の Instance（ID は design）。仕様全体を見る検査（関係の循環、テストによる受け入れ基準の網羅、
   CLI の実装と仕様の対応）は、1 つの Instance の Behavior から見えない範囲のため、この Contract の不変条件で表す。
-  Instance は変換のスクリプトが生成し、手で保守しない。
+  Instance の ID の一覧は ssot/aggregate.mjs が各モデルの Instance のファイルから生成し（手で保守しない）、閾値 coverageThreshold だけを手で持つ。
 schema:
   type: object
-  required: [id, elements, requirements, testRefs, commands, usecases, actors, terms, artifacts, directoryEntries, functionalRequirements, nonfunctionalRequirements, containers, entities, coverageThreshold]
+  required: [id, elements, requirements, testRefs, commands, usecases, actors, terms, artifacts, directoryEntries, functionalRequirements, nonfunctionalRequirements, constraints, containers, entities, actorComponents, externalSystems, boundaries, layers, archRelations, coverageThreshold]
   properties:
     id: { type: string }
     elements: { type: array, items: { type: string } }
@@ -21,8 +21,14 @@ schema:
     directoryEntries: { type: array, items: { type: string } }
     functionalRequirements: { type: array, items: { type: string } }
     nonfunctionalRequirements: { type: array, items: { type: string } }
+    constraints: { type: array, items: { type: string } }
     containers: { type: array, items: { type: string } }
     entities: { type: array, items: { type: string } }
+    actorComponents: { type: array, items: { type: string } }
+    externalSystems: { type: array, items: { type: string } }
+    boundaries: { type: array, items: { type: string } }
+    layers: { type: array, items: { type: string } }
+    archRelations: { type: array, items: { type: string } }
     coverageThreshold: { type: integer, minimum: 0, maximum: 100 }
 relations:
   elements:
@@ -76,6 +82,18 @@ relations:
   entities:
     target: speckeeper.entity
     via: /entities
+    cardinality: many
+  constraints:
+    target: speckeeper.constraint
+    via: /constraints
+    cardinality: many
+  actorComponents:
+    target: speckeeper.actor-component
+    via: /actorComponents
+    cardinality: many
+  externalSystems:
+    target: speckeeper.external-system
+    via: /externalSystems
     cardinality: many
 behaviors:
   acyclic:
@@ -215,4 +233,133 @@ behaviors:
         const rows: ActorRow[] = actors.map((a) => ({ name: a.name, type: a.type, description: a.description }));
         const lines: ActorLine[] = SpeckeeperDocs.humanActors(rows);
         return { actors: lines };
+      }
+  docActors:
+    kind: operation
+    description: docs/design/actors.md の本文。
+    source: |
+      @behavior static docActors(self: Self, actors: Actor[]): ExportDocument {
+        const rows: ActorDocRow[] = actors.map((a) => ({ id: a.id, name: a.name, type: a.type, description: a.description }));
+        return { text: SpeckeeperExport.actors(rows) };
+      }
+  docArchActors:
+    kind: operation
+    description: docs/design/arch-actors.md の本文。
+    source: |
+      @behavior static docArchActors(self: Self, actorComponents: ActorComponent[]): ExportDocument {
+        const rows: ComponentDocRow[] = actorComponents.map((c) => ({ id: c.id, name: c.name, type: c.type, description: c.description, technology: c.technology }));
+        return { text: SpeckeeperExport.components(rows) };
+      }
+  docExternalSystems:
+    kind: operation
+    description: docs/design/external-systems.md の本文。
+    source: |
+      @behavior static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): ExportDocument {
+        const rows: ComponentDocRow[] = externalSystems.map((c) => ({ id: c.id, name: c.name, type: c.type, description: c.description, technology: c.technology }));
+        return { text: SpeckeeperExport.components(rows) };
+      }
+  docContainers:
+    kind: operation
+    description: docs/design/containers.md の本文。
+    source: |
+      @behavior static docContainers(self: Self, containers: Container[]): ExportDocument {
+        const rows: ComponentDocRow[] = containers.map((c) => ({ id: c.id, name: c.name, type: c.type, description: c.description, technology: c.technology }));
+        return { text: SpeckeeperExport.components(rows) };
+      }
+  docArtifacts:
+    kind: operation
+    description: docs/design/artifacts.md の本文。
+    source: |
+      @behavior static docArtifacts(self: Self, artifacts: Artifact[]): ExportDocument {
+        const rows: ArtifactDocRow[] = artifacts.map((a) => ({ id: a.id, name: a.name, category: a.category, location: a.location, purpose: a.purpose, driftTarget: a.driftTarget, generatedFrom: a.generatedFrom }));
+        return { text: SpeckeeperExport.artifacts(rows) };
+      }
+  docCliCommands:
+    kind: operation
+    description: docs/design/cli-commands.md の本文。
+    source: |
+      @behavior static docCliCommands(self: Self, commands: CliCommand[]): ExportDocument {
+        const rows: CommandDocRow[] = commands.map((c) => ({ id: c.id, name: c.name, description: c.description, parameters: c.parameters, subCommands: c.subCommands, examples: c.examples, exitCodes: c.exitCodes }));
+        return { text: SpeckeeperExport.commands(rows) };
+      }
+  docFunctionalRequirements:
+    kind: operation
+    description: docs/design/functional-requirements.md の本文。
+    source: |
+      @behavior static docFunctionalRequirements(self: Self, functionalRequirements: FunctionalRequirement[]): ExportDocument {
+        const rows: RequirementDocRow[] = functionalRequirements.map((r) => ({ id: r.id, name: r.name, type: r.type, priority: r.priority, category: r.category, description: r.description, rationale: r.rationale, acceptanceCriteria: r.acceptanceCriteria }));
+        return { text: SpeckeeperExport.requirements(rows) };
+      }
+  docNonfunctionalRequirements:
+    kind: operation
+    description: docs/design/nonfunctional-requirements.md の本文。
+    source: |
+      @behavior static docNonfunctionalRequirements(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): ExportDocument {
+        const rows: RequirementDocRow[] = nonfunctionalRequirements.map((r) => ({ id: r.id, name: r.name, type: r.type, priority: r.priority, category: r.category, description: r.description, rationale: r.rationale, acceptanceCriteria: r.acceptanceCriteria }));
+        return { text: SpeckeeperExport.requirements(rows) };
+      }
+  docConstraints:
+    kind: operation
+    description: docs/design/constraints.md の本文。
+    source: |
+      @behavior static docConstraints(self: Self, constraints: Constraint[]): ExportDocument {
+        const rows: RequirementDocRow[] = constraints.map((r) => ({ id: r.id, name: r.name, type: r.type, priority: r.priority, category: r.category, description: r.description, rationale: r.rationale, acceptanceCriteria: r.acceptanceCriteria }));
+        return { text: SpeckeeperExport.requirements(rows) };
+      }
+  docEntities:
+    kind: operation
+    description: docs/design/entities.md の本文。
+    source: |
+      @behavior static docEntities(self: Self, entities: Entity[]): ExportDocument {
+        const rows: EntityDocRow[] = entities.map((e) => ({ id: e.id, name: e.name, description: e.description, attributes: e.attributes }));
+        return { text: SpeckeeperExport.entities(rows) };
+      }
+  docGlossary:
+    kind: operation
+    description: docs/design/glossary.md の本文。
+    source: |
+      @behavior static docGlossary(self: Self, terms: Term[]): ExportDocument {
+        const rows: TermDocRow[] = terms.map((t) => ({ id: t.id, term: t.term, category: t.category, definition: t.definition, abbreviation: t.abbreviation, expandedForm: t.expandedForm }));
+        return { text: SpeckeeperExport.glossary(rows) };
+      }
+  docTestRefs:
+    kind: operation
+    description: docs/design/test-refs.md の本文。
+    source: |
+      @behavior static docTestRefs(self: Self, testRefs: TestRef[]): ExportDocument {
+        const rows: TestRefDocRow[] = testRefs.map((t) => ({ id: t.id, description: t.description, source: t.source, verifiesRequirements: t.verifiesRequirements, implementsCommand: t.implementsCommand, testCasePatterns: t.testCasePatterns }));
+        return { text: SpeckeeperExport.testRefs(rows) };
+      }
+  docUseCases:
+    kind: operation
+    description: docs/design/usecases.md の本文。
+    source: |
+      @behavior static docUseCases(self: Self, usecases: UseCase[]): ExportDocument {
+        const rows: UseCaseDocRow[] = usecases.map((u) => ({ id: u.id, name: u.name, actor: u.actor, mainFlow: u.mainFlow }));
+        return { text: SpeckeeperExport.usecases(rows) };
+      }
+  docDirectoryEntries:
+    kind: operation
+    description: docs/directory-entries.md の本文。
+    source: |
+      @behavior static docDirectoryEntries(self: Self, directoryEntries: DirectoryEntry[]): ExportDocument {
+        const rows: DirectoryDocRow[] = directoryEntries.map((d) => ({ path: d.path, description: d.description, children: d.children }));
+        return { text: SpeckeeperExport.directoryEntries(rows) };
+      }
+  specIndex:
+    kind: operation
+    description: specs/index.json の本文（全仕様の参照グラフ）。ノードのモデルは、この Instance の各モデルの ID の一覧で決まる。
+    source: |
+      @behavior static specIndex(self: Self, elements: Element[]): ExportDocument {
+        const models: ModelIdLists = { usecases: self.usecases, actors: self.actors, terms: self.terms, entities: self.entities, actorComponents: self.actorComponents, externalSystems: self.externalSystems, containers: self.containers, boundaries: self.boundaries, layers: self.layers, archRelations: self.archRelations, artifacts: self.artifacts, directoryEntries: self.directoryEntries, commands: self.commands, testRefs: self.testRefs, functionalRequirements: self.functionalRequirements, nonfunctionalRequirements: self.nonfunctionalRequirements, constraints: self.constraints };
+        const rows: GraphElementRow[] = elements.map((e) => ({ id: e.id, relationNotes: e.relationNotes }));
+        return { text: SpeckeeperExport.referenceGraph(models, rows) };
+      }
+  entitySchemas:
+    kind: operation
+    description: specs/schemas/entities/<ID>.json の本文（エンティティの JSON Schema）を、エンティティの ID ごとに持つ。
+    source: |
+      @behavior static entitySchemas(self: Self, entities: Entity[]): ExportTexts {
+        const rows: EntityDocRow[] = entities.map((e) => ({ id: e.id, name: e.name, description: e.description, attributes: e.attributes }));
+        return SpeckeeperExport.entitySchemas(rows);
       }

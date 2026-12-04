@@ -3,18 +3,16 @@
  * specs and the tests under test/cli/.
  *
  * Command names, module paths, test paths and the coverage threshold are all read
- * from the declared sources — design/requirements.yaml and design/cli-commands.yaml
- * (through design/index.ts), design/test-refs.yaml and cli-contract.yaml — so a
+ * from the declared sources — the Instances of the design (ssot/instances) and cli-contract.yaml — so a
  * change on one side cannot leave this file asserting a stale expectation.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { parseAllDocuments, stringify } from 'yaml';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { globSync } from '../../src/utils/glob.js';
-import { CLICommandModel } from '../../design/_models/cli-command.ts';
-import { TestRefModel } from '../../design/_models/test-ref.ts';
 import {
   acceptanceCriterion,
   cliCommandSpecs,
@@ -22,9 +20,18 @@ import {
   parenthesisedLists,
   repoRoot,
   requirement,
-  specRegistry,
+  requirementSpecs,
   testRefSpecs,
 } from './design-data.ts';
+import { project, validateReport } from '../support/ssot-project.ts';
+
+/** The violations `ssot-contracts validate` reports for the design of this repository, by the Behavior that found them. */
+let designReport: ReturnType<typeof validateReport> | undefined;
+
+function violationsOf(...behaviors: string[]) {
+  designReport ??= validateReport();
+  return designReport.report.violations.filter((v) => behaviors.includes(v.behavior ?? ''));
+}
 
 const CLI_TEST_DIR = 'test/cli';
 
@@ -39,16 +46,7 @@ function scopedCommandNames(text: string): string[] {
   return names;
 }
 
-describe('NFR-012: every CLI command is covered by a test in test/cli/', () => {
-  beforeEach(() => {
-    // The TestRef checker globs test files relative to the working directory.
-    vi.spyOn(process, 'cwd').mockReturnValue(repoRoot);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
+describe('NFR-012: every CLI command is covered by a test in test/cli/', { timeout: 120_000 }, () => {
   it('NFR-012-01 each CLI command the requirement names has a test file in test/cli/', () => {
     for (const name of scopedCommandNames(acceptanceCriterion('NFR-012-01').description)) {
       const testFile = `${CLI_TEST_DIR}/${name}.test.ts`;
@@ -57,23 +55,16 @@ describe('NFR-012: every CLI command is covered by a test in test/cli/', () => {
   });
 
   it('NFR-012-02 describe/it names in test/cli/ mention the requirements the TestRef declares', () => {
-    const model = TestRefModel.instance;
     const cliRefs = testRefSpecs().filter((ref) => ref.source.path.startsWith(`${CLI_TEST_DIR}/`));
     expect(cliRefs.length).toBeGreaterThan(0);
+    const cliRefIds = new Set(cliRefs.map((ref) => ref.id));
 
-    for (const ref of cliRefs) {
-      // The declared checker reports an unmentioned requirement as a warning on
-      // the verifiesRequirements field.
-      const unmentioned = model
-        .check(ref, '')
-        .warnings.filter(
-          (warning) =>
-            warning.field === 'verifiesRequirements' && warning.message.includes('not mentioned'),
-        )
-        .map((warning) => warning.message);
+    // The Behavior testSourceHasNoWarning reports a requirement that the test source does not mention as a warning of the TestRef.
+    const unmentioned = violationsOf('testSourceHasNoWarning')
+      .filter((violation) => cliRefIds.has(violation.instance) && violation.reason.includes('not mentioned'))
+      .map((violation) => `${violation.instance}: ${violation.reason}`);
 
-      expect(unmentioned, ref.id).toEqual([]);
-    }
+    expect(unmentioned).toEqual([]);
   });
 
   it(
@@ -137,15 +128,7 @@ describe('NFR-012: every CLI command is covered by a test in test/cli/', () => {
   );
 });
 
-describe('NFR-013: tests and specifications trace to each other', () => {
-  beforeEach(() => {
-    vi.spyOn(process, 'cwd').mockReturnValue(repoRoot);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
+describe('NFR-013: tests and specifications trace to each other', { timeout: 120_000 }, () => {
   it('NFR-013-01 every test file in test/cli/ is declared by a TestRef', () => {
     const onDisk = globSync(`${CLI_TEST_DIR}/*.test.ts`, { cwd: repoRoot });
     expect(onDisk.length).toBeGreaterThan(0);
@@ -179,48 +162,30 @@ describe('NFR-013: tests and specifications trace to each other', () => {
   });
 
   it('NFR-013-04 every acceptance criterion the coverage checker targets is covered', () => {
-    const result = TestRefModel.instance.checkCoverage(testRefSpecs() as never[], specRegistry());
+    // The checker targets the acceptance criteria whose verification method is test; with none, covering all of them would prove nothing.
+    const targeted = requirementSpecs().flatMap((spec) => spec.acceptanceCriteria ?? []).filter((ac) => ac.verificationMethod === 'test');
+    expect(targeted.length, 'the checker targets no criteria').toBeGreaterThan(0);
 
-    expect(result, 'the TestRef model declares no coverage checker').not.toBeNull();
-    expect(result!.total, 'the checker targets no criteria').toBeGreaterThan(0);
-    expect(result!.uncoveredItems.map((item) => item.id)).toEqual([]);
-    expect(result!.coveragePercent).toBe(100);
+    expect(violationsOf('testsCoverAcceptanceCriteria').map((violation) => violation.reason)).toEqual([]);
   });
 
   it('NFR-013-03 the declared TestRef check succeeds for every TestRef', () => {
-    const model = TestRefModel.instance;
-    const refs = testRefSpecs();
-    expect(refs.length).toBeGreaterThan(0);
+    expect(testRefSpecs().length).toBeGreaterThan(0);
 
-    for (const ref of refs) {
-      const result = model.check(ref, '');
-      expect(result.errors.map((error) => error.message), ref.id).toEqual([]);
-      expect(result.success, ref.id).toBe(true);
-    }
+    const failed = violationsOf('testHasSource', 'testSourceHasNoError').map((violation) => `${violation.instance}: ${violation.reason}`);
+    expect(failed).toEqual([]);
   });
 });
 
-describe('NFR-014: CLI definitions match the contract and the generated program', () => {
-  beforeEach(() => {
-    // checkCLICommand parses the generated program relative to the working directory.
-    vi.spyOn(process, 'cwd').mockReturnValue(repoRoot);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  const MISMATCH_RULES = ['cmd-spec-impl-mismatch', 'cmd-spec-contract-mismatch', 'cmd-impl-without-spec'];
+describe('NFR-014: CLI definitions match the contract and the generated program', { timeout: 120_000 }, () => {
+  const MISMATCH_BEHAVIORS = ['cmdSpecMatchesImplementation', 'cmdSpecMatchesContract', 'implementedCommandsHaveSpecs'];
 
   it('NFR-014-01 every command definition matches the contract and the generated program', () => {
     const specs = cliCommandSpecs();
     expect(specs.length).toBeGreaterThan(0);
 
     // Definition ↔ generated program: parameters, arguments and command set.
-    const mismatches = CLICommandModel.instance
-      .lintAll(specs)
-      .filter((result) => MISMATCH_RULES.includes(result.ruleId));
-    expect(mismatches.map((result) => result.message)).toEqual([]);
+    expect(violationsOf(...MISMATCH_BEHAVIORS).map((violation) => `${violation.instance}: ${violation.reason}`)).toEqual([]);
 
     // Definition ↔ cli-contract.yaml: every contracted command is specified.
     const specNames = specs.map((spec) => spec.name);
@@ -230,27 +195,23 @@ describe('NFR-014: CLI definitions match the contract and the generated program'
   });
 
   it('NFR-014-01 a definition that drifts from the generated program is reported', () => {
-    const [first, ...rest] = cliCommandSpecs();
-    const drifted = {
-      ...first,
-      parameters: [
-        ...first.parameters,
-        {
-          kind: 'option' as const,
-          name: 'not-in-the-implementation',
-          type: 'boolean' as const,
-          description: 'Option the generated program does not declare',
-          required: false,
-        },
-      ],
-    };
+    const [first] = cliCommandSpecs();
+    const drifted = project((directory) => {
+      const file = join(directory, 'ssot', 'instances', 'cli-command.yaml');
+      const documents = parseAllDocuments(readFileSync(file, 'utf-8')).map((document) => document.toJSON() as { id: string; parameters: unknown[] });
+      documents[0]!.parameters.push({
+        kind: 'option',
+        name: 'not-in-the-implementation',
+        type: 'boolean',
+        description: 'Option the generated program does not declare',
+        required: false,
+      });
+      writeFileSync(file, documents.map((document) => stringify(document, { lineWidth: 0 })).join('---\n'));
+    });
 
-    const mismatches = CLICommandModel.instance
-      .lintAll([drifted, ...rest])
-      .filter((result) => result.ruleId === 'cmd-spec-impl-mismatch');
+    const mismatches = validateReport(drifted).report.violations.filter((violation) => MISMATCH_BEHAVIORS.includes(violation.behavior ?? ''));
 
-    expect(mismatches.map((result) => result.message).join('\n')).toContain(
-      'not-in-the-implementation',
-    );
+    expect(mismatches.map((violation) => violation.instance)).toEqual([first!.id]);
+    expect(mismatches.map((violation) => violation.reason).join('\n')).toContain('not-in-the-implementation');
   });
 });

@@ -1,8 +1,29 @@
 // Leaves of the speckeeper Contracts (spec-draft 3.3, Custom Leaf): the processing of speckeeper that the BC vocabulary cannot express
 // (loops, graph search). `bc` reads the signatures only; the bodies are the TypeScript run path.
-// The rules are those of speckeeper at 28c5f3e: RELATION_CONSTRAINTS (src/core/relation.ts), detectCycles (src/core/relation.ts) and
-// checkRelationCycles (src/core/design-lint.ts), the coverage checker of TestRef (design/_models/test-ref.ts).
+// The rules are those of speckeeper's own checks: RELATION_CONSTRAINTS (src/core/relation.ts), detectCycles (src/core/relation.ts) and
+// checkRelationCycles (src/core/design-lint.ts), the coverage of the acceptance criteria by the test references, and the check of the CLI specifications.
 import { leaf } from "behavior-contracts";
+
+/** The two forms in which an element holds its relations: one array of target IDs per type (what the Relations read) and the notes (type, target and description of each relation). */
+export interface RelationRecord {
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: RelationNote[];
+}
+
+export interface RelationNote {
+  type: string;
+  target: string;
+  description?: string;
+}
 
 /** The target of a relation, as the level check reads it. */
 export interface Target {
@@ -106,6 +127,33 @@ const CONSTRAINTS: Record<string, LevelConstraint> = {
 };
 
 export class Speckeeper {
+  /** Where the two forms of the relations of an element disagree: a target without a note, a note without a target, a note of an unknown type. */
+  @leaf static relationNoteProblems(record: RelationRecord): string[] {
+    const targetsOf: Record<string, string[]> = {
+      implements: record.implementsTargets,
+      satisfies: record.satisfiesTargets,
+      refines: record.refinesTargets,
+      verifies: record.verifiesTargets,
+      verifiedBy: record.verifiedByTargets,
+      dependsOn: record.dependsOnTargets,
+      uses: record.usesTargets,
+      includes: record.includesTargets,
+      traces: record.tracesTargets,
+      relatedTo: record.relatedToTargets,
+    };
+    const problems: string[] = [];
+    for (const note of record.relationNotes) {
+      if (targetsOf[note.type] === undefined) problems.push(`note of the unknown type ${note.type} to ${note.target}`);
+    }
+    for (const [type, targets] of Object.entries(targetsOf)) {
+      const noted = record.relationNotes.filter((n) => n.type === type).map((n) => n.target);
+      const left = [...targets].sort().join(",");
+      const right = noted.sort().join(",");
+      if (left !== right) problems.push(`${type}Targets [${left}] and the notes of type ${type} [${right}] differ`);
+    }
+    return problems;
+  }
+
   /** The problems of the relations of one type of one element: a self-reference, a target level the type does not allow, a level direction it does not allow (validateRelationLevel). */
   @leaf static levelProblems(sourceId: string, sourceLevel: string, type: string, targets: Target[]): string[] {
     const constraint = CONSTRAINTS[type];
@@ -223,7 +271,7 @@ export class Speckeeper {
 
   /**
    * The differences between the specification of a command and its implementation: the commander definition in `src/generated/program.ts`
-   * (checkCLICommand and parseCommanderCLI of design/_models/cli-command.ts). Empty when they agree.
+   * (a commander definition parsed with the TypeScript compiler). Empty when they agree.
    */
   @leaf static implementationMismatches(name: string, parameters: Param[]): string[] {
     const impl = parseCommanderCli(path().join(process.cwd(), "src/generated/program.ts")).get(name);
@@ -356,7 +404,7 @@ interface ContractCommand {
 
 const UNRESOLVED = "<unresolved expression>";
 
-/** parseCommanderCLI of design/_models/cli-command.ts: the commands, options and arguments the commander program defines. */
+/** The commands, options and arguments the commander program defines. */
 function parseCommanderCli(filePath: string): Map<string, CommandImpl> {
   const ts = projectRequire("typescript");
   const commands = new Map<string, CommandImpl>();
@@ -450,7 +498,7 @@ function parseCommanderCli(filePath: string): Map<string, CommandImpl> {
   return commands;
 }
 
-/** parseContract of design/_models/cli-command.ts: the commands `cli-contract.yaml` declares, by the name the specification uses. */
+/** The commands `cli-contract.yaml` declares, by the name the specification uses. */
 function parseContract(filePath: string): Map<string, ContractCommand> {
   const yaml = projectRequire("yaml");
   const contract = yaml.parse(fs().readFileSync(filePath, "utf-8")) as { command_sets: Record<string, { commands: Record<string, ContractCommand> }> };

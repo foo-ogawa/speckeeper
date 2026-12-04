@@ -1,0 +1,42 @@
+entries:
+  - model: functional-requirement
+    specs:
+      - id: FR-100
+        name: Lint
+        description: The lint command verifies the consistency of the design.
+        type: functional
+        priority: must
+        acceptanceCriteria:
+          - id: FR-100-01
+            description: lint reports an inconsistent reference
+            verificationMethod: test
+          - id: FR-100-02
+            description: lint output is readable
+            verificationMethod: review
+        relations:
+          - type: satisfies
+            target: UC-001
+            description: Satisfies the use case of verifying the design
+      - id: FR-101
+        name: Build
+        description: The build command writes documents from the design.
+        type: functional
+        priority: should
+        acceptanceCriteria:
+          - id: FR-101-01
+            description: build writes the documents
+            verificationMethod: test
+        relations:
+          - type: satisfies
+            target: UC-002
+  - model: nonfunctional-requirement
+    specs:
+      - id: NFR-001
+        name: Speed
+        description: Every command ends in a few seconds.
+        type: non-functional
+        priority: could
+        acceptanceCriteria:
+          - id: NFR-001-01
+            description: lint of a hundred specifications ends in 5 seconds
+            verificationMethod: demo

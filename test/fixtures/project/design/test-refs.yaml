@@ -1,0 +1,20 @@
+model: test-ref
+specs:
+  - id: TEST-001
+    description: lint command tests
+    source:
+      path: test/cli/lint.test-source.ts
+      framework: vitest
+    verifiesRequirements:
+      - FR-100
+    testCasePatterns:
+      - acceptanceCriteriaId: FR-100-01
+        pattern: FR-100-01
+  - id: TEST-002
+    description: build command tests (FR-100 is declared but the source does not mention it)
+    source:
+      path: test/cli/build.test-source.ts
+      framework: vitest
+    verifiesRequirements:
+      - FR-100
+      - FR-101

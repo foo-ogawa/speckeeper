@@ -249,13 +249,11 @@ export const resolvedDsl: Record<string, unknown> = {
   "artifacts": {
     "spec-definitions": {
       "type": "source",
-      "description": "Design spec definition files (TypeScript DSL and YAML) under design/ and project configuration that loads them.",
+      "description": "The design specifications of speckeeper: the ssot-contracts Instances of the 17 models (ssot/README.md). The aggregate Instance that indexes their IDs is generated.",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
-        "design/**/*.ts",
-        "design/**/*.yaml",
-        "speckeeper.config.ts"
+        "ssot/instances/**/*.yaml"
       ],
       "owner": "spec-quality-reviewer",
       "producers": [],
@@ -276,7 +274,7 @@ export const resolvedDsl: Record<string, unknown> = {
     },
     "ssot-contracts-definitions": {
       "type": "source",
-      "description": "ssot-contracts Contracts, Leaves, Renderer Contracts and templates, the list of models, the conversion of design/ into Instances, and the configuration that binds them (ssot/README.md).",
+      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Leaves, Renderer Contracts and templates, the list of models, the generation of the aggregate Instance, and the configuration that binds them (ssot/README.md).",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
@@ -285,16 +283,22 @@ export const resolvedDsl: Record<string, unknown> = {
         "ssot/leaves/**/*",
         "ssot/renderers/**/*",
         "ssot/models/**/*",
-        "ssot/convert.mjs"
+        "ssot/aggregate.mjs"
+      ],
+      "exclude_patterns": [
+        "ssot/models/design.yaml"
       ]
     },
     "ssot-contracts-generated": {
       "type": "generated-code",
-      "description": "Instances converted from design/ and the documents that ssot-contracts generate writes (placed into docs/ by the ssot_output embed)",
+      "description": "What ssot-contracts writes from the design: the aggregate Instance, the sections placed into docs/ by the ssot_output embed, docs/design, docs/directory-entries.md and specs/.",
       "authority": "generated",
       "path_patterns": [
-        "ssot/instances/**/*",
-        "ssot/generated/**/*"
+        "ssot/models/design.yaml",
+        "ssot/generated/**/*",
+        "docs/design/**/*.md",
+        "docs/directory-entries.md",
+        "specs/**/*.json"
       ]
     },
     "speckeeper-source-code": {
@@ -397,14 +401,6 @@ export const resolvedDsl: Record<string, unknown> = {
       "authority": "canonical",
       "path_patterns": [
         "embeds/**/*.ts"
-      ]
-    },
-    "eslint-rules": {
-      "type": "source",
-      "description": "Custom ESLint rules for design model linting",
-      "authority": "canonical",
-      "path_patterns": [
-        "eslint-rules/**/*"
       ]
     },
     "ci-workflows": {
@@ -1335,7 +1331,7 @@ export const resolvedDsl: Record<string, unknown> = {
     "fileRules": [
       {
         "guardrail_id": "no-spec-modification",
-        "pattern": "design/**/*.yaml",
+        "pattern": "ssot/instances/**/*.yaml",
         "action": "block",
         "message": "Modifying spec definition files is forbidden. spec-quality-reviewer operates in read-only analysis mode."
       },

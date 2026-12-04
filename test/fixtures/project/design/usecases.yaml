@@ -1,0 +1,10 @@
+model: usecase
+specs:
+  - id: UC-001
+    name: Verify the design
+    description: The author verifies that the design is consistent.
+    actor: Author
+  - id: UC-002
+    name: Publish the documents
+    description: The author writes the documents from the design.
+    actor: Author

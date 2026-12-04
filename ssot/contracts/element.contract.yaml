@@ -2,7 +2,7 @@ id: speckeeper.element
 version: 1.0.0
 typeName: Element
 authority: |
-  speckeeper の仕様の要素。全モデル（design/_models の 17 モデル）の Contract の共通の親である。
+  speckeeper の仕様の要素。全モデル（17 モデル）の Contract の共通の親である。
   要素どうしの関係（relations: [{ type, target, description }]）は、種別ごとの配列（<種別>Targets）に変換して持つ。
   種別ごとの Relation の参照先は speckeeper.element で、全モデルの Instance を参照できる（仕様案 5.6）。
 schema:
@@ -153,4 +153,16 @@ behaviors:
         return designMembers.length > 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "the element is not listed in the elements of the design Instance" };
+      }
+  relationNotesAgree:
+    kind: invariant
+    description: 関係を持つ 2 つの形（種別ごとの <種別>Targets と、種別・対象・説明を持つ relationNotes）が一致する。Instance は手で保守するため、片方だけの編集を防ぐ。
+    source: |
+      @behavior static relationNotesAgree(self: Self): Verdict {
+        const record: RelationRecord = { implementsTargets: self.implementsTargets, satisfiesTargets: self.satisfiesTargets, refinesTargets: self.refinesTargets, verifiesTargets: self.verifiesTargets, verifiedByTargets: self.verifiedByTargets, dependsOnTargets: self.dependsOnTargets, usesTargets: self.usesTargets, includesTargets: self.includesTargets, tracesTargets: self.tracesTargets, relatedToTargets: self.relatedToTargets, relationNotes: self.relationNotes };
+        const problems: string[] = Speckeeper.relationNoteProblems(record);
+        const listed: string = Speckeeper.list(problems);
+        return problems.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the relations of the element disagree: " + listed };
       }

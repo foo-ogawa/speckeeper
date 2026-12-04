@@ -1,7 +1,8 @@
 /**
- * FR-605, FR-1017: `check external-ssot` runs the verification logic declared in design/_models/
+ * FR-605, FR-1017: `check external-ssot` runs the verification logic declared in the model definitions
+ * of the example project (test/fixtures/project).
  *
- * Everything the assertions compare against is derived from the design data and
+ * Everything the assertions compare against is derived from the example design data and
  * the model classes themselves — no expected path, message or model list is
  * spelled out here.
  */
@@ -9,15 +10,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkCommand } from '../../src/cli/check.js';
-import { getSpecsFromConfig, type Model } from '../../src/core/model.js';
-import design from '../../design/index.ts';
-import { allModels } from '../../design/_models/index.ts';
-import { CLICommandModel, CLICommandSchema } from '../../design/_models/cli-command.ts';
-import { TestRefModel } from '../../design/_models/test-ref.ts';
-import type { CLICommand } from '../../design/_models/cli-command.ts';
-import type { TestRef } from '../../design/_models/test-ref.ts';
+import { buildRegistryFromConfig, getSpecsFromConfig, type Model } from '../../src/core/model.js';
+import design from '../fixtures/project/design/index.ts';
+import { allModels } from '../fixtures/project/design/_models/index.ts';
+import { CLICommandModel, CLICommandSchema } from '../fixtures/project/design/_models/cli-command.ts';
+import { TestRefModel } from '../fixtures/project/design/_models/test-ref.ts';
+import type { CLICommand } from '../fixtures/project/design/_models/cli-command.ts';
+import type { TestRef } from '../fixtures/project/design/_models/test-ref.ts';
 
-const repoRoot = join(import.meta.dirname, '..', '..');
+/** The example project the checks run against: a project of its own, not the design of speckeeper. */
+const repoRoot = join(import.meta.dirname, '..', 'fixtures', 'project');
 
 type AnyModel = Model<any>;
 
@@ -101,6 +103,16 @@ describe('FR-605: verification logic lives in the _models/ definitions', () => {
 
     expect(result.success).toBe(false);
     expect(result.errors.map((e) => e.message).join('\n')).toContain('no-such-command');
+  });
+
+  it('the coverage checker declared on the TestRef model reports the criteria no test case pattern names', () => {
+    const result = TestRefModel.instance.checkCoverage(specsOf('test-ref') as never[], buildRegistryFromConfig(design.specs));
+
+    expect(result).not.toBeNull();
+    // The criteria of verification method test: FR-100-01 (named by TEST-001) and FR-101-01 (named by no TestRef).
+    expect(result!.total).toBe(2);
+    expect(result!.uncoveredItems.map((item) => item.id)).toEqual(['FR-101-01']);
+    expect(result!.coveragePercent).toBe(50);
   });
 
   it('FR-605-03 check reports exactly what the declared checkers report', async () => {

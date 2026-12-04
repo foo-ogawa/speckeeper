@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: Requirement
 extends: speckeeper.element@1.0.0
 authority: |
-  要件（design/_models/requirement.ts）の共通の親。ID の接頭辞が違う 3 つのモデル（機能要件・非機能要件・制約）が継承する。
+  要件の共通の親。ID の接頭辞が違う 3 つのモデル（機能要件・非機能要件・制約）が継承する。
   ID の形式（reqIdFormat）は接頭辞ごとに子が実装する。親は抽象のため、Instance を持たない。
 schema:
   required: [name, description, type, priority, acceptanceCriteria]

@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: Component
 extends: speckeeper.element@1.0.0
 authority: |
-  アーキテクチャの要素（design/_models/architecture.ts の ComponentModelBase）の共通の親。アクター・外部システム・コンテナの 3 つのモデルが継承する。
+  アーキテクチャの要素の共通の親。アクター・外部システム・コンテナの 3 つのモデルが継承する。
 schema:
   required: [name, type, description, external]
   properties:

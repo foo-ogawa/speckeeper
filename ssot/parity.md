@@ -1,6 +1,6 @@
 # speckeeper の検査の棚卸しと ssot-contracts への対応
 
-ssot-contracts への移行（speckeeper の自己検査を ssot-contracts に移行する issue）の同等性の記録である。移行の元の試験（speckeeper の結果の取得値 `expected/`・文書の埋め込みの期待値 `expected-render/`・mutation の一覧・同等性の試験）は、foo-log-inc/ssot-contracts の `test/fixtures/speckeeper/` と `test/speckeeper*.test.ts` にある。この文書の `test/`・`test/support/` のパスは、そのリポのパスである。speckeeper のリポでは、Contract・Leaf・Renderer Contract・一覧の Instance・変換のスクリプトを `ssot/` に、設定を `ssot.config.yaml` に置き、試験は `test/ssot/ssot-contracts.test.ts` である（`ssot/README.md`）。
+ssot-contracts への移行（speckeeper の自己検査を ssot-contracts に移行する issue）の同等性の記録である。移行の元の試験（speckeeper の結果の取得値 `expected/`・文書の埋め込みの期待値 `expected-render/`・mutation の一覧・同等性の試験）は、foo-log-inc/ssot-contracts の `test/fixtures/speckeeper/` と `test/speckeeper*.test.ts` にある。この文書の `test/`・`test/support/` のパスは、そのリポのパスである。speckeeper のリポでは、Instance（正本）・Contract・Leaf・Renderer Contract・一覧の Instance を `ssot/` に、設定を `ssot.config.yaml` に置き、試験は `test/ssot/ssot-contracts.test.ts` である。移行に使った変換のスクリプト（`design/*.yaml` から Instance への変換）は、Instance を正本にした時点で廃止した（`ssot/README.md`）。
 
 speckeeper が自身の `design/` に対して実行する検査の一覧である。ssot-contracts の Contract の Behavior への移行の同等性を試験するための基礎資料とする。
 

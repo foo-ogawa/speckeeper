@@ -45,14 +45,35 @@ The speckeeper model system is designed with the following structure:
 
 ## Model Definition Examples
 
-Below are examples of models actually defined in the speckeeper project.
+Below are examples of models of the example project that the tests of speckeeper run against (`test/fixtures/project`).
 
 ### CLICommand Model (with External SSOT Checker)
 
-<!--@embedoc:code_snippet file="design/_models/cli-command.ts" start="384" end="503" lang="typescript" title="design/_models/cli-command.ts (excerpt)" no_source="true"-->
-**design/_models/cli-command.ts (excerpt)**
+<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/cli-command.ts" lang="typescript" title="test/fixtures/project/design/_models/cli-command.ts" no_source="true"-->
+**test/fixtures/project/design/_models/cli-command.ts**
 
 ```typescript
+/**
+ * CLI Command Model Definition
+ *
+ * Declares the commands of the example program and checks them against the program source as external SSOT verification.
+ */
+import { z } from 'zod';
+import { Model, RelationSchema } from '../../../../../src/core/model.ts';
+import type { ExternalChecker, CheckResult, ModelLevel } from '../../../../../src/core/model.ts';
+
+export const CLICommandSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1),
+  description: z.string(),
+  relations: z.array(RelationSchema).optional(),
+});
+
+export type CLICommand = z.infer<typeof CLICommandSchema>;
+
+/** The generated program every command specification is checked against */
+const PROGRAM_PATH = 'src/generated/program.ts';
+
 class CLICommandModel extends Model<typeof CLICommandSchema> {
   readonly id = 'cli-command';
   readonly name = 'CLICommand';
@@ -61,118 +82,24 @@ class CLICommandModel extends Model<typeof CLICommandSchema> {
   readonly description = 'Defines CLI command specifications';
   protected modelLevel: ModelLevel = 'L3';
 
-  protected lintRules: LintRule<CLICommand>[] = [
-    {
-      id: 'cmd-has-description',
-      severity: 'error',
-      message: 'Command must have a description (min 5 chars)',
-      check: (spec) => !spec.description || spec.description.length < 5,
-    },
-    arrayMinLength<CLICommand>('examples', 1, 'warning'),
-    {
-      id: 'cmd-has-exit-codes',
-      severity: 'info',
-      message: 'Command should define exit codes',
-      check: (spec) => spec.exitCodes.length === 0,
-    },
-  ];
-
-  protected exporters: Exporter<CLICommand>[] = [
-    {
-      format: 'markdown',
-      index: (specs) => {
-        const lines: string[] = [];
-        lines.push('# CLI Commands');
-        lines.push('');
-        lines.push('| Command | Description |');
-        lines.push('|---------|-------------|');
-        for (const spec of specs) {
-          lines.push(`| ${spec.name} | ${spec.description} |`);
-        }
-        lines.push('');
-        lines.push('---');
-        lines.push('');
-
-        for (const spec of specs) {
-          lines.push(`## ${spec.id}: ${spec.name}`);
-          lines.push('');
-          lines.push(spec.description);
-          lines.push('');
-
-          lines.push('### Usage');
-          lines.push('');
-          lines.push('```bash');
-          if (spec.subCommands.length > 0) {
-            lines.push(`speckeeper ${spec.name} <subcommand> [options]`);
-          } else {
-            lines.push(`speckeeper ${spec.name} [options]`);
-          }
-          lines.push('```');
-          lines.push('');
-
-          if (spec.parameters.length > 0) {
-            lines.push('### Parameters');
-            lines.push('');
-            lines.push('| Name | Kind | Type | Required | Default | Description |');
-            lines.push('|------|------|------|----------|---------|-------------|');
-            for (const p of spec.parameters) {
-              const alias = p.alias ? `-${p.alias}, ` : '';
-              const flag = p.kind === 'option' ? `${alias}--${p.name}` : `<${p.name}>`;
-              const req = p.required ? '✓' : '';
-              const def = p.default !== undefined ? String(p.default) : '-';
-              const type = p.choices?.length ? `${p.type} (${p.choices.join(', ')})` : p.type;
-              lines.push(`| ${flag} | ${p.kind} | ${type} | ${req} | ${def} | ${p.description} |`);
-            }
-            lines.push('');
-          }
-
-          if (spec.subCommands.length > 0) {
-            lines.push('### Subcommands');
-            lines.push('');
-            for (const sub of spec.subCommands) {
-              lines.push(`#### ${sub.name}`);
-              lines.push('');
-              lines.push(sub.description);
-              lines.push('');
-            }
-          }
-
-          if (spec.examples.length > 0) {
-            lines.push('### Examples');
-            lines.push('');
-            lines.push('```bash');
-            lines.push(spec.examples.join('\n'));
-            lines.push('```');
-            lines.push('');
-          }
-
-          if (spec.exitCodes.length > 0) {
-            lines.push('### Exit Codes');
-            lines.push('');
-            lines.push('| Code | Description |');
-            lines.push('|------|-------------|');
-            for (const ec of spec.exitCodes) {
-              lines.push(`| ${ec.code} | ${ec.description} |`);
-            }
-            lines.push('');
-          }
-
-          lines.push('---');
-          lines.push('');
-        }
-
-        return lines.join('\n').replace(/\n---\n\n$/s, '\n');
-      },
-      outputFile: 'design/cli-commands.md',
-    },
-  ];
-
   protected externalChecker: ExternalChecker<CLICommand> = {
     targetType: 'typescript',
     sourcePath: () => PROGRAM_PATH,
-    check: (spec): CheckResult =>
-      checkCLICommand(spec, parseCommanderCLI(join(process.cwd(), PROGRAM_PATH))),
+    check: (spec, externalData): CheckResult => {
+      const declared = String(externalData).includes(`.command('${spec.name}')`);
+      return {
+        success: declared,
+        errors: declared
+          ? []
+          : [{ message: `Command '${spec.name}' is not defined in ${PROGRAM_PATH}`, specId: spec.id, field: 'name' }],
+        warnings: [],
+      };
+    },
   };
+}
+
+export { CLICommandModel };
+
 ```
 <!--@embedoc:end-->
 
@@ -180,29 +107,26 @@ class CLICommandModel extends Model<typeof CLICommandSchema> {
 
 After adding a model, register it in the `allModels` array in `design/_models/index.ts`:
 
-<!--@embedoc:code_snippet file="design/_models/index.ts" start="63" end="81" lang="typescript" title="design/_models/index.ts (excerpt)" no_source="true"-->
-**design/_models/index.ts (excerpt)**
+<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/index.ts" lang="typescript" title="test/fixtures/project/design/_models/index.ts" no_source="true"-->
+**test/fixtures/project/design/_models/index.ts**
 
 ```typescript
+/**
+ * Model registration: every model the project uses, instantiated once (use XXXModel.instance).
+ */
+import { FunctionalRequirementModel, NonFunctionalRequirementModel } from './requirement.ts';
+import { UseCaseModel } from './usecase.ts';
+import { CLICommandModel } from './cli-command.ts';
+import { TestRefModel } from './test-ref.ts';
+
 export const allModels = [
   FunctionalRequirementModel.instance,
   NonFunctionalRequirementModel.instance,
-  ConstraintModel.instance,
   UseCaseModel.instance,
-  ActorModel.instance,
-  TermModel.instance,
-  EntityModel.instance,
-  ActorComponentModel.instance,
-  ExternalSystemModel.instance,
-  ContainerModel.instance,
-  BoundaryModel.instance,
-  LayerModel.instance,
-  RelationModel.instance,
-  ArtifactModel.instance,
-  DirectoryEntryModel.instance,
   CLICommandModel.instance,
   TestRefModel.instance,
 ];
+
 ```
 <!--@embedoc:end-->
 
@@ -361,8 +285,8 @@ Each relation type allows only some levels for its source and target, and `speck
 
 An example implementing both an external SSOT checker and a coverage checker:
 
-<!--@embedoc:code_snippet file="design/_models/test-ref.ts" lang="typescript" title="design/_models/test-ref.ts" no_source="true"-->
-**design/_models/test-ref.ts**
+<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/test-ref.ts" lang="typescript" title="test/fixtures/project/design/_models/test-ref.ts" no_source="true"-->
+**test/fixtures/project/design/_models/test-ref.ts**
 
 ```typescript
 /**
@@ -372,9 +296,9 @@ An example implementing both an external SSOT checker and a coverage checker:
  * Checks test code existence and requirement ID mentions as external SSOT verification.
  */
 import { z } from 'zod';
-import { Model, RelationSchema } from '../../src/core/model.ts';
-import type { LintRule, Exporter, ExternalChecker, CheckResult, CoverageChecker, CoverageResult, ModelLevel } from '../../src/core/model.ts';
-import { arrayMinLength, idFormat, verifyTests } from '../../src/core/dsl/index.ts';
+import { Model, RelationSchema } from '../../../../../src/core/model.ts';
+import type { ExternalChecker, CheckResult, CoverageChecker, CoverageResult, ModelLevel } from '../../../../../src/core/model.ts';
+import { verifyTests } from '../../../../../src/core/dsl/index.ts';
 import { REQUIREMENT_MODEL_IDS } from './requirement.ts';
 
 // ============================================================================
@@ -445,88 +369,6 @@ class TestRefModel extends Model<typeof TestRefSchema> {
   readonly description = 'Test reference (association between test code and requirements)';
   readonly externalSsotType = 'Test Code';
   protected modelLevel: ModelLevel = 'L3';
-
-  protected lintRules: LintRule<TestRef>[] = [
-    arrayMinLength<TestRef>('verifiesRequirements', 1),
-    {
-      id: 'test-has-source',
-      severity: 'error',
-      message: 'TestRef must have a test source path',
-      check: (spec) => !spec.source?.path,
-    },
-    idFormat<TestRef>('TEST'),
-    {
-      id: 'test-has-patterns',
-      severity: 'info',
-      message: 'TestRef should have test case patterns for specific requirement verification',
-      check: (spec) => !spec.testCasePatterns || spec.testCasePatterns.length === 0,
-    },
-  ];
-
-  protected exporters: Exporter<TestRef>[] = [
-    {
-      format: 'markdown',
-      index: (specs) => {
-        const lines: string[] = [];
-        lines.push('# Test Reference List');
-        lines.push('');
-        lines.push('| ID | Description | Framework | Requirements Count |');
-        lines.push('|----|-------------|-----------|-------------------|');
-        for (const spec of specs) {
-          lines.push(
-            `| ${spec.id} | ${spec.description} | ${spec.source.framework} | ${spec.verifiesRequirements.length} |`,
-          );
-        }
-        lines.push('');
-        lines.push('---');
-        lines.push('');
-
-        for (const spec of specs) {
-          lines.push(`## ${spec.id}: ${spec.description}`);
-          lines.push('');
-          lines.push('### Test Source');
-          lines.push('');
-          lines.push(`- **Path**: \`${spec.source.path}\``);
-          lines.push(`- **Framework**: ${spec.source.framework}`);
-          if (spec.source.resultPath) {
-            lines.push(`- **Result JSON**: \`${spec.source.resultPath}\``);
-          }
-          lines.push('');
-
-          lines.push('### Verified Requirements');
-          lines.push('');
-          for (const reqId of spec.verifiesRequirements) {
-            lines.push(`- ${reqId}`);
-          }
-          lines.push('');
-
-          if (spec.implementsCommand) {
-            lines.push('### Implemented Command');
-            lines.push('');
-            lines.push(`- ${spec.implementsCommand}`);
-            lines.push('');
-          }
-
-          if (spec.testCasePatterns && spec.testCasePatterns.length > 0) {
-            lines.push('### Test Case Patterns');
-            lines.push('');
-            lines.push('| Acceptance Criteria ID | Pattern | Description |');
-            lines.push('|------------------------|---------|-------------|');
-            for (const p of spec.testCasePatterns) {
-              lines.push(`| ${p.acceptanceCriteriaId} | \`${p.pattern}\` | ${p.description || '-'} |`);
-            }
-            lines.push('');
-          }
-
-          lines.push('---');
-          lines.push('');
-        }
-
-        return lines.join('\n').replace(/\n---\n\n$/s, '\n');
-      },
-      outputFile: 'design/test-refs.md',
-    },
-  ];
 
   protected externalChecker: ExternalChecker<TestRef> = {
     targetType: 'test',
@@ -604,7 +446,7 @@ class TestRefModel extends Model<typeof TestRefSchema> {
    * Verifies that Requirement acceptanceCriteria (verificationMethod: 'test')
    * are covered by TestRef.testCasePatterns.
    * 
-   * Note: verificationMethod is a property defined in design/_models/requirement.ts
+   * Note: verificationMethod is a property defined in requirement.ts
    */
   protected coverageChecker: CoverageChecker<TestRef> = {
     targetModel: 'requirement',
@@ -639,7 +481,7 @@ class TestRefModel extends Model<typeof TestRefSchema> {
       for (const req of requirements) {
         if (!req.acceptanceCriteria) continue;
         for (const ac of req.acceptanceCriteria) {
-          // design/ specific: only target verificationMethod: 'test'
+          // only target verificationMethod: 'test'
           if (ac.verificationMethod === 'test') {
             testableACs.push({
               id: ac.id,

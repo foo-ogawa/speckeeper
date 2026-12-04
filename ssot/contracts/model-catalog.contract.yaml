@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: ModelCatalog
 authority: |
   model の一覧の集約の Instance（ID は models）。文書の一覧表は、段階（L0 から L3）の順に model を並べる。
-  test/fixtures/speckeeper/models に手で保守する Instance にする。
+  ssot/models に手で保守する Instance にする。
 schema:
   type: object
   required: [id, models]

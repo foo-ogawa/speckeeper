@@ -1,7 +1,6 @@
-// Leaves of the documents that speckeeper writes with `embedoc build` (embeds/model-data.ts, embeds/model-list.ts, the renderers of design/_models):
-// they put the Instances into the order and the groups the documents show (filtering, sorting, grouping, numbering, the tree drawing). They do not
-// produce text: the layout is the handlebars template of the Renderer Contract (test/fixtures/speckeeper/renderers). `bc` reads the signatures only;
-// the bodies are the TypeScript run path. The rules are those of speckeeper at 28c5f3e.
+// Leaves of the sections of the documents that `embedoc build` places into docs/ (the ssot_output embed, ssot/generated/): they put the Instances into the order
+// and the groups the documents show (filtering, sorting, grouping, numbering, the tree drawing). They do not produce text: the layout is the handlebars
+// template of the Renderer Contract (ssot/renderers). `bc` reads the signatures only; the bodies are the TypeScript run path.
 import { leaf } from "behavior-contracts";
 
 export interface AcceptanceCriterion {
