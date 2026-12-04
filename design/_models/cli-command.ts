@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { Model, RelationSchema } from '../../src/core/model.ts';
-import type { LintRule, Exporter, ExternalChecker, CheckResult, ModelLevel, Renderer, RenderContext } from '../../src/core/model.ts';
+import type { LintRule, Exporter, ExternalChecker, CheckResult, ModelLevel } from '../../src/core/model.ts';
 import { arrayMinLength } from '../../src/core/dsl/index.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -537,94 +537,7 @@ class CLICommandModel extends Model<typeof CLICommandSchema> {
     return results;
   }
 
-  protected renderers: Renderer<CLICommand>[] = [
-    {
-      format: 'table',
-      render: (specs, ctx) => renderCommandTable(specs, ctx),
-    },
-    {
-      format: 'list',
-      render: (specs, _ctx) => renderCommandList(specs),
-    },
-    {
-      format: 'ci-list',
-      render: (specs, _ctx) => renderCIList(specs),
-    },
-    {
-      format: 'ci-table',
-      render: (specs, ctx) => renderCITable(specs, ctx),
-    },
-  ];
 }
 
 // Singleton instance
 export { CLICommandModel };
-
-// ============================================================================
-// Rendering Helper Functions
-// ============================================================================
-
-/**
- * Command table format
- */
-function renderCommandTable(commands: CLICommand[], ctx: RenderContext): string {
-  const headers = ['Command', 'Description'];
-  const rows = commands.map(cmd => [
-    `\`${cmd.name}\``,
-    cmd.description,
-  ]);
-  return ctx.markdown.table(headers, rows);
-}
-
-/**
- * Command list format
- */
-function renderCommandList(commands: CLICommand[]): string {
-  const lines = commands.map(cmd => `- \`${cmd.name}\`: ${cmd.description}`);
-  return lines.join('\n');
-}
-
-/**
- * CI step list format
- */
-function renderCIList(commands: CLICommand[]): string {
-  const ciCommands = commands
-    .filter(cmd => cmd.ciStep?.enabled)
-    .sort((a, b) => (a.ciStep?.order ?? 99) - (b.ciStep?.order ?? 99));
-  
-  const lines = [
-    '- Execute the following in GitHub Actions (or equivalent)',
-  ];
-  
-  for (const cmd of ciCommands) {
-    const stepName = cmd.ciStep?.subCommand 
-      ? `${cmd.name} ${cmd.ciStep.subCommand}`
-      : cmd.name;
-    lines.push(`  - \`${stepName}\` (${cmd.ciStep?.description || cmd.description})`);
-  }
-  
-  return lines.join('\n');
-}
-
-/**
- * CI step table format
- */
-function renderCITable(commands: CLICommand[], ctx: RenderContext): string {
-  const ciCommands = commands
-    .filter(cmd => cmd.ciStep?.enabled)
-    .sort((a, b) => (a.ciStep?.order ?? 99) - (b.ciStep?.order ?? 99));
-  
-  const headers = ['Order', 'Command', 'Description'];
-  const rows = ciCommands.map(cmd => {
-    const stepName = cmd.ciStep?.subCommand 
-      ? `${cmd.name} ${cmd.ciStep.subCommand}`
-      : cmd.name;
-    return [
-      String(cmd.ciStep?.order || '-'),
-      `\`${stepName}\``,
-      cmd.ciStep?.description || cmd.description,
-    ];
-  });
-  
-  return ctx.markdown.table(headers, rows);
-}

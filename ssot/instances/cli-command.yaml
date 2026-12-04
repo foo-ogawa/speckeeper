@@ -1,0 +1,1348 @@
+id: CMD-BUILD
+level: L3
+name: build
+description: Generate human-readable (docs/) and machine-readable (specs/) artifacts from TS models
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: Base directory the docs/ and specs/ trees are written under
+    required: false
+    default: .
+  - kind: option
+    name: verbose
+    alias: v
+    type: boolean
+    description: Show detailed output
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-300
+  - FR-301
+  - FR-302
+examples:
+  - speckeeper build
+  - speckeeper build --output ./dist
+exitCodes:
+  - code: 0
+    description: Success
+  - code: 1
+    description: Generation error
+ciStep:
+  enabled: true
+  order: 2
+  description: Generate docs/specs
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-LINT
+level: L3
+name: lint
+description: Validate TS model consistency and integrity
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: phase
+    alias: p
+    type: enum
+    description: Phase gate (prohibit TBD at specified phase)
+    required: false
+    choices:
+      - REQ
+      - HLD
+      - LLD
+      - OPS
+  - kind: option
+    name: strict
+    alias: s
+    type: boolean
+    description: Strict mode (treat warnings as errors)
+    required: false
+    default: "false"
+  - kind: option
+    name: format
+    alias: f
+    type: enum
+    description: Output format
+    required: false
+    choices:
+      - text
+      - json
+      - github
+    default: text
+subCommands: []
+relatedRequirements:
+  - FR-400
+  - FR-401
+  - FR-402
+examples:
+  - speckeeper lint
+  - speckeeper lint --phase LLD
+  - speckeeper lint --strict
+  - speckeeper lint --format json
+exitCodes:
+  - code: 0
+    description: No issues
+  - code: 1
+    description: Errors found, or warnings with --strict
+ciStep:
+  enabled: true
+  order: 1
+  description: Design consistency
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-DRIFT
+level: L3
+name: drift
+description: Detect differences between generated docs/specs/ and committed files
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: update
+    alias: u
+    type: boolean
+    description: Auto-update if differences exist
+    required: false
+    default: "false"
+  - kind: option
+    name: format
+    alias: f
+    type: enum
+    description: Output format
+    required: false
+    choices:
+      - text
+      - json
+      - diff
+    default: text
+  - kind: option
+    name: fail-on-drift
+    type: boolean
+    description: Exit with code 1 if drift is detected (for CI)
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-500
+examples:
+  - speckeeper drift
+  - speckeeper drift --update
+  - speckeeper drift --format diff
+  - speckeeper drift --fail-on-drift
+exitCodes:
+  - code: 0
+    description: No differences
+  - code: 1
+    description: Differences found (manual edits detected)
+ciStep:
+  enabled: true
+  order: 3
+  description: Detect manual edits to artifacts
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-CHECK
+level: L3
+name: check
+description: Check consistency with external SSOT (OpenAPI/DDL/IaC)
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: argument
+    name: type
+    type: string
+    description: Source type to scan, the type of a configured source, or all (the default)
+    required: false
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: strict
+    type: boolean
+    description: Treat warnings as errors
+    required: false
+    default: "false"
+  - kind: option
+    name: verbose
+    alias: v
+    type: boolean
+    description: Show detailed output
+    required: false
+    default: "false"
+  - kind: option
+    name: coverage
+    type: boolean
+    description: Check if all testable acceptance criteria are covered by TestRefs
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-600
+  - FR-601
+  - FR-602
+  - FR-603
+examples:
+  - speckeeper check
+  - speckeeper check openapi
+  - speckeeper check annotation --verbose
+  - speckeeper check --coverage
+exitCodes:
+  - code: 0
+    description: Consistency OK
+  - code: 1
+    description: Consistency error, or an external SSOT file not found
+ciStep:
+  enabled: true
+  order: 4
+  description: External SSOT consistency check
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-INIT
+level: L3
+name: init
+description: Initialize a new speckeeper project with starter templates
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: force
+    alias: F
+    type: boolean
+    description: Overwrite existing files
+    required: false
+    default: "false"
+  - kind: option
+    name: format
+    type: enum
+    description: "Spec data format: ts (default) or yaml"
+    required: false
+    choices:
+      - ts
+      - yaml
+    default: ts
+subCommands: []
+relatedRequirements:
+  - FR-105
+examples:
+  - speckeeper init
+  - speckeeper init --force
+  - speckeeper init --format yaml
+exitCodes:
+  - code: 0
+    description: Initialization successful
+  - code: 1
+    description: Initialization error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-NEW
+level: L3
+name: new
+description: Create a new element with auto-generated ID
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: argument
+    name: type
+    type: string
+    description: Element type to create, the ID of a model the config registers
+    required: true
+  - kind: option
+    name: name
+    alias: n
+    type: string
+    description: Name of the element
+    required: false
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: Output directory path
+    required: false
+  - kind: option
+    name: dry-run
+    type: boolean
+    description: Preview generated file content without writing
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-104
+examples:
+  - speckeeper new requirement --name "User Login"
+  - speckeeper new entity --dry-run
+exitCodes:
+  - code: 0
+    description: Element created
+  - code: 1
+    description: Creation error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-SCAFFOLD
+level: L3
+name: scaffold
+description: Generate _models/ from a mermaid flowchart definition
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: source
+    alias: s
+    type: path
+    description: Path to Markdown file containing mermaid flowchart
+    required: true
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: Output directory
+    required: false
+    default: design/
+  - kind: option
+    name: force
+    alias: F
+    type: boolean
+    description: Overwrite existing files
+    required: false
+    default: "false"
+  - kind: option
+    name: dry-run
+    type: boolean
+    description: Preview generated files without writing
+    required: false
+    default: "false"
+  - kind: option
+    name: format
+    type: enum
+    description: "Spec data format: ts (default) or yaml"
+    required: false
+    choices:
+      - ts
+      - yaml
+    default: ts
+subCommands: []
+relatedRequirements:
+  - FR-106
+examples:
+  - speckeeper scaffold --source requirements.md
+  - speckeeper scaffold -s spec.md --dry-run
+  - speckeeper scaffold --source arch.md --format yaml
+exitCodes:
+  - code: 0
+    description: Scaffold successful
+  - code: 1
+    description: Scaffold error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-AUDIT-REQ
+level: L3
+name: audit-requirements
+description: Semantic requirement quality audit via LLM (verifiability, ambiguity, granularity, terminology, design-mixing)
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: adapter
+    alias: a
+    type: enum
+    description: SDK adapter for LLM execution
+    required: false
+    choices:
+      - claude
+      - openai
+      - gemini
+      - mock
+  - kind: option
+    name: model
+    type: string
+    description: LLM model override
+    required: false
+  - kind: option
+    name: fail-on
+    type: enum
+    description: Minimum severity for non-zero exit
+    required: false
+    choices:
+      - warning
+      - error
+      - critical
+    default: error
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: Write result to file instead of stdout
+    required: false
+  - kind: option
+    name: report-format
+    type: enum
+    description: Output format for audit report
+    required: false
+    choices:
+      - json
+      - text
+      - yaml
+    default: json
+  - kind: option
+    name: log-file
+    alias: l
+    type: path
+    description: Write agent progress log to this file path
+    required: false
+  - kind: option
+    name: show-prompt
+    type: boolean
+    description: Display constructed LLM prompt on stderr
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1100
+examples:
+  - speckeeper audit-requirements
+  - speckeeper audit-requirements --adapter openai --show-prompt
+  - speckeeper audit-requirements --report-format json --output audit.json
+exitCodes:
+  - code: 0
+    description: No blocking findings
+  - code: 1
+    description: Unexpected error
+  - code: 2
+    description: Configuration or input error
+  - code: 10
+    description: Completed with blocking findings
+  - code: 11
+    description: Runtime dependency missing
+  - code: 12
+    description: LLM provider or adapter error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-PROPOSE-TRACE
+level: L3
+name: propose-trace-links
+description: Propose candidate traceability links between specs with confidence scores and rationale
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: adapter
+    alias: a
+    type: enum
+    description: SDK adapter for LLM execution
+    required: false
+    choices:
+      - claude
+      - openai
+      - gemini
+      - mock
+  - kind: option
+    name: model
+    type: string
+    description: LLM model override
+    required: false
+  - kind: option
+    name: fail-on
+    type: enum
+    description: Minimum severity for non-zero exit
+    required: false
+    choices:
+      - warning
+      - error
+      - critical
+    default: error
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: Write result to file instead of stdout
+    required: false
+  - kind: option
+    name: report-format
+    type: enum
+    description: Output format for report
+    required: false
+    choices:
+      - json
+      - text
+      - yaml
+    default: json
+  - kind: option
+    name: log-file
+    alias: l
+    type: path
+    description: Write agent progress log to this file path
+    required: false
+  - kind: option
+    name: show-prompt
+    type: boolean
+    description: Display constructed LLM prompt on stderr
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1101
+examples:
+  - speckeeper propose-trace-links
+  - speckeeper propose-trace-links --adapter claude --report-format json
+  - speckeeper propose-trace-links --show-prompt
+exitCodes:
+  - code: 0
+    description: No blocking findings
+  - code: 1
+    description: Unexpected error
+  - code: 2
+    description: Configuration or input error
+  - code: 10
+    description: Completed with blocking findings
+  - code: 11
+    description: Runtime dependency missing
+  - code: 12
+    description: LLM provider or adapter error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-EXPLAIN-IMPACT
+level: L3
+name: explain-impact
+description: Translate impact analysis JSON (from stdin) into human-readable explanation for PM/executive audiences
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: adapter
+    alias: a
+    type: enum
+    description: SDK adapter for LLM execution
+    required: false
+    choices:
+      - claude
+      - openai
+      - gemini
+      - mock
+  - kind: option
+    name: model
+    type: string
+    description: LLM model override
+    required: false
+  - kind: option
+    name: fail-on
+    type: enum
+    description: Minimum severity for non-zero exit
+    required: false
+    choices:
+      - warning
+      - error
+      - critical
+    default: error
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: Write result to file instead of stdout
+    required: false
+  - kind: option
+    name: report-format
+    type: enum
+    description: Output format for report
+    required: false
+    choices:
+      - json
+      - text
+      - yaml
+    default: json
+  - kind: option
+    name: log-file
+    alias: l
+    type: path
+    description: Write agent progress log to this file path
+    required: false
+  - kind: option
+    name: show-prompt
+    type: boolean
+    description: Display constructed LLM prompt on stderr
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1102
+examples:
+  - speckeeper impact FR-001 --format json | speckeeper explain-impact
+  - speckeeper impact ENT-ORDER --format json | speckeeper explain-impact --adapter claude
+exitCodes:
+  - code: 0
+    description: Explanation completed
+  - code: 1
+    description: Unexpected error
+  - code: 2
+    description: Input error (no input on stdin, or an invalid argument)
+  - code: 10
+    description: Completed with blocking findings
+  - code: 11
+    description: Runtime dependency missing
+  - code: 12
+    description: LLM provider or adapter error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-PROPOSE-AC
+level: L3
+name: propose-acceptance-criteria
+description: Propose testable acceptance criteria in Given/When/Then format for specified specs
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: argument
+    name: specIds
+    type: string
+    description: Spec IDs to propose criteria for (defaults to all)
+    required: false
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: adapter
+    alias: a
+    type: enum
+    description: SDK adapter for LLM execution
+    required: false
+    choices:
+      - claude
+      - openai
+      - gemini
+      - mock
+  - kind: option
+    name: model
+    type: string
+    description: LLM model override
+    required: false
+  - kind: option
+    name: fail-on
+    type: enum
+    description: Minimum severity for non-zero exit
+    required: false
+    choices:
+      - warning
+      - error
+      - critical
+    default: error
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: Write result to file instead of stdout
+    required: false
+  - kind: option
+    name: report-format
+    type: enum
+    description: Output format for report
+    required: false
+    choices:
+      - json
+      - text
+      - yaml
+    default: json
+  - kind: option
+    name: log-file
+    alias: l
+    type: path
+    description: Write agent progress log to this file path
+    required: false
+  - kind: option
+    name: show-prompt
+    type: boolean
+    description: Display constructed LLM prompt on stderr
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1103
+examples:
+  - speckeeper propose-acceptance-criteria
+  - speckeeper propose-acceptance-criteria FR-001 FR-002
+  - speckeeper propose-acceptance-criteria --adapter gemini --show-prompt
+exitCodes:
+  - code: 0
+    description: No blocking findings
+  - code: 1
+    description: Unexpected error
+  - code: 2
+    description: Configuration or input error
+  - code: 10
+    description: Completed with blocking findings
+  - code: 11
+    description: Runtime dependency missing
+  - code: 12
+    description: LLM provider or adapter error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-REVIEW
+level: L3
+name: review
+description: Judge the declared review checks per target with an LLM and record the judgments; only targets whose record is missing or stale are judged
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: check
+    type: array
+    description: Judge only these checks
+    required: false
+  - kind: option
+    name: target
+    type: array
+    description: Judge only these targets
+    required: false
+  - kind: option
+    name: adapter
+    type: enum
+    description: SDK adapter for LLM execution (default from review.adapter, else claude)
+    required: false
+    choices:
+      - claude
+      - openai
+      - gemini
+      - mock
+  - kind: option
+    name: model
+    type: string
+    description: LLM model override
+    required: false
+  - kind: option
+    name: concurrency
+    type: number
+    description: Number of targets judged in parallel
+    required: false
+    default: "2"
+  - kind: option
+    name: force
+    type: boolean
+    description: Judge every selected target, fresh or not
+    required: false
+    default: "false"
+  - kind: option
+    name: dry-run
+    type: boolean
+    description: List the targets to judge and to skip with their reasons and the estimated tokens, without calling the LLM
+    required: false
+    default: "false"
+  - kind: option
+    name: show-packet
+    type: boolean
+    description: Print the packets of the selected targets without calling the LLM
+    required: false
+    default: "false"
+  - kind: option
+    name: require-judge
+    type: boolean
+    description: Exit 14 instead of skipping when no LLM credentials are available
+    required: false
+    default: "false"
+  - kind: option
+    name: allow-api-key
+    type: boolean
+    description: Allow API-key billing for this run even when review.allowApiKey is false
+    required: false
+    default: "false"
+  - kind: option
+    name: max-targets
+    type: number
+    description: Judge at most this many targets in this run
+    required: false
+  - kind: option
+    name: prune
+    type: boolean
+    description: Remove records whose check or target no longer exists
+    required: false
+    default: "false"
+  - kind: option
+    name: emit
+    type: path
+    description: Write the packets of the targets to judge into this directory instead of calling the LLM
+    required: false
+  - kind: option
+    name: format
+    alias: f
+    type: enum
+    description: Output format
+    required: false
+    choices:
+      - text
+      - json
+    default: text
+  - kind: option
+    name: show-prompt
+    type: boolean
+    description: Same as --show-packet (the flag every LLM command carries)
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1200
+  - FR-1202
+  - FR-1203
+  - FR-1204
+  - FR-1206
+  - FR-1207
+  - FR-1210
+examples:
+  - speckeeper review
+  - speckeeper review --dry-run
+  - speckeeper review --check req-verifiability --target REQ-012 --force
+  - speckeeper review --emit review-packets
+  - speckeeper review --prune
+exitCodes:
+  - code: 0
+    description: Review completed, or skipped because no LLM credentials are available
+  - code: 1
+    description: Configuration error, or a target whose output stayed invalid after one correction
+  - code: 11
+    description: Runtime dependency missing (@aaac/runtime)
+  - code: 12
+    description: LLM provider or adapter error, including usage limits; records already written are kept
+  - code: 13
+    description: An API key would be used while review.allowApiKey is false
+  - code: 14
+    description: --require-judge was given and no LLM credentials are available
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-REVIEW-INGEST
+level: L3
+name: review.ingest
+description: Record externally produced review results whose packet hash is current
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: argument
+    name: dir
+    type: path
+    description: Directory holding the results
+    required: true
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+subCommands: []
+relatedRequirements:
+  - FR-1210
+examples:
+  - speckeeper review ingest review-packets
+exitCodes:
+  - code: 0
+    description: Every result was recorded
+  - code: 1
+    description: A result was rejected, or a configuration error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-REVIEW-REBASELINE
+level: L3
+name: review.rebaseline
+description: Accept stale records as current without calling the LLM, keeping their findings and recording the reason
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: reason
+    type: string
+    description: Why the change cannot affect the verdict (recorded)
+    required: true
+  - kind: option
+    name: check
+    type: array
+    description: Rebaseline only these checks
+    required: false
+  - kind: option
+    name: target
+    type: array
+    description: Rebaseline only these targets
+    required: false
+  - kind: option
+    name: dry-run
+    type: boolean
+    description: List the targets to rebaseline and their changed inputs without writing
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1212
+examples:
+  - speckeeper review rebaseline --reason "fix a typo in the prompt" --check req-verifiability
+exitCodes:
+  - code: 0
+    description: Rebaseline completed
+  - code: 1
+    description: Configuration error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-CONVERT
+level: L3
+name: convert
+description: Convert a TS spec data file to YAML format
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: argument
+    name: file
+    type: path
+    description: Path to TS spec data file
+    required: true
+  - kind: option
+    name: output
+    alias: o
+    type: path
+    description: "Output file path (default: same name with .yaml extension)"
+    required: false
+  - kind: option
+    name: dry-run
+    alias: n
+    type: boolean
+    description: Preview conversion without writing
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1104
+examples:
+  - speckeeper convert design/glossary.ts
+  - speckeeper convert design/requirements.ts --output reqs.yaml
+  - speckeeper convert design/glossary.ts --dry-run
+exitCodes:
+  - code: 0
+    description: Conversion successful
+  - code: 1
+    description: Conversion error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-IMPACT
+level: L3
+name: impact
+description: Analyze the change impact scope of a specified ID
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: argument
+    name: id
+    type: string
+    description: ID to analyze
+    required: true
+    example: REQ-001
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+  - kind: option
+    name: depth
+    alias: d
+    type: number
+    description: Analysis depth (reference tracking level)
+    required: false
+    default: "3"
+  - kind: option
+    name: direction
+    type: enum
+    description: Analysis direction
+    required: false
+    choices:
+      - upstream
+      - downstream
+      - both
+    default: both
+  - kind: option
+    name: format
+    alias: f
+    type: enum
+    description: Output format
+    required: false
+    choices:
+      - text
+      - json
+      - mermaid
+    default: text
+subCommands: []
+relatedRequirements:
+  - FR-700
+  - FR-701
+examples:
+  - speckeeper impact REQ-001
+  - speckeeper impact ENT-ORDER --depth 5
+  - speckeeper impact COMP-API --direction downstream
+  - speckeeper impact UC-001 --format mermaid
+exitCodes:
+  - code: 0
+    description: Analysis successful
+  - code: 1
+    description: Target ID not found
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-INSIGHTS
+level: L3
+name: insights
+description: Export spec relation edges as ExternalInsight JSON
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: format
+    alias: f
+    type: enum
+    description: Output format (json only)
+    required: false
+    choices:
+      - json
+    default: json
+  - kind: option
+    name: project-root
+    type: path
+    description: Project root directory containing speckeeper.config
+    required: false
+    default: .
+  - kind: option
+    name: config
+    alias: c
+    type: path
+    description: Path to config file
+    required: false
+subCommands: []
+relatedRequirements:
+  - FR-701
+  - FR-800
+examples:
+  - speckeeper insights
+  - speckeeper insights --format json
+  - speckeeper insights --format json --project-root .
+exitCodes:
+  - code: 0
+    description: ExternalInsight JSON emitted to stdout
+  - code: 1
+    description: Export failed (config error or internal error)
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-AGENTS
+level: L3
+name: agents
+description: Output the full resolved agent DSL as structured data
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: format
+    alias: F
+    type: enum
+    description: Output format
+    required: false
+    choices:
+      - yaml
+      - json
+    default: yaml
+subCommands: []
+relatedRequirements:
+  - FR-1100
+  - FR-1101
+  - FR-1102
+  - FR-1103
+examples:
+  - speckeeper agents
+  - speckeeper agents --format json
+exitCodes:
+  - code: 0
+    description: Resolved DSL emitted to stdout
+  - code: 1
+    description: Failed to load embedded DSL
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-EXTRACT
+level: L3
+name: extract
+description: Extract the contract specification for this CLI tool
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: argument
+    name: commands
+    type: string
+    description: Command IDs to extract, in dot notation
+    required: false
+    example: speckeeper.lint
+  - kind: option
+    name: all
+    alias: a
+    type: boolean
+    description: Extract all commands
+    required: false
+    default: "false"
+  - kind: option
+    name: include-meta
+    type: boolean
+    description: Include extraction metadata
+    required: false
+    default: "true"
+  - kind: option
+    name: no-include-meta
+    type: boolean
+    description: Leave out the extraction metadata
+    required: false
+  - kind: option
+    name: format
+    alias: F
+    type: enum
+    description: Output format
+    required: false
+    choices:
+      - yaml
+      - json
+    default: yaml
+subCommands: []
+relatedRequirements:
+  - NFR-014
+examples:
+  - speckeeper extract --all
+  - speckeeper extract --all --format json
+  - speckeeper extract speckeeper.lint
+exitCodes:
+  - code: 0
+    description: Contract specification emitted to stdout
+  - code: 2
+    description: Neither command IDs nor --all was specified
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

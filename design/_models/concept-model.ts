@@ -3,7 +3,7 @@
  */
 import { z } from 'zod';
 import { Model, RelationSchema } from '../../src/core/model.ts';
-import type { LintRule, Exporter, CoverageChecker, CoverageResult, ModelLevel, Renderer, RenderContext } from '../../src/core/model.ts';
+import type { LintRule, Exporter, CoverageChecker, CoverageResult, ModelLevel } from '../../src/core/model.ts';
 import { arrayMinLength } from '../../src/core/dsl/index.ts';
 
 // ============================================================================
@@ -193,20 +193,6 @@ class EntityModel extends Model<typeof EntitySchema> {
     },
   };
 
-  // ============================================================================
-  // Renderers (for embeds)
-  // ============================================================================
-
-  protected renderers: Renderer<Entity>[] = [
-    {
-      format: 'entity-table',
-      render: (specs, ctx) => renderEntityTable(specs, ctx),
-    },
-    {
-      format: 'detail',
-      render: (specs, _ctx) => specs.length > 0 ? renderEntityDetail(specs[0]) : '*No matching entity found*',
-    },
-  ];
 }
 
 export { EntityModel };
@@ -340,47 +326,4 @@ function entityJsonSchema(entity: Entity): EntityJsonSchema {
   }
 
   return schema;
-}
-
-// ============================================================================
-// Rendering Helper Functions
-// ============================================================================
-
-/**
- * Entity table format
- */
-function renderEntityTable(entities: Entity[], ctx: RenderContext): string {
-  const headers = ['ID', 'Entity Name', 'Attribute Count', 'Description'];
-  const rows = entities.map(e => [
-    e.id,
-    `**${e.name}**`,
-    String(e.attributes.length),
-    e.description.slice(0, 60) + (e.description.length > 60 ? '...' : ''),
-  ]);
-  return ctx.markdown.table(headers, rows);
-}
-
-/**
- * Entity detail format (including attribute list)
- */
-function renderEntityDetail(entity: Entity): string {
-  const lines: string[] = [];
-  lines.push(`### ${entity.id}: ${entity.name}`);
-  lines.push('');
-  lines.push(entity.description);
-  lines.push('');
-  
-  if (entity.attributes.length > 0) {
-    lines.push('**Attributes:**');
-    lines.push('');
-    lines.push('| Attribute | Type | Required | Description |');
-    lines.push('|-----------|------|----------|-------------|');
-    for (const attr of entity.attributes) {
-      const required = attr.required ? '✓' : '';
-      lines.push(`| ${attr.name} | ${attr.type} | ${required} | ${attr.description || '-'} |`);
-    }
-    lines.push('');
-  }
-  
-  return lines.join('\n');
 }

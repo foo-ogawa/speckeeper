@@ -1,0 +1,93 @@
+# ssot-contracts: the Contracts, the Instances and the generated outputs that speckeeper checks about itself and writes into docs/ (ssot/README.md).
+contracts:
+  - ssot/contracts
+instances:
+  - files: [ssot/instances/functional-requirement.yaml]
+    contract: speckeeper.functional-requirement@1.0.0
+  - files: [ssot/instances/nonfunctional-requirement.yaml]
+    contract: speckeeper.nonfunctional-requirement@1.0.0
+  - files: [ssot/instances/constraint.yaml]
+    contract: speckeeper.constraint@1.0.0
+  - files: [ssot/instances/usecase.yaml]
+    contract: speckeeper.usecase@1.0.0
+  - files: [ssot/instances/actor.yaml]
+    contract: speckeeper.actor@1.0.0
+  - files: [ssot/instances/term.yaml]
+    contract: speckeeper.term@1.0.0
+  - files: [ssot/instances/entity.yaml]
+    contract: speckeeper.entity@1.0.0
+  - files: [ssot/instances/actor-component.yaml]
+    contract: speckeeper.actor-component@1.0.0
+  - files: [ssot/instances/external-system.yaml]
+    contract: speckeeper.external-system@1.0.0
+  - files: [ssot/instances/container.yaml]
+    contract: speckeeper.container@1.0.0
+  - files: [ssot/instances/boundary.yaml]
+    contract: speckeeper.boundary@1.0.0
+  - files: [ssot/instances/layer.yaml]
+    contract: speckeeper.layer@1.0.0
+  - files: [ssot/instances/relation.yaml]
+    contract: speckeeper.arch-relation@1.0.0
+  - files: [ssot/instances/artifact.yaml]
+    contract: speckeeper.artifact@1.0.0
+  - files: [ssot/instances/directory-entry.yaml]
+    contract: speckeeper.directory-entry@1.0.0
+  - files: [ssot/instances/cli-command.yaml]
+    contract: speckeeper.cli-command@1.0.0
+  - files: [ssot/instances/test-ref.yaml]
+    contract: speckeeper.test-ref@1.0.0
+  - files: [ssot/instances/design.yaml]
+    contract: speckeeper.design@1.0.0
+  - files: [ssot/models/model-summary.yaml]
+    contract: speckeeper.model-summary@1.0.0
+  - files: [ssot/models/model-catalog.yaml]
+    contract: speckeeper.model-catalog@1.0.0
+leaves:
+  Speckeeper: ./ssot/leaves/speckeeper.ts
+  SpeckeeperDocs: ./ssot/leaves/speckeeper-docs.ts
+generate:
+  - renderer: ssot/renderers/usecase-phase-workflow.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: phaseWorkflow
+    output: ssot/generated/usecase-phase-workflow.md
+  - renderer: ssot/renderers/term-spec-terms.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: glossary
+    output: ssot/generated/term-spec-terms.md
+  - renderer: ssot/renderers/requirement-spec-chapter.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: specChapter
+    output: ssot/generated/requirement-spec-chapter.md
+  - renderer: ssot/renderers/requirement-nfr-chapter.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: nfrChapter
+    output: ssot/generated/requirement-nfr-chapter.md
+  - renderer: ssot/renderers/cli-command-ci-list.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: ciList
+    output: ssot/generated/cli-command-ci-list.md
+  - renderer: ssot/renderers/artifact-table.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: artifactTable
+    output: ssot/generated/artifact-table.md
+  - renderer: ssot/renderers/artifact-directory-tree.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: directoryTree
+    output: ssot/generated/artifact-directory-tree.md
+  - renderer: ssot/renderers/actor-list-human.yaml
+    input:
+      contract: speckeeper.design@1.0.0
+      operation: humanActors
+    output: ssot/generated/actor-list-human.md
+  - renderer: ssot/renderers/models-full-table.yaml
+    input:
+      contract: speckeeper.model-catalog@1.0.0
+      operation: modelTable
+    output: ssot/generated/models-full-table.md

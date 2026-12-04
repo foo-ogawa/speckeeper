@@ -1,0 +1,84 @@
+id: speckeeper.requirement
+version: 1.0.0
+typeName: Requirement
+extends: speckeeper.element@1.0.0
+authority: |
+  要件（design/_models/requirement.ts）の共通の親。ID の接頭辞が違う 3 つのモデル（機能要件・非機能要件・制約）が継承する。
+  ID の形式（reqIdFormat）は接頭辞ごとに子が実装する。親は抽象のため、Instance を持たない。
+schema:
+  required: [name, description, type, priority, acceptanceCriteria]
+  properties:
+    level: { const: L1 }
+    name: { type: string, minLength: 1 }
+    description: { type: string }
+    type: { type: string, enum: [functional, non-functional, constraint] }
+    priority: { type: string, enum: [must, should, could] }
+    rationale: { type: string }
+    acceptanceCriteria:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [id, description]
+        properties:
+          id: { type: string }
+          description: { type: string }
+          verificationMethod: { type: string, enum: [test, review, demo, inspection] }
+    category: { type: string }
+    parentId: { type: string }
+    notes: { type: string }
+    examples:
+      type: array
+      items:
+        type: object
+        required: [code]
+        properties:
+          language: { type: string }
+          code: { type: string }
+          description: { type: string }
+    seeAlso:
+      type: array
+      items:
+        type: object
+        required: [label, href]
+        properties:
+          label: { type: string }
+          href: { type: string }
+behaviors:
+  acceptanceCriteriaMin1:
+    kind: invariant
+    description: acceptanceCriteria が 1 件以上ある（speckeeper の acceptanceCriteria-min-1）。
+    source: |
+      @behavior static acceptanceCriteriaMin1(self: Self): Verdict {
+        return self.acceptanceCriteria.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "acceptanceCriteria must have at least 1 item(s)" };
+      }
+  acceptanceCriteriaIdFormat:
+    kind: invariant
+    severity: warning
+    description: 受け入れ基準の ID が親の ID に続く形式である（speckeeper の acceptanceCriteria-id-format）。
+    source: |
+      @behavior static acceptanceCriteriaIdFormat(self: Self): Verdict {
+        const ids: string[] = self.acceptanceCriteria.map((a) => a.id);
+        return Std.allStartWith(ids, self.id + "-")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "acceptanceCriteria IDs should follow parent ID pattern" };
+      }
+  reqIdFormat:
+    kind: invariant
+    severity: warning
+    description: ID が {接頭辞}-NNN または {接頭辞}-NNNN の形式である（speckeeper の req-id-format。接頭辞は子が定める）。
+    modifiers: [abstract]
+    source: |
+      @behavior static reqIdFormat(self: Self): Verdict;
+  hasRationale:
+    kind: invariant
+    severity: info
+    description: rationale が空でない（speckeeper の has-rationale）。
+    source: |
+      @behavior static hasRationale(self: Self): Verdict {
+        return Std.matches(self.rationale ?? "", "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "rationale must not be empty" };
+      }

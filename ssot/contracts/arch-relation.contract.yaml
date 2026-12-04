@@ -1,0 +1,27 @@
+id: speckeeper.arch-relation
+version: 1.0.0
+typeName: ArchRelation
+extends: speckeeper.element@1.0.0
+authority: |
+  アーキテクチャの要素どうしの関係（モデル relation。ID の接頭辞 REL）。speckeeper の汎用の関係（relations）とは別のモデルである。
+schema:
+  required: [from, to, label, async]
+  properties:
+    level: { const: L2 }
+    from: { type: string }
+    to: { type: string }
+    type: { type: string, enum: [uses, calls, depends_on, reads_from, writes_to, publishes, subscribes, inherits, implements] }
+    label: { type: string }
+    technology: { type: string }
+    description: { type: string }
+    async: { type: boolean }
+behaviors:
+  relationFromToDifferent:
+    kind: invariant
+    description: from と to が異なる（speckeeper の relation-from-to-different）。
+    source: |
+      @behavior static relationFromToDifferent(self: Self): Verdict {
+        return self.from !== self.to
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Relation from and to should be different" };
+      }

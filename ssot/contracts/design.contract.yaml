@@ -1,0 +1,218 @@
+id: speckeeper.design
+version: 1.0.0
+typeName: Design
+authority: |
+  speckeeper の design/ の仕様全体を表す集約の Instance（ID は design）。仕様全体を見る検査（関係の循環、テストによる受け入れ基準の網羅、
+  CLI の実装と仕様の対応）は、1 つの Instance の Behavior から見えない範囲のため、この Contract の不変条件で表す。
+  Instance は変換のスクリプトが生成し、手で保守しない。
+schema:
+  type: object
+  required: [id, elements, requirements, testRefs, commands, usecases, actors, terms, artifacts, directoryEntries, functionalRequirements, nonfunctionalRequirements, containers, entities, coverageThreshold]
+  properties:
+    id: { type: string }
+    elements: { type: array, items: { type: string } }
+    requirements: { type: array, items: { type: string } }
+    testRefs: { type: array, items: { type: string } }
+    commands: { type: array, items: { type: string } }
+    usecases: { type: array, items: { type: string } }
+    actors: { type: array, items: { type: string } }
+    terms: { type: array, items: { type: string } }
+    artifacts: { type: array, items: { type: string } }
+    directoryEntries: { type: array, items: { type: string } }
+    functionalRequirements: { type: array, items: { type: string } }
+    nonfunctionalRequirements: { type: array, items: { type: string } }
+    containers: { type: array, items: { type: string } }
+    entities: { type: array, items: { type: string } }
+    coverageThreshold: { type: integer, minimum: 0, maximum: 100 }
+relations:
+  elements:
+    target: speckeeper.element
+    via: /elements
+    cardinality: many
+  requirements:
+    target: speckeeper.requirement
+    via: /requirements
+    cardinality: many
+  testRefs:
+    target: speckeeper.test-ref
+    via: /testRefs
+    cardinality: many
+  commands:
+    target: speckeeper.cli-command
+    via: /commands
+    cardinality: many
+  usecases:
+    target: speckeeper.usecase
+    via: /usecases
+    cardinality: many
+  actors:
+    target: speckeeper.actor
+    via: /actors
+    cardinality: many
+  terms:
+    target: speckeeper.term
+    via: /terms
+    cardinality: many
+  artifacts:
+    target: speckeeper.artifact
+    via: /artifacts
+    cardinality: many
+  directoryEntries:
+    target: speckeeper.directory-entry
+    via: /directoryEntries
+    cardinality: many
+  functionalRequirements:
+    target: speckeeper.functional-requirement
+    via: /functionalRequirements
+    cardinality: many
+  nonfunctionalRequirements:
+    target: speckeeper.nonfunctional-requirement
+    via: /nonfunctionalRequirements
+    cardinality: many
+  containers:
+    target: speckeeper.container
+    via: /containers
+    cardinality: many
+  entities:
+    target: speckeeper.entity
+    via: /entities
+    cardinality: many
+behaviors:
+  acyclic:
+    kind: invariant
+    description: 一方向の関係が循環しない（speckeeper の relation-cycle。違反は循環を閉じる関係の元の要素ごと）。
+    source: |
+      @behavior static acyclic(self: Self, elements: Element[]): Verdict {
+        const nodes: CycleNode[] = elements.map((e) => ({
+          id: e.id,
+          implementsTargets: e.implementsTargets,
+          satisfiesTargets: e.satisfiesTargets,
+          refinesTargets: e.refinesTargets,
+          verifiesTargets: e.verifiesTargets,
+          verifiedByTargets: e.verifiedByTargets,
+          dependsOnTargets: e.dependsOnTargets,
+          usesTargets: e.usesTargets,
+          includesTargets: e.includesTargets,
+        }));
+        const sources: string[] = Speckeeper.cycleSources(nodes);
+        const listed: string = Speckeeper.list(sources);
+        return sources.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "relations of these elements close a cycle: " + listed };
+      }
+  testsCoverAcceptanceCriteria:
+    kind: invariant
+    severity: warning
+    description: verificationMethod が test の受け入れ基準を、いずれかのテスト参照の testCasePatterns が挙げている（speckeeper の TestRef の coverageChecker）。
+    source: |
+      @behavior static testsCoverAcceptanceCriteria(self: Self, requirements: Requirement[], testRefs: TestRef[]): Verdict {
+        const owners: CriteriaOfRequirement[] = requirements.map((r) => ({ id: r.id, acceptanceCriteria: r.acceptanceCriteria }));
+        const tests: PatternsOfTest[] = testRefs.map((t) => ({ id: t.id, testCasePatterns: t.testCasePatterns }));
+        const untested: string[] = Speckeeper.untestedCriteria(owners, tests);
+        const listed: string = Speckeeper.list(untested);
+        return untested.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "acceptance criteria that no test case pattern names: " + listed };
+      }
+  implementedCommandsHaveSpecs:
+    kind: invariant
+    description: 実装（src/generated/program.ts）にあるコマンドに、同じ名前のコマンドの仕様がある（speckeeper の cmd-impl-without-spec）。
+    source: |
+      @behavior static implementedCommandsHaveSpecs(self: Self, commands: CliCommand[]): Verdict {
+        const names: string[] = commands.map((c) => c.name);
+        const missing: string[] = Speckeeper.commandsWithoutSpec(names);
+        const listed: string = Speckeeper.list(missing);
+        return missing.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "commands of the implementation that have no specification: " + listed };
+      }
+  coverageAboveThreshold:
+    kind: invariant
+    description: 網羅率（カバレッジ）が閾値以上である。speckeeper の check --coverage は、いずれかの網羅の検査の割合が閾値（coverage.threshold。既定 80）を下回ると終了コード 1 にする。閾値は Instance の coverageThreshold が持つ。項目ごとの未カバーは各 Contract の warning の不変条件が報告する。
+    source: |
+      @behavior static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
+        const functionalRequirementIds: string[] = functionalRequirements.map((r) => r.id);
+        const implementing: ImplementsRow[] = containers.map((c) => ({ implementsTargets: c.implementsTargets }));
+        const satisfying: SatisfiesRow[] = functionalRequirements.map((r) => ({ satisfiesTargets: r.satisfiesTargets }));
+        const usecaseIds: string[] = usecases.map((u) => u.id);
+        const tracing: TracesRow[] = entities.map((e) => ({ tracesTargets: e.tracesTargets }));
+        const owners: CriteriaOfRequirement[] = requirements.map((r) => ({ id: r.id, acceptanceCriteria: r.acceptanceCriteria }));
+        const tests: PatternsOfTest[] = testRefs.map((t) => ({ id: t.id, testCasePatterns: t.testCasePatterns }));
+        const below: string[] = Speckeeper.coverageBelowThreshold(self.coverageThreshold, functionalRequirementIds, implementing, satisfying, usecaseIds, tracing, owners, tests);
+        const listed: string = Speckeeper.list(below);
+        return below.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "coverage below the threshold: " + listed };
+      }
+  phaseWorkflow:
+    kind: operation
+    description: ユースケースを段階（REQ から CI の順）ごとにまとめる（embedoc の model_data usecase phase-workflow の入力）。
+    source: |
+      @behavior static phaseWorkflow(self: Self, usecases: UseCase[]): PhaseWorkflow {
+        const rows: UseCaseRow[] = usecases.map((u) => ({ id: u.id, name: u.name, description: u.description, phase: u.phase }));
+        const phases: PhaseGroup[] = SpeckeeperDocs.phaseGroups(rows);
+        return { phases: phases };
+      }
+  glossary:
+    kind: operation
+    description: 略語でない用語を ID の順に並べ、子の用語を添える（embedoc の model_data term spec-terms の入力）。
+    source: |
+      @behavior static glossary(self: Self, terms: Term[]): Glossary {
+        const rows: TermRow[] = terms.map((t) => ({ id: t.id, term: t.term, englishTerm: t.englishTerm, definition: t.definition, category: t.category, children: t.children }));
+        const lines: TermLine[] = SpeckeeperDocs.glossaryTerms(rows);
+        return { terms: lines };
+      }
+  specChapter:
+    kind: operation
+    description: 機能要件を分類ごとの節にまとめる（embedoc の model_data requirement spec-chapter の入力）。
+    source: |
+      @behavior static specChapter(self: Self, functionalRequirements: FunctionalRequirement[]): SpecChapter {
+        const rows: RequirementRow[] = functionalRequirements.map((r) => ({ id: r.id, name: r.name, description: r.description, category: r.category, parentId: r.parentId, acceptanceCriteria: r.acceptanceCriteria, notes: r.notes, examples: r.examples, seeAlso: r.seeAlso }));
+        const sections: ChapterSection[] = SpeckeeperDocs.specChapter(rows);
+        return { sections: sections };
+      }
+  nfrChapter:
+    kind: operation
+    description: 非機能要件を分類ごとの節にまとめる（embedoc の model_data requirement nfr-chapter の入力）。
+    source: |
+      @behavior static nfrChapter(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): NfrChapter {
+        const rows: RequirementRow[] = nonfunctionalRequirements.map((r) => ({ id: r.id, name: r.name, description: r.description, category: r.category, parentId: r.parentId, acceptanceCriteria: r.acceptanceCriteria, notes: r.notes, examples: r.examples, seeAlso: r.seeAlso }));
+        const sections: NfrSection[] = SpeckeeperDocs.nfrChapter(rows);
+        return { sections: sections };
+      }
+  ciList:
+    kind: operation
+    description: CI の段階になるコマンドを順に並べる（embedoc の model_data cli-command ci-list の入力）。
+    source: |
+      @behavior static ciList(self: Self, commands: CliCommand[]): CiList {
+        const rows: CommandRow[] = commands.map((c) => ({ name: c.name, description: c.description, ciStep: c.ciStep }));
+        const steps: CiLine[] = SpeckeeperDocs.ciSteps(rows);
+        return { steps: steps };
+      }
+  artifactTable:
+    kind: operation
+    description: 成果物の表の行を作る（embedoc の model_data artifact table の入力）。
+    source: |
+      @behavior static artifactTable(self: Self, artifacts: Artifact[]): ArtifactTable {
+        const rows: ArtifactRow[] = artifacts.map((a) => ({ category: a.category, location: a.location, purpose: a.purpose, driftTarget: a.driftTarget }));
+        const lines: ArtifactLine[] = SpeckeeperDocs.artifactLines(rows);
+        return { rows: lines };
+      }
+  directoryTree:
+    kind: operation
+    description: ディレクトリ構成を枝の記号付きの行にする（embedoc の model_data artifact directory-tree の入力）。
+    source: |
+      @behavior static directoryTree(self: Self, directoryEntries: DirectoryEntry[]): DirectoryTree {
+        const rows: DirectoryRow[] = directoryEntries.map((d) => ({ path: d.path, description: d.description, children: d.children }));
+        const lines: TreeLine[] = SpeckeeperDocs.directoryTree(rows);
+        return { lines: lines };
+      }
+  humanActors:
+    kind: operation
+    description: 人のアクターの一覧を作る（embedoc の model_data actor list の入力）。
+    source: |
+      @behavior static humanActors(self: Self, actors: Actor[]): ActorList {
+        const rows: ActorRow[] = actors.map((a) => ({ name: a.name, type: a.type, description: a.description }));
+        const lines: ActorLine[] = SpeckeeperDocs.humanActors(rows);
+        return { actors: lines };
+      }

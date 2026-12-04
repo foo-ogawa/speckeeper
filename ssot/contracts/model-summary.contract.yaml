@@ -1,0 +1,22 @@
+id: speckeeper.model-summary
+version: 1.0.0
+typeName: ModelSummary
+authority: |
+  speckeeper の model（design/_models の 17 個）の一覧（文書の一覧表 embedoc の models の full-table の入力）。ssot-contracts の側の正本で、
+  test/fixtures/speckeeper/models に手で保守する Instance にする。Contract から導ける欄（level・hasLint・hasExternalChecker・hasCoverageChecker）は、
+  Contract の定義と一致することを試験が検査する（Contract を変えて一覧がずれると失敗する）。speckeeper の登録（test/fixtures/speckeeper/source/capture/models.json）は期待値として一致を検査する。
+schema:
+  type: object
+  required: [id, name, idPrefix, description, externalSsotType, hasLint, hasExporter, hasExternalChecker, hasCoverageChecker]
+  additionalProperties: false
+  properties:
+    id: { type: string }
+    name: { type: string }
+    idPrefix: { type: string }
+    level: { type: string, enum: [L0, L1, L2, L3] }
+    description: { type: string }
+    externalSsotType: { type: string }
+    hasLint: { type: boolean }
+    hasExporter: { type: boolean }
+    hasExternalChecker: { type: boolean }
+    hasCoverageChecker: { type: boolean }

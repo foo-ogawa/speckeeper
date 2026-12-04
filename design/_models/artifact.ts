@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { Model } from '../../src/core/model.ts';
-import type { LintRule, Exporter, ModelLevel, Renderer, RenderContext } from '../../src/core/model.ts';
+import type { LintRule, Exporter, ModelLevel } from '../../src/core/model.ts';
 import { requireField } from '../../src/core/dsl/index.ts';
 
 // ============================================================================
@@ -117,81 +117,10 @@ class ArtifactModel extends Model<typeof ArtifactSchema> {
       outputFile: 'design/artifacts.md',
     },
   ];
-
-  // ============================================================================
-  // Renderers (for embeds)
-  // ============================================================================
-
-  protected renderers: Renderer<Artifact>[] = [
-    {
-      format: 'table',
-      render: (specs, ctx) => renderArtifactTable(specs, ctx),
-    },
-    {
-      format: 'list',
-      render: (specs, _ctx) => renderArtifactList(specs),
-    },
-  ];
 }
 
 // Singleton instance
 export { ArtifactModel };
-
-// ============================================================================
-// Rendering Helper Functions
-// ============================================================================
-
-/**
- * Artifact table format
- */
-function renderArtifactTable(items: Artifact[], ctx: RenderContext): string {
-  const columnsParam = ctx.params.columns;
-  const defaultColumns = ['category', 'location', 'purpose', 'drift'];
-  const columns = columnsParam ? columnsParam.split(',').map(c => c.trim()) : defaultColumns;
-  
-  const columnLabels: Record<string, string> = {
-    id: 'ID',
-    name: 'Name',
-    category: 'Category',
-    location: 'Location',
-    purpose: 'Purpose',
-    drift: 'Drift target',
-  };
-  
-  const headers = columns.map(c => columnLabels[c] || c);
-  const rows = items.map(a => columns.map(col => {
-    switch (col) {
-      case 'category':
-        return `**${categoryLabels[a.category]}**`;
-      case 'location':
-        return `\`${a.location}\``;
-      case 'purpose':
-        return a.purpose;
-      case 'drift':
-        return a.driftTarget ? 'Yes' : '-';
-      case 'id':
-        return a.id;
-      case 'name':
-        return a.name;
-      default:
-        return (a as Record<string, unknown>)[col]?.toString() || '-';
-    }
-  }));
-  
-  return ctx.markdown.table(headers, rows);
-}
-
-/**
- * Artifact list format
- */
-function renderArtifactList(items: Artifact[]): string {
-  const lines: string[] = [];
-  for (const a of items) {
-    lines.push(`- **${categoryLabels[a.category]}** (\`${a.location}\`): ${a.purpose}`);
-  }
-  return lines.join('\n');
-}
-
 // ============================================================================
 // Category Labels Export
 // ============================================================================

@@ -1,0 +1,19 @@
+id: models
+models:
+  - functional-requirement
+  - nonfunctional-requirement
+  - constraint
+  - usecase
+  - actor
+  - term
+  - entity
+  - actor-component
+  - external-system
+  - container
+  - boundary
+  - layer
+  - relation
+  - artifact
+  - directory-entry
+  - cli-command
+  - test-ref

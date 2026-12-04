@@ -1,0 +1,24 @@
+id: speckeeper.actor
+version: 1.0.0
+typeName: Actor
+extends: speckeeper.element@1.0.0
+authority: |
+  アクター（モデル actor）。
+schema:
+  required: [name, type]
+  properties:
+    level: { const: L0 }
+    name: { type: string }
+    description: { type: string }
+    type: { type: string, enum: [human, system, external] }
+behaviors:
+  hasDescription:
+    kind: invariant
+    severity: warning
+    description: description が空でない（speckeeper の has-description）。
+    source: |
+      @behavior static hasDescription(self: Self): Verdict {
+        return Std.matches(self.description ?? "", "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "description must not be empty" };
+      }

@@ -1,0 +1,6 @@
+id: speckeeper.container
+version: 1.0.0
+typeName: Container
+extends: speckeeper.component@1.0.0
+authority: |
+  コンテナ（モデル container。デプロイの単位）。

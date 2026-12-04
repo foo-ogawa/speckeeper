@@ -1,0 +1,93 @@
+id: speckeeper.test-ref
+version: 1.0.0
+typeName: TestRef
+extends: speckeeper.element@1.0.0
+authority: |
+  テストのコードと要件・CLI コマンドの対応（モデル test-ref）。外部のテストのコードの検証（speckeeper の externalChecker）は、利用者の Leaf（Speckeeper）が行う。
+schema:
+  required: [description, source, verifiesRequirements, testCasePatterns]
+  properties:
+    level: { const: L3 }
+    description: { type: string }
+    source:
+      type: object
+      required: [path, framework]
+      properties:
+        path: { type: string }
+        framework: { type: string, enum: [vitest, jest, mocha, playwright, cypress] }
+        resultPath: { type: string }
+    verifiesRequirements: { type: array, minItems: 1, items: { type: string } }
+    implementsCommand: { type: string }
+    testCasePatterns:
+      type: array
+      items:
+        type: object
+        required: [acceptanceCriteriaId, pattern]
+        properties:
+          acceptanceCriteriaId: { type: string }
+          pattern: { type: string }
+          description: { type: string }
+behaviors:
+  verifiesRequirementsMin1:
+    kind: invariant
+    description: verifiesRequirements が 1 件以上ある（speckeeper の verifiesRequirements-min-1）。
+    source: |
+      @behavior static verifiesRequirementsMin1(self: Self): Verdict {
+        return self.verifiesRequirements.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "verifiesRequirements must have at least 1 item(s)" };
+      }
+  testHasSource:
+    kind: invariant
+    description: テストのファイルのパスがある（speckeeper の test-has-source）。
+    source: |
+      @behavior static testHasSource(self: Self): Verdict {
+        return Std.matches(self.source.path, "[\\s\\S]")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "TestRef must have a test source path" };
+      }
+  testRefIdFormat:
+    kind: invariant
+    severity: warning
+    description: ID が TEST-NNN の形式である（speckeeper の id-format）。
+    source: |
+      @behavior static testRefIdFormat(self: Self): Verdict {
+        return Std.matches(self.id, "^TEST-\\d{3}$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "ID should match format /^TEST-\\d{3}$/" };
+      }
+  testHasPatterns:
+    kind: invariant
+    severity: info
+    description: testCasePatterns がある（speckeeper の test-has-patterns）。
+    source: |
+      @behavior static testHasPatterns(self: Self): Verdict {
+        return self.testCasePatterns.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "TestRef should have test case patterns for specific requirement verification" };
+      }
+  testSourceHasNoError:
+    kind: invariant
+    description: >-
+      テストのファイルがあり、testCasePatterns が全て一致し、結果のファイルのテストが失敗していない（speckeeper の externalChecker の error）。
+    source: |
+      @behavior static testSourceHasNoError(self: Self): Verdict {
+        const problems: string[] = Speckeeper.testErrors(self.source, self.verifiesRequirements, self.testCasePatterns);
+        const listed: string = Speckeeper.list(problems);
+        return problems.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: listed };
+      }
+  testSourceHasNoWarning:
+    kind: invariant
+    severity: warning
+    description: >-
+      verifiesRequirements の全ての ID がテストの題に現れ、結果のファイルが読めて、全ての ID の結果がある（speckeeper の externalChecker の warning）。
+    source: |
+      @behavior static testSourceHasNoWarning(self: Self): Verdict {
+        const problems: string[] = Speckeeper.testWarnings(self.source, self.verifiesRequirements, self.testCasePatterns);
+        const listed: string = Speckeeper.list(problems);
+        return problems.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: listed };
+      }

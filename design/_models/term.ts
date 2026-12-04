@@ -3,7 +3,7 @@
  */
 import { z } from 'zod';
 import { Model, RelationSchema } from '../../src/core/model.ts';
-import type { LintRule, Exporter, ModelLevel, Renderer, RenderContext } from '../../src/core/model.ts';
+import type { LintRule, Exporter, ModelLevel } from '../../src/core/model.ts';
 import { requireField } from '../../src/core/dsl/index.ts';
 
 // ============================================================================
@@ -116,111 +116,6 @@ class TermModel extends Model<typeof TermSchema> {
       outputFile: 'design/glossary.md',
     },
   ];
-
-  // ============================================================================
-  // Renderers (for embeds)
-  // ============================================================================
-
-  protected renderers: Renderer<Term>[] = [
-    {
-      format: 'table',
-      render: (specs, ctx) => renderTable(specs, ctx),
-    },
-    {
-      format: 'spec-terms',
-      render: (specs, _ctx) => renderSpecTerms(specs),
-    },
-    {
-      format: 'definition-list',
-      render: (specs, _ctx) => renderDefinitionList(specs),
-    },
-  ];
 }
 
 export { TermModel };
-
-// ============================================================================
-// Rendering Helper Functions
-// ============================================================================
-
-/**
- * Term definition format for specifications
- */
-function renderSpecTerms(terms: Term[]): string {
-  const lines: string[] = [];
-  
-  for (const term of terms) {
-    if (term.category === 'acronym') {
-      continue;
-    }
-    
-    let termDisplay = term.term;
-    if (term.englishTerm) {
-      termDisplay = `${term.term}（${term.englishTerm}）`;
-    }
-    
-    const line = `- **${termDisplay}**: ${term.definition}`;
-    lines.push(line);
-    
-    if (term.children && term.children.length > 0) {
-      for (const child of term.children) {
-        let childTermDisplay = child.term;
-        if (child.englishTerm) {
-          childTermDisplay = `${child.term}（${child.englishTerm}）`;
-        }
-        lines.push(`  - **${childTermDisplay}**: ${child.definition}`);
-      }
-    }
-  }
-  
-  return lines.join('\n');
-}
-
-/**
- * Table format
- */
-function renderTable(terms: Term[], ctx: RenderContext): string {
-  const headers = ['Term', 'English Name', 'Definition', 'Category'];
-  const rows = terms.map(t => [
-    t.abbreviation ? `${t.abbreviation} (${t.expandedForm})` : t.term,
-    t.englishTerm || '-',
-    t.definition.slice(0, 80) + (t.definition.length > 80 ? '...' : ''),
-    t.category,
-  ]);
-  
-  return ctx.markdown.table(headers, rows);
-}
-
-/**
- * Definition list format
- */
-function renderDefinitionList(terms: Term[]): string {
-  const lines: string[] = [];
-  
-  for (const term of terms) {
-    let title: string;
-    if (term.abbreviation) {
-      title = `**${term.abbreviation}** (${term.expandedForm})`;
-    } else if (term.englishTerm) {
-      title = `**${term.term}** (${term.englishTerm})`;
-    } else {
-      title = `**${term.term}**`;
-    }
-    
-    lines.push(title);
-    lines.push(`  : ${term.definition}`);
-    
-    if (term.children && term.children.length > 0) {
-      for (const child of term.children) {
-        const childTitle = child.englishTerm 
-          ? `**${child.term}** (${child.englishTerm})`
-          : `**${child.term}**`;
-        lines.push(`  - ${childTitle}: ${child.definition}`);
-      }
-    }
-    
-    lines.push('');
-  }
-  
-  return lines.join('\n');
-}

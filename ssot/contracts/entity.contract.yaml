@@ -1,0 +1,60 @@
+id: speckeeper.entity
+version: 1.0.0
+typeName: Entity
+extends: speckeeper.element@1.0.0
+authority: |
+  概念モデルのエンティティ（モデル entity）。
+schema:
+  required: [name, description, attributes, isAggregateRoot, softDelete, auditable]
+  properties:
+    level: { const: L2 }
+    name: { type: string }
+    description: { type: string }
+    attributes:
+      type: array
+      items:
+        type: object
+        required: [name, type, required]
+        properties:
+          name: { type: string }
+          type: { type: string, enum: [string, number, integer, boolean, date, datetime, time, uuid, email, url, json, array, enum, reference] }
+          required: { type: boolean }
+          description: { type: string }
+          enumValues: { type: array, items: { type: string } }
+          referenceTo: { type: string }
+          itemType: { type: string, enum: [string, number, integer, boolean, date, datetime, time, uuid, email, url, json, array, enum, reference] }
+          constraints:
+            type: object
+            properties:
+              minLength: { type: number }
+              maxLength: { type: number }
+              minimum: { type: number }
+              maximum: { type: number }
+              pattern: { type: string }
+              format: { type: string }
+    boundedContextId: { type: string }
+    isAggregateRoot: { type: boolean }
+    softDelete: { type: boolean }
+    auditable: { type: boolean }
+    tags: { type: array, items: { type: string } }
+behaviors:
+  attributesMin1:
+    kind: invariant
+    severity: warning
+    description: attributes が 1 件以上ある（speckeeper の attributes-min-1）。
+    source: |
+      @behavior static attributesMin1(self: Self): Verdict {
+        return self.attributes.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "attributes must have at least 1 item(s)" };
+      }
+  documentedInArtifact:
+    kind: invariant
+    severity: warning
+    description: エンティティが、traces で ART- で始まる成果物を参照している（speckeeper の Entity の coverageChecker）。
+    source: |
+      @behavior static documentedInArtifact(self: Self): Verdict {
+        return Std.anyMatches(self.tracesTargets, "^ART-")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the entity has no traces relation to an artifact (ART-*)" };
+      }

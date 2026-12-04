@@ -3,7 +3,7 @@
  */
 import { z } from 'zod';
 import { Model, RelationSchema } from '../../src/core/model.ts';
-import type { LintRule, Exporter, ModelLevel, Renderer, RenderContext } from '../../src/core/model.ts';
+import type { LintRule, Exporter, ModelLevel } from '../../src/core/model.ts';
 import { requireField, arrayMinLength } from '../../src/core/dsl/index.ts';
 import { PhaseSchema } from '../../src/types/common.ts';
 
@@ -126,21 +126,6 @@ class ActorModel extends Model<typeof ActorSchema> {
       outputFile: 'design/actors.md',
     },
   ];
-
-  // ============================================================================
-  // Renderers (for embeds)
-  // ============================================================================
-
-  protected renderers: Renderer<Actor>[] = [
-    {
-      format: 'table',
-      render: (specs, ctx) => renderActorTable(specs, ctx),
-    },
-    {
-      format: 'list',
-      render: (specs, _ctx) => renderActorList(specs),
-    },
-  ];
 }
 
 // ============================================================================
@@ -193,111 +178,6 @@ class UseCaseModel extends Model<typeof UseCaseFlowSchema> {
       outputFile: 'design/usecases.md',
     },
   ];
-
-  // ============================================================================
-  // Renderers (for embeds)
-  // ============================================================================
-
-  protected renderers: Renderer<UseCase>[] = [
-    {
-      format: 'table',
-      render: (specs, ctx) => renderUseCaseTable(specs, ctx),
-    },
-    {
-      format: 'list',
-      render: (specs, _ctx) => renderUseCaseList(specs),
-    },
-    {
-      format: 'phase-workflow',
-      render: (specs, _ctx) => renderPhaseWorkflow(specs),
-    },
-  ];
 }
 
 export { ActorModel, UseCaseModel };
-
-// ============================================================================
-// Actor Rendering Helper Functions
-// ============================================================================
-
-const actorTypeLabels: Record<string, string> = {
-  human: '👤 Human',
-  system: '🖥️ System',
-  external: '🔗 External',
-};
-
-/**
- * Actor table format
- */
-function renderActorTable(actors: Actor[], ctx: RenderContext): string {
-  const headers = ['ID', 'Actor Name', 'Type', 'Description'];
-  const rows = actors.map(a => [
-    a.id,
-    a.name,
-    actorTypeLabels[a.type] || a.type,
-    a.description || '-',
-  ]);
-  return ctx.markdown.table(headers, rows);
-}
-
-/**
- * Actor list format
- */
-function renderActorList(actors: Actor[]): string {
-  const lines = actors.map(a => {
-    const typeIcon = a.type === 'human' ? '👤' : a.type === 'system' ? '🖥️' : '🔗';
-    return `- ${typeIcon} **${a.name}**: ${a.description || '(no description)'}`;
-  });
-  return lines.join('\n');
-}
-
-// ============================================================================
-// UseCase Rendering Helper Functions
-// ============================================================================
-
-/**
- * Use case table format
- */
-function renderUseCaseTable(useCases: UseCase[], ctx: RenderContext): string {
-  const headers = ['ID', 'Phase', 'Use Case Name', 'Actor'];
-  const rows = useCases.map(uc => [
-    uc.id,
-    uc.phase || '-',
-    uc.name,
-    uc.actor,
-  ]);
-  return ctx.markdown.table(headers, rows);
-}
-
-/**
- * Use case list format
- */
-function renderUseCaseList(useCases: UseCase[]): string {
-  const lines = useCases.map(uc => {
-    const phase = uc.phase ? `[${uc.phase}]` : '';
-    return `- **${uc.id}** ${phase}: ${uc.name}`;
-  });
-  return lines.join('\n');
-}
-
-/**
- * Use cases grouped by phase, in the order declared by PhaseSchema
- */
-function renderPhaseWorkflow(useCases: UseCase[]): string {
-  const lines: string[] = [];
-  let position = 1;
-
-  for (const phase of PhaseSchema.options) {
-    const phaseUseCases = useCases.filter(uc => uc.phase === phase);
-    if (phaseUseCases.length === 0) continue;
-
-    lines.push(`${position}. **${phase}**`);
-    for (const uc of phaseUseCases) {
-      lines.push(`   - **${uc.id}** ${uc.name}: ${uc.description}`);
-    }
-    lines.push('');
-    position++;
-  }
-
-  return lines.join('\n').trim();
-}

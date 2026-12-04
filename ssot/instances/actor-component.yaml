@@ -1,0 +1,71 @@
+id: ACTOR-001
+level: L2
+name: Requirements Engineer
+type: person
+description: Requirements engineer. Defines requirements and acceptance criteria in TS models
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+external: false
+---
+id: ACTOR-002
+level: L2
+name: Architect
+type: person
+description: Architect. Defines logical architecture and concept models in TS models
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+external: false
+---
+id: ACTOR-003
+level: L2
+name: Developer
+type: person
+description: Developer. Defines screen specifications and process flows in TS models, maintains consistency with implementation
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+external: false
+---
+id: ACTOR-004
+level: L2
+name: CI/CD System
+type: person
+description: CI/CD pipeline. Automatically executes lint/drift/check commands
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+external: false

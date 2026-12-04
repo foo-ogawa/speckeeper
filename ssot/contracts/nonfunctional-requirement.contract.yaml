@@ -1,0 +1,21 @@
+id: speckeeper.nonfunctional-requirement
+version: 1.0.0
+typeName: NonFunctionalRequirement
+extends: speckeeper.requirement@1.0.0
+authority: |
+  非機能要件（モデル nonfunctional-requirement、ID の接頭辞 NFR）。親の網羅性の検査（coverageChecker）を持たない（親は網羅性の検査を持たず、必要な子だけが持つ）。
+schema:
+  properties:
+    id: { type: string }
+behaviors:
+  reqIdFormat:
+    kind: invariant
+    severity: warning
+    description: ID が NFR-NNN または NFR-NNNN の形式である（speckeeper の req-id-format）。
+    modifiers: [override]
+    source: |
+      @behavior static reqIdFormat(self: Self): Verdict {
+        return Std.matches(self.id, "^NFR-\\d{3,4}$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Requirement ID should follow naming convention (NFR-NNN or NFR-NNNN)" };
+      }

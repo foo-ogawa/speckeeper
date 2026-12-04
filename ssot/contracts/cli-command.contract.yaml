@@ -1,0 +1,146 @@
+id: speckeeper.cli-command
+version: 1.0.0
+typeName: CliCommand
+extends: speckeeper.element@1.0.0
+authority: |
+  speckeeper の CLI のコマンドの仕様（モデル cli-command）。パラメータの default は、JSON Schema が型の union（文字列・数値・真偽値）を表せないため、
+  変換のスクリプトが文字列にして持つ。speckeeper の照合は String(default) どうしの比較であり、結果は変わらない。
+schema:
+  required: [name, description, globalParameters, parameters, subCommands, relatedRequirements, examples, exitCodes]
+  properties:
+    level: { const: L3 }
+    name: { type: string }
+    description: { type: string }
+    componentId: { type: string }
+    globalParameters:
+      type: array
+      items:
+        type: object
+        required: [name, kind, type, description, required]
+        properties:
+          name: { type: string }
+          kind: { type: string, enum: [option, argument] }
+          alias: { type: string }
+          type: { type: string, enum: [string, number, boolean, path, enum, array] }
+          description: { type: string }
+          required: { type: boolean }
+          default: { type: string }
+          choices: { type: array, items: { type: string } }
+          example: { type: string }
+    parameters:
+      type: array
+      items:
+        type: object
+        required: [name, kind, type, description, required]
+        properties:
+          name: { type: string }
+          kind: { type: string, enum: [option, argument] }
+          alias: { type: string }
+          type: { type: string, enum: [string, number, boolean, path, enum, array] }
+          description: { type: string }
+          required: { type: boolean }
+          default: { type: string }
+          choices: { type: array, items: { type: string } }
+          example: { type: string }
+    subCommands:
+      type: array
+      items:
+        type: object
+        required: [name, description, parameters, examples]
+        properties:
+          name: { type: string }
+          description: { type: string }
+          examples: { type: array, items: { type: string } }
+          parameters:
+            type: array
+            items:
+              type: object
+              required: [name, kind, type, description, required]
+              properties:
+                name: { type: string }
+                kind: { type: string, enum: [option, argument] }
+                alias: { type: string }
+                type: { type: string, enum: [string, number, boolean, path, enum, array] }
+                description: { type: string }
+                required: { type: boolean }
+                default: { type: string }
+                choices: { type: array, items: { type: string } }
+                example: { type: string }
+    relatedRequirements: { type: array, items: { type: string } }
+    examples: { type: array, items: { type: string } }
+    exitCodes:
+      type: array
+      items:
+        type: object
+        required: [code, description]
+        properties:
+          code: { type: integer }
+          description: { type: string }
+    ciStep:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+        order: { type: number }
+        description: { type: string }
+        subCommand: { type: string }
+    testRef:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string }
+        testSuitePattern: { type: string }
+behaviors:
+  cmdHasDescription:
+    kind: invariant
+    description: description が 5 文字以上ある（speckeeper の cmd-has-description）。
+    source: |
+      @behavior static cmdHasDescription(self: Self): Verdict {
+        return Std.matches(self.description, "^[\\s\\S]{5,}$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Command must have a description (min 5 chars)" };
+      }
+  examplesMin1:
+    kind: invariant
+    severity: warning
+    description: examples が 1 件以上ある（speckeeper の examples-min-1）。
+    source: |
+      @behavior static examplesMin1(self: Self): Verdict {
+        return self.examples.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "examples must have at least 1 item(s)" };
+      }
+  cmdHasExitCodes:
+    kind: invariant
+    severity: info
+    description: exitCodes がある（speckeeper の cmd-has-exit-codes）。
+    source: |
+      @behavior static cmdHasExitCodes(self: Self): Verdict {
+        return self.exitCodes.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Command should define exit codes" };
+      }
+  cmdSpecMatchesImplementation:
+    kind: invariant
+    description: >-
+      コマンドの仕様が実装（src/generated/program.ts の commander の定義）と一致する。speckeeper では lint の cmd-spec-impl-mismatch と
+      check の externalChecker が同じ checkCLICommand を 2 経路で実行するが、ssot-contracts では 1 つの不変条件で表す。
+    source: |
+      @behavior static cmdSpecMatchesImplementation(self: Self): Verdict {
+        const mismatches: string[] = Speckeeper.implementationMismatches(self.name, self.parameters);
+        const listed: string = Speckeeper.list(mismatches);
+        return mismatches.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: listed };
+      }
+  cmdSpecMatchesContract:
+    kind: invariant
+    description: コマンドの仕様が cli-contract.yaml の宣言（必須・選択肢・終了コード）と一致する（speckeeper の cmd-spec-contract-mismatch）。
+    source: |
+      @behavior static cmdSpecMatchesContract(self: Self): Verdict {
+        const mismatches: string[] = Speckeeper.contractMismatches(self.name, self.parameters, self.exitCodes);
+        const listed: string = Speckeeper.list(mismatches);
+        return mismatches.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: listed };
+      }

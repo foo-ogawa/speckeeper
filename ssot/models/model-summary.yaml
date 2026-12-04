@@ -1,0 +1,186 @@
+id: functional-requirement
+name: Functional Requirement
+idPrefix: FR
+description: Defines functional requirements
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: true
+level: L1
+---
+id: nonfunctional-requirement
+name: Non-Functional Requirement
+idPrefix: NFR
+description: Defines non-functional requirements (quality attributes)
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L1
+---
+id: constraint
+name: Constraint
+idPrefix: CR
+description: Defines constraints
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L1
+---
+id: usecase
+name: UseCase
+idPrefix: UC
+description: Defines use cases (business flows)
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L0
+---
+id: actor
+name: Actor
+idPrefix: UC-ACTOR
+description: Defines actors
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L0
+---
+id: term
+name: Term
+idPrefix: TERM
+description: Defines terms (glossary)
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L0
+---
+id: entity
+name: Entity
+idPrefix: E
+description: Defines conceptual entities (domain model)
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: true
+level: L2
+---
+id: actor-component
+name: Actor (Architecture)
+idPrefix: ACTOR
+description: Defines actors (people) in the architecture
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L2
+---
+id: external-system
+name: External System
+idPrefix: EXT
+description: Defines external systems
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L2
+---
+id: container
+name: Container
+idPrefix: CONT
+description: Defines containers (deployable units)
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: true
+level: L2
+---
+id: boundary
+name: Boundary
+idPrefix: BND
+description: Defines system boundaries (context)
+externalSsotType: ""
+hasLint: false
+hasExporter: false
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L2
+---
+id: layer
+name: Layer
+idPrefix: LAYER
+description: Defines architecture layers
+externalSsotType: ""
+hasLint: false
+hasExporter: false
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L2
+---
+id: relation
+name: Relation
+idPrefix: REL
+description: Defines relations between components
+externalSsotType: ""
+hasLint: true
+hasExporter: false
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L2
+---
+id: artifact
+name: Artifact
+idPrefix: ART
+description: Defines artifacts (docs/, specs/)
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L3
+---
+id: directory-entry
+name: DirectoryEntry
+idPrefix: DIR
+description: Defines directory structure
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: false
+hasCoverageChecker: false
+level: L3
+---
+id: cli-command
+name: CLICommand
+idPrefix: CMD
+description: Defines CLI command specifications
+externalSsotType: ""
+hasLint: true
+hasExporter: true
+hasExternalChecker: true
+hasCoverageChecker: false
+level: L3
+---
+id: test-ref
+name: TestRef
+idPrefix: TEST
+description: Test reference (association between test code and requirements)
+externalSsotType: Test Code
+hasLint: true
+hasExporter: true
+hasExternalChecker: true
+hasCoverageChecker: true
+level: L3

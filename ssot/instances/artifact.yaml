@@ -1,0 +1,77 @@
+id: ART-001
+level: L3
+name: SSOT
+category: ssot
+location: design/
+purpose: TypeScript models (source of truth) = requirement/design definitions
+driftTarget: false
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: ART-002
+level: L3
+name: Human-readable artifacts
+category: human-readable
+location: docs/
+purpose: Markdown/Mermaid (for review)
+driftTarget: true
+generatedFrom: ART-001
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: ART-003
+level: L3
+name: Machine-readable artifacts
+category: machine-readable
+location: specs/
+purpose: JSON/JSON Schema for consistency checking
+driftTarget: true
+generatedFrom: ART-001
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: ART-004
+level: L3
+name: Implementation code
+category: implementation
+location: src/
+purpose: Application implementation (not managed by speckeeper)
+driftTarget: false
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

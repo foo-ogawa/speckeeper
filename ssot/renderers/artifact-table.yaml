@@ -1,0 +1,30 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: artifact-table
+description: 成果物の表（embedoc の model_data artifact table と同じ出力）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: artifact-table.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [rows]
+    additionalProperties: false
+    properties:
+      rows:
+        type: array
+        items:
+          type: object
+          required: [category, location, purpose, drift]
+          additionalProperties: false
+          properties:
+            category: { type: string }
+            location: { type: string }
+            purpose: { type: string }
+            drift: { type: string }

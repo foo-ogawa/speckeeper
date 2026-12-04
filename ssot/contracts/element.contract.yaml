@@ -1,0 +1,156 @@
+id: speckeeper.element
+version: 1.0.0
+typeName: Element
+authority: |
+  speckeeper の仕様の要素。全モデル（design/_models の 17 モデル）の Contract の共通の親である。
+  要素どうしの関係（relations: [{ type, target, description }]）は、種別ごとの配列（<種別>Targets）に変換して持つ。
+  種別ごとの Relation の参照先は speckeeper.element で、全モデルの Instance を参照できる（仕様案 5.6）。
+schema:
+  type: object
+  required: [id, level, implementsTargets, satisfiesTargets, refinesTargets, verifiesTargets, verifiedByTargets, dependsOnTargets, usesTargets, includesTargets, tracesTargets, relatedToTargets, relationNotes]
+  properties:
+    id: { type: string }
+    level: { type: string, enum: [L0, L1, L2, L3] }
+    implementsTargets: { type: array, items: { type: string } }
+    satisfiesTargets: { type: array, items: { type: string } }
+    refinesTargets: { type: array, items: { type: string } }
+    verifiesTargets: { type: array, items: { type: string } }
+    verifiedByTargets: { type: array, items: { type: string } }
+    dependsOnTargets: { type: array, items: { type: string } }
+    usesTargets: { type: array, items: { type: string } }
+    includesTargets: { type: array, items: { type: string } }
+    tracesTargets: { type: array, items: { type: string } }
+    relatedToTargets: { type: array, items: { type: string } }
+    relationNotes:
+      type: array
+      items:
+        type: object
+        required: [type, target]
+        properties:
+          type: { type: string }
+          target: { type: string }
+          description: { type: string }
+relations:
+  implementsTargets:
+    target: speckeeper.element
+    via: /implementsTargets
+    cardinality: many
+  satisfiesTargets:
+    target: speckeeper.element
+    via: /satisfiesTargets
+    cardinality: many
+  refinesTargets:
+    target: speckeeper.element
+    via: /refinesTargets
+    cardinality: many
+  verifiesTargets:
+    target: speckeeper.element
+    via: /verifiesTargets
+    cardinality: many
+  verifiedByTargets:
+    target: speckeeper.element
+    via: /verifiedByTargets
+    cardinality: many
+  dependsOnTargets:
+    target: speckeeper.element
+    via: /dependsOnTargets
+    cardinality: many
+  usesTargets:
+    target: speckeeper.element
+    via: /usesTargets
+    cardinality: many
+  includesTargets:
+    target: speckeeper.element
+    via: /includesTargets
+    cardinality: many
+  tracesTargets:
+    target: speckeeper.element
+    via: /tracesTargets
+    cardinality: many
+  relatedToTargets:
+    target: speckeeper.element
+    via: /relatedToTargets
+    cardinality: many
+inverseRelations:
+  implementsSources:
+    source: speckeeper.element
+    relation: implementsTargets
+  satisfiesSources:
+    source: speckeeper.element
+    relation: satisfiesTargets
+  refinesSources:
+    source: speckeeper.element
+    relation: refinesTargets
+  verifiesSources:
+    source: speckeeper.element
+    relation: verifiesTargets
+  verifiedBySources:
+    source: speckeeper.element
+    relation: verifiedByTargets
+  dependsOnSources:
+    source: speckeeper.element
+    relation: dependsOnTargets
+  usesSources:
+    source: speckeeper.element
+    relation: usesTargets
+  includesSources:
+    source: speckeeper.element
+    relation: includesTargets
+  tracesSources:
+    source: speckeeper.element
+    relation: tracesTargets
+  relatedToSources:
+    source: speckeeper.element
+    relation: relatedToTargets
+  designMembers:
+    source: speckeeper.design
+    relation: elements
+behaviors:
+  relationLevel:
+    kind: invariant
+    description: 関係が種別の許す対象のレベルと向きに従う（speckeeper の relation-level。自分自身への参照は誤り）。
+    source: |
+      @behavior static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict {
+        const implementsView: Target[] = implementsTargets.map((t) => ({ id: t.id, level: t.level }));
+        const satisfiesView: Target[] = satisfiesTargets.map((t) => ({ id: t.id, level: t.level }));
+        const refinesView: Target[] = refinesTargets.map((t) => ({ id: t.id, level: t.level }));
+        const verifiesView: Target[] = verifiesTargets.map((t) => ({ id: t.id, level: t.level }));
+        const verifiedByView: Target[] = verifiedByTargets.map((t) => ({ id: t.id, level: t.level }));
+        const dependsOnView: Target[] = dependsOnTargets.map((t) => ({ id: t.id, level: t.level }));
+        const usesView: Target[] = usesTargets.map((t) => ({ id: t.id, level: t.level }));
+        const includesView: Target[] = includesTargets.map((t) => ({ id: t.id, level: t.level }));
+        const tracesView: Target[] = tracesTargets.map((t) => ({ id: t.id, level: t.level }));
+        const relatedToView: Target[] = relatedToTargets.map((t) => ({ id: t.id, level: t.level }));
+        const implementsProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "implements", implementsView);
+        const satisfiesProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "satisfies", satisfiesView);
+        const refinesProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "refines", refinesView);
+        const verifiesProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "verifies", verifiesView);
+        const verifiedByProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "verifiedBy", verifiedByView);
+        const dependsOnProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "dependsOn", dependsOnView);
+        const usesProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "uses", usesView);
+        const includesProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "includes", includesView);
+        const tracesProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "traces", tracesView);
+        const relatedToProblems: string[] = Speckeeper.levelProblems(self.id, self.level, "relatedTo", relatedToView);
+        return implementsProblems.length + satisfiesProblems.length + refinesProblems.length + verifiesProblems.length + verifiedByProblems.length + dependsOnProblems.length + usesProblems.length + includesProblems.length + tracesProblems.length + relatedToProblems.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "a relation does not satisfy the level constraints of its type" };
+      }
+  noOrphan:
+    kind: invariant
+    severity: info
+    description: 要素が少なくとも 1 つの関係に加わっている（speckeeper の orphan）。
+    source: |
+      @behavior static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict {
+        return implementsTargets.length + implementsSources.length + satisfiesTargets.length + satisfiesSources.length + refinesTargets.length + refinesSources.length + verifiesTargets.length + verifiesSources.length + verifiedByTargets.length + verifiedBySources.length + dependsOnTargets.length + dependsOnSources.length + usesTargets.length + usesSources.length + includesTargets.length + includesSources.length + tracesTargets.length + tracesSources.length + relatedToTargets.length + relatedToSources.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the element takes part in no relation" };
+      }
+  memberOfDesign:
+    kind: invariant
+    description: 要素が集約の Instance（speckeeper.design）の elements に載っている。載せ忘れた要素が、仕様全体の検査（循環の検査）から黙って漏れることを防ぐ。
+    source: |
+      @behavior static memberOfDesign(self: Self, designMembers: Design[]): Verdict {
+        return designMembers.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the element is not listed in the elements of the design Instance" };
+      }

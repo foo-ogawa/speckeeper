@@ -1,0 +1,10 @@
+- **TS-SSOT**: A policy where TypeScript is the source of truth and generated artifacts are regeneratable derivatives
+- **External SSOT（External SSOT）**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+- **External SSOT Reference（External SSOT Reference）**: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
+- **Model（Model）**: A unit of design information defined in TypeScript. Inherits from Model base class and has schema, lint rules, renderers, etc.
+- **Design Artifact（Artifact）**: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
+- **Concretization Slot（Concretization slot）**: Items to be filled in subsequent phases (allows TBD while having a deadline phase)
+- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
+- **Drift（drift）**: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
+- **Reconciliation（Reconciliation）**: Checks to bridge gaps between design and external SSOT/implementation (design consistency, external SSOT consistency, implementation existence verification)
+- **User-defined Model（User-defined Model）**: Project-specific models defined by users inheriting from the Model base class. The standard way to use speckeeper

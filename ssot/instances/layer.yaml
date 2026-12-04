@@ -1,0 +1,77 @@
+id: LAYER-001
+level: L2
+name: Presentation
+description: CLI, error display, user interaction layer
+order: 4
+allowedDependencies:
+  - LAYER-002
+  - LAYER-003
+  - LAYER-004
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: LAYER-002
+level: L2
+name: Application
+description: Command execution, workflow control layer
+order: 3
+allowedDependencies:
+  - LAYER-003
+  - LAYER-004
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: LAYER-003
+level: L2
+name: Domain
+description: Domain model, business logic layer
+order: 2
+allowedDependencies:
+  - LAYER-004
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: LAYER-004
+level: L2
+name: Infrastructure
+description: File I/O, external system integration layer
+order: 1
+allowedDependencies: []
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

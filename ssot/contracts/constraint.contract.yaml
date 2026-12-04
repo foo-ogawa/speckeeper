@@ -1,0 +1,21 @@
+id: speckeeper.constraint
+version: 1.0.0
+typeName: Constraint
+extends: speckeeper.requirement@1.0.0
+authority: |
+  制約（モデル constraint、ID の接頭辞 CR）。親の網羅性の検査（coverageChecker）を持たない。
+schema:
+  properties:
+    id: { type: string }
+behaviors:
+  reqIdFormat:
+    kind: invariant
+    severity: warning
+    description: ID が CR-NNN または CR-NNNN の形式である（speckeeper の req-id-format）。
+    modifiers: [override]
+    source: |
+      @behavior static reqIdFormat(self: Self): Verdict {
+        return Std.matches(self.id, "^CR-\\d{3,4}$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Requirement ID should follow naming convention (CR-NNN or CR-NNNN)" };
+      }

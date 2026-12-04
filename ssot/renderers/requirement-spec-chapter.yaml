@@ -1,0 +1,67 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: requirement-spec-chapter
+description: 機能要件の章（embedoc の model_data requirement spec-chapter と同じ出力）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: requirement-spec-chapter.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [sections]
+    additionalProperties: false
+    properties:
+      sections:
+        type: array
+        items:
+          type: object
+          required: [heading, blocks]
+          additionalProperties: false
+          properties:
+            heading: { type: string }
+            blocks:
+              type: array
+              items:
+                type: object
+                required: [heading, showDescription, description, criteria, notes, examples, seeAlso]
+                additionalProperties: false
+                properties:
+                  heading: { type: string }
+                  showDescription: { type: boolean }
+                  description: { type: string }
+                  criteria:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, description, verificationMethod]
+                      additionalProperties: false
+                      properties:
+                        id: { type: string }
+                        description: { type: string }
+                        verificationMethod: { type: string }
+                  notes: { type: string }
+                  examples:
+                    type: array
+                    items:
+                      type: object
+                      required: [language, code, description]
+                      additionalProperties: false
+                      properties:
+                        language: { type: string }
+                        code: { type: string }
+                        description: { type: string }
+                  seeAlso:
+                    type: array
+                    items:
+                      type: object
+                      required: [label, href]
+                      additionalProperties: false
+                      properties:
+                        label: { type: string }
+                        href: { type: string }

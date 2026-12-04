@@ -1,0 +1,39 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: term-spec-terms
+description: 略語でない用語の一覧（embedoc の model_data term spec-terms と同じ出力）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: term-spec-terms.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  minItems: 1
+  maxItems: 1
+  items:
+    type: object
+    required: [terms]
+    additionalProperties: false
+    properties:
+      terms:
+        type: array
+        items:
+          type: object
+          required: [term, englishTerm, definition, children]
+          additionalProperties: false
+          properties:
+            term: { type: string }
+            englishTerm: { type: string }
+            definition: { type: string }
+            children:
+              type: array
+              items:
+                type: object
+                required: [term, englishTerm, definition]
+                additionalProperties: false
+                properties:
+                  term: { type: string }
+                  englishTerm: { type: string }
+                  definition: { type: string }

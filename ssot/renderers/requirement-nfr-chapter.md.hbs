@@ -1,0 +1,22 @@
+{{#each this}}
+{{#each sections}}
+### {{heading}}
+
+{{#each items}}
+**{{id}}: {{name}}**
+
+{{description}}
+
+{{#if criteria.length}}
+{{#each criteria}}
+- {{this}}
+{{/each}}
+
+{{/if}}
+{{#each notes}}
+{{this}}
+
+{{/each}}
+{{/each}}
+{{/each}}
+{{/each}}
