@@ -274,6 +274,29 @@ export const resolvedDsl: Record<string, unknown> = {
       ],
       "visibility": "project"
     },
+    "ssot-contracts-definitions": {
+      "type": "source",
+      "description": "ssot-contracts Contracts, Leaves, Renderer Contracts and templates, the list of models, the conversion of design/ into Instances, and the configuration that binds them (ssot/README.md).",
+      "authority": "canonical",
+      "change_control": "approval-required",
+      "path_patterns": [
+        "ssot.config.yaml",
+        "ssot/contracts/**/*",
+        "ssot/leaves/**/*",
+        "ssot/renderers/**/*",
+        "ssot/models/**/*",
+        "ssot/convert.mjs"
+      ]
+    },
+    "ssot-contracts-generated": {
+      "type": "generated-code",
+      "description": "Instances converted from design/ and the documents that ssot-contracts generate writes (placed into docs/ by the ssot_output embed)",
+      "authority": "generated",
+      "path_patterns": [
+        "ssot/instances/**/*",
+        "ssot/generated/**/*"
+      ]
+    },
     "speckeeper-source-code": {
       "type": "source",
       "description": "Core library, CLI handlers, agents, and scaffold implementation",
