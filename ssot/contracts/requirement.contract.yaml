@@ -61,7 +61,7 @@ behaviors:
     source: |
       @behavior static acceptanceCriteriaIdFormat(self: Self): Verdict {
         const ids: string[] = self.acceptanceCriteria.map((a) => a.id);
-        return Std.allStartWith(ids, self.id + "-")
+        return ids.filter((id) => !id.startsWith(self.id + "-")).length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "acceptanceCriteria IDs should follow parent ID pattern" };
       }
