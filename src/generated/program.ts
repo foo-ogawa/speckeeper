@@ -22,6 +22,10 @@ export interface CommandHandlers {
   reviewIngest: (dir: string, options: { config?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
   reviewRebaseline: (options: { config?: string; reason?: string; check?: string[]; target?: string[]; dryRun?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
   agents: (options: { format?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
+  ssotResolve: (options: { root?: string; contract?: string; instance?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
+  ssotValidate: (options: { root?: string; contract?: string[]; strict?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
+  ssotGenerate: (options: { root?: string; check?: boolean; content?: boolean; renderer?: string[] }, parentOpts: Record<string, unknown>) => Promise<void>;
+  ssotImpact: (options: { root?: string; target?: string; relation?: string[]; file?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
 }
 
 export interface ProgramOptions {
@@ -404,6 +408,73 @@ export function createProgram(
       await handlers.agents(opts, globalOpts);
     });
 
+  const __cmd_ssot = program.command("ssot").description("Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates, generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON output of the commands of the same name of ssot-contracts.");
+  __cmd_ssot
+    .command("resolve")
+    .description("Print the resolved Contract (inheritance expanded) of one Contract, or the composed documents of one Instance file.")
+    .option("-r, --root <dir>", "Directory that holds the Contract and Instance files.", ".")
+    .option("-c, --contract <ref>", "Contract to resolve, as <id> or <id>@<version>. Exclusive with --instance.")
+    .option("--instance <path>", "Instance file to compose: a path relative to the root directory of a file that a binding of ssot.config.yaml selects. Exclusive with --contract.")
+    .action(async (opts, cmd) => {
+      const globalOpts = cmd.optsWithGlobals();
+      if (globalOpts.introspect) {
+        const policy = deriveCommandPolicy("ssot.resolve", opts);
+        console.log(JSON.stringify(policy, null, 2));
+        return;
+      }
+      await handlers.ssotResolve(opts, globalOpts);
+    });
+
+  __cmd_ssot
+    .command("validate")
+    .description("Validate every Instance against its resolved Schema and all invariants.")
+    .option("-r, --root <dir>", "Directory that holds the Contract and Instance files.", ".")
+    .option("-c, --contract <ref...>", "Restrict validation to the Instances of this Contract and its descendants (<id> or <id>@<version>).")
+    .option("--strict", "Make a violation of severity warning fail the run (exit code 1) as an error does.", false)
+    .action(async (opts, cmd) => {
+      const globalOpts = cmd.optsWithGlobals();
+      if (globalOpts.introspect) {
+        const policy = deriveCommandPolicy("ssot.validate", opts);
+        console.log(JSON.stringify(policy, null, 2));
+        return;
+      }
+      await handlers.ssotValidate(opts, globalOpts);
+    });
+
+  __cmd_ssot
+    .command("generate")
+    .description("Run the Renderer Contracts and write the generated files.")
+    .option("-r, --root <dir>", "Directory that holds the Contract and Instance files.", ".")
+    .option("--check", "Do not write; report drift between generated content and the files on disk.", false)
+    .option("--content", "Do not write; report as --check does and return the generated content of each file (files[].content).", false)
+    .option("--renderer <id...>", "Run only this Renderer Contract (id).")
+    .action(async (opts, cmd) => {
+      const globalOpts = cmd.optsWithGlobals();
+      if (globalOpts.introspect) {
+        const policy = deriveCommandPolicy("ssot.generate", opts);
+        console.log(JSON.stringify(policy, null, 2));
+        return;
+      }
+      await handlers.ssotGenerate(opts, globalOpts);
+    });
+
+  __cmd_ssot
+    .command("impact")
+    .description("List the Instances affected by a change, following Relations in reverse.")
+    .option("-r, --root <dir>", "Directory that holds the Contract and Instance files.", ".")
+    .option("-t, --target <ref>", "Instance to start from, as <contract id>:<instance id>.")
+    .option("--relation <name...>", "Follow only Relations with this name.")
+    .option("--file <location>", "The document that holds the target: its location, a path relative to the root directory with [<n>] for the n-th document of a file that holds several. Needed when the target matches Instances of several documents or scopes (docs/config.md).")
+    .action(async (opts, cmd) => {
+      const globalOpts = cmd.optsWithGlobals();
+      if (globalOpts.introspect) {
+        const policy = deriveCommandPolicy("ssot.impact", opts);
+        console.log(JSON.stringify(policy, null, 2));
+        return;
+      }
+      await handlers.ssotImpact(opts, globalOpts);
+    });
+
 
   // Built-in extract command (auto-injected by cli-contracts)
   program
@@ -435,7 +506,7 @@ export function createProgram(
               type: "cli-contracts/extract",
               extractedAt: new Date().toISOString(),
               specVersion: doc.cli_contracts ?? "0.1.0",
-              commands: ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents"],
+              commands: ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents","speckeeper.ssot.resolve","speckeeper.ssot.validate","speckeeper.ssot.generate","speckeeper.ssot.impact"],
             };
           }
           Object.assign(out, doc);
@@ -453,7 +524,7 @@ export function createProgram(
             yamlLines.push("extractedAt: " + new Date().toISOString());
             yamlLines.push("spec_version: " + (doc.cli_contracts ?? "0.1.0"));
             yamlLines.push("commands:");
-            for (const id of ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents"]) {
+            for (const id of ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents","speckeeper.ssot.resolve","speckeeper.ssot.validate","speckeeper.ssot.generate","speckeeper.ssot.impact"]) {
               yamlLines.push("  - " + id);
             }
           }

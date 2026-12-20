@@ -2364,3 +2364,34 @@ relationNotes:
   - type: verifies
     target: NFR-014
     description: Verifies acceptance criteria for NFR-014
+---
+id: TEST-084
+level: L3
+description: SSOT Contracts engine verification test (speckeeper ssot gives the output, exit code and written files of ssot-contracts; speckeeper/ssot is the library of the engine)
+source:
+  path: test/ssot/ssot-cli.test.ts
+  framework: vitest
+verifiesRequirements:
+  - FR-1300
+testCasePatterns:
+  - acceptanceCriteriaId: FR-1300-01
+    pattern: FR-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts
+    description: Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command
+  - acceptanceCriteriaId: FR-1300-02
+    pattern: FR-1300-02 each export is the one of ssot-contracts
+    description: speckeeper/ssot exports the functions, sources and ResolveError of the engine
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets:
+  - FR-1300
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes:
+  - type: verifies
+    target: FR-1300
+    description: Verifies acceptance criteria for FR-1300

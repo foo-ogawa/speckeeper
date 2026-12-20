@@ -15,6 +15,7 @@ implementsTargets:
   - FR-700
   - FR-105
   - FR-602
+  - FR-1300
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -46,6 +47,9 @@ relationNotes:
   - type: implements
     target: FR-602
     description: Implements check command invocation
+  - type: implements
+    target: FR-1300
+    description: Implements the ssot commands of the SSOT Contracts engine
 external: false
 ---
 id: CONT-002

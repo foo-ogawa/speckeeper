@@ -48,6 +48,7 @@
 | TEST-081 | Command performance verification test at the declared requirement, file and entity scale | vitest | 1 |
 | TEST-082 | Per-target LLM review verification test (declaration, context, packet hash, judge, credentials, output schema, incremental runs, verifier, records, lint gate, emit/ingest, rebaseline) | vitest | 15 |
 | TEST-083 | Contract value check verification test (values outside what cli-contract.yaml declares are rejected before a command runs) | vitest | 1 |
+| TEST-084 | SSOT Contracts engine verification test (speckeeper ssot gives the output, exit code and written files of ssot-contracts; speckeeper/ssot is the library of the engine) | vitest | 1 |
 
 ---
 
@@ -1257,5 +1258,25 @@
 |------------------------|---------|-------------|
 | NFR-014-02 | `NFR-014-02 .* rejects a value it does not declare with the input-error exit` | Every value the contract restricts is rejected outside its declaration |
 | NFR-014-02 | `NFR-014-02 .* ends with (exit 1|the input-error exit 2)` | The CLI ends an undeclared value with the contract's input-error exit |
+
+---
+
+## TEST-084: SSOT Contracts engine verification test (speckeeper ssot gives the output, exit code and written files of ssot-contracts; speckeeper/ssot is the library of the engine)
+
+### Test Source
+
+- **Path**: `test/ssot/ssot-cli.test.ts`
+- **Framework**: vitest
+
+### Verified Requirements
+
+- FR-1300
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FR-1300-01 | `FR-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts` | Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command |
+| FR-1300-02 | `FR-1300-02 each export is the one of ssot-contracts` | speckeeper/ssot exports the functions, sources and ResolveError of the engine |
 
 ---

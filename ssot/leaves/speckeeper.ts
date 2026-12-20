@@ -334,9 +334,9 @@ export class Speckeeper {
     return errors;
   }
 
-  /** The commands of the implementation (`src/generated/program.ts`) whose name is not the name of a specification (cmd-impl-without-spec). */
+  /** The commands of the implementation (`src/generated/program.ts`) that run an action and whose name is not the name of a specification (cmd-impl-without-spec). */
   @leaf static commandsWithoutSpec(names: string[]): string[] {
-    return [...parseCommanderCli(path().join(process.cwd(), "src/generated/program.ts")).keys()].filter((command) => !names.includes(command));
+    return [...parseCommanderCli(path().join(process.cwd(), "src/generated/program.ts")).values()].filter((command) => command.runs && !names.includes(command.name)).map((command) => command.name);
   }
 
   /** The errors of the verification of the test source (verifyTests of src/core/dsl/test-verification.ts): no test file, a test case pattern that no file matches, a failed test. */
@@ -390,6 +390,8 @@ interface CommandImpl {
   name: string;
   options: OptionImpl[];
   arguments: ArgumentImpl[];
+  /** Whether the command runs an action. A group that only holds subcommands (`ssot`) has none. */
+  runs: boolean;
 }
 interface ContractValue {
   name: string;
@@ -449,7 +451,8 @@ function parseCommanderCli(filePath: string): Map<string, CommandImpl> {
       const call = current.parent.parent;
       const member = current.parent.name.text;
       if (member === "command") break;
-      if (member === "option") {
+      if (member === "action") impl.runs = true;
+      else if (member === "option") {
         const flags = literalValue(call.arguments[0]);
         if (typeof flags === "string") {
           const { name, alias, takesValue } = parseOptionFlags(flags);
@@ -482,9 +485,12 @@ function parseCommanderCli(filePath: string): Map<string, CommandImpl> {
           const parent = ts.isIdentifier(expr.expression) ? commandVariables.get(expr.expression.text) : undefined;
           const segment = (args[0].text as string).split(" ")[0] as string;
           const cmdName = parent ? (isDefaultSubcommand(args[1]) ? parent : `${parent}.${segment}`) : segment;
-          const impl: CommandImpl = commands.get(cmdName) ?? { name: cmdName, options: [], arguments: [] };
+          const impl: CommandImpl = commands.get(cmdName) ?? { name: cmdName, options: [], arguments: [], runs: false };
           commands.set(cmdName, impl);
-          if (ts.isVariableDeclaration(node.parent) && ts.isIdentifier(node.parent.name)) commandVariables.set(node.parent.name.text, cmdName);
+          // The variable that holds the command: the declaration whose initializer is the call, or the chain of calls on it (`.description(...)`).
+          let chain = node;
+          while (ts.isPropertyAccessExpression(chain.parent) && ts.isCallExpression(chain.parent.parent) && chain.parent.parent.expression === chain.parent) chain = chain.parent.parent;
+          if (ts.isVariableDeclaration(chain.parent) && ts.isIdentifier(chain.parent.name)) commandVariables.set(chain.parent.name.text, cmdName);
           collectParameters(node, impl);
         }
       }

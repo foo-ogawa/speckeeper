@@ -21,6 +21,10 @@
 | insights | Export spec relation edges as ExternalInsight JSON |
 | agents | Output the full resolved agent DSL as structured data |
 | extract | Extract the contract specification for this CLI tool |
+| ssot.resolve | Print the resolved Contract of one SSOT Contract, or the composed documents of one Instance file, as JSON |
+| ssot.validate | Validate every Instance of ssot.config.yaml against its resolved Schema and all invariants |
+| ssot.generate | Run the Renderer Contracts of ssot.config.yaml and write the generated files |
+| ssot.impact | List the Instances affected by a change of one Instance, following Relations in reverse |
 
 ---
 
@@ -746,5 +750,144 @@ speckeeper extract speckeeper.lint
 |------|-------------|
 | 0 | Contract specification emitted to stdout |
 | 2 | Neither command IDs nor --all was specified |
+
+---
+
+## CMD-SSOT-RESOLVE: ssot.resolve
+
+Print the resolved Contract of one SSOT Contract, or the composed documents of one Instance file, as JSON
+
+### Usage
+
+```bash
+speckeeper ssot.resolve [options]
+```
+
+### Parameters
+
+| Name | Kind | Type | Required | Default | Description |
+|------|------|------|----------|---------|-------------|
+| -r, --root | option | path |  | . | Directory that holds the Contract and Instance files |
+| -c, --contract | option | string |  | - | Contract to resolve, as <id> or <id>@<version> (exclusive with --instance) |
+| --instance | option | path |  | - | Instance file to compose, relative to the root directory (exclusive with --contract) |
+
+### Examples
+
+```bash
+speckeeper ssot resolve --contract speckeeper.functional-requirement@1.0.0
+speckeeper ssot resolve --instance ssot/instances/relation.yaml
+```
+
+### Exit Codes
+
+| Code | Description |
+|------|-------------|
+| 0 | The Contract was resolved, or the documents of the Instance file were composed |
+| 2 | Input error or resolution error |
+
+---
+
+## CMD-SSOT-VALIDATE: ssot.validate
+
+Validate every Instance of ssot.config.yaml against its resolved Schema and all invariants
+
+### Usage
+
+```bash
+speckeeper ssot.validate [options]
+```
+
+### Parameters
+
+| Name | Kind | Type | Required | Default | Description |
+|------|------|------|----------|---------|-------------|
+| -r, --root | option | path |  | . | Directory that holds the Contract and Instance files |
+| -c, --contract | option | array |  | - | Validate only the Instances of these Contracts and their descendants |
+| --strict | option | boolean |  | false | Make a violation of severity warning fail the run |
+
+### Examples
+
+```bash
+speckeeper ssot validate
+speckeeper ssot validate --strict
+```
+
+### Exit Codes
+
+| Code | Description |
+|------|-------------|
+| 0 | No violation that fails the run was found |
+| 1 | A violation of severity error was found, or with --strict one of severity warning |
+| 2 | Input error or resolution error |
+
+---
+
+## CMD-SSOT-GENERATE: ssot.generate
+
+Run the Renderer Contracts of ssot.config.yaml and write the generated files
+
+### Usage
+
+```bash
+speckeeper ssot.generate [options]
+```
+
+### Parameters
+
+| Name | Kind | Type | Required | Default | Description |
+|------|------|------|----------|---------|-------------|
+| -r, --root | option | path |  | . | Directory that holds the Contract and Instance files |
+| --check | option | boolean |  | false | Do not write; report drift between the generated content and the files on disk |
+| --content | option | boolean |  | false | Do not write; report as --check does with the generated content of each file |
+| --renderer | option | array |  | - | Run only these Renderer Contracts |
+
+### Examples
+
+```bash
+speckeeper ssot generate
+speckeeper ssot generate --check
+```
+
+### Exit Codes
+
+| Code | Description |
+|------|-------------|
+| 0 | Generation finished, or with --check or --content no drift was found |
+| 1 | With --check or --content, a generated file differs from the file on disk |
+| 2 | Input error or resolution error |
+
+---
+
+## CMD-SSOT-IMPACT: ssot.impact
+
+List the Instances affected by a change of one Instance, following Relations in reverse
+
+### Usage
+
+```bash
+speckeeper ssot.impact [options]
+```
+
+### Parameters
+
+| Name | Kind | Type | Required | Default | Description |
+|------|------|------|----------|---------|-------------|
+| -r, --root | option | path |  | . | Directory that holds the Contract and Instance files |
+| -t, --target | option | string | ✓ | - | Instance to start from, as <contract id>:<instance id> |
+| --relation | option | array |  | - | Follow only Relations with these names |
+| --file | option | path |  | - | The document that holds the target, relative to the root directory |
+
+### Examples
+
+```bash
+speckeeper ssot impact --target speckeeper.functional-requirement:FR-100
+```
+
+### Exit Codes
+
+| Code | Description |
+|------|-------------|
+| 0 | The affected Instances were listed |
+| 2 | Input error or resolution error |
 
 ---

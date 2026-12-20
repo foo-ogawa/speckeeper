@@ -2,9 +2,9 @@
 
 [![npm version](https://badge.fury.io/js/speckeeper.svg)](https://www.npmjs.com/package/speckeeper)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.5.0-brightgreen)](https://nodejs.org)
 
-**TypeScript-first specification validation framework** — validate design consistency and external SSOT integrity with full traceability.
+**TypeScript-first specification validation framework** — validate design consistency and external SSOT integrity with full traceability, and validate, generate, resolve and trace the impact of [SSOT Contracts](https://www.npmjs.com/package/ssot-contracts) (Contracts, Instances and `ssot.config.yaml`) read at run time.
 
 ## Why speckeeper?
 
@@ -38,6 +38,7 @@ design/*.ts
 - **Custom models** — Extend with domain-specific models (Runbooks, Policies, etc.)
 - **Agent-native** — Domain-specific semantic reasoning is encapsulated inside the toolchain itself. Higher-level agents do not need to know every design quality heuristic — they invoke speckeeper and consume structured findings
 - **CI-ready** — Built-in lint, drift detection, and coverage checks
+- **SSOT Contracts engine** — `speckeeper ssot validate`, `generate`, `resolve` and `impact` and the `speckeeper/ssot` library read the Contracts and Instances of `ssot.config.yaml` at run time, with the options, exit codes and JSON output of the `ssot-contracts` commands of the same name
 
 ## Installation
 
@@ -189,6 +190,27 @@ npx speckeeper audit-requirements --adapter openai
 |---------|-------------|
 | `speckeeper extract [--all] [commands...]` | Extract embedded CLI contract specification (YAML/JSON) |
 | `speckeeper agents [--format json\|yaml]` | Output resolved agent-contracts DSL |
+
+### SSOT Contracts Commands
+
+The `ssot` commands read the Contracts and Instances of `ssot.config.yaml` under `--root` (default: the current directory) at run time. They take the options, exit codes and JSON output of the [`ssot-contracts`](https://www.npmjs.com/package/ssot-contracts) commands of the same name: a command line of `ssot-contracts <command>` runs as `speckeeper ssot <command>`.
+
+| Command | Description |
+|---------|-------------|
+| `speckeeper ssot validate` | Validate every Instance against its resolved Schema and all invariants (exit 1 on a violation of severity error, or with `--strict` of severity warning) |
+| `speckeeper ssot generate` | Run the Renderer Contracts and write the generated files (`--check` reports drift with exit 1) |
+| `speckeeper ssot resolve` | Print the resolved Contract (`--contract`) or the composed documents of an Instance file (`--instance`) |
+| `speckeeper ssot impact` | List the Instances affected by a change of `--target <contract id>:<instance id>`, following Relations in reverse |
+
+The same engine is a library:
+
+```js
+import { directorySource, loadInstances, validate } from 'speckeeper/ssot';
+
+const report = await validate(directorySource('.'), {});
+```
+
+`speckeeper/ssot` exports `validate`, `checkValue`, `generate`, `helperOperations`, `loadInstances`, `resolveInstance`, `impact`, `originOf`, the sources `directorySource` and `memorySource`, `ResolveError` and their types. A source made by another copy of `ssot-contracts` does not work with them: make the sources with `speckeeper/ssot`.
 
 **Common LLM Options:**
 
@@ -696,7 +718,7 @@ npm install --save-dev @aaac/runtime
 
 ## Compatibility
 
-- Node.js >= 20.0.0
+- Node.js >= 22.5.0 (the version `ssot-contracts` requires; Node.js 22.0 to 22.4 are not supported from speckeeper 0.20.0)
 - TypeScript >= 5.0
 
 ## Contributing

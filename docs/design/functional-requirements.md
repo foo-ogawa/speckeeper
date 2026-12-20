@@ -70,6 +70,7 @@
 | FR-1211 | Single LLM Runtime | should | llm |
 | FR-1212 | Review Rebaseline | should | review |
 | FR-1213 | Review Rules | should | review |
+| FR-1300 | SSOT Contracts Engine | should | ssot |
 
 ---
 
@@ -1138,3 +1139,20 @@ A point written only in the prompt cannot bind the judge; a code outside it is r
 - **FR-1213-02**: With rules, a finding code that is not a declared rule code is a schema mismatch [test]
 - **FR-1213-03**: With rules, the judge gives no severity and every finding is recorded with its rule's severity, including results taken in with review ingest [test]
 - **FR-1213-04**: A check without rules keeps the common output, where the judge chooses the code and the severity [test]
+
+---
+
+## FR-1300: SSOT Contracts Engine
+
+**Type**: functional | **Priority**: should | **Category**: ssot
+
+Validate, generate, resolve and trace the impact of SSOT Contracts (Contracts, Instances and ssot.config.yaml) read at run time, from the CLI and as a library
+
+### Rationale
+
+The users of the ssot-contracts CLI and library move to speckeeper, which receives the engine that reads the DSL of SSOT Contracts at run time
+
+### Acceptance Criteria
+
+- **FR-1300-01**: speckeeper ssot resolve, validate, generate and impact give the stdout, stderr, exit code and written files of the ssot-contracts commands of the same name [test]
+- **FR-1300-02**: speckeeper/ssot exports the engine functions with the sources and ResolveError of the same engine [test]

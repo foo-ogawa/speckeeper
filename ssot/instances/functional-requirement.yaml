@@ -2725,3 +2725,34 @@ relationNotes:
   - type: dependsOn
     target: FR-1205
     description: Refines the output with declared codes and severities
+---
+id: FR-1300
+level: L1
+name: SSOT Contracts Engine
+description: Validate, generate, resolve and trace the impact of SSOT Contracts (Contracts, Instances and ssot.config.yaml) read at run time, from the CLI and as a library
+type: functional
+priority: should
+category: ssot
+rationale: The users of the ssot-contracts CLI and library move to speckeeper, which receives the engine that reads the DSL of SSOT Contracts at run time
+acceptanceCriteria:
+  - id: FR-1300-01
+    description: speckeeper ssot resolve, validate, generate and impact give the stdout, stderr, exit code and written files of the ssot-contracts commands of the same name
+    verificationMethod: test
+  - id: FR-1300-02
+    description: speckeeper/ssot exports the engine functions with the sources and ResolveError of the same engine
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets:
+  - UC-010
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes:
+  - type: satisfies
+    target: UC-010
+    description: Satisfies the design consistency check with the Contracts of SSOT Contracts

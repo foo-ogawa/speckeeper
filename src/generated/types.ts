@@ -293,6 +293,58 @@ export type AgentsExitResult =
   { exitCode: 0; stdout: unknown }
   | { exitCode: 1; stderr: unknown };
 
+export interface SsotResolveOptions {
+  root?: string;
+  contract?: string;
+  instance?: string;
+}
+
+export type SsotResolveExitCode = 0 | 2;
+
+export type SsotResolveExitResult =
+  { exitCode: 0; stdout: { id: string; version: string; typeName: string; identity: string; digest: string; abstract: boolean; extends: { id: string; version: string; digest?: string }[]; schema: Record<string, unknown>; relations: Record<string, unknown>; inverseRelations: Record<string, unknown>; behaviors: { name: string; kind: "invariant" | "operation"; description: string; modifiers?: "abstract" | "final" | "override"[]; severity?: "error" | "warning" | "info"; definedIn: { id: string; version: string; digest?: string }; source?: string; sourceRef?: string; output?: Record<string, unknown>; overridden: { modifiers?: "abstract" | "final" | "override"[]; severity?: "error" | "warning" | "info"; definedIn: { id: string; version: string; digest?: string }; source?: string; sourceRef?: string; output?: Record<string, unknown> }[] }[]; lineage: { id: string; version: string; digest: string; file: string; extends?: { id: string; version: string; digest?: string }; document: Record<string, unknown> }[] } | { file: string; documents: { location: string; bases: string[]; value: Record<string, unknown> }[] } }
+  | { exitCode: 2; stderr: { errors: { code: string; message: string; path?: string }[] } };
+
+export interface SsotValidateOptions {
+  root?: string;
+  contract?: string;
+  strict?: boolean;
+}
+
+export type SsotValidateExitCode = 0 | 1 | 2;
+
+export type SsotValidateExitResult =
+  { exitCode: 0; stdout: { valid: boolean; summary: { errors: number; warnings: number; infos: number; instances: number; schemaViolations: number; identityViolations: number; relationViolations: number; invariantViolations: number }; violations: { severity: "error" | "warning" | "info"; contract: string; instance: string; file: string; kind: "schema" | "identity" | "relation" | "invariant" | "composition"; code?: string; keyword?: string; behavior?: string; relation?: string; path?: string; origin?: { file: string; path: string }; reason: string }[] } }
+  | { exitCode: 1; stdout: { valid: boolean; summary: { errors: number; warnings: number; infos: number; instances: number; schemaViolations: number; identityViolations: number; relationViolations: number; invariantViolations: number }; violations: { severity: "error" | "warning" | "info"; contract: string; instance: string; file: string; kind: "schema" | "identity" | "relation" | "invariant" | "composition"; code?: string; keyword?: string; behavior?: string; relation?: string; path?: string; origin?: { file: string; path: string }; reason: string }[] } }
+  | { exitCode: 2; stderr: { errors: { code: string; message: string; path?: string }[] } };
+
+export interface SsotGenerateOptions {
+  root?: string;
+  check?: boolean;
+  content?: boolean;
+  renderer?: string;
+}
+
+export type SsotGenerateExitCode = 0 | 1 | 2;
+
+export type SsotGenerateExitResult =
+  { exitCode: 0; stdout: { files: { path: string; status: "written" | "unchanged" | "drift" | "removed" | "skipped"; content?: string }[] } }
+  | { exitCode: 1; stdout: { files: { path: string; status: "written" | "unchanged" | "drift" | "removed" | "skipped"; content?: string }[] } }
+  | { exitCode: 2; stderr: { errors: { code: string; message: string; path?: string }[] } };
+
+export interface SsotImpactOptions {
+  root?: string;
+  target: string;
+  relation?: string;
+  file?: string;
+}
+
+export type SsotImpactExitCode = 0 | 2;
+
+export type SsotImpactExitResult =
+  { exitCode: 0; stdout: { target: string; impacted: { contract: string; instance: string; relation: string; distance: number }[] } }
+  | { exitCode: 2; stderr: { errors: { code: string; message: string; path?: string }[] } };
+
 export interface AgentEvidence {
   kind: "file" | "command" | "schema" | "diff" | "stdout" | "stderr" | "text";
   target?: string;
