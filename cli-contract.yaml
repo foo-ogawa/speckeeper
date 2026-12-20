@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: speckeeper CLI
-  version: 0.19.8
+  version: 0.20.0
   description: >-
     TypeScript-first specification validation framework — validate design
     consistency, external SSOT integrity, and traceability with type-safe
@@ -61,6 +61,14 @@ command_sets:
         description: Show help and exit.
         schema:
           type: boolean
+
+    groups:
+      ssot:
+        summary: Validate, generate, resolve and trace the impact of SSOT Contracts (ssot.config.yaml).
+        description: >-
+          Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates,
+          generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON
+          output of the commands of the same name of ssot-contracts.
 
     commands:
       # ── init ──────────────────────────────────────────
@@ -1511,6 +1519,301 @@ command_sets:
           requiresConfirmation: false
           idempotent: true
           sideEffects: []
+
+      # ── ssot ────────────────────────────────────────────
+      ssot.resolve:
+        summary: Print the resolved Contract (inheritance expanded) of one Contract, or the composed documents of one Instance file.
+        description: >-
+          With --contract: reads the Contracts under the root directory, resolves the inheritance chain of
+          the given Contract, and prints the resolved Contract as JSON. A violation of the
+          inheritance rules is a resolution error.
+          With --instance: reads ssot.config.yaml, composes the documents of the Instance file (extends, merge operators, $clone and vars of the
+          compose of its binding; docs/composition.md) and prints them as JSON, the files they were composed from included.
+          Exactly one of --contract and --instance is given.
+        usage:
+          - speckeeper ssot resolve --contract management.objective
+          - speckeeper ssot resolve --contract foo.openapi@1.0.0 --root ./contracts
+          - speckeeper ssot resolve --instance agents/agent-contracts.yaml
+
+        options:
+          - name: root
+            aliases: [r]
+            description: Directory that holds the Contract and Instance files.
+            value_name: dir
+            schema:
+              type: string
+              default: "."
+
+          - name: contract
+            aliases: [c]
+            description: "Contract to resolve, as <id> or <id>@<version>. Exclusive with --instance."
+            value_name: ref
+            schema:
+              type: string
+
+          - name: instance
+            description: "Instance file to compose: a path relative to the root directory of a file that a binding of ssot.config.yaml selects. Exclusive with --contract."
+            value_name: path
+            schema:
+              type: string
+
+        constraints:
+          mutuallyExclusive:
+            - [contract, instance]
+          requiredOneOf: [contract, instance]
+
+        effects:
+          risk_level: low
+
+        exits:
+          '0':
+            description: The Contract was resolved (--contract), or the documents of the Instance file were composed (--instance).
+            stdout:
+              format: json
+              schema:
+                oneOf:
+                  - $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/ResolvedContract'
+                  - $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/ResolvedInstanceFile'
+
+          '2':
+            description: >-
+              Input error or resolution error (unreadable file, duplicate YAML key, unknown Contract, inheritance rule violation).
+              For --instance: usage (neither or both of --contract and --instance), instance-not-bound (no binding selects the file),
+              and the composition errors of docs/composition.md: extends-format, extends-unresolved, extends-outside-root, extends-cycle,
+              operator-conflict, operator-value, operator-target-missing, operator-without-extends, clone-format, clone-source-missing,
+              clone-cycle, variable-undefined, inherit-cycle.
+            stderr:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/Error'
+
+
+      ssot.validate:
+        summary: Validate every Instance against its resolved Schema and all invariants.
+        description: >-
+          Reads ssot.config.yaml in the root directory (components.schemas.Config), binds the Instance
+          files to their Contracts, and validates each Instance against the resolved Schema of its
+          Contract. An Instance is a document, or with the select of its binding a value in a document (docs/config.md). An Instance without an ID, or with an ID that another Instance of the same family
+          of Contracts has, is a violation. The Relations of each Instance that satisfies its Schema are resolved (docs/relations.md):
+          a Relation that cannot be given to the Behaviors (a reference names no Instance, or the referenced or referring Instance violates its Schema) is a violation (kind relation). The invariants of the whole lineage are then run for each
+          such Instance (kind invariant), with the resolved Relation arguments and the Leaf modules of leaves; an invariant that needs
+          a Relation that did not resolve is not run. Every violation has a severity (docs/severity.md): the one of the invariant, and error for the violations that are not of an invariant.
+          Prints a report as JSON. The exit code is 1 when a violation of severity error was found, or, with --strict, a violation of severity warning; a violation of severity info is reported and does not change the exit code.
+        usage:
+          - speckeeper ssot validate
+          - speckeeper ssot validate --contract foo.log.contracts.spec.requirement
+          - speckeeper ssot validate --strict
+
+        options:
+          - name: root
+            aliases: [r]
+            description: Directory that holds the Contract and Instance files.
+            value_name: dir
+            schema:
+              type: string
+              default: "."
+
+          - name: contract
+            aliases: [c]
+            description: Restrict validation to the Instances of this Contract and its descendants (<id> or <id>@<version>).
+            value_name: ref
+            repeatable: true
+            schema:
+              type: string
+
+          - name: strict
+            description: Make a violation of severity warning fail the run (exit code 1) as an error does.
+            schema:
+              type: boolean
+              default: false
+
+        effects:
+          risk_level: low
+
+        exits:
+          '0':
+            description: No violation that fails the run was found (there may be violations of severity info, and of severity warning without --strict).
+            stdout:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/ValidateReport'
+
+          '1':
+            description: At least one violation of severity error was found (a Schema violation, an identity violation, a Relation violation, or an invariant violation of severity error), or, with --strict, one of severity warning.
+            stdout:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/ValidateReport'
+
+          '2':
+            description: >-
+              Input error or resolution error. Codes of the configuration and the binding:
+              config-unreadable, config-format, invalid-contract-ref, contracts-outside-root,
+              files-outside-root, binding-matches-nothing, ambiguous-binding, compose-conflict, abstract-contract-bound, invalid-select,
+              invalid-id-template, invalid-members-template, select-required (docs/config.md).
+              Codes of the Instance files: instance-not-object, no-instance, file-unreadable,
+              duplicate-key, yaml-error, not-json-compatible, member-conflict (an element Instance, docs/config.md).
+              Codes of the Contracts that the Relations of docs/relations.md make invalid: relation-via-wildcard, relation-kind-changed, relation-id-invalid. Codes of the composition of an Instance (docs/composition.md): extends-format,
+              extends-unresolved, extends-outside-root, extends-cycle, operator-conflict, operator-value, operator-target-missing,
+              operator-without-extends, clone-format, clone-source-missing, clone-cycle, variable-undefined, inherit-cycle. Codes of the Leaf modules: leaves-outside-root, leaf-module-unreadable,
+              leaf-class-missing, leaf-source-import, leaf-class-conflict. Codes of the Behaviors (docs/behaviors.md): bc-rejected,
+              invariant-return-type, behavior-name-mismatch, override-signature, override-return-type and the others. Resolution errors of the Contracts
+              (unknown-contract, identity-changed and the others of resolve) are reported as well.
+            stderr:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/Error'
+
+
+      ssot.generate:
+        summary: Run the Renderer Contracts and write the generated files.
+        description: >-
+          Reads the bindings of ssot.config.yaml (components.schemas.Config, generate). For each binding it
+          resolves the input Schema of the Renderer Contract (a $ref of an SSOT Contract becomes the resolved
+          Schema of that Contract without its closure), collects the Instances of the Contract (or the outputs
+          of an operation Behavior), runs the Render Runtime and writes the result to the output path.
+          Nothing is written when any binding fails. With --check nothing is written and a difference between
+          the generated content and the files on disk (including a missing file) is reported as drift.
+          With --content nothing is written either: the files are reported as with --check, and each report item holds the generated content.
+          A binding with input.forEach writes one file for each rendering, and each file is reported and checked on its own:
+          forEach: instance renders once for each Instance (optionally narrowed by include or exclude), with the value of the
+          Instance (or its operation output) as the input; the output path may hold {id}, the ID of the Instance, but does not
+          have to. forEach: { select, as } renders once for each element that the JSON Pointer pattern select picks in the
+          value of each Instance (or in its operation output, an object), with the members of that value and the element as
+          the input member named by as. With either form the output path may hold values of the input ({<name>[.<name>...]},
+          for example {<as>.id}), and two renderings that make the same path are output-conflict.
+          An Instance with a violation of its Schema of severity error is an input error (instance-invalid); run validate for the report.
+          An Instance whose violations of its Schema are of severity warning or info is rendered, as validate judges it valid.
+        usage:
+          - speckeeper ssot generate
+          - speckeeper ssot generate --check
+          - speckeeper ssot generate --content
+
+        options:
+          - name: root
+            aliases: [r]
+            description: Directory that holds the Contract and Instance files.
+            value_name: dir
+            schema:
+              type: string
+              default: "."
+
+          - name: check
+            description: Do not write; report drift between generated content and the files on disk.
+            schema:
+              type: boolean
+              default: false
+
+          - name: content
+            description: Do not write; report as --check does and return the generated content of each file (files[].content).
+            schema:
+              type: boolean
+              default: false
+
+          - name: renderer
+            description: Run only this Renderer Contract (id).
+            value_name: id
+            repeatable: true
+            schema:
+              type: string
+
+        effects:
+          risk_level: medium
+          writes:
+            - target: "files declared by the Renderer Contracts"
+              description: "generated external representations"
+              overwrite: true
+              idempotent: true
+
+        exits:
+          '0':
+            description: Generation finished, or with --check or --content no drift was found.
+            stdout:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/GenerateReport'
+
+          '1':
+            description: With --check or --content, at least one generated file differs from the file on disk.
+            stdout:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/GenerateReport'
+
+          '2':
+            description: >-
+              Input error or resolution error. Codes of the bindings: renderer-unreadable, renderer-format, path-outside-root, unknown-renderer,
+              output-conflict, output-unreadable, mode-unsupported, ref-unsupported, unknown-operation, operation-failed, instance-invalid. A failure of the Render Runtime is
+              reported as render-<kind> (render-invalid-contract, render-invalid-input, render-engine-not-found, render-invalid-engine-config,
+              render-resource-not-found, render-render-failed). The errors of the configuration and the resolution of validate and resolve apply as well.
+            stderr:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/Error'
+
+
+      ssot.impact:
+        summary: List the Instances affected by a change, following Relations in reverse.
+        description: >-
+          Starting from one Instance, follows the reverse direction of every Relation (docs/relations.md) and
+          prints the Instances that reference it directly or transitively, nearest first. The traversal is breadth-first and
+          visits each Instance once, so a cycle of Relations ends it. A reference that names no Instance is not followed.
+          The target is found by the Contract id (a Contract below it is accepted) and the Instance ID.
+        usage:
+          - speckeeper ssot impact --target foo.log.contracts.spec.requirement:REQ-001
+          - speckeeper ssot impact --target foo.log.contracts.spec.requirement:REQ-001 --relation satisfies
+          - speckeeper ssot impact --target foo.log.contracts.agent.agent:architect --file agent-contracts.yaml
+
+        options:
+          - name: root
+            aliases: [r]
+            description: Directory that holds the Contract and Instance files.
+            value_name: dir
+            schema:
+              type: string
+              default: "."
+
+          - name: target
+            aliases: [t]
+            description: "Instance to start from, as <contract id>:<instance id>."
+            value_name: ref
+            required: true
+            schema:
+              type: string
+
+          - name: relation
+            description: Follow only Relations with this name.
+            value_name: name
+            repeatable: true
+            schema:
+              type: string
+
+          - name: file
+            description: "The document that holds the target: its location, a path relative to the root directory with [<n>] for the n-th document of a file that holds several. Needed when the target matches Instances of several documents or scopes (docs/config.md)."
+            value_name: location
+            schema:
+              type: string
+
+        effects:
+          risk_level: low
+
+        exits:
+          '0':
+            description: The affected Instances were listed (possibly none).
+            stdout:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/ImpactReport'
+
+          '2':
+            description: >-
+              Input error or resolution error: invalid-target-ref (the target is not <contract id>:<instance id>),
+              unknown-target (no Instance of that Contract has that ID), ambiguous-target (Instances of several documents or scopes have that ID; give --file), and the codes of the configuration, the binding,
+              the Instance files and the Contracts that validate reports.
+            stderr:
+              format: json
+              schema:
+                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/Error'
 
 components:
   schemas:

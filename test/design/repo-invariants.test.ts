@@ -177,6 +177,15 @@ describe('NFR-002, NFR-003: the suites run on every supported runtime and system
     }
   });
 
+  it('NFR-002 the README states the Node.js version that engines requires (Compatibility and badge)', () => {
+    const floor = /^>=\s*(\d+\.\d+\.\d+)$/.exec(packageJson().engines.node);
+    expect(floor, `engines.node is not >=<version>: ${packageJson().engines.node}`).not.toBeNull();
+    const readme = readFileSync(join(repoRoot, 'README.md'), 'utf-8');
+    const compatibility = /^## Compatibility\n\n- Node\.js >= (\S+)/m.exec(readme);
+    const badge = /badge\/node-%3E%3D(\d+\.\d+\.\d+)-/.exec(readme);
+    expect([compatibility?.[1], badge?.[1]]).toEqual([floor![1], floor![1]]);
+  });
+
   it('NFR-003 covers each declared operating system', () => {
     const runners = matrixJob().strategy!.matrix!.os!;
 

@@ -1346,3 +1346,210 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes: []
+---
+id: CMD-SSOT-RESOLVE
+level: L3
+name: ssot.resolve
+description: Print the resolved Contract of one SSOT Contract, or the composed documents of one Instance file, as JSON
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: root
+    alias: r
+    type: path
+    description: Directory that holds the Contract and Instance files
+    required: false
+    default: .
+  - kind: option
+    name: contract
+    alias: c
+    type: string
+    description: Contract to resolve, as <id> or <id>@<version> (exclusive with --instance)
+    required: false
+  - kind: option
+    name: instance
+    type: path
+    description: Instance file to compose, relative to the root directory (exclusive with --contract)
+    required: false
+subCommands: []
+relatedRequirements:
+  - FR-1300
+examples:
+  - speckeeper ssot resolve --contract speckeeper.functional-requirement@1.0.0
+  - speckeeper ssot resolve --instance ssot/instances/relation.yaml
+exitCodes:
+  - code: 0
+    description: The Contract was resolved, or the documents of the Instance file were composed
+  - code: 2
+    description: Input error or resolution error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-SSOT-VALIDATE
+level: L3
+name: ssot.validate
+description: Validate every Instance of ssot.config.yaml against its resolved Schema and all invariants
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: root
+    alias: r
+    type: path
+    description: Directory that holds the Contract and Instance files
+    required: false
+    default: .
+  - kind: option
+    name: contract
+    alias: c
+    type: array
+    description: Validate only the Instances of these Contracts and their descendants
+    required: false
+  - kind: option
+    name: strict
+    type: boolean
+    description: Make a violation of severity warning fail the run
+    required: false
+    default: "false"
+subCommands: []
+relatedRequirements:
+  - FR-1300
+examples:
+  - speckeeper ssot validate
+  - speckeeper ssot validate --strict
+exitCodes:
+  - code: 0
+    description: No violation that fails the run was found
+  - code: 1
+    description: A violation of severity error was found, or with --strict one of severity warning
+  - code: 2
+    description: Input error or resolution error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-SSOT-GENERATE
+level: L3
+name: ssot.generate
+description: Run the Renderer Contracts of ssot.config.yaml and write the generated files
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: root
+    alias: r
+    type: path
+    description: Directory that holds the Contract and Instance files
+    required: false
+    default: .
+  - kind: option
+    name: check
+    type: boolean
+    description: Do not write; report drift between the generated content and the files on disk
+    required: false
+    default: "false"
+  - kind: option
+    name: content
+    type: boolean
+    description: Do not write; report as --check does with the generated content of each file
+    required: false
+    default: "false"
+  - kind: option
+    name: renderer
+    type: array
+    description: Run only these Renderer Contracts
+    required: false
+subCommands: []
+relatedRequirements:
+  - FR-1300
+examples:
+  - speckeeper ssot generate
+  - speckeeper ssot generate --check
+exitCodes:
+  - code: 0
+    description: Generation finished, or with --check or --content no drift was found
+  - code: 1
+    description: With --check or --content, a generated file differs from the file on disk
+  - code: 2
+    description: Input error or resolution error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: CMD-SSOT-IMPACT
+level: L3
+name: ssot.impact
+description: List the Instances affected by a change of one Instance, following Relations in reverse
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - kind: option
+    name: root
+    alias: r
+    type: path
+    description: Directory that holds the Contract and Instance files
+    required: false
+    default: .
+  - kind: option
+    name: target
+    alias: t
+    type: string
+    description: Instance to start from, as <contract id>:<instance id>
+    required: true
+  - kind: option
+    name: relation
+    type: array
+    description: Follow only Relations with these names
+    required: false
+  - kind: option
+    name: file
+    type: path
+    description: The document that holds the target, relative to the root directory
+    required: false
+subCommands: []
+relatedRequirements:
+  - FR-1300
+examples:
+  - speckeeper ssot impact --target speckeeper.functional-requirement:FR-100
+exitCodes:
+  - code: 0
+    description: The affected Instances were listed
+  - code: 2
+    description: Input error or resolution error
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

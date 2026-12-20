@@ -96,7 +96,7 @@ behaviors:
     description: description が 5 文字以上ある（speckeeper の cmd-has-description）。
     source: |
       @behavior static cmdHasDescription(self: Self): Verdict {
-        return Std.matches(self.description, "^[\\s\\S]{5,}$")
+        return self.description.length >= 5
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Command must have a description (min 5 chars)" };
       }

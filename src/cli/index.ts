@@ -3,15 +3,20 @@
 import { register as registerLoaderHooks } from 'node:module';
 import { register as registerTypeScript } from 'tsx/esm/api';
 
-registerTypeScript();
+/**
+ * Lets the commands load the TypeScript of the project — speckeeper.config.ts and the design modules it imports — through the loader of Node.
+ * The commands of SSOT Contracts (`ssot <command>`) do not load modules of the project: ssot-contracts reads its files itself, so they run
+ * without the loader hooks that would otherwise see every module they load.
+ */
+function registerProjectTypeScript(): void {
+  registerTypeScript();
 
-// Project TypeScript sources — speckeeper.config.ts and the design modules it
-// imports — are ES modules. Their module format would otherwise be taken from
-// the consumer's nearest package.json "type" field, and under CommonJS the
-// documented `import { defineConfig } from 'speckeeper'` cannot resolve.
-// Registered after tsx so the format is handed down to tsx's own hooks.
-registerLoaderHooks(
-  'data:text/javascript,' + encodeURIComponent(`
+  // Project TypeScript sources are ES modules. Their module format would otherwise be taken from
+  // the consumer's nearest package.json "type" field, and under CommonJS the
+  // documented `import { defineConfig } from 'speckeeper'` cannot resolve.
+  // Registered after tsx so the format is handed down to tsx's own hooks.
+  registerLoaderHooks(
+    'data:text/javascript,' + encodeURIComponent(`
 const isProjectTypeScript = (rawUrl) => {
   if (!rawUrl.startsWith('file:')) return false;
   const url = rawUrl.replace(/%5C/gi, '/').replace(/\\\\/g, '/');
@@ -26,8 +31,9 @@ export async function load(url, context, nextLoad) {
     : nextLoad(url, context);
 }
 `),
-  import.meta.url,
-);
+    import.meta.url,
+  );
+}
 
 import chalk from 'chalk';
 import { readFileSync } from 'node:fs';
@@ -123,9 +129,17 @@ const handlers: CommandHandlers = {
       process.exitCode = 1;
     }
   },
+  // The commands of SSOT Contracts load ssot-contracts only when one of them runs.
+  ssotResolve: async (opts) => (await import('../ssot/commands.js')).ssotResolve(opts),
+  ssotValidate: async (opts) => (await import('../ssot/commands.js')).ssotValidate(opts),
+  ssotGenerate: async (opts) => (await import('../ssot/commands.js')).ssotGenerate(opts),
+  ssotImpact: async (opts) => (await import('../ssot/commands.js')).ssotImpact(opts),
 };
 
 createCheckedProgram(handlers, getVersion())
+  .hook('preAction', (_program, actionCommand) => {
+    if (actionCommand.parent?.name() !== 'ssot') registerProjectTypeScript();
+  })
   .parseAsync()
   .catch((error: unknown) => {
     console.error(chalk.red(error instanceof Error ? error.message : String(error)));

@@ -42,7 +42,7 @@ behaviors:
     description: テストのファイルのパスがある（speckeeper の test-has-source）。
     source: |
       @behavior static testHasSource(self: Self): Verdict {
-        return Std.matches(self.source.path, "[\\s\\S]")
+        return self.source.path.length > 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "TestRef must have a test source path" };
       }

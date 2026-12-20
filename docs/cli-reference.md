@@ -2,7 +2,7 @@
 
 TypeScript-first specification validation framework — validate design consistency, external SSOT integrity, and traceability with type-safe TypeScript DSL. Supports design lint, external source checks (OpenAPI, DDL, annotations), drift detection, impact analysis, and scaffolding from Mermaid flowcharts.
 
-**Version:** 0.19.8
+**Version:** 0.20.0
 
 ## Table of Contents
 
@@ -25,6 +25,10 @@ TypeScript-first specification validation framework — validate design consiste
   - [review.ingest](#speckeeper-review-ingest)
   - [review.rebaseline](#speckeeper-review-rebaseline)
   - [agents](#speckeeper-agents)
+  - [ssot.resolve](#speckeeper-ssot-resolve)
+  - [ssot.validate](#speckeeper-ssot-validate)
+  - [ssot.generate](#speckeeper-ssot-generate)
+  - [ssot.impact](#speckeeper-ssot-impact)
 
 ---
 
@@ -2809,6 +2813,1527 @@ x-agent:
   sideEffects:
 
 ```
+
+---
+
+### ssot.resolve
+
+Print the resolved Contract (inheritance expanded) of one Contract, or the composed documents of one Instance file.
+
+With --contract: reads the Contracts under the root directory, resolves the inheritance chain of the given Contract, and prints the resolved Contract as JSON. A violation of the inheritance rules is a resolution error. With --instance: reads ssot.config.yaml, composes the documents of the Instance file (extends, merge operators, $clone and vars of the compose of its binding; docs/composition.md) and prints them as JSON, the files they were composed from included. Exactly one of --contract and --instance is given.
+
+**Usage:**
+
+```
+speckeeper ssot resolve --contract management.objective
+```
+```
+speckeeper ssot resolve --contract foo.openapi@1.0.0 --root ./contracts
+```
+```
+speckeeper ssot resolve --instance agents/agent-contracts.yaml
+```
+
+#### Options
+
+| Option | Aliases | Required | Default | Description |
+|---|---|---|---|---|
+| `--root` | -r | No | `"."` | Directory that holds the Contract and Instance files. |
+| `--contract` | -c | No |  | Contract to resolve, as <id> or <id>@<version>. Exclusive with --instance. |
+| `--instance` |  | No |  | Instance file to compose: a path relative to the root directory of a file that a binding of ssot.config.yaml selects. Exclusive with --contract. |
+
+#### Constraints
+
+| Rule | Members |
+|---|---|
+| Mutually exclusive | `contract`, `instance` |
+| Required one of | `contract`, `instance` |
+
+#### Exit Codes
+
+**Exit 0:** The Contract was resolved (--contract), or the documents of the Instance file were composed (--instance).
+
+- **stdout:** format=`json`
+
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "typeName",
+          "identity",
+          "digest",
+          "abstract",
+          "extends",
+          "schema",
+          "relations",
+          "inverseRelations",
+          "behaviors",
+          "lineage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "string",
+            "description": "JSON Pointer to the member of an Instance that holds its ID (default /id). Inherited; a child cannot change it."
+          },
+          "digest": {
+            "type": "string",
+            "description": "sha256:<hex> of the canonical JSON of the Contract document."
+          },
+          "abstract": {
+            "type": "boolean",
+            "description": "Derived: true when a Behavior of the resolved Contract is still abstract (unimplemented). Such a Contract cannot have Instances (spec-draft 5.4)."
+          },
+          "extends": {
+            "type": "array",
+            "description": "Ancestors, nearest parent first.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "version"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "digest": {
+                  "type": "string",
+                  "description": "sha256:<hex> of the canonical JSON of the Contract document (docs/inheritance.md)."
+                }
+              }
+            }
+          },
+          "schema": {
+            "type": "object",
+            "description": "Resolved JSON Schema (Draft 2020-12) with the inheritance expanded and every local $ref inlined."
+          },
+          "relations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "cardinality"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "description": "The Contract of the referenced Instances. Absent for format pointer."
+                },
+                "via": {
+                  "type": "string",
+                  "description": "JSON Pointer, with * and ** tokens, to the value that holds the reference, relative to the Instance (docs/relations.md). Absent with all."
+                },
+                "cardinality": {
+                  "type": "string",
+                  "enum": [
+                    "one",
+                    "many"
+                  ]
+                },
+                "key": {
+                  "type": "boolean",
+                  "description": "The reference is the name of the member that holds the value at via."
+                },
+                "optional": {
+                  "type": "boolean",
+                  "description": "A missing value is no reference (cardinality one only)."
+                },
+                "all": {
+                  "type": "boolean",
+                  "description": "Instead of via: every Instance of target (and of the Contracts below it) in the scope of the Instance is a reference (cardinality many only)."
+                },
+                "closure": {
+                  "type": "boolean",
+                  "description": "The references at via are followed transitively: every Instance reached is a reference once (cardinality many only)."
+                },
+                "id": {
+                  "type": "object",
+                  "description": "The ID of the referenced Instance is the group group of the regular expression pattern (unicode mode) over the reference.",
+                  "required": [
+                    "pattern",
+                    "group"
+                  ],
+                  "properties": {
+                    "pattern": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "when": {
+                  "type": "object",
+                  "description": "The Relation is resolved only when the Instance, its document and the value at via satisfy these JSON Schemas.",
+                  "properties": {
+                    "instance": {
+                      "type": [
+                        "object",
+                        "boolean"
+                      ]
+                    },
+                    "document": {
+                      "type": [
+                        "object",
+                        "boolean"
+                      ]
+                    },
+                    "value": {
+                      "type": [
+                        "object",
+                        "boolean"
+                      ]
+                    }
+                  }
+                },
+                "from": {
+                  "type": "string",
+                  "enum": [
+                    "instance",
+                    "document"
+                  ],
+                  "description": "Where via starts: the Instance (default), or the top of the composed document that holds the Instance."
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "pointer",
+                    "text"
+                  ],
+                  "description": "pointer: the reference is a JSON Pointer to a value, not the ID of an Instance. text: the reference is the path or a glob of files."
+                },
+                "base": {
+                  "type": "string",
+                  "enum": [
+                    "file",
+                    "root"
+                  ],
+                  "description": "Only with format text: a relative reference starts from the directory of the file of the Instance (file, the default) or from the root directory."
+                },
+                "match": {
+                  "type": "string",
+                  "enum": [
+                    "file"
+                  ],
+                  "description": "The reference is the path of a file (relative to the directory of the file of the Instance, or absolute), and names the Instance of target that is the whole document of that file in the same run."
+                },
+                "contract": {
+                  "type": "string",
+                  "description": "Only with format pointer: the Contract (<id>[@<version>]) that the referenced value must satisfy."
+                },
+                "with": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The operation Behaviors of the referenced Contract whose output is given to the Behaviors as a member of each referenced value of the same name."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "The code of a violation of the Relation."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Template of the reason of a violation of the Relation."
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning",
+                    "info",
+                    "none"
+                  ],
+                  "description": "How serious an unresolved reference is: error when absent; none reports nothing."
+                }
+              }
+            }
+          },
+          "inverseRelations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "source",
+                "relation"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "behaviors": {
+            "type": "array",
+            "description": "The effective Behaviors, ordered by the first definition in the chain (root ancestor first). Every definition an entry overrides is in overridden.",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "kind",
+                "description",
+                "definedIn",
+                "overridden"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "invariant",
+                    "operation"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "modifiers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "abstract",
+                      "final",
+                      "override"
+                    ]
+                  }
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning",
+                    "info"
+                  ],
+                  "description": "How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate."
+                },
+                "definedIn": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "description": "sha256:<hex> of the canonical JSON of the Contract document (docs/inheritance.md)."
+                    }
+                  }
+                },
+                "source": {
+                  "type": "string",
+                  "description": "Behavior source (TypeScript). For an abstract Behavior it is a declaration without a body."
+                },
+                "sourceRef": {
+                  "type": "string",
+                  "description": "Reference to an external .ts file, <path>#<Class>.<method>. It is not expanded by the resolution."
+                },
+                "output": {
+                  "type": "object",
+                  "description": "Only an operation: the references in its output that generate replaces (docs/render.md), as the nearest definition of the chain that declares them writes them.",
+                  "additionalProperties": {
+                    "description": "How generate replaces the value at a position of the output of an operation before the output becomes the input of a Renderer (docs/render.md). instance: the ID at the position names an Instance of the Contract in the scope of the Instance, and the position becomes its value as its document holds it (without the members that its binding adds), with the members of add (templates of {n}, {file} and {id}) after its members; null stays null. document: the whole document that holds the Instance; with override, the document with the members of the output at the position (an object) laid over it in their places (null removes a member, a member that the output does not have stays, a new member follows the members of the document). entries: the array of { key, value } becomes an object with the members in the order of the array. relation: the values of the Instances that the Relation references (at: the value at that JSON Pointer in each); an array for cardinality many.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "instance"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "instance": {
+                            "type": "string"
+                          },
+                          "add": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "document"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "document": {
+                            "type": "boolean",
+                            "enum": [
+                              true
+                            ]
+                          },
+                          "override": {
+                            "type": "boolean",
+                            "enum": [
+                              true
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "entries"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "entries": {
+                            "type": "boolean",
+                            "enum": [
+                              true
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "relation"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "relation": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "overridden": {
+                  "type": "array",
+                  "description": "Definitions overridden by this one, nearest parent first. For an invariant, this definition and every non-abstract definition in overridden are executed (their conjunction).",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "definedIn"
+                    ],
+                    "description": "One definition of a Behavior as written in one Contract of the inheritance chain. Exactly one of source and sourceRef is present.",
+                    "properties": {
+                      "modifiers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "abstract",
+                            "final",
+                            "override"
+                          ]
+                        }
+                      },
+                      "severity": {
+                        "type": "string",
+                        "enum": [
+                          "error",
+                          "warning",
+                          "info"
+                        ],
+                        "description": "How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate."
+                      },
+                      "definedIn": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "version"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "digest": {
+                            "type": "string",
+                            "description": "sha256:<hex> of the canonical JSON of the Contract document (docs/inheritance.md)."
+                          }
+                        }
+                      },
+                      "source": {
+                        "type": "string",
+                        "description": "Behavior source (TypeScript). For an abstract Behavior it is a declaration without a body."
+                      },
+                      "sourceRef": {
+                        "type": "string",
+                        "description": "Reference to an external .ts file, <path>#<Class>.<method>. It is not expanded by the resolution."
+                      },
+                      "output": {
+                        "type": "object",
+                        "description": "Only an operation: JSON Pointer pattern of a position in its output to the reference that generate replaces there (docs/render.md).",
+                        "additionalProperties": {
+                          "description": "How generate replaces the value at a position of the output of an operation before the output becomes the input of a Renderer (docs/render.md). instance: the ID at the position names an Instance of the Contract in the scope of the Instance, and the position becomes its value as its document holds it (without the members that its binding adds), with the members of add (templates of {n}, {file} and {id}) after its members; null stays null. document: the whole document that holds the Instance; with override, the document with the members of the output at the position (an object) laid over it in their places (null removes a member, a member that the output does not have stays, a new member follows the members of the document). entries: the array of { key, value } becomes an object with the members in the order of the array. relation: the values of the Instances that the Relation references (at: the value at that JSON Pointer in each); an array for cardinality many.",
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "required": [
+                                "instance"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "instance": {
+                                  "type": "string"
+                                },
+                                "add": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "required": [
+                                "document"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "document": {
+                                  "type": "boolean",
+                                  "enum": [
+                                    true
+                                  ]
+                                },
+                                "override": {
+                                  "type": "boolean",
+                                  "enum": [
+                                    true
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "required": [
+                                "entries"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "entries": {
+                                  "type": "boolean",
+                                  "enum": [
+                                    true
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "required": [
+                                "relation"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "relation": {
+                                  "type": "string"
+                                },
+                                "at": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "lineage": {
+            "type": "array",
+            "description": "The Contract documents as written (the difference definitions), this Contract first, then its ancestors nearest parent first.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "version",
+                "digest",
+                "file",
+                "document"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "digest": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string",
+                  "description": "Path of the Contract file relative to the root directory."
+                },
+                "extends": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "description": "sha256:<hex> of the canonical JSON of the Contract document (docs/inheritance.md)."
+                    }
+                  }
+                },
+                "document": {
+                  "type": "object",
+                  "description": "The Contract document as written."
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "file",
+          "documents"
+        ],
+        "description": "The documents of one Instance file after composition (docs/composition.md).",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Path of the Instance file relative to the root directory."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "location",
+                "bases",
+                "value"
+              ],
+              "properties": {
+                "location": {
+                  "type": "string",
+                  "description": "The file path; <path>[<n>] for the n-th (from 0) document of a file that holds several."
+                },
+                "bases": {
+                  "type": "array",
+                  "description": "The files the document was composed from through extends, ancestors before the file that names them.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "value": {
+                  "type": "object",
+                  "description": "The composed Instance (what validate checks and generate reads)."
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+  ```
+
+  </details>
+
+**Exit 2:** Input error or resolution error (unreadable file, duplicate YAML key, unknown Contract, inheritance rule violation). For --instance: usage (neither or both of --contract and --instance), instance-not-bound (no binding selects the file), and the composition errors of docs/composition.md: extends-format, extends-unresolved, extends-outside-root, extends-cycle, operator-conflict, operator-value, operator-target-missing, operator-without-extends, clone-format, clone-source-missing, clone-cycle, variable-undefined, inherit-cycle.
+
+- **stderr:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `errors` | `object[]` | Yes |  |
+  | `errors[].code` | `string` | Yes |  |
+  | `errors[].message` | `string` | Yes |  |
+  | `errors[].path` | `string` | No | File path or JSON Pointer that locates the error. |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "errors"
+    ],
+    "properties": {
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "File path or JSON Pointer that locates the error."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+---
+
+### ssot.validate
+
+Validate every Instance against its resolved Schema and all invariants.
+
+Reads ssot.config.yaml in the root directory (components.schemas.Config), binds the Instance files to their Contracts, and validates each Instance against the resolved Schema of its Contract. An Instance is a document, or with the select of its binding a value in a document (docs/config.md). An Instance without an ID, or with an ID that another Instance of the same family of Contracts has, is a violation. The Relations of each Instance that satisfies its Schema are resolved (docs/relations.md): a Relation that cannot be given to the Behaviors (a reference names no Instance, or the referenced or referring Instance violates its Schema) is a violation (kind relation). The invariants of the whole lineage are then run for each such Instance (kind invariant), with the resolved Relation arguments and the Leaf modules of leaves; an invariant that needs a Relation that did not resolve is not run. Every violation has a severity (docs/severity.md): the one of the invariant, and error for the violations that are not of an invariant. Prints a report as JSON. The exit code is 1 when a violation of severity error was found, or, with --strict, a violation of severity warning; a violation of severity info is reported and does not change the exit code.
+
+**Usage:**
+
+```
+speckeeper ssot validate
+```
+```
+speckeeper ssot validate --contract foo.log.contracts.spec.requirement
+```
+```
+speckeeper ssot validate --strict
+```
+
+#### Options
+
+| Option | Aliases | Required | Default | Description |
+|---|---|---|---|---|
+| `--root` | -r | No | `"."` | Directory that holds the Contract and Instance files. |
+| `--contract` | -c | No |  | Restrict validation to the Instances of this Contract and its descendants (<id> or <id>@<version>). |
+| `--strict` |  | No | `false` | Make a violation of severity warning fail the run (exit code 1) as an error does. |
+
+#### Exit Codes
+
+**Exit 0:** No violation that fails the run was found (there may be violations of severity info, and of severity warning without --strict).
+
+- **stdout:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `valid` | `boolean` | Yes | False exactly when the exit code is 1: a violation of severity error exists, or, with --strict, one of severity warning. |
+  | `summary` | `object` | Yes |  |
+  | `summary.errors` | `integer (min: 0)` | Yes | Number of violations of severity error. |
+  | `summary.warnings` | `integer (min: 0)` | Yes | Number of violations of severity warning. |
+  | `summary.infos` | `integer (min: 0)` | Yes | Number of violations of severity info. |
+  | `summary.instances` | `integer (min: 0)` | Yes |  |
+  | `summary.schemaViolations` | `integer (min: 0)` | Yes |  |
+  | `summary.identityViolations` | `integer (min: 0)` | Yes |  |
+  | `summary.relationViolations` | `integer (min: 0)` | Yes |  |
+  | `summary.invariantViolations` | `integer (min: 0)` | Yes |  |
+  | `violations` | `object[]` | Yes |  |
+  | `violations[].severity` | `"error" \| "warning" \| "info"` | Yes | How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate. |
+  | `violations[].contract` | `string` | Yes | Contract of the Instance as <id>@<version>. |
+  | `violations[].instance` | `string` | Yes | ID of the Instance (the value at the identity of its Contract). When the Instance has no ID, its file location. |
+  | `violations[].file` | `string` | Yes | Path of the Instance file relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several. |
+  | `violations[].kind` | `"schema" \| "identity" \| "relation" \| "invariant" \| "composition"` | Yes | schema: the Instance violates the resolved Schema. identity: the Instance has no ID or its ID is not unique. relation: a reference of a Relation names no Instance or an Instance that violates its Schema, or a referring Instance of an inverse Relation violates its Schema. invariant: an invariant is violated. composition: a finding of the composition of the document of the Instance (compose.rename and compose.overlay, docs/composition.md). |
+  | `violations[].code` | `string` | No | The code the Contract declares for the violation (the code of a Relation, of an invariant or of x-ssot-violation; the code of compose.rename or compose.overlay for kind composition). Absent when none is declared. |
+  | `violations[].keyword` | `string` | No | The keyword of the JSON Schema that failed (kind is schema), such as false, required or enum. |
+  | `violations[].behavior` | `string` | No | Name of the violated invariant (kind is invariant). |
+  | `violations[].relation` | `string` | No | Name of the Relation that cannot be given to the Behaviors (kind is relation). |
+  | `violations[].path` | `string` | No | JSON Pointer into the document that holds the Instance, for an element Instance (docs/config.md) from the position of the element (kind is schema, or identity for a missing or invalid ID, or relation for the reference that cannot be resolved; absent for an inverse Relation, and for an invariant of a document Instance; for an invariant of an element Instance it is the position of the element). |
+  | `violations[].origin` | `object` | No | Where the value at path was written, when that is not the position path of the Instance file: the value of a composed Instance (docs/composition.md) came from a base file or from another position. The value at the longest prefix of path that the Instance has. |
+  | `violations[].origin.file` | `string` | Yes | Path of the file that holds the value, relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several, when the value is one that the Instance file itself wrote. |
+  | `violations[].origin.path` | `string` | Yes | JSON Pointer to the value in that file. |
+  | `violations[].reason` | `string` | Yes |  |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "valid",
+      "summary",
+      "violations"
+    ],
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "description": "False exactly when the exit code is 1: a violation of severity error exists, or, with --strict, one of severity warning."
+      },
+      "summary": {
+        "type": "object",
+        "required": [
+          "instances",
+          "schemaViolations",
+          "identityViolations",
+          "relationViolations",
+          "invariantViolations",
+          "errors",
+          "warnings",
+          "infos"
+        ],
+        "properties": {
+          "errors": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of violations of severity error."
+          },
+          "warnings": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of violations of severity warning."
+          },
+          "infos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of violations of severity info."
+          },
+          "instances": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "schemaViolations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "identityViolations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "relationViolations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invariantViolations": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "violations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "contract",
+            "instance",
+            "file",
+            "kind",
+            "severity",
+            "reason"
+          ],
+          "properties": {
+            "severity": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ],
+              "description": "How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate."
+            },
+            "contract": {
+              "type": "string",
+              "description": "Contract of the Instance as <id>@<version>."
+            },
+            "instance": {
+              "type": "string",
+              "description": "ID of the Instance (the value at the identity of its Contract). When the Instance has no ID, its file location."
+            },
+            "file": {
+              "type": "string",
+              "description": "Path of the Instance file relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "schema",
+                "identity",
+                "relation",
+                "invariant",
+                "composition"
+              ],
+              "description": "schema: the Instance violates the resolved Schema. identity: the Instance has no ID or its ID is not unique. relation: a reference of a Relation names no Instance or an Instance that violates its Schema, or a referring Instance of an inverse Relation violates its Schema. invariant: an invariant is violated. composition: a finding of the composition of the document of the Instance (compose.rename and compose.overlay, docs/composition.md)."
+            },
+            "code": {
+              "type": "string",
+              "description": "The code the Contract declares for the violation (the code of a Relation, of an invariant or of x-ssot-violation; the code of compose.rename or compose.overlay for kind composition). Absent when none is declared."
+            },
+            "keyword": {
+              "type": "string",
+              "description": "The keyword of the JSON Schema that failed (kind is schema), such as false, required or enum."
+            },
+            "behavior": {
+              "type": "string",
+              "description": "Name of the violated invariant (kind is invariant)."
+            },
+            "relation": {
+              "type": "string",
+              "description": "Name of the Relation that cannot be given to the Behaviors (kind is relation)."
+            },
+            "path": {
+              "type": "string",
+              "description": "JSON Pointer into the document that holds the Instance, for an element Instance (docs/config.md) from the position of the element (kind is schema, or identity for a missing or invalid ID, or relation for the reference that cannot be resolved; absent for an inverse Relation, and for an invariant of a document Instance; for an invariant of an element Instance it is the position of the element)."
+            },
+            "origin": {
+              "type": "object",
+              "required": [
+                "file",
+                "path"
+              ],
+              "additionalProperties": false,
+              "description": "Where the value at path was written, when that is not the position path of the Instance file: the value of a composed Instance (docs/composition.md) came from a base file or from another position. The value at the longest prefix of path that the Instance has.",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "Path of the file that holds the value, relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several, when the value is one that the Instance file itself wrote."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "JSON Pointer to the value in that file."
+                }
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 1:** At least one violation of severity error was found (a Schema violation, an identity violation, a Relation violation, or an invariant violation of severity error), or, with --strict, one of severity warning.
+
+- **stdout:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `valid` | `boolean` | Yes | False exactly when the exit code is 1: a violation of severity error exists, or, with --strict, one of severity warning. |
+  | `summary` | `object` | Yes |  |
+  | `summary.errors` | `integer (min: 0)` | Yes | Number of violations of severity error. |
+  | `summary.warnings` | `integer (min: 0)` | Yes | Number of violations of severity warning. |
+  | `summary.infos` | `integer (min: 0)` | Yes | Number of violations of severity info. |
+  | `summary.instances` | `integer (min: 0)` | Yes |  |
+  | `summary.schemaViolations` | `integer (min: 0)` | Yes |  |
+  | `summary.identityViolations` | `integer (min: 0)` | Yes |  |
+  | `summary.relationViolations` | `integer (min: 0)` | Yes |  |
+  | `summary.invariantViolations` | `integer (min: 0)` | Yes |  |
+  | `violations` | `object[]` | Yes |  |
+  | `violations[].severity` | `"error" \| "warning" \| "info"` | Yes | How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate. |
+  | `violations[].contract` | `string` | Yes | Contract of the Instance as <id>@<version>. |
+  | `violations[].instance` | `string` | Yes | ID of the Instance (the value at the identity of its Contract). When the Instance has no ID, its file location. |
+  | `violations[].file` | `string` | Yes | Path of the Instance file relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several. |
+  | `violations[].kind` | `"schema" \| "identity" \| "relation" \| "invariant" \| "composition"` | Yes | schema: the Instance violates the resolved Schema. identity: the Instance has no ID or its ID is not unique. relation: a reference of a Relation names no Instance or an Instance that violates its Schema, or a referring Instance of an inverse Relation violates its Schema. invariant: an invariant is violated. composition: a finding of the composition of the document of the Instance (compose.rename and compose.overlay, docs/composition.md). |
+  | `violations[].code` | `string` | No | The code the Contract declares for the violation (the code of a Relation, of an invariant or of x-ssot-violation; the code of compose.rename or compose.overlay for kind composition). Absent when none is declared. |
+  | `violations[].keyword` | `string` | No | The keyword of the JSON Schema that failed (kind is schema), such as false, required or enum. |
+  | `violations[].behavior` | `string` | No | Name of the violated invariant (kind is invariant). |
+  | `violations[].relation` | `string` | No | Name of the Relation that cannot be given to the Behaviors (kind is relation). |
+  | `violations[].path` | `string` | No | JSON Pointer into the document that holds the Instance, for an element Instance (docs/config.md) from the position of the element (kind is schema, or identity for a missing or invalid ID, or relation for the reference that cannot be resolved; absent for an inverse Relation, and for an invariant of a document Instance; for an invariant of an element Instance it is the position of the element). |
+  | `violations[].origin` | `object` | No | Where the value at path was written, when that is not the position path of the Instance file: the value of a composed Instance (docs/composition.md) came from a base file or from another position. The value at the longest prefix of path that the Instance has. |
+  | `violations[].origin.file` | `string` | Yes | Path of the file that holds the value, relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several, when the value is one that the Instance file itself wrote. |
+  | `violations[].origin.path` | `string` | Yes | JSON Pointer to the value in that file. |
+  | `violations[].reason` | `string` | Yes |  |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "valid",
+      "summary",
+      "violations"
+    ],
+    "properties": {
+      "valid": {
+        "type": "boolean",
+        "description": "False exactly when the exit code is 1: a violation of severity error exists, or, with --strict, one of severity warning."
+      },
+      "summary": {
+        "type": "object",
+        "required": [
+          "instances",
+          "schemaViolations",
+          "identityViolations",
+          "relationViolations",
+          "invariantViolations",
+          "errors",
+          "warnings",
+          "infos"
+        ],
+        "properties": {
+          "errors": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of violations of severity error."
+          },
+          "warnings": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of violations of severity warning."
+          },
+          "infos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of violations of severity info."
+          },
+          "instances": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "schemaViolations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "identityViolations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "relationViolations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invariantViolations": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "violations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "contract",
+            "instance",
+            "file",
+            "kind",
+            "severity",
+            "reason"
+          ],
+          "properties": {
+            "severity": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ],
+              "description": "How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate."
+            },
+            "contract": {
+              "type": "string",
+              "description": "Contract of the Instance as <id>@<version>."
+            },
+            "instance": {
+              "type": "string",
+              "description": "ID of the Instance (the value at the identity of its Contract). When the Instance has no ID, its file location."
+            },
+            "file": {
+              "type": "string",
+              "description": "Path of the Instance file relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "schema",
+                "identity",
+                "relation",
+                "invariant",
+                "composition"
+              ],
+              "description": "schema: the Instance violates the resolved Schema. identity: the Instance has no ID or its ID is not unique. relation: a reference of a Relation names no Instance or an Instance that violates its Schema, or a referring Instance of an inverse Relation violates its Schema. invariant: an invariant is violated. composition: a finding of the composition of the document of the Instance (compose.rename and compose.overlay, docs/composition.md)."
+            },
+            "code": {
+              "type": "string",
+              "description": "The code the Contract declares for the violation (the code of a Relation, of an invariant or of x-ssot-violation; the code of compose.rename or compose.overlay for kind composition). Absent when none is declared."
+            },
+            "keyword": {
+              "type": "string",
+              "description": "The keyword of the JSON Schema that failed (kind is schema), such as false, required or enum."
+            },
+            "behavior": {
+              "type": "string",
+              "description": "Name of the violated invariant (kind is invariant)."
+            },
+            "relation": {
+              "type": "string",
+              "description": "Name of the Relation that cannot be given to the Behaviors (kind is relation)."
+            },
+            "path": {
+              "type": "string",
+              "description": "JSON Pointer into the document that holds the Instance, for an element Instance (docs/config.md) from the position of the element (kind is schema, or identity for a missing or invalid ID, or relation for the reference that cannot be resolved; absent for an inverse Relation, and for an invariant of a document Instance; for an invariant of an element Instance it is the position of the element)."
+            },
+            "origin": {
+              "type": "object",
+              "required": [
+                "file",
+                "path"
+              ],
+              "additionalProperties": false,
+              "description": "Where the value at path was written, when that is not the position path of the Instance file: the value of a composed Instance (docs/composition.md) came from a base file or from another position. The value at the longest prefix of path that the Instance has.",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "description": "Path of the file that holds the value, relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several, when the value is one that the Instance file itself wrote."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "JSON Pointer to the value in that file."
+                }
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 2:** Input error or resolution error. Codes of the configuration and the binding: config-unreadable, config-format, invalid-contract-ref, contracts-outside-root, files-outside-root, binding-matches-nothing, ambiguous-binding, compose-conflict, abstract-contract-bound, invalid-select, invalid-id-template, invalid-members-template, select-required (docs/config.md). Codes of the Instance files: instance-not-object, no-instance, file-unreadable, duplicate-key, yaml-error, not-json-compatible, member-conflict (an element Instance, docs/config.md). Codes of the Contracts that the Relations of docs/relations.md make invalid: relation-via-wildcard, relation-kind-changed, relation-id-invalid. Codes of the composition of an Instance (docs/composition.md): extends-format, extends-unresolved, extends-outside-root, extends-cycle, operator-conflict, operator-value, operator-target-missing, operator-without-extends, clone-format, clone-source-missing, clone-cycle, variable-undefined, inherit-cycle. Codes of the Leaf modules: leaves-outside-root, leaf-module-unreadable, leaf-class-missing, leaf-source-import, leaf-class-conflict. Codes of the Behaviors (docs/behaviors.md): bc-rejected, invariant-return-type, behavior-name-mismatch, override-signature, override-return-type and the others. Resolution errors of the Contracts (unknown-contract, identity-changed and the others of resolve) are reported as well.
+
+- **stderr:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `errors` | `object[]` | Yes |  |
+  | `errors[].code` | `string` | Yes |  |
+  | `errors[].message` | `string` | Yes |  |
+  | `errors[].path` | `string` | No | File path or JSON Pointer that locates the error. |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "errors"
+    ],
+    "properties": {
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "File path or JSON Pointer that locates the error."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+---
+
+### ssot.generate
+
+Run the Renderer Contracts and write the generated files.
+
+Reads the bindings of ssot.config.yaml (components.schemas.Config, generate). For each binding it resolves the input Schema of the Renderer Contract (a $ref of an SSOT Contract becomes the resolved Schema of that Contract without its closure), collects the Instances of the Contract (or the outputs of an operation Behavior), runs the Render Runtime and writes the result to the output path. Nothing is written when any binding fails. With --check nothing is written and a difference between the generated content and the files on disk (including a missing file) is reported as drift. With --content nothing is written either: the files are reported as with --check, and each report item holds the generated content. A binding with input.forEach writes one file for each rendering, and each file is reported and checked on its own: forEach: instance renders once for each Instance (optionally narrowed by include or exclude), with the value of the Instance (or its operation output) as the input; the output path may hold {id}, the ID of the Instance, but does not have to. forEach: { select, as } renders once for each element that the JSON Pointer pattern select picks in the value of each Instance (or in its operation output, an object), with the members of that value and the element as the input member named by as. With either form the output path may hold values of the input ({<name>[.<name>...]}, for example {<as>.id}), and two renderings that make the same path are output-conflict. An Instance with a violation of its Schema of severity error is an input error (instance-invalid); run validate for the report. An Instance whose violations of its Schema are of severity warning or info is rendered, as validate judges it valid.
+
+**Usage:**
+
+```
+speckeeper ssot generate
+```
+```
+speckeeper ssot generate --check
+```
+```
+speckeeper ssot generate --content
+```
+
+#### Options
+
+| Option | Aliases | Required | Default | Description |
+|---|---|---|---|---|
+| `--root` | -r | No | `"."` | Directory that holds the Contract and Instance files. |
+| `--check` |  | No | `false` | Do not write; report drift between generated content and the files on disk. |
+| `--content` |  | No | `false` | Do not write; report as --check does and return the generated content of each file (files[].content). |
+| `--renderer` |  | No |  | Run only this Renderer Contract (id). |
+
+#### Exit Codes
+
+**Exit 0:** Generation finished, or with --check or --content no drift was found.
+
+- **stdout:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `files` | `object[]` | Yes |  |
+  | `files[].path` | `string` | Yes |  |
+  | `files[].status` | `"written" \| "unchanged" \| "drift" \| "removed" \| "skipped"` | Yes | unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content). |
+  | `files[].content` | `string` | No | With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make). |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "status"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "written",
+                "unchanged",
+                "drift",
+                "removed",
+                "skipped"
+              ],
+              "description": "unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content)."
+            },
+            "content": {
+              "type": "string",
+              "description": "With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make)."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 1:** With --check or --content, at least one generated file differs from the file on disk.
+
+- **stdout:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `files` | `object[]` | Yes |  |
+  | `files[].path` | `string` | Yes |  |
+  | `files[].status` | `"written" \| "unchanged" \| "drift" \| "removed" \| "skipped"` | Yes | unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content). |
+  | `files[].content` | `string` | No | With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make). |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "status"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "written",
+                "unchanged",
+                "drift",
+                "removed",
+                "skipped"
+              ],
+              "description": "unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content)."
+            },
+            "content": {
+              "type": "string",
+              "description": "With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make)."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 2:** Input error or resolution error. Codes of the bindings: renderer-unreadable, renderer-format, path-outside-root, unknown-renderer, output-conflict, output-unreadable, mode-unsupported, ref-unsupported, unknown-operation, operation-failed, instance-invalid. A failure of the Render Runtime is reported as render-<kind> (render-invalid-contract, render-invalid-input, render-engine-not-found, render-invalid-engine-config, render-resource-not-found, render-render-failed). The errors of the configuration and the resolution of validate and resolve apply as well.
+
+- **stderr:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `errors` | `object[]` | Yes |  |
+  | `errors[].code` | `string` | Yes |  |
+  | `errors[].message` | `string` | Yes |  |
+  | `errors[].path` | `string` | No | File path or JSON Pointer that locates the error. |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "errors"
+    ],
+    "properties": {
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "File path or JSON Pointer that locates the error."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+---
+
+### ssot.impact
+
+List the Instances affected by a change, following Relations in reverse.
+
+Starting from one Instance, follows the reverse direction of every Relation (docs/relations.md) and prints the Instances that reference it directly or transitively, nearest first. The traversal is breadth-first and visits each Instance once, so a cycle of Relations ends it. A reference that names no Instance is not followed. The target is found by the Contract id (a Contract below it is accepted) and the Instance ID.
+
+**Usage:**
+
+```
+speckeeper ssot impact --target foo.log.contracts.spec.requirement:REQ-001
+```
+```
+speckeeper ssot impact --target foo.log.contracts.spec.requirement:REQ-001 --relation satisfies
+```
+```
+speckeeper ssot impact --target foo.log.contracts.agent.agent:architect --file agent-contracts.yaml
+```
+
+#### Options
+
+| Option | Aliases | Required | Default | Description |
+|---|---|---|---|---|
+| `--root` | -r | No | `"."` | Directory that holds the Contract and Instance files. |
+| `--target` | -t | Yes |  | Instance to start from, as <contract id>:<instance id>. |
+| `--relation` |  | No |  | Follow only Relations with this name. |
+| `--file` |  | No |  | The document that holds the target: its location, a path relative to the root directory with [<n>] for the n-th document of a file that holds several. Needed when the target matches Instances of several documents or scopes (docs/config.md). |
+
+#### Exit Codes
+
+**Exit 0:** The affected Instances were listed (possibly none).
+
+- **stdout:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `target` | `string` | Yes |  |
+  | `impacted` | `object[]` | Yes |  |
+  | `impacted[].contract` | `string` | Yes | Contract of the Instance as <id>@<version>. |
+  | `impacted[].instance` | `string` | Yes | ID of the Instance. When the Instance has no ID, its file location. |
+  | `impacted[].relation` | `string` | Yes | Name of the Relation of this Instance that references the Instance one step nearer the target. |
+  | `impacted[].distance` | `integer (min: 1)` | Yes | Number of references between this Instance and the target (1 for a direct reference). |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "target",
+      "impacted"
+    ],
+    "properties": {
+      "target": {
+        "type": "string"
+      },
+      "impacted": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "contract",
+            "instance",
+            "relation",
+            "distance"
+          ],
+          "properties": {
+            "contract": {
+              "type": "string",
+              "description": "Contract of the Instance as <id>@<version>."
+            },
+            "instance": {
+              "type": "string",
+              "description": "ID of the Instance. When the Instance has no ID, its file location."
+            },
+            "relation": {
+              "type": "string",
+              "description": "Name of the Relation of this Instance that references the Instance one step nearer the target."
+            },
+            "distance": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Number of references between this Instance and the target (1 for a direct reference)."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 2:** Input error or resolution error: invalid-target-ref (the target is not <contract id>:<instance id>), unknown-target (no Instance of that Contract has that ID), ambiguous-target (Instances of several documents or scopes have that ID; give --file), and the codes of the configuration, the binding, the Instance files and the Contracts that validate reports.
+
+- **stderr:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `errors` | `object[]` | Yes |  |
+  | `errors[].code` | `string` | Yes |  |
+  | `errors[].message` | `string` | Yes |  |
+  | `errors[].path` | `string` | No | File path or JSON Pointer that locates the error. |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "errors"
+    ],
+    "properties": {
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "File path or JSON Pointer that locates the error."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
 
 ---
 

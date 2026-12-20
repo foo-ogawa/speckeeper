@@ -121,6 +121,22 @@
       "model": "cli-command"
     },
     {
+      "id": "CMD-SSOT-GENERATE",
+      "model": "cli-command"
+    },
+    {
+      "id": "CMD-SSOT-IMPACT",
+      "model": "cli-command"
+    },
+    {
+      "id": "CMD-SSOT-RESOLVE",
+      "model": "cli-command"
+    },
+    {
+      "id": "CMD-SSOT-VALIDATE",
+      "model": "cli-command"
+    },
+    {
       "id": "CONT-001",
       "model": "container"
     },
@@ -426,6 +442,10 @@
     },
     {
       "id": "FR-1213",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-1300",
       "model": "functional-requirement"
     },
     {
@@ -921,6 +941,10 @@
       "model": "test-ref"
     },
     {
+      "id": "TEST-084",
+      "model": "test-ref"
+    },
+    {
       "id": "UC-001",
       "model": "usecase"
     },
@@ -979,6 +1003,12 @@
       "type": "implements",
       "to": "FR-105",
       "description": "Implements init command for project initialization"
+    },
+    {
+      "from": "CONT-001",
+      "type": "implements",
+      "to": "FR-1300",
+      "description": "Implements the ssot commands of the SSOT Contracts engine"
     },
     {
       "from": "CONT-001",
@@ -1804,6 +1834,12 @@
       "type": "dependsOn",
       "to": "FR-1205",
       "description": "Refines the output with declared codes and severities"
+    },
+    {
+      "from": "FR-1300",
+      "type": "satisfies",
+      "to": "UC-010",
+      "description": "Satisfies the design consistency check with the Contracts of SSOT Contracts"
     },
     {
       "from": "FR-200",
@@ -2800,6 +2836,12 @@
       "type": "verifies",
       "to": "NFR-014",
       "description": "Verifies acceptance criteria for NFR-014"
+    },
+    {
+      "from": "TEST-084",
+      "type": "verifies",
+      "to": "FR-1300",
+      "description": "Verifies acceptance criteria for FR-1300"
     },
     {
       "from": "UC-001",

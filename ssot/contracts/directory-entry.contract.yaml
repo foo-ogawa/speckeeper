@@ -63,7 +63,7 @@ behaviors:
     description: path が / で終わる（filePattern が有る場合を除く。speckeeper の dir-path-ends-with-slash）。
     source: |
       @behavior static dirPathEndsWithSlash(self: Self): Verdict {
-        return Std.matches(self.path, "/$") || Std.matches(self.filePattern ?? "", "[\\s\\S]")
+        return Std.matches(self.path, "/$") || (self.filePattern ?? "").length > 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Directory path should end with /" };
       }
@@ -73,7 +73,7 @@ behaviors:
     description: artifactId か children がある（speckeeper の dir-has-artifact-or-children）。
     source: |
       @behavior static dirHasArtifactOrChildren(self: Self): Verdict {
-        return Std.matches(self.artifactId ?? "", "[\\s\\S]") || self.children.length > 0
+        return (self.artifactId ?? "").length > 0 || self.children.length > 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Directory should have artifactId or children" };
       }

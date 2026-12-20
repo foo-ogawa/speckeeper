@@ -1163,6 +1163,180 @@ export const commandDefinitions = {
       }
     }
   },
+  "ssot.resolve": {
+    "effects": {
+      "risk_level": "low"
+    },
+    "options": [
+      {
+        "name": "root",
+        "schema": {
+          "type": "string",
+          "default": "."
+        }
+      },
+      {
+        "name": "contract",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "instance",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "env": {
+      "GEMINI_API_KEY": {
+        "sensitive": true
+      },
+      "OPENAI_API_KEY": {
+        "sensitive": true
+      },
+      "ANTHROPIC_API_KEY": {
+        "sensitive": true
+      }
+    }
+  },
+  "ssot.validate": {
+    "effects": {
+      "risk_level": "low"
+    },
+    "options": [
+      {
+        "name": "root",
+        "schema": {
+          "type": "string",
+          "default": "."
+        }
+      },
+      {
+        "name": "contract",
+        "schema": {
+          "type": "string"
+        },
+        "repeatable": true
+      },
+      {
+        "name": "strict",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    ],
+    "env": {
+      "GEMINI_API_KEY": {
+        "sensitive": true
+      },
+      "OPENAI_API_KEY": {
+        "sensitive": true
+      },
+      "ANTHROPIC_API_KEY": {
+        "sensitive": true
+      }
+    }
+  },
+  "ssot.generate": {
+    "effects": {
+      "risk_level": "medium",
+      "writes": [
+        {
+          "target": "files declared by the Renderer Contracts",
+          "description": "generated external representations",
+          "overwrite": true,
+          "idempotent": true
+        }
+      ]
+    },
+    "options": [
+      {
+        "name": "root",
+        "schema": {
+          "type": "string",
+          "default": "."
+        }
+      },
+      {
+        "name": "check",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      {
+        "name": "content",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      {
+        "name": "renderer",
+        "schema": {
+          "type": "string"
+        },
+        "repeatable": true
+      }
+    ],
+    "env": {
+      "GEMINI_API_KEY": {
+        "sensitive": true
+      },
+      "OPENAI_API_KEY": {
+        "sensitive": true
+      },
+      "ANTHROPIC_API_KEY": {
+        "sensitive": true
+      }
+    }
+  },
+  "ssot.impact": {
+    "effects": {
+      "risk_level": "low"
+    },
+    "options": [
+      {
+        "name": "root",
+        "schema": {
+          "type": "string",
+          "default": "."
+        }
+      },
+      {
+        "name": "target",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "relation",
+        "schema": {
+          "type": "string"
+        },
+        "repeatable": true
+      },
+      {
+        "name": "file",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "env": {
+      "GEMINI_API_KEY": {
+        "sensitive": true
+      },
+      "OPENAI_API_KEY": {
+        "sensitive": true
+      },
+      "ANTHROPIC_API_KEY": {
+        "sensitive": true
+      }
+    }
+  },
 } as const;
 
 export function deriveCommandPolicy(

@@ -63,7 +63,7 @@ behaviors:
     description: 略語の用語に展開形がある（speckeeper の term-acronym-has-expanded-form）。
     source: |
       @behavior static termAcronymHasExpandedForm(self: Self): Verdict {
-        return self.category !== "acronym" || Std.matches(self.expandedForm ?? "", "[\\s\\S]")
+        return self.category !== "acronym" || (self.expandedForm ?? "").length > 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Acronym terms should have an expanded form" };
       }

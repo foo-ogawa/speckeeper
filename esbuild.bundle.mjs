@@ -16,6 +16,9 @@ const externalSdks = [
   "@google/genai",
   "better-sqlite3",
   "tsx",
+  // ssot-contracts loads the Behavior modules it generates at run time relative to its own module, and its version is the one of
+  // package.json "dependencies": the ssot commands import it from node_modules.
+  "ssot-contracts",
 ];
 
 const resolveRuntimeDynamicImports = {

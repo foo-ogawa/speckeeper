@@ -110,6 +110,10 @@ elements:
   - CMD-INSIGHTS
   - CMD-AGENTS
   - CMD-EXTRACT
+  - CMD-SSOT-RESOLVE
+  - CMD-SSOT-VALIDATE
+  - CMD-SSOT-GENERATE
+  - CMD-SSOT-IMPACT
   - TEST-003
   - TEST-004
   - TEST-018
@@ -156,6 +160,7 @@ elements:
   - TEST-081
   - TEST-082
   - TEST-083
+  - TEST-084
   - FR-100
   - FR-101
   - FR-102
@@ -222,6 +227,7 @@ elements:
   - FR-1211
   - FR-1212
   - FR-1213
+  - FR-1300
   - NFR-001
   - NFR-002
   - NFR-003
@@ -310,6 +316,7 @@ requirements:
   - FR-1211
   - FR-1212
   - FR-1213
+  - FR-1300
   - NFR-001
   - NFR-002
   - NFR-003
@@ -454,6 +461,10 @@ commands:
   - CMD-INSIGHTS
   - CMD-AGENTS
   - CMD-EXTRACT
+  - CMD-SSOT-RESOLVE
+  - CMD-SSOT-VALIDATE
+  - CMD-SSOT-GENERATE
+  - CMD-SSOT-IMPACT
 testRefs:
   - TEST-003
   - TEST-004
@@ -501,6 +512,7 @@ testRefs:
   - TEST-081
   - TEST-082
   - TEST-083
+  - TEST-084
 functionalRequirements:
   - FR-100
   - FR-101
@@ -568,6 +580,7 @@ functionalRequirements:
   - FR-1211
   - FR-1212
   - FR-1213
+  - FR-1300
 nonfunctionalRequirements:
   - NFR-001
   - NFR-002
