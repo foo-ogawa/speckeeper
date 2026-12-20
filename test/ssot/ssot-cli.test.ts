@@ -16,7 +16,7 @@
  *    FR-1300-02. Method: each export is the export of the same name of ssot-contracts (the same object), and the entry exports exactly them.
  */
 import { spawn } from 'node:child_process';
-import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseAllDocuments } from 'yaml';
@@ -105,7 +105,9 @@ describe('FR-1300-01 speckeeper ssot validate gives what ssot-contracts validate
 
 describe('FR-1300-01 speckeeper ssot generate gives what ssot-contracts generate gives', { timeout: 120_000 }, () => {
   it('FR-1300-01 generate writes the same files', async () => {
-    const [expectedRoot, actualRoot] = [project(), project()];
+    // The roots are given without symbolic links (the temporary directory of macOS is reached through one): ssot-contracts 0.21.15 judges
+    // an output directory that does not exist yet outside a root whose path has one.
+    const [expectedRoot, actualRoot] = [realpathSync(project()), realpathSync(project())];
     const { ssotContracts: expected, speckeeper: actual } = await both(['generate'], expectedRoot, actualRoot);
     expect(actual.status).toBe(expected.status);
     expect(expected.status).toBe(0);
