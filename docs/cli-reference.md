@@ -55,7 +55,7 @@ Requirements and design management framework with TypeScript DSL.
 
 Initialize a new speckeeper project with starter templates.
 
-Copies starter template files (speckeeper.config.ts, design/ directory structure) into the current project. Provides a minimal working setup with generic models and example specs.
+Copies starter template files (speckeeper.config.ts, design/ directory structure) into the current project. Provides a minimal working setup with generic models and example specs. A package.json that is created depends on the version of the speckeeper that ran the command.
 
 **Usage:**
 
@@ -82,7 +82,7 @@ speckeeper init --format yaml
 
 - **stdout:** format=`text`
 
-**Exit 1:** Initialization failed (files already exist without --force).
+**Exit 1:** Nothing was initialized (the project is already initialized and --force is not given, or the package has no templates).
 
 - **stderr:** format=`text`
 

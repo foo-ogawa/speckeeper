@@ -3,8 +3,7 @@
  * Exposes spec relation edges from speckeeper design specs.
  */
 import { readFileSync } from 'node:fs';
-import { resolve, relative, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve, relative } from 'node:path';
 import type {
   AnchorMapping,
   ExternalEdge,
@@ -24,6 +23,7 @@ import {
   type RelationType,
 } from '../core/relation.js';
 import { loadConfig } from '../utils/config-loader.js';
+import { VERSION } from '../utils/version.js';
 import { toPosixPaths } from '../core/paths.js';
 
 // ============================================================================
@@ -74,7 +74,7 @@ export class SpeckeeperInsightProvider implements InsightProvider {
   ): ExternalInsight {
     return {
       source: 'speckeeper',
-      sourceVersion: getSpeckeeperVersion(),
+      sourceVersion: VERSION,
       generatedAt: new Date().toISOString(),
       edges,
       anchorMapping: anchorMapping.length > 0 ? anchorMapping : undefined,
@@ -341,15 +341,4 @@ function collectRelationBlock(
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function getSpeckeeperVersion(): string | undefined {
-  try {
-    const dir = dirname(fileURLToPath(import.meta.url));
-    const pkgPath = join(dir, '..', '..', 'package.json');
-    const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as { version?: string };
-    return pkg.version;
-  } catch {
-    return undefined;
-  }
 }

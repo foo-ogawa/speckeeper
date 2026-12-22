@@ -8,7 +8,7 @@
     "check": "speckeeper check"
   },
   "dependencies": {
-    "speckeeper": "^0.1.0",
+    "speckeeper": "^{{SPECKEEPER_VERSION}}",
     "zod": "^4.4.3"
   },
   "devDependencies": {

@@ -77,7 +77,8 @@ command_sets:
         description: >-
           Copies starter template files (speckeeper.config.ts, design/
           directory structure) into the current project. Provides a minimal
-          working setup with generic models and example specs.
+          working setup with generic models and example specs. A package.json that is
+          created depends on the version of the speckeeper that ran the command.
         usage:
           - speckeeper init
           - speckeeper init --force
@@ -120,7 +121,7 @@ command_sets:
               format: text
 
           '1':
-            description: Initialization failed (files already exist without --force).
+            description: Nothing was initialized (the project is already initialized and --force is not given, or the package has no templates).
             stderr:
               format: text
 

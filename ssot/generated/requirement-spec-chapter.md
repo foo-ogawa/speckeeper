@@ -146,6 +146,8 @@ Initialize a new speckeeper project with starter templates and basic model defin
 | `package.json` | Package manifest (if not exists) |
 | `tsconfig.json` | TypeScript configuration |
 
+The `package.json` depends on `speckeeper` in the version of the CLI that ran `init` (`^x.y.z`). `--format yaml` writes `design/requirements.yaml` and a `design/index.ts` that loads it in place of the TypeScript data. `init` exits 1 and writes nothing when the project is already initialized and `--force` is not given, or when the templates are missing.
+
 **Project initialization examples**
 
 ```bash

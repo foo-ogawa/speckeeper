@@ -7,6 +7,7 @@ import chalk from 'chalk';
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VERSION } from '../utils/version.js';
 
 export interface InitOptions {
   force?: boolean;
@@ -27,8 +28,9 @@ export async function runInit(options: InitOptions = {}): Promise<void> {
   const configFile = join(cwd, 'speckeeper.config.ts');
   
   if (!options.force && (existsSync(designDir) || existsSync(configFile))) {
-    console.log(chalk.yellow('  Project already initialized.'));
-    console.log(chalk.gray('  Use --force to overwrite existing files.'));
+    console.error(chalk.yellow('  Project already initialized.'));
+    console.error(chalk.gray('  Use --force to overwrite existing files.'));
+    process.exitCode = 1;
     return;
   }
   
@@ -39,15 +41,16 @@ export async function runInit(options: InitOptions = {}): Promise<void> {
   const templatesDir = join(__dirname, 'templates', 'init');
   
   if (!existsSync(templatesDir)) {
-    console.log(chalk.red(`  Error: Templates directory not found at ${templatesDir}`));
-    console.log(chalk.gray('  Please ensure the package is properly installed.'));
+    console.error(chalk.red(`  Error: Templates directory not found at ${templatesDir}`));
+    console.error(chalk.gray('  Please ensure the package is properly installed.'));
+    process.exitCode = 1;
     return;
   }
   
   const isYaml = options.format === 'yaml';
 
-  // Copy template files (skip TS data files when yaml format is requested)
-  const skipForYaml = new Set(['design/requirements.ts']);
+  // Copy template files (skip the TS data file and its entry point when yaml format is requested)
+  const skipForYaml = new Set(['design/requirements.ts', 'design/index.ts']);
   let packageJsonCreated = false;
   copyTemplateDir(templatesDir, cwd, projectName, options.force || false, (relativePath, created) => {
     if (created) {
@@ -128,6 +131,7 @@ function copyTemplateDir(
       
       // Replace template variables
       content = content.replace(/\{\{PROJECT_NAME\}\}/g, projectName);
+      content = content.replace(/\{\{SPECKEEPER_VERSION\}\}/g, VERSION);
       
       // Write file
       const dir = dirname(destPath);
@@ -168,7 +172,7 @@ specs:
     console.log(chalk.green('  Created: design/requirements.yaml'));
   }
 
-  // Overwrite design/index.ts to use loadYamlDir
+  // design/index.ts that loads the YAML data with loadYamlDir
   const indexTs = join(designDir, 'index.ts');
   if (force || !existsSync(indexTs)) {
     writeFileSync(indexTs, `/**

@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 import { build } from "esbuild";
-import { chmodSync, readFileSync, statSync } from "node:fs";
-
-const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+import { chmodSync, statSync } from "node:fs";
 
 // tsx resolves loader paths via import.meta.url relative to its package
 // directory and cannot be inlined into a single-file bundle. @aaac/runtime is
@@ -26,23 +24,6 @@ const resolveRuntimeDynamicImports = {
   setup(_build) {},
 };
 
-const inlineBuildTimeConstants = {
-  name: "inline-build-time-constants",
-  setup(build) {
-    build.onLoad({ filter: /cli[\\/]index\.ts$/ }, async (args) => {
-      let contents = readFileSync(args.path, "utf8");
-      // Strip shebang
-      contents = contents.replace(/^#!.*\n/, "");
-      // Replace getVersion() function with constant
-      contents = contents.replace(
-        /function getVersion\(\): string \{[\s\S]*?return '0\.0\.0';\s*\}\s*\}/,
-        `function getVersion(): string { return ${JSON.stringify(pkg.version)}; }`,
-      );
-      return { contents, loader: "ts" };
-    });
-  },
-};
-
 const result = await build({
   entryPoints: ["src/cli/index.ts"],
   bundle: true,
@@ -57,12 +38,11 @@ const result = await build({
   conditions: ["import", "node"],
   banner: {
     js: [
-      "#!/usr/bin/env node",
       "import { createRequire as __banner_createRequire } from 'module';",
       "const require = __banner_createRequire(import.meta.url);",
     ].join("\n"),
   },
-  plugins: [resolveRuntimeDynamicImports, inlineBuildTimeConstants],
+  plugins: [resolveRuntimeDynamicImports],
   logLevel: "info",
 });
 
