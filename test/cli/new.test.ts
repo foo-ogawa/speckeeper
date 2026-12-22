@@ -26,6 +26,7 @@ function createMockModel(overrides: {
 function useConfig(models: Array<ReturnType<typeof createMockModel> & { ids?: string[] }>) {
   mockedLoadConfig.mockResolvedValue({
     srcDir: 'src',
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
@@ -37,7 +38,7 @@ function useConfig(models: Array<ReturnType<typeof createMockModel> & { ids?: st
   } as never);
 }
 
-describe('newCommand', () => {
+describe('FR-104: newCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let errorSpy: ReturnType<typeof vi.spyOn>;
 

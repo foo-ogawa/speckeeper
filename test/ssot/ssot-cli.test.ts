@@ -84,7 +84,7 @@ function locationOfFR100(): string {
   return `${file}[${index}]`;
 }
 
-describe('FR-1300-01 speckeeper ssot resolve gives what ssot-contracts resolve gives', { timeout: 120_000 }, () => {
+describe('FR-1300, FR-1300-01 speckeeper ssot resolve gives what ssot-contracts resolve gives', { timeout: 120_000 }, () => {
   it('FR-1300-01 resolve --contract prints the resolved Contract', () => same(['resolve', '--contract', 'speckeeper.functional-requirement@1.0.0'], 0));
   it('FR-1300-01 resolve --instance prints the composed documents of the Instance file', () => same(['resolve', '--instance', 'ssot/instances/relation.yaml'], 0));
   it('FR-1300-01 resolve of an unknown Contract ends with the resolution error (exit 2)', () => same(['resolve', '--contract', 'speckeeper.no-such-contract'], 2));
@@ -105,7 +105,7 @@ describe('FR-1300-01 speckeeper ssot validate gives what ssot-contracts validate
 
 describe('FR-1300-01 speckeeper ssot generate gives what ssot-contracts generate gives', { timeout: 120_000 }, () => {
   it('FR-1300-01 generate writes the same files', async () => {
-    // The roots are given without symbolic links (the temporary directory of macOS is reached through one): ssot-contracts 0.21.15 judges
+    // The roots are given without symbolic links (the temporary directory of macOS is reached through one): ssot-contracts judges
     // an output directory that does not exist yet outside a root whose path has one.
     const [expectedRoot, actualRoot] = [realpathSync(project()), realpathSync(project())];
     const { ssotContracts: expected, speckeeper: actual } = await both(['generate'], expectedRoot, actualRoot);

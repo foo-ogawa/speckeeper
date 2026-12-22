@@ -172,7 +172,9 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper impact <id>` | Analyze change impact for a specific element |
 | `speckeeper new <type>` | Create a new element with auto-generated ID |
 | `speckeeper scaffold` | Generate `_models/` from a Mermaid flowchart |
-| `speckeeper convert <file>` | Convert a TS spec data file to YAML format |
+| `speckeeper convert <file>` | Convert a TS spec data file to YAML format (fails when the output file already exists) |
+
+The config file is searched from the current directory upwards, and the relative paths of the project — `designDir`, `docsDir`, `specsDir`, the `paths` and `exclude` of `sources`, the source paths of `externalChecker`, `review.dir`, `review.claudeExecutable` and the prompt files — are relative to the folder of the file found, so a command run in a subdirectory gives the same result. With `--config`, and without a config file, they are relative to the current directory. Paths given on the command line (`--output`, `--emit`) are always relative to the current directory, and code of your own that reads files (for example `verifyTests` without `basePath`) resolves them against the current directory.
 
 ### LLM-Powered Commands
 
@@ -183,6 +185,8 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper explain-impact` | Explain impact analysis output in human-readable form (accepts JSON from `impact` via stdin) |
 | `speckeeper propose-acceptance-criteria` | Propose testable acceptance criteria in Given/When/Then format |
 | `speckeeper review` | Judge declared review checks per spec (or per target) and record the judgments; see [Per-Spec LLM Review](#per-spec-llm-review) |
+
+`audit-requirements`, `propose-acceptance-criteria` and `explain-impact` have their whole input in the prompt and run without tools. `propose-trace-links` reads the external artifacts with `Read`, `Glob` and `Grep`.
 
 ### Utility Commands
 
@@ -292,7 +296,7 @@ npx speckeeper review --show-packet --target REQ-012   # the exact input, no LLM
 npx speckeeper review --emit packets     # hand packets to someone else …
 npx speckeeper review ingest packets     # … and record their results
 npx speckeeper review rebaseline --reason "fixed a typo in the prompt"
-npx speckeeper review --prune            # remove records of checks or targets that are gone
+npx speckeeper review --prune            # remove records of checks or targets that are gone (other files are kept)
 ```
 
 Each packet (role, check prompt, context, output schema) is hashed. A target is judged again only when its packet hash changed — a prompt, a spec in its context, or a file the context read — or, with `gate.judgeChange: stale`, when the configured model changed. `--dry-run` names the changed inputs and the relation path to a changed spec. `rebaseline` accepts a change that cannot affect the verdict without judging again, and records the reason, the changed inputs and the git HEAD in the record.
@@ -339,6 +343,9 @@ Checks include:
 - **Circular dependency detection** — No cycle through one-way relations (`relatedTo` and `traces` link both ways and are not followed)
 - **Phase gates** — Ensure TBD items are resolved by target phase
 - **Custom lint rules** — Define model-specific validation
+- **Schema validation** — A spec written in TypeScript that violates its model's `schema` is an error (rule `schema`) and is not passed to the model's `lintRules`. The data the rules see is what you declared, not the parsed result, so a schema that converts values rejects a spec that already holds the converted value. Specs loaded from YAML / JSON are validated when they are loaded.
+
+When models are registered but none of them has a spec, `lint` and `check` say so on stderr; the result does not change.
 
 ### External SSOT Validation (check)
 
@@ -396,10 +403,12 @@ Each source defines:
 | Scanner | Finds spec IDs via | Deep validation |
 |---------|-------------------|-----------------|
 | `openapi` | operationId, path segment, schema name, `x-spec-id` | HTTP method, parameter names/types, response property names/types |
-| `ddl` | Table name (case-insensitive, schema-prefix stripped) | Column names, column types (containment-based) |
+| `ddl` | Table name (case-insensitive, schema-prefix stripped) | Column names, column types (containment-based, see below) |
 | `annotation` | `@verifies`, `@implements`, `@traces` annotations | — |
 
-Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`). Multiple IDs can be comma- or space-separated.
+Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`). Multiple IDs can be comma- or space-separated. An ID is read whole: letters, digits, `_` and `-`, joined by `.` into one ID, so `@verifies FR-1.2` names `FR-1.2` and not `FR-1`; a period that ends a sentence is not part of the ID. A word with a `.` that is not a spec ID (such as `a.ts`) ends the list, unless the source has its own `contentPatterns`.
+
+The test verification of `speckeeper/dsl` (`verifyTests`, `parseTestResults`) does not take a longer ID for a shorter one either. In a `describe` / `it` / `test` title (and in a test name of a result file), an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it: `FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`. In the name of a result file, `auth-FR-001.test.ts` and `FR-001-login.test.ts` name `FR-001`, `FR-0010` and `FR-001-01` do not.
 
 ```typescript
 // tests/unit/auth.test.ts
@@ -440,6 +449,10 @@ class EntityModel extends Model<typeof EntitySchema> {
 }
 ```
 
+An `openapi` match on an operation (`operationId`, `x-spec-id` on the operation) is validated against that operation. A match that carries no operation (schema name, path segment, `x-spec-id` elsewhere) is validated against the operation the mapper names with `path` and `method`; if the path exists with other methods only, that is a "Method mismatch" warning. When none of a spec's OpenAPI matches offers an operation to validate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` validates nothing.
+
+Column, parameter and property types (`isTypeContainedBy`) are compared by containment: the type of the source must hold every value of the type the spec gives. `SMALLINT` ⊂ `INT` ⊂ `BIGINT`, `FLOAT` ⊂ `DOUBLE`, `CHAR` ⊂ `VARCHAR` ⊂ `TEXT`. Where both give a length, the one of the source must not be shorter for the same type name and between the string types; between different integer types the number in parentheses is not compared. `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec (0 when omitted).
+
 Without `deepValidation`, speckeeper still performs existence checks for all spec IDs across all configured sources.
 
 #### Lookup keys (when spec ID differs from external identifier)
@@ -460,7 +473,7 @@ class EntityModel extends Model<typeof EntitySchema> {
 }
 ```
 
-With this configuration, when scanning DDL sources the scanner searches for `spec.tableName` instead of `spec.id`. If a match is found, the result is mapped back to the original spec ID for reporting and deep validation.
+With this configuration, when scanning DDL sources the scanner searches for `spec.tableName` instead of `spec.id`. If a match is found, the result is mapped back to the original spec ID for reporting and deep validation. Specs may share a lookup key; a match on it counts for each of them.
 
 `lookupKeys` is optional per source type — any source type not listed falls back to `spec.id`.
 
@@ -523,10 +536,14 @@ When `speckeeper check --coverage` runs:
 2. For each transitive relation type, the framework walks the relation graph
 3. A spec is **transitively covered** if ALL specs that relate to it via a transitive relation are themselves covered (directly or transitively)
 
-No per-model code is needed. Coverage is computed purely from relation data and config.
+No per-model code is needed. Coverage is computed purely from relation data and config; without
+`sources` no spec is directly covered.
 The check exits 1 when the transitive coverage, or any per-model coverage checker, is below
 `coverage.threshold`, and when `check <type>` names a source type that no configured source has
-(it would otherwise measure nothing and pass).
+(it would otherwise measure nothing and pass). The built-in rates (transitive coverage and
+`relationCoverage`) are compared with the threshold unrounded and shown cut off to a whole percent,
+so 249 of 250 is below a threshold of 100 and reads as 99%. The `targetModel` of `relationCoverage`
+must be a registered model or a model of the specs; a registered model without specs counts as 100%.
 
 ```bash
 $ npx speckeeper check --coverage
@@ -623,7 +640,7 @@ class RunbookModel extends Model<typeof RunbookSchema> {
 }
 ```
 
-Core DSL factories (`speckeeper/dsl`) include `requireField`, `arrayMinLength`, `idFormat`, `childIdFormat`, `markdownExporter`, `annotationCoverage`, `relationCoverage`, and `baseSpecSchema`. Global scanner utilities (`openapiScanner`, `ddlScanner`, `annotationScanner`, `createAnnotationScanner`) are also re-exported for advanced use.
+Core DSL factories (`speckeeper/dsl`) include `requireField`, `arrayMinLength`, `idFormat`, `childIdFormat`, `markdownExporter`, `relationCoverage`, and `baseSpecSchema`. Global scanner utilities (`openapiScanner`, `ddlScanner`, `annotationScanner`, `createAnnotationScanner`) are also re-exported for advanced use.
 
 ## CI Integration
 

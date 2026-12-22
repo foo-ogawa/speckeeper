@@ -17,7 +17,7 @@ import {
   checkBatchDrift,
 } from '../../src/utils/file-writer.js';
 
-describe('FR-301: file-writer', () => {
+describe('FR-300, FR-301: file-writer', () => {
   const testDir = join(process.cwd(), '.test-file-writer');
   
   beforeEach(() => {

@@ -47,6 +47,7 @@ function createMockModel(overrides: {
 
 function createMockConfig(models: ReturnType<typeof createMockModel>[]) {
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
@@ -75,7 +76,7 @@ function mockDisk(exporterOutput: string): void {
     String(path).endsWith('index.json') ? REFERENCE_GRAPH_JSON : exporterOutput) as never);
 }
 
-describe('driftCommand', () => {
+describe('FR-500: driftCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {

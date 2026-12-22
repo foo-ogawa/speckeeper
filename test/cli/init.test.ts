@@ -6,7 +6,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { join } from 'node:path';
-import { mkdirSync, rmSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, rmSync, existsSync, writeFileSync, readFileSync, copyFileSync, symlinkSync } from 'node:fs';
 import { execSync, spawnSync } from 'node:child_process';
 
 const testDir = join(process.cwd(), '.test-init');
@@ -222,8 +222,6 @@ describe('FR-105: Project Initialization', () => {
     it('tsc --noEmit succeeds on generated project', { timeout: 120_000 }, () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
-      // Install dependencies
-      execSync(`npm install`, { cwd: testDir, stdio: 'pipe' });
       installLocalSpeckeeper();
       
       // Run typecheck. The diagnostics are the assertion subject so a failure
@@ -298,6 +296,53 @@ describe('FR-105: Project Initialization', () => {
       const packageJson = JSON.parse(readFileSync(packagePath, 'utf-8'));
       expect(packageJson.type).toBe('module');
       expect(packageJson.dependencies).toBeDefined();
+    });
+  });
+
+  describe('FR-105-03: the generated package.json asks for the version of this CLI', () => {
+    it('FR-105-03 depends on the speckeeper that ran init', () => {
+      execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
+
+      const { version } = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8'));
+      const packageJson = JSON.parse(readFileSync(join(testDir, 'package.json'), 'utf-8'));
+      expect(packageJson.dependencies.speckeeper).toBe(`^${version}`);
+    });
+  });
+
+  describe('FR-105-07: a project generated with --format yaml', () => {
+    it('FR-105-07 passes speckeeper lint', { timeout: 120_000 }, () => {
+      execSync(`node ${speckeeperCmd} init --format yaml`, { cwd: testDir });
+      expect(existsSync(join(testDir, 'design/requirements.ts'))).toBe(false);
+
+      installLocalSpeckeeper();
+
+      const result = execSync(`node ${speckeeperCmd} lint`, { cwd: testDir, encoding: 'utf-8' });
+      expect(result).toContain('No issues found');
+    });
+  });
+
+  describe('FR-105-09: speckeeper init exits 1 when it initializes nothing', () => {
+    it('FR-105-09 exits 1 in an initialized folder without --force', () => {
+      execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
+
+      const result = spawnSync(process.execPath, [speckeeperCmd, 'init'], { cwd: testDir, encoding: 'utf-8' });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('already initialized');
+    });
+
+    it('FR-105-09 exits 1 when the package has no templates', () => {
+      // The published layout without dist/templates
+      const packageDir = join(testDir, 'package');
+      mkdirSync(join(packageDir, 'dist'), { recursive: true });
+      copyFileSync(speckeeperCmd, join(packageDir, 'dist', 'speckeeper.bundle.mjs'));
+      copyFileSync(join(process.cwd(), 'package.json'), join(packageDir, 'package.json'));
+      symlinkSync(join(process.cwd(), 'node_modules'), join(packageDir, 'node_modules'), 'dir');
+
+      const result = spawnSync(process.execPath, [join(packageDir, 'dist', 'speckeeper.bundle.mjs'), 'init'], { cwd: testDir, encoding: 'utf-8' });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('Templates directory not found');
     });
   });
 });

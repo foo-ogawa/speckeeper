@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: speckeeper CLI
-  version: 0.20.0
+  version: 0.20.1
   description: >-
     TypeScript-first specification validation framework — validate design
     consistency, external SSOT integrity, and traceability with type-safe
@@ -77,7 +77,8 @@ command_sets:
         description: >-
           Copies starter template files (speckeeper.config.ts, design/
           directory structure) into the current project. Provides a minimal
-          working setup with generic models and example specs.
+          working setup with generic models and example specs. A package.json that is
+          created depends on the version of the speckeeper that ran the command.
         usage:
           - speckeeper init
           - speckeeper init --force
@@ -120,7 +121,7 @@ command_sets:
               format: text
 
           '1':
-            description: Initialization failed (files already exist without --force).
+            description: Nothing was initialized (the project is already initialized and --force is not given, or the package has no templates).
             stderr:
               format: text
 
@@ -157,11 +158,12 @@ command_sets:
 
           - name: output
             aliases: [o]
-            description: Base directory the docs/ and specs/ trees are written under.
+            description: >-
+              Base directory the docs/ and specs/ trees are written under. Default: the folder of the config file that
+              was found; the current directory with --config or without a config file.
             value_name: path
             schema:
               type: string
-              default: "."
 
           - name: verbose
             aliases: [v]
@@ -188,7 +190,11 @@ command_sets:
           Validates design models for structural integrity. Checks include
           ID uniqueness, ID naming conventions, reference integrity, circular
           dependency detection, phase gate enforcement, and custom model-specific
-          lint rules.
+          lint rules. A spec written in TypeScript that violates its model's
+          schema is an error (rule "schema") and is not passed to the model's
+          lint rules; specs loaded from YAML / JSON are validated when loaded.
+          Registered models with no spec at all are noted on stderr without
+          changing the result.
         usage:
           - speckeeper lint
           - speckeeper lint --strict --format github
@@ -311,6 +317,12 @@ command_sets:
           using a global source scan. Performs existence checks, optional
           structural checks (via deep validation), and optional type checks.
           Sources include OpenAPI, DDL, annotations, and custom scanners.
+          Sources are scanned even when there is no spec; registered models with
+          no spec at all are noted on stderr without changing the result.
+          With --coverage, the run fails when the coverage rate of a coverage
+          checker or the transitive coverage is below coverage.threshold. The
+          built-in rates are compared unrounded and shown cut off to a whole
+          percent.
         usage:
           - speckeeper check
           - speckeeper check openapi --verbose
@@ -640,7 +652,8 @@ command_sets:
         description: >-
           Reads a TypeScript spec data file that exports a SpecModule via
           defineSpecs(), extracts model IDs and spec data, and writes the
-          equivalent YAML file. Supports --dry-run for preview.
+          equivalent YAML file. An output file that already exists is not overwritten.
+          Supports --dry-run for preview.
         usage:
           - speckeeper convert design/glossary.ts
           - speckeeper convert design/requirements.ts --output reqs.yaml
@@ -651,7 +664,7 @@ command_sets:
           writes:
             - target: ".yaml output file"
               description: "YAML conversion of the TS spec data"
-              idempotent: true
+              idempotent: false
 
         arguments:
           - name: file
@@ -686,7 +699,7 @@ command_sets:
               format: text
 
           '1':
-            description: Conversion failed (file not found, invalid module, or write error).
+            description: Conversion failed (file not found, invalid module, output file already exists, or write error).
             stderr:
               format: text
 
@@ -1319,7 +1332,9 @@ command_sets:
               minimum: 1
 
           - name: prune
-            description: Remove records whose check is no longer declared or whose target is no longer selected.
+            description: >-
+              Remove records whose check is no longer declared or whose target is no longer selected. Other files
+              under the review directory are kept.
             schema:
               type: boolean
               default: false

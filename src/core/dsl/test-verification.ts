@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { globSync } from '../../utils/glob.js';
+import { specIdInFileNameSource, specIdInTitleSource } from '../spec-id.js';
 
 /** A spec ID paired with the test case name pattern that covers it */
 export interface TestCasePatternInput {
@@ -75,20 +76,15 @@ export function findTestFiles(path: string, basePath: string): string[] {
 
 /**
  * Spec ID reference check: a spec ID counts as named when it appears in a
- * `describe`, `it` or `test` title.
+ * `describe`, `it` or `test` title, not as part of a longer ID.
  */
 function specIdsNamedIn(content: string, specIds: string[]): Set<string> {
   const named = new Set<string>();
   for (const specId of specIds) {
-    const escaped = escapeForRegExp(specId);
-    const titled = new RegExp(`(?:describe|it|test)\\s*\\(\\s*['"\`][^'"\`]*${escaped}`, 'm');
+    const titled = new RegExp(`(?:describe|it|test)\\s*\\(\\s*['"\`][^'"\`]*${specIdInTitleSource(specId)}`, 'm');
     if (titled.test(content)) named.add(specId);
   }
   return named;
-}
-
-function escapeForRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
@@ -111,14 +107,16 @@ export function parseTestResults(resultPath: string, specIds: string[]): TestRes
   for (const specId of specIds) {
     let seen = false;
     let allPassed = true;
+    const inFileName = new RegExp(specIdInFileNameSource(specId));
+    const inTitle = new RegExp(specIdInTitleSource(specId));
 
     for (const suite of report.testResults ?? []) {
-      if (suite.name?.includes(specId)) {
+      if (inFileName.test(suite.name ?? '')) {
         seen = true;
         if (suite.status !== 'passed') allPassed = false;
       }
       for (const assertion of suite.assertionResults ?? []) {
-        if (assertion.fullName?.includes(specId)) {
+        if (inTitle.test(assertion.fullName ?? '')) {
           seen = true;
           if (assertion.status !== 'passed') allPassed = false;
         }

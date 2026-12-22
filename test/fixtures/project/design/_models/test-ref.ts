@@ -225,7 +225,7 @@ class TestRefModel extends Model<typeof TestRefSchema> {
       const total = testableACs.length;
       const covered = coveredItems.length;
       const uncovered = uncoveredItems.length;
-      const coveragePercent = total > 0 ? Math.round((covered / total) * 100) : 100;
+      const coveragePercent = total > 0 ? (covered * 100) / total : 100;
 
       return {
         total,

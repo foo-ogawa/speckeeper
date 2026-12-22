@@ -29,7 +29,7 @@ function minimalRef(id: string) {
   };
 }
 
-describe('FR-200-01: basic interfaces for APIRef / TableRef / IaCRef / BatchRef', () => {
+describe('FR-200, FR-200-01: basic interfaces for APIRef / TableRef / IaCRef / BatchRef', () => {
   for (const ref of REFS) {
     it(`FR-200-01 provides a ${ref.name} interface that targets its external SSOT`, () => {
       const parsed = ref.schema.parse(minimalRef(ref.id));

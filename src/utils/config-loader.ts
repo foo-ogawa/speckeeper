@@ -72,6 +72,12 @@ export interface SpeckeeperConfig {
   };
 }
 
+/** A loaded config, with the folder its relative paths are resolved against */
+export type LoadedConfig = SpeckeeperConfig & {
+  /** The folder of the config file when it is found by searching; the working directory otherwise */
+  rootDir: string;
+};
+
 // Default configuration
 const defaultConfig: SpeckeeperConfig = {
   srcDir: 'src',
@@ -114,14 +120,14 @@ export function findConfigFile(startDir: string = process.cwd()): string | null 
  * A config file that does not yield a plain object carries no settings, so it is
  * rejected instead of collapsing into the defaults.
  */
-function mergeOverDefaults(parsed: unknown, resolvedPath: string): SpeckeeperConfig {
+function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: string): LoadedConfig {
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(
       `Config at ${resolvedPath} must export an object, received ${parsed === null ? 'null' : typeof parsed}`,
     );
   }
 
-  return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>) };
+  return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>), rootDir };
 }
 
 /**
@@ -131,33 +137,38 @@ function mergeOverDefaults(parsed: unknown, resolvedPath: string): SpeckeeperCon
  * that exists but cannot be loaded throws, so callers fail instead of reporting
  * success against settings that were never applied. A relative `configPath` is
  * relative to `cwd`.
+ *
+ * This is where the folder of the project is decided (`rootDir`): the folder of
+ * the config file found above `cwd`, and `cwd` itself when `configPath` names the
+ * file or there is none.
  */
 export async function loadConfig(
   configPath?: string,
   cwd: string = process.cwd()
-): Promise<SpeckeeperConfig> {
+): Promise<LoadedConfig> {
   const resolvedPath = configPath !== undefined ? resolve(cwd, configPath) : findConfigFile(cwd);
 
   if (!resolvedPath) {
-    return { ...defaultConfig };
+    return { ...defaultConfig, rootDir: cwd };
   }
 
+  const rootDir = configPath === undefined ? dirname(resolvedPath) : cwd;
   const ext = resolvedPath.split('.').pop()?.toLowerCase();
 
   try {
     if (ext === 'yaml' || ext === 'yml') {
       const content = readFileSync(resolvedPath, 'utf-8');
-      return mergeOverDefaults(parseYaml(content), resolvedPath);
+      return mergeOverDefaults(parseYaml(content), resolvedPath, rootDir);
     }
 
     if (ext === 'json') {
       const content = readFileSync(resolvedPath, 'utf-8');
-      return mergeOverDefaults(JSON.parse(content), resolvedPath);
+      return mergeOverDefaults(JSON.parse(content), resolvedPath, rootDir);
     }
 
     if (ext === 'ts' || ext === 'js') {
       const module = await import(pathToFileURL(resolvedPath).href);
-      return mergeOverDefaults(module.default ?? module, resolvedPath);
+      return mergeOverDefaults(module.default ?? module, resolvedPath, rootDir);
     }
   } catch (error) {
     throw new Error(

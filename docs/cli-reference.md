@@ -2,7 +2,7 @@
 
 TypeScript-first specification validation framework — validate design consistency, external SSOT integrity, and traceability with type-safe TypeScript DSL. Supports design lint, external source checks (OpenAPI, DDL, annotations), drift detection, impact analysis, and scaffolding from Mermaid flowcharts.
 
-**Version:** 0.20.0
+**Version:** 0.20.1
 
 ## Table of Contents
 
@@ -55,7 +55,7 @@ Requirements and design management framework with TypeScript DSL.
 
 Initialize a new speckeeper project with starter templates.
 
-Copies starter template files (speckeeper.config.ts, design/ directory structure) into the current project. Provides a minimal working setup with generic models and example specs.
+Copies starter template files (speckeeper.config.ts, design/ directory structure) into the current project. Provides a minimal working setup with generic models and example specs. A package.json that is created depends on the version of the speckeeper that ran the command.
 
 **Usage:**
 
@@ -82,7 +82,7 @@ speckeeper init --format yaml
 
 - **stdout:** format=`text`
 
-**Exit 1:** Initialization failed (files already exist without --force).
+**Exit 1:** Nothing was initialized (the project is already initialized and --force is not given, or the package has no templates).
 
 - **stderr:** format=`text`
 
@@ -111,7 +111,7 @@ speckeeper build --verbose
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file. |
-| `--output` | -o | No | `"."` | Base directory the docs/ and specs/ trees are written under. |
+| `--output` | -o | No |  | Base directory the docs/ and specs/ trees are written under. Default: the folder of the config file that was found; the current directory with --config or without a config file. |
 | `--verbose` | -v | No | `false` | Show detailed output. |
 
 #### Exit Codes
@@ -130,7 +130,7 @@ speckeeper build --verbose
 
 Check design integrity (ID duplicates, references, layer violations, etc.).
 
-Validates design models for structural integrity. Checks include ID uniqueness, ID naming conventions, reference integrity, circular dependency detection, phase gate enforcement, and custom model-specific lint rules.
+Validates design models for structural integrity. Checks include ID uniqueness, ID naming conventions, reference integrity, circular dependency detection, phase gate enforcement, and custom model-specific lint rules. A spec written in TypeScript that violates its model's schema is an error (rule "schema") and is not passed to the model's lint rules; specs loaded from YAML / JSON are validated when loaded. Registered models with no spec at all are noted on stderr without changing the result.
 
 **Usage:**
 
@@ -219,7 +219,7 @@ x-agent:
 
 Check external SSOT conformance (including custom models).
 
-Validates specifications against actual implementation artifacts using a global source scan. Performs existence checks, optional structural checks (via deep validation), and optional type checks. Sources include OpenAPI, DDL, annotations, and custom scanners.
+Validates specifications against actual implementation artifacts using a global source scan. Performs existence checks, optional structural checks (via deep validation), and optional type checks. Sources include OpenAPI, DDL, annotations, and custom scanners. Sources are scanned even when there is no spec; registered models with no spec at all are noted on stderr without changing the result. With --coverage, the run fails when the coverage rate of a coverage checker or the transitive coverage is below coverage.threshold. The built-in rates are compared unrounded and shown cut off to a whole percent.
 
 **Usage:**
 
@@ -457,7 +457,7 @@ x-agent:
 
 Convert a TS spec data file to YAML format.
 
-Reads a TypeScript spec data file that exports a SpecModule via defineSpecs(), extracts model IDs and spec data, and writes the equivalent YAML file. Supports --dry-run for preview.
+Reads a TypeScript spec data file that exports a SpecModule via defineSpecs(), extracts model IDs and spec data, and writes the equivalent YAML file. An output file that already exists is not overwritten. Supports --dry-run for preview.
 
 **Usage:**
 
@@ -490,7 +490,7 @@ speckeeper convert design/glossary.ts --dry-run
 
 - **stdout:** format=`text`
 
-**Exit 1:** Conversion failed (file not found, invalid module, or write error).
+**Exit 1:** Conversion failed (file not found, invalid module, output file already exists, or write error).
 
 - **stderr:** format=`text`
 
@@ -2663,7 +2663,7 @@ speckeeper review --prune
 | `--require-judge` |  | No | `false` | Exit 14 instead of skipping when no LLM credentials are available. |
 | `--allow-api-key` |  | No | `false` | Allow API-key billing for this run even when review.allowApiKey is false. |
 | `--max-targets` |  | No |  | Judge at most this many targets in this run. |
-| `--prune` |  | No | `false` | Remove records whose check is no longer declared or whose target is no longer selected. |
+| `--prune` |  | No | `false` | Remove records whose check is no longer declared or whose target is no longer selected. Other files under the review directory are kept. |
 | `--emit` |  | No |  | Write the packets of the targets to judge into this directory instead of calling the LLM. |
 | `--format` | -f | No | `"text"` | Output format: text, json. |
 

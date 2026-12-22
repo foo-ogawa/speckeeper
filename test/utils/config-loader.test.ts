@@ -6,7 +6,8 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { join } from 'node:path';
-import { mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import {
   loadConfig,
   findConfigFile,
@@ -160,5 +161,36 @@ docsDir: custom-docs
       // Should find the config in testDir, not parent
       expect(found).toBe(join(testDir, 'speckeeper.config.yaml'));
     });
+  });
+});
+
+describe('FR-103: the folder the paths of a config are relative to', () => {
+  let root: string;
+  let sub: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'speckeeper-rootdir-'));
+    sub = join(root, 'a', 'b');
+    mkdirSync(sub, { recursive: true });
+  });
+
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it('is the folder of the config file found above the working directory', async () => {
+    writeFileSync(join(root, 'speckeeper.config.yaml'), 'docsDir: docs\n');
+
+    expect((await loadConfig(undefined, sub)).rootDir).toBe(root);
+  });
+
+  it('is the working directory when --config names the file', async () => {
+    writeFileSync(join(root, 'speckeeper.config.yaml'), 'docsDir: docs\n');
+
+    expect((await loadConfig('../../speckeeper.config.yaml', sub)).rootDir).toBe(sub);
+  });
+
+  it('is the working directory without a config file', async () => {
+    expect((await loadConfig(undefined, sub)).rootDir).toBe(sub);
   });
 });

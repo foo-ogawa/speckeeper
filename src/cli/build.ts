@@ -5,7 +5,7 @@
  */
 
 import chalk from 'chalk';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { loadConfig } from '../utils/config-loader.js';
 import { batchWriteFiles } from '../utils/file-writer.js';
 import {
@@ -34,7 +34,8 @@ export async function buildCommand(options: BuildCommandOptions): Promise<void> 
   console.log('');
   
   const config = await loadConfig(options.config);
-  const base = options.output ?? '.';
+  // Relative to the working directory, as --output is given
+  const base = options.output ?? relative(process.cwd(), config.rootDir);
   const roots: ExporterOutputRoots = {
     docs: join(resolve(base), config.docsDir),
     specs: join(resolve(base), config.specsDir),

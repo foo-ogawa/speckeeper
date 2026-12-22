@@ -43,7 +43,7 @@ speckeeper build [options]
 | Name | Kind | Type | Required | Default | Description |
 |------|------|------|----------|---------|-------------|
 | -c, --config | option | path |  | - | Path to config file |
-| -o, --output | option | path |  | . | Base directory the docs/ and specs/ trees are written under |
+| -o, --output | option | path |  | - | Base directory the docs/ and specs/ trees are written under (default the folder of the project) |
 | -v, --verbose | option | boolean |  | false | Show detailed output |
 
 ### Examples

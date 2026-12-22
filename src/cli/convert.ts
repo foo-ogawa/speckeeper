@@ -72,6 +72,12 @@ export async function runConvert(file: string, options: ConvertOptions = {}): Pr
     ? resolve(options.output)
     : join(dirname(filePath), basename(filePath).replace(/\.(ts|js|mjs)$/, '.yaml'));
 
+  if (existsSync(outputPath)) {
+    console.error(chalk.red(`  Error: File already exists: ${outputPath}`));
+    process.exitCode = 1;
+    return;
+  }
+
   writeFileSync(outputPath, yamlString);
   console.log(chalk.green(`  Created: ${outputPath}`));
   console.log('');

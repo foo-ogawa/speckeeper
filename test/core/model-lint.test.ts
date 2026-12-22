@@ -49,7 +49,7 @@ class UnlintedModel extends Model<typeof TaskSchema> {
 
 const clean: Task = { id: 'LT-001', name: 'Ship it', owner: 'ogawa', estimate: 3 };
 
-describe('FR-104-03: model-specific lint rules', () => {
+describe('FR-104, FR-104-03: model-specific lint rules', () => {
   it('FR-104-03 exposes every lint rule declared in the model definition', () => {
     const rules = new LintedModel().getLintRules();
 

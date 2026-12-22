@@ -161,6 +161,7 @@ elements:
   - TEST-082
   - TEST-083
   - TEST-084
+  - TEST-085
   - FR-100
   - FR-101
   - FR-102
@@ -513,6 +514,7 @@ testRefs:
   - TEST-082
   - TEST-083
   - TEST-084
+  - TEST-085
 functionalRequirements:
   - FR-100
   - FR-101

@@ -100,6 +100,15 @@ export function readRecord(path: string): JudgmentRecord | undefined {
   return parsed.data;
 }
 
+/** Whether the file holds a judgment record; anything else under the review directory is the project's own */
+export function isRecordFile(path: string): boolean {
+  try {
+    return readRecord(path) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Every `<dir>/<check>/<target><suffix>` file, as (check, target, path):
  * records (`.yaml`) under the review directory, results (`.result.yaml`)

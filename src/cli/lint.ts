@@ -6,10 +6,11 @@
 
 import chalk from 'chalk';
 import { loadConfig } from '../utils/config-loader.js';
-import { getSpecsFromConfig, type SpecEntry } from '../core/model.js';
+import { getSpecsFromConfig, validateSpec, type SpecEntry } from '../core/model.js';
 import { parsePhase, runDesignLint } from '../core/design-lint.js';
 import { resolveReviewSetup, type ReviewSetup } from '../review/checks.js';
 import type { Phase } from '../types/common.js';
+import { noticeNoSpecs } from './no-specs-notice.js';
 
 // ============================================================================
 // Types
@@ -73,10 +74,11 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
     const specs = config.specs;
 
     console.error(chalk.gray(`  Loaded: ${models.length} models`));
+    noticeNoSpecs(models, specs);
     console.error('');
 
     console.error(chalk.blue('  Running lint checks...'));
-    const review = resolveReviewSetup(config.review, models, process.cwd()) ?? undefined;
+    const review = resolveReviewSetup(config.review, models, config.rootDir) ?? undefined;
     const result = await runModelLint(models, specs, { ...options, gatePhase, review });
 
     console.error('');
@@ -119,7 +121,19 @@ async function runModelLint(models: any[], specs: SpecEntry[] | undefined, optio
 
     if (modelSpecs.length === 0) continue;
 
-    const lintResults = model.lintAll(modelSpecs);
+    // The lint rules only see specs the schema accepts. A spec with _sourceFile
+    // was validated when its file was loaded.
+    const accepted = modelSpecs.filter((spec, index) => {
+      if ((spec as { _sourceFile?: string })?._sourceFile !== undefined) return true;
+      const validation = validateSpec(model, spec, index);
+      if (validation.success) return true;
+      for (const message of validation.issues) {
+        issues.push({ rule: 'schema', severity: 'error', message, specId: validation.specId, modelType: model.name });
+      }
+      return false;
+    });
+
+    const lintResults = model.lintAll(accepted);
 
     for (const result of lintResults) {
       issues.push({
@@ -170,7 +184,8 @@ function outputLintResults(result: LintResult, options: LintCommandOptions): voi
   if (options.format === 'github') {
     for (const issue of result.issues) {
       const level = issue.severity === 'error' ? 'error' : issue.severity === 'warning' ? 'warning' : 'notice';
-      console.log(`::${level}::${issue.message} [${issue.rule}]${issue.specId ? ` (${issue.specId})` : ''}`);
+      const data = `${issue.message} [${issue.rule}]${issue.specId ? ` (${issue.specId})` : ''}`;
+      console.log(`::${level}::${escapeWorkflowData(data)}`);
     }
     return;
   }
@@ -191,4 +206,9 @@ function outputLintResults(result: LintResult, options: LintCommandOptions): voi
   
   console.log('');
   console.log(chalk.gray(`  Summary: ${result.errors} errors, ${result.warnings} warnings, ${result.infos} infos`));
+}
+
+/** The message of a GitHub Actions workflow command, on one line */
+function escapeWorkflowData(data: string): string {
+  return data.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 }

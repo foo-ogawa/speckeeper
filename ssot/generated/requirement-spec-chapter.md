@@ -146,6 +146,8 @@ Initialize a new speckeeper project with starter templates and basic model defin
 | `package.json` | Package manifest (if not exists) |
 | `tsconfig.json` | TypeScript configuration |
 
+The `package.json` depends on `speckeeper` in the version of the CLI that ran `init` (`^x.y.z`). `--format yaml` writes `design/requirements.yaml` and a `design/index.ts` that loads it in place of the TypeScript data. `init` exits 1 and writes nothing when the project is already initialized and `--force` is not given, or when the templates are missing.
+
 **Project initialization examples**
 
 ```bash
@@ -166,6 +168,8 @@ External SSOT file paths (OpenAPI, DDL, test code, etc.) are configured in speck
 
 - **FR-201-01**: External SSOT file paths are defined in speckeeper.config.ts via ExternalSsotPaths [test]
 - **FR-201-02**: Mermaid flowchart is scaffold-only and does not contain runtime configuration such as file paths [review]
+
+The relative paths of the config are resolved against the folder of the project: the folder of the config file found by searching from the current directory upwards, or the current directory with `--config` and without a config file. Paths given on the command line stay relative to the current directory.
 
 ### 8.3 Generation (build)
 
@@ -268,6 +272,7 @@ Verify common lint items that apply to all models
 | Circular Reference | No circular references |
 | Phase Gate | No TBDs remain at specified phase |
 | Orphan Elements | Detect entities without relations, etc. |
+| Schema Validation | Specs written in TypeScript conform to the model's schema (YAML / JSON specs are validated when loaded); a violating spec is not passed to the model's lint rules |
 
 #### FR-402: Custom Lint Rules
 
@@ -325,6 +330,8 @@ Provide CLI command to execute external SSOT consistency check
 - **FR-602-02**: speckeeper check [type] scans only the configured sources of that type (openapi, ddl, annotation, or a custom source type) [test]
 - **FR-602-03**: Type argument corresponds to check categories, not model IDs [review]
 - **FR-602-04**: Only models with externalChecker are targeted [test]
+
+Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them. An annotation names whole IDs: letters, digits, `_` and `-`, joined by `.` into one ID (`FR-1.2` is not `FR-1`); a period that ends a sentence is not part of the ID. A word with a `.` that is not a spec ID ends the list of the built-in annotation patterns.
 
 **Check command examples**
 
@@ -414,6 +421,10 @@ Verifies that acceptanceCriteria with `verificationMethod: 'test'` specific to d
 are covered by TestRef.testCasePatterns.
 Coverage logic is defined in each project's design/.
 
+**Pass and fail**
+
+`check --coverage` fails when the rate of a coverage checker or the transitive coverage is below `coverage.threshold`. The built-in rates (`relationCoverage` and transitive coverage) are compared unrounded and shown cut off to a whole percent. The `targetModel` of `relationCoverage` must be a registered model or a model of the specs; a registered model without specs counts as 100%. Transitive coverage is computed with or without `sources`.
+
 **Coverage verification command execution example**
 
 ```bash
@@ -470,6 +481,8 @@ externalOpenAPIChecker MAY optionally verify HTTP method exists for matched path
 
 - **FR-1004-01**: Method check is opt-in via mapper config [test]
 - **FR-1004-02**: Warning reported for method mismatch [test]
+
+A match on a schema name, a path segment or an `x-spec-id` outside an operation carries no operation. Deep validation then evaluates the operation the mapper names with `path` and `method`; if the path has other methods only, that is a method mismatch warning. When none of a spec's OpenAPI matches offers an operation to evaluate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` evaluates nothing.
 
 #### FR-1005: OpenAPI Parameter/Response Check
 
@@ -528,6 +541,8 @@ externalSqlSchemaChecker MAY optionally verify column type containment (opt-in v
 - **FR-1012-01**: Type check is opt-in via checkTypes config [test]
 - **FR-1012-02**: Wider DDL type accepted (SMALLINT→INT OK) [test]
 - **FR-1012-03**: Narrower DDL type produces warning (INT→SMALLINT NG) [test]
+
+The type of the DDL must hold every value of the type the spec gives. Where both give a length, the DDL must not be shorter for the same type name, and `CHAR`, `VARCHAR` and `TEXT` compare the lengths across the type names too. `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec, an omitted scale being 0.
 
 #### FR-1013: SQL Checker Warnings
 

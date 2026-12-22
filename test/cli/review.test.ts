@@ -88,6 +88,7 @@ function useProject(p: Omit<Project, 'dir'>): void {
   project = { ...p, dir: project.dir };
   mockedLoadConfig.mockImplementation(async () => ({
     srcDir: 'src',
+    rootDir: project.dir,
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
@@ -357,7 +358,7 @@ describe('FR-1201 review context provider', () => {
 // Packet
 // ============================================================================
 
-describe('FR-1202 review packet hash', () => {
+describe('NFR-017, FR-1202 review packet hash', () => {
   it('FR-1202-01 NFR-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is', async () => {
     writeFileSync(join(project.dir, 'prompt-lf.md'), 'Report vague criteria.\nBe brief.\n');
     writeFileSync(join(project.dir, 'prompt-crlf.md'), 'Report vague criteria.\r\nBe brief.\r\n');
@@ -668,7 +669,7 @@ describe('review --emit and ingest paths, and the token estimate', () => {
     }
   });
 
-  it('FR-1210-01 reads a relative ingest directory from the project root, as --emit writes it', async () => {
+  it('FR-1210-01 reads a relative ingest directory from the working directory, as --emit writes it', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({ emit: 'packets', target: ['REQ-001'] }, environment(fakeJudge(noFindings)));
     const [entry] = (YAML.parse(readFileSync(join(project.dir, 'packets', 'index.yaml'), 'utf-8')) as {
@@ -1117,7 +1118,7 @@ describe('FR-1208 judgment record store', () => {
 // Gate
 // ============================================================================
 
-describe('FR-1209 review gate in lint', () => {
+describe('NFR-016, FR-1209 review gate in lint', () => {
   async function gate(review: ReviewConfigInput = {}, env: Record<string, string> = {}) {
     const saved = { ...process.env };
     for (const key of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'OPENAI_API_KEY', 'GEMINI_API_KEY']) {
@@ -1179,6 +1180,29 @@ describe('FR-1209 review gate in lint', () => {
     expect(await reviewCommand({ prune: true }, environment(fakeJudge(noFindings)))).toBe(0);
     expect(existsSync(recordFile('req-verifiability', 'REQ-002'))).toBe(false);
     expect(existsSync(recordFile('req-verifiability', 'REQ-001'))).toBe(true);
+  });
+
+  it('FR-1209-03 review --prune and lint leave the other YAML files of the review directory', async () => {
+    useProject({ models: [requirementModel([verifiability])], specs: design() });
+    await reviewCommand({}, environment(fakeJudge(noFindings)));
+    const others = [
+      join(project.dir, 'review', 'prompts', 'glossary.yaml'),
+      join(project.dir, 'review', 'req-verifiability', 'notes.yaml'),
+      join(project.dir, 'review', 'req-verifiability', 'broken.yaml'),
+    ];
+    mkdirSync(join(project.dir, 'review', 'prompts'));
+    writeFileSync(others[0], 'term: a\n');
+    writeFileSync(others[1], 'check: req-verifiability\n');
+    writeFileSync(others[2], 'key: [unclosed\n');
+    project.specs = design({ requirements: [{ id: 'REQ-001', description: 'The system exports reports.', relations: [{ type: 'satisfies', target: 'UC-001' }] }] });
+
+    const orphanWarnings = (await gate()).filter(r => r.ruleId === 'REVIEW-003').map(r => r.message);
+    expect(orphanWarnings).toHaveLength(1);
+    expect(orphanWarnings[0]).toContain(join('review', 'req-verifiability', 'REQ-002.yaml'));
+
+    expect(await reviewCommand({ prune: true }, environment(fakeJudge(noFindings)))).toBe(0);
+    expect(existsSync(recordFile('req-verifiability', 'REQ-002'))).toBe(false);
+    expect(others.filter(path => !existsSync(path))).toEqual([]);
   });
 
   it('FR-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn', async () => {

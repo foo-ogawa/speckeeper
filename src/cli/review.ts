@@ -144,7 +144,7 @@ async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironm
   }
 
   const claudeExecutable = setup.config.claudeExecutable !== undefined
-    ? resolve(environment.cwd, setup.config.claudeExecutable)
+    ? resolve(setup.rootDir, setup.config.claudeExecutable)
     : undefined;
   const problem = hostProblem(adapter, claudeExecutable, environment.host ?? currentHost());
   if (problem) {
@@ -290,7 +290,7 @@ export async function reviewRebaselineCommand(
       }
     } else if (candidates.length > 0) {
       const at = (environment.now?.() ?? new Date()).toISOString();
-      const git = gitState(environment.cwd, [
+      const git = gitState(setup.rootDir, [
         designDir,
         ...(configFile ? [configFile] : []),
         ...new Set(candidates.flatMap(inputPaths)),
@@ -339,7 +339,7 @@ interface ReviewContext {
 
 async function loadReviewContext(configPath: string | undefined, cwd: string): Promise<ReviewContext> {
   const config = await loadConfig(configPath, cwd);
-  const setup = resolveReviewSetup(config.review, (config.models ?? []) as ReviewModel[], cwd);
+  const setup = resolveReviewSetup(config.review, (config.models ?? []) as ReviewModel[], config.rootDir);
   if (!setup) throw new ReviewConfigError('No review checks are declared (config review.checks or a model\'s reviewChecks)');
   const configFile = configPath ?? findConfigFile(cwd) ?? undefined;
   return {

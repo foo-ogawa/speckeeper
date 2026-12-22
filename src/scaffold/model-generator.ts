@@ -14,8 +14,6 @@ import { MODEL_TEMPLATE_FUNCTIONS } from './templates/index.js';
 import type { CheckerBinding } from './templates/types.js';
 import { isCheckEdge } from './edge-vocabulary.js';
 
-export { ARTIFACT_CLASS_DEFAULTS } from './artifact-defaults.js';
-
 // ---------------------------------------------------------------------------
 // Model file generation
 // ---------------------------------------------------------------------------

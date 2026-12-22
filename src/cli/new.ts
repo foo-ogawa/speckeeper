@@ -37,7 +37,6 @@ export async function newCommand(type: string, options: NewCommandOptions): Prom
   console.log(chalk.blue('speckeeper new'));
   console.log('');
 
-  const cwd = process.cwd();
   const config = await loadConfig();
   const models = (config.models ?? []) as NewElementModel[];
   const model = models.find(m => m.id === type);
@@ -60,7 +59,7 @@ export async function newCommand(type: string, options: NewCommandOptions): Prom
   }
 
   // Write template to file
-  const outputDir = options.output || join(cwd, config.designDir || 'design');
+  const outputDir = options.output || join(config.rootDir, config.designDir || 'design');
   const outputFile = join(outputDir, `${model.id}-${id}.ts`);
 
   if (existsSync(outputFile)) {

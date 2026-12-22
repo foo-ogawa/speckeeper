@@ -35,15 +35,7 @@ export { markdownExporter } from './exporters.js';
 export type { MarkdownExporterConfig } from './exporters.js';
 
 // Coverage checkers
-export {
-  relationCoverage,
-  annotationCoverage,
-  setArtifactsConfig,
-  getArtifactsConfig,
-} from './checkers.js';
-export type {
-  AnnotationCoverageConfig,
-} from './checkers.js';
+export { relationCoverage } from './checkers.js';
 
 // Test verification common logic
 export { verifyTests, findTestFiles, parseTestResults } from './test-verification.js';

@@ -17,6 +17,7 @@ function createMockModel(overrides: {
     id,
     name: overrides.name ?? 'TestModel',
     lintAll: vi.fn().mockReturnValue(overrides.lintResults ?? []),
+    safeParse: vi.fn().mockImplementation((data: unknown) => ({ success: true, data })),
     getReviewChecks: vi.fn().mockReturnValue([]),
     getExporters: vi.fn().mockReturnValue([]),
     register: vi.fn(),
@@ -30,6 +31,7 @@ function createMockConfig(overrides: {
   const models = overrides.models ?? [createMockModel()];
   const specData = overrides.specData ?? [{ id: 'SPEC-001' }];
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
@@ -41,7 +43,7 @@ function createMockConfig(overrides: {
   };
 }
 
-describe('lintCommand', () => {
+describe('FR-400, FR-402: lintCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -196,6 +198,7 @@ describe('lintCommand', () => {
     /** A config whose models declare no rules, so every issue comes from the common items */
     function commonItemsConfig(entries: Array<{ modelId: string; data: unknown[] }>) {
       return {
+        rootDir: process.cwd(),
         designDir: 'design',
         docsDir: 'docs',
         specsDir: 'specs',
@@ -338,5 +341,25 @@ describe('lintCommand', () => {
 
       expect(process.exitCode).toBeUndefined();
     });
+  });
+});
+
+describe('FR-401: lint --format github writes one workflow command a finding', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+  });
+
+  it('FR-401 escapes %, CR and LF in the message and the ID', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const model = createMockModel({
+      lintResults: [{ ruleId: 'nl', severity: 'warning', message: '100%0A of\r\nit', specId: 'SPEC\n1' }],
+    });
+    mockedLoadConfig.mockResolvedValue(createMockConfig({ models: [model] }) as never);
+
+    await lintCommand({ format: 'github' });
+
+    expect(logSpy.mock.calls.map(c => c.join(' '))).toEqual(['::warning::100%250A of%0D%0Ait [nl] (SPEC%0A1)']);
   });
 });

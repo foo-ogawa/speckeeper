@@ -36,9 +36,6 @@ export async function load(url, context, nextLoad) {
 }
 
 import chalk from 'chalk';
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { CommandHandlers } from '../generated/program.js';
 import { buildCommand } from './build.js';
 import { lintCommand } from './lint.js';
@@ -57,16 +54,7 @@ import { commandProposeAcceptanceCriteria } from './propose-acceptance-criteria.
 import { reviewCommand, reviewIngestCommand, reviewRebaselineCommand } from './review.js';
 import { createCheckedProgram } from './declared-values.js';
 import { resolvedDsl } from '../generated/dsl/index.js';
-
-function getVersion(): string {
-  try {
-    const __dirname = dirname(fileURLToPath(import.meta.url));
-    const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
-    return pkg.version;
-  } catch {
-    return '0.0.0';
-  }
-}
+import { VERSION } from '../utils/version.js';
 
 const handlers: CommandHandlers = {
   init: async (opts) => {
@@ -136,7 +124,7 @@ const handlers: CommandHandlers = {
   ssotImpact: async (opts) => (await import('../ssot/commands.js')).ssotImpact(opts),
 };
 
-createCheckedProgram(handlers, getVersion())
+createCheckedProgram(handlers, VERSION)
   .hook('preAction', (_program, actionCommand) => {
     if (actionCommand.parent?.name() !== 'ssot') registerProjectTypeScript();
   })

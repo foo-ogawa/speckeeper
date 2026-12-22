@@ -45,6 +45,7 @@ function createMockModel(overrides: {
 
 function createMockConfig(models: ReturnType<typeof createMockModel>[]) {
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
@@ -56,7 +57,7 @@ function createMockConfig(models: ReturnType<typeof createMockModel>[]) {
   };
 }
 
-describe('checkCommand', () => {
+describe('FR-104, FR-602, FR-603: checkCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {

@@ -231,4 +231,86 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
     expect(result.stdout.length).toBeGreaterThan(65_536);
     expect(JSON.parse(result.stdout).errors).toBeGreaterThan(0);
   }, 90_000);
+
+  describe('FR-104: a command run in a folder below the config file', () => {
+    let root: string;
+    let sub: string;
+
+    const run = (cwd: string, ...args: string[]): SpawnSyncReturns<string> =>
+      spawnSync(process.execPath, [bundlePath, ...args], { cwd, encoding: 'utf8', timeout: 60_000 });
+    const outcome = (cwd: string, ...args: string[]) => {
+      const { status, stdout } = run(cwd, ...args);
+      return { status, stdout };
+    };
+
+    beforeAll(() => {
+      // Inside the project of the outer tests, whose node_modules it resolves
+      root = join(projectDir, 'below');
+      sub = join(root, 'sub');
+      for (const dir of ['sub', 'tests', 'prompts', 'design']) mkdirSync(join(root, dir), { recursive: true });
+      writeFileSync(join(root, 'tests', 'a.test.ts'), '// @verifies R-1\n');
+      writeFileSync(join(root, 'legacy.txt'), 'R-1 R-2\n');
+      writeFileSync(join(root, 'prompts', 'clear.md'), 'Report what is unclear.\n');
+      writeFileSync(join(root, 'speckeeper.config.ts'), `
+import { defineConfig, defineSpecs, mergeSpecs, Model } from 'speckeeper';
+import { z } from 'zod';
+
+class ReqModel extends Model {
+  id = 'req';
+  name = 'Req';
+  idPrefix = 'R';
+  description = 'd';
+  schema = z.object({ id: z.string() });
+  exporters = [{ format: 'markdown', single: s => '# ' + s.id, outputDir: 'requirements', filename: s => s.id }];
+  externalChecker = {
+    targetType: 'text',
+    sourcePath: () => 'legacy.txt',
+    check: (spec, data) => ({ success: data.includes(spec.id), errors: [], warnings: [] }),
+  };
+  reviewChecks = [{ id: 'clear', description: 'd', prompt: { file: 'prompts/clear.md' } }];
+}
+
+const model = new ReqModel();
+export default defineConfig({
+  models: [model],
+  specs: mergeSpecs(defineSpecs([model, [{ id: 'R-1' }, { id: 'R-2' }]])).specs,
+  sources: [{ type: 'annotation', paths: ['tests/**/*.ts'], relation: 'verifiedBy' }],
+});
+`);
+    });
+
+    it('FR-104 builds into the folder of the config file', () => {
+      expect(run(sub, 'build').status).toBe(0);
+
+      expect(existsSync(join(root, 'docs', 'requirements', 'R-1.md'))).toBe(true);
+      expect(existsSync(join(sub, 'docs'))).toBe(false);
+      expect(run(root, 'build').stdout).toContain('Unchanged: 3');
+    }, 120_000);
+
+    it.each([
+      [['lint'], 'R-1'],
+      [['check'], 'Spec ID "R-2" not found'],
+      [['drift', '--fail-on-drift'], 'No drift detected'],
+      [['review', '--dry-run'], 'clear / R-1'],
+    ])('FR-104 %j gives the result it gives in the folder of the config file', (args, reported) => {
+      const inRoot = outcome(root, ...args);
+
+      expect(inRoot.stdout).toContain(reported);
+      expect(outcome(sub, ...args)).toEqual(inRoot);
+    }, 120_000);
+
+    it('FR-104-07 creates an element in the design folder of the project', () => {
+      expect(run(sub, 'new', 'req').status).toBe(0);
+
+      expect(existsSync(join(root, 'design', 'req-R-3.ts'))).toBe(true);
+    }, 90_000);
+
+    it('FR-104 keeps --config and --output relative to the working directory', () => {
+      expect(run(sub, 'build', '--output', 'out').status).toBe(0);
+      expect(existsSync(join(sub, 'out', 'docs', 'requirements', 'R-1.md'))).toBe(true);
+
+      expect(run(sub, 'build', '--config', '../speckeeper.config.ts').status).toBe(0);
+      expect(existsSync(join(sub, 'docs', 'requirements', 'R-1.md'))).toBe(true);
+    }, 90_000);
+  });
 });

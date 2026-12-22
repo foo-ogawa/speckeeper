@@ -98,3 +98,46 @@ describe('FR-1104: runConvert', () => {
     });
   });
 });
+
+describe('FR-1104: convert does not overwrite a file', () => {
+  let tempDir: string;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'speckeeper-convert-'));
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    process.exitCode = undefined;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+    rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  it.each([
+    ['the default output', 'glossary-05.yaml', false],
+    ['the file --output names', 'mine.yaml', true],
+  ])('FR-1104-02 exits 1 and keeps %s that already exists', async (_name, file, named) => {
+    const source = writeSpecModule(tempDir, 'glossary-05.mjs');
+    const existing = join(tempDir, file);
+    writeFileSync(existing, '# user file\n');
+
+    await runConvert(source, named ? { output: existing } : {});
+
+    expect(process.exitCode).toBe(1);
+    expect(readFileSync(existing, 'utf-8')).toBe('# user file\n');
+  });
+
+  it('FR-1104-04 --dry-run previews although the output exists', async () => {
+    const source = writeSpecModule(tempDir, 'glossary-06.mjs');
+    writeFileSync(join(tempDir, 'glossary-06.yaml'), '# user file\n');
+
+    await runConvert(source, { dryRun: true });
+
+    expect(process.exitCode).toBeUndefined();
+    expect(logSpy.mock.calls.map(c => String(c[0])).join('\n')).toContain('TERM-001');
+    expect(readFileSync(join(tempDir, 'glossary-06.yaml'), 'utf-8')).toBe('# user file\n');
+  });
+});

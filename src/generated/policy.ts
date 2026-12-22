@@ -86,8 +86,7 @@ export const commandDefinitions = {
       {
         "name": "output",
         "schema": {
-          "type": "string",
-          "default": "."
+          "type": "string"
         }
       },
       {
@@ -496,7 +495,7 @@ export const commandDefinitions = {
         {
           "target": ".yaml output file",
           "description": "YAML conversion of the TS spec data",
-          "idempotent": true
+          "idempotent": false
         }
       ]
     },

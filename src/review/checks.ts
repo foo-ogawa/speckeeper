@@ -11,6 +11,7 @@ import { relationsContext } from './context.js';
 import { buildPacket, readPrompt, type Packet, type PacketSource } from './packet.js';
 import { compareStrings, type ReferenceGraphEdge } from '../core/model.js';
 import {
+  isRecordFile,
   listCheckFiles,
   readRecord,
   recordPath,
@@ -254,7 +255,8 @@ export async function planReview(
   }
 
   const planned = new Set(targets.map(t => `${t.check.id}/${t.target.id}`));
-  const orphans = listCheckFiles(setup.dir, '.yaml').filter(file => !planned.has(`${file.check}/${file.target}`));
+  const orphans = listCheckFiles(setup.dir, '.yaml')
+    .filter(file => !planned.has(`${file.check}/${file.target}`) && isRecordFile(file.path));
   return { targets, orphans };
 }
 
