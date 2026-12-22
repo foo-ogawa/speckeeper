@@ -183,3 +183,40 @@ describe('FR-107-04: a spec ID is not confused with a longer ID', () => {
     },
   );
 });
+
+describe('FR-107-04: native annotations and JUnit XML', () => {
+  it.each([
+    ['order_test.go', '//', 'Test_FR_001__ok/count=2', 'Test_FR_001__rejects_empty'],
+    ['order.rs', '//', 'order::test_fr_001__ok', 'order::test_fr_001__rejects_empty'],
+    ['test_order.py', '#', 'test_fr_001[valid]', 'test_fr_001[empty]'],
+    ['OrderTest.php', '//', 'test_fr_001 with data set #0', 'test_fr_001 with data set #1'],
+  ])('keeps exact IDs and aggregates all cases in %s', (path, comment, good, bad) => {
+    const specIds = ['FR-001', 'FR-001-01', 'FR-0010', 'FR-002'];
+    writeFileSync(join(tempDir, path), `${comment} @verifies FR-001-01, FR-0010\n${comment} @verifies FR-001\n`);
+    writeFileSync(join(tempDir, 'report.xml'), `<testsuites><testsuite>
+      <testcase name="${bad}"><failure/></testcase><testcase name="${good}"/>
+      <testcase name="test_fr_001_01"/><testcase name="test_fr_0010"/>
+      <testcase name="test_fr_002_extra"/><testcase name="test_fr_002.other"/>
+    </testsuite></testsuites>`);
+    const result = verifyTests({ path, specIds, resultPath: 'report.xml', basePath: tempDir });
+    expect(result.mentionedSpecIds).toEqual(specIds.slice(0, 3));
+    expect(result.unmentionedSpecIds).toEqual(['FR-002']);
+    expect(result.results).toEqual({ found: true, passed: ['FR-001-01', 'FR-0010'], failed: ['FR-001'], notFound: ['FR-002'] });
+    writeFileSync(join(tempDir, path), `${comment} @verifies FR-001-01, FR-0010`);
+    expect(verifyTests({ path, specIds, basePath: tempDir }).unmentionedSpecIds).toContain('FR-001');
+  });
+
+  it('does not pass ambiguous, missing, skipped or erroneous cases', () => {
+    const path = join(tempDir, 'report.xml');
+    const ids = ['FR-001', 'FR_001', 'FR-002', 'FR-003', 'FR-004'];
+    writeFileSync(path, `<testsuite>
+      <testcase name="test_fr_001"/><testcase name="test_fr_002"><skipped/></testcase>
+      <testcase name="test_fr_003"><error/></testcase><testcase name="test_fr_0040"/>
+    </testsuite>`);
+    expect(parseTestResults(path, ids)).toEqual({
+      found: true, passed: [], failed: ['FR-002', 'FR-003'], notFound: ['FR-001', 'FR_001', 'FR-004'],
+    });
+    writeFileSync(path, '<testsuite><testcase name="test_fr_004"/>');
+    expect(parseTestResults(path, ids)).toEqual({ found: false, passed: [], failed: [], notFound: ids });
+  });
+});

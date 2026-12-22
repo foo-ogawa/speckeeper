@@ -16,7 +16,8 @@
  *    FR-1300-02. Method: each export is the export of the same name of ssot-contracts (the same object), and the entry exports exactly them.
  */
 import { spawn } from 'node:child_process';
-import { cpSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { tmpdir } from "node:os";
+import { cpSync, mkdtempSync, rmSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseAllDocuments } from 'yaml';
@@ -196,5 +197,32 @@ describe('FR-1300-02 speckeeper/ssot is the library of the engine', () => {
 
   it('FR-1300-02 each export is the one of ssot-contracts, so a source or an error of the engine works with it', () => {
     for (const name of exported) expect(library[name as keyof typeof library]).toBe(engine[name as keyof typeof engine]);
+  });
+});
+
+describe('FR-1300-01 speckeeper ssot compile-behaviors gives what ssot-contracts gives', { timeout: 60_000 }, () => {
+  const root = join(repoRoot, 'test/fixtures/portable');
+  it('reports usage and engine errors on stderr with exit 2', async () => {
+    for (const args of [['--lang', 'unknown'], ['--bogus'], ['unexpected'], ['--lang', 'go', '--out', 'out']]) {
+      await same(['compile-behaviors', ...args], 2, root);
+    }
+  });
+
+  it('writes identical modules and reports drift before generation only', async () => {
+    const temp = realpathSync(mkdtempSync(join(tmpdir(), 'portable-')));
+    try {
+      const expected = join(temp, 'engine');
+      const actual = join(temp, 'cli');
+      for (const dir of [expected, actual]) cpSync(root, dir, { recursive: true });
+      const args = ['compile-behaviors', '--out', 'out', '--validators', '-c', 'demo.order'];
+      await same([...args, '--check'], 1, actual);
+      const result = await both(args, expected, actual);
+      expect(result.speckeeper).toEqual(result.ssotContracts);
+      expect(result.speckeeper.status).toBe(0);
+      expect(tree(join(actual, 'out'))).toEqual(tree(join(expected, 'out')));
+      await same([...args, '--check'], 0, actual);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
   });
 });
