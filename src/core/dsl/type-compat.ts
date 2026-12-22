@@ -33,11 +33,8 @@ const ALIASES: Record<string, string> = {
   NUMERIC: 'DECIMAL',
 };
 
-/** The types whose length limits the values; it is compared across the type names too */
+/** The types whose length is compared across the type names too */
 const STRING_CHAIN = ['CHAR', 'VARCHAR', 'TEXT'];
-
-/** The number in parentheses of an integer type is its display width, not a limit on the values */
-const INTEGER_TYPES = new Set(['TINYINT', 'SMALLINT', 'MEDIUMINT', 'INT', 'BIGINT']);
 
 const CONTAINMENT_CHAINS: string[][] = [
   ['SMALLINT', 'INT', 'BIGINT'],
@@ -99,8 +96,9 @@ function fitsDecimal(spec: ParsedType, ddl: ParsedType): boolean {
  * Returns true if ddlType can hold all values representable by specType.
  *
  * Containment rules:
- * - Numeric: SMALLINT ⊂ INT ⊂ BIGINT, FLOAT ⊂ DOUBLE; the parentheses of an integer type are not compared
- * - String: CHAR ⊂ VARCHAR ⊂ TEXT, and the length must be >= spec where both give one
+ * - Numeric: SMALLINT ⊂ INT ⊂ BIGINT, FLOAT ⊂ DOUBLE
+ * - String: CHAR ⊂ VARCHAR ⊂ TEXT
+ * - The length of one type name, and of two string types, must be >= spec where both give one
  * - DECIMAL (NUMERIC): integer digits (precision - scale) and scale must be >= spec
  * - OpenAPI: integer ⊂ number
  */
@@ -113,7 +111,7 @@ export function isTypeContainedBy(specType: string, ddlType: string): boolean {
 
   if (specNorm === ddlNorm) {
     if (specNorm === 'DECIMAL') return fitsDecimal(spec, ddl);
-    return INTEGER_TYPES.has(specNorm) || fitsLength(spec, ddl);
+    return fitsLength(spec, ddl);
   }
 
   const specPositions = findAllChainPositions(spec.base, CONTAINMENT_CHAINS);
