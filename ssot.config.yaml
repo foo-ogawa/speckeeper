@@ -1,4 +1,5 @@
 # ssot-contracts: the Contracts, the Instances and the generated outputs that speckeeper checks about itself and writes into docs/ (ssot/README.md).
+behaviors: ssot/behaviors
 contracts:
   - ssot/contracts
 instances:

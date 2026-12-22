@@ -22,7 +22,18 @@ behaviors:
     description: model を段階の順に並べる（embedoc の models の full-table の入力）。
     source: |
       @behavior static modelTable(self: Self, models: ModelSummary[]): ModelTable {
-        const rows: ModelRow[] = models.map((m) => ({ id: m.id, name: m.name, idPrefix: m.idPrefix, level: m.level, description: m.description, externalSsotType: m.externalSsotType, hasLint: m.hasLint, hasExporter: m.hasExporter, hasExternalChecker: m.hasExternalChecker, hasCoverageChecker: m.hasCoverageChecker }));
+        const rows: ModelRow[] = models.map((m) => ({
+          id: m.id,
+          name: m.name,
+          idPrefix: m.idPrefix,
+          ...(m.level != null ? { level: m.level } : {}),
+          description: m.description,
+          externalSsotType: m.externalSsotType,
+          hasLint: m.hasLint,
+          hasExporter: m.hasExporter,
+          hasExternalChecker: m.hasExternalChecker,
+          hasCoverageChecker: m.hasCoverageChecker,
+        }));
         const sorted: ModelRow[] = SpeckeeperDocs.modelsByLevel(rows);
         return { models: sorted };
       }

@@ -96,7 +96,7 @@ behaviors:
     description: description が 5 文字以上ある（speckeeper の cmd-has-description）。
     source: |
       @behavior static cmdHasDescription(self: Self): Verdict {
-        return self.description.length >= 5
+        return Array.from(self.description).length >= 5
           ? { valid: true, reason: "" }
           : { valid: false, reason: "Command must have a description (min 5 chars)" };
       }
@@ -127,7 +127,18 @@ behaviors:
       check の externalChecker が同じ checkCLICommand を 2 経路で実行するが、ssot-contracts では 1 つの不変条件で表す。
     source: |
       @behavior static cmdSpecMatchesImplementation(self: Self): Verdict {
-        const mismatches: string[] = Speckeeper.implementationMismatches(self.name, self.parameters);
+        const parameters: Param[] = self.parameters.map((p) => ({
+          name: p.name,
+          kind: p.kind,
+          ...(p.alias != null ? { alias: p.alias } : {}),
+          type: p.type,
+          description: p.description,
+          required: p.required,
+          ...(p.default != null ? { default: p.default } : {}),
+          ...(p.choices != null ? { choices: p.choices } : {}),
+          ...(p.example != null ? { example: p.example } : {}),
+        }));
+        const mismatches: string[] = Speckeeper.implementationMismatches(self.name, parameters);
         const listed: string = Speckeeper.list(mismatches);
         return mismatches.length === 0
           ? { valid: true, reason: "" }
@@ -138,7 +149,19 @@ behaviors:
     description: コマンドの仕様が cli-contract.yaml の宣言（必須・選択肢・終了コード）と一致する（speckeeper の cmd-spec-contract-mismatch）。
     source: |
       @behavior static cmdSpecMatchesContract(self: Self): Verdict {
-        const mismatches: string[] = Speckeeper.contractMismatches(self.name, self.parameters, self.exitCodes);
+        const parameters: Param[] = self.parameters.map((p) => ({
+          name: p.name,
+          kind: p.kind,
+          ...(p.alias != null ? { alias: p.alias } : {}),
+          type: p.type,
+          description: p.description,
+          required: p.required,
+          ...(p.default != null ? { default: p.default } : {}),
+          ...(p.choices != null ? { choices: p.choices } : {}),
+          ...(p.example != null ? { example: p.example } : {}),
+        }));
+        const codes: ExitCode[] = self.exitCodes.map((exit) => ({ code: exit.code, description: exit.description }));
+        const mismatches: string[] = Speckeeper.contractMismatches(self.name, parameters, codes);
         const listed: string = Speckeeper.list(mismatches);
         return mismatches.length === 0
           ? { valid: true, reason: "" }

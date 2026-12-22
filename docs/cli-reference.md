@@ -2,7 +2,7 @@
 
 TypeScript-first specification validation framework — validate design consistency, external SSOT integrity, and traceability with type-safe TypeScript DSL. Supports design lint, external source checks (OpenAPI, DDL, annotations), drift detection, impact analysis, and scaffolding from Mermaid flowcharts.
 
-**Version:** 0.20.1
+**Version:** 0.20.2
 
 ## Table of Contents
 
@@ -3948,7 +3948,7 @@ speckeeper ssot validate --strict
 
   </details>
 
-**Exit 2:** Input error or resolution error. Codes of the configuration and the binding: config-unreadable, config-format, invalid-contract-ref, contracts-outside-root, files-outside-root, binding-matches-nothing, ambiguous-binding, compose-conflict, abstract-contract-bound, invalid-select, invalid-id-template, invalid-members-template, select-required (docs/config.md). Codes of the Instance files: instance-not-object, no-instance, file-unreadable, duplicate-key, yaml-error, not-json-compatible, member-conflict (an element Instance, docs/config.md). Codes of the Contracts that the Relations of docs/relations.md make invalid: relation-via-wildcard, relation-kind-changed, relation-id-invalid. Codes of the composition of an Instance (docs/composition.md): extends-format, extends-unresolved, extends-outside-root, extends-cycle, operator-conflict, operator-value, operator-target-missing, operator-without-extends, clone-format, clone-source-missing, clone-cycle, variable-undefined, inherit-cycle. Codes of the Leaf modules: leaves-outside-root, leaf-module-unreadable, leaf-class-missing, leaf-source-import, leaf-class-conflict. Codes of the Behaviors (docs/behaviors.md): bc-rejected, invariant-return-type, behavior-name-mismatch, override-signature, override-return-type and the others. Resolution errors of the Contracts (unknown-contract, identity-changed and the others of resolve) are reported as well.
+**Exit 2:** Input error or resolution error. Codes of the configuration and the binding: config-unreadable, config-format, invalid-contract-ref, contracts-outside-root, files-outside-root, binding-matches-nothing, ambiguous-binding, compose-conflict, abstract-contract-bound, invalid-select, invalid-id-template, invalid-members-template, select-required (docs/config.md). Codes of the Instance files: instance-not-object, no-instance, file-unreadable, duplicate-key, yaml-error, not-json-compatible, member-conflict (an element Instance, docs/config.md). Codes of the Contracts that the Relations of docs/relations.md make invalid: relation-via-wildcard, relation-kind-changed, relation-id-invalid. Codes of the composition of an Instance (docs/composition.md): extends-format, extends-unresolved, extends-outside-root, extends-cycle, operator-conflict, operator-value, operator-target-missing, operator-without-extends, clone-format, clone-source-missing, clone-cycle, variable-undefined, inherit-cycle. Codes of the Leaf modules: leaves-outside-root, leaf-module-unreadable, leaf-class-missing, leaf-source-import, leaf-class-conflict. Codes of the Behaviors (docs/behaviors.md): path-outside-root, behaviors-unreadable, behaviors-stale, bc-rejected, invariant-return-type, behavior-name-mismatch, override-signature, override-return-type and the others. Resolution errors of the Contracts (unknown-contract, identity-changed and the others of resolve) are reported as well.
 
 - **stderr:** format=`json`
 
@@ -4142,7 +4142,7 @@ speckeeper ssot generate --content
 
   </details>
 
-**Exit 2:** Input error or resolution error. Codes of the bindings: renderer-unreadable, renderer-format, path-outside-root, unknown-renderer, output-conflict, output-unreadable, mode-unsupported, ref-unsupported, unknown-operation, operation-failed, instance-invalid. A failure of the Render Runtime is reported as render-<kind> (render-invalid-contract, render-invalid-input, render-engine-not-found, render-invalid-engine-config, render-resource-not-found, render-render-failed). The errors of the configuration and the resolution of validate and resolve apply as well.
+**Exit 2:** Input error or resolution error. Codes of the bindings: renderer-unreadable, renderer-format, path-outside-root, unknown-renderer, behaviors-unreadable, behaviors-stale, output-conflict, output-unreadable, mode-unsupported, ref-unsupported, unknown-operation, operation-failed, instance-invalid. A failure of the Render Runtime is reported as render-<kind> (render-invalid-contract, render-invalid-input, render-engine-not-found, render-invalid-engine-config, render-resource-not-found, render-render-failed). The errors of the configuration and the resolution of validate and resolve apply as well.
 
 - **stderr:** format=`json`
 

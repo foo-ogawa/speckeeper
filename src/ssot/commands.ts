@@ -65,7 +65,8 @@ export async function ssotResolve(options: SsotResolveOptions): Promise<void> {
 export async function ssotValidate(options: SsotValidateOptions): Promise<void> {
   report(
     await guarded(async (engine) => {
-      const result = await engine.validate(engine.directorySource(rootOf(options)), options);
+      const { source, runtime } = await engine.loadRuntimeInputs(rootOf(options));
+      const result = await engine.validate(source, options, runtime);
       return { exitCode: result.valid ? 0 : 1, stdout: result };
     }),
   );
@@ -74,7 +75,8 @@ export async function ssotValidate(options: SsotValidateOptions): Promise<void> 
 export async function ssotGenerate(options: SsotGenerateOptions): Promise<void> {
   report(
     await guarded(async (engine) => {
-      const result = await engine.generate(engine.directorySource(rootOf(options)), options);
+      const { source, runtime } = await engine.loadRuntimeInputs(rootOf(options));
+      const result = await engine.generate(source, options, runtime);
       return { exitCode: result.files.some((file) => file.status === 'drift') ? 1 : 0, stdout: result };
     }),
   );
