@@ -11,7 +11,9 @@ import { parse as parseYaml } from 'yaml';
 import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, buildRegistryFromConfig, type SpecEntry, type CoverageResult } from '../core/model.js';
 import { runGlobalScan, runDeepValidation, type LookupKeyMap } from '../core/global-scanner.js';
+import { coveragePercentOf } from '../core/dsl/checkers.js';
 import type { SourceConfig } from '../core/config-api.js';
+import { noticeNoSpecs } from './no-specs-notice.js';
 
 // ============================================================================
 // Types
@@ -68,6 +70,8 @@ export async function checkCommand(
       console.log(chalk.gray(`  Sources: ${sources.length} configured`));
     }
 
+    noticeNoSpecs(models, specs);
+
     const results: CheckResult[] = [];
     const transitiveRelations = config.coverage?.transitiveRelations ?? [];
     const threshold = config.coverage?.threshold ?? 80;
@@ -114,67 +118,67 @@ export async function checkCommand(
       });
     }
 
-    if (sources.length > 0 && allSpecIds.length > 0) {
-      // Run global scan (with lookup key overrides)
-      const { matches, diagnostics: scanDiagnostics } = runGlobalScan(
-        filteredSources, allSpecIds, cwd,
-        lookupKeyMap.size > 0 ? lookupKeyMap : undefined,
-      );
+    // Run global scan (with lookup key overrides); without sources it matches nothing
+    const { matches, diagnostics: scanDiagnostics } = runGlobalScan(
+      filteredSources, allSpecIds, cwd,
+      lookupKeyMap.size > 0 ? lookupKeyMap : undefined,
+    );
 
-      for (const sd of scanDiagnostics) {
-        results.push({
-          type: sd.sourceType,
-          success: sd.severity !== 'error',
-          issues: [{
-            severity: sd.severity,
-            message: sd.message,
-          }],
-        });
-      }
+    for (const sd of scanDiagnostics) {
+      results.push({
+        type: sd.sourceType,
+        success: sd.severity !== 'error',
+        issues: [{
+          severity: sd.severity,
+          message: sd.message,
+        }],
+      });
+    }
 
-      // For each spec, check matches + deep validation
-      for (const [specId, entry] of specIdToModel) {
-        const specMatches = matches.get(specId);
+    // For each spec, check matches + deep validation
+    for (const [specId, entry] of specIdToModel) {
+      const specMatches = matches.get(specId);
 
-        // Run deep validation if model has rules and there are matches
-        if (specMatches && specMatches.length > 0) {
-          const model = models.find((m: { id: string }) => m.id === entry.modelId);
-          const deepValidation = model?.getDeepValidation?.();
-          if (deepValidation) {
-            const deepResult = runDeepValidation(specId, specMatches, deepValidation, entry.spec);
-            if (deepResult.errors.length > 0 || deepResult.warnings.length > 0) {
-              results.push({
-                type: entry.modelId,
-                success: deepResult.success,
-                issues: [
-                  ...deepResult.errors.map((e: { message: string; specId?: string; field?: string }) => ({
-                    severity: 'error' as const, message: e.message, specId: e.specId, field: e.field,
-                  })),
-                  ...deepResult.warnings.map((w: { message: string; specId?: string; field?: string }) => ({
-                    severity: 'warning' as const, message: w.message, specId: w.specId, field: w.field,
-                  })),
-                ],
-              });
-            }
+      // Run deep validation if model has rules and there are matches
+      if (specMatches && specMatches.length > 0) {
+        const model = models.find((m: { id: string }) => m.id === entry.modelId);
+        const deepValidation = model?.getDeepValidation?.();
+        if (deepValidation) {
+          const deepResult = runDeepValidation(specId, specMatches, deepValidation, entry.spec);
+          if (deepResult.errors.length > 0 || deepResult.warnings.length > 0) {
+            results.push({
+              type: entry.modelId,
+              success: deepResult.success,
+              issues: [
+                ...deepResult.errors.map((e: { message: string; specId?: string; field?: string }) => ({
+                  severity: 'error' as const, message: e.message, specId: e.specId, field: e.field,
+                })),
+                ...deepResult.warnings.map((w: { message: string; specId?: string; field?: string }) => ({
+                  severity: 'warning' as const, message: w.message, specId: w.specId, field: w.field,
+                })),
+              ],
+            });
           }
         }
       }
+    }
 
-      // Compute transitive coverage if configured
-      const directlyCovered = new Set(matches.keys());
-      let coveredSet = directlyCovered;
+    // Compute transitive coverage if configured
+    const directlyCovered = new Set(matches.keys());
+    let coveredSet = directlyCovered;
 
-      if (transitiveRelations.length > 0) {
-        const allSpecsWithRelations = allSpecIds.map(id => {
-          const entry = specIdToModel.get(id);
-          const spec = entry?.spec as { id: string; relations?: Array<{ type: string; target: string }> } | undefined;
-          return { id, relations: spec?.relations };
-        });
-        transitiveCoverageData = computeTransitiveCoverage(directlyCovered, allSpecsWithRelations, transitiveRelations);
-        coveredSet = transitiveCoverageData.coveredSet;
-      }
+    if (transitiveRelations.length > 0) {
+      const allSpecsWithRelations = allSpecIds.map(id => {
+        const entry = specIdToModel.get(id);
+        const spec = entry?.spec as { id: string; relations?: Array<{ type: string; target: string }> } | undefined;
+        return { id, relations: spec?.relations };
+      });
+      transitiveCoverageData = computeTransitiveCoverage(directlyCovered, allSpecsWithRelations, transitiveRelations);
+      coveredSet = transitiveCoverageData.coveredSet;
+    }
 
-      // Report unmatched specs (excluding transitively covered)
+    // Report unmatched specs (excluding transitively covered); without sources there is nowhere to find them
+    if (sources.length > 0) {
       for (const specId of allSpecIds) {
         if (!coveredSet.has(specId)) {
           const entry = specIdToModel.get(specId);
@@ -229,10 +233,10 @@ export async function checkCommand(
         const transitiveCount = transitiveCoverageData.transitiveCount;
         const covered = directCount + transitiveCount;
         const uncovered = total - covered;
-        const coveragePercent = total > 0 ? Math.round((covered / total) * 100) : 100;
+        const coveragePercent = coveragePercentOf(covered, total);
         percents.push(coveragePercent);
         if (coveragePercent < threshold) {
-          transitiveFailure = `Transitive coverage ${coveragePercent}% is below the ${threshold}% threshold (${covered}/${total})`;
+          transitiveFailure = `Transitive coverage ${displayPercent(coveragePercent)} is below the ${threshold}% threshold (${covered}/${total})`;
           results.push({ type: 'coverage-transitive', success: false, issues: [{ severity: 'error', message: transitiveFailure }] });
         }
 
@@ -244,7 +248,7 @@ export async function checkCommand(
         console.log(chalk.yellow(`  Uncovered: ${uncovered}`));
         const color = coveragePercent >= threshold ? chalk.green :
                       coveragePercent >= 50 ? chalk.yellow : chalk.red;
-        console.log(color(`  Coverage:  ${coveragePercent}%`));
+        console.log(color(`  Coverage:  ${displayPercent(coveragePercent)}`));
 
         if (uncovered > 0) {
           const uncoveredIds = allSpecIds.filter(id => !transitiveCoverageData!.coveredSet.has(id));
@@ -447,7 +451,11 @@ interface CoverageCheckResult {
 function runAllCoverageChecks(models: any[], specs: SpecEntry[] | undefined): CoverageCheckResult[] {
   const results: CoverageCheckResult[] = [];
   const registry = buildRegistryFromConfig(specs);
-  
+  // A registered model without specs is a target with nothing to cover
+  for (const model of models) {
+    registry[model.id] ??= new Map();
+  }
+
   for (const model of models) {
     const checker = model.getCoverageChecker();
     if (checker) {
@@ -469,6 +477,11 @@ function runAllCoverageChecks(models: any[], specs: SpecEntry[] | undefined): Co
   return results;
 }
 
+/** A coverage rate as shown: cut off, so that a rate below 100 never reads as 100 */
+function displayPercent(percent: number): string {
+  return `${Math.floor(percent)}%`;
+}
+
 function outputAllCoverageResults(checks: CoverageCheckResult[]): void {
   for (const check of checks) {
     console.log('');
@@ -481,7 +494,7 @@ function outputAllCoverageResults(checks: CoverageCheckResult[]): void {
     
     const color = check.result.coveragePercent >= 80 ? chalk.green : 
                   check.result.coveragePercent >= 50 ? chalk.yellow : chalk.red;
-    console.log(color(`  Coverage:  ${check.result.coveragePercent}%`));
+    console.log(color(`  Coverage:  ${displayPercent(check.result.coveragePercent)}`));
     
     if (check.result.uncoveredItems.length > 0 && check.result.uncoveredItems.length <= 10) {
       console.log('');

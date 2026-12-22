@@ -5,6 +5,14 @@
  */
 import type { CoverageChecker, CoverageResult } from '../model.js';
 
+/**
+ * Coverage rate (%) of the built-in coverage checks. It is not rounded, so that a
+ * threshold sees every uncovered item; 100 when there is nothing to cover.
+ */
+export function coveragePercentOf(covered: number, total: number): number {
+  return total > 0 ? (covered * 100) / total : 100;
+}
+
 // ---------------------------------------------------------------------------
 // Relation-based coverage checker
 // ---------------------------------------------------------------------------
@@ -25,7 +33,9 @@ export function relationCoverage<T extends { id: string; relations?: Array<{ typ
     check: (specs, registry): CoverageResult => {
       const targets = registry[config.targetModel];
       if (!targets) {
-        return { total: 0, covered: 0, uncovered: 0, coveragePercent: 100, coveredItems: [], uncoveredItems: [] };
+        throw new Error(
+          `relationCoverage: targetModel "${config.targetModel}" is neither a registered model nor a model of the specs`,
+        );
       }
 
       const allTargetIds = new Set<string>();
@@ -58,7 +68,7 @@ export function relationCoverage<T extends { id: string; relations?: Array<{ typ
 
       const total = allTargetIds.size;
       const covered = coveredItems.length;
-      const coveragePercent = total > 0 ? Math.round((covered / total) * 100) : 100;
+      const coveragePercent = coveragePercentOf(covered, total);
 
       return { total, covered, uncovered: total - covered, coveragePercent, coveredItems, uncoveredItems };
     },

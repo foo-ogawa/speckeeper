@@ -617,10 +617,20 @@ describe('FR-107, FR-604: relationCoverage', () => {
     targetPrefix: 'UC-',
   });
 
-  it('returns 100% when no targets exist', () => {
-    const result = coverage.check([], {});
+  it('returns 100% when the target model has no spec', () => {
+    const result = coverage.check([], { usecase: new Map() });
     expect(result.coveragePercent).toBe(100);
     expect(result.total).toBe(0);
+  });
+
+  it('rejects a registry without the target model', () => {
+    expect(() => coverage.check([], {})).toThrow('targetModel "usecase"');
+  });
+
+  it('does not round the coverage rate', () => {
+    const usecase = new Map(Array.from({ length: 3 }, (_, i) => [`UC-${i}`, { id: `UC-${i}`, name: 'UC' }]));
+    const result = coverage.check([{ id: 'FR-001', name: 'R1', relations: [{ type: 'satisfies', target: 'UC-0' }] }], { usecase });
+    expect(result.coveragePercent).toBeCloseTo(33.333, 2);
   });
 
   it('computes coverage from relations', () => {

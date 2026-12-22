@@ -728,6 +728,7 @@ notes: |-
   | Circular Reference | No circular references |
   | Phase Gate | No TBDs remain at specified phase |
   | Orphan Elements | Detect entities without relations, etc. |
+  | Schema Validation | Specs written in TypeScript conform to the model's schema (YAML / JSON specs are validated when loaded); a violating spec is not passed to the model's lint rules |
 implementsTargets: []
 satisfiesTargets:
   - UC-010
@@ -938,6 +939,8 @@ examples:
       speckeeper check ddl             # DDL sources only
       speckeeper check annotation      # Annotated code and tests only
     description: Check command examples
+notes: |-
+  Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them.
 implementsTargets: []
 satisfiesTargets:
   - UC-006
@@ -1088,6 +1091,10 @@ notes: |-
   Verifies that acceptanceCriteria with `verificationMethod: 'test'` specific to design/
   are covered by TestRef.testCasePatterns.
   Coverage logic is defined in each project's design/.
+
+  **Pass and fail**
+
+  `check --coverage` fails when the rate of a coverage checker or the transitive coverage is below `coverage.threshold`. The built-in rates (`relationCoverage` and transitive coverage) are compared unrounded and shown cut off to a whole percent. The `targetModel` of `relationCoverage` must be a registered model or a model of the specs; a registered model without specs counts as 100%. Transitive coverage is computed with or without `sources`.
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1574,6 +1581,8 @@ acceptanceCriteria:
   - id: FR-1004-02
     description: Warning reported for method mismatch
     verificationMethod: test
+notes: |-
+  A match on a schema name, a path segment or an `x-spec-id` outside an operation carries no operation. Deep validation then evaluates the operation the mapper names with `path` and `method`; if the path has other methods only, that is a method mismatch warning. When none of a spec's OpenAPI matches offers an operation to evaluate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` evaluates nothing.
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

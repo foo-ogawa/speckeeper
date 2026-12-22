@@ -53,7 +53,7 @@ function requirementSource(count: number): string {
 
 function entitySource(count: number): string {
   const items = Array.from({ length: count }, (_, i) =>
-    `  { id: 'E-${String(i + 1).padStart(3, '0')}', name: 'Entity${i + 1}', description: 'Generated entity ${i + 1}', attributes: [{ name: 'id', logicalType: 'string', description: 'identifier', required: true }] },`,
+    `  { id: 'E-${String(i + 1).padStart(3, '0')}', name: 'Entity${i + 1}', description: 'Generated entity ${i + 1}', attributes: [{ name: 'id', type: 'string', description: 'identifier', required: true }] },`,
   ).join('\n');
   return [
     "import { defineSpecs } from 'speckeeper';",

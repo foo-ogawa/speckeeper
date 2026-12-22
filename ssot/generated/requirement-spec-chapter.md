@@ -268,6 +268,7 @@ Verify common lint items that apply to all models
 | Circular Reference | No circular references |
 | Phase Gate | No TBDs remain at specified phase |
 | Orphan Elements | Detect entities without relations, etc. |
+| Schema Validation | Specs written in TypeScript conform to the model's schema (YAML / JSON specs are validated when loaded); a violating spec is not passed to the model's lint rules |
 
 #### FR-402: Custom Lint Rules
 
@@ -325,6 +326,8 @@ Provide CLI command to execute external SSOT consistency check
 - **FR-602-02**: speckeeper check [type] scans only the configured sources of that type (openapi, ddl, annotation, or a custom source type) [test]
 - **FR-602-03**: Type argument corresponds to check categories, not model IDs [review]
 - **FR-602-04**: Only models with externalChecker are targeted [test]
+
+Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them.
 
 **Check command examples**
 
@@ -414,6 +417,10 @@ Verifies that acceptanceCriteria with `verificationMethod: 'test'` specific to d
 are covered by TestRef.testCasePatterns.
 Coverage logic is defined in each project's design/.
 
+**Pass and fail**
+
+`check --coverage` fails when the rate of a coverage checker or the transitive coverage is below `coverage.threshold`. The built-in rates (`relationCoverage` and transitive coverage) are compared unrounded and shown cut off to a whole percent. The `targetModel` of `relationCoverage` must be a registered model or a model of the specs; a registered model without specs counts as 100%. Transitive coverage is computed with or without `sources`.
+
 **Coverage verification command execution example**
 
 ```bash
@@ -470,6 +477,8 @@ externalOpenAPIChecker MAY optionally verify HTTP method exists for matched path
 
 - **FR-1004-01**: Method check is opt-in via mapper config [test]
 - **FR-1004-02**: Warning reported for method mismatch [test]
+
+A match on a schema name, a path segment or an `x-spec-id` outside an operation carries no operation. Deep validation then evaluates the operation the mapper names with `path` and `method`; if the path has other methods only, that is a method mismatch warning. When none of a spec's OpenAPI matches offers an operation to evaluate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` evaluates nothing.
 
 #### FR-1005: OpenAPI Parameter/Response Check
 

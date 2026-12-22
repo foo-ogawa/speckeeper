@@ -130,7 +130,7 @@ speckeeper build --verbose
 
 Check design integrity (ID duplicates, references, layer violations, etc.).
 
-Validates design models for structural integrity. Checks include ID uniqueness, ID naming conventions, reference integrity, circular dependency detection, phase gate enforcement, and custom model-specific lint rules.
+Validates design models for structural integrity. Checks include ID uniqueness, ID naming conventions, reference integrity, circular dependency detection, phase gate enforcement, and custom model-specific lint rules. A spec written in TypeScript that violates its model's schema is an error (rule "schema") and is not passed to the model's lint rules; specs loaded from YAML / JSON are validated when loaded. Registered models with no spec at all are noted on stderr without changing the result.
 
 **Usage:**
 
@@ -219,7 +219,7 @@ x-agent:
 
 Check external SSOT conformance (including custom models).
 
-Validates specifications against actual implementation artifacts using a global source scan. Performs existence checks, optional structural checks (via deep validation), and optional type checks. Sources include OpenAPI, DDL, annotations, and custom scanners.
+Validates specifications against actual implementation artifacts using a global source scan. Performs existence checks, optional structural checks (via deep validation), and optional type checks. Sources include OpenAPI, DDL, annotations, and custom scanners. Sources are scanned even when there is no spec; registered models with no spec at all are noted on stderr without changing the result. With --coverage, the run fails when the coverage rate of a coverage checker or the transitive coverage is below coverage.threshold. The built-in rates are compared unrounded and shown cut off to a whole percent.
 
 **Usage:**
 

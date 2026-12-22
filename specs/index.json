@@ -945,6 +945,10 @@
       "model": "test-ref"
     },
     {
+      "id": "TEST-085",
+      "model": "test-ref"
+    },
+    {
       "id": "UC-001",
       "model": "usecase"
     },
@@ -2842,6 +2846,42 @@
       "type": "verifies",
       "to": "FR-1300",
       "description": "Verifies acceptance criteria for FR-1300"
+    },
+    {
+      "from": "TEST-085",
+      "type": "verifies",
+      "to": "FR-1004",
+      "description": "Verifies acceptance criteria for FR-1004"
+    },
+    {
+      "from": "TEST-085",
+      "type": "verifies",
+      "to": "FR-1005",
+      "description": "Verifies acceptance criteria for FR-1005"
+    },
+    {
+      "from": "TEST-085",
+      "type": "verifies",
+      "to": "FR-104",
+      "description": "Verifies acceptance criteria for FR-104"
+    },
+    {
+      "from": "TEST-085",
+      "type": "verifies",
+      "to": "FR-400",
+      "description": "Verifies acceptance criteria for FR-400"
+    },
+    {
+      "from": "TEST-085",
+      "type": "verifies",
+      "to": "FR-602",
+      "description": "Verifies acceptance criteria for FR-602"
+    },
+    {
+      "from": "TEST-085",
+      "type": "verifies",
+      "to": "FR-604",
+      "description": "Verifies acceptance criteria for FR-604"
     },
     {
       "from": "UC-001",

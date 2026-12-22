@@ -1040,28 +1040,42 @@ function resolveModel(
   return found;
 }
 
+/**
+ * Validate one spec against the model's schema, whether a YAML / JSON file or
+ * TypeScript declares it. A rejected spec comes with one `path: message` per
+ * issue and the name to report it by.
+ */
+export function validateSpec(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  model: Pick<Model<any>, 'safeParse'>,
+  spec: unknown,
+  index: number,
+): { success: true; data: object } | { success: false; specId: string; issues: string[] } {
+  const result = model.safeParse(spec);
+  if (result.success) return { success: true, data: result.data as object };
+  return {
+    success: false,
+    specId: (spec as { id?: string })?.id ?? `[index ${index}]`,
+    issues: result.error.issues.map(iss => `${iss.path.join('.')}: ${iss.message}`),
+  };
+}
+
 function validateSpecs(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   model: Model<any>,
   specs: unknown[],
   filePath: string,
 ): unknown[] {
-  const validated: unknown[] = [];
-  for (let i = 0; i < specs.length; i++) {
-    const raw = specs[i];
-    const result = model.safeParse(raw);
+  return specs.map((raw, i) => {
+    const result = validateSpec(model, raw, i);
     if (!result.success) {
-      const specId = (raw as { id?: string })?.id ?? `[index ${i}]`;
-      const issues = result.error.issues
-        .map(iss => `  - ${iss.path.join('.')}: ${iss.message}`)
-        .join('\n');
+      const issues = result.issues.map(issue => `  - ${issue}`).join('\n');
       throw new Error(
-        `Validation failed for spec "${specId}" (model: ${model.id}) in ${filePath}:\n${issues}`,
+        `Validation failed for spec "${result.specId}" (model: ${model.id}) in ${filePath}:\n${issues}`,
       );
     }
-    validated.push({ ...result.data, _sourceFile: filePath });
-  }
-  return validated;
+    return { ...result.data, _sourceFile: filePath };
+  });
 }
 
 /**

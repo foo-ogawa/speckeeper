@@ -2395,3 +2395,74 @@ relationNotes:
   - type: verifies
     target: FR-1300
     description: Verifies acceptance criteria for FR-1300
+---
+id: TEST-085
+level: L3
+description: Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches)
+source:
+  path: test/cli/verification.test.ts
+  framework: vitest
+verifiesRequirements:
+  - FR-104
+  - FR-400
+  - FR-602
+  - FR-604
+  - FR-1004
+  - FR-1005
+testCasePatterns:
+  - acceptanceCriteriaId: FR-104-02
+    pattern: FR-104-02 reports a violation as an error
+    description: lint validates TypeScript specs against the model schema
+  - acceptanceCriteriaId: FR-400-01
+    pattern: FR-400-01 lint says so on stderr
+    description: lint notes registered models without any spec
+  - acceptanceCriteriaId: FR-602-01
+    pattern: FR-602-01 check still scans the sources
+    description: check scans the sources without any spec
+  - acceptanceCriteriaId: FR-604-01
+    pattern: FR-604-01 fails a threshold of 100
+    description: The coverage threshold is compared with the unrounded rate
+  - acceptanceCriteriaId: FR-1004-02
+    pattern: FR-1004-02 warns when the path has another method only
+    description: Method mismatch of a match without an operation
+  - acceptanceCriteriaId: FR-1005-01
+    pattern: FR-1005-01 does nothing for a mapping with no method
+    description: A mapping that opts into no check evaluates nothing
+  - acceptanceCriteriaId: FR-1005-02
+    pattern: FR-1005-02 validates the operation the mapping names
+    description: Response property check of a match without an operation
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets:
+  - FR-104
+  - FR-400
+  - FR-602
+  - FR-604
+  - FR-1004
+  - FR-1005
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes:
+  - type: verifies
+    target: FR-104
+    description: Verifies acceptance criteria for FR-104
+  - type: verifies
+    target: FR-400
+    description: Verifies acceptance criteria for FR-400
+  - type: verifies
+    target: FR-602
+    description: Verifies acceptance criteria for FR-602
+  - type: verifies
+    target: FR-604
+    description: Verifies acceptance criteria for FR-604
+  - type: verifies
+    target: FR-1004
+    description: Verifies acceptance criteria for FR-1004
+  - type: verifies
+    target: FR-1005
+    description: Verifies acceptance criteria for FR-1005

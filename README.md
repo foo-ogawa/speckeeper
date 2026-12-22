@@ -339,6 +339,9 @@ Checks include:
 - **Circular dependency detection** — No cycle through one-way relations (`relatedTo` and `traces` link both ways and are not followed)
 - **Phase gates** — Ensure TBD items are resolved by target phase
 - **Custom lint rules** — Define model-specific validation
+- **Schema validation** — A spec written in TypeScript that violates its model's `schema` is an error (rule `schema`) and is not passed to the model's `lintRules`. The data the rules see is what you declared, not the parsed result, so a schema that converts values rejects a spec that already holds the converted value. Specs loaded from YAML / JSON are validated when they are loaded.
+
+When models are registered but none of them has a spec, `lint` and `check` say so on stderr; the result does not change.
 
 ### External SSOT Validation (check)
 
@@ -440,6 +443,8 @@ class EntityModel extends Model<typeof EntitySchema> {
 }
 ```
 
+An `openapi` match on an operation (`operationId`, `x-spec-id` on the operation) is validated against that operation. A match that carries no operation (schema name, path segment, `x-spec-id` elsewhere) is validated against the operation the mapper names with `path` and `method`; if the path exists with other methods only, that is a "Method mismatch" warning. When none of a spec's OpenAPI matches offers an operation to validate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` validates nothing.
+
 Without `deepValidation`, speckeeper still performs existence checks for all spec IDs across all configured sources.
 
 #### Lookup keys (when spec ID differs from external identifier)
@@ -460,7 +465,7 @@ class EntityModel extends Model<typeof EntitySchema> {
 }
 ```
 
-With this configuration, when scanning DDL sources the scanner searches for `spec.tableName` instead of `spec.id`. If a match is found, the result is mapped back to the original spec ID for reporting and deep validation.
+With this configuration, when scanning DDL sources the scanner searches for `spec.tableName` instead of `spec.id`. If a match is found, the result is mapped back to the original spec ID for reporting and deep validation. Specs may share a lookup key; a match on it counts for each of them.
 
 `lookupKeys` is optional per source type — any source type not listed falls back to `spec.id`.
 
@@ -523,10 +528,14 @@ When `speckeeper check --coverage` runs:
 2. For each transitive relation type, the framework walks the relation graph
 3. A spec is **transitively covered** if ALL specs that relate to it via a transitive relation are themselves covered (directly or transitively)
 
-No per-model code is needed. Coverage is computed purely from relation data and config.
+No per-model code is needed. Coverage is computed purely from relation data and config; without
+`sources` no spec is directly covered.
 The check exits 1 when the transitive coverage, or any per-model coverage checker, is below
 `coverage.threshold`, and when `check <type>` names a source type that no configured source has
-(it would otherwise measure nothing and pass).
+(it would otherwise measure nothing and pass). The built-in rates (transitive coverage and
+`relationCoverage`) are compared with the threshold unrounded and shown cut off to a whole percent,
+so 249 of 250 is below a threshold of 100 and reads as 99%. The `targetModel` of `relationCoverage`
+must be a registered model or a model of the specs; a registered model without specs counts as 100%.
 
 ```bash
 $ npx speckeeper check --coverage

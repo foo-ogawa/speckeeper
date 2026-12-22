@@ -49,6 +49,7 @@
 | TEST-082 | Per-target LLM review verification test (declaration, context, packet hash, judge, credentials, output schema, incremental runs, verifier, records, lint gate, emit/ingest, rebaseline) | vitest | 15 |
 | TEST-083 | Contract value check verification test (values outside what cli-contract.yaml declares are rejected before a command runs) | vitest | 1 |
 | TEST-084 | SSOT Contracts engine verification test (speckeeper ssot gives the output, exit code and written files of ssot-contracts; speckeeper/ssot is the library of the engine) | vitest | 1 |
+| TEST-085 | Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches) | vitest | 6 |
 
 ---
 
@@ -1278,5 +1279,35 @@
 |------------------------|---------|-------------|
 | FR-1300-01 | `FR-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts` | Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command |
 | FR-1300-02 | `FR-1300-02 each export is the one of ssot-contracts` | speckeeper/ssot exports the functions, sources and ResolveError of the engine |
+
+---
+
+## TEST-085: Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches)
+
+### Test Source
+
+- **Path**: `test/cli/verification.test.ts`
+- **Framework**: vitest
+
+### Verified Requirements
+
+- FR-104
+- FR-400
+- FR-602
+- FR-604
+- FR-1004
+- FR-1005
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FR-104-02 | `FR-104-02 reports a violation as an error` | lint validates TypeScript specs against the model schema |
+| FR-400-01 | `FR-400-01 lint says so on stderr` | lint notes registered models without any spec |
+| FR-602-01 | `FR-602-01 check still scans the sources` | check scans the sources without any spec |
+| FR-604-01 | `FR-604-01 fails a threshold of 100` | The coverage threshold is compared with the unrounded rate |
+| FR-1004-02 | `FR-1004-02 warns when the path has another method only` | Method mismatch of a match without an operation |
+| FR-1005-01 | `FR-1005-01 does nothing for a mapping with no method` | A mapping that opts into no check evaluates nothing |
+| FR-1005-02 | `FR-1005-02 validates the operation the mapping names` | Response property check of a match without an operation |
 
 ---

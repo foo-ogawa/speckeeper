@@ -59,6 +59,8 @@ export function maybeResolveRef(doc: any, value: any): any {
   return value;
 }
 
+const HTTP_METHODS = ['get', 'post', 'put', 'delete', 'patch', 'options', 'head'];
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function findSpecIdInOpenAPI(doc: any, specId: string): { pathKey: string; operation?: any; method?: string } | null {
   const paths = doc.paths;
@@ -66,8 +68,7 @@ function findSpecIdInOpenAPI(doc: any, specId: string): { pathKey: string; opera
 
   for (const [pathKey, pathItem] of Object.entries(paths)) {
     if (pathItem == null || typeof pathItem !== 'object') continue;
-    const methods = ['get', 'post', 'put', 'delete', 'patch', 'options', 'head'];
-    for (const method of methods) {
+    for (const method of HTTP_METHODS) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const op = (pathItem as any)[method];
       if (!op) continue;
@@ -417,14 +418,19 @@ export function runGlobalScan(
       continue;
     }
 
-    // Build lookup key -> original specId mapping for this source type
-    const keyToSpecId = new Map<string, string>();
+    // Build lookup key -> original specIds mapping for this source type; specs may share a key
+    const keyToSpecIds = new Map<string, Set<string>>();
     for (const specId of specIds) {
       const overrides = lookupKeyMap?.get(specId);
       const key = overrides?.[source.type] ?? specId;
-      keyToSpecId.set(key, specId);
+      const sharing = keyToSpecIds.get(key);
+      if (sharing) {
+        sharing.add(specId);
+      } else {
+        keyToSpecIds.set(key, new Set([specId]));
+      }
     }
-    const keysToSearch = Array.from(keyToSpecId.keys());
+    const keysToSearch = Array.from(keyToSpecIds.keys());
 
     const allFiles = new Set<string>();
     for (const pattern of source.paths) {
@@ -480,21 +486,22 @@ export function runGlobalScan(
       }
 
       for (const match of matches) {
-        // Map the lookup key back to the original specId
-        const originalSpecId = keyToSpecId.get(match.specId) ?? match.specId;
-        const globalMatch: GlobalScanMatch = {
-          ...match,
-          specId: originalSpecId,
-          sourceType: source.type,
-          relation: source.relation,
-          filePath: relPath,
-        };
+        // Map the lookup key back to the original specIds
+        for (const originalSpecId of keyToSpecIds.get(match.specId) ?? [match.specId]) {
+          const globalMatch: GlobalScanMatch = {
+            ...match,
+            specId: originalSpecId,
+            sourceType: source.type,
+            relation: source.relation,
+            filePath: relPath,
+          };
 
-        const existing = result.get(originalSpecId);
-        if (existing) {
-          existing.push(globalMatch);
-        } else {
-          result.set(originalSpecId, [globalMatch]);
+          const existing = result.get(originalSpecId);
+          if (existing) {
+            existing.push(globalMatch);
+          } else {
+            result.set(originalSpecId, [globalMatch]);
+          }
         }
       }
     }
@@ -520,6 +527,9 @@ export function runDeepValidation(
 ): CheckResult {
   const errors: CheckResult['errors'] = [];
   const warnings: CheckResult['warnings'] = [];
+  // An OpenAPI mapping fails only when none of the matches offers an operation to evaluate it against
+  let openapiEvaluated = false;
+  const openapiUnevaluated: string[] = [];
 
   for (const match of matches) {
     const rule = deepValidation[match.sourceType];
@@ -537,10 +547,13 @@ export function runDeepValidation(
 
     if (match.sourceType === 'openapi') {
       const mapping = rule.mapper(spec) as OpenAPIValidationMapping;
-      const ctx = match.context as { doc: unknown; match: { pathKey: string; operation?: unknown; method?: string } } | undefined;
-      if (!ctx?.match?.operation) continue;
+      if (!mapping.method && !mapping.parameters && !mapping.responseProperties) continue;
 
-      validateOpenAPIDeep(specId, mapping, ctx.doc, ctx.match, warnings);
+      if (validateOpenAPIMatch(specId, mapping, match, warnings)) {
+        openapiEvaluated = true;
+      } else {
+        openapiUnevaluated.push(`${match.location} (mapping: ${mapping.method?.toUpperCase() ?? 'no method'} ${mapping.path})`);
+      }
     } else if (match.sourceType === 'ddl') {
       const mapping = rule.mapper(spec) as DDLValidationMapping;
       const ctx = match.context as { table: { name: string; columns: Array<{ name: string; type: string }> } } | undefined;
@@ -548,6 +561,13 @@ export function runDeepValidation(
 
       validateDDLDeep(specId, mapping, ctx.table, warnings);
     }
+  }
+
+  if (!openapiEvaluated && openapiUnevaluated.length > 0) {
+    errors.push({
+      message: `Deep validation of "${specId}" cannot be evaluated: no operation for the match at ${openapiUnevaluated.join(', ')}`,
+      specId,
+    });
   }
 
   return {
@@ -595,29 +615,63 @@ function validateConstraints(
   }
 }
 
+/**
+ * Evaluate the mapping against one OpenAPI match: against the operation the spec
+ * ID was found on, or else (schema name, path segment, x-spec-id elsewhere)
+ * against the operation the mapping names by path and method. Returns false when
+ * there is no operation to evaluate it against.
+ */
+function validateOpenAPIMatch(
+  specId: string,
+  mapping: OpenAPIValidationMapping,
+  match: GlobalScanMatch,
+  warnings: CheckResult['warnings'],
+): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ctx = match.context as { doc?: any; match?: { operation?: any; method?: string } } | undefined;
+  if (ctx?.match?.operation) {
+    validateOpenAPIDeep(specId, mapping, ctx.doc, ctx.match.operation, ctx.match.method, warnings);
+    return true;
+  }
+
+  if (!mapping.method) return false;
+  const method = mapping.method.toLowerCase();
+  const pathItem = maybeResolveRef(ctx?.doc, ctx?.doc?.paths?.[mapping.path]);
+  if (pathItem?.[method]) {
+    validateOpenAPIDeep(specId, mapping, ctx?.doc, pathItem[method], method, warnings);
+    return true;
+  }
+
+  const otherMethods = HTTP_METHODS.filter(m => pathItem?.[m]);
+  if (otherMethods.length === 0) return false;
+  warnings.push(methodMismatch(specId, method, otherMethods));
+  return true;
+}
+
+function methodMismatch(specId: string, expected: string, found: string[]): CheckResult['warnings'][number] {
+  return {
+    message: `Method mismatch for "${specId}": expected ${expected.toUpperCase()}, found ${found.join(', ').toUpperCase()}`,
+    specId,
+  };
+}
+
 function validateOpenAPIDeep(
   specId: string,
   mapping: OpenAPIValidationMapping,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   doc: any,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  match: { pathKey: string; operation?: any; method?: string },
+  operation: any,
+  method: string | undefined,
   warnings: CheckResult['warnings'],
 ): void {
-  if (mapping.method && match.operation) {
-    const expectedMethod = mapping.method.toLowerCase();
-    const actualMethod = match.method?.toLowerCase();
-    if (actualMethod && actualMethod !== expectedMethod) {
-      warnings.push({
-        message: `Method mismatch for "${specId}": expected ${expectedMethod.toUpperCase()}, found ${actualMethod.toUpperCase()}`,
-        specId,
-      });
-    }
+  if (mapping.method && method && method.toLowerCase() !== mapping.method.toLowerCase()) {
+    warnings.push(methodMismatch(specId, mapping.method, [method]));
   }
 
-  if (match.operation && mapping.parameters) {
+  if (mapping.parameters) {
     const opParams: Array<{ name: string; in?: string; schema?: { type?: string } }> =
-      (match.operation.parameters || []).map(
+      (operation.parameters || []).map(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (p: any) => maybeResolveRef(doc, p),
       );
@@ -644,8 +698,8 @@ function validateOpenAPIDeep(
     }
   }
 
-  if (match.operation && mapping.responseProperties) {
-    const successResponse = match.operation.responses?.['200'] || match.operation.responses?.['201'];
+  if (mapping.responseProperties) {
+    const successResponse = operation.responses?.['200'] || operation.responses?.['201'];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let responseSchema: any = successResponse?.content?.['application/json']?.schema;
     responseSchema = maybeResolveRef(doc, responseSchema);
