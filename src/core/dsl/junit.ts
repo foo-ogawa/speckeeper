@@ -4,7 +4,7 @@ import type { TestResultSummary } from './test-verification.js';
 // Remove runner-specific decorations before matching the whole function name.
 // A single underscore belongs to the ID; only a double underscore starts a description.
 function testKey(name: string): string {
-  const fn = name.split(/[\s/[]/, 1)[0].split("::").at(-1)!;
+  const fn = name.split(/[\s/[]/, 1)[0].split('::').at(-1)!;
   return fn.replace(/^(?:Test_|test_)/, '').toLowerCase();
 }
 

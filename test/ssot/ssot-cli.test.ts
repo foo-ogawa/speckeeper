@@ -7,16 +7,16 @@
  *    change of the output or the exit code).
  *  - Why the method answers it: both call the same ssot-contracts library, so a difference can only come from the layer of the CLI that
  *    speckeeper adds (the options handed over, the exit code, the format of the output, `--root`). The invocations cover every option of
- *    the four commands and every exit code they declare.
+ *    the original four commands and the generation and error paths of compile-behaviors.
  *  - Criterion: stdout, stderr and the exit code are equal byte for byte, and so are the trees of the files that `generate` writes.
  *  - The input: the design of this repository (ssot.config.yaml, ssot/) and copies of it with one change, run with the repository as the
  *    working directory and the copy as `--root` (test/support/ssot-project.ts). The bundle (dist/speckeeper.bundle.mjs) is the CLI.
- *  - Not compared: the wording of a usage error, which the two parsers of the command line word differently; its exit code is asserted.
+ *  - For the original four commands, not compared: the wording of a usage error, which the two parsers of the command line word differently; its exit code is asserted.
  *  - Question 2: does speckeeper/ssot give the functions of the engine, with the sources and ResolveError of the same engine? Source:
  *    FR-1300-02. Method: each export is the export of the same name of ssot-contracts (the same object), and the entry exports exactly them.
  */
 import { spawn } from 'node:child_process';
-import { tmpdir } from "node:os";
+import { tmpdir } from 'node:os';
 import { cpSync, mkdtempSync, rmSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';

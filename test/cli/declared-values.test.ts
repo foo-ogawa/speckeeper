@@ -172,7 +172,13 @@ describe('NFR-014: every value the contract restricts is checked before the comm
         const result = await invoke(c.argv(value));
         expect(result.ran, `${c.argv(value).join(' ')}`).toEqual([]);
         expect(result.exit, `${c.argv(value).join(' ')}`).toBe(c.exit);
-        expect(result.stderr).toContain(`'${value}'`);
+        if (c.title === 'ssot.compile-behaviors --lang') {
+          expect(JSON.parse(result.stderr)).toEqual({
+            errors: [{ code: 'usage', message: "error: option '--lang <language>' argument is invalid. Allowed choices are javascript, go, rust, python, php." }],
+          });
+        } else {
+          expect(result.stderr).toContain(`'${value}'`);
+        }
       }
     },
   );
