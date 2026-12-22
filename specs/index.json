@@ -121,6 +121,10 @@
       "model": "cli-command"
     },
     {
+      "id": "CMD-SSOT-COMPILE-BEHAVIORS",
+      "model": "cli-command"
+    },
+    {
       "id": "CMD-SSOT-GENERATE",
       "model": "cli-command"
     },

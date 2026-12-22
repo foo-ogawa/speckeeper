@@ -211,7 +211,7 @@ To reduce model definition verbosity by extracting common patterns into reusable
 - **FR-107-01**: Core provides generic lint rule factories: field required check, array min length check, ID format check, child element ID format check [test]
 - **FR-107-02**: Core provides generic exporter factories: markdown single exporter (declarative title/metadata/section), markdown index exporter (declarative table columns) [test]
 - **FR-107-03**: Core provides common schema base (id, name, description, relations) that models extend with custom fields [test]
-- **FR-107-04**: Core provides test verification common logic (test file search, spec ID reference check, test result parsing) usable by specifying test file path only [test]
+- **FR-107-04**: Core provides test verification common logic (test file search, spec ID reference check, test result parsing for JSON and JUnit XML) usable by specifying test file path only [test]
 - **FR-107-05**: Core provides relation-based coverage checker common logic (coverage calculation against all IDs of target model) [test]
 - **FR-107-06**: All core-provided factories are optional; custom logic can coexist with core factories [test]
 
@@ -1154,5 +1154,5 @@ The users of the ssot-contracts CLI and library move to speckeeper, which receiv
 
 ### Acceptance Criteria
 
-- **FR-1300-01**: speckeeper ssot resolve, validate, generate and impact give the stdout, stderr, exit code and written files of the ssot-contracts commands of the same name [test]
+- **FR-1300-01**: speckeeper ssot resolve, validate, generate, compile-behaviors and impact give the stdout, stderr, exit code and written files of the ssot-contracts commands of the same name [test]
 - **FR-1300-02**: speckeeper/ssot exports the engine functions with the sources and ResolveError of the same engine [test]

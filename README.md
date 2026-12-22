@@ -38,7 +38,7 @@ design/*.ts
 - **Custom models** — Extend with domain-specific models (Runbooks, Policies, etc.)
 - **Agent-native** — Domain-specific semantic reasoning is encapsulated inside the toolchain itself. Higher-level agents do not need to know every design quality heuristic — they invoke speckeeper and consume structured findings
 - **CI-ready** — Built-in lint, drift detection, and coverage checks
-- **SSOT Contracts engine** — `speckeeper ssot validate`, `generate`, `resolve` and `impact` and the `speckeeper/ssot` library read the Contracts and Instances of `ssot.config.yaml` at run time, with the options, exit codes and JSON output of the `ssot-contracts` commands of the same name
+- **SSOT Contracts engine** — `speckeeper ssot validate`, `generate`, `compile-behaviors`, `resolve` and `impact` and the `speckeeper/ssot` library read the Contracts and Instances of `ssot.config.yaml` at run time, with the options, exit codes and JSON output of the `ssot-contracts` commands of the same name
 
 ## Installation
 
@@ -203,6 +203,7 @@ The `ssot` commands read the Contracts and Instances of `ssot.config.yaml` under
 |---------|-------------|
 | `speckeeper ssot validate` | Validate every Instance against its resolved Schema and all invariants (exit 1 on a violation of severity error, or with `--strict` of severity warning) |
 | `speckeeper ssot generate` | Run the Renderer Contracts and write the generated files (`--check` reports drift with exit 1) |
+| `speckeeper ssot compile-behaviors` | 契約から検査コードを生成します。差分を調べる `--check` は差分ありで終了値1、入力エラーは2です。|
 | `speckeeper ssot resolve` | Print the resolved Contract (`--contract`) or the composed documents of an Instance file (`--instance`) |
 | `speckeeper ssot impact` | List the Instances affected by a change of `--target <contract id>:<instance id>`, following Relations in reverse |
 
@@ -215,6 +216,31 @@ const report = await validate(directorySource('.'), {});
 ```
 
 `speckeeper/ssot` exports `validate`, `checkValue`, `generate`, `helperOperations`, `loadInstances`, `resolveInstance`, `impact`, `originOf`, the sources `directorySource` and `memorySource`, `ResolveError` and their types. A source made by another copy of `ssot-contracts` does not work with them: make the sources with `speckeeper/ssot`.
+
+### 5言語向けの生成と試験の照合
+
+仕様モデルは TypeScript で記述します。生成時には TypeScript を開発依存として用意し、Go 向けには gofmt も用意します。次の例では同じ契約を言語ごとに別のディレクトリへ出力します。
+
+```sh
+speckeeper ssot compile-behaviors --lang javascript --out js --validators
+speckeeper ssot compile-behaviors --lang go --out go --package example.com/demo/go
+speckeeper ssot compile-behaviors --lang rust --out rust --package crate::rust
+speckeeper ssot compile-behaviors --lang python --out python
+speckeeper ssot compile-behaviors --lang php --out php --package Demo
+```
+
+生成された検査は speckeeper と元の契約 YAML がない環境でも実行できます。利用者の Leaf がある場合は言語に対応する実装も用意します。
+
+`speckeeper/dsl` の `verifyTests` は Go・Python・PHP・Rust の試験ファイルで `@verifies FR-001` などの注釈を元の ID で照合します。試験結果は `resultPath` に JUnit XML を指定します。従来の TypeScript の題名と Vitest・Jest の JSON も引き続き使えます。
+
+| 試験 | JUnit XML の出力例 |
+|---|---|
+| Go | `gotestsum --junitfile results.xml -- ./...` |
+| Rust | `cargo nextest run`。設定の `profile.default.junit.path` に出力先を指定 |
+| Python | `pytest --junitxml=results.xml` |
+| PHP | `phpunit --log-junit results.xml` |
+
+試験関数名は `Test_FR_001` または `test_fr_001` のように、ID の英数字以外を1文字ずつ `_` に置き換えます。大文字・小文字は区別しません。複数の試験には `test_fr_001__rejects_empty` のように `__` の後に説明を追加できます。`test_fr_001_01` は `FR-001-01` に対応します。モジュール名、副試験名、引数、データセット名を除き、対応する全件が成功した場合だけ合格です。`FR-001` と `FR_001` のように変換後の名前が同じになる ID はどちらも `notFound` です。
 
 **Common LLM Options:**
 
