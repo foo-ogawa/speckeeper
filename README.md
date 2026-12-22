@@ -184,6 +184,8 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper propose-acceptance-criteria` | Propose testable acceptance criteria in Given/When/Then format |
 | `speckeeper review` | Judge declared review checks per spec (or per target) and record the judgments; see [Per-Spec LLM Review](#per-spec-llm-review) |
 
+`audit-requirements`, `propose-acceptance-criteria` and `explain-impact` have their whole input in the prompt and run without tools. `propose-trace-links` reads the external artifacts with `Read`, `Glob` and `Grep`.
+
 ### Utility Commands
 
 | Command | Description |

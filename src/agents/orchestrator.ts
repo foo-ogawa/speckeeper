@@ -52,10 +52,10 @@ export async function runAgentTask(
         : {}),
       maxFollowUps: 3,
       maxRetries: 1,
-      adapterOptions: {
-        tools: ["Read", "Glob", "Grep"],
-        permissionMode: "bypassPermissions",
-      },
+      // Only propose-trace-links reads artifacts outside its prompt; the other tasks have their whole input in it and get no tool
+      adapterOptions: taskId === "propose-trace-links"
+        ? { tools: ["Read", "Glob", "Grep"], permissionMode: "bypassPermissions" }
+        : { tools: [], permissionMode: "default" },
     });
   } catch (err) {
     throw Object.assign(err as Error, { exitCode: EXIT_ADAPTER_ERROR });

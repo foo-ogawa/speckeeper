@@ -347,3 +347,42 @@ describe('the LLM commands end a configuration error with the exit 2 the contrac
     expect(result.status).toBe(2);
   }, 150_000);
 });
+
+describe('FR-1211: a task whose input is all in its prompt gets no tool', () => {
+  beforeEach(() => {
+    executeTask.mockReset();
+    vi.restoreAllMocks();
+  });
+
+  /** The options the command hands the adapter */
+  async function adapterOptions(run: () => Promise<unknown>): Promise<{ tools: string[] }> {
+    executeTask.mockResolvedValue({ outcome: { status: 'error', message: 'stop here' }, follow_ups_used: 0, retries_used: 0 });
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    try {
+      await run();
+    } finally {
+      process.exitCode = undefined;
+    }
+    expect(executeTask).toHaveBeenCalledTimes(1);
+    return executeTask.mock.calls[0][1].adapterOptions as { tools: string[] };
+  }
+
+  const config = { config: configPath, adapter: 'mock' };
+
+  it.each([
+    ['audit-requirements', async () => (await import('../../src/cli/audit-requirements.js')).commandAuditRequirements(config)],
+    ['propose-acceptance-criteria', async () => (await import('../../src/cli/propose-acceptance-criteria.js')).commandProposeAcceptanceCriteria(['FR-100'], config)],
+    ['explain-impact', async () => {
+      vi.spyOn(process, 'stdin', 'get').mockReturnValue(Readable.from([Buffer.from(impactJson)]) as never);
+      return (await import('../../src/cli/explain-impact-result.js')).commandExplainImpact({ adapter: 'mock' });
+    }],
+  ])('FR-1211-01 %s runs without a tool', async (_name, run) => {
+    expect((await adapterOptions(run)).tools).toEqual([]);
+  }, 60_000);
+
+  it('FR-1211-01 propose-trace-links keeps the tools that read the external artifacts', async () => {
+    const run = async () => (await import('../../src/cli/propose-trace-links.js')).commandProposeTraceLinks(config);
+
+    expect((await adapterOptions(run)).tools).toEqual(['Read', 'Glob', 'Grep']);
+  }, 60_000);
+});
