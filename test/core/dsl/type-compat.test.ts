@@ -103,8 +103,8 @@ describe('isTypeContainedBy', () => {
       expect(isTypeContainedBy('DECIMAL(10,2)', 'DECIMAL(8,2)')).toBe(false);
     });
 
-    it('DECIMAL(10,4) contains DECIMAL(10,2) — wider scale', () => {
-      expect(isTypeContainedBy('DECIMAL(10,2)', 'DECIMAL(10,4)')).toBe(true);
+    it('DECIMAL(12,4) contains DECIMAL(10,2) — wider scale with the same integer digits', () => {
+      expect(isTypeContainedBy('DECIMAL(10,2)', 'DECIMAL(12,4)')).toBe(true);
     });
 
     it('DECIMAL(10,2) does NOT contain DECIMAL(10,4) — narrower scale', () => {
@@ -249,6 +249,7 @@ describe('isTypeContainedBy: lengths and digits across type names', () => {
     ['VARCHAR(100)', 'CHAR(10)'],
     ['CHARACTER(100)', 'CHARACTER VARYING(10)'],
     ['DECIMAL(10,2)', 'DECIMAL(10,8)'],
+    ['DECIMAL(10,2)', 'DECIMAL(10,4)'],
     ['DECIMAL(10,2)', 'DECIMAL(10)'],
     ['DECIMAL(10)', 'DECIMAL(10,2)'],
     ['DECIMAL(10,2)', 'NUMERIC(10,8)'],
