@@ -17,7 +17,8 @@
  */
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { cpSync, mkdtempSync, rmSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseAllDocuments } from 'yaml';
@@ -221,6 +222,19 @@ describe('FR-1300-01 speckeeper ssot compile-behaviors gives what ssot-contracts
       expect(result.speckeeper.status).toBe(0);
       expect(tree(join(actual, 'out'))).toEqual(tree(join(expected, 'out')));
       await same([...args, '--check'], 0, actual);
+      // 出力だけを契約ディレクトリから移して、利用側に YAML も speckeeper も要らないことを確かめる。
+      const standalone = join(temp, 'standalone');
+      renameSync(join(actual, 'out'), standalone);
+      const url = pathToFileURL(join(standalone, 'demo.order@1.0.0.js'));
+      const probe = await run(process.execPath, ['--input-type=module', '-e',
+        `import { validate } from ${JSON.stringify(url.href)};
+         console.log(JSON.stringify([{count: 2}, {count: 0}, {}].map(value => validate(value))))`]);
+      expect(probe.status, probe.stderr).toBe(0);
+      expect(JSON.parse(probe.stdout)).toEqual([
+        [],
+        [{ kind: 'schema', keyword: 'minimum', severity: 'error', path: '/count', reason: '0 is less than 1.' }],
+        [{ kind: 'schema', keyword: 'required', severity: 'error', path: '', reason: 'Instance does not have required property "count".' }],
+      ]);
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }

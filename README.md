@@ -229,7 +229,7 @@ speckeeper ssot compile-behaviors --lang python --out python
 speckeeper ssot compile-behaviors --lang php --out php --package Demo
 ```
 
-生成された検査は speckeeper と元の契約 YAML がない環境でも実行できます。利用者の Leaf がある場合は言語に対応する実装も用意します。
+生成された検査は speckeeper と元の契約 YAML がない環境でも実行できます。Rust の生成先では `Cargo.toml` の依存に `regex = "1.5.5"` を指定します。利用者の Leaf がある場合は言語に対応する実装も用意します。
 
 `speckeeper/dsl` の `verifyTests` は Go・Python・PHP・Rust の試験ファイルで `@verifies FR-001` などの注釈を元の ID で照合します。試験結果は `resultPath` に JUnit XML を指定します。従来の TypeScript の題名と Vitest・Jest の JSON も引き続き使えます。
 
