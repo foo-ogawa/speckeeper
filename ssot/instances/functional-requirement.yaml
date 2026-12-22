@@ -407,6 +407,8 @@ acceptanceCriteria:
   - id: FR-107-06
     description: All core-provided factories are optional; custom logic can coexist with core factories
     verificationMethod: test
+notes: |-
+  The spec ID reference check and the test result parsing do not take a longer ID for a shorter one. In a test title, an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it (`FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`). In the name of a result file, `-` and `.` also join the ID to the words around it (`auth-FR-001.test.ts`, `FR-001-login.test.ts`), so only a letter or digit that touches it, or `-` or `.` followed by a digit after it, makes it another ID.
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -940,7 +942,7 @@ examples:
       speckeeper check annotation      # Annotated code and tests only
     description: Check command examples
 notes: |-
-  Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them.
+  Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them. An annotation names whole IDs: letters, digits, `_` and `-`, joined by `.` into one ID (`FR-1.2` is not `FR-1`); a period that ends a sentence is not part of the ID.
 implementsTargets: []
 satisfiesTargets:
   - UC-006

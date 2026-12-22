@@ -53,7 +53,7 @@ function createMockConfig(
   };
 }
 
-describe('buildCommand', () => {
+describe('FR-300, FR-301: buildCommand', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();

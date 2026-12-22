@@ -17,7 +17,7 @@ function issuesOf(results: ReturnType<typeof runDesignLint>, ruleId: string) {
   return results.filter(r => r.ruleId === ruleId);
 }
 
-describe('FR-101-01: every model element has a unique id', () => {
+describe('FR-101, FR-101-01: every model element has a unique id', () => {
   it('FR-101-01 reports an id that more than one element declares', async () => {
     const results = await runDesignLint([
       entry('requirement', [{ id: 'FR-001' }]),
@@ -106,7 +106,7 @@ describe('FR-101-04: an id change surfaces every location that still references 
   });
 });
 
-describe('FR-401-06: orphan elements are detected', () => {
+describe('FR-401, FR-401-06: orphan elements are detected', () => {
   it('FR-401-06 detects an element that takes part in no relation', async () => {
     const results = await runDesignLint([
       entry('entity', [
@@ -140,7 +140,7 @@ describe('FR-401-06: orphan elements are detected', () => {
   });
 });
 
-describe('FR-102-01: phase is handled as REQ | HLD | LLD | OPS', () => {
+describe('FR-102, FR-102-01: phase is handled as REQ | HLD | LLD | OPS', () => {
   it('FR-102-01 accepts REQ, HLD, LLD and OPS and orders them', () => {
     for (const phase of ['REQ', 'HLD', 'LLD', 'OPS']) {
       expect(PhaseSchema.safeParse(phase).success).toBe(true);
@@ -277,7 +277,7 @@ const levelled = [
   { id: 'screen', level: 'L3' as const },
 ];
 
-describe('FR-701-05: lint detects level violations', () => {
+describe('FR-701, FR-701-05: lint detects level violations', () => {
   it('FR-701-05 reports a relation whose source is not more concrete than its target, as the type requires', async () => {
     const results = await runDesignLint([
       entry('usecase', [{ id: 'UC-001' }]),

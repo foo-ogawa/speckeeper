@@ -169,7 +169,7 @@ describe('FR-604: transitive coverage without sources', () => {
   });
 });
 
-describe('FR-602: a project whose registered models have no spec', () => {
+describe('FR-400, FR-602: a project whose registered models have no spec', () => {
   const notice = 'No spec is loaded for any of the registered models';
 
   it('FR-602-01 check still scans the sources and fails for a missing file', async () => {
@@ -211,7 +211,7 @@ describe('FR-602: a project whose registered models have no spec', () => {
   });
 });
 
-describe('FR-104-02: lint validates the specs TypeScript declares against the model schema', () => {
+describe('FR-104, FR-104-02: lint validates the specs TypeScript declares against the model schema', () => {
   const run: string[] = [];
   const recording = () => new TestModel('req', {
     lintRules: [{ id: 'seen', severity: 'warning', message: 'seen', check: spec => { run.push(spec.id); return false; } }],

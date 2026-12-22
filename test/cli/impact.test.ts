@@ -30,7 +30,7 @@ function createMockConfig(models: ReturnType<typeof createMockModel>[], specData
   };
 }
 
-describe('impactCommand', () => {
+describe('FR-700: impactCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let errorSpy: ReturnType<typeof vi.spyOn>;
 

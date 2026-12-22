@@ -113,7 +113,7 @@ describe('FR-106, FR-605: generateModelFile', () => {
   });
 });
 
-describe('FR-703-02: scaffold emits checker binding guidance for check edges', () => {
+describe('FR-703, FR-703-02: scaffold emits checker binding guidance for check edges', () => {
   it('FR-703-02 names the implements target and points at the config binding', () => {
     const fr = makeNode('FR', ['speckeeper', 'requirement']);
     const api = makeNode('API', ['openapi'], { label: 'API spec openapi SSoT' });

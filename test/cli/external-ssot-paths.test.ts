@@ -33,7 +33,7 @@ paths:
           description: ok
 `;
 
-describe('FR-201-01: external SSOT paths come from the config', () => {
+describe('FR-201, FR-201-01: external SSOT paths come from the config', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 

@@ -402,7 +402,9 @@ Each source defines:
 | `ddl` | Table name (case-insensitive, schema-prefix stripped) | Column names, column types (containment-based) |
 | `annotation` | `@verifies`, `@implements`, `@traces` annotations | — |
 
-Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`). Multiple IDs can be comma- or space-separated.
+Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`). Multiple IDs can be comma- or space-separated. An ID is read whole: letters, digits, `_` and `-`, joined by `.` into one ID, so `@verifies FR-1.2` names `FR-1.2` and not `FR-1`; a period that ends a sentence is not part of the ID.
+
+The test verification of `speckeeper/dsl` (`verifyTests`, `parseTestResults`) does not take a longer ID for a shorter one either. In a `describe` / `it` / `test` title (and in a test name of a result file), an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it: `FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`. In the name of a result file, `auth-FR-001.test.ts` and `FR-001-login.test.ts` name `FR-001`, `FR-0010` and `FR-001-01` do not.
 
 ```typescript
 // tests/unit/auth.test.ts

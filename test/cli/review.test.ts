@@ -357,7 +357,7 @@ describe('FR-1201 review context provider', () => {
 // Packet
 // ============================================================================
 
-describe('FR-1202 review packet hash', () => {
+describe('NFR-017, FR-1202 review packet hash', () => {
   it('FR-1202-01 NFR-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is', async () => {
     writeFileSync(join(project.dir, 'prompt-lf.md'), 'Report vague criteria.\nBe brief.\n');
     writeFileSync(join(project.dir, 'prompt-crlf.md'), 'Report vague criteria.\r\nBe brief.\r\n');
@@ -1117,7 +1117,7 @@ describe('FR-1208 judgment record store', () => {
 // Gate
 // ============================================================================
 
-describe('FR-1209 review gate in lint', () => {
+describe('NFR-016, FR-1209 review gate in lint', () => {
   async function gate(review: ReviewConfigInput = {}, env: Record<string, string> = {}) {
     const saved = { ...process.env };
     for (const key of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'OPENAI_API_KEY', 'GEMINI_API_KEY']) {

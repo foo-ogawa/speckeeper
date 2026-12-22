@@ -37,7 +37,7 @@ function useConfig(models: Array<ReturnType<typeof createMockModel> & { ids?: st
   } as never);
 }
 
-describe('newCommand', () => {
+describe('FR-104: newCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let errorSpy: ReturnType<typeof vi.spyOn>;
 

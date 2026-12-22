@@ -375,6 +375,8 @@ const path = (): { join(...p: string[]): string } => builtin("node:path");
 /** A package of the project in the working directory (typescript and yaml are its dependencies, as speckeeper's are). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const projectRequire = (name: string): any => builtin("node:module").createRequire(path().join(process.cwd(), "noop.js"))(name);
+/** Where a spec ID starts and ends in a title or a file name (src/core/spec-id.ts). */
+const specIdPatterns = (): { specIdInTitleSource(id: string): string; specIdInFileNameSource(id: string): string } => projectRequire("./src/core/spec-id.ts");
 
 interface OptionImpl {
   name: string;
@@ -540,8 +542,7 @@ function verifyTests(source: TestSource, specIds: string[], patterns: CasePatter
       continue;
     }
     for (const specId of specIds) {
-      const escaped = specId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (new RegExp(`(?:describe|it|test)\\s*\\(\\s*['"\`][^'"\`]*${escaped}`, "m").test(content)) mentioned.add(specId);
+      if (new RegExp(`(?:describe|it|test)\\s*\\(\\s*['"\`][^'"\`]*${specIdPatterns().specIdInTitleSource(specId)}`, "m").test(content)) mentioned.add(specId);
     }
     for (const pattern of patterns) if (new RegExp(pattern.pattern, "m").test(content)) matched.add(pattern.acceptanceCriteriaId);
   }
@@ -567,13 +568,15 @@ function parseTestResults(resultPath: string, specIds: string[]): { found: boole
   for (const specId of specIds) {
     let seen = false;
     let allPassed = true;
+    const inFileName = new RegExp(specIdPatterns().specIdInFileNameSource(specId));
+    const inTitle = new RegExp(specIdPatterns().specIdInTitleSource(specId));
     for (const suite of report.testResults ?? []) {
-      if (suite.name?.includes(specId)) {
+      if (inFileName.test(suite.name ?? "")) {
         seen = true;
         if (suite.status !== "passed") allPassed = false;
       }
       for (const assertion of suite.assertionResults ?? []) {
-        if (assertion.fullName?.includes(specId)) {
+        if (inTitle.test(assertion.fullName ?? "")) {
           seen = true;
           if (assertion.status !== "passed") allPassed = false;
         }

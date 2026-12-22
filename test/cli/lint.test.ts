@@ -42,7 +42,7 @@ function createMockConfig(overrides: {
   };
 }
 
-describe('lintCommand', () => {
+describe('FR-400, FR-402: lintCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {

@@ -23,7 +23,7 @@ const ORDERS_TEST = `describe('FR-001: order placement', () => {
 });
 `;
 
-const SHIPPING_TEST = `describe('shipping', () => {
+const SHIPPING_TEST = `describe('FR-002: shipping', () => {
   it('FR-002-01 picks the cheapest carrier', () => {});
 });
 `;
@@ -41,7 +41,7 @@ const RESULT_JSON = JSON.stringify({
       name: 'test/shipping.test.ts',
       status: 'failed',
       assertionResults: [
-        { fullName: 'shipping > FR-002-01 picks the cheapest carrier', status: 'failed' },
+        { fullName: 'FR-002: shipping > FR-002-01 picks the cheapest carrier', status: 'failed' },
       ],
     },
   ],
@@ -59,7 +59,7 @@ afterEach(() => {
   rmSync(tempDir, { recursive: true, force: true });
 });
 
-describe('FR-107-04: core-provided test verification common logic', () => {
+describe('FR-107, FR-107-04: core-provided test verification common logic', () => {
   it('FR-107-04 finds the test files, checks spec ID references and parses results from the test file path', () => {
     const result = verifyTests({
       path: 'test/*.test.ts',
@@ -137,4 +137,49 @@ describe('FR-107-04: core-provided test verification common logic', () => {
       'test/shipping.test.ts',
     ]);
   });
+});
+
+describe('FR-107-04: a spec ID is not confused with a longer ID', () => {
+  const testFile = (titles: string[]) => {
+    writeFileSync(join(tempDir, 'test', 'ids.test.ts'), titles.map(t => `it('${t}', () => {});\n`).join(''));
+    return (specIds: string[]) => verifyTests({ path: 'test/ids.test.ts', specIds, basePath: tempDir }).mentionedSpecIds;
+  };
+  const results = (testResults: unknown[], specIds: string[]) => {
+    writeFileSync(join(tempDir, 'ids.json'), JSON.stringify({ testResults }));
+    return parseTestResults(join(tempDir, 'ids.json'), specIds);
+  };
+
+  it('FR-107-04 does not take FR-10, FR-1.2 or FR-1-01 in a title for FR-1', () => {
+    const named = testFile(['FR-10 works', 'FR-1.2 works', 'FR-1-01 works', 'XFR-1 works']);
+
+    expect(named(['FR-1', 'FR-10', 'FR-1.2', 'FR-1-01'])).toEqual(['FR-10', 'FR-1.2', 'FR-1-01']);
+  });
+
+  it.each(['FR-1 works', '(FR-1) works', 'FR-1: works', 'covers FR-1.', 'FR-1の注文', '[FR-1, FR-2]'])(
+    'FR-107-04 finds FR-1 in the title "%s"',
+    title => {
+      expect(testFile([title])(['FR-1'])).toEqual(['FR-1']);
+    },
+  );
+
+  it('FR-107-04 does not take the result of FR-10 or FR-1.2 for FR-1', () => {
+    const summary = results(
+      [
+        { name: '/p/test/FR-10.test.ts', status: 'passed', assertionResults: [{ fullName: 'FR-10 works', status: 'passed' }] },
+        { name: '/p/test/FR-1.2.test.ts', status: 'passed', assertionResults: [{ fullName: 'FR-1.2 works', status: 'passed' }] },
+        { name: '/p/test/FR-1-01.test.ts', status: 'passed', assertionResults: [] },
+      ],
+      ['FR-1', 'FR-10', 'FR-1.2'],
+    );
+
+    expect(summary.notFound).toEqual(['FR-1']);
+    expect(summary.passed).toEqual(['FR-10', 'FR-1.2']);
+  });
+
+  it.each(['auth-FR-001.test.ts', 'FR-001-login.test.ts', 'FR-001.test.ts', 'auth_FR-001_login.test.ts'])(
+    'FR-107-04 takes the result file %s for FR-001',
+    file => {
+      expect(results([{ name: `/p/test/${file}`, status: 'passed' }], ['FR-001']).passed).toEqual(['FR-001']);
+    },
+  );
 });

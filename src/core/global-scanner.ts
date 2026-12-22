@@ -19,6 +19,7 @@ import type {
   DDLValidationMapping,
 } from './model.js';
 import { isTypeContainedBy } from './dsl/type-compat.js';
+import { SPEC_ID_SOURCE } from './spec-id.js';
 
 // ============================================================================
 // Scan Result Types
@@ -261,7 +262,7 @@ export const annotationScanner: SourceScanner = {
 
     const specIdSet = new Set(specIds);
     const matches: SourceMatch[] = [];
-    const defaultPattern = /@(?:verifies|implements|traces)\s+([\w-]+(?:[,\s]+[\w-]+)*)/g;
+    const defaultPattern = new RegExp(`@(?:verifies|implements|traces)\\s+(${SPEC_ID_SOURCE}(?:[,\\s]+${SPEC_ID_SOURCE})*)`, 'g');
 
     const lines = content.split('\n');
     for (let lineNum = 1; lineNum <= lines.length; lineNum++) {

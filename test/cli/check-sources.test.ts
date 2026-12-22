@@ -47,7 +47,7 @@ function createMockModel() {
   };
 }
 
-describe('FR-602-02: check filters the scanned sources by type', () => {
+describe('FR-602, FR-602-02: check filters the scanned sources by type', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 

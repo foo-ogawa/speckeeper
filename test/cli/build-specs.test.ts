@@ -118,7 +118,7 @@ function collectFiles(dir: string): string[] {
 // Tests
 // ============================================================================
 
-describe('FR-302, FR-800: build writes machine-readable artifacts to specs/', () => {
+describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to specs/', () => {
   let tempDir: string;
 
   beforeEach(() => {
