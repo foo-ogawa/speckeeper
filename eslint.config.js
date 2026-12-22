@@ -5,7 +5,7 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    ignores: ['dist/**', 'node_modules/**', 'src/generated/**', 'esbuild.bundle.mjs', 'scripts/**'],
+    ignores: ['dist/**', 'node_modules/**', 'src/generated/**', 'ssot/behaviors/**', 'esbuild.bundle.mjs', 'scripts/**'],
   },
   {
     rules: {

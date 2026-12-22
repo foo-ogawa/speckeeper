@@ -159,7 +159,12 @@ behaviors:
     description: 関係を持つ 2 つの形（種別ごとの <種別>Targets と、種別・対象・説明を持つ relationNotes）が一致する。Instance は手で保守するため、片方だけの編集を防ぐ。
     source: |
       @behavior static relationNotesAgree(self: Self): Verdict {
-        const record: RelationRecord = { implementsTargets: self.implementsTargets, satisfiesTargets: self.satisfiesTargets, refinesTargets: self.refinesTargets, verifiesTargets: self.verifiesTargets, verifiedByTargets: self.verifiedByTargets, dependsOnTargets: self.dependsOnTargets, usesTargets: self.usesTargets, includesTargets: self.includesTargets, tracesTargets: self.tracesTargets, relatedToTargets: self.relatedToTargets, relationNotes: self.relationNotes };
+        const notes: RelationNote[] = self.relationNotes.map((note) => ({
+          type: note.type,
+          target: note.target,
+          ...(note.description != null ? { description: note.description } : {}),
+        }));
+        const record: RelationRecord = { implementsTargets: self.implementsTargets, satisfiesTargets: self.satisfiesTargets, refinesTargets: self.refinesTargets, verifiesTargets: self.verifiesTargets, verifiedByTargets: self.verifiedByTargets, dependsOnTargets: self.dependsOnTargets, usesTargets: self.usesTargets, includesTargets: self.includesTargets, tracesTargets: self.tracesTargets, relatedToTargets: self.relatedToTargets, relationNotes: notes };
         const problems: string[] = Speckeeper.relationNoteProblems(record);
         const listed: string = Speckeeper.list(problems);
         return problems.length === 0

@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: speckeeper CLI
-  version: 0.20.1
+  version: 0.20.2
   description: >-
     TypeScript-first specification validation framework — validate design
     consistency, external SSOT integrity, and traceability with type-safe
@@ -1671,7 +1671,8 @@ command_sets:
               Codes of the Contracts that the Relations of docs/relations.md make invalid: relation-via-wildcard, relation-kind-changed, relation-id-invalid. Codes of the composition of an Instance (docs/composition.md): extends-format,
               extends-unresolved, extends-outside-root, extends-cycle, operator-conflict, operator-value, operator-target-missing,
               operator-without-extends, clone-format, clone-source-missing, clone-cycle, variable-undefined, inherit-cycle. Codes of the Leaf modules: leaves-outside-root, leaf-module-unreadable,
-              leaf-class-missing, leaf-source-import, leaf-class-conflict. Codes of the Behaviors (docs/behaviors.md): bc-rejected,
+              leaf-class-missing, leaf-source-import, leaf-class-conflict. Codes of the Behaviors (docs/behaviors.md): path-outside-root,
+              behaviors-unreadable, behaviors-stale, bc-rejected,
               invariant-return-type, behavior-name-mismatch, override-signature, override-return-type and the others. Resolution errors of the Contracts
               (unknown-contract, identity-changed and the others of resolve) are reported as well.
             stderr:
@@ -1758,7 +1759,7 @@ command_sets:
           '2':
             description: >-
               Input error or resolution error. Codes of the bindings: renderer-unreadable, renderer-format, path-outside-root, unknown-renderer,
-              output-conflict, output-unreadable, mode-unsupported, ref-unsupported, unknown-operation, operation-failed, instance-invalid. A failure of the Render Runtime is
+              behaviors-unreadable, behaviors-stale, output-conflict, output-unreadable, mode-unsupported, ref-unsupported, unknown-operation, operation-failed, instance-invalid. A failure of the Render Runtime is
               reported as render-<kind> (render-invalid-contract, render-invalid-input, render-engine-not-found, render-invalid-engine-config,
               render-resource-not-found, render-render-failed). The errors of the configuration and the resolution of validate and resolve apply as well.
             stderr:

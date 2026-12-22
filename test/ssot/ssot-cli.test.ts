@@ -98,9 +98,38 @@ describe('FR-1300-01 speckeeper ssot validate gives what ssot-contracts validate
   it('FR-1300-01 validate reports the design of this repository', () => same(['validate'], 0));
   it('FR-1300-01 validate --strict fails the run for the violations of severity warning (exit 1)', () => same(['validate', '--strict'], 1));
   it('FR-1300-01 validate --contract validates the Instances of one Contract', () => same(['validate', '--contract', 'speckeeper.functional-requirement@1.0.0'], 0));
+  it('FR-1300-01 validate --contract は未定義の Contract を拒否する', () => same(['validate', '--contract', 'speckeeper.no-such-contract'], 2));
   it('FR-1300-01 validate of a design with a violation of severity error fails the run (exit 1)', () => same(['validate'], 1, violating()));
   it('FR-1300-01 validate of an ssot.config.yaml of the wrong form ends with the input error (exit 2)', () =>
     same(['validate'], 2, project((directory) => writeFileSync(join(directory, 'ssot.config.yaml'), 'contracts: 5\n'))));
+});
+
+describe('FR-1300-01 事前生成した Behavior の選択と終了コード', { timeout: 120_000 }, () => {
+  it('behaviors を省略すると従来どおり契約を実行する', () =>
+    same(
+      ['validate', '--contract', 'speckeeper.model-catalog'],
+      0,
+      project((directory) => replaceInFile(directory, 'ssot.config.yaml', 'behaviors: ssot/behaviors\n', '')),
+    ));
+
+  it.each([
+    { command: 'validate', path: '../outside', code: 'path-outside-root' },
+    { command: 'generate', path: 'missing', code: 'behaviors-unreadable' },
+    { command: 'validate', path: 'ssot/behaviors', code: 'behaviors-stale' },
+  ])('$command は $code を報告し、実行時に再生成しない', async ({ command, path, code }) => {
+    const root = project((directory) => {
+      if (code === 'behaviors-stale') {
+        replaceInFile(directory, 'ssot/contracts/actor.contract.yaml', 'description must not be empty', 'description is empty');
+      } else {
+        replaceInFile(directory, 'ssot.config.yaml', 'behaviors: ssot/behaviors', `behaviors: ${path}`);
+      }
+    });
+    const { ssotContracts: expected, speckeeper: actual } = await both(command === 'generate' ? [command, '--check'] : [command], root);
+    expect(actual).toEqual(expected);
+    expect(actual.status).toBe(2);
+    expect(actual.stdout).toBe('');
+    expect(JSON.parse(actual.stderr)).toMatchObject({ errors: [expect.objectContaining({ code })] });
+  });
 });
 
 describe('FR-1300-01 speckeeper ssot generate gives what ssot-contracts generate gives', { timeout: 120_000 }, () => {
@@ -131,7 +160,14 @@ describe('FR-1300-01 speckeeper ssot generate gives what ssot-contracts generate
 
 describe('FR-1300-01 speckeeper ssot impact gives what ssot-contracts impact gives', { timeout: 120_000 }, () => {
   it('FR-1300-01 impact --target lists the affected Instances', () => same(['impact', '--target', 'speckeeper.functional-requirement:FR-100'], 0));
-  it('FR-1300-01 impact --relation follows one Relation', () => same(['impact', '--target', 'speckeeper.functional-requirement:FR-100', '--relation', 'satisfies'], 0));
+  it('FR-1300-01 impact --relation は指定された Relation をたどる', async () => {
+    const { ssotContracts: expected, speckeeper: actual } = await both(['impact', '--target', 'speckeeper.usecase:UC-001', '--relation', 'satisfiesTargets']);
+    expect(actual).toEqual(expected);
+    expect(actual.status).toBe(0);
+    expect(JSON.parse(actual.stdout).impacted.length).toBeGreaterThan(0);
+  });
+  it('FR-1300-01 impact --relation は未定義の Relation を拒否する', () =>
+    same(['impact', '--target', 'speckeeper.functional-requirement:FR-100', '--relation', 'satisfies'], 2));
   it('FR-1300-01 impact --file names the document that holds the target', () => same(['impact', '--target', 'speckeeper.functional-requirement:FR-100', '--file', locationOfFR100()], 0));
   it('FR-1300-01 impact without --target ends with the usage error (exit 2)', async () => {
     const { ssotContracts: expected, speckeeper: actual } = await both(['impact']);

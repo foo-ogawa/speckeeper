@@ -72,7 +72,17 @@ behaviors:
       テストのファイルがあり、testCasePatterns が全て一致し、結果のファイルのテストが失敗していない（speckeeper の externalChecker の error）。
     source: |
       @behavior static testSourceHasNoError(self: Self): Verdict {
-        const problems: string[] = Speckeeper.testErrors(self.source, self.verifiesRequirements, self.testCasePatterns);
+        const source: TestSource = {
+          path: self.source.path,
+          framework: self.source.framework,
+          ...(self.source.resultPath != null ? { resultPath: self.source.resultPath } : {}),
+        };
+        const patterns: CasePattern[] = self.testCasePatterns.map((pattern) => ({
+          acceptanceCriteriaId: pattern.acceptanceCriteriaId,
+          pattern: pattern.pattern,
+          ...(pattern.description != null ? { description: pattern.description } : {}),
+        }));
+        const problems: string[] = Speckeeper.testErrors(source, self.verifiesRequirements, patterns);
         const listed: string = Speckeeper.list(problems);
         return problems.length === 0
           ? { valid: true, reason: "" }
@@ -85,7 +95,17 @@ behaviors:
       verifiesRequirements の全ての ID がテストの題に現れ、結果のファイルが読めて、全ての ID の結果がある（speckeeper の externalChecker の warning）。
     source: |
       @behavior static testSourceHasNoWarning(self: Self): Verdict {
-        const problems: string[] = Speckeeper.testWarnings(self.source, self.verifiesRequirements, self.testCasePatterns);
+        const source: TestSource = {
+          path: self.source.path,
+          framework: self.source.framework,
+          ...(self.source.resultPath != null ? { resultPath: self.source.resultPath } : {}),
+        };
+        const patterns: CasePattern[] = self.testCasePatterns.map((pattern) => ({
+          acceptanceCriteriaId: pattern.acceptanceCriteriaId,
+          pattern: pattern.pattern,
+          ...(pattern.description != null ? { description: pattern.description } : {}),
+        }));
+        const problems: string[] = Speckeeper.testWarnings(source, self.verifiesRequirements, patterns);
         const listed: string = Speckeeper.list(problems);
         return problems.length === 0
           ? { valid: true, reason: "" }
