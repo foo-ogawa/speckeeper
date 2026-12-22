@@ -184,7 +184,8 @@ function outputLintResults(result: LintResult, options: LintCommandOptions): voi
   if (options.format === 'github') {
     for (const issue of result.issues) {
       const level = issue.severity === 'error' ? 'error' : issue.severity === 'warning' ? 'warning' : 'notice';
-      console.log(`::${level}::${issue.message} [${issue.rule}]${issue.specId ? ` (${issue.specId})` : ''}`);
+      const data = `${issue.message} [${issue.rule}]${issue.specId ? ` (${issue.specId})` : ''}`;
+      console.log(`::${level}::${escapeWorkflowData(data)}`);
     }
     return;
   }
@@ -205,4 +206,9 @@ function outputLintResults(result: LintResult, options: LintCommandOptions): voi
   
   console.log('');
   console.log(chalk.gray(`  Summary: ${result.errors} errors, ${result.warnings} warnings, ${result.infos} infos`));
+}
+
+/** The message of a GitHub Actions workflow command, on one line */
+function escapeWorkflowData(data: string): string {
+  return data.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 }
