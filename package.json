@@ -87,7 +87,7 @@
   },
   "dependencies": {
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.15",
+    "ssot-contracts": "0.21.26",
     "tsx": "^4.23.15",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
