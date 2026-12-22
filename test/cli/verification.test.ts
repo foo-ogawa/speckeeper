@@ -84,6 +84,7 @@ function file(path: string, content: string): void {
 
 function useConfig(entries: Array<[TestModel, unknown[]]>, rest: Record<string, unknown> = {}): void {
   mockedLoadConfig.mockResolvedValue({
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',

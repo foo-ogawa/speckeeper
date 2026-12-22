@@ -71,7 +71,7 @@ export function createProgram(
     .command("build")
     .description("Generate docs/ and specs/ from TypeScript models.")
     .option("-c, --config <path>", "Path to config file.")
-    .option("-o, --output <path>", "Base directory the docs/ and specs/ trees are written under.", ".")
+    .option("-o, --output <path>", "Base directory the docs/ and specs/ trees are written under. Default: the folder of the config file that was found; the current directory with --config or without a config file.")
     .option("-v, --verbose", "Show detailed output.", false)
     .action(async (opts, cmd) => {
       const globalOpts = cmd.optsWithGlobals();

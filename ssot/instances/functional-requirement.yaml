@@ -487,6 +487,8 @@ acceptanceCriteria:
   - id: FR-201-02
     description: Mermaid flowchart is scaffold-only and does not contain runtime configuration such as file paths
     verificationMethod: review
+notes: |-
+  The relative paths of the config are resolved against the folder of the project: the folder of the config file found by searching from the current directory upwards, or the current directory with `--config` and without a config file. Paths given on the command line stay relative to the current directory.
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

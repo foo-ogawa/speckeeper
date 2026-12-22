@@ -47,6 +47,7 @@ function createMockModel(overrides: {
 
 function createMockConfig(models: ReturnType<typeof createMockModel>[]) {
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',

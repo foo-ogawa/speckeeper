@@ -47,7 +47,6 @@ export async function driftCommand(options: DriftCommandOptions): Promise<void> 
   console.error(chalk.blue('speckeeper drift'));
   console.error('');
   
-  const cwd = process.cwd();
   const config = await loadConfig(options.config);
   
   console.error(chalk.gray(`  Design: ${config.designDir || 'design'}/`));
@@ -59,8 +58,8 @@ export async function driftCommand(options: DriftCommandOptions): Promise<void> 
     const specs = config.specs;
 
     const roots: ExporterOutputRoots = {
-      docs: join(cwd, config.docsDir),
-      specs: join(cwd, config.specsDir),
+      docs: join(config.rootDir, config.docsDir),
+      specs: join(config.rootDir, config.specsDir),
     };
 
     const results: DriftComparison[] = [];

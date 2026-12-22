@@ -111,7 +111,7 @@ speckeeper build --verbose
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file. |
-| `--output` | -o | No | `"."` | Base directory the docs/ and specs/ trees are written under. |
+| `--output` | -o | No |  | Base directory the docs/ and specs/ trees are written under. Default: the folder of the config file that was found; the current directory with --config or without a config file. |
 | `--verbose` | -v | No | `false` | Show detailed output. |
 
 #### Exit Codes

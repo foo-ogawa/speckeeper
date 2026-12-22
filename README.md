@@ -174,6 +174,8 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper scaffold` | Generate `_models/` from a Mermaid flowchart |
 | `speckeeper convert <file>` | Convert a TS spec data file to YAML format (fails when the output file already exists) |
 
+The config file is searched from the current directory upwards, and the relative paths of the project — `designDir`, `docsDir`, `specsDir`, the `paths` and `exclude` of `sources`, the source paths of `externalChecker`, `review.dir`, `review.claudeExecutable` and the prompt files — are relative to the folder of the file found, so a command run in a subdirectory gives the same result. With `--config`, and without a config file, they are relative to the current directory. Paths given on the command line (`--output`, `--emit`) are always relative to the current directory, and code of your own that reads files (for example `verifyTests` without `basePath`) resolves them against the current directory.
+
 ### LLM-Powered Commands
 
 | Command | Description |

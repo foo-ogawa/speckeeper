@@ -15,9 +15,8 @@ parameters:
     name: output
     alias: o
     type: path
-    description: Base directory the docs/ and specs/ trees are written under
+    description: Base directory the docs/ and specs/ trees are written under (default the folder of the project)
     required: false
-    default: .
   - kind: option
     name: verbose
     alias: v

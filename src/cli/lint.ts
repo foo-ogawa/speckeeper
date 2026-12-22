@@ -78,7 +78,7 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
     console.error('');
 
     console.error(chalk.blue('  Running lint checks...'));
-    const review = resolveReviewSetup(config.review, models, process.cwd()) ?? undefined;
+    const review = resolveReviewSetup(config.review, models, config.rootDir) ?? undefined;
     const result = await runModelLint(models, specs, { ...options, gatePhase, review });
 
     console.error('');

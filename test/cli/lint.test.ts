@@ -31,6 +31,7 @@ function createMockConfig(overrides: {
   const models = overrides.models ?? [createMockModel()];
   const specData = overrides.specData ?? [{ id: 'SPEC-001' }];
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
@@ -197,6 +198,7 @@ describe('FR-400, FR-402: lintCommand', () => {
     /** A config whose models declare no rules, so every issue comes from the common items */
     function commonItemsConfig(entries: Array<{ modelId: string; data: unknown[] }>) {
       return {
+        rootDir: process.cwd(),
         designDir: 'design',
         docsDir: 'docs',
         specsDir: 'specs',

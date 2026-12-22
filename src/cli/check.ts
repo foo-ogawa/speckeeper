@@ -51,7 +51,6 @@ export async function checkCommand(
   console.log(chalk.blue('speckeeper check'));
   console.log('');
 
-  const cwd = process.cwd();
   const config = await loadConfig(options.config);
   const checkType = type ?? 'all';
 
@@ -120,7 +119,7 @@ export async function checkCommand(
 
     // Run global scan (with lookup key overrides); without sources it matches nothing
     const { matches, diagnostics: scanDiagnostics } = runGlobalScan(
-      filteredSources, allSpecIds, cwd,
+      filteredSources, allSpecIds, config.rootDir,
       lookupKeyMap.size > 0 ? lookupKeyMap : undefined,
     );
 
@@ -196,7 +195,7 @@ export async function checkCommand(
     }
 
     // Run per-model externalChecker for models that still define one (legacy support)
-    runLegacyChecks(models, specs, cwd, results);
+    runLegacyChecks(models, specs, config.rootDir, results);
 
     outputCheckResults(results);
 
@@ -367,7 +366,7 @@ function loadExternalData(filePath: string): unknown {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function runLegacyChecks(models: any[], specs: SpecEntry[] | undefined, cwd: string, results: CheckResult[]): void {
+function runLegacyChecks(models: any[], specs: SpecEntry[] | undefined, rootDir: string, results: CheckResult[]): void {
   for (const model of models) {
     const modelSpecs = getSpecsFromConfig(specs, model.id);
     if (modelSpecs.length === 0) continue;
@@ -376,7 +375,7 @@ function runLegacyChecks(models: any[], specs: SpecEntry[] | undefined, cwd: str
       const sourcePath = model.getExternalSourcePath?.(spec);
       if (!sourcePath) continue;
 
-      const fullPath = join(cwd, sourcePath);
+      const fullPath = join(rootDir, sourcePath);
       if (!existsSync(fullPath)) {
         results.push({
           type: model.id,

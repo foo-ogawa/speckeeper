@@ -88,6 +88,7 @@ function useProject(p: Omit<Project, 'dir'>): void {
   project = { ...p, dir: project.dir };
   mockedLoadConfig.mockImplementation(async () => ({
     srcDir: 'src',
+    rootDir: project.dir,
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
@@ -668,7 +669,7 @@ describe('review --emit and ingest paths, and the token estimate', () => {
     }
   });
 
-  it('FR-1210-01 reads a relative ingest directory from the project root, as --emit writes it', async () => {
+  it('FR-1210-01 reads a relative ingest directory from the working directory, as --emit writes it', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({ emit: 'packets', target: ['REQ-001'] }, environment(fakeJudge(noFindings)));
     const [entry] = (YAML.parse(readFileSync(join(project.dir, 'packets', 'index.yaml'), 'utf-8')) as {

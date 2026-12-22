@@ -92,6 +92,7 @@ function configWith(entities: unknown[], probes: unknown[] = probeSpecs) {
   const entityModel = EntityModel.instance;
   const probeModel = ProbeModel.instance;
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',

@@ -158,11 +158,12 @@ command_sets:
 
           - name: output
             aliases: [o]
-            description: Base directory the docs/ and specs/ trees are written under.
+            description: >-
+              Base directory the docs/ and specs/ trees are written under. Default: the folder of the config file that
+              was found; the current directory with --config or without a config file.
             value_name: path
             schema:
               type: string
-              default: "."
 
           - name: verbose
             aliases: [v]

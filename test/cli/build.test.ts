@@ -42,6 +42,7 @@ function createMockConfig(
   specData: Array<{ id: string }> = [{ id: 'SPEC-001' }],
 ) {
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',

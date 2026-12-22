@@ -169,6 +169,8 @@ External SSOT file paths (OpenAPI, DDL, test code, etc.) are configured in speck
 - **FR-201-01**: External SSOT file paths are defined in speckeeper.config.ts via ExternalSsotPaths [test]
 - **FR-201-02**: Mermaid flowchart is scaffold-only and does not contain runtime configuration such as file paths [review]
 
+The relative paths of the config are resolved against the folder of the project: the folder of the config file found by searching from the current directory upwards, or the current directory with `--config` and without a config file. Paths given on the command line stay relative to the current directory.
+
 ### 8.3 Generation (build)
 
 Generate "human-readable artifacts (docs/)" and "machine-readable artifacts (specs/)" from TS models

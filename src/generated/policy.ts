@@ -86,8 +86,7 @@ export const commandDefinitions = {
       {
         "name": "output",
         "schema": {
-          "type": "string",
-          "default": "."
+          "type": "string"
         }
       },
       {

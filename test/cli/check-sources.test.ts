@@ -66,6 +66,7 @@ describe('FR-602, FR-602-02: check filters the scanned sources by type', () => {
 
     const model = createMockModel();
     mockedLoadConfig.mockResolvedValue({
+      rootDir: process.cwd(),
       designDir: 'design',
       docsDir: 'docs',
       specsDir: 'specs',
@@ -153,6 +154,7 @@ describe('FR-1003, FR-1010, FR-1013: check warns about spec IDs absent from a so
   function useConfig(source: { type: string; paths: string[] }, specIds: string[]): void {
     const model = createMockModel();
     mockedLoadConfig.mockResolvedValue({
+      rootDir: process.cwd(),
       designDir: 'design',
       docsDir: 'docs',
       specsDir: 'specs',
@@ -226,6 +228,7 @@ describe('FR-604: check --coverage fails when it measures nothing or too little'
     // No per-model coverage checker: the transitive coverage alone decides.
     const model = { ...createMockModel(), getCoverageChecker: vi.fn().mockReturnValue(undefined) };
     mockedLoadConfig.mockResolvedValue({
+      rootDir: process.cwd(),
       designDir: 'design',
       docsDir: 'docs',
       specsDir: 'specs',

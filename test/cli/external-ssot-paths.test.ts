@@ -41,6 +41,7 @@ describe('FR-201, FR-201-01: external SSOT paths come from the config', () => {
   function configWithPaths(paths: ExternalSsotPaths) {
     const source: SourceConfig = { type: 'openapi', paths, relation: 'implements' };
     return {
+      rootDir: process.cwd(),
       designDir: 'design',
       docsDir: 'docs',
       specsDir: 'specs',

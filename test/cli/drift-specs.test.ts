@@ -63,6 +63,7 @@ function config() {
   const entityModel = EntityModel.instance;
   const probeModel = ProbeModel.instance;
   return {
+    rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',
     specsDir: 'specs',
