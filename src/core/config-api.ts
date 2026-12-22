@@ -20,20 +20,6 @@ import type { ReviewConfigInput } from '../review/types.js';
 import { registerModelDefinitions } from './model-registry.js';
 
 // ============================================================================
-// Config Types
-// ============================================================================
-
-/** Artifact scan configuration */
-export interface ArtifactConfig {
-  /** File path glob patterns to scan */
-  globs: string[];
-  /** Exclusion patterns */
-  exclude?: string[];
-  /** Content search patterns (RegExp). First capture group = spec IDs (comma or space separated) */
-  contentPatterns?: RegExp[];
-}
-
-// ============================================================================
 // Global Source Scan Types
 // ============================================================================
 
@@ -114,15 +100,6 @@ export interface SpeckeeperConfigInput {
   models?: any[];
   /** Spec data entries from design/index.ts via mergeSpecs() */
   specs?: import('../core/model.js').SpecEntry[];
-  /** Lint configuration */
-  lint?: {
-    /** Strict mode */
-    strict?: boolean;
-    /** Disable specific rules */
-    disabledRules?: string[];
-  };
-  /** Artifact scan configurations keyed by artifact class (e.g. 'test', 'typescript', 'openapi') */
-  artifacts?: Record<string, ArtifactConfig>;
   /** Global source definitions for spec ID scanning */
   sources?: SourceConfig[];
   /** Per-target LLM review: checks, record directory, adapter, and the lint gate */

@@ -1,7 +1,7 @@
 /**
  * Artifact class defaults for scaffold and config generation.
  *
- * Used by config generator for speckeeper.config.ts sources/artifacts sections.
+ * Used by config generator for the speckeeper.config.ts sources section.
  */
 
 export interface ArtifactClassDefaults {
