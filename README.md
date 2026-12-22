@@ -399,7 +399,7 @@ Each source defines:
 | Scanner | Finds spec IDs via | Deep validation |
 |---------|-------------------|-----------------|
 | `openapi` | operationId, path segment, schema name, `x-spec-id` | HTTP method, parameter names/types, response property names/types |
-| `ddl` | Table name (case-insensitive, schema-prefix stripped) | Column names, column types (containment-based) |
+| `ddl` | Table name (case-insensitive, schema-prefix stripped) | Column names, column types (containment-based, see below) |
 | `annotation` | `@verifies`, `@implements`, `@traces` annotations | — |
 
 Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`). Multiple IDs can be comma- or space-separated. An ID is read whole: letters, digits, `_` and `-`, joined by `.` into one ID, so `@verifies FR-1.2` names `FR-1.2` and not `FR-1`; a period that ends a sentence is not part of the ID.
@@ -446,6 +446,8 @@ class EntityModel extends Model<typeof EntitySchema> {
 ```
 
 An `openapi` match on an operation (`operationId`, `x-spec-id` on the operation) is validated against that operation. A match that carries no operation (schema name, path segment, `x-spec-id` elsewhere) is validated against the operation the mapper names with `path` and `method`; if the path exists with other methods only, that is a "Method mismatch" warning. When none of a spec's OpenAPI matches offers an operation to validate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` validates nothing.
+
+Column, parameter and property types (`isTypeContainedBy`) are compared by containment: the type of the source must hold every value of the type the spec gives. `SMALLINT` ⊂ `INT` ⊂ `BIGINT` (the number in parentheses of an integer type is its display width and is not compared), `FLOAT` ⊂ `DOUBLE`, `CHAR` ⊂ `VARCHAR` ⊂ `TEXT` (where both give a length, the one of the source must not be shorter), and `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec (0 when omitted).
 
 Without `deepValidation`, speckeeper still performs existence checks for all spec IDs across all configured sources.
 

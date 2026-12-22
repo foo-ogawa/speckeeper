@@ -767,6 +767,8 @@ externalSqlSchemaChecker MAY optionally verify column type containment (opt-in v
 - **FR-1012-02**: Wider DDL type accepted (SMALLINT→INT OK) [test]
 - **FR-1012-03**: Narrower DDL type produces warning (INT→SMALLINT NG) [test]
 
+The type of the DDL must hold every value of the type the spec gives. The number in parentheses of an integer type is its display width and is not compared. `CHAR`, `VARCHAR` and `TEXT` compare the lengths across the type names too, where both give one. `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec, an omitted scale being 0.
+
 #### FR-1013: SQL Checker Warnings
 
 externalSqlSchemaChecker MUST report warnings for missing table, column, and type mismatches

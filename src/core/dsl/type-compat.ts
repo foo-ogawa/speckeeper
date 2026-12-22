@@ -30,12 +30,19 @@ const ALIASES: Record<string, string> = {
   INT8: 'BIGINT',
   FLOAT4: 'FLOAT',
   FLOAT8: 'DOUBLE',
+  NUMERIC: 'DECIMAL',
 };
+
+/** The types whose length limits the values; it is compared across the type names too */
+const STRING_CHAIN = ['CHAR', 'VARCHAR', 'TEXT'];
+
+/** The number in parentheses of an integer type is its display width, not a limit on the values */
+const INTEGER_TYPES = new Set(['TINYINT', 'SMALLINT', 'MEDIUMINT', 'INT', 'BIGINT']);
 
 const CONTAINMENT_CHAINS: string[][] = [
   ['SMALLINT', 'INT', 'BIGINT'],
   ['FLOAT', 'DOUBLE'],
-  ['CHAR', 'VARCHAR', 'TEXT'],
+  STRING_CHAIN,
   ['INTEGER', 'NUMBER'],
 ];
 
@@ -75,13 +82,26 @@ function findAllChainPositions(
   return results;
 }
 
+/** Whether the lengths allow it; a type that gives none does not restrict */
+function fitsLength(spec: ParsedType, ddl: ParsedType): boolean {
+  return spec.length === undefined || ddl.length === undefined || ddl.length >= spec.length;
+}
+
+/** Whether a DECIMAL has the integer digits and the decimal places of another; an omitted scale is 0 */
+function fitsDecimal(spec: ParsedType, ddl: ParsedType): boolean {
+  if (spec.precision === undefined || ddl.precision === undefined) return true;
+  const specScale = spec.scale ?? 0;
+  const ddlScale = ddl.scale ?? 0;
+  return ddlScale >= specScale && ddl.precision - ddlScale >= spec.precision - specScale;
+}
+
 /**
  * Returns true if ddlType can hold all values representable by specType.
  *
  * Containment rules:
- * - Numeric: SMALLINT ⊂ INT ⊂ BIGINT, FLOAT ⊂ DOUBLE
- * - String: CHAR(n) ⊂ VARCHAR(n) ⊂ TEXT (with length comparison)
- * - DECIMAL: precision/scale must be >= spec
+ * - Numeric: SMALLINT ⊂ INT ⊂ BIGINT, FLOAT ⊂ DOUBLE; the parentheses of an integer type are not compared
+ * - String: CHAR ⊂ VARCHAR ⊂ TEXT, and the length must be >= spec where both give one
+ * - DECIMAL (NUMERIC): integer digits (precision - scale) and scale must be >= spec
  * - OpenAPI: integer ⊂ number
  */
 export function isTypeContainedBy(specType: string, ddlType: string): boolean {
@@ -92,20 +112,8 @@ export function isTypeContainedBy(specType: string, ddlType: string): boolean {
   const ddlNorm = normalize(ddl.base);
 
   if (specNorm === ddlNorm) {
-    if (specNorm === 'DECIMAL' || specNorm === 'NUMERIC') {
-      if (spec.precision !== undefined && ddl.precision !== undefined) {
-        if (ddl.precision < spec.precision) return false;
-      }
-      if (spec.scale !== undefined && ddl.scale !== undefined) {
-        if (ddl.scale < spec.scale) return false;
-      }
-      return true;
-    }
-
-    if (spec.length !== undefined && ddl.length !== undefined) {
-      return ddl.length >= spec.length;
-    }
-    return true;
+    if (specNorm === 'DECIMAL') return fitsDecimal(spec, ddl);
+    return INTEGER_TYPES.has(specNorm) || fitsLength(spec, ddl);
   }
 
   const specPositions = findAllChainPositions(spec.base, CONTAINMENT_CHAINS);
@@ -114,7 +122,7 @@ export function isTypeContainedBy(specType: string, ddlType: string): boolean {
   for (const sp of specPositions) {
     for (const dp of ddlPositions) {
       if (sp.chain === dp.chain) {
-        return dp.index >= sp.index;
+        return dp.index >= sp.index && (sp.chain !== STRING_CHAIN || fitsLength(spec, ddl));
       }
     }
   }

@@ -242,3 +242,32 @@ describe('isTypeContainedBy', () => {
     });
   });
 });
+
+describe('isTypeContainedBy: lengths and digits across type names', () => {
+  it.each([
+    ['CHAR(100)', 'VARCHAR(10)'],
+    ['VARCHAR(100)', 'CHAR(10)'],
+    ['CHARACTER(100)', 'CHARACTER VARYING(10)'],
+    ['DECIMAL(10,2)', 'DECIMAL(10,8)'],
+    ['DECIMAL(10,2)', 'DECIMAL(10)'],
+    ['DECIMAL(10)', 'DECIMAL(10,2)'],
+    ['DECIMAL(10,2)', 'NUMERIC(10,8)'],
+  ])('%s does not fit in %s', (spec, ddl) => {
+    expect(isTypeContainedBy(spec, ddl)).toBe(false);
+  });
+
+  it.each([
+    ['DECIMAL(10,2)', 'NUMERIC(10,2)'],
+    ['NUMERIC(10,2)', 'DECIMAL(12,4)'],
+    ['DECIMAL(10)', 'DECIMAL(10,0)'],
+    ['CHAR(10)', 'VARCHAR(10)'],
+    ['CHAR(100)', 'TEXT'],
+    ['CHAR', 'VARCHAR(10)'],
+    ['CHAR(100)', 'VARCHAR'],
+    ['INT(11)', 'BIGINT(8)'],
+    ['INT(11)', 'INT(8)'],
+    ['SMALLINT(6)', 'INTEGER(4)'],
+  ])('%s fits in %s', (spec, ddl) => {
+    expect(isTypeContainedBy(spec, ddl)).toBe(true);
+  });
+});
