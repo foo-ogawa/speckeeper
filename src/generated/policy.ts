@@ -1162,6 +1162,113 @@ export const commandDefinitions = {
       }
     }
   },
+  "ssot.compile-behaviors": {
+    "effects": {
+      "risk_level": "medium",
+      "writes": [
+        {
+          "target": "the directory of --out",
+          "description": "生成した型と検査コード",
+          "overwrite": true,
+          "idempotent": true
+        }
+      ]
+    },
+    "options": [
+      {
+        "name": "root",
+        "schema": {
+          "type": "string",
+          "default": "."
+        }
+      },
+      {
+        "name": "out",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "lang",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "javascript",
+            "go",
+            "rust",
+            "python",
+            "php"
+          ],
+          "default": "javascript"
+        }
+      },
+      {
+        "name": "package",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "leaf-import",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "contract",
+        "schema": {
+          "type": "string"
+        },
+        "repeatable": true
+      },
+      {
+        "name": "validators",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      {
+        "name": "documents",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      {
+        "name": "embed",
+        "schema": {
+          "type": "string"
+        },
+        "repeatable": true
+      },
+      {
+        "name": "embed-text",
+        "schema": {
+          "type": "string"
+        },
+        "repeatable": true
+      },
+      {
+        "name": "check",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    ],
+    "env": {
+      "GEMINI_API_KEY": {
+        "sensitive": true
+      },
+      "OPENAI_API_KEY": {
+        "sensitive": true
+      },
+      "ANTHROPIC_API_KEY": {
+        "sensitive": true
+      }
+    }
+  },
   "ssot.resolve": {
     "effects": {
       "risk_level": "low"

@@ -2,7 +2,7 @@
 
 TypeScript-first specification validation framework — validate design consistency, external SSOT integrity, and traceability with type-safe TypeScript DSL. Supports design lint, external source checks (OpenAPI, DDL, annotations), drift detection, impact analysis, and scaffolding from Mermaid flowcharts.
 
-**Version:** 0.20.2
+**Version:** 0.21.0
 
 ## Table of Contents
 
@@ -25,6 +25,7 @@ TypeScript-first specification validation framework — validate design consiste
   - [review.ingest](#speckeeper-review-ingest)
   - [review.rebaseline](#speckeeper-review-rebaseline)
   - [agents](#speckeeper-agents)
+  - [ssot.compile-behaviors](#speckeeper-ssot-compile-behaviors)
   - [ssot.resolve](#speckeeper-ssot-resolve)
   - [ssot.validate](#speckeeper-ssot-validate)
   - [ssot.generate](#speckeeper-ssot-generate)
@@ -2813,6 +2814,202 @@ x-agent:
   sideEffects:
 
 ```
+
+---
+
+### ssot.compile-behaviors
+
+契約から指定言語の型と検査コードを生成する。
+
+**Usage:**
+
+```
+speckeeper ssot compile-behaviors --out generated --validators
+```
+```
+speckeeper ssot compile-behaviors --lang python --out generated
+```
+
+#### Options
+
+| Option | Aliases | Required | Default | Description |
+|---|---|---|---|---|
+| `--root` | -r | No | `"."` | ssot.config.yaml のあるルート。 |
+| `--out` |  | No |  | 出力ディレクトリ。JavaScript 以外、または契約を指定した場合は必須。 |
+| `--lang` |  | No | `"javascript"` | 生成する言語。 |
+| `--package` |  | No |  | Go の import path、Rust の module path、PHP の名前空間。 |
+| `--leaf-import` |  | No |  | 利用者の Leaf 実装の場所。 |
+| `--contract` | -c | No |  | 生成対象の契約。 |
+| `--validators` |  | No | `false` | JavaScript の検査関数も生成する。 |
+| `--documents` |  | No | `false` | 解決済みの文書を含める。 |
+| `--embed` |  | No |  | 文書として組み込むファイル。 |
+| `--embed-text` |  | No |  | テキストとして組み込むファイル。 |
+| `--check` |  | No | `false` | 書き込まずに生成結果との違いを調べる。 |
+
+#### Exit Codes
+
+**Exit 0:** 生成完了または差分なし。
+
+- **stdout:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `files` | `object[]` | Yes |  |
+  | `files[].path` | `string` | Yes |  |
+  | `files[].status` | `"written" \| "unchanged" \| "drift" \| "removed" \| "skipped"` | Yes | unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content). |
+  | `files[].content` | `string` | No | With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make). |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "status"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "written",
+                "unchanged",
+                "drift",
+                "removed",
+                "skipped"
+              ],
+              "description": "unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content)."
+            },
+            "content": {
+              "type": "string",
+              "description": "With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make)."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 1:** 検査時に差分または不足を検出。
+
+- **stdout:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `files` | `object[]` | Yes |  |
+  | `files[].path` | `string` | Yes |  |
+  | `files[].status` | `"written" \| "unchanged" \| "drift" \| "removed" \| "skipped"` | Yes | unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content). |
+  | `files[].content` | `string` | No | With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make). |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "status"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "written",
+                "unchanged",
+                "drift",
+                "removed",
+                "skipped"
+              ],
+              "description": "unchanged: the file exists with the generated content, or exists and a binding with ifExists: keep keeps it. removed: the file of a binding with skipEmpty was deleted because the rendered content is empty (a check reports drift instead). skipped: the rendered content of a binding with skipEmpty is empty and no file exists, so none is made (also with --check and --content)."
+            },
+            "content": {
+              "type": "string",
+              "description": "With generate --content: the generated content of the file (absent for a file that a binding with skipEmpty does not make)."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
+
+**Exit 2:** 入力または解決のエラー。
+
+- **stderr:** format=`json`
+
+  | Property | Type | Required | Description |
+  |---|---|---|---|
+  | `errors` | `object[]` | Yes |  |
+  | `errors[].code` | `string` | Yes |  |
+  | `errors[].message` | `string` | Yes |  |
+  | `errors[].path` | `string` | No | File path or JSON Pointer that locates the error. |
+
+  <details>
+  <summary>JSON Schema</summary>
+
+  ```json
+  {
+    "type": "object",
+    "required": [
+      "errors"
+    ],
+    "properties": {
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "File path or JSON Pointer that locates the error."
+            }
+          }
+        }
+      }
+    }
+  }
+  ```
+
+  </details>
 
 ---
 

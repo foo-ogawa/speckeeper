@@ -22,6 +22,7 @@ export interface CommandHandlers {
   reviewIngest: (dir: string, options: { config?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
   reviewRebaseline: (options: { config?: string; reason?: string; check?: string[]; target?: string[]; dryRun?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
   agents: (options: { format?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
+  ssotCompileBehaviors: (options: { root?: string; out?: string; lang?: string; package?: string; leafImport?: string; contract?: string[]; validators?: boolean; documents?: boolean; embed?: string[]; embedText?: string[]; check?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
   ssotResolve: (options: { root?: string; contract?: string; instance?: string }, parentOpts: Record<string, unknown>) => Promise<void>;
   ssotValidate: (options: { root?: string; contract?: string[]; strict?: boolean }, parentOpts: Record<string, unknown>) => Promise<void>;
   ssotGenerate: (options: { root?: string; check?: boolean; content?: boolean; renderer?: string[] }, parentOpts: Record<string, unknown>) => Promise<void>;
@@ -410,6 +411,30 @@ export function createProgram(
 
   const __cmd_ssot = program.command("ssot").description("Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates, generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON output of the commands of the same name of ssot-contracts.");
   __cmd_ssot
+    .command("compile-behaviors")
+    .description("契約から指定言語の型と検査コードを生成する。")
+    .option("-r, --root <dir>", "ssot.config.yaml のあるルート。", ".")
+    .option("--out <dir>", "出力ディレクトリ。JavaScript 以外、または契約を指定した場合は必須。")
+    .option("--lang <language>", "生成する言語。", "javascript")
+    .option("--package <name>", "Go の import path、Rust の module path、PHP の名前空間。")
+    .option("--leaf-import <spec>", "利用者の Leaf 実装の場所。")
+    .option("-c, --contract <ref...>", "生成対象の契約。")
+    .option("--validators", "JavaScript の検査関数も生成する。", false)
+    .option("--documents", "解決済みの文書を含める。", false)
+    .option("--embed <glob...>", "文書として組み込むファイル。")
+    .option("--embed-text <glob...>", "テキストとして組み込むファイル。")
+    .option("--check", "書き込まずに生成結果との違いを調べる。", false)
+    .action(async (opts, cmd) => {
+      const globalOpts = cmd.optsWithGlobals();
+      if (globalOpts.introspect) {
+        const policy = deriveCommandPolicy("ssot.compile-behaviors", opts);
+        console.log(JSON.stringify(policy, null, 2));
+        return;
+      }
+      await handlers.ssotCompileBehaviors(opts, globalOpts);
+    });
+
+  __cmd_ssot
     .command("resolve")
     .description("Print the resolved Contract (inheritance expanded) of one Contract, or the composed documents of one Instance file.")
     .option("-r, --root <dir>", "Directory that holds the Contract and Instance files.", ".")
@@ -506,7 +531,7 @@ export function createProgram(
               type: "cli-contracts/extract",
               extractedAt: new Date().toISOString(),
               specVersion: doc.cli_contracts ?? "0.1.0",
-              commands: ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents","speckeeper.ssot.resolve","speckeeper.ssot.validate","speckeeper.ssot.generate","speckeeper.ssot.impact"],
+              commands: ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents","speckeeper.ssot.compile-behaviors","speckeeper.ssot.resolve","speckeeper.ssot.validate","speckeeper.ssot.generate","speckeeper.ssot.impact"],
             };
           }
           Object.assign(out, doc);
@@ -524,7 +549,7 @@ export function createProgram(
             yamlLines.push("extractedAt: " + new Date().toISOString());
             yamlLines.push("spec_version: " + (doc.cli_contracts ?? "0.1.0"));
             yamlLines.push("commands:");
-            for (const id of ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents","speckeeper.ssot.resolve","speckeeper.ssot.validate","speckeeper.ssot.generate","speckeeper.ssot.impact"]) {
+            for (const id of ["speckeeper.init","speckeeper.build","speckeeper.lint","speckeeper.drift","speckeeper.check","speckeeper.new","speckeeper.impact","speckeeper.insights","speckeeper.scaffold","speckeeper.convert","speckeeper.audit-requirements","speckeeper.propose-trace-links","speckeeper.explain-impact","speckeeper.propose-acceptance-criteria","speckeeper.review","speckeeper.review.ingest","speckeeper.review.rebaseline","speckeeper.agents","speckeeper.ssot.compile-behaviors","speckeeper.ssot.resolve","speckeeper.ssot.validate","speckeeper.ssot.generate","speckeeper.ssot.impact"]) {
               yamlLines.push("  - " + id);
             }
           }
