@@ -185,3 +185,17 @@ describe('annotationScanner: the whole ID is read', () => {
     expect(found('// @verifies FR-1, FR-1.2.')).toEqual(['FR-1', 'FR-1.2']);
   });
 });
+
+describe('annotationScanner: a dotted word that is not a spec ID ends the list', () => {
+  const found = (content: string) =>
+    annotationScanner.findSpecIds(content, ['FR-1', 'FR-10', 'FR-1.2'], 'a.ts').map(m => m.specId);
+
+  it('counts neither that word nor the IDs after it', () => {
+    expect(found('// @verifies FR-1 see a.ts FR-10')).toEqual(['FR-1']);
+    expect(found('// @verifies FR-1.2, FR-1.3, FR-10')).toEqual(['FR-1.2']);
+  });
+
+  it('reads on after a dotted spec ID', () => {
+    expect(found('// @verifies FR-1.2, FR-10')).toEqual(['FR-1.2', 'FR-10']);
+  });
+});

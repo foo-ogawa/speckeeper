@@ -278,6 +278,9 @@ export const annotationScanner: SourceScanner = {
               location: `${filePath}:${lineNum}`,
               context: { filePath, line: lineNum },
             });
+          } else if (id.includes('.')) {
+            // Only a spec ID may hold a `.`: a word such as `a.ts` is text after the list, which ends there
+            break;
           }
         }
       }
