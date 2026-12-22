@@ -1181,6 +1181,29 @@ describe('NFR-016, FR-1209 review gate in lint', () => {
     expect(existsSync(recordFile('req-verifiability', 'REQ-001'))).toBe(true);
   });
 
+  it('FR-1209-03 review --prune and lint leave the other YAML files of the review directory', async () => {
+    useProject({ models: [requirementModel([verifiability])], specs: design() });
+    await reviewCommand({}, environment(fakeJudge(noFindings)));
+    const others = [
+      join(project.dir, 'review', 'prompts', 'glossary.yaml'),
+      join(project.dir, 'review', 'req-verifiability', 'notes.yaml'),
+      join(project.dir, 'review', 'req-verifiability', 'broken.yaml'),
+    ];
+    mkdirSync(join(project.dir, 'review', 'prompts'));
+    writeFileSync(others[0], 'term: a\n');
+    writeFileSync(others[1], 'check: req-verifiability\n');
+    writeFileSync(others[2], 'key: [unclosed\n');
+    project.specs = design({ requirements: [{ id: 'REQ-001', description: 'The system exports reports.', relations: [{ type: 'satisfies', target: 'UC-001' }] }] });
+
+    const orphanWarnings = (await gate()).filter(r => r.ruleId === 'REVIEW-003').map(r => r.message);
+    expect(orphanWarnings).toHaveLength(1);
+    expect(orphanWarnings[0]).toContain(join('review', 'req-verifiability', 'REQ-002.yaml'));
+
+    expect(await reviewCommand({ prune: true }, environment(fakeJudge(noFindings)))).toBe(0);
+    expect(existsSync(recordFile('req-verifiability', 'REQ-002'))).toBe(false);
+    expect(others.filter(path => !existsSync(path))).toEqual([]);
+  });
+
   it('FR-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({ target: ['REQ-001'] }, environment(fakeJudge(noFindings), {

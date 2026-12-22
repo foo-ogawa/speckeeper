@@ -342,7 +342,7 @@ export function createProgram(
     .option("--require-judge", "Exit 14 instead of skipping when no LLM credentials are available.", false)
     .option("--allow-api-key", "Allow API-key billing for this run even when review.allowApiKey is false.", false)
     .option("--max-targets <n>", "Judge at most this many targets in this run.")
-    .option("--prune", "Remove records whose check is no longer declared or whose target is no longer selected.", false)
+    .option("--prune", "Remove records whose check is no longer declared or whose target is no longer selected. Other files under the review directory are kept.", false)
     .option("--emit <dir>", "Write the packets of the targets to judge into this directory instead of calling the LLM.")
     .option("-f, --format <format>", "Output format: text, json.", "text")
     .option("--show-prompt", "Output the constructed prompt without calling the LLM API.", false)

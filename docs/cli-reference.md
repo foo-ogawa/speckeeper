@@ -457,7 +457,7 @@ x-agent:
 
 Convert a TS spec data file to YAML format.
 
-Reads a TypeScript spec data file that exports a SpecModule via defineSpecs(), extracts model IDs and spec data, and writes the equivalent YAML file. Supports --dry-run for preview.
+Reads a TypeScript spec data file that exports a SpecModule via defineSpecs(), extracts model IDs and spec data, and writes the equivalent YAML file. An output file that already exists is not overwritten. Supports --dry-run for preview.
 
 **Usage:**
 
@@ -490,7 +490,7 @@ speckeeper convert design/glossary.ts --dry-run
 
 - **stdout:** format=`text`
 
-**Exit 1:** Conversion failed (file not found, invalid module, or write error).
+**Exit 1:** Conversion failed (file not found, invalid module, output file already exists, or write error).
 
 - **stderr:** format=`text`
 
@@ -2663,7 +2663,7 @@ speckeeper review --prune
 | `--require-judge` |  | No | `false` | Exit 14 instead of skipping when no LLM credentials are available. |
 | `--allow-api-key` |  | No | `false` | Allow API-key billing for this run even when review.allowApiKey is false. |
 | `--max-targets` |  | No |  | Judge at most this many targets in this run. |
-| `--prune` |  | No | `false` | Remove records whose check is no longer declared or whose target is no longer selected. |
+| `--prune` |  | No | `false` | Remove records whose check is no longer declared or whose target is no longer selected. Other files under the review directory are kept. |
 | `--emit` |  | No |  | Write the packets of the targets to judge into this directory instead of calling the LLM. |
 | `--format` | -f | No | `"text"` | Output format: text, json. |
 

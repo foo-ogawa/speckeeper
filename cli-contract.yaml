@@ -650,7 +650,8 @@ command_sets:
         description: >-
           Reads a TypeScript spec data file that exports a SpecModule via
           defineSpecs(), extracts model IDs and spec data, and writes the
-          equivalent YAML file. Supports --dry-run for preview.
+          equivalent YAML file. An output file that already exists is not overwritten.
+          Supports --dry-run for preview.
         usage:
           - speckeeper convert design/glossary.ts
           - speckeeper convert design/requirements.ts --output reqs.yaml
@@ -661,7 +662,7 @@ command_sets:
           writes:
             - target: ".yaml output file"
               description: "YAML conversion of the TS spec data"
-              idempotent: true
+              idempotent: false
 
         arguments:
           - name: file
@@ -696,7 +697,7 @@ command_sets:
               format: text
 
           '1':
-            description: Conversion failed (file not found, invalid module, or write error).
+            description: Conversion failed (file not found, invalid module, output file already exists, or write error).
             stderr:
               format: text
 
@@ -1329,7 +1330,9 @@ command_sets:
               minimum: 1
 
           - name: prune
-            description: Remove records whose check is no longer declared or whose target is no longer selected.
+            description: >-
+              Remove records whose check is no longer declared or whose target is no longer selected. Other files
+              under the review directory are kept.
             schema:
               type: boolean
               default: false

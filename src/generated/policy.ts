@@ -496,7 +496,7 @@ export const commandDefinitions = {
         {
           "target": ".yaml output file",
           "description": "YAML conversion of the TS spec data",
-          "idempotent": true
+          "idempotent": false
         }
       ]
     },

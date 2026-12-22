@@ -172,7 +172,7 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper impact <id>` | Analyze change impact for a specific element |
 | `speckeeper new <type>` | Create a new element with auto-generated ID |
 | `speckeeper scaffold` | Generate `_models/` from a Mermaid flowchart |
-| `speckeeper convert <file>` | Convert a TS spec data file to YAML format |
+| `speckeeper convert <file>` | Convert a TS spec data file to YAML format (fails when the output file already exists) |
 
 ### LLM-Powered Commands
 
@@ -292,7 +292,7 @@ npx speckeeper review --show-packet --target REQ-012   # the exact input, no LLM
 npx speckeeper review --emit packets     # hand packets to someone else …
 npx speckeeper review ingest packets     # … and record their results
 npx speckeeper review rebaseline --reason "fixed a typo in the prompt"
-npx speckeeper review --prune            # remove records of checks or targets that are gone
+npx speckeeper review --prune            # remove records of checks or targets that are gone (other files are kept)
 ```
 
 Each packet (role, check prompt, context, output schema) is hashed. A target is judged again only when its packet hash changed — a prompt, a spec in its context, or a file the context read — or, with `gate.judgeChange: stale`, when the configured model changed. `--dry-run` names the changed inputs and the relation path to a changed spec. `rebaseline` accepts a change that cannot affect the verdict without judging again, and records the reason, the changed inputs and the git HEAD in the record.
