@@ -104,6 +104,8 @@ export interface SpeckeeperConfigInput {
   sources?: SourceConfig[];
   /** Per-target LLM review: checks, record directory, adapter, and the lint gate */
   review?: ReviewConfigInput;
+  /** Read the requirements of ssot.config.yaml as specs for `check` and `impact` */
+  ssot?: import('./ssot-specs.js').SsotSettings;
   /** Coverage configuration */
   coverage?: {
     /** Relation types that enable transitive coverage (e.g. ['satisfies']) */

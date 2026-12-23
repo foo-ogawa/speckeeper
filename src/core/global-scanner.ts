@@ -256,13 +256,43 @@ function extractSpecIds(captured: string): string[] {
   return captured.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
 }
 
+/** An annotation and the list of IDs it names */
+const ANNOTATION_SOURCE = `@(?:verifies|implements|traces)\\s+(${SPEC_ID_SOURCE}(?:[,\\s]+${SPEC_ID_SOURCE})*)`;
+
+/** IDs with the form `FR-101` or `FR-101-01` */
+const NUMBERED_ID = /^[A-Z][A-Z0-9]*(-\d+)+$/;
+
+/**
+ * The numbered IDs that annotations name and `known` does not hold. The first word of a list and a word after a comma are IDs; a word after
+ * a space is one only when its prefix is that of a known ID (`@verifies FR-101 UTF-8` names FR-101).
+ */
+export function findUnknownAnnotationIds(content: string, known: Set<string>, filePath: string): { id: string; location: string }[] {
+  const prefixOf = (id: string): string => id.slice(0, id.indexOf('-'));
+  const prefixes = new Set([...known].filter((id) => NUMBERED_ID.test(id)).map(prefixOf));
+  const unknown: { id: string; location: string }[] = [];
+  content.split('\n').forEach((line, index) => {
+    for (const match of line.matchAll(new RegExp(ANNOTATION_SOURCE, 'g'))) {
+      // words at even positions, the separators between them at odd positions
+      const parts = match[1]!.split(/([,\s]+)/);
+      for (let i = 0; i < parts.length; i += 2) {
+        const id = parts[i]!;
+        const listed = i === 0 || parts[i - 1]!.includes(',');
+        if (NUMBERED_ID.test(id) && !known.has(id) && (listed || prefixes.has(prefixOf(id)))) {
+          unknown.push({ id, location: `${filePath}:${index + 1}` });
+        }
+      }
+    }
+  });
+  return unknown;
+}
+
 export const annotationScanner: SourceScanner = {
   findSpecIds(content: unknown, specIds: string[], filePath: string): SourceMatch[] {
     if (typeof content !== 'string') return [];
 
     const specIdSet = new Set(specIds);
     const matches: SourceMatch[] = [];
-    const defaultPattern = new RegExp(`@(?:verifies|implements|traces)\\s+(${SPEC_ID_SOURCE}(?:[,\\s]+${SPEC_ID_SOURCE})*)`, 'g');
+    const defaultPattern = new RegExp(ANNOTATION_SOURCE, 'g');
 
     const lines = content.split('\n');
     for (let lineNum = 1; lineNum <= lines.length; lineNum++) {
@@ -400,12 +430,14 @@ export type LookupKeyMap = Map<string, Record<string, string>>;
  * @param specIds - All known spec IDs
  * @param basePath - Base directory for resolving file paths
  * @param lookupKeyMap - Optional per-spec, per-source-type key overrides
+ * @param onContent - Receives the content of each file that was loaded
  */
 export function runGlobalScan(
   sources: SourceConfig[],
   specIds: string[],
   basePath?: string,
   lookupKeyMap?: LookupKeyMap,
+  onContent?: (content: unknown, filePath: string, source: SourceConfig) => void,
 ): GlobalScanOutput {
   const cwd = basePath ?? process.cwd();
   const result: GlobalScanResult = new Map();
@@ -472,6 +504,8 @@ export function runGlobalScan(
         });
         continue;
       }
+
+      onContent?.(content, relPath, source);
 
       let matches: SourceMatch[];
       try {

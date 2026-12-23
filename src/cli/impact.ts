@@ -5,7 +5,9 @@
  */
 
 import chalk from 'chalk';
-import { loadConfig } from '../utils/config-loader.js';
+import { loadConfig, type LoadedConfig } from '../utils/config-loader.js';
+import { runGlobalScan } from '../core/global-scanner.js';
+import { loadSsotSpecs, type SsotSpecs } from '../core/ssot-specs.js';
 import {
   buildReferenceGraph,
   traverseReferenceGraph,
@@ -35,6 +37,8 @@ export interface ImpactResult {
   target: string;
   targetType: string;
   impactedNodes: ImpactNode[];
+  /** Where annotations name the target and the impacted elements (projects with `ssot`) */
+  locations?: { id: string; relation: string; location: string }[];
 }
 
 // ============================================================================
@@ -63,7 +67,8 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
   console.error('');
   
   try {
-    const graph = buildReferenceGraph(config.specs);
+    const ssot = config.ssot === undefined ? undefined : await loadSsotSpecs(config.rootDir, config.ssot);
+    const graph = buildReferenceGraph(ssot === undefined ? config.specs : withSsotSpecs(config, ssot));
     
     const target = graph.nodes.find(node => node.id === targetId);
     if (!target) {
@@ -75,6 +80,7 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
     console.error(chalk.blue('  Analyzing impact...'));
     const result = analyzeImpact(graph, targetId, target.model, maxDepth, direction);
     
+    if (ssot !== undefined) result.locations = locationsOf([targetId, ...result.impactedNodes.map((n) => n.id)], config, ssot);
     outputImpactResults(result, options);
     
   } catch (error) {
@@ -109,6 +115,25 @@ function analyzeImpact(
   };
 }
 
+/** The specs of the models and the SSOT Instances; an ID that both have is one node */
+function withSsotSpecs(config: LoadedConfig, ssot: SsotSpecs): LoadedConfig['specs'] {
+  const own = new Set((config.specs ?? []).flatMap((entry) => entry.data.map((spec) => (spec as { id: string }).id)));
+  const added = ssot.entries.map((entry) => ({ ...entry, data: entry.data.filter((spec) => !own.has((spec as { id: string }).id)) }));
+  return [...(config.specs ?? []), ...added];
+}
+
+/** The annotation matches of the IDs; a match on an acceptance criterion counts for its requirement */
+function locationsOf(ids: string[], config: LoadedConfig, ssot: SsotSpecs): NonNullable<ImpactResult['locations']> {
+  const wanted = new Map<string, string>(ids.map((id) => [id, id]));
+  for (const requirement of ssot.requirements) {
+    if (wanted.has(requirement.id)) for (const criterion of requirement.criteria) wanted.set(criterion, requirement.id);
+  }
+  const { matches } = runGlobalScan(config.sources ?? [], [...wanted.keys()], config.rootDir);
+  return [...wanted].flatMap(([id, owner]) =>
+    (matches.get(id) ?? []).map((match) => ({ id: owner, relation: match.relation, location: match.location })),
+  );
+}
+
 // ============================================================================
 // Output
 // ============================================================================
@@ -133,6 +158,8 @@ function outputImpactResults(result: ImpactResult, options: ImpactCommandOptions
     return;
   }
   
+  for (const { id, relation, location } of result.locations ?? []) console.log(chalk.gray(`  ${id} ${relation}: ${location}`));
+
   if (result.impactedNodes.length === 0) {
     console.log(chalk.green('  No impacted elements found'));
     return;

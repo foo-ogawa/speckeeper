@@ -50,6 +50,8 @@
 | TEST-083 | Contract value check verification test (values outside what cli-contract.yaml declares are rejected before a command runs) | vitest | 1 |
 | TEST-084 | SSOT Contracts engine verification test (speckeeper ssot gives the output, exit code and written files of ssot-contracts; speckeeper/ssot is the library of the engine) | vitest | 1 |
 | TEST-085 | Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches) | vitest | 6 |
+| TEST-086 | Check and impact with requirements written as SSOT Instances | vitest | 1 |
+| TEST-087 | Contracts of requirements and terms that the package ships | vitest | 1 |
 
 ---
 
@@ -1309,5 +1311,31 @@
 | FR-1004-02 | `FR-1004-02 warns when the path has another method only` | Method mismatch of a match without an operation |
 | FR-1005-01 | `FR-1005-01 does nothing for a mapping with no method` | A mapping that opts into no check evaluates nothing |
 | FR-1005-02 | `FR-1005-02 validates the operation the mapping names` | Response property check of a match without an operation |
+
+---
+
+## TEST-086: Check and impact with requirements written as SSOT Instances
+
+### Test Source
+
+- **Path**: `test/cli/check-ssot.test.ts`
+- **Framework**: vitest
+
+### Verified Requirements
+
+- FR-602
+
+---
+
+## TEST-087: Contracts of requirements and terms that the package ships
+
+### Test Source
+
+- **Path**: `test/ssot/standard-contracts.test.ts`
+- **Framework**: vitest
+
+### Verified Requirements
+
+- FR-1300
 
 ---

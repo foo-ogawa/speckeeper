@@ -1,5 +1,10 @@
 # 変更履歴
 
+## Unreleased
+
+- 要件と用語の Contract を `ssot/standard/` として package に含めました。
+- `speckeeper.config` に `ssot` を書くと、`check` と `impact` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。
+
 ## 0.21.1
 
 - `speckeeper ssot compile-behaviors` を削除しました。従来の `--root` で指定したフォルダに移動し、`npx ssot-contracts compile-behaviors` に残りの引数を渡してください。
