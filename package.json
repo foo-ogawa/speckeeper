@@ -39,7 +39,8 @@
     "!dist/**/*.map",
     "docs",
     "specs",
-    "cli-contract.yaml"
+    "cli-contract.yaml",
+    "ssot/standard"
   ],
   "scripts": {
     "build": "tsup",

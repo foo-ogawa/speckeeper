@@ -2,6 +2,7 @@
 behaviors: ssot/behaviors
 contracts:
   - ssot/contracts
+  - ssot/standard
 instances:
   - files: [ssot/instances/functional-requirement.yaml]
     contract: speckeeper.functional-requirement@1.0.0

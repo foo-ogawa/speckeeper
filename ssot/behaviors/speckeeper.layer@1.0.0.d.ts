@@ -21,30 +21,6 @@ export interface Verdict {
   valid: boolean;
   reason: string;
 }
-export interface Design {
-  id: string;
-  elements: string[];
-  requirements: string[];
-  testRefs: string[];
-  commands: string[];
-  usecases: string[];
-  actors: string[];
-  terms: string[];
-  artifacts: string[];
-  directoryEntries: string[];
-  functionalRequirements: string[];
-  nonfunctionalRequirements: string[];
-  constraints: string[];
-  containers: string[];
-  entities: string[];
-  actorComponents: string[];
-  externalSystems: string[];
-  boundaries: string[];
-  layers: string[];
-  archRelations: string[];
-  coverageThreshold: Int;
-  [key: string]: WireValue;
-}
 export interface Layer {
   id: string;
   level: string;
@@ -67,6 +43,7 @@ export interface Layer {
 }
 export declare class Layer {
   private constructor();
+  static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict;
   static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict;
-  static memberOfDesign(self: Self, designMembers: Design[]): Verdict;
+  static relationNotesAgree(self: Self): Verdict;
 }

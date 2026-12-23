@@ -28,7 +28,9 @@ npm run docs            # aggregate, generate, then embedoc build
 
 `ssot-contracts validate` exits with 1 for a violation of severity error (and, with `--strict`, warning). Without `--strict` it ends with 0 on the warnings of the external checks (a test result file that is not there before the tests ran) and on the items that no test covers.
 
-An Instance that the aggregate Instance does not list, and a relation whose two forms (`<type>Targets` and `relationNotes`) disagree, are violations (`memberOfDesign`, `relationNotesAgree`).
+An Instance that the aggregate Instance does not list is found by regenerating the aggregate (CI compares it with the committed file). A relation whose two forms (`<type>Targets` and `relationNotes`) disagree is a violation (`relationNotesAgree`).
+
+`ssot/standard/` holds the Contracts of requirements and terms that the package ships for other projects (`contracts: [node_modules/speckeeper/ssot/standard]`). They use no Leaf; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 
 One binding of `generate` writes one file, so each entity has a binding and a Renderer Contract (`ssot/renderers/export-entity-schema-<ID>.yaml`) for `specs/schemas/entities/<ID>.json`; `test/ssot/ssot-contracts.test.ts` fails for an entity Instance without one. When an entity is deleted, delete its binding in `ssot.config.yaml`, its Renderer Contract and its template, and the file `specs/schemas/entities/<ID>.json`; a binding that remains writes an empty file for the deleted entity.
 

@@ -190,6 +190,18 @@ behaviors:
           ? { valid: true, reason: "" }
           : { valid: false, reason: "coverage below the threshold: " + listed };
       }
+  functionalRequirementsImplementedByContainer:
+    kind: invariant
+    severity: warning
+    description: 機能要件を、いずれかのコンテナが implements で参照している（speckeeper の Container の coverageChecker）。
+    source: |
+      @behavior static functionalRequirementsImplementedByContainer(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[]): Verdict {
+        const missing: string[] = functionalRequirements.filter((r) => !containers.some((c) => c.implementsTargets.includes(r.id))).map((r) => r.id);
+        const listed: string = missing.join(", ");
+        return missing.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "no Container implements the functional requirements: " + listed };
+      }
   phaseWorkflow:
     kind: operation
     description: ユースケースを段階（REQ から CI の順）ごとにまとめる（embedoc の model_data usecase phase-workflow の入力）。
