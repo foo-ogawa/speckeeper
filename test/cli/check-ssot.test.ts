@@ -1,7 +1,7 @@
 /**
  * `speckeeper check` and `speckeeper impact` with the requirements written as SSOT Instances (`ssot` of the config).
  *
- * Test design (RULE-WORKER-16):
+ * Test design:
  *  - Question 1: are the requirements of ssot.config.yaml tied to the annotations of TypeScript, Go, Python, PHP and Rust sources and to a JUnit
  *    report? Source: the requirement that specifications in YAML are traceable to implementations and tests. Method: a project with one
  *    requirement per language passes; a failed testcase, a missing report and an annotation of an unknown ID each fail the run.
@@ -138,6 +138,16 @@ describe('FR-602: check and impact with the requirements of ssot.config.yaml', {
     expect(result.impactedNodes.map((n) => n.id)).toEqual(['FR-102']);
     expect(result.locations).toContainEqual({ id: 'FR-102', relation: 'verifiedBy', location: 'test/b_test.go:1' });
     expect(result.locations).toContainEqual({ id: 'FR-101', relation: 'implements', location: 'src/a.ts:1' });
+  });
+
+  it('impact keeps the relations of an Instance whose ID a spec of a model also has', async () => {
+    project({});
+    requirements();
+    const config = await import('../../src/utils/config-loader.js');
+    const loaded = await config.loadConfig();
+    vi.spyOn(config, 'loadConfig').mockResolvedValue({ ...loaded, specs: [{ model: { id: 'm', register: () => {} }, data: [{ id: 'FR-102' }] }] });
+    await impactCommand('FR-101', { format: 'json' });
+    expect((JSON.parse(output.join('\n')) as { impactedNodes: { id: string }[] }).impactedNodes.map((n) => n.id)).toEqual(['FR-102']);
   });
 
   it('without `ssot` the words between the IDs of an annotation are skipped and no ID is unknown', async () => {

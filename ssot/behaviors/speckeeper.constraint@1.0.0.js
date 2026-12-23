@@ -26,43 +26,43 @@ class Pure$Direct {
         const unknown = self.relationNotes.filter((n) => !types.includes(n.type)).map((n) => "note of the unknown type " + n.type + " to " + n.target);
         const implementsNoted = self.relationNotes.filter((n) => n.type === "implements").map((n) => n.target);
         const implementsDiffers = self.implementsTargets.length !== implementsNoted.length || self.implementsTargets.some((id) => !implementsNoted.includes(id)) || implementsNoted.some((id) => !self.implementsTargets.includes(id))
-            ? "implementsTargets and the notes of type implements differ"
+            ? "implementsTargets [" + self.implementsTargets.join(",") + "] and the notes of type implements [" + implementsNoted.join(",") + "] differ"
             : "";
         const satisfiesNoted = self.relationNotes.filter((n) => n.type === "satisfies").map((n) => n.target);
         const satisfiesDiffers = self.satisfiesTargets.length !== satisfiesNoted.length || self.satisfiesTargets.some((id) => !satisfiesNoted.includes(id)) || satisfiesNoted.some((id) => !self.satisfiesTargets.includes(id))
-            ? "satisfiesTargets and the notes of type satisfies differ"
+            ? "satisfiesTargets [" + self.satisfiesTargets.join(",") + "] and the notes of type satisfies [" + satisfiesNoted.join(",") + "] differ"
             : "";
         const refinesNoted = self.relationNotes.filter((n) => n.type === "refines").map((n) => n.target);
         const refinesDiffers = self.refinesTargets.length !== refinesNoted.length || self.refinesTargets.some((id) => !refinesNoted.includes(id)) || refinesNoted.some((id) => !self.refinesTargets.includes(id))
-            ? "refinesTargets and the notes of type refines differ"
+            ? "refinesTargets [" + self.refinesTargets.join(",") + "] and the notes of type refines [" + refinesNoted.join(",") + "] differ"
             : "";
         const verifiesNoted = self.relationNotes.filter((n) => n.type === "verifies").map((n) => n.target);
         const verifiesDiffers = self.verifiesTargets.length !== verifiesNoted.length || self.verifiesTargets.some((id) => !verifiesNoted.includes(id)) || verifiesNoted.some((id) => !self.verifiesTargets.includes(id))
-            ? "verifiesTargets and the notes of type verifies differ"
+            ? "verifiesTargets [" + self.verifiesTargets.join(",") + "] and the notes of type verifies [" + verifiesNoted.join(",") + "] differ"
             : "";
         const verifiedByNoted = self.relationNotes.filter((n) => n.type === "verifiedBy").map((n) => n.target);
         const verifiedByDiffers = self.verifiedByTargets.length !== verifiedByNoted.length || self.verifiedByTargets.some((id) => !verifiedByNoted.includes(id)) || verifiedByNoted.some((id) => !self.verifiedByTargets.includes(id))
-            ? "verifiedByTargets and the notes of type verifiedBy differ"
+            ? "verifiedByTargets [" + self.verifiedByTargets.join(",") + "] and the notes of type verifiedBy [" + verifiedByNoted.join(",") + "] differ"
             : "";
         const dependsOnNoted = self.relationNotes.filter((n) => n.type === "dependsOn").map((n) => n.target);
         const dependsOnDiffers = self.dependsOnTargets.length !== dependsOnNoted.length || self.dependsOnTargets.some((id) => !dependsOnNoted.includes(id)) || dependsOnNoted.some((id) => !self.dependsOnTargets.includes(id))
-            ? "dependsOnTargets and the notes of type dependsOn differ"
+            ? "dependsOnTargets [" + self.dependsOnTargets.join(",") + "] and the notes of type dependsOn [" + dependsOnNoted.join(",") + "] differ"
             : "";
         const usesNoted = self.relationNotes.filter((n) => n.type === "uses").map((n) => n.target);
         const usesDiffers = self.usesTargets.length !== usesNoted.length || self.usesTargets.some((id) => !usesNoted.includes(id)) || usesNoted.some((id) => !self.usesTargets.includes(id))
-            ? "usesTargets and the notes of type uses differ"
+            ? "usesTargets [" + self.usesTargets.join(",") + "] and the notes of type uses [" + usesNoted.join(",") + "] differ"
             : "";
         const includesNoted = self.relationNotes.filter((n) => n.type === "includes").map((n) => n.target);
         const includesDiffers = self.includesTargets.length !== includesNoted.length || self.includesTargets.some((id) => !includesNoted.includes(id)) || includesNoted.some((id) => !self.includesTargets.includes(id))
-            ? "includesTargets and the notes of type includes differ"
+            ? "includesTargets [" + self.includesTargets.join(",") + "] and the notes of type includes [" + includesNoted.join(",") + "] differ"
             : "";
         const tracesNoted = self.relationNotes.filter((n) => n.type === "traces").map((n) => n.target);
         const tracesDiffers = self.tracesTargets.length !== tracesNoted.length || self.tracesTargets.some((id) => !tracesNoted.includes(id)) || tracesNoted.some((id) => !self.tracesTargets.includes(id))
-            ? "tracesTargets and the notes of type traces differ"
+            ? "tracesTargets [" + self.tracesTargets.join(",") + "] and the notes of type traces [" + tracesNoted.join(",") + "] differ"
             : "";
         const relatedToNoted = self.relationNotes.filter((n) => n.type === "relatedTo").map((n) => n.target);
         const relatedToDiffers = self.relatedToTargets.length !== relatedToNoted.length || self.relatedToTargets.some((id) => !relatedToNoted.includes(id)) || relatedToNoted.some((id) => !self.relatedToTargets.includes(id))
-            ? "relatedToTargets and the notes of type relatedTo differ"
+            ? "relatedToTargets [" + self.relatedToTargets.join(",") + "] and the notes of type relatedTo [" + relatedToNoted.join(",") + "] differ"
             : "";
         const differing = [implementsDiffers, satisfiesDiffers, refinesDiffers, verifiesDiffers, verifiedByDiffers, dependsOnDiffers, usesDiffers, includesDiffers, tracesDiffers, relatedToDiffers].filter((problem) => problem !== "");
         const problems = [...unknown, ...differing];
@@ -108,6 +108,6 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:64f3547fc69f517ad7ffedc65f4343bd4f5eb5520bae9bf5abdeaf9ec11662bf";
+export const digest = "sha256:d69ce2e75f42d6661db4c00520210608b73f5a88791ccb375ba9b095a3e7ad08";
 export const className = "Constraint";
-export const methods = [{"method":"relationLevel","behavior":"relationLevel","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:04bc300e5f382b26bdaa0f0568ec9aff3bf6ef4d5c2ff89a9ce8e5aeb95d7540"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets"],"path":"ssot/standard/element.contract.yaml#/behaviors/relationLevel"},{"method":"noOrphan","behavior":"noOrphan","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:04bc300e5f382b26bdaa0f0568ec9aff3bf6ef4d5c2ff89a9ce8e5aeb95d7540"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets","implementsSources","satisfiesSources","refinesSources","verifiesSources","verifiedBySources","dependsOnSources","usesSources","includesSources","tracesSources","relatedToSources"],"path":"ssot/standard/element.contract.yaml#/behaviors/noOrphan"},{"method":"relationNotesAgree","behavior":"relationNotesAgree","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:04bc300e5f382b26bdaa0f0568ec9aff3bf6ef4d5c2ff89a9ce8e5aeb95d7540"},"relations":[],"path":"ssot/standard/element.contract.yaml#/behaviors/relationNotesAgree"},{"method":"acceptanceCriteriaMin1","behavior":"acceptanceCriteriaMin1","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.requirement","version":"1.0.0","digest":"sha256:802416e593757cac210725f6ade1ba5143e255552b8ba1fa8ad402df98a50769"},"relations":[],"path":"ssot/standard/requirement.contract.yaml#/behaviors/acceptanceCriteriaMin1"},{"method":"acceptanceCriteriaIdFormat","behavior":"acceptanceCriteriaIdFormat","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"speckeeper.requirement","version":"1.0.0","digest":"sha256:802416e593757cac210725f6ade1ba5143e255552b8ba1fa8ad402df98a50769"},"relations":[],"path":"ssot/standard/requirement.contract.yaml#/behaviors/acceptanceCriteriaIdFormat"},{"method":"reqIdFormat","behavior":"reqIdFormat","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"speckeeper.constraint","version":"1.0.0","digest":"sha256:be431d495fa0dedbb4bbc00be096955b1f9c50e9b46f73092a5405a3b842a208"},"relations":[],"path":"ssot/standard/constraint.contract.yaml#/behaviors/reqIdFormat"},{"method":"hasRationale","behavior":"hasRationale","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.requirement","version":"1.0.0","digest":"sha256:802416e593757cac210725f6ade1ba5143e255552b8ba1fa8ad402df98a50769"},"relations":[],"path":"ssot/standard/requirement.contract.yaml#/behaviors/hasRationale"}];
+export const methods = [{"method":"relationLevel","behavior":"relationLevel","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:11bfd1e9b3deea4841fa23c61a8e26d1193074df06915144ea2638704536a3fc"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets"],"path":"ssot/standard/element.contract.yaml#/behaviors/relationLevel"},{"method":"noOrphan","behavior":"noOrphan","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:11bfd1e9b3deea4841fa23c61a8e26d1193074df06915144ea2638704536a3fc"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets","implementsSources","satisfiesSources","refinesSources","verifiesSources","verifiedBySources","dependsOnSources","usesSources","includesSources","tracesSources","relatedToSources"],"path":"ssot/standard/element.contract.yaml#/behaviors/noOrphan"},{"method":"relationNotesAgree","behavior":"relationNotesAgree","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:11bfd1e9b3deea4841fa23c61a8e26d1193074df06915144ea2638704536a3fc"},"relations":[],"path":"ssot/standard/element.contract.yaml#/behaviors/relationNotesAgree"},{"method":"acceptanceCriteriaMin1","behavior":"acceptanceCriteriaMin1","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.requirement","version":"1.0.0","digest":"sha256:802416e593757cac210725f6ade1ba5143e255552b8ba1fa8ad402df98a50769"},"relations":[],"path":"ssot/standard/requirement.contract.yaml#/behaviors/acceptanceCriteriaMin1"},{"method":"acceptanceCriteriaIdFormat","behavior":"acceptanceCriteriaIdFormat","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"speckeeper.requirement","version":"1.0.0","digest":"sha256:802416e593757cac210725f6ade1ba5143e255552b8ba1fa8ad402df98a50769"},"relations":[],"path":"ssot/standard/requirement.contract.yaml#/behaviors/acceptanceCriteriaIdFormat"},{"method":"reqIdFormat","behavior":"reqIdFormat","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"speckeeper.constraint","version":"1.0.0","digest":"sha256:be431d495fa0dedbb4bbc00be096955b1f9c50e9b46f73092a5405a3b842a208"},"relations":[],"path":"ssot/standard/constraint.contract.yaml#/behaviors/reqIdFormat"},{"method":"hasRationale","behavior":"hasRationale","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.requirement","version":"1.0.0","digest":"sha256:802416e593757cac210725f6ade1ba5143e255552b8ba1fa8ad402df98a50769"},"relations":[],"path":"ssot/standard/requirement.contract.yaml#/behaviors/hasRationale"}];

@@ -1,7 +1,7 @@
 /**
  * The Contracts that the package ships for other projects (ssot/standard).
  *
- * Test design (RULE-WORKER-16):
+ * Test design:
  *  - Question: can a project that has only these Contracts (no other Contract, no Leaf) validate its requirements and terms, and do the checks of the
  *    relations still fail it? Source: the package ships ssot/standard and nothing else of ssot/. Method: a project with a copy of ssot/standard under
  *    node_modules passes (exit code 0), and each violation put into it is reported by the Behavior that guards it.
