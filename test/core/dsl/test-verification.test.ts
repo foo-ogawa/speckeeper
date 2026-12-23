@@ -220,3 +220,14 @@ describe('FR-107-04: native annotations and JUnit XML', () => {
     expect(parseTestResults(path, ids)).toEqual({ found: false, passed: [], failed: [], notFound: ids });
   });
 });
+
+it('FR-107-04 counts a failure even when the test prefix differs in case', () => {
+  const path = join(tempDir, 'mixed.xml');
+  writeFileSync(path, `<testsuite>
+    <testcase name="Test_FR_001"/>
+    <testcase name="TEST_fr_001__rejects_empty"><failure/></testcase>
+  </testsuite>`);
+  expect(parseTestResults(path, ['FR-001'])).toEqual({
+    found: true, passed: [], failed: ['FR-001'], notFound: [],
+  });
+});
