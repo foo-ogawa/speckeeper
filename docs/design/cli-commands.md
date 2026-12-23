@@ -25,7 +25,6 @@
 | ssot.validate | Validate every Instance of ssot.config.yaml against its resolved Schema and all invariants |
 | ssot.generate | Run the Renderer Contracts of ssot.config.yaml and write the generated files |
 | ssot.impact | List the Instances affected by a change of one Instance, following Relations in reverse |
-| ssot.compile-behaviors | 契約から型と検査コードを生成する |
 
 ---
 
@@ -890,47 +889,5 @@ speckeeper ssot impact --target speckeeper.functional-requirement:FR-100
 |------|-------------|
 | 0 | The affected Instances were listed |
 | 2 | Input error or resolution error |
-
----
-
-## CMD-SSOT-COMPILE-BEHAVIORS: ssot.compile-behaviors
-
-契約から型と検査コードを生成する
-
-### Usage
-
-```bash
-speckeeper ssot.compile-behaviors [options]
-```
-
-### Parameters
-
-| Name | Kind | Type | Required | Default | Description |
-|------|------|------|----------|---------|-------------|
-| -r, --root | option | path |  | . | 契約のルート |
-| --out | option | path |  | - | 出力先 |
-| --lang | option | enum (javascript, go, rust, python, php) |  | javascript | 生成言語 |
-| --package | option | string |  | - | 生成先のパッケージ名または名前空間 |
-| --leaf-import | option | string |  | - | Leaf 実装の場所 |
-| -c, --contract | option | array |  | - | 対象契約 |
-| --validators | option | boolean |  | false | 検査関数を含める |
-| --documents | option | boolean |  | false | 文書を含める |
-| --embed | option | array |  | - | 組み込む文書 |
-| --embed-text | option | array |  | - | 組み込むテキスト |
-| --check | option | boolean |  | false | 書き込まずに差分を確認する |
-
-### Examples
-
-```bash
-speckeeper ssot compile-behaviors --lang python --out generated
-```
-
-### Exit Codes
-
-| Code | Description |
-|------|-------------|
-| 0 | 生成完了または差分なし |
-| 1 | 生成結果と差分あり |
-| 2 | 入力または解決のエラー |
 
 ---

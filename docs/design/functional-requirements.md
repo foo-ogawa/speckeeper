@@ -1154,5 +1154,5 @@ The users of the ssot-contracts CLI and library move to speckeeper, which receiv
 
 ### Acceptance Criteria
 
-- **FR-1300-01**: speckeeper ssot resolve, validate, generate, compile-behaviors and impact give the stdout, stderr, exit code and written files of the ssot-contracts commands of the same name [test]
+- **FR-1300-01**: speckeeper ssot resolve, validate, generate and impact give the stdout, stderr, exit code and written files of the ssot-contracts commands of the same name [test]
 - **FR-1300-02**: speckeeper/ssot exports the engine functions with the sources and ResolveError of the same engine [test]
