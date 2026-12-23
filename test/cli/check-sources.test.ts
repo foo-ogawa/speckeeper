@@ -258,6 +258,17 @@ describe('FR-604: check --coverage fails when it measures nothing or too little'
     expect(process.exitCode).toBe(1);
   });
 
+  it('counts only the IDs of the models as directly covered', async () => {
+    useConfig([OPENAPI_SPEC_ID, 'API-002', 'API-003']);
+    const config = await mockedLoadConfig();
+    const scanner = { findSpecIds: () => [{ specId: 'OTHER-1', location: 'api/orders.yaml' }] };
+    mockedLoadConfig.mockResolvedValue({ ...config, sources: [...config.sources!, { type: 'custom', paths: ['api/*.yaml'], relation: 'implements', scanner }] });
+
+    await checkCommand(undefined, { coverage: true });
+
+    expect(output()).toContain('Transitive coverage 33% is below the 80% threshold (1/3)');
+  });
+
   it('passes when transitive coverage meets the configured threshold', async () => {
     useConfig([OPENAPI_SPEC_ID, 'API-002', 'API-003'], 33);
 

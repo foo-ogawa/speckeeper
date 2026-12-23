@@ -4,6 +4,7 @@
 
 - 要件と用語の Contract を `ssot/standard/` として package に含めました。
 - `speckeeper.config` に `ssot` を書くと、`check` と `impact` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。
+- `check --coverage` の推移的な網羅率の直接の件数は、モデルにある ID だけを数えます。前の版は、モデルに無い ID を数えて高く出ていました。上げた後に数字が下がる事があります。
 
 ## 0.21.1
 
