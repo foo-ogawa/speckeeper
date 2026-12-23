@@ -163,7 +163,8 @@ export async function checkCommand(
     }
 
     // Compute transitive coverage if configured
-    const directlyCovered = new Set(matches.keys());
+    // Only model spec IDs count; a custom scanner may return IDs that are not in the model
+    const directlyCovered = new Set([...matches.keys()].filter(id => specIdToModel.has(id)));
     let coveredSet = directlyCovered;
 
     if (transitiveRelations.length > 0) {
