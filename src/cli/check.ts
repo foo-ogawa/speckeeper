@@ -181,8 +181,8 @@ export async function checkCommand(
     }
 
     // Compute transitive coverage if configured
-    // The scan also holds the IDs of the SSOT Instances, which the coverage of the models does not count
-    const directlyCovered = new Set(ssot === undefined ? matches.keys() : [...matches.keys()].filter((id) => specIdToModel.has(id)));
+    // The coverage counts the specs of the models only: a scanner may return other IDs, and the scan holds the IDs of the SSOT Instances
+    const directlyCovered = new Set([...matches.keys()].filter((id) => specIdToModel.has(id)));
     let coveredSet = directlyCovered;
 
     if (transitiveRelations.length > 0) {
