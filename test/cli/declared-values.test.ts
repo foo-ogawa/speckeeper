@@ -232,6 +232,28 @@ function speckeeper(args: string[], options: { cwd?: string; input?: string } = 
 
 const impactJson = JSON.stringify({ target: 'FR-100', targetType: 'functional-requirement', impactedNodes: [] });
 
+describe('several values after one repeated option', () => {
+  it.each([
+    [['review', '--dry-run', '--check', 'a', 'b'], '--check', 1],
+    [['review', 'rebaseline', '--reason', 'r', '--target=a', 'b'], '--target', 1],
+    [['ssot', 'validate', '-c', 'a', 'b'], '--contract', 2],
+    [['ssot', 'impact', '--target', 'x:y', '--relation', 'a', 'b'], '--relation', 2],
+  ])('%j is rejected, not run without the second value, and says how to repeat the option', (argv, option, exit) => {
+    const result = speckeeper(argv);
+    expect(result.status).toBe(exit);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toBe(
+      `error: too many arguments\n${option} takes one value each time; repeat it for more values: ${option} <value> ${option} <value>\n`,
+    );
+  }, 150_000);
+
+  it('an argument too many without a repeated option gets no hint', () => {
+    const result = speckeeper(['lint', 'extra']);
+    expect(result.stderr).toBe('error: too many arguments\n');
+    expect(result.status).toBe(1);
+  }, 150_000);
+});
+
 describe('NFR-014: the CLI rejects a value outside what the contract declares', () => {
   it('NFR-014-02 impact --depth abc ends with exit 1 and names --depth', () => {
     const result = speckeeper(['impact', 'FR-100', '--depth', 'abc']);

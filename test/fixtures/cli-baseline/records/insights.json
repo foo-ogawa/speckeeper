@@ -119,5 +119,30 @@
         ""
       ]
     }
+  ],
+  "--config relative to --project-root": [
+    {
+      "run": "insights --project-root .. --config speckeeper.config.ts",
+      "exit": 0,
+      "stdout": [
+        "{\"source\":\"speckeeper\",\"sourceVersion\":\"<VERSION>\",\"generatedAt\":\"<TIME>\",\"edges\":[{\"from\":\"REQ-001\",\"to\":\"UC-001\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-001 --[satisfies]--> UC-001\"}]},{\"from\":\"REQ-002\",\"to\":\"REQ-001\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[dependsOn]--> REQ-001\"}]},{\"from\":\"REQ-002\",\"to\":\"UC-999\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[satisfies]--> UC-999\"}]},{\"from\":\"REQ-004\",\"to\":\"REQ-005\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-004 --[dependsOn]--> REQ-005\"}]},{\"from\":\"REQ-005\",\"to\":\"REQ-004\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-005 --[dependsOn]--> REQ-004\"}]}]}",
+        ""
+      ],
+      "stderr": []
+    },
+    {
+      "run": "insights --project-root .. --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Insights export failed: Error: Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "  [cause]: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "    code: 'ERR_MODULE_NOT_FOUND',",
+        "    url: 'file://<PROJECT>/missing.ts'",
+        "  }",
+        "}",
+        ""
+      ]
+    }
   ]
 }

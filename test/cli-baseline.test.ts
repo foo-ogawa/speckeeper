@@ -261,6 +261,10 @@ const cases: Record<string, Case[]> = {
     one('a project without specs', 'insights', { project: 'empty' }),
     one('--format outside the enum', 'insights --format xml'),
     one('--config of a file that does not exist', 'insights --config missing.ts'),
+    sequence('--config relative to --project-root', 'app', [
+      { line: 'insights --project-root .. --config speckeeper.config.ts', cwd: 'design' },
+      { line: 'insights --project-root .. --config missing.ts', cwd: 'design' },
+    ]),
   ],
   scaffold: [
     one('--dry-run', 'scaffold --source flow.md --dry-run', { setup: (directory) => cpSync(join(fixtures, 'scaffold'), directory, { recursive: true }) }),
