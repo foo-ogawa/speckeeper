@@ -118,6 +118,7 @@ const handlers: CommandHandlers = {
     }
   },
   // The commands of SSOT Contracts load ssot-contracts only when one of them runs.
+  ssotCompileBehaviors: async (opts) => (await import('../ssot/commands.js')).ssotCompileBehaviors(opts),
   ssotResolve: async (opts) => (await import('../ssot/commands.js')).ssotResolve(opts),
   ssotValidate: async (opts) => (await import('../ssot/commands.js')).ssotValidate(opts),
   ssotGenerate: async (opts) => (await import('../ssot/commands.js')).ssotGenerate(opts),

@@ -1552,3 +1552,41 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes: []
+---
+id: CMD-SSOT-COMPILE-BEHAVIORS
+level: L3
+name: ssot.compile-behaviors
+description: 契約から型と検査コードを生成する
+componentId: COMP-CLI
+globalParameters: []
+parameters:
+  - { kind: option, name: root, alias: r, type: path, description: 契約のルート, required: false, default: "." }
+  - { kind: option, name: out, type: path, description: 出力先, required: false }
+  - { kind: option, name: lang, type: enum, choices: [javascript, go, rust, python, php], description: 生成言語, required: false, default: javascript }
+  - { kind: option, name: package, type: string, description: 生成先のパッケージ名または名前空間, required: false }
+  - { kind: option, name: leaf-import, type: string, description: Leaf 実装の場所, required: false }
+  - { kind: option, name: contract, alias: c, type: array, description: 対象契約, required: false }
+  - { kind: option, name: validators, type: boolean, description: 検査関数を含める, required: false, default: "false" }
+  - { kind: option, name: documents, type: boolean, description: 文書を含める, required: false, default: "false" }
+  - { kind: option, name: embed, type: array, description: 組み込む文書, required: false }
+  - { kind: option, name: embed-text, type: array, description: 組み込むテキスト, required: false }
+  - { kind: option, name: check, type: boolean, description: 書き込まずに差分を確認する, required: false, default: "false" }
+subCommands: []
+relatedRequirements: [FR-1300]
+examples:
+  - speckeeper ssot compile-behaviors --lang python --out generated
+exitCodes:
+  - { code: 0, description: 生成完了または差分なし }
+  - { code: 1, description: 生成結果と差分あり }
+  - { code: 2, description: 入力または解決のエラー }
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

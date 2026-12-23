@@ -293,6 +293,27 @@ export type AgentsExitResult =
   { exitCode: 0; stdout: unknown }
   | { exitCode: 1; stderr: unknown };
 
+export interface SsotCompileBehaviorsOptions {
+  root?: string;
+  out?: string;
+  lang?: "javascript" | "go" | "rust" | "python" | "php";
+  package?: string;
+  leafImport?: string;
+  contract?: string;
+  validators?: boolean;
+  documents?: boolean;
+  embed?: string;
+  embedText?: string;
+  check?: boolean;
+}
+
+export type SsotCompileBehaviorsExitCode = 0 | 1 | 2;
+
+export type SsotCompileBehaviorsExitResult =
+  { exitCode: 0; stdout: { files: { path: string; status: "written" | "unchanged" | "drift" | "removed" | "skipped"; content?: string }[] } }
+  | { exitCode: 1; stdout: { files: { path: string; status: "written" | "unchanged" | "drift" | "removed" | "skipped"; content?: string }[] } }
+  | { exitCode: 2; stderr: { errors: { code: string; message: string; path?: string }[] } };
+
 export interface SsotResolveOptions {
   root?: string;
   contract?: string;

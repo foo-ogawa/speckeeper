@@ -1,0 +1,8 @@
+id: demo.order
+version: 1.0.0
+typeName: Order
+schema:
+  type: object
+  required: [count]
+  properties:
+    count: { type: integer, minimum: 1 }

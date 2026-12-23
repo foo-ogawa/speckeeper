@@ -1277,7 +1277,7 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1300-01 | `FR-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts` | Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command |
+| FR-1300-01 | `FR-1300-01 speckeeper ssot (resolve|validate|generate|compile-behaviors|impact) gives what ssot-contracts` | Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command |
 | FR-1300-02 | `FR-1300-02 each export is the one of ssot-contracts` | speckeeper/ssot exports the functions, sources and ResolveError of the engine |
 
 ---

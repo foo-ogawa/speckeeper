@@ -9,6 +9,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { globSync } from '../../utils/glob.js';
+import { annotationScanner } from '../global-scanner.js';
+import { parseJUnit } from './junit.js';
 import { specIdInFileNameSource, specIdInTitleSource } from '../spec-id.js';
 
 /** A spec ID paired with the test case name pattern that covers it */
@@ -26,7 +28,7 @@ export interface TestVerificationInput {
   specIds: string[];
   /** Patterns that must match a test case name */
   testCasePatterns?: TestCasePatternInput[];
-  /** Path of the framework's result JSON */
+  /** Path of the framework's JSON or JUnit XML report */
   resultPath?: string;
   /** Directory the paths resolve against; defaults to the working directory */
   basePath?: string;
@@ -88,14 +90,16 @@ function specIdsNamedIn(content: string, specIds: string[]): Set<string> {
 }
 
 /**
- * Test result parsing: read the framework's JSON report and classify each spec ID.
+ * Test result parsing: read the framework's JSON or JUnit XML report and classify each spec ID.
  * A report that cannot be read or parsed is reported as not found rather than as
  * a pass, so a missing report never looks like a green run.
  */
 export function parseTestResults(resultPath: string, specIds: string[]): TestResultSummary {
   let report: FrameworkResultFile;
   try {
-    report = JSON.parse(readFileSync(resultPath, 'utf-8')) as FrameworkResultFile;
+    const text = readFileSync(resultPath, 'utf-8');
+    if (text.trimStart().startsWith('<')) return parseJUnit(text, specIds);
+    report = JSON.parse(text) as FrameworkResultFile;
   } catch {
     return { found: false, passed: [], failed: [], notFound: [...specIds] };
   }
@@ -153,8 +157,10 @@ export function verifyTests(input: TestVerificationInput): TestVerificationResul
       continue;
     }
 
-    for (const specId of specIdsNamedIn(content, input.specIds)) {
-      mentioned.add(specId);
+    if (/\.(go|py|php|rs)$/.test(file)) {
+      for (const match of annotationScanner.findSpecIds(content, input.specIds, file)) mentioned.add(match.specId);
+    } else {
+      for (const id of specIdsNamedIn(content, input.specIds)) mentioned.add(id);
     }
 
     for (const pattern of patterns) {

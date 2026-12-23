@@ -2375,7 +2375,7 @@ verifiesRequirements:
   - FR-1300
 testCasePatterns:
   - acceptanceCriteriaId: FR-1300-01
-    pattern: FR-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts
+    pattern: FR-1300-01 speckeeper ssot (resolve|validate|generate|compile-behaviors|impact) gives what ssot-contracts
     description: Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command
   - acceptanceCriteriaId: FR-1300-02
     pattern: FR-1300-02 each export is the one of ssot-contracts

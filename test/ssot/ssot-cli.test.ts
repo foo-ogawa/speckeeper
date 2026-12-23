@@ -7,16 +7,18 @@
  *    change of the output or the exit code).
  *  - Why the method answers it: both call the same ssot-contracts library, so a difference can only come from the layer of the CLI that
  *    speckeeper adds (the options handed over, the exit code, the format of the output, `--root`). The invocations cover every option of
- *    the four commands and every exit code they declare.
+ *    the original four commands and the generation and error paths of compile-behaviors.
  *  - Criterion: stdout, stderr and the exit code are equal byte for byte, and so are the trees of the files that `generate` writes.
  *  - The input: the design of this repository (ssot.config.yaml, ssot/) and copies of it with one change, run with the repository as the
  *    working directory and the copy as `--root` (test/support/ssot-project.ts). The bundle (dist/speckeeper.bundle.mjs) is the CLI.
- *  - Not compared: the wording of a usage error, which the two parsers of the command line word differently; its exit code is asserted.
+ *  - For the original four commands, not compared: the wording of a usage error, which the two parsers of the command line word differently; its exit code is asserted.
  *  - Question 2: does speckeeper/ssot give the functions of the engine, with the sources and ResolveError of the same engine? Source:
  *    FR-1300-02. Method: each export is the export of the same name of ssot-contracts (the same object), and the entry exports exactly them.
  */
 import { spawn } from 'node:child_process';
-import { cpSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { cpSync, mkdtempSync, rmSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseAllDocuments } from 'yaml';
@@ -196,5 +198,45 @@ describe('FR-1300-02 speckeeper/ssot is the library of the engine', () => {
 
   it('FR-1300-02 each export is the one of ssot-contracts, so a source or an error of the engine works with it', () => {
     for (const name of exported) expect(library[name as keyof typeof library]).toBe(engine[name as keyof typeof engine]);
+  });
+});
+
+describe('FR-1300-01 speckeeper ssot compile-behaviors gives what ssot-contracts gives', { timeout: 60_000 }, () => {
+  const root = join(repoRoot, 'test/fixtures/portable');
+  it('reports usage and engine errors on stderr with exit 2', async () => {
+    for (const args of [['--lang', 'unknown'], ['--bogus'], ['unexpected'], ['--lang', 'go', '--out', 'out']]) {
+      await same(['compile-behaviors', ...args], 2, root);
+    }
+  });
+
+  it('writes identical modules and reports drift before generation only', async () => {
+    const temp = realpathSync(mkdtempSync(join(tmpdir(), 'portable-')));
+    try {
+      const expected = join(temp, 'engine');
+      const actual = join(temp, 'cli');
+      for (const dir of [expected, actual]) cpSync(root, dir, { recursive: true });
+      const args = ['compile-behaviors', '--out', 'out', '--validators', '-c', 'demo.order'];
+      await same([...args, '--check'], 1, actual);
+      const result = await both(args, expected, actual);
+      expect(result.speckeeper).toEqual(result.ssotContracts);
+      expect(result.speckeeper.status).toBe(0);
+      expect(tree(join(actual, 'out'))).toEqual(tree(join(expected, 'out')));
+      await same([...args, '--check'], 0, actual);
+      // 出力だけを契約ディレクトリから移して、利用側に YAML も speckeeper も要らないことを確かめる。
+      const standalone = join(temp, 'standalone');
+      renameSync(join(actual, 'out'), standalone);
+      const url = pathToFileURL(join(standalone, 'demo.order@1.0.0.js'));
+      const probe = await run(process.execPath, ['--input-type=module', '-e',
+        `import { validate } from ${JSON.stringify(url.href)};
+         console.log(JSON.stringify([{count: 2}, {count: 0}, {}].map(value => validate(value))))`]);
+      expect(probe.status, probe.stderr).toBe(0);
+      expect(JSON.parse(probe.stdout)).toEqual([
+        [],
+        [{ kind: 'schema', keyword: 'minimum', severity: 'error', path: '/count', reason: '0 is less than 1.' }],
+        [{ kind: 'schema', keyword: 'required', severity: 'error', path: '', reason: 'Instance does not have required property "count".' }],
+      ]);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
   });
 });

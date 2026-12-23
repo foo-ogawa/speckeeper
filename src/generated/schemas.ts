@@ -1100,6 +1100,7 @@ export const reviewExitCodes = [0, 1, 11, 12, 13, 14] as const;
 export const reviewIngestExitCodes = [0, 1] as const;
 export const reviewRebaselineExitCodes = [0, 1] as const;
 export const agentsExitCodes = [0, 1] as const;
+export const ssotCompileBehaviorsExitCodes = [0, 1, 2] as const;
 export const ssotResolveExitCodes = [0, 2] as const;
 export const ssotValidateExitCodes = [0, 1, 2] as const;
 export const ssotGenerateExitCodes = [0, 1, 2] as const;
