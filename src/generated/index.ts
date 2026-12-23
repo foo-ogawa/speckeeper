@@ -3,6 +3,6 @@ export * from "./types.js";
 export * from "./commands.js";
 export * from "./schemas.js";
 export { createProgram } from "./program.js";
-export type { CommandHandlers, ProgramOptions } from "./program.js";
+export type { CommandHandlers, ProgramOptions, Program, UsageCommand, UsageError, InitHandlerOptions, BuildHandlerOptions, LintHandlerOptions, DriftHandlerOptions, CheckHandlerOptions, NewHandlerOptions, ImpactHandlerOptions, InsightsHandlerOptions, ScaffoldHandlerOptions, ConvertHandlerOptions, AuditRequirementsHandlerOptions, ProposeTraceLinksHandlerOptions, ExplainImpactHandlerOptions, ProposeAcceptanceCriteriaHandlerOptions, ReviewHandlerOptions, ReviewIngestHandlerOptions, ReviewRebaselineHandlerOptions, AgentsHandlerOptions, SsotResolveHandlerOptions, SsotValidateHandlerOptions, SsotGenerateHandlerOptions, SsotImpactHandlerOptions } from "./program.js";
 export { commandDefinitions, deriveCommandPolicy } from "./policy.js";
 export { CONTRACT_YAML, CONTRACT_JSON_STR } from "./contract.js";

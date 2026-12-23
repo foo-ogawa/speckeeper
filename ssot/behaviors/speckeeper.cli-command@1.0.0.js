@@ -513,7 +513,7 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:9e00e085672134af2f84ebab9e7302e46e7e25510acd49873eed13e1be6676b7";
+export const digest = "sha256:5f4424e970d58b64b2b80c762a1df2c6d6b3aa8d0d06dbee16c9863ea9dbf089";
 export const className = "CliCommand";
 export const methods = [{"method":"relationLevel","behavior":"relationLevel","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:11bfd1e9b3deea4841fa23c61a8e26d1193074df06915144ea2638704536a3fc"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets"],"path":"ssot/standard/element.contract.yaml#/behaviors/relationLevel"},{"method":"noOrphan","behavior":"noOrphan","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:11bfd1e9b3deea4841fa23c61a8e26d1193074df06915144ea2638704536a3fc"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets","implementsSources","satisfiesSources","refinesSources","verifiesSources","verifiedBySources","dependsOnSources","usesSources","includesSources","tracesSources","relatedToSources"],"path":"ssot/standard/element.contract.yaml#/behaviors/noOrphan"},{"method":"relationNotesAgree","behavior":"relationNotesAgree","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:11bfd1e9b3deea4841fa23c61a8e26d1193074df06915144ea2638704536a3fc"},"relations":[],"path":"ssot/standard/element.contract.yaml#/behaviors/relationNotesAgree"},{"method":"cmdHasDescription","behavior":"cmdHasDescription","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.cli-command","version":"1.0.0","digest":"sha256:172325f7bef340cba9676d338d1236829944e56bb118cbd4cbac1f9bfefe37c5"},"relations":[],"path":"ssot/contracts/cli-command.contract.yaml#/behaviors/cmdHasDescription"},{"method":"examplesMin1","behavior":"examplesMin1","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"speckeeper.cli-command","version":"1.0.0","digest":"sha256:172325f7bef340cba9676d338d1236829944e56bb118cbd4cbac1f9bfefe37c5"},"relations":[],"path":"ssot/contracts/cli-command.contract.yaml#/behaviors/examplesMin1"},{"method":"cmdHasExitCodes","behavior":"cmdHasExitCodes","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.cli-command","version":"1.0.0","digest":"sha256:172325f7bef340cba9676d338d1236829944e56bb118cbd4cbac1f9bfefe37c5"},"relations":[],"path":"ssot/contracts/cli-command.contract.yaml#/behaviors/cmdHasExitCodes"},{"method":"cmdSpecMatchesImplementation","behavior":"cmdSpecMatchesImplementation","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.cli-command","version":"1.0.0","digest":"sha256:172325f7bef340cba9676d338d1236829944e56bb118cbd4cbac1f9bfefe37c5"},"relations":[],"path":"ssot/contracts/cli-command.contract.yaml#/behaviors/cmdSpecMatchesImplementation"},{"method":"cmdSpecMatchesContract","behavior":"cmdSpecMatchesContract","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.cli-command","version":"1.0.0","digest":"sha256:172325f7bef340cba9676d338d1236829944e56bb118cbd4cbac1f9bfefe37c5"},"relations":[],"path":"ssot/contracts/cli-command.contract.yaml#/behaviors/cmdSpecMatchesContract"}];
 export const wireTable = {"declared":[["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleNode",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["implementsTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["satisfiesTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["refinesTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["verifiesTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["verifiedByTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["dependsOnTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["usesTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["includesTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["Param",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["kind",{"shape":{"kind":"value"},"optional":false}],["alias",{"shape":{"kind":"value"},"optional":true}],["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["default",{"shape":{"kind":"value"},"optional":true}],["choices",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["example",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["ExitCode",{"kind":"object","members":[["code",{"shape":{"kind":"int"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["TestSource",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["framework",{"shape":{"kind":"value"},"optional":false}],["resultPath",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["Criterion",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["verificationMethod",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["ImplementsRow",{"kind":"object","members":[["implementsTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SatisfiesRow",{"kind":"object","members":[["satisfiesTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["TracesRow",{"kind":"object","members":[["tracesTargets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["CriteriaOfRequirement",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["acceptanceCriteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"Criterion"}},"optional":false}]],"extends":[]}],["CasePattern",{"kind":"object","members":[["acceptanceCriteriaId",{"shape":{"kind":"value"},"optional":false}],["pattern",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["PatternsOfTest",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["testCasePatterns",{"shape":{"kind":"array","element":{"kind":"ref","name":"CasePattern"}},"optional":false}]],"extends":[]}]],"methods":[["Speckeeper.cycleSources",{"params":[["nodes",{"kind":"array","element":{"kind":"ref","name":"CycleNode"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Speckeeper.untestedCriteria",{"params":[["requirements",{"kind":"array","element":{"kind":"ref","name":"CriteriaOfRequirement"}}],["testRefs",{"kind":"array","element":{"kind":"ref","name":"PatternsOfTest"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Speckeeper.coverageBelowThreshold",{"params":[["threshold",{"kind":"int"}],["functionalRequirementIds",{"kind":"array","element":{"kind":"value"}}],["containers",{"kind":"array","element":{"kind":"ref","name":"ImplementsRow"}}],["functionalRequirements",{"kind":"array","element":{"kind":"ref","name":"SatisfiesRow"}}],["usecaseIds",{"kind":"array","element":{"kind":"value"}}],["entities",{"kind":"array","element":{"kind":"ref","name":"TracesRow"}}],["requirements",{"kind":"array","element":{"kind":"ref","name":"CriteriaOfRequirement"}}],["testRefs",{"kind":"array","element":{"kind":"ref","name":"PatternsOfTest"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Speckeeper.list",{"params":[["values",{"kind":"array","element":{"kind":"value"}}]],"result":{"kind":"value"}}],["Speckeeper.implementationMismatches",{"params":[["name",{"kind":"value"}],["parameters",{"kind":"array","element":{"kind":"ref","name":"Param"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Speckeeper.contractMismatches",{"params":[["name",{"kind":"value"}],["parameters",{"kind":"array","element":{"kind":"ref","name":"Param"}}],["exitCodes",{"kind":"array","element":{"kind":"ref","name":"ExitCode"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Speckeeper.commandsWithoutSpec",{"params":[["names",{"kind":"array","element":{"kind":"value"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Speckeeper.testErrors",{"params":[["source",{"kind":"ref","name":"TestSource"}],["specIds",{"kind":"array","element":{"kind":"value"}}],["patterns",{"kind":"array","element":{"kind":"ref","name":"CasePattern"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Speckeeper.testWarnings",{"params":[["source",{"kind":"ref","name":"TestSource"}],["specIds",{"kind":"array","element":{"kind":"value"}}],["patterns",{"kind":"array","element":{"kind":"ref","name":"CasePattern"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["CliCommand.relationLevel",{"params":[["self",{"kind":"ref","name":"Self"}],["implementsTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["satisfiesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["refinesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["verifiesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["verifiedByTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["dependsOnTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["usesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["includesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["tracesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["relatedToTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}]],"result":{"kind":"ref","name":"Verdict"}}],["CliCommand.noOrphan",{"params":[["self",{"kind":"ref","name":"Self"}],["implementsTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["satisfiesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["refinesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["verifiesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["verifiedByTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["dependsOnTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["usesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["includesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["tracesTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["relatedToTargets",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["implementsSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["satisfiesSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["refinesSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["verifiesSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["verifiedBySources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["dependsOnSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["usesSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["includesSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["tracesSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}],["relatedToSources",{"kind":"array","element":{"kind":"ref","name":"Element"}}]],"result":{"kind":"ref","name":"Verdict"}}],["CliCommand.relationNotesAgree",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}],["CliCommand.cmdHasDescription",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}],["CliCommand.examplesMin1",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}],["CliCommand.cmdHasExitCodes",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}],["CliCommand.cmdSpecMatchesImplementation",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}],["CliCommand.cmdSpecMatchesContract",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"ref","name":"Verdict"}}]]};
@@ -616,11 +616,11 @@ class Speckeeper {
         return values.join(", ");
     }
     /**
-     * The differences between the specification of a command and its implementation: the commander definition in `src/generated/program.ts`
-     * (a commander definition parsed with the TypeScript compiler). Empty when they agree.
+     * The differences between the specification of a command and its implementation: the declarations of `src/generated/program.ts`
+     * Empty when they agree.
      */
     static implementationMismatches(name, parameters) {
-        const impl = parseCommanderCli(path().join(process.cwd(), "src/generated/program.ts")).get(name);
+        const impl = parseProgram(path().join(process.cwd(), "src/generated/program.ts")).get(name);
         if (impl === undefined)
             return [`Command '${name}' not found in implementation`];
         const errors = [];
@@ -692,7 +692,7 @@ class Speckeeper {
     }
     /** The commands of the implementation (`src/generated/program.ts`) that run an action and whose name is not the name of a specification (cmd-impl-without-spec). */
     static commandsWithoutSpec(names) {
-        return [...parseCommanderCli(path().join(process.cwd(), "src/generated/program.ts")).values()].filter((command) => command.runs && !names.includes(command.name)).map((command) => command.name);
+        return [...parseProgram(path().join(process.cwd(), "src/generated/program.ts")).values()].filter((command) => command.runs && !names.includes(command.name)).map((command) => command.name);
     }
     /** The errors of the verification of the test source (verifyTests of src/core/dsl/test-verification.ts): no test file, a test case pattern that no file matches, a failed test. */
     static testErrors(source, specIds, patterns) {
@@ -762,121 +762,41 @@ const fs = () => builtin("node:fs");
 const path = () => builtin("node:path");
 const projectRequire = (name) => builtin("node:module").createRequire(path().join(process.cwd(), "noop.js"))(name);
 const specIdPatterns = () => projectRequire("./src/core/spec-id.ts");
-const UNRESOLVED = "<unresolved expression>";
-function parseCommanderCli(filePath) {
-    const ts = projectRequire("typescript");
-    const commands = new Map();
+function parseOptionFlags(flags) {
+    const parts = flags.split(", ").map((part) => part.split(" ")[0]);
+    return {
+        name: parts.find((part) => part.startsWith("--")).slice(2),
+        alias: parts.find((part) => !part.startsWith("--"))?.slice(1),
+        takesValue: flags.includes("<"),
+    };
+}
+function parseProgram(filePath) {
     let content;
     try {
         content = fs().readFileSync(filePath, "utf-8");
     }
     catch {
-        return commands;
+        return new Map();
     }
-    const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const literalValue = (node) => {
-        if (!node)
-            return undefined;
-        if (ts.isStringLiteralLike(node))
-            return node.text;
-        if (ts.isNumericLiteral(node))
-            return Number(node.text);
-        if (node.kind === ts.SyntaxKind.TrueKeyword)
-            return true;
-        if (node.kind === ts.SyntaxKind.FalseKeyword)
-            return false;
-        return UNRESOLVED;
-    };
-    const parseOptionFlags = (flags) => {
-        let name;
-        let alias;
-        let takesValue = false;
-        for (const part of flags.split(/[,|]\s*/)) {
-            const match = part.trim().match(/^(--?[^\s<[]+)(?:\s+([<[])[^>\]]+[>\]])?$/);
-            if (!match)
-                continue;
-            if (match[2])
-                takesValue = true;
-            if (match[1].startsWith("--"))
-                name = match[1].slice(2);
-            else
-                alias = match[1].slice(1);
-        }
-        return { name, alias, takesValue };
-    };
-    const parseArgumentDeclaration = (declaration) => {
-        const match = declaration.trim().match(/^([<[])([^>\]]+)[>\]]$/);
-        if (!match)
-            return undefined;
-        return { name: match[2].replace(/\.\.\.$/, ""), required: match[1] === "<" };
-    };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const collectParameters = (start, impl) => {
-        let current = start;
-        while (ts.isPropertyAccessExpression(current.parent) && ts.isCallExpression(current.parent.parent) && current.parent.parent.expression === current.parent) {
-            const call = current.parent.parent;
-            const member = current.parent.name.text;
-            if (member === "command")
-                break;
-            if (member === "action")
-                impl.runs = true;
-            else if (member === "option") {
-                const flags = literalValue(call.arguments[0]);
-                if (typeof flags === "string") {
-                    const { name, alias, takesValue } = parseOptionFlags(flags);
-                    if (name)
-                        impl.options.push({ name, alias, takesValue, default: call.arguments.length >= 3 ? literalValue(call.arguments[2]) : undefined });
-                }
-            }
-            else if (member === "argument") {
-                const declaration = literalValue(call.arguments[0]);
-                if (typeof declaration === "string") {
-                    const argument = parseArgumentDeclaration(declaration);
-                    if (argument)
-                        impl.arguments.push(argument);
-                }
-            }
-            current = call;
-        }
-    };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const isDefaultSubcommand = (options) => options !== undefined &&
-        ts.isObjectLiteralExpression(options) &&
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        options.properties.some((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === "isDefault" && p.initializer.kind === ts.SyntaxKind.TrueKeyword);
-    const commandVariables = new Map();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const visit = (node) => {
-        if (ts.isCallExpression(node)) {
-            const expr = node.expression;
-            if (ts.isPropertyAccessExpression(expr) && expr.name.text === "command") {
-                const args = node.arguments;
-                if (args.length > 0 && ts.isStringLiteral(args[0])) {
-                    const parent = ts.isIdentifier(expr.expression) ? commandVariables.get(expr.expression.text) : undefined;
-                    const segment = args[0].text.split(" ")[0];
-                    const cmdName = parent ? (isDefaultSubcommand(args[1]) ? parent : `${parent}.${segment}`) : segment;
-                    const impl = commands.get(cmdName) ?? { name: cmdName, options: [], arguments: [], runs: false };
-                    commands.set(cmdName, impl);
-                    // The variable that holds the command: the declaration whose initializer is the call, or the chain of calls on it (`.description(...)`).
-                    let chain = node;
-                    while (ts.isPropertyAccessExpression(chain.parent) && ts.isCallExpression(chain.parent.parent) && chain.parent.parent.expression === chain.parent)
-                        chain = chain.parent.parent;
-                    if (ts.isVariableDeclaration(chain.parent) && ts.isIdentifier(chain.parent.name))
-                        commandVariables.set(chain.parent.name.text, cmdName);
-                    collectParameters(node, impl);
-                }
-            }
-        }
-        else if (ts.isIdentifier(node) && ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node) {
-            const cmdName = commandVariables.get(node.text);
-            if (cmdName)
-                collectParameters(node, commands.get(cmdName));
-        }
-        ts.forEachChild(node, visit);
-    };
-    visit(sourceFile);
-    return commands;
+    const table = JSON.parse(`${content.split("const INPUT: RuntimeInput = ")[1].split(/^\};$/m)[0]}}`);
+    // The first command is the program itself.
+    return new Map(table.commands.slice(1).map((command) => {
+        const name = command.commandId || command.name;
+        const initial = table.nodes[command.node]?.initial ?? [];
+        const impl = {
+            name,
+            options: table.options
+                .filter((option) => option.node === command.node && !option.global)
+                .map((option) => {
+                // A `--no-x` flag shares its key with `--x`; the default is that of `--x`.
+                const value = option.kind === "negate" ? undefined : initial.find((entry) => entry.key === option.key);
+                return { ...parseOptionFlags(option.flags), default: value === undefined ? undefined : value.kind === "bool" ? value.bool : value.text };
+            }),
+            arguments: table.args.filter((argument) => argument.node === command.node),
+            runs: command.action !== "",
+        };
+        return [name, impl];
+    }));
 }
 function parseContract(filePath) {
     const yaml = projectRequire("yaml");

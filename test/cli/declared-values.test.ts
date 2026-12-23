@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
-import { createCheckedProgram } from '../../src/cli/declared-values.js';
-import type { CommandHandlers } from '../../src/generated/program.js';
+import { endInvalidArguments } from '../../src/cli/usage-error.js';
+import { createProgram, type CommandHandlers } from '../../src/generated/program.js';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
 
@@ -28,6 +28,7 @@ interface Declared {
   name: string;
   required?: boolean;
   variadic?: boolean;
+  file?: { exists?: boolean };
   schema?: ValueSchema;
 }
 
@@ -48,6 +49,8 @@ const contractCommands = Object.entries(
 /** One option or argument whose values the contract restricts, with a value it declares and ones it does not */
 interface Case {
   title: string;
+  /** How the rejection names the option or argument */
+  label: string;
   argv: (value: string) => string[];
   declared: string[];
   undeclared: string[];
@@ -63,6 +66,9 @@ function cases(): Case[] {
     const fill = (index: number, value: string): string[] =>
       args.flatMap((a, i) => (i === index ? [value] : a.required ? [a.schema?.enum?.[0] ?? 'x'] : []));
     const exit = command.exits['2'] !== undefined ? 2 : 1;
+    // The other required options; a file that must exist is named by one that does
+    const required = (tested: Declared): string[] =>
+      (command.options ?? []).flatMap(o => (o.required && o !== tested ? [`--${o.name}`, o.file?.exists ? 'package.json' : 'x'] : []));
 
     const restricted = (schema: ValueSchema | undefined): ValueSchema | undefined => {
       const values = schema?.items ?? schema;
@@ -81,6 +87,7 @@ function cases(): Case[] {
       if (!schema) return;
       all.push({
         title: `${id} <${argument.name}>`,
+        label: `argument '${argument.name}'`,
         argv: value => [...path, ...fill(index, value)],
         ...values(schema),
         exit,
@@ -91,7 +98,8 @@ function cases(): Case[] {
       if (!schema) continue;
       all.push({
         title: `${id} --${option.name}`,
-        argv: value => [...path, ...fill(-1, ''), `--${option.name}`, value],
+        label: `--${option.name}`,
+        argv: value => [...path, ...fill(-1, ''), ...required(option), `--${option.name}`, value],
         ...values(schema),
         exit,
       });
@@ -110,14 +118,15 @@ class Exited extends Error {
 async function invoke(argv: string[]): Promise<{ ran: string[]; exit?: number; stderr: string }> {
   const ran: string[] = [];
   const handlers = new Proxy({}, {
-    get: (_target, name) => async () => { ran.push(String(name)); },
+    // The program resolves the handlers, so the proxy must not look like a promise (no `then`)
+    get: (_target, name) => (name === 'then' ? undefined : async () => { ran.push(String(name)); }),
   }) as CommandHandlers;
   const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
   vi.spyOn(process, 'exit').mockImplementation((code?: string | number | null) => {
     throw new Exited(code === null || code === undefined ? undefined : Number(code));
   });
   try {
-    await createCheckedProgram(handlers, '0.0.0').parseAsync(argv, { from: 'user' });
+    await createProgram(handlers, '0.0.0', { onUsageError: endInvalidArguments }).parse(['node', 'speckeeper', ...argv]);
     return { ran, stderr: stderr.mock.calls.map(c => String(c[0])).join('') };
   } catch (error) {
     if (!(error instanceof Exited)) throw error;
@@ -153,6 +162,29 @@ describe('options the contract does not declare', () => {
   });
 });
 
+describe('invocations that leave out or combine what the contract constrains', () => {
+  it.each([
+    [['ssot', 'resolve']],
+    [['ssot', 'resolve', '--contract', 'a', '--instance', 'b']],
+    [['ssot', 'impact']],
+  ])('%j ends with exit 2 and the JSON of the usage error', async (argv) => {
+    const result = await invoke(argv);
+    expect(result.ran).toEqual([]);
+    expect(result.exit).toBe(2);
+    expect(JSON.parse(result.stderr)).toEqual({ errors: [{ code: 'usage', message: expect.any(String) }] });
+  });
+
+  it('extract without a command ID ends with exit 2', async () => {
+    expect((await invoke(['extract'])).exit).toBe(2);
+  });
+
+  it('insights --config is relative to --project-root, not to the working directory', async () => {
+    const result = await invoke(['insights', '--project-root', 'test/fixtures/cli-baseline/app', '--config', 'speckeeper.config.ts']);
+    expect(result.exit, result.stderr).toBeUndefined();
+    expect(result.ran).toEqual(['insights']);
+  });
+});
+
 describe('NFR-014: every value the contract restricts is checked before the command runs', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -172,7 +204,7 @@ describe('NFR-014: every value the contract restricts is checked before the comm
         const result = await invoke(c.argv(value));
         expect(result.ran, `${c.argv(value).join(' ')}`).toEqual([]);
         expect(result.exit, `${c.argv(value).join(' ')}`).toBe(c.exit);
-        expect(result.stderr).toContain(`'${value}'`);
+        expect(result.stderr).toContain(c.label);
       }
     },
   );

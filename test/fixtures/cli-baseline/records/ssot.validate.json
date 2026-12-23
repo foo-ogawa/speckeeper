@@ -9,13 +9,13 @@
         "Validate every Instance against its resolved Schema and all invariants.",
         "",
         "Options:",
-        "  -r, --root <dir>         Directory that holds the Contract and Instance files.",
-        "                           (default: \".\")",
-        "  -c, --contract <ref...>  Restrict validation to the Instances of this Contract",
-        "                           and its descendants (<id> or <id>@<version>).",
-        "  --strict                 Make a violation of severity warning fail the run",
-        "                           (exit code 1) as an error does. (default: false)",
-        "  -h, --help               display help for command",
+        "  -r, --root <dir>      Directory that holds the Contract and Instance files.",
+        "                        (default: \".\")",
+        "  -c, --contract <ref>  Restrict validation to the Instances of this Contract",
+        "                        and its descendants (<id> or <id>@<version>).",
+        "  --strict              Make a violation of severity warning fail the run (exit",
+        "                        code 1) as an error does. (default: false)",
+        "  -h, --help            display help for command",
         ""
       ],
       "stderr": []
@@ -27,7 +27,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }

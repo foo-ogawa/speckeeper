@@ -547,7 +547,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
         exits:

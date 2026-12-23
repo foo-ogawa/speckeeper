@@ -242,7 +242,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown command 'nope'",
+        "error: unknown command",
         ""
       ]
     }
@@ -253,8 +253,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown command 'lnt'",
-        "(Did you mean lint?)",
+        "error: unknown command",
         ""
       ]
     }
@@ -265,7 +264,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -276,8 +275,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--stict'",
-        "(Did you mean --strict?)",
+        "error: unknown option",
         ""
       ]
     }
@@ -288,7 +286,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: too many arguments for 'lint'. Expected 0 arguments but got 1: extra.",
+        "error: too many arguments",
         ""
       ]
     }
@@ -368,7 +366,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown command 'nope'",
+        "error: unknown command",
         ""
       ]
     }

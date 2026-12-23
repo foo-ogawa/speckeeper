@@ -28,7 +28,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}",
+        "error: argument 'commands' or option '-a, --all' is required",
         ""
       ]
     }
@@ -723,7 +723,7 @@
     {
       "run": "extract --all",
       "exit": 0,
-      "stdout": "sha256:a5a31082dcb22f7372595802a9fd03019b8e5f18c7541d926f25a84fa7000e64 (2002 lines)",
+      "stdout": "sha256:60be16bc1f0066dd47c17ed1a091d262a3b68daa7a7c1b4104133975017199da (2001 lines)",
       "stderr": []
     }
   ],
@@ -731,7 +731,7 @@
     {
       "run": "extract --all --no-include-meta",
       "exit": 0,
-      "stdout": "sha256:3e1e5fb4229737c93aea73e1df9dd5d79d4450a130598e9b03012611725cd234 (1974 lines)",
+      "stdout": "sha256:accc62bc0d08715562910cee64c1d6643c5cd080ace5264cb20b52b1391eaf5e (1973 lines)",
       "stderr": []
     }
   ],
@@ -739,7 +739,7 @@
     {
       "run": "extract --all --format json",
       "exit": 0,
-      "stdout": "sha256:c9a16a46980b6c0c907cf15d5bfe0b089de2b8611c409bdf55cbb0d555b050e6 (2605 lines)",
+      "stdout": "sha256:61ef73bd47c3cd3c8eaab774d826f3eaaf000698c00b2b7e146af7ee340c1da8 (2604 lines)",
       "stderr": []
     }
   ]

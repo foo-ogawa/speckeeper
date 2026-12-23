@@ -26,9 +26,6 @@ interface CliResult {
 /** The directory of the Contracts and Instances: `--root`, the current directory when it is not given. */
 const rootOf = (options: { root?: string }): string => options.root ?? '.';
 
-/** An invocation outside what the contract declares for the command (the usage error of the contract: exit code 2). */
-const usage = (message: string): CliResult => ({ exitCode: 2, stderr: { errors: [{ code: 'usage', message }] } });
-
 /** Runs a command on the engine, with an input or resolution error of the engine as exit code 2. */
 async function guarded(run: (engine: Engine) => CliResult | Promise<CliResult>): Promise<CliResult> {
   const engine = await import('ssot-contracts');
@@ -49,8 +46,6 @@ function report(result: CliResult): void {
 
 export async function ssotResolve(options: SsotResolveOptions): Promise<void> {
   const { contract, instance } = options;
-  if (contract === undefined && instance === undefined) return report(usage('one of --contract and --instance is required'));
-  if (contract !== undefined && instance !== undefined) return report(usage('--contract and --instance cannot be given together'));
   report(
     await guarded((engine) => {
       const source = engine.directorySource(rootOf(options));
@@ -83,7 +78,5 @@ export async function ssotGenerate(options: SsotGenerateOptions): Promise<void> 
 }
 
 export async function ssotImpact(options: SsotImpactOptions): Promise<void> {
-  const { target } = options;
-  if (target === undefined) return report(usage("required option '--target <ref>' not specified"));
-  report(await guarded((engine) => ({ exitCode: 0, stdout: engine.impact(engine.directorySource(rootOf(options)), { ...options, target }) })));
+  report(await guarded((engine) => ({ exitCode: 0, stdout: engine.impact(engine.directorySource(rootOf(options)), options) })));
 }

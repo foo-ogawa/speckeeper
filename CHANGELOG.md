@@ -5,6 +5,13 @@
 - 要件と用語の Contract を `ssot/standard/` として package に含めました。
 - `speckeeper.config` に `ssot` を書くと、`check` と `impact` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。
 - `check --coverage` の推移的な網羅率の直接の件数は、モデルにある ID だけを数えます。前の版は、モデルに無い ID を数えて高く出ていました。上げた後に数字が下がる事があります。
+- CLI の引数の解析と検査を、`cli-contracts` が生成する program に置き換えました。引数の誤りの終了コードは変わりません。次の点が変わります。
+  - 繰り返して指定する option は、値ごとに option を指定します。`--check a b` は `--check a --check b` に書き換えてください。1 回の指定に複数の値を続けると、引数の誤り（`error: too many arguments`）になります。対象は `--check`・`--target`（`review`、`review rebaseline`）と `--contract`・`--renderer`・`--relation`（`ssot`）です。
+  - command・option の打ち間違いに、候補（`Did you mean ...?`）を表示しません。
+  - 引数の誤りの文は、指定した値と、不明な command・option の名前を表示しません。
+  - `--config`（`insights` を除く）と `scaffold --source` に存在しないパスを指定すると、command を実行せず引数の誤りにします。
+  - 必須の option の指定漏れ、`ssot resolve` の `--contract` と `--instance` の指定の誤り、`extract` の command ID の指定漏れの文が変わります。
+  - `review ingest --help` と `review rebaseline --help` は、その command の option だけを表示します。
 
 ## 0.21.1
 

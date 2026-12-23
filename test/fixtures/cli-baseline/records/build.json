@@ -27,7 +27,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -562,13 +562,9 @@
     {
       "run": "build --config missing.ts",
       "exit": 1,
-      "stdout": [
-        "speckeeper build",
-        "",
-        ""
-      ],
+      "stdout": [],
       "stderr": [
-        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }

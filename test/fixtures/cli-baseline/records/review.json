@@ -10,8 +10,8 @@
         "",
         "Options:",
         "  -c, --config <path>     Path to config file.",
-        "  --check <id...>         Judge only these checks (repeatable).",
-        "  --target <id...>        Judge only these targets (repeatable).",
+        "  --check <id>            Judge only these checks (repeatable).",
+        "  --target <id>           Judge only these targets (repeatable).",
         "  --adapter <name>        SDK adapter to use for LLM execution (default from",
         "                          review.adapter, else claude).",
         "  --model <name>          LLM model override.",
@@ -56,7 +56,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -660,7 +660,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '--concurrency <n>' argument '0' is invalid. Expected at least 1.",
+        "error: option '--concurrency <n>' argument is invalid. Expected at least 1.",
         ""
       ]
     }
@@ -671,7 +671,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '--max-targets <n>' argument 'x' is invalid. Expected an integer.",
+        "error: option '--max-targets <n>' argument is invalid. Expected an integer.",
         ""
       ]
     }
@@ -682,7 +682,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '--adapter <name>' argument 'other' is invalid. Allowed choices are claude, openai, gemini, mock.",
+        "error: option '--adapter <name>' argument is invalid. Allowed choices are claude, openai, gemini, mock.",
         ""
       ]
     }
@@ -693,7 +693,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-f, --format <format>' argument 'xml' is invalid. Allowed choices are text, json.",
+        "error: option '-f, --format <format>' argument is invalid. Allowed choices are text, json.",
         ""
       ]
     }
@@ -704,7 +704,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }

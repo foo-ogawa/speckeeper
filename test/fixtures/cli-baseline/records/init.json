@@ -23,7 +23,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -2569,7 +2569,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '--format <format>' argument 'xml' is invalid. Allowed choices are ts, yaml.",
+        "error: option '--format <format>' argument is invalid. Allowed choices are ts, yaml.",
         ""
       ]
     }

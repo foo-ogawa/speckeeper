@@ -35,7 +35,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -190,7 +190,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: option '-a, --adapter <name>' argument 'other' is invalid. Allowed choices are claude, openai, gemini, mock.",
+        "error: option '-a, --adapter <name>' argument is invalid. Allowed choices are claude, openai, gemini, mock.",
         ""
       ]
     }
@@ -201,7 +201,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: option '--fail-on <level>' argument 'other' is invalid. Allowed choices are warning, error, critical.",
+        "error: option '--fail-on <level>' argument is invalid. Allowed choices are warning, error, critical.",
         ""
       ]
     }
@@ -212,7 +212,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: option '--report-format <fmt>' argument 'other' is invalid. Allowed choices are json, text, yaml.",
+        "error: option '--report-format <fmt>' argument is invalid. Allowed choices are json, text, yaml.",
         ""
       ]
     }
@@ -223,7 +223,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }

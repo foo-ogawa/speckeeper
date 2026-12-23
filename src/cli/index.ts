@@ -36,7 +36,7 @@ export async function load(url, context, nextLoad) {
 }
 
 import chalk from 'chalk';
-import type { CommandHandlers } from '../generated/program.js';
+import { createProgram, type CommandHandlers } from '../generated/program.js';
 import { buildCommand } from './build.js';
 import { lintCommand } from './lint.js';
 import { driftCommand } from './drift.js';
@@ -52,57 +52,65 @@ import { commandProposeTraceLinks } from './propose-trace-links.js';
 import { commandExplainImpact } from './explain-impact-result.js';
 import { commandProposeAcceptanceCriteria } from './propose-acceptance-criteria.js';
 import { reviewCommand, reviewIngestCommand, reviewRebaselineCommand } from './review.js';
-import { createCheckedProgram } from './declared-values.js';
+import { endInvalidArguments } from './usage-error.js';
 import { resolvedDsl } from '../generated/dsl/index.js';
 import { VERSION } from '../utils/version.js';
 
+/** The handler of a command that may load modules of the project: the loader is registered when the command runs. */
+function withProjectTypeScript<A extends unknown[], R>(handler: (...args: A) => R): (...args: A) => R {
+  return (...args) => {
+    registerProjectTypeScript();
+    return handler(...args);
+  };
+}
+
 const handlers: CommandHandlers = {
-  init: async (opts) => {
+  init: withProjectTypeScript(async (opts) => {
     await runInit(opts);
-  },
-  build: async (opts) => {
+  }),
+  build: withProjectTypeScript(async (opts) => {
     await buildCommand(opts);
-  },
-  lint: async (opts) => {
+  }),
+  lint: withProjectTypeScript(async (opts) => {
     await lintCommand(opts);
-  },
-  drift: async (opts) => {
+  }),
+  drift: withProjectTypeScript(async (opts) => {
     await driftCommand(opts);
-  },
-  check: async (type, opts) => {
+  }),
+  check: withProjectTypeScript(async (type, opts) => {
     await checkCommand(type, opts);
-  },
-  new: async (type, opts) => {
+  }),
+  new: withProjectTypeScript(async (type, opts) => {
     await newCommand(type, opts);
-  },
-  impact: async (id, opts) => {
+  }),
+  impact: withProjectTypeScript(async (id, opts) => {
     await impactCommand(id, opts);
-  },
-  insights: async (opts) => {
+  }),
+  insights: withProjectTypeScript(async (opts) => {
     await insightsCommand(opts);
-  },
-  scaffold: async (opts) => {
+  }),
+  scaffold: withProjectTypeScript(async (opts) => {
     await scaffoldCommand(opts);
-  },
-  convert: async (file, opts) => {
+  }),
+  convert: withProjectTypeScript(async (file, opts) => {
     await runConvert(file, opts);
-  },
-  auditRequirements: (opts) => commandAuditRequirements(opts),
-  proposeTraceLinks: (opts) => commandProposeTraceLinks(opts),
-  explainImpact: (opts) => commandExplainImpact(opts),
-  proposeAcceptanceCriteria: (specIds, opts) => commandProposeAcceptanceCriteria(specIds, opts),
-  review: async (opts) => {
+  }),
+  auditRequirements: withProjectTypeScript((opts) => commandAuditRequirements(opts)),
+  proposeTraceLinks: withProjectTypeScript((opts) => commandProposeTraceLinks(opts)),
+  explainImpact: withProjectTypeScript((opts) => commandExplainImpact(opts)),
+  proposeAcceptanceCriteria: withProjectTypeScript((specIds, opts) => commandProposeAcceptanceCriteria(specIds, opts)),
+  review: withProjectTypeScript(async (opts) => {
     const exitCode = await reviewCommand(opts);
     process.exitCode = exitCode;
-  },
-  reviewIngest: async (dir, opts) => {
+  }),
+  reviewIngest: withProjectTypeScript(async (dir, opts) => {
     const exitCode = await reviewIngestCommand(dir, opts);
     process.exitCode = exitCode;
-  },
-  reviewRebaseline: async (opts) => {
+  }),
+  reviewRebaseline: withProjectTypeScript(async (opts) => {
     const exitCode = await reviewRebaselineCommand(opts);
     process.exitCode = exitCode;
-  },
+  }),
   agents: async (opts) => {
     const YAML = await import('yaml');
     const format = opts.format ?? 'yaml';
@@ -124,11 +132,8 @@ const handlers: CommandHandlers = {
   ssotImpact: async (opts) => (await import('../ssot/commands.js')).ssotImpact(opts),
 };
 
-createCheckedProgram(handlers, VERSION)
-  .hook('preAction', (_program, actionCommand) => {
-    if (actionCommand.parent?.name() !== 'ssot') registerProjectTypeScript();
-  })
-  .parseAsync()
+createProgram(handlers, VERSION, { onUsageError: endInvalidArguments })
+  .parse()
   .catch((error: unknown) => {
     console.error(chalk.red(error instanceof Error ? error.message : String(error)));
     process.exitCode = (error as { exitCode?: number }).exitCode ?? 1;

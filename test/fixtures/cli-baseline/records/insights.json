@@ -25,7 +25,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -99,7 +99,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-f, --format <format>' argument 'xml' is invalid. Allowed choices are json.",
+        "error: option '-f, --format <format>' argument is invalid. Allowed choices are json.",
         ""
       ]
     }

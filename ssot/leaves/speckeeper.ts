@@ -171,11 +171,11 @@ export class Speckeeper {
   }
 
   /**
-   * The differences between the specification of a command and its implementation: the commander definition in `src/generated/program.ts`
-   * (a commander definition parsed with the TypeScript compiler). Empty when they agree.
+   * The differences between the specification of a command and its implementation: the declarations of `src/generated/program.ts`
+   * Empty when they agree.
    */
   @leaf static implementationMismatches(name: string, parameters: Param[]): string[] {
-    const impl = parseCommanderCli(path().join(process.cwd(), "src/generated/program.ts")).get(name);
+    const impl = parseProgram(path().join(process.cwd(), "src/generated/program.ts")).get(name);
     if (impl === undefined) return [`Command '${name}' not found in implementation`];
     const errors: string[] = [];
     const mismatch = (message: string): void => {
@@ -237,7 +237,7 @@ export class Speckeeper {
 
   /** The commands of the implementation (`src/generated/program.ts`) that run an action and whose name is not the name of a specification (cmd-impl-without-spec). */
   @leaf static commandsWithoutSpec(names: string[]): string[] {
-    return [...parseCommanderCli(path().join(process.cwd(), "src/generated/program.ts")).values()].filter((command) => command.runs && !names.includes(command.name)).map((command) => command.name);
+    return [...parseProgram(path().join(process.cwd(), "src/generated/program.ts")).values()].filter((command) => command.runs && !names.includes(command.name)).map((command) => command.name);
   }
 
   /** The errors of the verification of the test source (verifyTests of src/core/dsl/test-verification.ts): no test file, a test case pattern that no file matches, a failed test. */
@@ -273,7 +273,7 @@ export class Speckeeper {
 const builtin = (name: string): any => (process as any).getBuiltinModule(name);
 const fs = (): { readFileSync(p: string, e: string): string; statSync(p: string): { isFile(): boolean }; globSync(p: string, o: { cwd: string }): string[] } => builtin("node:fs");
 const path = (): { join(...p: string[]): string } => builtin("node:path");
-/** A package of the project in the working directory (typescript and yaml are its dependencies, as speckeeper's are). */
+/** A package of the project in the working directory (yaml is a dependency of speckeeper). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const projectRequire = (name: string): any => builtin("node:module").createRequire(path().join(process.cwd(), "noop.js"))(name);
 /** Where a spec ID starts and ends in a title or a file name (src/core/spec-id.ts). */
@@ -307,104 +307,55 @@ interface ContractCommand {
   exits: Record<string, unknown>;
 }
 
-const UNRESOLVED = "<unresolved expression>";
+/** The declaration table (`INPUT`) of the generated program, which `src/generated/program.ts` holds as JSON. */
+interface ProgramTable {
+  /** `action` is empty for the program itself and for a group that only holds subcommands (`ssot`). */
+  commands: { node: number; name: string; commandId: string; action: string }[];
+  options: { node: number; global: boolean; key: string; flags: string; kind: string }[];
+  args: { node: number; name: string; required: boolean }[];
+  /** The values the program gives each command's options when the invocation does not give them. */
+  nodes: { initial: { key: string; kind: string; bool: boolean; text: string }[] }[];
+}
 
-/** The commands, options and arguments the commander program defines. */
-function parseCommanderCli(filePath: string): Map<string, CommandImpl> {
-  const ts = projectRequire("typescript");
-  const commands = new Map<string, CommandImpl>();
+/** The name and the one-letter alias of an option's flags (`-c, --config <path>`), and whether it takes a value. */
+function parseOptionFlags(flags: string): { name: string; alias?: string | undefined; takesValue: boolean } {
+  const parts = flags.split(", ").map((part) => part.split(" ")[0] as string);
+  return {
+    name: (parts.find((part) => part.startsWith("--")) as string).slice(2),
+    alias: parts.find((part) => !part.startsWith("--"))?.slice(1),
+    takesValue: flags.includes("<"),
+  };
+}
+
+/** The commands, options and arguments the generated program defines. */
+function parseProgram(filePath: string): Map<string, CommandImpl> {
   let content: string;
   try {
     content = fs().readFileSync(filePath, "utf-8");
   } catch {
-    return commands;
+    return new Map();
   }
-  const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const literalValue = (node: any): string | number | boolean | undefined => {
-    if (!node) return undefined;
-    if (ts.isStringLiteralLike(node)) return node.text;
-    if (ts.isNumericLiteral(node)) return Number(node.text);
-    if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
-    if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
-    return UNRESOLVED;
-  };
-  const parseOptionFlags = (flags: string): { name?: string | undefined; alias?: string | undefined; takesValue: boolean } => {
-    let name: string | undefined;
-    let alias: string | undefined;
-    let takesValue = false;
-    for (const part of flags.split(/[,|]\s*/)) {
-      const match = part.trim().match(/^(--?[^\s<[]+)(?:\s+([<[])[^>\]]+[>\]])?$/);
-      if (!match) continue;
-      if (match[2]) takesValue = true;
-      if ((match[1] as string).startsWith("--")) name = (match[1] as string).slice(2);
-      else alias = (match[1] as string).slice(1);
-    }
-    return { name, alias, takesValue };
-  };
-  const parseArgumentDeclaration = (declaration: string): ArgumentImpl | undefined => {
-    const match = declaration.trim().match(/^([<[])([^>\]]+)[>\]]$/);
-    if (!match) return undefined;
-    return { name: (match[2] as string).replace(/\.\.\.$/, ""), required: match[1] === "<" };
-  };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const collectParameters = (start: any, impl: CommandImpl): void => {
-    let current = start;
-    while (ts.isPropertyAccessExpression(current.parent) && ts.isCallExpression(current.parent.parent) && current.parent.parent.expression === current.parent) {
-      const call = current.parent.parent;
-      const member = current.parent.name.text;
-      if (member === "command") break;
-      if (member === "action") impl.runs = true;
-      else if (member === "option") {
-        const flags = literalValue(call.arguments[0]);
-        if (typeof flags === "string") {
-          const { name, alias, takesValue } = parseOptionFlags(flags);
-          if (name) impl.options.push({ name, alias, takesValue, default: call.arguments.length >= 3 ? literalValue(call.arguments[2]) : undefined });
-        }
-      } else if (member === "argument") {
-        const declaration = literalValue(call.arguments[0]);
-        if (typeof declaration === "string") {
-          const argument = parseArgumentDeclaration(declaration);
-          if (argument) impl.arguments.push(argument);
-        }
-      }
-      current = call;
-    }
-  };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const isDefaultSubcommand = (options: any): boolean =>
-    options !== undefined &&
-    ts.isObjectLiteralExpression(options) &&
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    options.properties.some((p: any) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === "isDefault" && p.initializer.kind === ts.SyntaxKind.TrueKeyword);
-  const commandVariables = new Map<string, string>();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const visit = (node: any): void => {
-    if (ts.isCallExpression(node)) {
-      const expr = node.expression;
-      if (ts.isPropertyAccessExpression(expr) && expr.name.text === "command") {
-        const args = node.arguments;
-        if (args.length > 0 && ts.isStringLiteral(args[0])) {
-          const parent = ts.isIdentifier(expr.expression) ? commandVariables.get(expr.expression.text) : undefined;
-          const segment = (args[0].text as string).split(" ")[0] as string;
-          const cmdName = parent ? (isDefaultSubcommand(args[1]) ? parent : `${parent}.${segment}`) : segment;
-          const impl: CommandImpl = commands.get(cmdName) ?? { name: cmdName, options: [], arguments: [], runs: false };
-          commands.set(cmdName, impl);
-          // The variable that holds the command: the declaration whose initializer is the call, or the chain of calls on it (`.description(...)`).
-          let chain = node;
-          while (ts.isPropertyAccessExpression(chain.parent) && ts.isCallExpression(chain.parent.parent) && chain.parent.parent.expression === chain.parent) chain = chain.parent.parent;
-          if (ts.isVariableDeclaration(chain.parent) && ts.isIdentifier(chain.parent.name)) commandVariables.set(chain.parent.name.text, cmdName);
-          collectParameters(node, impl);
-        }
-      }
-    } else if (ts.isIdentifier(node) && ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node) {
-      const cmdName = commandVariables.get(node.text);
-      if (cmdName) collectParameters(node, commands.get(cmdName) as CommandImpl);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
-  return commands;
+  const table = JSON.parse(`${(content.split("const INPUT: RuntimeInput = ")[1] as string).split(/^\};$/m)[0]}}`) as ProgramTable;
+  // The first command is the program itself.
+  return new Map(
+    table.commands.slice(1).map((command) => {
+      const name = command.commandId || command.name;
+      const initial = table.nodes[command.node]?.initial ?? [];
+      const impl: CommandImpl = {
+        name,
+        options: table.options
+          .filter((option) => option.node === command.node && !option.global)
+          .map((option) => {
+            // A `--no-x` flag shares its key with `--x`; the default is that of `--x`.
+            const value = option.kind === "negate" ? undefined : initial.find((entry) => entry.key === option.key);
+            return { ...parseOptionFlags(option.flags), default: value === undefined ? undefined : value.kind === "bool" ? value.bool : value.text };
+          }),
+        arguments: table.args.filter((argument) => argument.node === command.node),
+        runs: command.action !== "",
+      };
+      return [name, impl];
+    }),
+  );
 }
 
 /** The commands `cli-contract.yaml` declares, by the name the specification uses. */

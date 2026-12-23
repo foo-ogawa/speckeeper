@@ -9,16 +9,16 @@
         "List the Instances affected by a change, following Relations in reverse.",
         "",
         "Options:",
-        "  -r, --root <dir>      Directory that holds the Contract and Instance files.",
-        "                        (default: \".\")",
-        "  -t, --target <ref>    Instance to start from, as <contract id>:<instance id>.",
-        "  --relation <name...>  Follow only Relations with this name.",
-        "  --file <location>     The document that holds the target: its location, a path",
-        "                        relative to the root directory with [<n>] for the n-th",
-        "                        document of a file that holds several. Needed when the",
-        "                        target matches Instances of several documents or scopes",
-        "                        (docs/config.md).",
-        "  -h, --help            display help for command",
+        "  -r, --root <dir>    Directory that holds the Contract and Instance files.",
+        "                      (default: \".\")",
+        "  -t, --target <ref>  Instance to start from, as <contract id>:<instance id>.",
+        "  --relation <name>   Follow only Relations with this name.",
+        "  --file <location>   The document that holds the target: its location, a path",
+        "                      relative to the root directory with [<n>] for the n-th",
+        "                      document of a file that holds several. Needed when the",
+        "                      target matches Instances of several documents or scopes",
+        "                      (docs/config.md).",
+        "  -h, --help          display help for command",
         ""
       ],
       "stderr": []
@@ -30,7 +30,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -152,7 +152,7 @@
         "  \"errors\": [",
         "    {",
         "      \"code\": \"usage\",",
-        "      \"message\": \"required option '--target <ref>' not specified\"",
+        "      \"message\": \"error: required option '-t, --target <ref>' not specified\"",
         "    }",
         "  ]",
         "}",

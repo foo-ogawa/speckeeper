@@ -29,7 +29,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -259,7 +259,7 @@
         "  \"errors\": [",
         "    {",
         "      \"code\": \"usage\",",
-        "      \"message\": \"one of --contract and --instance is required\"",
+        "      \"message\": \"error: option '-c, --contract <ref>' or option '--instance <path>' is required\"",
         "    }",
         "  ]",
         "}",
@@ -277,7 +277,7 @@
         "  \"errors\": [",
         "    {",
         "      \"code\": \"usage\",",
-        "      \"message\": \"--contract and --instance cannot be given together\"",
+        "      \"message\": \"error: option '-c, --contract <ref>' cannot be used with option '--instance <path>'\"",
         "    }",
         "  ]",
         "}",

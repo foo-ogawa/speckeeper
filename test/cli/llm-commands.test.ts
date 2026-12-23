@@ -343,7 +343,7 @@ describe('the LLM commands end a configuration error with the exit 2 the contrac
         'audit-requirements', '--config', 'nope.ts', '--show-prompt'],
       { cwd: repoRoot, encoding: 'utf-8', timeout: 120_000 },
     );
-    expect(result.stderr).toContain('Failed to load config');
+    expect(result.stderr).toContain('It must name a file that exists');
     expect(result.status).toBe(2);
   }, 150_000);
 });

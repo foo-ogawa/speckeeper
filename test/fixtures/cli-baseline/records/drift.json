@@ -27,7 +27,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -495,7 +495,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-f, --format <format>' argument 'xml' is invalid. Allowed choices are text, json, diff.",
+        "error: option '-f, --format <format>' argument is invalid. Allowed choices are text, json, diff.",
         ""
       ]
     }
@@ -506,9 +506,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "speckeeper drift",
-        "",
-        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }

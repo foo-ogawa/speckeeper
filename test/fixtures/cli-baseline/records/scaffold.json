@@ -26,7 +26,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -1335,7 +1335,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "scaffold needs --source",
+        "error: required option '-s, --source <path>' not specified",
         ""
       ]
     }
@@ -1344,13 +1344,9 @@
     {
       "run": "scaffold --source missing.md",
       "exit": 1,
-      "stdout": [
-        "speckeeper scaffold",
-        "",
-        ""
-      ],
+      "stdout": [],
       "stderr": [
-        "  Error: Source file not found: <PROJECT>/missing.md",
+        "error: option '-s, --source <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }
@@ -1393,7 +1389,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '--format <format>' argument 'xml' is invalid. Allowed choices are ts, yaml.",
+        "error: option '--format <format>' argument is invalid. Allowed choices are ts, yaml.",
         ""
       ]
     }

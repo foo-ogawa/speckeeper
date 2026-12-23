@@ -3577,7 +3577,7 @@ speckeeper ssot validate --strict
   | `summary.relationViolations` | `integer (min: 0)` | Yes |  |
   | `summary.invariantViolations` | `integer (min: 0)` | Yes |  |
   | `violations` | `object[]` | Yes |  |
-  | `violations[].severity` | `"error" \| "warning" \| "info"` | Yes | How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate. |
+  | `violations[].severity` | `"error" \| "warning" \| "info"` | Yes | The severity of the violation (docs/severity.md): that of the violated invariant (kind invariant), of the Relation (kind relation), of x-ssot-violation (kind schema), or of the rule of compose.rename or compose.overlay (kind composition); error for kind identity. |
   | `violations[].contract` | `string` | Yes | Contract of the Instance as <id>@<version>. |
   | `violations[].instance` | `string` | Yes | ID of the Instance (the value at the identity of its Contract). When the Instance has no ID, its file location. |
   | `violations[].file` | `string` | Yes | Path of the Instance file relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several. |
@@ -3678,7 +3678,7 @@ speckeeper ssot validate --strict
                 "warning",
                 "info"
               ],
-              "description": "How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate."
+              "description": "The severity of the violation (docs/severity.md): that of the violated invariant (kind invariant), of the Relation (kind relation), of x-ssot-violation (kind schema), or of the rule of compose.rename or compose.overlay (kind composition); error for kind identity."
             },
             "contract": {
               "type": "string",
@@ -3771,7 +3771,7 @@ speckeeper ssot validate --strict
   | `summary.relationViolations` | `integer (min: 0)` | Yes |  |
   | `summary.invariantViolations` | `integer (min: 0)` | Yes |  |
   | `violations` | `object[]` | Yes |  |
-  | `violations[].severity` | `"error" \| "warning" \| "info"` | Yes | How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate. |
+  | `violations[].severity` | `"error" \| "warning" \| "info"` | Yes | The severity of the violation (docs/severity.md): that of the violated invariant (kind invariant), of the Relation (kind relation), of x-ssot-violation (kind schema), or of the rule of compose.rename or compose.overlay (kind composition); error for kind identity. |
   | `violations[].contract` | `string` | Yes | Contract of the Instance as <id>@<version>. |
   | `violations[].instance` | `string` | Yes | ID of the Instance (the value at the identity of its Contract). When the Instance has no ID, its file location. |
   | `violations[].file` | `string` | Yes | Path of the Instance file relative to the root directory; <path>[<n>] for the n-th (from 0) document of a file that holds several. |
@@ -3872,7 +3872,7 @@ speckeeper ssot validate --strict
                 "warning",
                 "info"
               ],
-              "description": "How serious a violation is, in the order error > warning > info. Only error (and warning with --strict) fails validate."
+              "description": "The severity of the violation (docs/severity.md): that of the violated invariant (kind invariant), of the Relation (kind relation), of x-ssot-violation (kind schema), or of the rule of compose.rename or compose.overlay (kind composition); error for kind identity."
             },
             "contract": {
               "type": "string",

@@ -25,7 +25,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -346,7 +346,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-p, --phase <phase>' argument 'XX' is invalid. Allowed choices are REQ, HLD, LLD, OPS.",
+        "error: option '-p, --phase <phase>' argument is invalid. Allowed choices are REQ, HLD, LLD, OPS.",
         ""
       ]
     }
@@ -357,7 +357,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-f, --format <format>' argument 'xml' is invalid. Allowed choices are text, json, github.",
+        "error: option '-f, --format <format>' argument is invalid. Allowed choices are text, json, github.",
         ""
       ]
     }
@@ -368,9 +368,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "speckeeper lint",
-        "",
-        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }

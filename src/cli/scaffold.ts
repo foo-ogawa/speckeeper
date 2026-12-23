@@ -16,7 +16,7 @@ import type { GeneratedFile, MermaidNode, ScaffoldDiagnostic } from '../scaffold
 const SPECKEEPER_CLASS = 'speckeeper';
 
 export interface ScaffoldCommandOptions {
-  source?: string;
+  source: string;
   output?: string;
   force?: boolean;
   dryRun?: boolean;
@@ -24,19 +24,12 @@ export interface ScaffoldCommandOptions {
 }
 
 export async function scaffoldCommand(options: ScaffoldCommandOptions): Promise<void> {
-  if (!options.source) throw new Error('scaffold needs --source');
   const specFormat = options.format === 'yaml' ? 'yaml' : 'ts';
 
   console.log(chalk.blue('speckeeper scaffold'));
   console.log('');
 
   const sourcePath = resolve(options.source);
-  if (!existsSync(sourcePath)) {
-    console.error(chalk.red(`  Error: Source file not found: ${sourcePath}`));
-    process.exitCode = 1;
-    return;
-  }
-
   const markdown = readFileSync(sourcePath, 'utf-8');
 
   const flowchart = parseMarkdownFlowchart(markdown);

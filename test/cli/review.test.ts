@@ -1284,18 +1284,34 @@ describe('review subcommands on the command line', () => {
     const { createProgram } = await import('../../src/generated/program.js');
     const received: Record<string, unknown> = {};
     const handlers = new Proxy({}, {
-      get: (_target, name: string) => async (...args: unknown[]) => { received[name] = args.slice(0, -1); },
+      get: (_target, name: string) => (name === 'then' ? undefined : async (...args: unknown[]) => { received[name] = args.slice(0, -1); }),
     });
 
-    await createProgram(handlers as never, '0.0.0').parseAsync([
+    await createProgram(handlers as never, '0.0.0').parse([
       'node', 'speckeeper', 'review', 'rebaseline', '--reason', 'typo', '--dry-run', '--check', 'c1', '--target', 'T1',
     ]);
-    await createProgram(handlers as never, '0.0.0').parseAsync(['node', 'speckeeper', 'review', 'ingest', 'out', '-c', 'my.config.ts']);
-    await createProgram(handlers as never, '0.0.0').parseAsync(['node', 'speckeeper', 'review', '--dry-run', '--check', 'c1']);
+    await createProgram(handlers as never, '0.0.0').parse(['node', 'speckeeper', 'review', 'ingest', 'out', '-c', 'package.json']);
+    await createProgram(handlers as never, '0.0.0').parse(['node', 'speckeeper', 'review', '--dry-run', '--check', 'c1']);
 
     expect(received.reviewRebaseline).toEqual([{ reason: 'typo', dryRun: true, check: ['c1'], target: ['T1'] }]);
-    expect(received.reviewIngest).toEqual(['out', { config: 'my.config.ts' }]);
+    expect(received.reviewIngest).toEqual(['out', { config: 'package.json' }]);
     expect(received.review).toMatchObject([{ dryRun: true, check: ['c1'] }]);
+  });
+
+  it('FR-1212-02 judges every check named by a repeated --check, and no other', async () => {
+    const { createProgram } = await import('../../src/generated/program.js');
+    const checks = ['first', 'second', 'third'].map(id => ({ ...verifiability, id }));
+    useProject({ models: [requirementModel(checks)], specs: design() });
+    const handlers = {
+      review: async (options: Parameters<typeof reviewCommand>[0]) => { await reviewCommand(options, environment(fakeJudge(noFindings))); },
+    };
+
+    await createProgram(handlers as never, '0.0.0').parse([
+      'node', 'speckeeper', 'review', '--dry-run', '--format', 'json', '--check', 'first', '--check', 'second',
+    ]);
+
+    const run = (JSON.parse(stdout()) as { run: Array<{ check: string }> }).run;
+    expect([...new Set(run.map(r => r.check))]).toEqual(['first', 'second']);
   });
 });
 

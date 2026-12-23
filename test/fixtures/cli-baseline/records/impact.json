@@ -30,7 +30,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -258,7 +258,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-d, --depth <n>' argument '0' is invalid. Expected at least 1.",
+        "error: option '-d, --depth <n>' argument is invalid. Expected at least 1.",
         ""
       ]
     }
@@ -269,7 +269,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-d, --depth <n>' argument 'abc' is invalid. Expected an integer.",
+        "error: option '-d, --depth <n>' argument is invalid. Expected an integer.",
         ""
       ]
     }
@@ -280,7 +280,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '--direction <direction>' argument 'sideways' is invalid. Allowed choices are upstream, downstream, both.",
+        "error: option '--direction <direction>' argument is invalid. Allowed choices are upstream, downstream, both.",
         ""
       ]
     }
@@ -291,7 +291,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-f, --format <format>' argument 'xml' is invalid. Allowed choices are text, json, mermaid.",
+        "error: option '-f, --format <format>' argument is invalid. Allowed choices are text, json, mermaid.",
         ""
       ]
     }
@@ -302,9 +302,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "speckeeper impact",
-        "",
-        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }

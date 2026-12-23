@@ -9,38 +9,11 @@
         "Record externally produced review results whose packet hash is current.",
         "",
         "Arguments:",
-        "  dir                    Directory holding the results.",
+        "  dir                  Directory holding the results.",
         "",
         "Options:",
-        "  -c, --config <path>    Path to config file.",
-        "  --check <id...>        Judge only these checks (repeatable).",
-        "  --target <id...>       Judge only these targets (repeatable).",
-        "  --adapter <name>       SDK adapter to use for LLM execution (default from",
-        "                         review.adapter, else claude).",
-        "  --model <name>         LLM model override.",
-        "  --concurrency <n>      Number of targets judged in parallel. (default: \"2\")",
-        "  --force                Judge every selected target, fresh or not. (default:",
-        "                         false)",
-        "  --dry-run              List the targets to judge and to skip with the reasons,",
-        "                         and the estimated token usage, without calling the LLM.",
-        "                         With --prune, list the records that would be removed.",
-        "                         (default: false)",
-        "  --show-packet          Print the packets of the selected targets without",
-        "                         calling the LLM. (default: false)",
-        "  --require-judge        Exit 14 instead of skipping when no LLM credentials are",
-        "                         available. (default: false)",
-        "  --allow-api-key        Allow API-key billing for this run even when",
-        "                         review.allowApiKey is false. (default: false)",
-        "  --max-targets <n>      Judge at most this many targets in this run.",
-        "  --prune                Remove records whose check is no longer declared or",
-        "                         whose target is no longer selected. Other files under",
-        "                         the review directory are kept. (default: false)",
-        "  --emit <dir>           Write the packets of the targets to judge into this",
-        "                         directory instead of calling the LLM.",
-        "  -f, --format <format>  Output format: text, json. (default: \"text\")",
-        "  --show-prompt          Output the constructed prompt without calling the LLM",
-        "                         API. (default: false)",
-        "  -h, --help             display help for command",
+        "  -c, --config <path>  Path to config file.",
+        "  -h, --help           display help for command",
         ""
       ],
       "stderr": []
@@ -52,7 +25,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: unknown option '--no-such-option'",
+        "error: unknown option",
         ""
       ]
     }
@@ -678,7 +651,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
         ""
       ]
     }
