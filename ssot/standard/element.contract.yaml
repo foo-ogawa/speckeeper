@@ -1,0 +1,189 @@
+id: speckeeper.element
+version: 1.0.0
+typeName: Element
+authority: |
+  speckeeper の仕様の要素。全モデル（17 モデル）の Contract の共通の親である。
+  要素どうしの関係（relations: [{ type, target, description }]）は、種別ごとの配列（<種別>Targets）に変換して持つ。
+  種別ごとの Relation の参照先は speckeeper.element で、全モデルの Instance を参照できる（仕様案 5.6）。
+schema:
+  type: object
+  required: [id, level, implementsTargets, satisfiesTargets, refinesTargets, verifiesTargets, verifiedByTargets, dependsOnTargets, usesTargets, includesTargets, tracesTargets, relatedToTargets, relationNotes]
+  properties:
+    id: { type: string }
+    level: { type: string, enum: [L0, L1, L2, L3] }
+    implementsTargets: { type: array, items: { type: string } }
+    satisfiesTargets: { type: array, items: { type: string } }
+    refinesTargets: { type: array, items: { type: string } }
+    verifiesTargets: { type: array, items: { type: string } }
+    verifiedByTargets: { type: array, items: { type: string } }
+    dependsOnTargets: { type: array, items: { type: string } }
+    usesTargets: { type: array, items: { type: string } }
+    includesTargets: { type: array, items: { type: string } }
+    tracesTargets: { type: array, items: { type: string } }
+    relatedToTargets: { type: array, items: { type: string } }
+    relationNotes:
+      type: array
+      items:
+        type: object
+        required: [type, target]
+        properties:
+          type: { type: string }
+          target: { type: string }
+          description: { type: string }
+relations:
+  implementsTargets:
+    target: speckeeper.element
+    via: /implementsTargets
+    cardinality: many
+  satisfiesTargets:
+    target: speckeeper.element
+    via: /satisfiesTargets
+    cardinality: many
+  refinesTargets:
+    target: speckeeper.element
+    via: /refinesTargets
+    cardinality: many
+  verifiesTargets:
+    target: speckeeper.element
+    via: /verifiesTargets
+    cardinality: many
+  verifiedByTargets:
+    target: speckeeper.element
+    via: /verifiedByTargets
+    cardinality: many
+  dependsOnTargets:
+    target: speckeeper.element
+    via: /dependsOnTargets
+    cardinality: many
+  usesTargets:
+    target: speckeeper.element
+    via: /usesTargets
+    cardinality: many
+  includesTargets:
+    target: speckeeper.element
+    via: /includesTargets
+    cardinality: many
+  tracesTargets:
+    target: speckeeper.element
+    via: /tracesTargets
+    cardinality: many
+  relatedToTargets:
+    target: speckeeper.element
+    via: /relatedToTargets
+    cardinality: many
+inverseRelations:
+  implementsSources:
+    source: speckeeper.element
+    relation: implementsTargets
+  satisfiesSources:
+    source: speckeeper.element
+    relation: satisfiesTargets
+  refinesSources:
+    source: speckeeper.element
+    relation: refinesTargets
+  verifiesSources:
+    source: speckeeper.element
+    relation: verifiesTargets
+  verifiedBySources:
+    source: speckeeper.element
+    relation: verifiedByTargets
+  dependsOnSources:
+    source: speckeeper.element
+    relation: dependsOnTargets
+  usesSources:
+    source: speckeeper.element
+    relation: usesTargets
+  includesSources:
+    source: speckeeper.element
+    relation: includesTargets
+  tracesSources:
+    source: speckeeper.element
+    relation: tracesTargets
+  relatedToSources:
+    source: speckeeper.element
+    relation: relatedToTargets
+behaviors:
+  relationLevel:
+    kind: invariant
+    description: 関係が種別の許す対象のレベルと向きに従う（speckeeper の relation-level。自分自身への参照は誤り）。
+    source: |
+      @behavior static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict {
+        const upperLevel: boolean = self.level === "L0" || self.level === "L1";
+        const implementsBad: boolean = implementsTargets.some((t) => t.id === self.id || t.level !== "L1" || upperLevel);
+        const satisfiesBad: boolean = satisfiesTargets.some((t) => t.id === self.id || (t.level !== "L0" && t.level !== "L1") || (self.level === "L0" && t.level === "L1"));
+        const refinesBad: boolean = refinesTargets.some((t) => t.id === self.id || (t.level !== "L0" && t.level !== "L1") || self.level === "L0" || (self.level === "L1" && t.level === "L1"));
+        const verifiesBad: boolean = verifiesTargets.some((t) => t.id === self.id || (t.level !== "L0" && t.level !== "L1"));
+        const verifiedByBad: boolean = verifiedByTargets.some((t) => t.id === self.id || (t.level !== "L2" && t.level !== "L3"));
+        const dependsOnBad: boolean = dependsOnTargets.some((t) => t.id === self.id || (self.level === "L0" && t.level !== "L0") || (self.level === "L1" && (t.level === "L2" || t.level === "L3")) || (self.level === "L2" && t.level === "L3"));
+        const usesBad: boolean = usesTargets.some((t) => t.id === self.id);
+        const includesBad: boolean = includesTargets.some((t) => t.id === self.id || t.level !== self.level);
+        const tracesBad: boolean = tracesTargets.some((t) => t.id === self.id);
+        const relatedToBad: boolean = relatedToTargets.some((t) => t.id === self.id);
+        return implementsBad || satisfiesBad || refinesBad || verifiesBad || verifiedByBad || dependsOnBad || usesBad || includesBad || tracesBad || relatedToBad
+          ? { valid: false, reason: "a relation does not satisfy the level constraints of its type" }
+          : { valid: true, reason: "" };
+      }
+  noOrphan:
+    kind: invariant
+    severity: info
+    description: 要素が少なくとも 1 つの関係に加わっている（speckeeper の orphan）。
+    source: |
+      @behavior static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict {
+        return implementsTargets.length + implementsSources.length + satisfiesTargets.length + satisfiesSources.length + refinesTargets.length + refinesSources.length + verifiesTargets.length + verifiesSources.length + verifiedByTargets.length + verifiedBySources.length + dependsOnTargets.length + dependsOnSources.length + usesTargets.length + usesSources.length + includesTargets.length + includesSources.length + tracesTargets.length + tracesSources.length + relatedToTargets.length + relatedToSources.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the element takes part in no relation" };
+      }
+  relationNotesAgree:
+    kind: invariant
+    description: 関係を持つ 2 つの形（種別ごとの <種別>Targets と、種別・対象・説明を持つ relationNotes）が一致する。Instance は手で保守するため、片方だけの編集を防ぐ。
+    source: |
+      @behavior static relationNotesAgree(self: Self): Verdict {
+        const types: string[] = ["implements", "satisfies", "refines", "verifies", "verifiedBy", "dependsOn", "uses", "includes", "traces", "relatedTo"];
+        const unknown: string[] = self.relationNotes.filter((n) => !types.includes(n.type)).map((n) => "note of the unknown type " + n.type + " to " + n.target);
+        const implementsNoted: string[] = self.relationNotes.filter((n) => n.type === "implements").map((n) => n.target);
+        const implementsDiffers: string = self.implementsTargets.length !== implementsNoted.length || self.implementsTargets.some((id) => !implementsNoted.includes(id)) || implementsNoted.some((id) => !self.implementsTargets.includes(id))
+          ? "implementsTargets and the notes of type implements differ"
+          : "";
+        const satisfiesNoted: string[] = self.relationNotes.filter((n) => n.type === "satisfies").map((n) => n.target);
+        const satisfiesDiffers: string = self.satisfiesTargets.length !== satisfiesNoted.length || self.satisfiesTargets.some((id) => !satisfiesNoted.includes(id)) || satisfiesNoted.some((id) => !self.satisfiesTargets.includes(id))
+          ? "satisfiesTargets and the notes of type satisfies differ"
+          : "";
+        const refinesNoted: string[] = self.relationNotes.filter((n) => n.type === "refines").map((n) => n.target);
+        const refinesDiffers: string = self.refinesTargets.length !== refinesNoted.length || self.refinesTargets.some((id) => !refinesNoted.includes(id)) || refinesNoted.some((id) => !self.refinesTargets.includes(id))
+          ? "refinesTargets and the notes of type refines differ"
+          : "";
+        const verifiesNoted: string[] = self.relationNotes.filter((n) => n.type === "verifies").map((n) => n.target);
+        const verifiesDiffers: string = self.verifiesTargets.length !== verifiesNoted.length || self.verifiesTargets.some((id) => !verifiesNoted.includes(id)) || verifiesNoted.some((id) => !self.verifiesTargets.includes(id))
+          ? "verifiesTargets and the notes of type verifies differ"
+          : "";
+        const verifiedByNoted: string[] = self.relationNotes.filter((n) => n.type === "verifiedBy").map((n) => n.target);
+        const verifiedByDiffers: string = self.verifiedByTargets.length !== verifiedByNoted.length || self.verifiedByTargets.some((id) => !verifiedByNoted.includes(id)) || verifiedByNoted.some((id) => !self.verifiedByTargets.includes(id))
+          ? "verifiedByTargets and the notes of type verifiedBy differ"
+          : "";
+        const dependsOnNoted: string[] = self.relationNotes.filter((n) => n.type === "dependsOn").map((n) => n.target);
+        const dependsOnDiffers: string = self.dependsOnTargets.length !== dependsOnNoted.length || self.dependsOnTargets.some((id) => !dependsOnNoted.includes(id)) || dependsOnNoted.some((id) => !self.dependsOnTargets.includes(id))
+          ? "dependsOnTargets and the notes of type dependsOn differ"
+          : "";
+        const usesNoted: string[] = self.relationNotes.filter((n) => n.type === "uses").map((n) => n.target);
+        const usesDiffers: string = self.usesTargets.length !== usesNoted.length || self.usesTargets.some((id) => !usesNoted.includes(id)) || usesNoted.some((id) => !self.usesTargets.includes(id))
+          ? "usesTargets and the notes of type uses differ"
+          : "";
+        const includesNoted: string[] = self.relationNotes.filter((n) => n.type === "includes").map((n) => n.target);
+        const includesDiffers: string = self.includesTargets.length !== includesNoted.length || self.includesTargets.some((id) => !includesNoted.includes(id)) || includesNoted.some((id) => !self.includesTargets.includes(id))
+          ? "includesTargets and the notes of type includes differ"
+          : "";
+        const tracesNoted: string[] = self.relationNotes.filter((n) => n.type === "traces").map((n) => n.target);
+        const tracesDiffers: string = self.tracesTargets.length !== tracesNoted.length || self.tracesTargets.some((id) => !tracesNoted.includes(id)) || tracesNoted.some((id) => !self.tracesTargets.includes(id))
+          ? "tracesTargets and the notes of type traces differ"
+          : "";
+        const relatedToNoted: string[] = self.relationNotes.filter((n) => n.type === "relatedTo").map((n) => n.target);
+        const relatedToDiffers: string = self.relatedToTargets.length !== relatedToNoted.length || self.relatedToTargets.some((id) => !relatedToNoted.includes(id)) || relatedToNoted.some((id) => !self.relatedToTargets.includes(id))
+          ? "relatedToTargets and the notes of type relatedTo differ"
+          : "";
+        const differing: string[] = [implementsDiffers, satisfiesDiffers, refinesDiffers, verifiesDiffers, verifiedByDiffers, dependsOnDiffers, usesDiffers, includesDiffers, tracesDiffers, relatedToDiffers].filter((problem) => problem !== "");
+        const problems: string[] = [...unknown, ...differing];
+        const listed: string = problems.join(", ");
+        return problems.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the relations of the element disagree: " + listed };
+      }

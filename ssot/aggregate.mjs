@@ -1,8 +1,8 @@
 // Rewrites the lists of IDs of the aggregate Instance (ssot/models/design.yaml) from the Instance files of the models (ssot/instances/<model>.yaml).
 // The Instances of the models are the source of truth and are edited by hand; the aggregate Instance of speckeeper.design only indexes their IDs
 // (which the invariants and the operations that look at the whole design read through Relations), so it is generated and never edited by hand,
-// except `coverageThreshold`, which it keeps. `ssot-contracts validate` fails for an Instance that the aggregate does not list
-// (speckeeper.element.memberOfDesign), and CI fails when the committed aggregate differs from this script's output.
+// except `coverageThreshold`, which it keeps. CI fails when the committed aggregate differs from this script's output, so an
+// Instance that the aggregate does not list is found when it is generated.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";

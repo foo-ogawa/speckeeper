@@ -7,8 +7,8 @@
  *    `speckeeper lint`. Method: the design passes (exit code 0), and the same design with one error-severity violation (REL-A001 `to` equal to `from`,
  *    the check relation-from-to-different) fails (exit code 1) with a violation of the Behavior relationFromToDifferent for REL-A001.
  *  - Question 2: are the Instances, which are edited by hand, kept consistent? Sources: the aggregate Instance (the IDs of every model) is generated
- *    from the Instances; an Instance that it does not list, and a relation held in two forms that disagree, are violations. Method: each is introduced
- *    into a copy of the design and `validate` fails with the Behavior that guards it; the unchanged copy passes.
+ *    from the Instances; an Instance that it does not list makes the regenerated aggregate differ (CI compares them), and a relation held in two forms that disagree is a violation. Method: each is introduced
+ *    into a copy of the design and the check that guards it fails; the unchanged copy passes.
  *  - Question 3: does the list of models that the documents show (ssot/models/model-summary.yaml, kept by hand) follow what the Contracts define?
  *    Method: derive the level and the kinds of checks of each model from its resolved Contract and compare. Negative control: a changed field is reported.
  *  - Question 4: are the files that `generate` writes up to date, and does every entity Instance have the file of its JSON Schema? Method:
@@ -52,7 +52,7 @@ describe('the Instances, edited by hand, are kept consistent', { timeout: 180_00
     expect(readFileSync(join(repoRoot, 'ssot', 'models', 'design.yaml'), 'utf8')).toBe(aggregate(repoRoot));
   });
 
-  it('negative control: an Instance that the aggregate Instance does not list fails the run, and listing it fixes it', () => {
+  it('negative control: an Instance that the aggregate Instance does not list makes the regenerated aggregate differ', () => {
     const added = project((directory) => {
       const file = join(directory, 'ssot', 'instances', 'term.yaml');
       const terms = readFileSync(file, 'utf8');
@@ -61,9 +61,7 @@ describe('the Instances, edited by hand, are kept consistent', { timeout: 180_00
       // The Instance is appended after the existing ones.
       replaceInFile(directory, 'ssot/instances/term.yaml', terms, `${terms}${terms.endsWith('\n') ? '' : '\n'}---\n${copy}`);
     });
-    const { status, report } = validateReport(added);
-    expect(status).toBe(1);
-    expect(errorsOf(report)).toEqual(['invariant:memberOfDesign:TERM-NEW']);
+    expect(aggregate(added)).not.toBe(readFileSync(join(added, 'ssot', 'models', 'design.yaml'), 'utf8'));
   });
 
   it('negative control: a relation whose two forms disagree fails the run with the violation of relationNotesAgree', () => {
@@ -85,7 +83,7 @@ interface Resolved {
 /** The behaviors that belong to the checks of external files (`check`), and the model whose coverage check each behavior is (`check --coverage`). */
 const EXTERNAL_BEHAVIORS = new Set(['cmdSpecMatchesImplementation', 'testSourceHasNoError', 'testSourceHasNoWarning']);
 const COVERAGE_OWNER: Record<string, string> = {
-  implementedByContainer: 'container',
+  functionalRequirementsImplementedByContainer: 'container',
   satisfiedByFunctionalRequirement: 'functional-requirement',
   documentedInArtifact: 'entity',
   testsCoverAcceptanceCriteria: 'test-ref',
