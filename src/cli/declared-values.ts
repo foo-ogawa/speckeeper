@@ -127,17 +127,6 @@ function undeclaredValue(command: Command): string | undefined {
  * commander's own exit.
  */
 function endInvalidArguments(error: CommanderError, command: Command): number {
-  if (command.parent?.name() === 'ssot' && command.name() === 'compile-behaviors') {
-    // ssot-contracts omits the supplied values from usage errors.
-    let message = error.message;
-    if (error.code === 'commander.invalidArgument') message = message.replace(/argument [\s\S]* is invalid\./, 'argument is invalid.');
-    if (error.code === 'commander.excessArguments') message = message.replace(/(got \d+):[\s\S]*$/, '$1.');
-    if (error.code === 'commander.unknownOption') {
-      message = message.includes('\n(Did you mean') ? message.replace(/=[^\n]*'\n/, "'\n") : 'error: unknown option';
-    }
-    process.stderr.write(JSON.stringify({ errors: [{ code: 'usage', message }] }, null, 2) + '\n');
-    return 2;
-  }
   process.stderr.write(`${error.message}\n`);
   return declarationOf(command)?.exits['2'] !== undefined ? 2 : error.exitCode;
 }
