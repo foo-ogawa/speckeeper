@@ -2,7 +2,7 @@
  * The design of speckeeper is written in ssot-contracts (ssot/README.md): the Instances in ssot/instances are the source of truth, `validate` checks
  * them, and `generate` writes docs/design, docs/directory-entries.md, specs/ and the sections of the other documents.
  *
- * Test design (RULE-WORKER-16):
+ * Test design:
  *  - Question 1: does `ssot-contracts validate` fail the run for a violation that `speckeeper lint` failed it for? Source: the CI step that replaces
  *    `speckeeper lint`. Method: the design passes (exit code 0), and the same design with one error-severity violation (REL-A001 `to` equal to `from`,
  *    the check relation-from-to-different) fails (exit code 1) with a violation of the Behavior relationFromToDifferent for REL-A001.

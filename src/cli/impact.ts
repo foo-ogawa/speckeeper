@@ -13,6 +13,7 @@ import {
   traverseReferenceGraph,
   type ReferenceDirection,
   type ReferenceGraph,
+  type Relation,
 } from '../core/model.js';
 
 // ============================================================================
@@ -115,11 +116,20 @@ function analyzeImpact(
   };
 }
 
-/** The specs of the models and the SSOT Instances; an ID that both have is one node */
+/** The specs of the models and the SSOT Instances. An ID that both have is one node with the relations of both. */
 function withSsotSpecs(config: LoadedConfig, ssot: SsotSpecs): LoadedConfig['specs'] {
-  const own = new Set((config.specs ?? []).flatMap((entry) => entry.data.map((spec) => (spec as { id: string }).id)));
-  const added = ssot.entries.map((entry) => ({ ...entry, data: entry.data.filter((spec) => !own.has((spec as { id: string }).id)) }));
-  return [...(config.specs ?? []), ...added];
+  type Node = { id: string; relations?: Relation[] };
+  const added = new Map(ssot.entries.flatMap((entry) => (entry.data as Node[]).map((spec) => [spec.id, spec.relations ?? []] as const)));
+  const own = new Set((config.specs ?? []).flatMap((entry) => (entry.data as Node[]).map((spec) => spec.id)));
+  return [
+    ...(config.specs ?? []).map((entry) => ({
+      ...entry,
+      data: (entry.data as Node[]).map((spec) =>
+        added.has(spec.id) ? { ...spec, relations: [...(spec.relations ?? []), ...added.get(spec.id)!] } : spec,
+      ),
+    })),
+    ...ssot.entries.map((entry) => ({ ...entry, data: (entry.data as Node[]).filter((spec) => !own.has(spec.id)) })),
+  ];
 }
 
 /** The annotation matches of the IDs; a match on an acceptance criterion counts for its requirement */

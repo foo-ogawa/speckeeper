@@ -129,7 +129,7 @@ export async function checkCommand(
         for (const criterion of (spec as { acceptanceCriteria?: { id: string }[] }).acceptanceCriteria ?? []) known.add(criterion.id);
       }
       collectUnknown = (content, filePath, source) => {
-        if (source.type !== 'annotation' || source.scanner || source.contentPatterns || typeof content !== 'string') return;
+        if (source.type !== 'annotation' || source.scanner || source.contentPatterns?.length || typeof content !== 'string') return;
         for (const found of findUnknownAnnotationIds(content, known, filePath)) unknown.set(`${found.id} ${found.location}`, found);
       };
     }
@@ -181,7 +181,8 @@ export async function checkCommand(
     }
 
     // Compute transitive coverage if configured
-    const directlyCovered = new Set([...matches.keys()].filter((id) => specIdToModel.has(id)));
+    // The scan also holds the IDs of the SSOT Instances, which the coverage of the models does not count
+    const directlyCovered = new Set(ssot === undefined ? matches.keys() : [...matches.keys()].filter((id) => specIdToModel.has(id)));
     let coveredSet = directlyCovered;
 
     if (transitiveRelations.length > 0) {

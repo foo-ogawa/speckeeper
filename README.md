@@ -231,6 +231,8 @@ sources:
 
 `ssot.config.yaml` では、同梱の Contract を `contracts: [node_modules/speckeeper/ssot/standard]` で参照します。`check` は、実装や試験に結ばれない要件を警告にし、存在しない ID の注釈、失敗した試験、読めない結果ファイルを失敗にします。`impact <ID>` は、影響する要件と注釈の位置を出力します。
 
+注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
+
 ### 多言語の試験の照合
 
 検査コードを他の言語で生成するには、`ssot.config.yaml` のあるフォルダで `ssot-contracts` を直接使います。例えば Python 向けには `npx ssot-contracts compile-behaviors --lang python --out generated` を実行します。

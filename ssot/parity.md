@@ -80,7 +80,7 @@ speckeeper が自身の `design/` に対して実行する検査の一覧であ�
 
 | No | 検査の ID（関数名） | 対象のモデル | 実行の単位 | 失敗の条件 | ソース | 実行の結果 | Behavior |
 |---|---|---|---|---|---|---|---|
-| D-01 | `relationCoverage`（container → functional-requirement、`implements`） | container | 仕様全体 | functional-requirement の仕様のうち、container のいずれの `implements` の対象にもならない物が有る。カバー率が閾値（既定 80%）を下回ると失敗 | `design/_models/architecture.ts:216`（`src/core/dsl/checkers.ts:154`） | 実行（66 / 未カバー 1: FR-1104、98%） | `speckeeper.functional-requirement.implementedByContainer`（`inverseRelations.implementingContainers`。機能要件にだけ置く。8 章） |
+| D-01 | `relationCoverage`（container → functional-requirement、`implements`） | container | 仕様全体 | functional-requirement の仕様のうち、container のいずれの `implements` の対象にもならない物が有る。カバー率が閾値（既定 80%）を下回ると失敗 | `design/_models/architecture.ts:216`（`src/core/dsl/checkers.ts:154`） | 実行（66 / 未カバー 1: FR-1104、98%） | `speckeeper.design.functionalRequirementsImplementedByContainer` |
 | D-02 | `relationCoverage`（functional-requirement → usecase、`satisfies`、接頭辞 `UC-`） | functional-requirement | 仕様全体 | `UC-` で始まる usecase のうち、functional-requirement のいずれの `satisfies` の対象にもならない物が有る | `design/_models/requirement.ts:166`（`src/core/dsl/checkers.ts:154`） | 実行（7 / 未カバー 0、100%） | `speckeeper.usecase.satisfiedByFunctionalRequirement`（`inverseRelations.satisfyingFunctionalRequirements`。参照元は機能要件だけ） |
 | D-03 | `EntityModel.coverageChecker`（entity → artifact、`traces`） | entity | 仕様全体 | `traces` で `ART-` で始まる対象を持たない entity が有る | `design/_models/concept-model.ts:151` | 実行（9 / 未カバー 0、100%） | `speckeeper.entity.documentedInArtifact`（`Std.anyMatches`） |
 | D-04 | `TestRefModel.coverageChecker`（test-ref → requirement） | test-ref | 仕様全体 | `verificationMethod` が `test` の `acceptanceCriteria` のうち、いずれの `testCasePatterns` の `acceptanceCriteriaId` にもならない物が有る。3 つの requirement モデルが登録に無い場合は例外で停止する | `design/_models/test-ref.ts:242` | 実行（233 / 未カバー 0、100%） | `speckeeper.design.testsCoverAcceptanceCriteria`（仕様全体の検査。利用者の Leaf `Speckeeper.untestedCriteria`） |
@@ -104,7 +104,7 @@ speckeeper が自身の `design/` に対して実行する検査の一覧であ�
 |---|---|---|---|---|---|---|---|
 | F-01 | `id-unique` | ID ごと（仕様全体） | error | 同じ ID を 2 件以上の仕様が宣言する | `src/core/design-lint.ts:110` | 実行（243 ノード / 0） | ssot-contracts の ID の検査（`validate` の `kind: identity`。全モデルが共通の親 `speckeeper.element` の子のため、全体で一意） |
 | F-02 | `ref-exists` | 関係ごと | error | 関係の対象が、どのモデルにも宣言されていない | `src/core/design-lint.ts:138` | 実行（317 関係 / 0） | ssot-contracts の Relation の解決（`validate` の `kind: relation`。種別ごとの Relation の参照先は `speckeeper.element`） |
-| F-03 | `relation-level` | 関係ごと（宣言済みの対象で、種別が `RELATION_TYPES` に有る物） | error | 自己参照／対象のレベルが種別の `allowedTargetLevels` に無い／レベルの方向が `levelRule`（`source>target`・`source>=target`・`same`）に反する。どちらかのモデルにレベルが無い関係は、自己参照以外を検査しない | `src/core/design-lint.ts:170`（`src/core/relation.ts:184`） | 実行（317 / 0） | `speckeeper.element.relationLevel`（利用者の Leaf `Speckeeper.levelProblems`） |
+| F-03 | `relation-level` | 関係ごと（宣言済みの対象で、種別が `RELATION_TYPES` に有る物） | error | 自己参照／対象のレベルが種別の `allowedTargetLevels` に無い／レベルの方向が `levelRule`（`source>target`・`source>=target`・`same`）に反する。どちらかのモデルにレベルが無い関係は、自己参照以外を検査しない | `src/core/design-lint.ts:170`（`src/core/relation.ts:184`） | 実行（317 / 0） | `speckeeper.element.relationLevel` |
 | F-04 | `relation-cycle` | 関係ごと（`propagation` が `both` でない物） | error | 一方向の関係が循環する（循環を閉じる関係ごとに 1 件。経路を記載） | `src/core/design-lint.ts:197`（`src/core/relation.ts:262`） | 実行（293 / 0） | `speckeeper.design.acyclic`（仕様全体の検査。利用者の Leaf `Speckeeper.cycleSources`） |
 | F-05 | `orphan` | ノードごと（仕様全体） | info | どの関係にも、参照元としても参照先としても現れない | `src/core/design-lint.ts:212` | 実行（243 ノード / 75） | `speckeeper.element.noOrphan` |
 | F-06 | `phase-tbd` | 具体化スロット（`concretizationSlots`）ごと | error | ゲートの phase が期限の phase 以降で、スロットが未解決（TBD） | `src/core/design-lint.ts:238` | `--phase` 無し・設定の phase 無しでは実行されない。`--phase OPS` では実行されるが、対象のスロットが 0 件（0 / 0） | 対応なし（11 章。Zod の schema が `concretizationSlots` を除くため、speckeeper でも到達できない） |
@@ -222,7 +222,7 @@ speckeeper の 17 モデル（`design/_models`）を、`ssot/contracts/` の 21 
 
 | Contract | 親 | speckeeper のモデル | level | 検査（A〜D・F の行） |
 |---|---|---|---|---|
-| `speckeeper.element` | なし | 全モデルの共通 | （子が定める） | F-03 `relationLevel`、F-05 `noOrphan`、集約への所属の保証 `memberOfDesign` |
+| `speckeeper.element` | なし | 全モデルの共通 | （子が定める） | F-03 `relationLevel`、F-05 `noOrphan` |
 | `speckeeper.design` | なし | なし（仕様全体の集約） | なし | F-04 `acyclic`、D-04 `testsCoverAcceptanceCriteria`、B-03 `implementedCommandsHaveSpecs` |
 | `speckeeper.requirement` | `element` | 要件の共通の親（抽象） | L1 | A-01・A-02・A-04（A-03 は抽象の Behavior） |
 | `speckeeper.functional-requirement` | `requirement` | `functional-requirement` | L1 | A-03（接頭辞 FR）、D-01 |
@@ -248,8 +248,8 @@ speckeeper の 17 モデル（`design/_models`）を、`ssot/contracts/` の 21 
 
 - 全モデルの共通の親 `speckeeper.element` が、`id`・`level`・関係の種別ごとの配列（`<種別>Targets`。10 種）を持つ。speckeeper の汎用の関係 `relations: [{ type, target, description }]` は、変換で種別ごとの配列にする（`description` は `relationNotes` に写す）。種別ごとの Relation の参照先は `speckeeper.element` で、親を参照先とする Relation は全モデルの Instance を参照できる（仕様案 5.6）。逆方向の Relation（`<種別>Sources`）も同じ形で持つ。
 - ID の一意性（F-01）は、全モデルが `speckeeper.element` の子のため、継承の根が同じ系統の ID の一意性（`validate` の `kind: identity`）で全モデルにまたがって判定される。参照の整合性（F-02）は、種別ごとの Relation の未解決（`kind: relation`）で判定される。
-- `level` は各モデルの Contract の Schema の `const` で定め、変換が Instance にも書く。関係のレベルの規則（F-03）は、利用者の Leaf `Speckeeper.levelProblems` が持つ（speckeeper の `RELATION_CONSTRAINTS`）。
-- 仕様全体の検査（F-04・D-04・B-03・G-07 の割合と閾値の判定）は、1 つの Instance の Behavior が直接の隣しか見えないため、集約の Instance（`speckeeper.design`、ID は `design`）の不変条件で表す。集約の Instance は変換のスクリプトが生成し、手で保守しない。集約に載せ忘れた要素が検査から黙って漏れることは、`speckeeper.element.memberOfDesign`（集約から参照されていること）が防ぐ。この不変条件は ssot-contracts の側の追加であり、speckeeper に対応する検査は無い。
+- `level` は各モデルの Contract の Schema の `const` で定め、変換が Instance にも書く。関係のレベルの規則（F-03）は、`element` の Behavior `relationLevel` が持つ（speckeeper の `RELATION_CONSTRAINTS`）。
+- 仕様全体の検査（F-04・D-04・B-03・G-07 の割合と閾値の判定）は、1 つの Instance の Behavior が直接の隣しか見えないため、集約の Instance（`speckeeper.design`、ID は `design`）の不変条件で表す。集約の Instance は変換のスクリプトが生成し、手で保守しない。集約に載せ忘れた要素は、CI が集約を再生成して差分で検出する。
 - 外部のファイルを読む検査（B-01・B-02・B-03・C-01・C-02）は、利用者の Leaf（`ssot/leaves/speckeeper.ts`）が speckeeper の処理（TypeScript の AST による `src/generated/program.ts` の解析、`cli-contract.yaml` の照合、テストのファイルと結果の JSON の検査）を再実装する。`validate` は、speckeeper のリポの展開（28c5f3e）を作業ディレクトリとして実行する。Leaf は `typescript` と `yaml` を作業ディレクトリのプロジェクトから読み込む。
 - 検査の重大度（error・warning・info）は、不変条件の `severity`（docs/severity.md）で表す。値は 2 章の「重大度」の列である（`severity` を書かない不変条件は error）。継承する不変条件（`reqIdFormat`）は、親の宣言と各子の実装が同じ値を書く。
 
@@ -287,7 +287,7 @@ ssot-contracts では、同じ条件を Contract の Schema（`minItems`・`minL
 | `check` の `externalChecker`（test-ref）の error | C-02 | error | `testSourceHasNoError` | `test-source-error\|<テスト参照の ID>` |
 | `check` の `externalChecker`（test-ref）の warning | C-02 | warning | `testSourceHasNoWarning` | `test-source-warning\|<テスト参照の ID>` |
 | 網羅率が閾値（`coverage.threshold`、既定 80%）を下回る（`check --coverage` が終了コード 1） | G-07 | error | `design.coverageAboveThreshold`（4 つの網羅の検査の割合。閾値は Instance の `coverageThreshold`） | `coverage-threshold\|design` |
-| Container の `coverageChecker`（未カバーの機能要件） | D-01 | warning | `functional-requirement.implementedByContainer` | `coverage-container\|<機能要件の ID>` |
+| Container の `coverageChecker`（未カバーの機能要件） | D-01 | warning | `design.functionalRequirementsImplementedByContainer` | `coverage-container\|<機能要件の ID>` |
 | 機能要件の `coverageChecker`（未カバーのユースケース） | D-02 | warning | `usecase.satisfiedByFunctionalRequirement` | `coverage-functional-requirement\|<ユースケースの ID>` |
 | Entity の `coverageChecker` | D-03 | warning | `entity.documentedInArtifact` | `coverage-entity\|<エンティティの ID>` |
 | TestRef の `coverageChecker`（未カバーの受け入れ基準） | D-04 | warning | `design.testsCoverAcceptanceCriteria`（理由が挙げる受け入れ基準の ID） | `coverage-test\|<受け入れ基準の ID>` |
@@ -305,7 +305,7 @@ speckeeper の `RequirementModelBase`（`design/_models/requirement.ts:166`）�
 表し方は次のとおりである。網羅性の不変条件を、親 `speckeeper.requirement` に置かず、それを要する側にだけ置く。
 
 - D-02（機能要件が satisfies で参照するユースケースの網羅）: ユースケースの Contract `speckeeper.usecase` に不変条件 `satisfiedByFunctionalRequirement` を置き、参照元を機能要件（`speckeeper.functional-requirement`）だけにする（`inverseRelations.satisfyingFunctionalRequirements` の `source`）。非機能要件・制約は参照元に含めない。
-- D-01（コンテナが implements で参照する機能要件の網羅）: 機能要件の Contract `speckeeper.functional-requirement` に不変条件 `implementedByContainer` を置く。親の `speckeeper.requirement` には置かないため、非機能要件・制約は、この検査を持たない。
+- D-01（コンテナが implements で参照する機能要件の網羅）: 集約の Contract `speckeeper.design` に不変条件 `functionalRequirementsImplementedByContainer` を置く。対象は機能要件だけで、非機能要件・制約は含まない。
 
 試験は、非機能要件・制約の Instance が、これらの網羅の違反の対象にならないことと、機能要件の Instance が対象になることを、mutation `d01`・`d02` の比較（機能要件を足すと違反が出る）と、解決済みの Contract の確認（`speckeeper.nonfunctional-requirement`・`speckeeper.constraint` が網羅の Behavior を持たない）で確認する。
 
