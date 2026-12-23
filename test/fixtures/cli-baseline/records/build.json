@@ -1,0 +1,640 @@
+{
+  "--help": [
+    {
+      "run": "build --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper build [options]",
+        "",
+        "Generate docs/ and specs/ from TypeScript models.",
+        "",
+        "Options:",
+        "  -c, --config <path>  Path to config file.",
+        "  -o, --output <path>  Base directory the docs/ and specs/ trees are written",
+        "                       under. Default: the folder of the config file that was",
+        "                       found; the current directory with --config or without a",
+        "                       config file.",
+        "  -v, --verbose        Show detailed output. (default: false)",
+        "  -h, --help           display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "build --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "build --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"build\",",
+        "  \"active_options\": [],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [",
+        "      \"file_write\"",
+        "    ],",
+        "    \"reads\": [],",
+        "    \"writes\": [",
+        "      {",
+        "        \"kind\": \"semantic\",",
+        "        \"target\": \"docs/ directory\",",
+        "        \"description\": \"generated Markdown documentation files\",",
+        "        \"overwrite\": true,",
+        "        \"idempotent\": true,",
+        "        \"source\": \"command:build\"",
+        "      }",
+        "    ],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "build and build again": [
+    {
+      "run": "build",
+      "exit": 0,
+      "stdout": [
+        "speckeeper build",
+        "",
+        "  Design:  design/",
+        "  Docs:    docs/",
+        "  Specs:   specs/",
+        "",
+        "  Processing 4 model types...",
+        "    ✓ Requirement",
+        "",
+        "  Writing 8 files...",
+        "",
+        "  ✓ Build complete",
+        "    Created: 8",
+        "    Updated: 0",
+        "    Unchanged: 0",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "docs/requirements/REQ-001.md": [
+          "# Export reports",
+          "",
+          "Description of REQ-001",
+          ""
+        ],
+        "docs/requirements/REQ-002.md": [
+          "# Import data",
+          "",
+          "Description of REQ-002",
+          ""
+        ],
+        "docs/requirements/REQ-003.md": [
+          "# ",
+          "",
+          "Description of REQ-003",
+          ""
+        ],
+        "docs/requirements/REQ-004.md": [
+          "# Cycle one",
+          "",
+          "Description of REQ-004",
+          ""
+        ],
+        "docs/requirements/REQ-005.md": [
+          "# Cycle two",
+          "",
+          "Description of REQ-005",
+          ""
+        ],
+        "docs/requirements/index.md": [
+          "# Requirements",
+          "",
+          "- REQ-001: Export reports",
+          "- REQ-002: Import data",
+          "- REQ-003: ",
+          "- REQ-004: Cycle one",
+          "- REQ-005: Cycle two",
+          ""
+        ],
+        "specs/index.json": [
+          "{",
+          "  \"nodes\": [",
+          "    {",
+          "      \"id\": \"API-001\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"API-002\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-001\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-002\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-003\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-004\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-005\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"TBL-001\",",
+          "      \"model\": \"table\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-001\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    }",
+          "  ],",
+          "  \"edges\": [",
+          "    {",
+          "      \"from\": \"REQ-001\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-999\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-004\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-005\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-005\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-004\"",
+          "    }",
+          "  ]",
+          "}",
+          ""
+        ],
+        "specs/requirements.json": [
+          "[",
+          "  \"REQ-001\",",
+          "  \"REQ-002\",",
+          "  \"REQ-003\",",
+          "  \"REQ-004\",",
+          "  \"REQ-005\"",
+          "]"
+        ]
+      }
+    },
+    {
+      "run": "build --verbose",
+      "exit": 0,
+      "stdout": [
+        "speckeeper build",
+        "",
+        "  Design:  design/",
+        "  Docs:    docs/",
+        "  Specs:   specs/",
+        "",
+        "  Processing 4 model types...",
+        "    UseCase: no exporters defined",
+        "    ✓ Requirement",
+        "    Api: no exporters defined",
+        "    Table: no exporters defined",
+        "",
+        "  Writing 8 files...",
+        "",
+        "  ✓ Build complete",
+        "    Created: 0",
+        "    Updated: 0",
+        "    Unchanged: 8",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--output": [
+    {
+      "run": "build --output out",
+      "exit": 0,
+      "stdout": [
+        "speckeeper build",
+        "",
+        "  Design:  design/",
+        "  Docs:    out/docs/",
+        "  Specs:   out/specs/",
+        "",
+        "  Processing 4 model types...",
+        "    ✓ Requirement",
+        "",
+        "  Writing 8 files...",
+        "",
+        "  ✓ Build complete",
+        "    Created: 8",
+        "    Updated: 0",
+        "    Unchanged: 0",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "out/docs/requirements/REQ-001.md": [
+          "# Export reports",
+          "",
+          "Description of REQ-001",
+          ""
+        ],
+        "out/docs/requirements/REQ-002.md": [
+          "# Import data",
+          "",
+          "Description of REQ-002",
+          ""
+        ],
+        "out/docs/requirements/REQ-003.md": [
+          "# ",
+          "",
+          "Description of REQ-003",
+          ""
+        ],
+        "out/docs/requirements/REQ-004.md": [
+          "# Cycle one",
+          "",
+          "Description of REQ-004",
+          ""
+        ],
+        "out/docs/requirements/REQ-005.md": [
+          "# Cycle two",
+          "",
+          "Description of REQ-005",
+          ""
+        ],
+        "out/docs/requirements/index.md": [
+          "# Requirements",
+          "",
+          "- REQ-001: Export reports",
+          "- REQ-002: Import data",
+          "- REQ-003: ",
+          "- REQ-004: Cycle one",
+          "- REQ-005: Cycle two",
+          ""
+        ],
+        "out/specs/index.json": [
+          "{",
+          "  \"nodes\": [",
+          "    {",
+          "      \"id\": \"API-001\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"API-002\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-001\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-002\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-003\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-004\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-005\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"TBL-001\",",
+          "      \"model\": \"table\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-001\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    }",
+          "  ],",
+          "  \"edges\": [",
+          "    {",
+          "      \"from\": \"REQ-001\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-999\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-004\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-005\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-005\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-004\"",
+          "    }",
+          "  ]",
+          "}",
+          ""
+        ],
+        "out/specs/requirements.json": [
+          "[",
+          "  \"REQ-001\",",
+          "  \"REQ-002\",",
+          "  \"REQ-003\",",
+          "  \"REQ-004\",",
+          "  \"REQ-005\"",
+          "]"
+        ]
+      }
+    }
+  ],
+  "--config": [
+    {
+      "run": "build --config speckeeper.config.ts",
+      "exit": 0,
+      "stdout": [
+        "speckeeper build",
+        "",
+        "  Design:  design/",
+        "  Docs:    docs/",
+        "  Specs:   specs/",
+        "",
+        "  Processing 4 model types...",
+        "    ✓ Requirement",
+        "",
+        "  Writing 8 files...",
+        "",
+        "  ✓ Build complete",
+        "    Created: 8",
+        "    Updated: 0",
+        "    Unchanged: 0",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "docs/requirements/REQ-001.md": [
+          "# Export reports",
+          "",
+          "Description of REQ-001",
+          ""
+        ],
+        "docs/requirements/REQ-002.md": [
+          "# Import data",
+          "",
+          "Description of REQ-002",
+          ""
+        ],
+        "docs/requirements/REQ-003.md": [
+          "# ",
+          "",
+          "Description of REQ-003",
+          ""
+        ],
+        "docs/requirements/REQ-004.md": [
+          "# Cycle one",
+          "",
+          "Description of REQ-004",
+          ""
+        ],
+        "docs/requirements/REQ-005.md": [
+          "# Cycle two",
+          "",
+          "Description of REQ-005",
+          ""
+        ],
+        "docs/requirements/index.md": [
+          "# Requirements",
+          "",
+          "- REQ-001: Export reports",
+          "- REQ-002: Import data",
+          "- REQ-003: ",
+          "- REQ-004: Cycle one",
+          "- REQ-005: Cycle two",
+          ""
+        ],
+        "specs/index.json": [
+          "{",
+          "  \"nodes\": [",
+          "    {",
+          "      \"id\": \"API-001\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"API-002\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-001\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-002\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-003\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-004\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-005\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"TBL-001\",",
+          "      \"model\": \"table\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-001\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    }",
+          "  ],",
+          "  \"edges\": [",
+          "    {",
+          "      \"from\": \"REQ-001\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-999\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-004\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-005\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-005\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-004\"",
+          "    }",
+          "  ]",
+          "}",
+          ""
+        ],
+        "specs/requirements.json": [
+          "[",
+          "  \"REQ-001\",",
+          "  \"REQ-002\",",
+          "  \"REQ-003\",",
+          "  \"REQ-004\",",
+          "  \"REQ-005\"",
+          "]"
+        ]
+      }
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "build --config missing.ts",
+      "exit": 1,
+      "stdout": [
+        "speckeeper build",
+        "",
+        ""
+      ],
+      "stderr": [
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ],
+  "a config that throws": [
+    {
+      "run": "build",
+      "exit": 1,
+      "stdout": [
+        "speckeeper build",
+        "",
+        ""
+      ],
+      "stderr": [
+        "Failed to load config from <PROJECT>/speckeeper.config.ts: broken config",
+        ""
+      ]
+    }
+  ],
+  "a config that is not an object": [
+    {
+      "run": "build",
+      "exit": 1,
+      "stdout": [
+        "speckeeper build",
+        "",
+        ""
+      ],
+      "stderr": [
+        "Failed to load config from <PROJECT>/speckeeper.config.yaml: Config at <PROJECT>/speckeeper.config.yaml must export an object, received object",
+        ""
+      ]
+    }
+  ],
+  "no model registered": [
+    {
+      "run": "build",
+      "exit": 0,
+      "stdout": [
+        "speckeeper build",
+        "",
+        "  Design:  design/",
+        "  Docs:    docs/",
+        "  Specs:   specs/",
+        "",
+        "  No models registered. Add models to speckeeper.config.ts.",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "no config file": [
+    {
+      "run": "build",
+      "exit": 0,
+      "stdout": [
+        "speckeeper build",
+        "",
+        "  Design:  design/",
+        "  Docs:    docs/",
+        "  Specs:   specs/",
+        "",
+        "  No models registered. Add models to speckeeper.config.ts.",
+        ""
+      ],
+      "stderr": []
+    }
+  ]
+}

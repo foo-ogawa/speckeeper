@@ -1,0 +1,228 @@
+{
+  "--help": [
+    {
+      "run": "audit-requirements --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper audit-requirements [options]",
+        "",
+        "Run LLM-based requirement quality audit.",
+        "",
+        "Options:",
+        "  -c, --config <path>     Path to config file.",
+        "  -a, --adapter <name>    SDK adapter to use for LLM execution.",
+        "  --model <name>          LLM model override.",
+        "  --fail-on <level>       Minimum severity that causes a non-zero exit.",
+        "                          (default: \"error\")",
+        "  -o, --output <file>     Write result to a file instead of stdout.",
+        "  --report-format <fmt>   Output format for the audit report. (default: \"json\")",
+        "  -l, --log-file <value>  Write agent progress log to this file path.",
+        "  --show-prompt           Output the constructed prompt without calling the LLM",
+        "                          API. (default: false)",
+        "  -h, --help              display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "audit-requirements --no-such-option",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "audit-requirements --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"audit-requirements\",",
+        "  \"active_options\": [",
+        "    \"fail-on\",",
+        "    \"report-format\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [",
+        "      \"network\"",
+        "    ],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"network\": [",
+        "      {",
+        "        \"description\": \"LLM API calls to configured provider\",",
+        "        \"idempotent\": true,",
+        "        \"source\": \"command:audit-requirements\"",
+        "      }",
+        "    ],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--show-prompt": [
+    {
+      "run": "audit-requirements --show-prompt",
+      "exit": 0,
+      "stdout": [
+        "# Requirement Quality Audit Request",
+        "",
+        "## Project Configuration",
+        "",
+        "- Design directory: design",
+        "- Models: 4",
+        "- Total specs: 11",
+        "",
+        "## Spec Definitions",
+        "",
+        "",
+        "### UC-001 (UseCase)",
+        "Name: Manage reports",
+        "",
+        "### UC-002 (UseCase)",
+        "Name: Manage data",
+        "",
+        "### UC-002 (UseCase)",
+        "Name: Manage data again",
+        "",
+        "### REQ-001 (Requirement)",
+        "Name: Export reports",
+        "Description: Description of REQ-001",
+        "Relations:",
+        "  - satisfies → UC-001",
+        "",
+        "### REQ-002 (Requirement)",
+        "Name: Import data",
+        "Description: Description of REQ-002",
+        "Relations:",
+        "  - dependsOn → REQ-001",
+        "  - satisfies → UC-999",
+        "",
+        "### REQ-003 (Requirement)",
+        "Description: Description of REQ-003",
+        "",
+        "### REQ-004 (Requirement)",
+        "Name: Cycle one",
+        "Description: Description of REQ-004",
+        "Relations:",
+        "  - dependsOn → REQ-005",
+        "",
+        "### REQ-005 (Requirement)",
+        "Name: Cycle two",
+        "Description: Description of REQ-005",
+        "Relations:",
+        "  - dependsOn → REQ-004",
+        "",
+        "### API-001 (Api)",
+        "",
+        "### API-002 (Api)",
+        "",
+        "### TBL-001 (Table)",
+        "",
+        "## Existing Lint Issues",
+        "",
+        "",
+        "- [error] [UC-002] A use case needs an actor (rule: usecase-actor)",
+        "",
+        "- [warning] [REQ-002] A requirement of priority could is reviewed later (rule: req-priority-could)",
+        "",
+        "- [info] [REQ-002] A requirement should state its rationale (rule: req-rationale)",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "mock adapter": [
+    {
+      "run": "audit-requirements --adapter mock",
+      "exit": 1,
+      "stdout": [
+        "{",
+        "  \"error\": \"[\\n  {\\n    \\\"code\\\": \\\"custom\\\",\\n    \\\"message\\\": \\\"Could not extract structured result from agent output\\\",\\n    \\\"path\\\": []\\n  }\\n]\",",
+        "  \"status\": \"validation_error\"",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "mock adapter, text report to a file, --fail-on critical": [
+    {
+      "run": "audit-requirements --adapter mock --report-format text --output report.txt --fail-on critical",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [],
+      "files": {
+        "report.txt": [
+          "[",
+          "  {",
+          "    \"code\": \"custom\",",
+          "    \"message\": \"Could not extract structured result from agent output\",",
+          "    \"path\": []",
+          "  }",
+          "]",
+          ""
+        ]
+      }
+    }
+  ],
+  "--adapter outside the enum": [
+    {
+      "run": "audit-requirements --adapter other",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: option '-a, --adapter <name>' argument 'other' is invalid. Allowed choices are claude, openai, gemini, mock.",
+        ""
+      ]
+    }
+  ],
+  "--fail-on outside the enum": [
+    {
+      "run": "audit-requirements --fail-on other",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: option '--fail-on <level>' argument 'other' is invalid. Allowed choices are warning, error, critical.",
+        ""
+      ]
+    }
+  ],
+  "--report-format outside the enum": [
+    {
+      "run": "audit-requirements --report-format other",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: option '--report-format <fmt>' argument 'other' is invalid. Allowed choices are json, text, yaml.",
+        ""
+      ]
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "audit-requirements --config missing.ts --show-prompt",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ]
+}

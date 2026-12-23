@@ -1,0 +1,399 @@
+{
+  "--help": [
+    {
+      "run": "lint --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper lint [options]",
+        "",
+        "Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "",
+        "Options:",
+        "  -c, --config <path>    Path to config file.",
+        "  -p, --phase <phase>    Phase gate to check against: REQ, HLD, LLD, OPS.",
+        "  -s, --strict           Treat warnings as errors. (default: false)",
+        "  -f, --format <format>  Output format: text, json, github. (default: \"text\")",
+        "  -h, --help             display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "lint --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "lint --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"lint\",",
+        "  \"active_options\": [",
+        "    \"format\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "text": [
+    {
+      "run": "lint",
+      "exit": 1,
+      "stdout": [
+        "  ✗ [UC-002] A use case needs an actor",
+        "    Rule: usecase-actor",
+        "  ✗ [REQ-003] name: Too small: expected string to have >=1 characters",
+        "    Rule: schema",
+        "  ⚠ [REQ-002] A requirement of priority could is reviewed later",
+        "    Rule: req-priority-could",
+        "  ✗ [UC-002] ID \"UC-002\" is declared 2 times (usecase, usecase); every element must have a unique id",
+        "    Rule: id-unique",
+        "  ✗ [REQ-002] Relation 'satisfies' of \"REQ-002\" targets \"UC-999\", which is not declared by any model",
+        "    Rule: ref-exists",
+        "  ✗ [REQ-005] Circular reference detected: REQ-004 → REQ-005 → REQ-004",
+        "    Rule: relation-cycle",
+        "  ⚠ [REQ-001] review check \"req-clear\", target REQ-001: no judgment is recorded; run \"speckeeper review\"",
+        "    Rule: REVIEW-001",
+        "  ⚠ [REQ-002] review check \"req-clear\", target REQ-002: no judgment is recorded; run \"speckeeper review\"",
+        "    Rule: REVIEW-001",
+        "",
+        "  Summary: 5 errors, 3 warnings, 7 infos",
+        ""
+      ],
+      "stderr": [
+        "speckeeper lint",
+        "",
+        "  Design: design/",
+        "",
+        "  Loaded: 4 models",
+        "",
+        "  Running lint checks...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--strict": [
+    {
+      "run": "lint --strict",
+      "exit": 1,
+      "stdout": [
+        "  ✗ [UC-002] A use case needs an actor",
+        "    Rule: usecase-actor",
+        "  ✗ [REQ-003] name: Too small: expected string to have >=1 characters",
+        "    Rule: schema",
+        "  ⚠ [REQ-002] A requirement of priority could is reviewed later",
+        "    Rule: req-priority-could",
+        "  ℹ [REQ-002] A requirement should state its rationale",
+        "    Rule: req-rationale",
+        "  ✗ [UC-002] ID \"UC-002\" is declared 2 times (usecase, usecase); every element must have a unique id",
+        "    Rule: id-unique",
+        "  ✗ [REQ-002] Relation 'satisfies' of \"REQ-002\" targets \"UC-999\", which is not declared by any model",
+        "    Rule: ref-exists",
+        "  ✗ [REQ-005] Circular reference detected: REQ-004 → REQ-005 → REQ-004",
+        "    Rule: relation-cycle",
+        "  ℹ [API-001] \"API-001\" (api) takes part in no relation",
+        "    Rule: orphan",
+        "  ℹ [API-002] \"API-002\" (api) takes part in no relation",
+        "    Rule: orphan",
+        "  ℹ [REQ-003] \"REQ-003\" (requirement) takes part in no relation",
+        "    Rule: orphan",
+        "  ℹ [TBL-001] \"TBL-001\" (table) takes part in no relation",
+        "    Rule: orphan",
+        "  ℹ [UC-002] \"UC-002\" (usecase) takes part in no relation",
+        "    Rule: orphan",
+        "  ℹ [UC-002] \"UC-002\" (usecase) takes part in no relation",
+        "    Rule: orphan",
+        "  ⚠ [REQ-001] review check \"req-clear\", target REQ-001: no judgment is recorded; run \"speckeeper review\"",
+        "    Rule: REVIEW-001",
+        "  ⚠ [REQ-002] review check \"req-clear\", target REQ-002: no judgment is recorded; run \"speckeeper review\"",
+        "    Rule: REVIEW-001",
+        "",
+        "  Summary: 5 errors, 3 warnings, 7 infos",
+        ""
+      ],
+      "stderr": [
+        "speckeeper lint",
+        "",
+        "  Design: design/",
+        "",
+        "  Loaded: 4 models",
+        "",
+        "  Running lint checks...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--format json": [
+    {
+      "run": "lint --format json",
+      "exit": 1,
+      "stdout": [
+        "{",
+        "  \"issues\": [",
+        "    {",
+        "      \"rule\": \"usecase-actor\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"A use case needs an actor\",",
+        "      \"specId\": \"UC-002\",",
+        "      \"modelType\": \"UseCase\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"schema\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"name: Too small: expected string to have >=1 characters\",",
+        "      \"specId\": \"REQ-003\",",
+        "      \"modelType\": \"Requirement\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"req-priority-could\",",
+        "      \"severity\": \"warning\",",
+        "      \"message\": \"A requirement of priority could is reviewed later\",",
+        "      \"specId\": \"REQ-002\",",
+        "      \"modelType\": \"Requirement\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"id-unique\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"ID \\\"UC-002\\\" is declared 2 times (usecase, usecase); every element must have a unique id\",",
+        "      \"specId\": \"UC-002\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"ref-exists\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"Relation 'satisfies' of \\\"REQ-002\\\" targets \\\"UC-999\\\", which is not declared by any model\",",
+        "      \"specId\": \"REQ-002\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"relation-cycle\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"Circular reference detected: REQ-004 → REQ-005 → REQ-004\",",
+        "      \"specId\": \"REQ-005\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"REVIEW-001\",",
+        "      \"severity\": \"warning\",",
+        "      \"message\": \"review check \\\"req-clear\\\", target REQ-001: no judgment is recorded; run \\\"speckeeper review\\\"\",",
+        "      \"specId\": \"REQ-001\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"REVIEW-001\",",
+        "      \"severity\": \"warning\",",
+        "      \"message\": \"review check \\\"req-clear\\\", target REQ-002: no judgment is recorded; run \\\"speckeeper review\\\"\",",
+        "      \"specId\": \"REQ-002\"",
+        "    }",
+        "  ],",
+        "  \"errors\": 5,",
+        "  \"warnings\": 3,",
+        "  \"infos\": 7",
+        "}",
+        ""
+      ],
+      "stderr": [
+        "speckeeper lint",
+        "",
+        "  Design: design/",
+        "",
+        "  Loaded: 4 models",
+        "",
+        "  Running lint checks...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--format github": [
+    {
+      "run": "lint --format github",
+      "exit": 1,
+      "stdout": [
+        "::error::A use case needs an actor [usecase-actor] (UC-002)",
+        "::error::name: Too small: expected string to have >=1 characters [schema] (REQ-003)",
+        "::warning::A requirement of priority could is reviewed later [req-priority-could] (REQ-002)",
+        "::error::ID \"UC-002\" is declared 2 times (usecase, usecase); every element must have a unique id [id-unique] (UC-002)",
+        "::error::Relation 'satisfies' of \"REQ-002\" targets \"UC-999\", which is not declared by any model [ref-exists] (REQ-002)",
+        "::error::Circular reference detected: REQ-004 → REQ-005 → REQ-004 [relation-cycle] (REQ-005)",
+        "::warning::review check \"req-clear\", target REQ-001: no judgment is recorded; run \"speckeeper review\" [REVIEW-001] (REQ-001)",
+        "::warning::review check \"req-clear\", target REQ-002: no judgment is recorded; run \"speckeeper review\" [REVIEW-001] (REQ-002)",
+        ""
+      ],
+      "stderr": [
+        "speckeeper lint",
+        "",
+        "  Design: design/",
+        "",
+        "  Loaded: 4 models",
+        "",
+        "  Running lint checks...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--phase HLD": [
+    {
+      "run": "lint --phase HLD --format json",
+      "exit": 1,
+      "stdout": [
+        "{",
+        "  \"issues\": [",
+        "    {",
+        "      \"rule\": \"usecase-actor\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"A use case needs an actor\",",
+        "      \"specId\": \"UC-002\",",
+        "      \"modelType\": \"UseCase\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"schema\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"name: Too small: expected string to have >=1 characters\",",
+        "      \"specId\": \"REQ-003\",",
+        "      \"modelType\": \"Requirement\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"req-priority-could\",",
+        "      \"severity\": \"warning\",",
+        "      \"message\": \"A requirement of priority could is reviewed later\",",
+        "      \"specId\": \"REQ-002\",",
+        "      \"modelType\": \"Requirement\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"id-unique\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"ID \\\"UC-002\\\" is declared 2 times (usecase, usecase); every element must have a unique id\",",
+        "      \"specId\": \"UC-002\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"ref-exists\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"Relation 'satisfies' of \\\"REQ-002\\\" targets \\\"UC-999\\\", which is not declared by any model\",",
+        "      \"specId\": \"REQ-002\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"relation-cycle\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"Circular reference detected: REQ-004 → REQ-005 → REQ-004\",",
+        "      \"specId\": \"REQ-005\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"phase-tbd\",",
+        "      \"severity\": \"error\",",
+        "      \"message\": \"\\\"TBL-001\\\" leaves retention unresolved; it must be decided by phase HLD and the gate is at HLD\",",
+        "      \"specId\": \"TBL-001\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"REVIEW-001\",",
+        "      \"severity\": \"warning\",",
+        "      \"message\": \"review check \\\"req-clear\\\", target REQ-001: no judgment is recorded; run \\\"speckeeper review\\\"\",",
+        "      \"specId\": \"REQ-001\"",
+        "    },",
+        "    {",
+        "      \"rule\": \"REVIEW-001\",",
+        "      \"severity\": \"warning\",",
+        "      \"message\": \"review check \\\"req-clear\\\", target REQ-002: no judgment is recorded; run \\\"speckeeper review\\\"\",",
+        "      \"specId\": \"REQ-002\"",
+        "    }",
+        "  ],",
+        "  \"errors\": 6,",
+        "  \"warnings\": 3,",
+        "  \"infos\": 7",
+        "}",
+        ""
+      ],
+      "stderr": [
+        "speckeeper lint",
+        "",
+        "  Design: design/",
+        "  Phase:  HLD",
+        "",
+        "  Loaded: 4 models",
+        "",
+        "  Running lint checks...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--phase outside the enum": [
+    {
+      "run": "lint --phase XX",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-p, --phase <phase>' argument 'XX' is invalid. Allowed choices are REQ, HLD, LLD, OPS.",
+        ""
+      ]
+    }
+  ],
+  "--format outside the enum": [
+    {
+      "run": "lint --format xml",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-f, --format <format>' argument 'xml' is invalid. Allowed choices are text, json, github.",
+        ""
+      ]
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "lint --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "speckeeper lint",
+        "",
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ],
+  "no config file": [
+    {
+      "run": "lint",
+      "exit": 0,
+      "stdout": [
+        "  ✓ No issues found",
+        ""
+      ],
+      "stderr": [
+        "speckeeper lint",
+        "",
+        "  Design: design/",
+        "",
+        "  Loaded: 0 models",
+        "",
+        "  Running lint checks...",
+        "",
+        ""
+      ]
+    }
+  ]
+}

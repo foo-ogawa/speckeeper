@@ -1,0 +1,35 @@
+id: baseline.item
+version: 1.0.0
+typeName: Item
+authority: |
+  An item of the baseline project.
+schema:
+  type: object
+  required: [id, title, dependsOn]
+  additionalProperties: false
+  properties:
+    id: { type: string }
+    title: { type: string }
+    dependsOn: { type: array, items: { type: string } }
+relations:
+  dependsOn:
+    target: baseline.item
+    via: /dependsOn
+    cardinality: many
+behaviors:
+  hasTitle:
+    kind: invariant
+    description: title is not empty.
+    source: |
+      @behavior static hasTitle(self: Self): Verdict {
+        return Std.matches(self.title, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "title must not be empty" };
+      }
+  line:
+    kind: operation
+    description: The item as a line of the list.
+    source: |
+      @behavior static line(self: Self): Item {
+        return self;
+      }

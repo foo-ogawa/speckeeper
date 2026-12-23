@@ -1,0 +1,376 @@
+{
+  "--version": [
+    {
+      "run": "--version",
+      "exit": 0,
+      "stdout": [
+        "<VERSION>",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "-V": [
+    {
+      "run": "-V",
+      "exit": 0,
+      "stdout": [
+        "<VERSION>",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--help": [
+    {
+      "run": "--help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper [options] [command]",
+        "",
+        "Requirements and design management framework with TypeScript DSL.",
+        "",
+        "Options:",
+        "  -V, --version                                       output the version number",
+        "  --introspect                                        Output derived policy as JSON without executing the command",
+        "  -h, --help                                          display help for command",
+        "",
+        "Commands:",
+        "  init [options]                                      Initialize a new speckeeper project with starter templates.",
+        "  build [options]                                     Generate docs/ and specs/ from TypeScript models.",
+        "  lint [options]                                      Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "  drift [options]                                     Check if generated files have been manually edited.",
+        "  check [options] [type]                              Check external SSOT conformance (including custom models).",
+        "  new [options] <type>                                Create a new element with auto-generated ID.",
+        "  impact [options] <id>                               Analyze impact of changes to an ID.",
+        "  insights [options]                                  Export spec relation edges as ExternalInsight JSON.",
+        "  scaffold [options]                                  Generate _models/ from a Mermaid flowchart definition.",
+        "  convert [options] <file>                            Convert a TS spec data file to YAML format.",
+        "  audit-requirements [options]                        Run LLM-based requirement quality audit.",
+        "  propose-trace-links [options]                       LLM-based traceability link proposal.",
+        "  explain-impact [options]                            LLM-based explanation of impact analysis output.",
+        "  propose-acceptance-criteria [options] [specIds...]  LLM-based acceptance criteria proposal.",
+        "  review                                              Judge declared review checks per target with an LLM and record the judgments.",
+        "  agents [options]                                    Output the full resolved agent DSL as structured data.",
+        "  ssot                                                Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates, generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON output of the commands of the same name of ssot-contracts.",
+        "  extract [options] [commands...]                     Extract contract specification for this CLI tool.",
+        "  help [command]                                      display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "-h": [
+    {
+      "run": "-h",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper [options] [command]",
+        "",
+        "Requirements and design management framework with TypeScript DSL.",
+        "",
+        "Options:",
+        "  -V, --version                                       output the version number",
+        "  --introspect                                        Output derived policy as JSON without executing the command",
+        "  -h, --help                                          display help for command",
+        "",
+        "Commands:",
+        "  init [options]                                      Initialize a new speckeeper project with starter templates.",
+        "  build [options]                                     Generate docs/ and specs/ from TypeScript models.",
+        "  lint [options]                                      Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "  drift [options]                                     Check if generated files have been manually edited.",
+        "  check [options] [type]                              Check external SSOT conformance (including custom models).",
+        "  new [options] <type>                                Create a new element with auto-generated ID.",
+        "  impact [options] <id>                               Analyze impact of changes to an ID.",
+        "  insights [options]                                  Export spec relation edges as ExternalInsight JSON.",
+        "  scaffold [options]                                  Generate _models/ from a Mermaid flowchart definition.",
+        "  convert [options] <file>                            Convert a TS spec data file to YAML format.",
+        "  audit-requirements [options]                        Run LLM-based requirement quality audit.",
+        "  propose-trace-links [options]                       LLM-based traceability link proposal.",
+        "  explain-impact [options]                            LLM-based explanation of impact analysis output.",
+        "  propose-acceptance-criteria [options] [specIds...]  LLM-based acceptance criteria proposal.",
+        "  review                                              Judge declared review checks per target with an LLM and record the judgments.",
+        "  agents [options]                                    Output the full resolved agent DSL as structured data.",
+        "  ssot                                                Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates, generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON output of the commands of the same name of ssot-contracts.",
+        "  extract [options] [commands...]                     Extract contract specification for this CLI tool.",
+        "  help [command]                                      display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "no command": [
+    {
+      "run": "",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Usage: speckeeper [options] [command]",
+        "",
+        "Requirements and design management framework with TypeScript DSL.",
+        "",
+        "Options:",
+        "  -V, --version                                       output the version number",
+        "  --introspect                                        Output derived policy as JSON without executing the command",
+        "  -h, --help                                          display help for command",
+        "",
+        "Commands:",
+        "  init [options]                                      Initialize a new speckeeper project with starter templates.",
+        "  build [options]                                     Generate docs/ and specs/ from TypeScript models.",
+        "  lint [options]                                      Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "  drift [options]                                     Check if generated files have been manually edited.",
+        "  check [options] [type]                              Check external SSOT conformance (including custom models).",
+        "  new [options] <type>                                Create a new element with auto-generated ID.",
+        "  impact [options] <id>                               Analyze impact of changes to an ID.",
+        "  insights [options]                                  Export spec relation edges as ExternalInsight JSON.",
+        "  scaffold [options]                                  Generate _models/ from a Mermaid flowchart definition.",
+        "  convert [options] <file>                            Convert a TS spec data file to YAML format.",
+        "  audit-requirements [options]                        Run LLM-based requirement quality audit.",
+        "  propose-trace-links [options]                       LLM-based traceability link proposal.",
+        "  explain-impact [options]                            LLM-based explanation of impact analysis output.",
+        "  propose-acceptance-criteria [options] [specIds...]  LLM-based acceptance criteria proposal.",
+        "  review                                              Judge declared review checks per target with an LLM and record the judgments.",
+        "  agents [options]                                    Output the full resolved agent DSL as structured data.",
+        "  ssot                                                Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates, generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON output of the commands of the same name of ssot-contracts.",
+        "  extract [options] [commands...]                     Extract contract specification for this CLI tool.",
+        "  help [command]                                      display help for command",
+        ""
+      ]
+    }
+  ],
+  "help": [
+    {
+      "run": "help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper [options] [command]",
+        "",
+        "Requirements and design management framework with TypeScript DSL.",
+        "",
+        "Options:",
+        "  -V, --version                                       output the version number",
+        "  --introspect                                        Output derived policy as JSON without executing the command",
+        "  -h, --help                                          display help for command",
+        "",
+        "Commands:",
+        "  init [options]                                      Initialize a new speckeeper project with starter templates.",
+        "  build [options]                                     Generate docs/ and specs/ from TypeScript models.",
+        "  lint [options]                                      Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "  drift [options]                                     Check if generated files have been manually edited.",
+        "  check [options] [type]                              Check external SSOT conformance (including custom models).",
+        "  new [options] <type>                                Create a new element with auto-generated ID.",
+        "  impact [options] <id>                               Analyze impact of changes to an ID.",
+        "  insights [options]                                  Export spec relation edges as ExternalInsight JSON.",
+        "  scaffold [options]                                  Generate _models/ from a Mermaid flowchart definition.",
+        "  convert [options] <file>                            Convert a TS spec data file to YAML format.",
+        "  audit-requirements [options]                        Run LLM-based requirement quality audit.",
+        "  propose-trace-links [options]                       LLM-based traceability link proposal.",
+        "  explain-impact [options]                            LLM-based explanation of impact analysis output.",
+        "  propose-acceptance-criteria [options] [specIds...]  LLM-based acceptance criteria proposal.",
+        "  review                                              Judge declared review checks per target with an LLM and record the judgments.",
+        "  agents [options]                                    Output the full resolved agent DSL as structured data.",
+        "  ssot                                                Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates, generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON output of the commands of the same name of ssot-contracts.",
+        "  extract [options] [commands...]                     Extract contract specification for this CLI tool.",
+        "  help [command]                                      display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "help lint": [
+    {
+      "run": "help lint",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper lint [options]",
+        "",
+        "Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "",
+        "Options:",
+        "  -c, --config <path>    Path to config file.",
+        "  -p, --phase <phase>    Phase gate to check against: REQ, HLD, LLD, OPS.",
+        "  -s, --strict           Treat warnings as errors. (default: false)",
+        "  -f, --format <format>  Output format: text, json, github. (default: \"text\")",
+        "  -h, --help             display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "help of an unknown command": [
+    {
+      "run": "help nope",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Usage: speckeeper [options] [command]",
+        "",
+        "Requirements and design management framework with TypeScript DSL.",
+        "",
+        "Options:",
+        "  -V, --version                                       output the version number",
+        "  --introspect                                        Output derived policy as JSON without executing the command",
+        "  -h, --help                                          display help for command",
+        "",
+        "Commands:",
+        "  init [options]                                      Initialize a new speckeeper project with starter templates.",
+        "  build [options]                                     Generate docs/ and specs/ from TypeScript models.",
+        "  lint [options]                                      Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "  drift [options]                                     Check if generated files have been manually edited.",
+        "  check [options] [type]                              Check external SSOT conformance (including custom models).",
+        "  new [options] <type>                                Create a new element with auto-generated ID.",
+        "  impact [options] <id>                               Analyze impact of changes to an ID.",
+        "  insights [options]                                  Export spec relation edges as ExternalInsight JSON.",
+        "  scaffold [options]                                  Generate _models/ from a Mermaid flowchart definition.",
+        "  convert [options] <file>                            Convert a TS spec data file to YAML format.",
+        "  audit-requirements [options]                        Run LLM-based requirement quality audit.",
+        "  propose-trace-links [options]                       LLM-based traceability link proposal.",
+        "  explain-impact [options]                            LLM-based explanation of impact analysis output.",
+        "  propose-acceptance-criteria [options] [specIds...]  LLM-based acceptance criteria proposal.",
+        "  review                                              Judge declared review checks per target with an LLM and record the judgments.",
+        "  agents [options]                                    Output the full resolved agent DSL as structured data.",
+        "  ssot                                                Reads the Contracts and Instances of ssot.config.yaml under the root directory at run time and validates, generates, resolves and traces the impact of them. The commands take the options, exit codes and JSON output of the commands of the same name of ssot-contracts.",
+        "  extract [options] [commands...]                     Extract contract specification for this CLI tool.",
+        "  help [command]                                      display help for command",
+        ""
+      ]
+    }
+  ],
+  "unknown command": [
+    {
+      "run": "nope",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown command 'nope'",
+        ""
+      ]
+    }
+  ],
+  "misspelled command": [
+    {
+      "run": "lnt",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown command 'lnt'",
+        "(Did you mean lint?)",
+        ""
+      ]
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "--no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "misspelled option": [
+    {
+      "run": "lint --stict",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--stict'",
+        "(Did you mean --strict?)",
+        ""
+      ]
+    }
+  ],
+  "excess argument": [
+    {
+      "run": "lint extra",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: too many arguments for 'lint'. Expected 0 arguments but got 1: extra.",
+        ""
+      ]
+    }
+  ],
+  "option without its value": [
+    {
+      "run": "lint --format",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-f, --format <format>' argument missing",
+        ""
+      ]
+    }
+  ],
+  "ssot without a command": [
+    {
+      "run": "ssot",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Usage: speckeeper ssot [options] [command]",
+        "",
+        "Reads the Contracts and Instances of ssot.config.yaml under the root directory",
+        "at run time and validates, generates, resolves and traces the impact of them.",
+        "The commands take the options, exit codes and JSON output of the commands of the",
+        "same name of ssot-contracts.",
+        "",
+        "Options:",
+        "  -h, --help          display help for command",
+        "",
+        "Commands:",
+        "  resolve [options]   Print the resolved Contract (inheritance expanded) of one",
+        "                      Contract, or the composed documents of one Instance file.",
+        "  validate [options]  Validate every Instance against its resolved Schema and",
+        "                      all invariants.",
+        "  generate [options]  Run the Renderer Contracts and write the generated files.",
+        "  impact [options]    List the Instances affected by a change, following",
+        "                      Relations in reverse.",
+        "  help [command]      display help for command",
+        ""
+      ]
+    }
+  ],
+  "ssot --help": [
+    {
+      "run": "ssot --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper ssot [options] [command]",
+        "",
+        "Reads the Contracts and Instances of ssot.config.yaml under the root directory",
+        "at run time and validates, generates, resolves and traces the impact of them.",
+        "The commands take the options, exit codes and JSON output of the commands of the",
+        "same name of ssot-contracts.",
+        "",
+        "Options:",
+        "  -h, --help          display help for command",
+        "",
+        "Commands:",
+        "  resolve [options]   Print the resolved Contract (inheritance expanded) of one",
+        "                      Contract, or the composed documents of one Instance file.",
+        "  validate [options]  Validate every Instance against its resolved Schema and",
+        "                      all invariants.",
+        "  generate [options]  Run the Renderer Contracts and write the generated files.",
+        "  impact [options]    List the Instances affected by a change, following",
+        "                      Relations in reverse.",
+        "  help [command]      display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown command of ssot": [
+    {
+      "run": "ssot nope",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown command 'nope'",
+        ""
+      ]
+    }
+  ]
+}

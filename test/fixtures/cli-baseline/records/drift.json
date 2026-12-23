@@ -1,0 +1,516 @@
+{
+  "--help": [
+    {
+      "run": "drift --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper drift [options]",
+        "",
+        "Check if generated files have been manually edited.",
+        "",
+        "Options:",
+        "  -c, --config <path>    Path to config file.",
+        "  -u, --update           Rewrite drifted and missing generated files with their",
+        "                         expected content. (default: false)",
+        "  -f, --format <format>  Output format: text, json, diff. (default: \"text\")",
+        "  --fail-on-drift        Exit with code 1 if drift is detected (for CI).",
+        "                         (default: false)",
+        "  -h, --help             display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "drift --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "drift --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"drift\",",
+        "  \"active_options\": [",
+        "    \"format\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "missing, then built, then edited and updated": [
+    {
+      "run": "drift",
+      "exit": 0,
+      "stdout": [
+        "",
+        "  ✗ 8 file(s) are missing:",
+        "    - <PROJECT>/docs/requirements/REQ-001.md",
+        "    - <PROJECT>/docs/requirements/REQ-002.md",
+        "    - <PROJECT>/docs/requirements/REQ-003.md",
+        "    - <PROJECT>/docs/requirements/REQ-004.md",
+        "    - <PROJECT>/docs/requirements/REQ-005.md",
+        "    - <PROJECT>/docs/requirements/index.md",
+        "    - <PROJECT>/specs/requirements.json",
+        "    - <PROJECT>/specs/index.json",
+        "",
+        "  Summary: 0 ok, 0 drifted, 8 missing",
+        "  → Regenerate the artifacts with \"speckeeper build\" and commit the result.",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ]
+    },
+    {
+      "run": "drift --fail-on-drift",
+      "exit": 1,
+      "stdout": [
+        "",
+        "  ✗ 8 file(s) are missing:",
+        "    - <PROJECT>/docs/requirements/REQ-001.md",
+        "    - <PROJECT>/docs/requirements/REQ-002.md",
+        "    - <PROJECT>/docs/requirements/REQ-003.md",
+        "    - <PROJECT>/docs/requirements/REQ-004.md",
+        "    - <PROJECT>/docs/requirements/REQ-005.md",
+        "    - <PROJECT>/docs/requirements/index.md",
+        "    - <PROJECT>/specs/requirements.json",
+        "    - <PROJECT>/specs/index.json",
+        "",
+        "  Summary: 0 ok, 0 drifted, 8 missing",
+        "  → Regenerate the artifacts with \"speckeeper build\" and commit the result.",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ]
+    },
+    {
+      "run": "build",
+      "exit": 0,
+      "stdout": [
+        "speckeeper build",
+        "",
+        "  Design:  design/",
+        "  Docs:    docs/",
+        "  Specs:   specs/",
+        "",
+        "  Processing 4 model types...",
+        "    ✓ Requirement",
+        "",
+        "  Writing 8 files...",
+        "",
+        "  ✓ Build complete",
+        "    Created: 8",
+        "    Updated: 0",
+        "    Unchanged: 0",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "docs/requirements/REQ-001.md": [
+          "# Export reports",
+          "",
+          "Description of REQ-001",
+          ""
+        ],
+        "docs/requirements/REQ-002.md": [
+          "# Import data",
+          "",
+          "Description of REQ-002",
+          ""
+        ],
+        "docs/requirements/REQ-003.md": [
+          "# ",
+          "",
+          "Description of REQ-003",
+          ""
+        ],
+        "docs/requirements/REQ-004.md": [
+          "# Cycle one",
+          "",
+          "Description of REQ-004",
+          ""
+        ],
+        "docs/requirements/REQ-005.md": [
+          "# Cycle two",
+          "",
+          "Description of REQ-005",
+          ""
+        ],
+        "docs/requirements/index.md": [
+          "# Requirements",
+          "",
+          "- REQ-001: Export reports",
+          "- REQ-002: Import data",
+          "- REQ-003: ",
+          "- REQ-004: Cycle one",
+          "- REQ-005: Cycle two",
+          ""
+        ],
+        "specs/index.json": [
+          "{",
+          "  \"nodes\": [",
+          "    {",
+          "      \"id\": \"API-001\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"API-002\",",
+          "      \"model\": \"api\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-001\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-002\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-003\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-004\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"REQ-005\",",
+          "      \"model\": \"requirement\"",
+          "    },",
+          "    {",
+          "      \"id\": \"TBL-001\",",
+          "      \"model\": \"table\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-001\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    },",
+          "    {",
+          "      \"id\": \"UC-002\",",
+          "      \"model\": \"usecase\"",
+          "    }",
+          "  ],",
+          "  \"edges\": [",
+          "    {",
+          "      \"from\": \"REQ-001\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-001\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-002\",",
+          "      \"type\": \"satisfies\",",
+          "      \"to\": \"UC-999\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-004\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-005\"",
+          "    },",
+          "    {",
+          "      \"from\": \"REQ-005\",",
+          "      \"type\": \"dependsOn\",",
+          "      \"to\": \"REQ-004\"",
+          "    }",
+          "  ]",
+          "}",
+          ""
+        ],
+        "specs/requirements.json": [
+          "[",
+          "  \"REQ-001\",",
+          "  \"REQ-002\",",
+          "  \"REQ-003\",",
+          "  \"REQ-004\",",
+          "  \"REQ-005\"",
+          "]"
+        ]
+      }
+    },
+    {
+      "run": "drift --fail-on-drift",
+      "exit": 0,
+      "stdout": [
+        "",
+        "  ✓ No drift detected",
+        "    Checked: 8 files",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ]
+    },
+    {
+      "run": "drift",
+      "exit": 0,
+      "stdout": [
+        "",
+        "  ⚠ 1 file(s) have drifted:",
+        "    - <PROJECT>/docs/requirements/REQ-001.md",
+        "  ✗ 1 file(s) are missing:",
+        "    - <PROJECT>/docs/requirements/REQ-002.md",
+        "",
+        "  Summary: 6 ok, 1 drifted, 1 missing",
+        "  → Regenerate the artifacts with \"speckeeper build\" and commit the result.",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ]
+    },
+    {
+      "run": "drift --format json",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"results\": [",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-001.md\",",
+        "      \"status\": \"drifted\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-002.md\",",
+        "      \"status\": \"missing\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-003.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-004.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-005.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/index.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/specs/requirements.json\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/specs/index.json\",",
+        "      \"status\": \"ok\"",
+        "    }",
+        "  ],",
+        "  \"summary\": {",
+        "    \"ok\": 6,",
+        "    \"drifted\": 1,",
+        "    \"missing\": 1,",
+        "    \"updated\": 0",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ]
+    },
+    {
+      "run": "drift --format diff",
+      "exit": 0,
+      "stdout": [
+        "--- <PROJECT>/docs/requirements/REQ-001.md (on disk)",
+        "+++ <PROJECT>/docs/requirements/REQ-001.md (generated)",
+        "-# Edited by hand",
+        "+# Export reports",
+        "+",
+        "+Description of REQ-001",
+        "--- <PROJECT>/docs/requirements/REQ-002.md (on disk)",
+        "+++ <PROJECT>/docs/requirements/REQ-002.md (generated)",
+        "+# Import data",
+        "+",
+        "+Description of REQ-002",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ]
+    },
+    {
+      "run": "drift --update --fail-on-drift",
+      "exit": 1,
+      "stdout": [
+        "",
+        "  ⚠ 1 file(s) have drifted:",
+        "    - <PROJECT>/docs/requirements/REQ-001.md",
+        "  ✗ 1 file(s) are missing:",
+        "    - <PROJECT>/docs/requirements/REQ-002.md",
+        "",
+        "  Summary: 6 ok, 1 drifted, 1 missing",
+        "  → Rewrote 2 file(s) with their generated content; commit the result.",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ],
+      "files": {
+        "docs/requirements/REQ-001.md": [
+          "# Export reports",
+          "",
+          "Description of REQ-001",
+          ""
+        ],
+        "docs/requirements/REQ-002.md": [
+          "# Import data",
+          "",
+          "Description of REQ-002",
+          ""
+        ]
+      }
+    },
+    {
+      "run": "drift --format json",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"results\": [",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-001.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-002.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-003.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-004.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/REQ-005.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/docs/requirements/index.md\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/specs/requirements.json\",",
+        "      \"status\": \"ok\"",
+        "    },",
+        "    {",
+        "      \"file\": \"<PROJECT>/specs/index.json\",",
+        "      \"status\": \"ok\"",
+        "    }",
+        "  ],",
+        "  \"summary\": {",
+        "    \"ok\": 8,",
+        "    \"drifted\": 0,",
+        "    \"missing\": 0,",
+        "    \"updated\": 0",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "  Design: design/",
+        "  Docs:   docs/",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--format outside the enum": [
+    {
+      "run": "drift --format xml",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-f, --format <format>' argument 'xml' is invalid. Allowed choices are text, json, diff.",
+        ""
+      ]
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "drift --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "speckeeper drift",
+        "",
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "--help": [
+    {
+      "run": "convert --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper convert [options] <file>",
+        "",
+        "Convert a TS spec data file to YAML format.",
+        "",
+        "Arguments:",
+        "  file                 Path to TS spec data file.",
+        "",
+        "Options:",
+        "  -o, --output <path>  Output file path (default: same name with .yaml",
+        "                       extension).",
+        "  -n, --dry-run        Preview conversion without writing. (default: false)",
+        "  -h, --help           display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "convert --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "convert x --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"convert\",",
+        "  \"active_options\": [],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": false,",
+        "    \"side_effects\": [",
+        "      \"file_write\"",
+        "    ],",
+        "    \"reads\": [],",
+        "    \"writes\": [",
+        "      {",
+        "        \"kind\": \"semantic\",",
+        "        \"target\": \".yaml output file\",",
+        "        \"description\": \"YAML conversion of the TS spec data\",",
+        "        \"idempotent\": false,",
+        "        \"source\": \"command:convert\"",
+        "      }",
+        "    ],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "dry run, write, the output exists, --output": [
+    {
+      "run": "convert design/usecases.ts --dry-run",
+      "exit": 0,
+      "stdout": [
+        "speckeeper convert",
+        "  Source: <PROJECT>/design/usecases.ts",
+        "",
+        "  Dry run — showing conversion result:",
+        "",
+        "model: usecase",
+        "specs:",
+        "  - id: UC-001",
+        "    name: Manage reports",
+        "    actor: User",
+        "  - id: UC-002",
+        "    name: Manage data",
+        "    actor: \"\"",
+        "  - id: UC-002",
+        "    name: Manage data again",
+        "    actor: User",
+        "",
+        ""
+      ],
+      "stderr": []
+    },
+    {
+      "run": "convert design/usecases.ts",
+      "exit": 0,
+      "stdout": [
+        "speckeeper convert",
+        "  Source: <PROJECT>/design/usecases.ts",
+        "",
+        "  Created: <PROJECT>/design/usecases.yaml",
+        "",
+        "  Remember to update design/index.ts to use loadYamlDir() for YAML files.",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "design/usecases.yaml": [
+          "model: usecase",
+          "specs:",
+          "  - id: UC-001",
+          "    name: Manage reports",
+          "    actor: User",
+          "  - id: UC-002",
+          "    name: Manage data",
+          "    actor: \"\"",
+          "  - id: UC-002",
+          "    name: Manage data again",
+          "    actor: User",
+          ""
+        ]
+      }
+    },
+    {
+      "run": "convert design/usecases.ts",
+      "exit": 1,
+      "stdout": [
+        "speckeeper convert",
+        "  Source: <PROJECT>/design/usecases.ts",
+        "",
+        ""
+      ],
+      "stderr": [
+        "  Error: File already exists: <PROJECT>/design/usecases.yaml",
+        ""
+      ]
+    },
+    {
+      "run": "convert design/usecases.ts --output specs.yaml",
+      "exit": 0,
+      "stdout": [
+        "speckeeper convert",
+        "  Source: <PROJECT>/design/usecases.ts",
+        "",
+        "  Created: <PROJECT>/specs.yaml",
+        "",
+        "  Remember to update design/index.ts to use loadYamlDir() for YAML files.",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "specs.yaml": [
+          "model: usecase",
+          "specs:",
+          "  - id: UC-001",
+          "    name: Manage reports",
+          "    actor: User",
+          "  - id: UC-002",
+          "    name: Manage data",
+          "    actor: \"\"",
+          "  - id: UC-002",
+          "    name: Manage data again",
+          "    actor: User",
+          ""
+        ]
+      }
+    }
+  ],
+  "a file that does not exist": [
+    {
+      "run": "convert missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "  Error: File not found: <PROJECT>/missing.ts",
+        ""
+      ]
+    }
+  ],
+  "a file that is not TypeScript": [
+    {
+      "run": "convert api/orders.yaml",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "  Error: Source file must be a .ts, .js, or .mjs file",
+        ""
+      ]
+    }
+  ],
+  "a module without specs": [
+    {
+      "run": "convert src/orders.ts",
+      "exit": 1,
+      "stdout": [
+        "speckeeper convert",
+        "  Source: <PROJECT>/src/orders.ts",
+        "",
+        ""
+      ],
+      "stderr": [
+        "  Error: File does not export a valid SpecModule (missing entries array)",
+        "  The file must export a SpecModule via defineSpecs()",
+        ""
+      ]
+    }
+  ],
+  "a module that throws": [
+    {
+      "run": "convert broken.ts",
+      "exit": 1,
+      "stdout": [
+        "speckeeper convert",
+        "  Source: <PROJECT>/broken.ts",
+        "",
+        ""
+      ],
+      "stderr": [
+        "  Error: Failed to import <PROJECT>/broken.ts",
+        "  broken module",
+        ""
+      ]
+    }
+  ],
+  "no file": [
+    {
+      "run": "convert",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: missing required argument 'file'",
+        ""
+      ]
+    }
+  ]
+}

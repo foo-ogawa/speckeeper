@@ -1,0 +1,86 @@
+{
+  "--help": [
+    {
+      "run": "agents --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper agents [options]",
+        "",
+        "Output the full resolved agent DSL as structured data.",
+        "",
+        "Options:",
+        "  -F, --format <value>  Output format. (default: \"yaml\")",
+        "  -h, --help            display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "agents --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "agents --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"agents\",",
+        "  \"active_options\": [",
+        "    \"format\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "yaml": [
+    {
+      "run": "agents",
+      "exit": 0,
+      "stdout": "sha256:6912e6273c89dd61de549210204eb3ab7d5c83d31c5aa99aab974317a08cd510 (985 lines)",
+      "stderr": []
+    }
+  ],
+  "--format json": [
+    {
+      "run": "agents --format json",
+      "exit": 0,
+      "stdout": "sha256:3f54fc6f96d569372c93853322481de0cdfc8fae2c11d96a8b5a8c195c973146 (1342 lines)",
+      "stderr": []
+    }
+  ],
+  "another format": [
+    {
+      "run": "agents -F xml",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-F, --format <value>' argument 'xml' is invalid. Allowed choices are yaml, json.",
+        ""
+      ]
+    }
+  ]
+}

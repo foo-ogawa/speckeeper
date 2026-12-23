@@ -1,0 +1,129 @@
+{
+  "--help": [
+    {
+      "run": "review rebaseline --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper review rebaseline [options]",
+        "",
+        "Accept stale records as current without calling the LLM.",
+        "",
+        "Options:",
+        "  -c, --config <path>    Path to config file.",
+        "  --check <id...>        Judge only these checks (repeatable).",
+        "  --target <id...>       Judge only these targets (repeatable).",
+        "  --adapter <name>       SDK adapter to use for LLM execution (default from",
+        "                         review.adapter, else claude).",
+        "  --model <name>         LLM model override.",
+        "  --concurrency <n>      Number of targets judged in parallel. (default: \"2\")",
+        "  --force                Judge every selected target, fresh or not. (default:",
+        "                         false)",
+        "  --dry-run              List the targets to judge and to skip with the reasons,",
+        "                         and the estimated token usage, without calling the LLM.",
+        "                         With --prune, list the records that would be removed.",
+        "                         (default: false)",
+        "  --show-packet          Print the packets of the selected targets without",
+        "                         calling the LLM. (default: false)",
+        "  --require-judge        Exit 14 instead of skipping when no LLM credentials are",
+        "                         available. (default: false)",
+        "  --allow-api-key        Allow API-key billing for this run even when",
+        "                         review.allowApiKey is false. (default: false)",
+        "  --max-targets <n>      Judge at most this many targets in this run.",
+        "  --prune                Remove records whose check is no longer declared or",
+        "                         whose target is no longer selected. Other files under",
+        "                         the review directory are kept. (default: false)",
+        "  --emit <dir>           Write the packets of the targets to judge into this",
+        "                         directory instead of calling the LLM.",
+        "  -f, --format <format>  Output format: text, json. (default: \"text\")",
+        "  --show-prompt          Output the constructed prompt without calling the LLM",
+        "                         API. (default: false)",
+        "  -h, --help             display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "review rebaseline --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "review rebaseline --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"review.rebaseline\",",
+        "  \"active_options\": [],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "no --reason": [
+    {
+      "run": "review rebaseline",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "review rebaseline needs --reason",
+        ""
+      ]
+    }
+  ],
+  "no record": [
+    {
+      "run": "review rebaseline --reason wording",
+      "exit": 0,
+      "stdout": [
+        "  Rebaselined 0 record(s)",
+        "  2 target(s) have no record to rebaseline; judge them with \"speckeeper review\"",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown check": [
+    {
+      "run": "review rebaseline --reason wording --check nope",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "--check nope: no such review check",
+        ""
+      ]
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "review rebaseline --reason wording --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ]
+}

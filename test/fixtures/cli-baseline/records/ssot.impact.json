@@ -1,0 +1,163 @@
+{
+  "--help": [
+    {
+      "run": "ssot impact --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper ssot impact [options]",
+        "",
+        "List the Instances affected by a change, following Relations in reverse.",
+        "",
+        "Options:",
+        "  -r, --root <dir>      Directory that holds the Contract and Instance files.",
+        "                        (default: \".\")",
+        "  -t, --target <ref>    Instance to start from, as <contract id>:<instance id>.",
+        "  --relation <name...>  Follow only Relations with this name.",
+        "  --file <location>     The document that holds the target: its location, a path",
+        "                        relative to the root directory with [<n>] for the n-th",
+        "                        document of a file that holds several. Needed when the",
+        "                        target matches Instances of several documents or scopes",
+        "                        (docs/config.md).",
+        "  -h, --help            display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "ssot impact --no-such-option",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option '--no-such-option'",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "ssot impact --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"ssot.impact\",",
+        "  \"active_options\": [",
+        "    \"root\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--target": [
+    {
+      "run": "ssot impact --target baseline.item:ITEM-1",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"target\": \"baseline.item:ITEM-1\",",
+        "  \"impacted\": [",
+        "    {",
+        "      \"contract\": \"baseline.item@1.0.0\",",
+        "      \"instance\": \"ITEM-2\",",
+        "      \"relation\": \"dependsOn\",",
+        "      \"distance\": 1",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--relation --file": [
+    {
+      "run": "ssot impact --target baseline.item:ITEM-1 --relation dependsOn --file instances/items.yaml[0]",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"target\": \"baseline.item:ITEM-1\",",
+        "  \"impacted\": [",
+        "    {",
+        "      \"contract\": \"baseline.item@1.0.0\",",
+        "      \"instance\": \"ITEM-2\",",
+        "      \"relation\": \"dependsOn\",",
+        "      \"distance\": 1",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown relation": [
+    {
+      "run": "ssot impact --target baseline.item:ITEM-1 --relation nope",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "{",
+        "  \"errors\": [",
+        "    {",
+        "      \"code\": \"unknown-relation\",",
+        "      \"message\": \"unknown Relation 'nope'\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ]
+    }
+  ],
+  "unknown target": [
+    {
+      "run": "ssot impact --target baseline.item:ITEM-9",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "{",
+        "  \"errors\": [",
+        "    {",
+        "      \"code\": \"unknown-target\",",
+        "      \"message\": \"no Instance of 'baseline.item' has the ID 'ITEM-9'\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ]
+    }
+  ],
+  "no --target": [
+    {
+      "run": "ssot impact",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "{",
+        "  \"errors\": [",
+        "    {",
+        "      \"code\": \"usage\",",
+        "      \"message\": \"required option '--target <ref>' not specified\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ]
+    }
+  ]
+}
