@@ -1,5 +1,5 @@
 /**
- * The commands `speckeeper ssot resolve|validate|generate|impact|compile-behaviors` (cli-contract.yaml `ssot.*`).
+ * The commands `speckeeper ssot resolve|validate|generate|impact` (cli-contract.yaml `ssot.*`).
  *
  * Each command calls the function of the same name of the ssot-contracts library on the source of `--root` and ends as the command of the
  * same name of the ssot-contracts CLI does: a resolution or input error is exit code 2 with the JSON of the errors on stderr, `validate`
@@ -86,16 +86,4 @@ export async function ssotImpact(options: SsotImpactOptions): Promise<void> {
   const { target } = options;
   if (target === undefined) return report(usage("required option '--target <ref>' not specified"));
   report(await guarded((engine) => ({ exitCode: 0, stdout: engine.impact(engine.directorySource(rootOf(options)), { ...options, target }) })));
-}
-
-export async function ssotCompileBehaviors(options: Parameters<CommandHandlers['ssotCompileBehaviors']>[0]): Promise<void> {
-  report(await guarded(async (engine) => {
-    // The CLI declaration checks the language enum before dispatch.
-    type Lang = Parameters<Engine['compileBehaviors']>[1]['lang'];
-    const result = await engine.compileBehaviors(engine.directorySource(rootOf(options)), {
-      ...options,
-      lang: options.lang as Lang,
-    });
-    return { exitCode: result.files.some(file => file.status === 'drift') ? 1 : 0, stdout: result };
-  }));
 }

@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: speckeeper CLI
-  version: 0.21.0
+  version: 0.21.1
   description: >-
     TypeScript-first specification validation framework — validate design
     consistency, external SSOT integrity, and traceability with type-safe
@@ -1536,85 +1536,6 @@ command_sets:
           sideEffects: []
 
       # ── ssot ────────────────────────────────────────────
-      ssot.compile-behaviors:
-        summary: 契約から指定言語の型と検査コードを生成する。
-        usage:
-          - speckeeper ssot compile-behaviors --out generated --validators
-          - speckeeper ssot compile-behaviors --lang python --out generated
-        options:
-          - name: root
-            aliases: [r]
-            value_name: dir
-            description: ssot.config.yaml のあるルート。
-            schema: { type: string, default: "." }
-          - name: out
-            value_name: dir
-            description: 出力ディレクトリ。JavaScript 以外、または契約を指定した場合は必須。
-            schema: { type: string }
-          - name: lang
-            value_name: language
-            description: 生成する言語。
-            schema: { type: string, enum: [javascript, go, rust, python, php], default: javascript }
-          - name: package
-            value_name: name
-            description: Go の import path、Rust の module path、PHP の名前空間。
-            schema: { type: string }
-          - name: leaf-import
-            value_name: spec
-            description: 利用者の Leaf 実装の場所。
-            schema: { type: string }
-          - name: contract
-            aliases: [c]
-            value_name: ref
-            description: 生成対象の契約。
-            repeatable: true
-            schema: { type: string }
-          - name: validators
-            description: JavaScript の検査関数も生成する。
-            schema: { type: boolean, default: false }
-          - name: documents
-            description: 解決済みの文書を含める。
-            schema: { type: boolean, default: false }
-          - name: embed
-            value_name: glob
-            description: 文書として組み込むファイル。
-            repeatable: true
-            schema: { type: string }
-          - name: embed-text
-            value_name: glob
-            description: テキストとして組み込むファイル。
-            repeatable: true
-            schema: { type: string }
-          - name: check
-            description: 書き込まずに生成結果との違いを調べる。
-            schema: { type: boolean, default: false }
-        effects:
-          risk_level: medium
-          writes:
-            - target: "the directory of --out"
-              description: "生成した型と検査コード"
-              overwrite: true
-              idempotent: true
-        exits:
-          '0':
-            description: 生成完了または差分なし。
-            stdout:
-              format: json
-              schema:
-                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/CompileReport'
-          '1':
-            description: 検査時に差分または不足を検出。
-            stdout:
-              format: json
-              schema:
-                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/CompileReport'
-          '2':
-            description: 入力または解決のエラー。
-            stderr:
-              format: json
-              schema:
-                $ref: 'node_modules/ssot-contracts/cli-contract.yaml#/components/schemas/Error'
-
       ssot.resolve:
         summary: Print the resolved Contract (inheritance expanded) of one Contract, or the composed documents of one Instance file.
         description: >-
