@@ -11,12 +11,11 @@ import type { ReviewCheck } from '../review/types.js';
 import {
   type ModelLevel,
   type Relation,
-  type RelationValidationError,
 } from './relation.js';
 
 // Re-export relation types
-export type { ModelLevel, Relation, RelationValidationError };
-export { RELATION_TYPES, RELATION_CONSTRAINTS, RelationSchema, RelationsFieldSchema } from './relation.js';
+export type { ModelLevel, Relation };
+export { RELATION_TYPES, RelationSchema, RelationsFieldSchema } from './relation.js';
 
 // ============================================================================
 // Type Definitions

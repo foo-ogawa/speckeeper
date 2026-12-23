@@ -40,7 +40,8 @@
     "docs",
     "specs",
     "cli-contract.yaml",
-    "ssot/standard"
+    "ssot/standard",
+    "contracts"
   ],
   "scripts": {
     "build": "tsup",
@@ -59,8 +60,8 @@
     "contract:generate": "npx cli-contracts generate",
     "ssot:aggregate": "node ssot/aggregate.mjs",
     "ssot:validate": "ssot-contracts validate",
-    "ssot:generate": "ssot-contracts generate",
-    "ssot:check": "ssot-contracts generate --check",
+    "ssot:generate": "ssot-contracts generate && node scripts/compile-lint-contracts.mjs",
+    "ssot:check": "ssot-contracts generate --check && node scripts/compile-lint-contracts.mjs --check",
     "ci": "npm run ci:validate && npm run ci:generate && npm run ci:verify",
     "ci:validate": "npm run typecheck && npm run lint && npm run build && npm run bundle && npm run ssot:aggregate && npm run ssot:validate && npm run test:run",
     "ci:generate": "npm run docs",

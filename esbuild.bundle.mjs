@@ -14,14 +14,21 @@ const externalSdks = [
   "@google/genai",
   "better-sqlite3",
   "tsx",
-  // ssot-contracts loads the Behavior modules it generates at run time relative to its own module, and its version is the one of
-  // package.json "dependencies": the ssot commands import it from node_modules.
-  "ssot-contracts",
 ];
 
 const resolveRuntimeDynamicImports = {
   name: "resolve-runtime-dynamic-imports",
   setup(_build) {},
+};
+
+// ssot-contracts loads the Behavior modules it generates at run time relative to its own module, and its version is the one of
+// package.json "dependencies": the ssot commands import it from node_modules. The entries below it that the generated checks of
+// lint import (src/ssot/generated) are bundled, so that the bundle starts without node_modules.
+const externalSsotContracts = {
+  name: "external-ssot-contracts",
+  setup(build) {
+    build.onResolve({ filter: /^ssot-contracts$/ }, (args) => ({ path: args.path, external: true }));
+  },
 };
 
 const result = await build({
@@ -42,7 +49,7 @@ const result = await build({
       "const require = __banner_createRequire(import.meta.url);",
     ].join("\n"),
   },
-  plugins: [resolveRuntimeDynamicImports],
+  plugins: [resolveRuntimeDynamicImports, externalSsotContracts],
   logLevel: "info",
 });
 
