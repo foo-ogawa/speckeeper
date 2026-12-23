@@ -10,7 +10,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, buildRegistryFromConfig, type SpecEntry, type CoverageResult } from '../core/model.js';
-import { runGlobalScan, runDeepValidation, type LookupKeyMap } from '../core/global-scanner.js';
+import { runGlobalScan, runDeepValidation, findUnknownAnnotationIds, type LookupKeyMap } from '../core/global-scanner.js';
+import { loadSsotSpecs, idsOf, checkSsotSpecs } from '../core/ssot-specs.js';
 import { coveragePercentOf } from '../core/dsl/checkers.js';
 import type { SourceConfig } from '../core/config-api.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
@@ -117,10 +118,27 @@ export async function checkCommand(
       });
     }
 
+    // Requirements written as SSOT Instances (`ssot` of the config) are scanned with the specs of the models
+    const ssot = config.ssot === undefined ? undefined : await loadSsotSpecs(config.rootDir, config.ssot);
+    const scanIds = ssot === undefined ? allSpecIds : [...new Set([...allSpecIds, ...idsOf(ssot)])];
+    const unknown = new Map<string, { id: string; location: string }>();
+    let collectUnknown: Parameters<typeof runGlobalScan>[4];
+    if (ssot !== undefined) {
+      const known = new Set(scanIds);
+      for (const { spec } of specIdToModel.values()) {
+        for (const criterion of (spec as { acceptanceCriteria?: { id: string }[] }).acceptanceCriteria ?? []) known.add(criterion.id);
+      }
+      collectUnknown = (content, filePath, source) => {
+        if (source.type !== 'annotation' || source.scanner || source.contentPatterns || typeof content !== 'string') return;
+        for (const found of findUnknownAnnotationIds(content, known, filePath)) unknown.set(`${found.id} ${found.location}`, found);
+      };
+    }
+
     // Run global scan (with lookup key overrides); without sources it matches nothing
     const { matches, diagnostics: scanDiagnostics } = runGlobalScan(
-      filteredSources, allSpecIds, config.rootDir,
+      filteredSources, scanIds, config.rootDir,
       lookupKeyMap.size > 0 ? lookupKeyMap : undefined,
+      collectUnknown,
     );
 
     for (const sd of scanDiagnostics) {
@@ -163,7 +181,7 @@ export async function checkCommand(
     }
 
     // Compute transitive coverage if configured
-    const directlyCovered = new Set(matches.keys());
+    const directlyCovered = new Set([...matches.keys()].filter((id) => specIdToModel.has(id)));
     let coveredSet = directlyCovered;
 
     if (transitiveRelations.length > 0) {
@@ -197,7 +215,13 @@ export async function checkCommand(
     // Run per-model externalChecker for models that still define one (legacy support)
     runLegacyChecks(models, specs, config.rootDir, results);
 
+    const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!);
+    if (ssotResult !== undefined && ssotResult.issues.length > 0) {
+      results.push({ type: 'ssot', success: !ssotResult.issues.some((issue) => issue.severity === 'error'), issues: ssotResult.issues });
+    }
+
     outputCheckResults(results);
+    if (ssotResult !== undefined) console.log(chalk.gray(`  ${ssotResult.summary}`));
 
     if (options.coverage) {
       console.log('');

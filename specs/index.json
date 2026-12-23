@@ -949,6 +949,14 @@
       "model": "test-ref"
     },
     {
+      "id": "TEST-086",
+      "model": "test-ref"
+    },
+    {
+      "id": "TEST-087",
+      "model": "test-ref"
+    },
+    {
       "id": "UC-001",
       "model": "usecase"
     },
@@ -2882,6 +2890,18 @@
       "type": "verifies",
       "to": "FR-604",
       "description": "Verifies acceptance criteria for FR-604"
+    },
+    {
+      "from": "TEST-086",
+      "type": "verifies",
+      "to": "FR-602",
+      "description": "Verifies FR-602"
+    },
+    {
+      "from": "TEST-087",
+      "type": "verifies",
+      "to": "FR-1300",
+      "description": "Verifies FR-1300"
     },
     {
       "from": "UC-001",

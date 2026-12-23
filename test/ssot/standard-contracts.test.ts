@@ -64,7 +64,7 @@ function validate(requirements: object[]) {
   return { status, errors: report.violations.filter((v) => v.severity === 'error').map((v) => `${v.behavior}:${v.instance}`) };
 }
 
-describe('the shipped Contracts stand alone', { timeout: 180_000 }, () => {
+describe('FR-1300: the shipped Contracts stand alone', { timeout: 180_000 }, () => {
   it('passes a project that has nothing but the shipped Contracts', () => {
     expect(validate([requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')])).toEqual({ status: 0, errors: [] });
   });

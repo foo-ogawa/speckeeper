@@ -3,6 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import type { Phase } from '../types/common.js';
+import type { SsotSettings } from '../core/ssot-specs.js';
 
 // ============================================================================
 // Configuration Types
@@ -59,6 +60,9 @@ export interface SpeckeeperConfig {
   // Custom model definitions
   models?: unknown[];
   
+  /** Read the requirements of ssot.config.yaml as specs for `check` and `impact` */
+  ssot?: SsotSettings;
+
   // Spec data entries (from design/index.ts via mergeSpecs())
   specs?: import('../core/model.js').SpecEntry[];
   

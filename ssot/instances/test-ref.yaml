@@ -2466,3 +2466,53 @@ relationNotes:
   - type: verifies
     target: FR-1005
     description: Verifies acceptance criteria for FR-1005
+---
+id: TEST-086
+level: L3
+description: Check and impact with requirements written as SSOT Instances
+source:
+  path: test/cli/check-ssot.test.ts
+  framework: vitest
+verifiesRequirements:
+  - FR-602
+testCasePatterns: []
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets:
+  - FR-602
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes:
+  - type: verifies
+    target: FR-602
+    description: Verifies FR-602
+---
+id: TEST-087
+level: L3
+description: Contracts of requirements and terms that the package ships
+source:
+  path: test/ssot/standard-contracts.test.ts
+  framework: vitest
+verifiesRequirements:
+  - FR-1300
+testCasePatterns: []
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets:
+  - FR-1300
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes:
+  - type: verifies
+    target: FR-1300
+    description: Verifies FR-1300
