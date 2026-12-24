@@ -41,6 +41,7 @@ instances:
     contract: speckeeper.declared-command@1.0.0
     select: /command_sets/*/commands/*
     id: "{2}"
+    members: { name: "{2}" }
   - files: [ssot/instances/test-ref.yaml]
     contract: speckeeper.test-ref@1.0.0
   - files: [ssot/models/design.yaml]

@@ -22,9 +22,10 @@ export interface Verdict {
   reason: string;
 }
 export interface DeclaredCommand {
-  options?: { name: string; required?: boolean; schema?: { enum?: string[]; items?: { enum?: string[]; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
+  options?: { name: string; aliases?: string[]; required?: boolean; schema?: { type?: string; default?: WireValue; enum?: string[]; items?: { enum?: string[]; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
   arguments?: { name: string; required?: boolean; schema?: { enum?: string[]; items?: { enum?: string[]; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
   exits: { [key: string]: { description?: string; [key: string]: WireValue | undefined; } };
+  name: string;
   [key: string]: WireValue | undefined;
 }
 export interface CliCommand {

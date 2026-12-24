@@ -95,6 +95,10 @@ relations:
     target: speckeeper.external-system
     via: /externalSystems
     cardinality: many
+  declaredCommands:
+    target: speckeeper.declared-command
+    all: true
+    cardinality: many
 behaviors:
   acyclic:
     kind: invariant
@@ -148,12 +152,14 @@ behaviors:
       }
   implementedCommandsHaveSpecs:
     kind: invariant
-    description: 実装（src/generated/program.ts）にあるコマンドに、同じ名前のコマンドの仕様がある（speckeeper の cmd-impl-without-spec）。
+    description: >-
+      実装にあるコマンドに、同じ名前のコマンドの仕様がある（speckeeper の cmd-impl-without-spec）。実装（src/generated/program.ts）は
+      cli-contract.yaml からの生成物のため、cli-contract.yaml が宣言するコマンドと照合する（生成器の組み込みの extract は含まない）。
     source: |
-      @behavior static implementedCommandsHaveSpecs(self: Self, commands: CliCommand[]): Verdict {
+      @behavior static implementedCommandsHaveSpecs(self: Self, commands: CliCommand[], declaredCommands: DeclaredCommand[]): Verdict {
         const names: string[] = commands.map((c) => c.name);
-        const missing: string[] = Speckeeper.commandsWithoutSpec(names);
-        const listed: string = Speckeeper.list(missing);
+        const missing: string[] = declaredCommands.filter((c) => !names.includes(c.name)).map((c) => c.name);
+        const listed: string = missing.join(", ");
         return missing.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "commands of the implementation that have no specification: " + listed };

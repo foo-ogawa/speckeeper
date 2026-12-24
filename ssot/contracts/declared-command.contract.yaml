@@ -15,10 +15,13 @@ schema:
         required: [name]
         properties:
           name: { type: string }
+          aliases: { type: array, items: { type: string } }
           required: { type: boolean }
           schema:
             type: object
             properties:
+              type: { type: string }
+              default: {}
               enum: { type: array, items: { type: string } }
               items:
                 type: object

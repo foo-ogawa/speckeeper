@@ -1,7 +1,7 @@
 // Leaves of the speckeeper Contracts (spec-draft 3.3, Custom Leaf): the processing of speckeeper that the BC vocabulary cannot express
 // (loops, graph search). `bc` reads the signatures only; the bodies are the TypeScript run path.
 // The rules are those of speckeeper's own checks: detectCycles (src/core/relation.ts) and
-// checkRelationCycles (src/core/design-lint.ts), the coverage of the acceptance criteria by the test references, and the check of the CLI specifications.
+// checkRelationCycles (src/core/design-lint.ts), and the coverage of the acceptance criteria by the test references.
 import { leaf } from "behavior-contracts";
 
 /** One element with the targets of its one-way relation types (traces and relatedTo are bidirectional and take no part in a cycle). */
@@ -15,18 +15,6 @@ export interface CycleNode {
   dependsOnTargets: string[];
   usesTargets: string[];
   includesTargets: string[];
-}
-
-export interface Param {
-  name: string;
-  kind: string;
-  alias?: string;
-  type: string;
-  description: string;
-  required: boolean;
-  default?: string;
-  choices?: string[];
-  example?: string;
 }
 
 export interface TestSource {
@@ -165,51 +153,6 @@ export class Speckeeper {
     return values.join(", ");
   }
 
-  /**
-   * The differences between the specification of a command and its implementation: the declarations of `src/generated/program.ts`
-   * Empty when they agree.
-   */
-  @leaf static implementationMismatches(name: string, parameters: Param[]): string[] {
-    const impl = parseProgram(path().join(process.cwd(), "src/generated/program.ts")).get(name);
-    if (impl === undefined) return [`Command '${name}' not found in implementation`];
-    const errors: string[] = [];
-    const mismatch = (message: string): void => {
-      errors.push(`Command '${name}' ${message}`);
-    };
-    const describe = (value: string | number | boolean | undefined): string => (value === undefined ? "(none)" : JSON.stringify(value));
-    const specOptions = parameters.filter((p) => p.kind === "option");
-    for (const declared of specOptions) {
-      const actual = impl.options.find((o) => o.name === declared.name);
-      if (actual === undefined) {
-        mismatch(`declares option '--${declared.name}' which the implementation does not have`);
-        continue;
-      }
-      if (declared.alias !== actual.alias) mismatch(`option '--${declared.name}' has alias '${declared.alias ?? "(none)"}' in the spec but '${actual.alias ?? "(none)"}' in the implementation`);
-      if ((declared.type !== "boolean") !== actual.takesValue) mismatch(`option '--${declared.name}' is type '${declared.type}' in the spec but ${actual.takesValue ? "takes" : "does not take"} a value in the implementation`);
-      if (String(declared.default) !== String(actual.default)) mismatch(`option '--${declared.name}' defaults to ${describe(declared.default)} in the spec but ${describe(actual.default)} in the implementation`);
-    }
-    for (const actual of impl.options) {
-      if (!specOptions.some((declared) => declared.name === actual.name)) mismatch(`implements option '--${actual.name}' which the spec does not declare`);
-    }
-    const specArguments = parameters.filter((p) => p.kind === "argument");
-    const specNames = specArguments.map((p) => p.name).join(", ");
-    const implNames = impl.arguments.map((a) => a.name).join(", ");
-    if (specNames !== implNames) {
-      mismatch(`takes arguments [${specNames}] in the spec but [${implNames}] in the implementation`);
-    } else {
-      specArguments.forEach((declared, index) => {
-        const actual = impl.arguments[index] as { required: boolean };
-        if (declared.required !== actual.required) mismatch(`argument '${declared.name}' is ${declared.required ? "required" : "optional"} in the spec but ${actual.required ? "required" : "optional"} in the implementation`);
-      });
-    }
-    return errors;
-  }
-
-  /** The commands of the implementation (`src/generated/program.ts`) that run an action and whose name is not the name of a specification (cmd-impl-without-spec). */
-  @leaf static commandsWithoutSpec(names: string[]): string[] {
-    return [...parseProgram(path().join(process.cwd(), "src/generated/program.ts")).values()].filter((command) => command.runs && !names.includes(command.name)).map((command) => command.name);
-  }
-
   /** The errors of the verification of the test source (verifyTests of src/core/dsl/test-verification.ts): no test file, a test case pattern that no file matches, a failed test. */
   @leaf static testErrors(source: TestSource, specIds: string[], patterns: CasePattern[]): string[] {
     if (source.path === "") return []; // speckeeper runs no external check for a specification whose source path is empty
@@ -248,74 +191,6 @@ const path = (): { join(...p: string[]): string } => builtin("node:path");
 const projectRequire = (name: string): any => builtin("node:module").createRequire(path().join(process.cwd(), "noop.js"))(name);
 /** Where a spec ID starts and ends in a title or a file name (src/core/spec-id.ts). */
 const specIdPatterns = (): { specIdInTitleSource(id: string): string; specIdInFileNameSource(id: string): string } => projectRequire("./src/core/spec-id.ts");
-
-interface OptionImpl {
-  name: string;
-  alias?: string | undefined;
-  takesValue: boolean;
-  default?: string | number | boolean | undefined;
-}
-interface ArgumentImpl {
-  name: string;
-  required: boolean;
-}
-interface CommandImpl {
-  name: string;
-  options: OptionImpl[];
-  arguments: ArgumentImpl[];
-  /** Whether the command runs an action. A group that only holds subcommands (`ssot`) has none. */
-  runs: boolean;
-}
-/** The declaration table (`INPUT`) of the generated program, which `src/generated/program.ts` holds as JSON. */
-interface ProgramTable {
-  /** `action` is empty for the program itself and for a group that only holds subcommands (`ssot`). */
-  commands: { node: number; name: string; commandId: string; action: string }[];
-  options: { node: number; global: boolean; key: string; flags: string; kind: string }[];
-  args: { node: number; name: string; required: boolean }[];
-  /** The values the program gives each command's options when the invocation does not give them. */
-  nodes: { initial: { key: string; kind: string; bool: boolean; text: string }[] }[];
-}
-
-/** The name and the one-letter alias of an option's flags (`-c, --config <path>`), and whether it takes a value. */
-function parseOptionFlags(flags: string): { name: string; alias?: string | undefined; takesValue: boolean } {
-  const parts = flags.split(", ").map((part) => part.split(" ")[0] as string);
-  return {
-    name: (parts.find((part) => part.startsWith("--")) as string).slice(2),
-    alias: parts.find((part) => !part.startsWith("--"))?.slice(1),
-    takesValue: flags.includes("<"),
-  };
-}
-
-/** The commands, options and arguments the generated program defines. */
-function parseProgram(filePath: string): Map<string, CommandImpl> {
-  let content: string;
-  try {
-    content = fs().readFileSync(filePath, "utf-8");
-  } catch {
-    return new Map();
-  }
-  const table = JSON.parse(`${(content.split("const INPUT: RuntimeInput = ")[1] as string).split(/^\};$/m)[0]}}`) as ProgramTable;
-  // The first command is the program itself.
-  return new Map(
-    table.commands.slice(1).map((command) => {
-      const name = command.commandId || command.name;
-      const initial = table.nodes[command.node]?.initial ?? [];
-      const impl: CommandImpl = {
-        name,
-        options: table.options
-          .filter((option) => option.node === command.node && !option.global)
-          .map((option) => {
-            // A `--no-x` flag shares its key with `--x`; the default is that of `--x`.
-            const value = option.kind === "negate" ? undefined : initial.find((entry) => entry.key === option.key);
-            return { ...parseOptionFlags(option.flags), default: value === undefined ? undefined : value.kind === "bool" ? value.bool : value.text };
-          }),
-        arguments: table.args.filter((argument) => argument.node === command.node),
-        runs: command.action !== "",
-      };
-      return [name, impl];
-    }),
-  );
-}
 
 interface Verified {
   files: string[];
