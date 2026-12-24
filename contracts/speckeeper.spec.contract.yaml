@@ -1,0 +1,18 @@
+id: speckeeper.spec
+version: 1.0.0
+typeName: Spec
+authority: |
+  One element of the design that `speckeeper lint` judges: its ID, the model that declares it and the level of that model.
+  The lint command builds one value for each spec. Every check reads the whole design, so the checks are the invariants of
+  speckeeper.spec-set, which refers to all elements.
+schema:
+  type: object
+  required: [at, id, model, level]
+  additionalProperties: false
+  properties:
+    # The position of the element in the order of the reference graph (by ID and model).
+    at: { type: integer }
+    id: { type: string }
+    model: { type: string }
+    # The level of the model (L0 to L3), empty when it has none.
+    level: { type: string }

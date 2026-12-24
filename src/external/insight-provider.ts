@@ -18,13 +18,24 @@ import {
   type Relation,
   type SpecEntry,
 } from '../core/model.js';
-import {
-  RELATION_CONSTRAINTS,
-  type RelationType,
-} from '../core/relation.js';
+import type { RelationType } from '../core/relation.js';
 import { loadConfig } from '../utils/config-loader.js';
 import { VERSION } from '../utils/version.js';
 import { toPosixPaths } from '../core/paths.js';
+
+/** The direction in which a change propagates along each relation type */
+const PROPAGATION: Record<RelationType, ExternalEdge['propagation']> = {
+  implements: 'forward',
+  satisfies: 'backward',
+  refines: 'backward',
+  verifies: 'backward',
+  dependsOn: 'backward',
+  uses: 'backward',
+  includes: 'backward',
+  traces: 'both',
+  verifiedBy: 'backward',
+  relatedTo: 'both',
+};
 
 // ============================================================================
 // Types
@@ -152,8 +163,7 @@ function collectEdgesAndAnchors(
       if (!spec.relations?.length) continue;
 
       for (const relation of spec.relations) {
-        const constraint = RELATION_CONSTRAINTS[relation.type as RelationType];
-        const propagation = constraint?.propagation ?? 'both';
+        const propagation = Object.hasOwn(PROPAGATION, relation.type) ? PROPAGATION[relation.type] : 'both';
         const location = sourceFile
           ? findRelationLocation(sourceFile, spec.id, relation, projectRoot)
           : undefined;

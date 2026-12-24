@@ -14,7 +14,6 @@ export {
   traverseReferenceGraph,
   // Re-exported from relation.ts
   RELATION_TYPES,
-  RELATION_CONSTRAINTS,
   RelationSchema,
   RelationsFieldSchema,
 } from './core/model.js';
@@ -22,7 +21,6 @@ export {
 export type {
   ModelLevel,
   Relation,
-  RelationValidationError,
   LintRule,
   LintResult,
   Exporter,
@@ -50,8 +48,6 @@ export type {
 
 // Relation utilities
 export {
-  validateRelationLevel,
-  detectCycles,
   inferModelIdFromSpecId,
   getLevelIndex,
 } from './core/relation.js';
