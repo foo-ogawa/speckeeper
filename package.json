@@ -87,7 +87,6 @@
     "url": "git+https://github.com/foo-ogawa/speckeeper.git"
   },
   "dependencies": {
-    "handlebars": "^4.7.10",
     "saxes": "6.0.0",
     "ssot-contracts": "0.21.30",
     "tsx": "^4.23.15",
