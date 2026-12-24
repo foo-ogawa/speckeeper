@@ -13,7 +13,7 @@
  *  - Question 3: does the list of models that the documents show (ssot/models/model-summary.yaml, kept by hand) follow what the Contracts define?
  *    Method: derive the level and the kinds of checks of each model from its resolved Contract and compare. Negative control: a changed field is reported.
  *  - Question 4: are the files that `generate` writes up to date, and does every entity Instance have the file of its JSON Schema? Method:
- *    `generate --check` exits with 0; the bindings are compared with the entity Instances. Negative control: an entity Instance without a binding is reported.
+ *    `generate --check` exits with 0; the files it reports are compared with the entity Instances. Negative control: an entity Instance without a file is reported.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ import { describe, it, expect } from 'vitest';
 import { parse, parseAllDocuments } from 'yaml';
 import { project, repoRoot, replaceInFile, ssot, validateReport } from '../support/ssot-project.ts';
 
-const config = (): { instances: { files: string[]; contract: string }[]; generate: { renderer: string; input: { contract: string; operation?: string }; output: string }[] } =>
+const config = (): { instances: { files: string[]; contract: string }[]; generate: { renderer: string; input: { contract: string; forEach?: string; operation?: string }; output: string }[] } =>
   parse(readFileSync(join(repoRoot, 'ssot.config.yaml'), 'utf8'));
 
 const errorsOf = (report: { violations: { severity: string; behavior?: string; instance: string; kind: string }[] }) =>
@@ -147,26 +147,30 @@ describe('the list of models in the documents follows the Contracts', { timeout:
 });
 
 describe('the files ssot-contracts generate writes are up to date', { timeout: 180_000 }, () => {
+  const entityIds = (): string[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'instances', 'entity.yaml'), 'utf8')).map((d) => (d.toJSON() as { id: string }).id);
+  /** A binding writes one file, and a binding with `forEach: instance` (the JSON Schemas of the entities) one for each entity. */
+  const bindingFiles = (): number => config().generate.reduce((count, g) => count + (g.input.forEach === 'instance' ? entityIds().length : 1), 0);
+  let written: { path: string; status: string }[] = [];
+
   it('generate --check reports no difference', () => {
     const result = ssot(['generate', '--check']);
     expect(result.status).toBe(0);
-    const files = (JSON.parse(result.stdout) as { files: { path: string; status: string }[] }).files;
-    expect(files).toHaveLength(config().generate.length);
-    expect(files.filter((f) => f.status !== 'unchanged')).toEqual([]);
+    written = (JSON.parse(result.stdout) as { files: { path: string; status: string }[] }).files;
+    expect(written).toHaveLength(bindingFiles());
+    expect(written.filter((f) => f.status !== 'unchanged')).toEqual([]);
   });
 
-  /** The entity IDs that have no binding writing specs/schemas/entities/<ID>.json (the bindings name the entities: one binding writes one file). */
-  function entitiesWithoutBinding(entityIds: string[], outputs: string[]): string[] {
-    return entityIds.filter((id) => !outputs.includes(`specs/schemas/entities/${id}.json`));
+  /** The entity IDs for which `generate` has no file specs/schemas/entities/<ID>.json. */
+  function entitiesWithoutFile(ids: string[], paths: string[]): string[] {
+    return ids.filter((id) => !paths.includes(`specs/schemas/entities/${id}.json`));
   }
-  const entityIds = (): string[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'instances', 'entity.yaml'), 'utf8')).map((d) => (d.toJSON() as { id: string }).id);
 
-  it('every entity Instance has a binding that writes the file of its JSON Schema', () => {
+  it('every entity Instance has the file of its JSON Schema', () => {
     expect(entityIds().length).toBeGreaterThan(0);
-    expect(entitiesWithoutBinding(entityIds(), config().generate.map((g) => g.output))).toEqual([]);
+    expect(entitiesWithoutFile(entityIds(), written.map((f) => f.path))).toEqual([]);
   });
 
-  it('negative control: an entity Instance without a binding is reported', () => {
-    expect(entitiesWithoutBinding([...entityIds(), 'E-999'], config().generate.map((g) => g.output))).toEqual(['E-999']);
+  it('negative control: an entity Instance without a file is reported', () => {
+    expect(entitiesWithoutFile([...entityIds(), 'E-999'], written.map((f) => f.path))).toEqual(['E-999']);
   });
 });

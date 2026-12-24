@@ -176,48 +176,9 @@ generate:
       contract: speckeeper.design@1.0.0
       operation: specIndex
     output: specs/index.json
-  - renderer: ssot/renderers/export-entity-schema-E-001.yaml
+  - renderer: ssot/renderers/export-entity-schema.yaml
     input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-001.json
-  - renderer: ssot/renderers/export-entity-schema-E-010.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-010.json
-  - renderer: ssot/renderers/export-entity-schema-E-011.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-011.json
-  - renderer: ssot/renderers/export-entity-schema-E-012.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-012.json
-  - renderer: ssot/renderers/export-entity-schema-E-020.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-020.json
-  - renderer: ssot/renderers/export-entity-schema-E-030.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-030.json
-  - renderer: ssot/renderers/export-entity-schema-E-040.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-040.json
-  - renderer: ssot/renderers/export-entity-schema-E-041.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-041.json
-  - renderer: ssot/renderers/export-entity-schema-E-050.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-050.json
+      contract: speckeeper.entity@1.0.0
+      forEach: instance
+      operation: jsonSchema
+    output: "specs/schemas/entities/{id}.json"

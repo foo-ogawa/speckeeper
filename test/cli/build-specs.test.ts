@@ -13,10 +13,11 @@ import { z } from 'zod';
 import { buildCommand } from '../../src/cli/build.js';
 import { Model, RelationSchema } from '../../src/core/model.js';
 import { EntityModel } from '../fixtures/entity-model.ts';
-import { Design } from '../../ssot/behaviors/speckeeper.design@1.0.0.js';
+import { Entity } from '../../ssot/behaviors/speckeeper.entity@1.0.0.js';
 
-/** The derivation of the entity JSON Schemas that the generation of specs/ runs (the operation entitySchemas of speckeeper.design). */
-const entitySchemas = (entities: unknown[]): Record<string, any> => Design.entitySchemas({ id: 'design', coverageThreshold: 80 }, entities as never).schemas;
+/** The derivation of the entity JSON Schemas that the generation of specs/ runs (the operation jsonSchema of speckeeper.entity, for each entity). */
+const entitySchemas = (entities: { id: string }[]): Record<string, any> =>
+  Object.fromEntries(entities.map((entity) => [entity.id, Entity.jsonSchema(entity as never)]));
 
 vi.mock('../../src/utils/config-loader.js');
 

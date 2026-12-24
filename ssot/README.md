@@ -34,7 +34,7 @@ The Contracts have no Leaf of their own: the checks and the ordering and groupin
 
 `ssot/standard/` holds the Contracts of requirements and terms that the package ships for other projects (`contracts: [node_modules/speckeeper/ssot/standard]`). They use no Leaf; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 
-One binding of `generate` writes one file, so each entity has a binding and a Renderer Contract (`ssot/renderers/export-entity-schema-<ID>.yaml`) for `specs/schemas/entities/<ID>.json`; `test/ssot/ssot-contracts.test.ts` fails for an entity Instance without one. When an entity is deleted, delete its binding in `ssot.config.yaml`, its Renderer Contract and its template, and the file `specs/schemas/entities/<ID>.json`; a binding that remains writes an empty file for the deleted entity.
+One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
 
 `behaviors` の指定がある場合、`speckeeper ssot validate` と `speckeeper ssot generate` はそのディレクトリの生成物を使う。読み込めない場合や契約と一致しない場合は終了コード 2 を返す。指定を省くと従来どおり実行時に生成する。CI は `compile-behaviors --check` で生成物の差分を検査する。
 
