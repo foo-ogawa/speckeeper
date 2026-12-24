@@ -14,9 +14,7 @@ input:
   maxItems: 1
   items:
     type: object
-    required: [texts]
+    required: [schemas]
     additionalProperties: false
     properties:
-      texts:
-        type: object
-        additionalProperties: { type: string }
+      schemas: { type: object }

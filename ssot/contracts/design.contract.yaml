@@ -199,185 +199,203 @@ behaviors:
     kind: operation
     description: ユースケースを段階（REQ から CI の順）ごとにまとめる（embedoc の model_data usecase phase-workflow の入力）。
     source: |
-      @behavior static phaseWorkflow(self: Self, usecases: UseCase[]): PhaseWorkflow {
-        const rows: UseCaseRow[] = usecases.map((u) => ({
-          id: u.id,
-          name: u.name,
-          description: u.description,
-          ...(u.phase != null ? { phase: u.phase } : {}),
-        }));
-        const phases: PhaseGroup[] = SpeckeeperDocs.phaseGroups(rows);
+      @behavior static phaseWorkflow(self: Self, usecases: UseCase[]): { phases: { position: Int; phase: string; useCases: { id: string; name: string; description: string }[] }[] } {
+        // The use cases by phase, in the order of the phases, numbered from 1; a phase without a use case is left out.
+        const order: string[] = ["REQ", "HLD", "LLD", "IMPL", "OPS", "CI"];
+        const groups = order
+          .map((phase) => ({ phase: phase, useCases: usecases.filter((u) => u.phase === phase).map((u) => ({ id: u.id, name: u.name, description: u.description })) }))
+          .filter((group) => group.useCases.length > 0);
+        const phases: { position: Int; phase: string; useCases: { id: string; name: string; description: string }[] }[] = groups.reduce((numbered, group) => [...numbered, { position: numbered.length + 1, phase: group.phase, useCases: group.useCases }], [] as { position: Int; phase: string; useCases: { id: string; name: string; description: string }[] }[]);
         return { phases: phases };
       }
   glossary:
     kind: operation
     description: 略語でない用語を ID の順に並べ、子の用語を添える（embedoc の model_data term spec-terms の入力）。
     source: |
-      @behavior static glossary(self: Self, terms: Term[]): Glossary {
-        const rows: TermRow[] = terms.map((t) => {
-          const children: TermChildRow[] | null = t.children != null ? t.children.map((child) => ({
-            term: child.term,
-            ...(child.englishTerm != null ? { englishTerm: child.englishTerm } : {}),
-            definition: child.definition,
-          })) : null;
-          return {
-            id: t.id,
-            term: t.term,
-            ...(t.englishTerm != null ? { englishTerm: t.englishTerm } : {}),
-            definition: t.definition,
-            category: t.category,
-            ...(children != null ? { children: children } : {}),
-          };
-        });
-        const lines: TermLine[] = SpeckeeperDocs.glossaryTerms(rows);
+      @behavior static glossary(self: Self, terms: Term[]): { terms: { term: string; englishTerm: string; definition: string; children: { term: string; englishTerm: string; definition: string }[] }[] } {
+        // The terms that are not acronyms, in the order of their IDs (UTF-16 code units).
+        const listed = terms.filter((t) => t.category !== "acronym").map((t) => ({
+          id: t.id,
+          term: t.term,
+          englishTerm: t.englishTerm ?? "",
+          definition: t.definition,
+          children: (t.children ?? []).map((c) => ({ term: c.term, englishTerm: c.englishTerm ?? "", definition: c.definition })),
+        }));
+        const ids: string[] = listed.map((t) => t.id).toSorted().reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
+        const lines: { term: string; englishTerm: string; definition: string; children: { term: string; englishTerm: string; definition: string }[] }[] = ids
+          .map((id) => listed.filter((t) => t.id === id).map((t) => ({ term: t.term, englishTerm: t.englishTerm, definition: t.definition, children: t.children })))
+          .reduce((all, rows) => [...all, ...rows], [] as { term: string; englishTerm: string; definition: string; children: { term: string; englishTerm: string; definition: string }[] }[]);
         return { terms: lines };
       }
   specChapter:
     kind: operation
     description: 機能要件を分類ごとの節にまとめる（embedoc の model_data requirement spec-chapter の入力）。
     source: |
-      @behavior static specChapter(self: Self, functionalRequirements: FunctionalRequirement[]): SpecChapter {
-        const rows: RequirementRow[] = functionalRequirements.map((r) => {
-          const examples: RequirementExample[] | null = r.examples != null ? r.examples.map((example) => ({
-            ...(example.language != null ? { language: example.language } : {}),
-            code: example.code,
-            ...(example.description != null ? { description: example.description } : {}),
-          })) : null;
-          const seeAlso: SeeAlso[] | null = r.seeAlso != null ? r.seeAlso.map((link) => ({ label: link.label, href: link.href })) : null;
-          return {
-            id: r.id,
-            name: r.name,
-            description: r.description,
-            ...(r.category != null ? { category: r.category } : {}),
-            ...(r.parentId != null ? { parentId: r.parentId } : {}),
-            acceptanceCriteria: r.acceptanceCriteria.map((criterion) => ({
-              id: criterion.id,
-              description: criterion.description,
-              ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
-            })),
-            ...(r.notes != null ? { notes: r.notes } : {}),
-            ...(examples != null ? { examples: examples } : {}),
-            ...(seeAlso != null ? { seeAlso: seeAlso } : {}),
-          };
-        });
-        const sections: ChapterSection[] = SpeckeeperDocs.specChapter(rows);
+      @behavior static specChapter(self: Self, functionalRequirements: FunctionalRequirement[]): { sections: { heading: string; blocks: { heading: string; showDescription: boolean; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; notes: string; examples: { language: string; code: string; description: string }[]; seeAlso: { label: string; href: string }[] }[] }[] } {
+        // The functional requirements by category (the categories of the chapter, in order): the top-level requirements, each followed by its children.
+        const categories: { category: string; title: string }[] = [
+          { category: "common", title: "8.1 Common Requirements (All Models)" },
+          { category: "model", title: "8.2 External SSOT Reference" },
+          { category: "build", title: "8.3 Generation (build)" },
+          { category: "lint", title: "8.4 Lint/Validation" },
+          { category: "drift", title: "8.5 Drift Check" },
+          { category: "check", title: "8.6 External SSOT Consistency Check" },
+          { category: "impact", title: "8.7 Change Impact Analysis" },
+          { category: "export", title: "8.8 Artifact Export" },
+        ];
+        const rows = functionalRequirements.map((r) => ({
+          id: r.id,
+          name: r.name,
+          description: r.description,
+          category: r.category ?? "",
+          parentId: r.parentId ?? "",
+          criteria: r.acceptanceCriteria.map((criterion) => ({ id: criterion.id, description: criterion.description, verificationMethod: criterion.verificationMethod ?? "" })),
+          notes: r.notes ?? "",
+          examples: (r.examples ?? []).map((example) => ({ language: example.language ?? "", code: example.code, description: example.description ?? "" })),
+          seeAlso: (r.seeAlso ?? []).map((link) => ({ label: link.label, href: link.href })),
+        }));
+        const sections = categories
+          .map((c) => ({ heading: c.title, rows: rows.filter((r) => r.category === c.category) }))
+          .filter((section) => section.rows.length > 0)
+          .map((section) => ({
+            heading: section.heading,
+            blocks: section.rows
+              .filter((r) => r.parentId === "")
+              .map((top) => [
+                ...(section.rows.some((r) => r.parentId === top.id)
+                  ? [{ heading: "", showDescription: top.description !== "" && top.description !== top.name, description: top.description, criteria: [] as { id: string; description: string; verificationMethod: string }[], notes: "", examples: [] as { language: string; code: string; description: string }[], seeAlso: [] as { label: string; href: string }[] }]
+                  : [{ heading: "", showDescription: true, description: top.description, criteria: top.criteria, notes: top.notes, examples: top.examples, seeAlso: top.seeAlso }]),
+                ...section.rows
+                  .filter((r) => r.parentId === top.id)
+                  .map((child) => ({ heading: child.id + ": " + child.name, showDescription: true, description: child.description, criteria: child.criteria, notes: child.notes, examples: child.examples, seeAlso: child.seeAlso })),
+              ])
+              .reduce((all, blocks) => [...all, ...blocks], [] as { heading: string; showDescription: boolean; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; notes: string; examples: { language: string; code: string; description: string }[]; seeAlso: { label: string; href: string }[] }[]),
+          }));
         return { sections: sections };
       }
   nfrChapter:
     kind: operation
     description: 非機能要件を分類ごとの節にまとめる（embedoc の model_data requirement nfr-chapter の入力）。
     source: |
-      @behavior static nfrChapter(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): NfrChapter {
-        const rows: RequirementRow[] = nonfunctionalRequirements.map((r) => {
-          const examples: RequirementExample[] | null = r.examples != null ? r.examples.map((example) => ({
-            ...(example.language != null ? { language: example.language } : {}),
-            code: example.code,
-            ...(example.description != null ? { description: example.description } : {}),
-          })) : null;
-          const seeAlso: SeeAlso[] | null = r.seeAlso != null ? r.seeAlso.map((link) => ({ label: link.label, href: link.href })) : null;
-          return {
+      @behavior static nfrChapter(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): { sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] } {
+        // The non-functional requirements by category (the categories in order, numbered from 1 among those that have a requirement).
+        // The notes are trimmed; a requirement without notes has no element (the template prints nothing).
+        const categories: { id: string; name: string }[] = [
+          { id: "performance", name: "Execution Time" },
+          { id: "portability", name: "Portability" },
+          { id: "extensibility", name: "Modifiability (Extensibility)" },
+          { id: "transparency", name: "Transparency" },
+          { id: "compatibility", name: "Compatibility" },
+          { id: "deployability", name: "Deployability" },
+        ];
+        const rows = nonfunctionalRequirements.map((r) => ({
+          category: r.category ?? "",
+          item: {
             id: r.id,
             name: r.name,
             description: r.description,
-            ...(r.category != null ? { category: r.category } : {}),
-            ...(r.parentId != null ? { parentId: r.parentId } : {}),
-            acceptanceCriteria: r.acceptanceCriteria.map((criterion) => ({
-              id: criterion.id,
-              description: criterion.description,
-              ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
-            })),
-            ...(r.notes != null ? { notes: r.notes } : {}),
-            ...(examples != null ? { examples: examples } : {}),
-            ...(seeAlso != null ? { seeAlso: seeAlso } : {}),
-          };
-        });
-        const sections: NfrSection[] = SpeckeeperDocs.nfrChapter(rows);
+            criteria: r.acceptanceCriteria.map((criterion) => criterion.description),
+            notes: [r.notes ?? ""]
+              .filter((notes) => notes !== "")
+              .map((notes) => Array.from(notes).reduce((state, c) => /\s/.test(c)
+                ? { text: state.text, space: state.space + c }
+                : { text: state.text === "" ? c : state.text + state.space + c, space: "" }, { text: "", space: "" }).text),
+          },
+        }));
+        const filled = categories
+          .map((c) => ({ name: c.name, items: rows.filter((r) => r.category === c.id).map((r) => r.item) }))
+          .filter((section) => section.items.length > 0);
+        const sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] = filled.reduce((numbered, section) => [...numbered, { heading: "9." + `${(numbered.length + 1) as Int}` + " " + section.name, items: section.items }], [] as { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[]);
         return { sections: sections };
       }
   ciList:
     kind: operation
     description: CI の段階になるコマンドを順に並べる（embedoc の model_data cli-command ci-list の入力）。
     source: |
-      @behavior static ciList(self: Self, commands: CliCommand[]): CiList {
-        const rows: CommandRow[] = commands.map((c) => {
-          const ciStep: CiStepData | null = c.ciStep != null ? {
-            enabled: c.ciStep.enabled,
-            ...(c.ciStep.order != null ? { order: c.ciStep.order } : {}),
-            ...(c.ciStep.description != null ? { description: c.ciStep.description } : {}),
-            ...(c.ciStep.subCommand != null ? { subCommand: c.ciStep.subCommand } : {}),
-          } : null;
-          return { name: c.name, description: c.description, ...(ciStep != null ? { ciStep: ciStep } : {}) };
-        });
-        const steps: CiLine[] = SpeckeeperDocs.ciSteps(rows);
+      @behavior static ciList(self: Self, commands: CliCommand[]): { steps: { stepName: string; description: string }[] } {
+        // The commands that are steps of the CI, in the order of the steps (a command without an order is last), with the name of the step.
+        const steps = commands
+          .map((c) => ({
+            enabled: c.ciStep?.enabled ?? false,
+            order: c.ciStep?.order ?? (99.0 as Float),
+            stepName: (c.ciStep?.subCommand ?? "") !== "" ? c.name + " " + (c.ciStep?.subCommand ?? "") : c.name,
+            description: (c.ciStep?.description ?? "") !== "" ? c.ciStep?.description ?? "" : c.description,
+          }))
+          .filter((step) => step.enabled)
+          .reduce((sorted, step) => [...sorted.filter((other) => other.order <= step.order), step, ...sorted.filter((other) => other.order > step.order)], [] as { enabled: boolean; order: Float; stepName: string; description: string }[])
+          .map((step) => ({ stepName: step.stepName, description: step.description }));
         return { steps: steps };
       }
   artifactTable:
     kind: operation
     description: 成果物の表の行を作る（embedoc の model_data artifact table の入力）。
     source: |
-      @behavior static artifactTable(self: Self, artifacts: Artifact[]): ArtifactTable {
-        const rows: ArtifactRow[] = artifacts.map((a) => ({ category: a.category, location: a.location, purpose: a.purpose, driftTarget: a.driftTarget }));
-        const lines: ArtifactLine[] = SpeckeeperDocs.artifactLines(rows);
-        return { rows: lines };
+      @behavior static artifactTable(self: Self, artifacts: Artifact[]): { rows: { category: string; location: string; purpose: string; drift: string }[] } {
+        // The label of the category, and the cells escaped for a Markdown table (the pipe and the line feed, as embedoc's table helper does).
+        const rows = artifacts
+          .map((a) => ({
+            category: a.category === "ssot" ? "SSOT" : a.category === "human-readable" ? "Human-readable artifacts" : a.category === "machine-readable" ? "Machine-readable artifacts" : a.category === "implementation" ? "Implementation code" : a.category,
+            location: a.location,
+            purpose: a.purpose,
+            drift: a.driftTarget ? "Yes" : "-",
+          }))
+          .map((row) => ({
+            category: Array.from(row.category).map((c) => c === "|" ? "\\|" : c === "\n" ? "<br>" : c).join(""),
+            location: Array.from(row.location).map((c) => c === "|" ? "\\|" : c === "\n" ? "<br>" : c).join(""),
+            purpose: Array.from(row.purpose).map((c) => c === "|" ? "\\|" : c === "\n" ? "<br>" : c).join(""),
+            drift: row.drift,
+          }));
+        return { rows: rows };
       }
   directoryTree:
     kind: operation
     description: ディレクトリ構成を枝の記号付きの行にする（embedoc の model_data artifact directory-tree の入力）。
     source: |
-      @behavior static directoryTree(self: Self, directoryEntries: DirectoryEntry[]): DirectoryTree {
-        const rows: DirectoryRow[] = directoryEntries.map((d) => ({
+      @behavior static directoryTree(self: Self, directoryEntries: DirectoryEntry[]): { lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] } {
+        // The top-level entries are plain and separated by an empty line; their children are drawn with branches.
+        const tree = directoryEntries.map((d) => ({
           path: d.path,
           description: d.description,
-          children: d.children.map((child) => {
-            const children1: DirectoryChild2[] | null = child.children != null ? child.children.map((entry) => {
-              const children2: DirectoryLeaf[] | null = entry.children != null ? entry.children.map((leaf) => ({
-                id: leaf.id,
-                path: leaf.path,
-                description: leaf.description,
-                ...(leaf.artifactId != null ? { artifactId: leaf.artifactId } : {}),
-                ...(leaf.filePattern != null ? { filePattern: leaf.filePattern } : {}),
-              })) : null;
-              return {
-                id: entry.id,
-                path: entry.path,
-                description: entry.description,
-                ...(entry.artifactId != null ? { artifactId: entry.artifactId } : {}),
-                ...(entry.filePattern != null ? { filePattern: entry.filePattern } : {}),
-                ...(children2 != null ? { children: children2 } : {}),
-              };
-            }) : null;
-            return {
-              id: child.id,
-              path: child.path,
-              description: child.description,
-              ...(child.artifactId != null ? { artifactId: child.artifactId } : {}),
-              ...(child.filePattern != null ? { filePattern: child.filePattern } : {}),
-              ...(children1 != null ? { children: children1 } : {}),
-            };
-          }),
+          children: d.children.map((child) => ({
+            path: child.path,
+            description: child.description,
+            children: (child.children ?? []).map((entry) => ({
+              path: entry.path,
+              description: entry.description,
+              children: (entry.children ?? []).map((leaf) => ({ path: leaf.path, description: leaf.description })),
+            })),
+          })),
         }));
-        const lines: TreeLine[] = SpeckeeperDocs.directoryTree(rows, false);
+        // The lines of each entry are kept as a group of its siblings, so that the number of groups is the position of the entry.
+        const lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] = tree.reduce((tops, root) => [...tops, [
+          { separator: false, indent: "", branch: "", path: root.path, description: root.description },
+          ...root.children.reduce((firsts, child) => [...firsts, [
+            { separator: false, indent: "", branch: firsts.length === root.children.length - 1 ? "└── " : "├── ", path: child.path, description: child.description },
+            ...child.children.reduce((seconds, entry) => [...seconds, [
+              { separator: false, indent: "" + (firsts.length === root.children.length - 1 ? "    " : "│   "), branch: seconds.length === child.children.length - 1 ? "└── " : "├── ", path: entry.path, description: entry.description },
+              ...entry.children.reduce((thirds, leaf) => [...thirds, [
+                { separator: false, indent: "" + (firsts.length === root.children.length - 1 ? "    " : "│   ") + (seconds.length === child.children.length - 1 ? "    " : "│   "), branch: thirds.length === entry.children.length - 1 ? "└── " : "├── ", path: leaf.path, description: leaf.description },
+              ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]),
+            ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]),
+          ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]),
+          ...(tops.length < tree.length - 1 ? [{ separator: true, indent: "", branch: "", path: "", description: "" }] : []),
+        ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]);
         return { lines: lines };
       }
   humanActors:
     kind: operation
     description: 人のアクターの一覧を作る（embedoc の model_data actor list の入力）。
     source: |
-      @behavior static humanActors(self: Self, actors: Actor[]): ActorList {
-        const rows: ActorRow[] = actors.map((a) => ({
-          name: a.name,
-          type: a.type,
-          ...(a.description != null ? { description: a.description } : {}),
-        }));
-        const lines: ActorLine[] = SpeckeeperDocs.humanActors(rows);
-        return { actors: lines };
+      @behavior static humanActors(self: Self, actors: Actor[]): { actors: { name: string; description: string }[] } {
+        const humans = actors.filter((a) => a.type === "human").map((a) => ({ name: a.name, description: (a.description ?? "") !== "" ? a.description ?? "" : "(no description)" }));
+        return { actors: humans };
       }
   docActors:
     kind: operation
     description: docs/design/actors.md の入力（アクターの行）。
     source: |
-      @behavior static docActors(self: Self, actors: Actor[]): ActorsDocument {
-        const rows: ActorDocRow[] = actors.map((a) => ({
+      @behavior static docActors(self: Self, actors: Actor[]): { specs: { id: string; name: string; type: string; description?: string }[] } {
+        const rows = actors.map((a) => ({
           id: a.id,
           name: a.name,
           type: a.type,
@@ -389,9 +407,9 @@ behaviors:
     kind: operation
     description: docs/design/arch-actors.md の入力（アーキテクチャのアクターの行）。
     source: |
-      @behavior static docArchActors(self: Self, actorComponents: ActorComponent[]): ComponentsDocument {
-        const rows: ComponentDocRow[] = actorComponents.map((c) => {
-          const technology: TechnologyDocRow | null = c.technology != null ? {
+      @behavior static docArchActors(self: Self, actorComponents: ActorComponent[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] } {
+        const rows = actorComponents.map((c) => {
+          const technology: { name: string; version?: string; description?: string } | null = c.technology != null ? {
             name: c.technology.name,
             ...(c.technology.version != null ? { version: c.technology.version } : {}),
             ...(c.technology.description != null ? { description: c.technology.description } : {}),
@@ -410,9 +428,9 @@ behaviors:
     kind: operation
     description: docs/design/external-systems.md の入力（外部システムの行）。
     source: |
-      @behavior static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): ComponentsDocument {
-        const rows: ComponentDocRow[] = externalSystems.map((c) => {
-          const technology: TechnologyDocRow | null = c.technology != null ? {
+      @behavior static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] } {
+        const rows = externalSystems.map((c) => {
+          const technology: { name: string; version?: string; description?: string } | null = c.technology != null ? {
             name: c.technology.name,
             ...(c.technology.version != null ? { version: c.technology.version } : {}),
             ...(c.technology.description != null ? { description: c.technology.description } : {}),
@@ -431,9 +449,9 @@ behaviors:
     kind: operation
     description: docs/design/containers.md の入力（コンテナの行）。
     source: |
-      @behavior static docContainers(self: Self, containers: Container[]): ComponentsDocument {
-        const rows: ComponentDocRow[] = containers.map((c) => {
-          const technology: TechnologyDocRow | null = c.technology != null ? {
+      @behavior static docContainers(self: Self, containers: Container[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] } {
+        const rows = containers.map((c) => {
+          const technology: { name: string; version?: string; description?: string } | null = c.technology != null ? {
             name: c.technology.name,
             ...(c.technology.version != null ? { version: c.technology.version } : {}),
             ...(c.technology.description != null ? { description: c.technology.description } : {}),
@@ -452,8 +470,8 @@ behaviors:
     kind: operation
     description: docs/design/artifacts.md の入力（成果物を分類ごとにまとめた行）。
     source: |
-      @behavior static docArtifacts(self: Self, artifacts: Artifact[]): ArtifactsDocument {
-        const rows: ArtifactDocRow[] = artifacts.map((a) => ({
+      @behavior static docArtifacts(self: Self, artifacts: Artifact[]): { groups: { heading: string; specs: { id: string; name: string; category: string; location: string; purpose: string; driftTarget: boolean; generatedFrom?: string }[] }[]; specs: { id: string; name: string; category: string; location: string; purpose: string; driftTarget: boolean; generatedFrom?: string }[] } {
+        const rows = artifacts.map((a) => ({
           id: a.id,
           name: a.name,
           category: a.category,
@@ -462,14 +480,20 @@ behaviors:
           driftTarget: a.driftTarget,
           ...(a.generatedFrom != null ? { generatedFrom: a.generatedFrom } : {}),
         }));
-        return SpeckeeperExport.artifactGroups(rows);
+        // The artifacts by category, in the order the categories first occur, with the heading of each category; and the artifacts in that order.
+        const categories: string[] = rows.map((r) => r.category).reduce((unique, category) => unique.includes(category) ? unique : [...unique, category], [] as string[]);
+        const groups = categories.map((category) => ({
+          heading: category === "ssot" ? "SSOT (Single Source of Truth)" : category === "human-readable" ? "Human-readable artifacts" : category === "machine-readable" ? "Machine-readable artifacts" : category === "implementation" ? "Implementation code" : category,
+          specs: rows.filter((r) => r.category === category),
+        }));
+        return { groups: groups, specs: groups.reduce((all, group) => [...all, ...group.specs], [] as { id: string; name: string; category: string; location: string; purpose: string; driftTarget: boolean; generatedFrom?: string }[]) };
       }
   docCliCommands:
     kind: operation
     description: docs/design/cli-commands.md の入力（コマンドの行。パラメータは表に出す形）。
     source: |
-      @behavior static docCliCommands(self: Self, commands: CliCommand[]): CommandsDocument {
-        const rows: CommandDocRow[] = commands.map((c) => ({
+      @behavior static docCliCommands(self: Self, commands: CliCommand[]): { specs: { id: string; name: string; description: string; hasSubCommands: boolean; parameters: { flag: string; kind: string; type: string; required: boolean; hasDefault: boolean; default: string; description: string }[]; subCommands: { name: string; description: string; parameters: { name: string; kind: string; alias?: string; type: string; description: string; required: boolean; default?: string; choices?: string[]; example?: string }[]; examples: string[] }[]; examples: string[]; exitCodes: { code: Int; description: string }[] }[] } {
+        const rows = commands.map((c) => ({
           id: c.id,
           name: c.name,
           description: c.description,
@@ -503,15 +527,33 @@ behaviors:
           examples: c.examples,
           exitCodes: c.exitCodes.map((exit) => ({ code: exit.code, description: exit.description })),
         }));
-        const views: CommandView[] = SpeckeeperExport.commandViews(rows);
+        // What the parameter table shows: the flag as it is typed (`-a, --name` or `<name>`), the type with its choices, the default.
+        const views = rows.map((spec) => ({
+          id: spec.id,
+          name: spec.name,
+          description: spec.description,
+          hasSubCommands: spec.subCommands.length > 0,
+          parameters: spec.parameters.map((p) => ({
+            flag: p.kind === "option" ? ((p.alias ?? "") !== "" ? "-" + (p.alias ?? "") + ", " : "") + "--" + p.name : "<" + p.name + ">",
+            kind: p.kind,
+            type: (p.choices ?? []).length > 0 ? p.type + " (" + (p.choices ?? []).join(", ") + ")" : p.type,
+            required: p.required,
+            hasDefault: p.default != null,
+            default: p.default ?? "",
+            description: p.description,
+          })),
+          subCommands: spec.subCommands,
+          examples: spec.examples,
+          exitCodes: spec.exitCodes,
+        }));
         return { specs: views };
       }
   docFunctionalRequirements:
     kind: operation
     description: docs/design/functional-requirements.md の入力（要件を種別ごとにまとめた行）。
     source: |
-      @behavior static docFunctionalRequirements(self: Self, functionalRequirements: FunctionalRequirement[]): RequirementsDocument {
-        const rows: RequirementDocRow[] = functionalRequirements.map((r) => ({
+      @behavior static docFunctionalRequirements(self: Self, functionalRequirements: FunctionalRequirement[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
+        const rows = functionalRequirements.map((r) => ({
           id: r.id,
           name: r.name,
           type: r.type,
@@ -525,14 +567,20 @@ behaviors:
             ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
           })),
         }));
-        return SpeckeeperExport.requirementGroups(rows);
+        // The requirements by type, in the order the types first occur, with the heading of each type; and the requirements in their own order.
+        const types: string[] = rows.map((r) => r.type).reduce((unique, type) => unique.includes(type) ? unique : [...unique, type], [] as string[]);
+        const groups = types.map((type) => ({
+          heading: type === "functional" ? "Functional Requirements" : type === "non-functional" ? "Non-Functional Requirements" : type === "constraint" ? "Constraints" : type,
+          specs: rows.filter((r) => r.type === type),
+        }));
+        return { groups: groups, specs: rows };
       }
   docNonfunctionalRequirements:
     kind: operation
     description: docs/design/nonfunctional-requirements.md の入力（要件を種別ごとにまとめた行）。
     source: |
-      @behavior static docNonfunctionalRequirements(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): RequirementsDocument {
-        const rows: RequirementDocRow[] = nonfunctionalRequirements.map((r) => ({
+      @behavior static docNonfunctionalRequirements(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
+        const rows = nonfunctionalRequirements.map((r) => ({
           id: r.id,
           name: r.name,
           type: r.type,
@@ -546,14 +594,20 @@ behaviors:
             ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
           })),
         }));
-        return SpeckeeperExport.requirementGroups(rows);
+        // The requirements by type, in the order the types first occur, with the heading of each type; and the requirements in their own order.
+        const types: string[] = rows.map((r) => r.type).reduce((unique, type) => unique.includes(type) ? unique : [...unique, type], [] as string[]);
+        const groups = types.map((type) => ({
+          heading: type === "functional" ? "Functional Requirements" : type === "non-functional" ? "Non-Functional Requirements" : type === "constraint" ? "Constraints" : type,
+          specs: rows.filter((r) => r.type === type),
+        }));
+        return { groups: groups, specs: rows };
       }
   docConstraints:
     kind: operation
     description: docs/design/constraints.md の入力（制約を種別ごとにまとめた行）。
     source: |
-      @behavior static docConstraints(self: Self, constraints: Constraint[]): RequirementsDocument {
-        const rows: RequirementDocRow[] = constraints.map((r) => ({
+      @behavior static docConstraints(self: Self, constraints: Constraint[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
+        const rows = constraints.map((r) => ({
           id: r.id,
           name: r.name,
           type: r.type,
@@ -567,19 +621,25 @@ behaviors:
             ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
           })),
         }));
-        return SpeckeeperExport.requirementGroups(rows);
+        // The requirements by type, in the order the types first occur, with the heading of each type; and the requirements in their own order.
+        const types: string[] = rows.map((r) => r.type).reduce((unique, type) => unique.includes(type) ? unique : [...unique, type], [] as string[]);
+        const groups = types.map((type) => ({
+          heading: type === "functional" ? "Functional Requirements" : type === "non-functional" ? "Non-Functional Requirements" : type === "constraint" ? "Constraints" : type,
+          specs: rows.filter((r) => r.type === type),
+        }));
+        return { groups: groups, specs: rows };
       }
   docEntities:
     kind: operation
     description: docs/design/entities.md の入力（エンティティの行）。
     source: |
-      @behavior static docEntities(self: Self, entities: Entity[]): EntitiesDocument {
-        const rows: EntityDocRow[] = entities.map((e) => ({
+      @behavior static docEntities(self: Self, entities: Entity[]): { specs: { id: string; name: string; description: string; attributes: { name: string; type: string; required: boolean; description?: string; enumValues?: string[]; referenceTo?: string; itemType?: string; constraints?: { minLength?: Float; maxLength?: Float; minimum?: Float; maximum?: Float; pattern?: string; format?: string } }[] }[] } {
+        const rows = entities.map((e) => ({
           id: e.id,
           name: e.name,
           description: e.description,
           attributes: e.attributes.map((attr) => {
-            const constraints: AttributeConstraintsDocRow | null = attr.constraints != null ? {
+            const constraints: { minLength?: Float; maxLength?: Float; minimum?: Float; maximum?: Float; pattern?: string; format?: string } | null = attr.constraints != null ? {
               ...(attr.constraints.minLength != null ? { minLength: attr.constraints.minLength } : {}),
               ...(attr.constraints.maxLength != null ? { maxLength: attr.constraints.maxLength } : {}),
               ...(attr.constraints.minimum != null ? { minimum: attr.constraints.minimum } : {}),
@@ -605,8 +665,8 @@ behaviors:
     kind: operation
     description: docs/design/glossary.md の入力（用語を用語の順に並べた行）。
     source: |
-      @behavior static docGlossary(self: Self, terms: Term[]): GlossaryDocument {
-        const rows: TermDocRow[] = terms.map((t) => ({
+      @behavior static docGlossary(self: Self, terms: Term[]): { specs: { id: string; term: string; category: string; definition: string; abbreviation?: string; expandedForm?: string }[] } {
+        const rows = terms.map((t) => ({
           id: t.id,
           term: t.term,
           category: t.category,
@@ -614,15 +674,17 @@ behaviors:
           ...(t.abbreviation != null ? { abbreviation: t.abbreviation } : {}),
           ...(t.expandedForm != null ? { expandedForm: t.expandedForm } : {}),
         }));
-        const sorted: TermDocRow[] = SpeckeeperExport.termsByTerm(rows);
+        // The terms in the order of the term (UTF-16 code units).
+        const names: string[] = rows.map((r) => r.term).toSorted().reduce((unique, term) => unique.includes(term) ? unique : [...unique, term], [] as string[]);
+        const sorted = names.map((term) => rows.filter((r) => r.term === term)).reduce((all, group) => [...all, ...group], [] as { id: string; term: string; category: string; definition: string; abbreviation?: string; expandedForm?: string }[]);
         return { specs: sorted };
       }
   docTestRefs:
     kind: operation
     description: docs/design/test-refs.md の入力（テスト参照の行）。
     source: |
-      @behavior static docTestRefs(self: Self, testRefs: TestRef[]): TestRefsDocument {
-        const rows: TestRefDocRow[] = testRefs.map((t) => ({
+      @behavior static docTestRefs(self: Self, testRefs: TestRef[]): { specs: { id: string; description: string; source: { path: string; framework: string; resultPath?: string }; verifiesRequirements: string[]; implementsCommand?: string; testCasePatterns: { acceptanceCriteriaId: string; pattern: string; description?: string }[] }[] } {
+        const rows = testRefs.map((t) => ({
           id: t.id,
           description: t.description,
           source: {
@@ -644,8 +706,8 @@ behaviors:
     kind: operation
     description: docs/design/usecases.md の入力（ユースケースの行）。
     source: |
-      @behavior static docUseCases(self: Self, usecases: UseCase[]): UseCasesDocument {
-        const rows: UseCaseDocRow[] = usecases.map((u) => ({
+      @behavior static docUseCases(self: Self, usecases: UseCase[]): { specs: { id: string; name: string; actor: string; mainFlow: { stepNumber: Float; type: string; description: string; actorId?: string; screenId?: string; notes?: string; condition?: string; errorCaseId?: string; includedUseCaseId?: string; extensionPoint?: string }[] }[] } {
+        const rows = usecases.map((u) => ({
           id: u.id,
           name: u.name,
           actor: u.actor,
@@ -668,105 +730,137 @@ behaviors:
     kind: operation
     description: docs/directory-entries.md の入力（1 つの階層だけのパスのエントリを、枝の記号付きの行にする）。
     source: |
-      @behavior static docDirectoryEntries(self: Self, directoryEntries: DirectoryEntry[]): DirectoryTree {
-        const rows: DirectoryRow[] = directoryEntries.map((d) => ({
+      @behavior static docDirectoryEntries(self: Self, directoryEntries: DirectoryEntry[]): { lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] } {
+        // The entries whose path is a single segment are the roots, drawn with branches like their children.
+        const tree = directoryEntries.map((d) => ({
           path: d.path,
           description: d.description,
-          children: d.children.map((child) => {
-            const children1: DirectoryChild2[] | null = child.children != null ? child.children.map((entry) => {
-              const children2: DirectoryLeaf[] | null = entry.children != null ? entry.children.map((leaf) => ({
-                id: leaf.id,
-                path: leaf.path,
-                description: leaf.description,
-                ...(leaf.artifactId != null ? { artifactId: leaf.artifactId } : {}),
-                ...(leaf.filePattern != null ? { filePattern: leaf.filePattern } : {}),
-              })) : null;
-              return {
-                id: entry.id,
-                path: entry.path,
-                description: entry.description,
-                ...(entry.artifactId != null ? { artifactId: entry.artifactId } : {}),
-                ...(entry.filePattern != null ? { filePattern: entry.filePattern } : {}),
-                ...(children2 != null ? { children: children2 } : {}),
-              };
-            }) : null;
-            return {
-              id: child.id,
-              path: child.path,
-              description: child.description,
-              ...(child.artifactId != null ? { artifactId: child.artifactId } : {}),
-              ...(child.filePattern != null ? { filePattern: child.filePattern } : {}),
-              ...(children1 != null ? { children: children1 } : {}),
-            };
-          }),
+          children: d.children.map((child) => ({
+            path: child.path,
+            description: child.description,
+            children: (child.children ?? []).map((entry) => ({
+              path: entry.path,
+              description: entry.description,
+              children: (entry.children ?? []).map((leaf) => ({ path: leaf.path, description: leaf.description })),
+            })),
+          })),
         }));
-        const roots: DirectoryRow[] = SpeckeeperDocs.topLevelDirectories(rows);
-        const lines: TreeLine[] = SpeckeeperDocs.directoryTree(roots, true);
+        const roots = tree.filter((entry) => /^[^\/]*$/u.test(entry.path) || /^\/*[^\/]+\/*$/u.test(entry.path));
+        // The lines of each entry are kept as a group of its siblings, so that the number of groups is the position of the entry.
+        const lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] = roots.reduce((tops, root) => [...tops, [
+          { separator: false, indent: "", branch: tops.length === roots.length - 1 ? "└── " : "├── ", path: root.path, description: root.description },
+          ...root.children.reduce((firsts, child) => [...firsts, [
+            { separator: false, indent: (tops.length === roots.length - 1 ? "    " : "│   "), branch: firsts.length === root.children.length - 1 ? "└── " : "├── ", path: child.path, description: child.description },
+            ...child.children.reduce((seconds, entry) => [...seconds, [
+              { separator: false, indent: (tops.length === roots.length - 1 ? "    " : "│   ") + (firsts.length === root.children.length - 1 ? "    " : "│   "), branch: seconds.length === child.children.length - 1 ? "└── " : "├── ", path: entry.path, description: entry.description },
+              ...entry.children.reduce((thirds, leaf) => [...thirds, [
+                { separator: false, indent: (tops.length === roots.length - 1 ? "    " : "│   ") + (firsts.length === root.children.length - 1 ? "    " : "│   ") + (seconds.length === child.children.length - 1 ? "    " : "│   "), branch: thirds.length === entry.children.length - 1 ? "└── " : "├── ", path: leaf.path, description: leaf.description },
+              ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]),
+            ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]),
+          ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]),
+        ]], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[][]).reduce((all, group) => [...all, ...group], [] as { separator: boolean; indent: string; branch: string; path: string; description: string }[]);
         return { lines: lines };
       }
   specIndex:
     kind: operation
     description: specs/index.json の本文（全仕様の参照グラフ）。ノードのモデルは、モデルごとの Relation で決まる。
     source: |
-      @behavior static specIndex(self: Self, elements: Element[], usecases: UseCase[], actors: Actor[], terms: Term[], entities: Entity[], actorComponents: ActorComponent[], externalSystems: ExternalSystem[], containers: Container[], boundaries: Boundary[], layers: Layer[], archRelations: ArchRelation[], artifacts: Artifact[], directoryEntries: DirectoryEntry[], commands: CliCommand[], testRefs: TestRef[], functionalRequirements: FunctionalRequirement[], nonfunctionalRequirements: NonFunctionalRequirement[], constraints: Constraint[]): ExportDocument {
-        const models: ModelIdLists = {
-          usecases: usecases.map((instance) => instance.id),
-          actors: actors.map((instance) => instance.id),
-          terms: terms.map((instance) => instance.id),
-          entities: entities.map((instance) => instance.id),
-          actorComponents: actorComponents.map((instance) => instance.id),
-          externalSystems: externalSystems.map((instance) => instance.id),
-          containers: containers.map((instance) => instance.id),
-          boundaries: boundaries.map((instance) => instance.id),
-          layers: layers.map((instance) => instance.id),
-          archRelations: archRelations.map((instance) => instance.id),
-          artifacts: artifacts.map((instance) => instance.id),
-          directoryEntries: directoryEntries.map((instance) => instance.id),
-          commands: commands.map((instance) => instance.id),
-          testRefs: testRefs.map((instance) => instance.id),
-          functionalRequirements: functionalRequirements.map((instance) => instance.id),
-          nonfunctionalRequirements: nonfunctionalRequirements.map((instance) => instance.id),
-          constraints: constraints.map((instance) => instance.id),
-        };
-        const rows: GraphElementRow[] = elements.map((e) => ({
-          id: e.id,
-          relationNotes: e.relationNotes.map((note) => ({
-            type: note.type,
-            target: note.target,
-            ...(note.description != null ? { description: note.description } : {}),
-          })),
-        }));
-        return { text: SpeckeeperExport.referenceGraph(models, rows) };
+      @behavior static specIndex(self: Self, elements: Element[], usecases: UseCase[], actors: Actor[], terms: Term[], entities: Entity[], actorComponents: ActorComponent[], externalSystems: ExternalSystem[], containers: Container[], boundaries: Boundary[], layers: Layer[], archRelations: ArchRelation[], artifacts: Artifact[], directoryEntries: DirectoryEntry[], commands: CliCommand[], testRefs: TestRef[], functionalRequirements: FunctionalRequirement[], nonfunctionalRequirements: NonFunctionalRequirement[], constraints: Constraint[]): { graph: { nodes: { id: string; model: string }[]; edges: { from: string; type: string; to: string; description?: string }[] } } {
+        // The reference graph of every specification: the nodes by ID and model, the edges by origin, type and target (UTF-16 code units).
+        const unordered = [
+          ...usecases.map((instance) => ({ id: instance.id, model: "usecase" })),
+          ...actors.map((instance) => ({ id: instance.id, model: "actor" })),
+          ...terms.map((instance) => ({ id: instance.id, model: "term" })),
+          ...entities.map((instance) => ({ id: instance.id, model: "entity" })),
+          ...actorComponents.map((instance) => ({ id: instance.id, model: "actor-component" })),
+          ...externalSystems.map((instance) => ({ id: instance.id, model: "external-system" })),
+          ...containers.map((instance) => ({ id: instance.id, model: "container" })),
+          ...boundaries.map((instance) => ({ id: instance.id, model: "boundary" })),
+          ...layers.map((instance) => ({ id: instance.id, model: "layer" })),
+          ...archRelations.map((instance) => ({ id: instance.id, model: "relation" })),
+          ...artifacts.map((instance) => ({ id: instance.id, model: "artifact" })),
+          ...directoryEntries.map((instance) => ({ id: instance.id, model: "directory-entry" })),
+          ...commands.map((instance) => ({ id: instance.id, model: "cli-command" })),
+          ...testRefs.map((instance) => ({ id: instance.id, model: "test-ref" })),
+          ...functionalRequirements.map((instance) => ({ id: instance.id, model: "functional-requirement" })),
+          ...nonfunctionalRequirements.map((instance) => ({ id: instance.id, model: "nonfunctional-requirement" })),
+          ...constraints.map((instance) => ({ id: instance.id, model: "constraint" })),
+        ];
+        const nodeIds: string[] = unordered.map((n) => n.id).toSorted().reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
+        const nodes = nodeIds
+          .map((id) => unordered.filter((n) => n.id === id))
+          .map((same) => same.map((n) => n.model).toSorted().reduce((unique, model) => unique.includes(model) ? unique : [...unique, model], [] as string[])
+            .map((model) => same.filter((n) => n.model === model))
+            .reduce((all, group) => [...all, ...group], [] as { id: string; model: string }[]))
+          .reduce((all, group) => [...all, ...group], [] as { id: string; model: string }[]);
+        const notes = elements
+          .map((e) => e.relationNotes.map((note) => ({ from: e.id, type: note.type, to: note.target, description: note.description ?? null })))
+          .reduce((all, group) => [...all, ...group], [] as { from: string; type: string; to: string; description: string | null }[]);
+        const origins: string[] = notes.map((n) => n.from).toSorted().reduce((unique, from) => unique.includes(from) ? unique : [...unique, from], [] as string[]);
+        const edges = origins
+          .map((from) => notes.filter((n) => n.from === from))
+          .map((own) => own.map((n) => n.type).toSorted().reduce((unique, type) => unique.includes(type) ? unique : [...unique, type], [] as string[])
+            .map((type) => own.filter((n) => n.type === type))
+            .map((typed) => typed.map((n) => n.to).toSorted().reduce((unique, to) => unique.includes(to) ? unique : [...unique, to], [] as string[])
+              .map((to) => typed.filter((n) => n.to === to))
+              .reduce((all, group) => [...all, ...group], [] as { from: string; type: string; to: string; description: string | null }[]))
+            .reduce((all, group) => [...all, ...group], [] as { from: string; type: string; to: string; description: string | null }[]))
+          .reduce((all, group) => [...all, ...group], [] as { from: string; type: string; to: string; description: string | null }[])
+          .map((n) => ({ from: n.from, type: n.type, to: n.to, ...(n.description != null ? { description: n.description } : {}) }));
+        return { graph: { nodes: nodes, edges: edges } };
       }
   entitySchemas:
     kind: operation
     description: specs/schemas/entities/<ID>.json の本文（エンティティの JSON Schema）を、エンティティの ID ごとに持つ。
     source: |
-      @behavior static entitySchemas(self: Self, entities: Entity[]): ExportTexts {
-        const rows: EntityDocRow[] = entities.map((e) => ({
-          id: e.id,
-          name: e.name,
-          description: e.description,
-          attributes: e.attributes.map((attr) => {
-            const constraints: AttributeConstraintsDocRow | null = attr.constraints != null ? {
-              ...(attr.constraints.minLength != null ? { minLength: attr.constraints.minLength } : {}),
-              ...(attr.constraints.maxLength != null ? { maxLength: attr.constraints.maxLength } : {}),
-              ...(attr.constraints.minimum != null ? { minimum: attr.constraints.minimum } : {}),
-              ...(attr.constraints.maximum != null ? { maximum: attr.constraints.maximum } : {}),
-              ...(attr.constraints.pattern != null ? { pattern: attr.constraints.pattern } : {}),
-              ...(attr.constraints.format != null ? { format: attr.constraints.format } : {}),
-            } : null;
-            return {
-              name: attr.name,
-              type: attr.type,
-              required: attr.required,
-              ...(attr.description != null ? { description: attr.description } : {}),
-              ...(attr.enumValues != null ? { enumValues: attr.enumValues } : {}),
-              ...(attr.referenceTo != null ? { referenceTo: attr.referenceTo } : {}),
-              ...(attr.itemType != null ? { itemType: attr.itemType } : {}),
-              ...(constraints != null ? { constraints: constraints } : {}),
-            };
-          }),
-        }));
-        return SpeckeeperExport.entitySchemas(rows);
+      @behavior static entitySchemas(self: Self, entities: Entity[]): { schemas: { [key: string]: { [key: string]: WireValue } } } {
+        // The members of a property are written in this order: type, format, items, enum, $comment, description and the constraints (a
+        // constraint's format takes the place of the format of the type).
+        const undeclared: boolean = entities.some((e) => e.attributes.some((a) => (a.type === "enum" && (a.enumValues ?? []).length === 0) || (a.type === "array" && a.itemType === "enum")));
+        if (undeclared) throw new Error("an attribute of type \"enum\" requires enumValues");
+        const textTypes: string[] = ["string", "date", "datetime", "time", "uuid", "email", "url", "enum", "reference"];
+        const formats: { type: string; format: string }[] = [
+          { type: "date", format: "date" },
+          { type: "datetime", format: "date-time" },
+          { type: "time", format: "time" },
+          { type: "uuid", format: "uuid" },
+          { type: "email", format: "email" },
+          { type: "url", format: "uri" },
+        ];
+        const schemas = entities.map((e) => {
+          const properties = e.attributes.map((a) => {
+            const fixed = formats.filter((f) => f.type === a.type);
+            const item = [a.itemType ?? ""].filter((t) => t !== "").map((t) => Object.fromEntries([
+              ...(t === "json" ? [] : [{ k: "type", v: textTypes.includes(t) ? "string" : t }]),
+              ...formats.filter((f) => f.type === t).map((f) => ({ k: "format", v: f.format })),
+            ].map((member) => [member.k, member.v])));
+            const members: { k: string; v: WireValue }[] = [
+              ...(a.type === "json" ? [] : [{ k: "type", v: Wire.of(textTypes.includes(a.type) ? "string" : a.type) }]),
+              ...fixed.map((f) => ({ k: "format", v: Wire.of(f.format) })),
+              ...(a.type === "array" ? item.map((i) => ({ k: "items", v: Wire.of(i) })) : []),
+              ...(a.type === "enum" ? [{ k: "enum", v: Wire.of(a.enumValues ?? []) }] : []),
+              ...(a.type === "reference" && (a.referenceTo ?? "") !== "" ? [{ k: "$comment", v: Wire.of("Reference to " + (a.referenceTo ?? "")) }] : []),
+              ...((a.description ?? "") !== "" ? [{ k: "description", v: Wire.of(a.description ?? "") }] : []),
+              ...(a.constraints?.minLength != null ? [{ k: "minLength", v: Wire.of(a.constraints?.minLength) }] : []),
+              ...(a.constraints?.maxLength != null ? [{ k: "maxLength", v: Wire.of(a.constraints?.maxLength) }] : []),
+              ...(a.constraints?.minimum != null ? [{ k: "minimum", v: Wire.of(a.constraints?.minimum) }] : []),
+              ...(a.constraints?.maximum != null ? [{ k: "maximum", v: Wire.of(a.constraints?.maximum) }] : []),
+              ...(a.constraints?.pattern != null ? [{ k: "pattern", v: Wire.of(a.constraints?.pattern) }] : []),
+              ...(a.constraints?.format != null ? [{ k: "format", v: Wire.of(a.constraints?.format) }] : []),
+            ];
+            return { name: a.name, property: Object.fromEntries(members.map((member) => [member.k, member.v])) };
+          });
+          const required: string[] = e.attributes.filter((a) => a.required !== false).map((a) => a.name);
+          const members: { k: string; v: WireValue }[] = [
+            { k: "$schema", v: Wire.of("https://json-schema.org/draft/2020-12/schema") },
+            { k: "$id", v: Wire.of(e.id + ".json") },
+            { k: "title", v: Wire.of(e.name) },
+            { k: "description", v: Wire.of(e.description) },
+            { k: "type", v: Wire.of("object") },
+            { k: "properties", v: Wire.of(Object.fromEntries(properties.map((p) => [p.name, p.property]))) },
+            ...(required.length > 0 ? [{ k: "required", v: Wire.of(required) }] : []),
+          ];
+          return { id: e.id, schema: Object.fromEntries(members.map((member) => [member.k, member.v])) };
+        });
+        return { schemas: Object.fromEntries(schemas.map((entry) => [entry.id, entry.schema])) };
       }

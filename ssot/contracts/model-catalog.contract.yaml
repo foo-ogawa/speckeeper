@@ -21,8 +21,8 @@ behaviors:
     kind: operation
     description: model を段階の順に並べる（embedoc の models の full-table の入力）。
     source: |
-      @behavior static modelTable(self: Self, models: ModelSummary[]): ModelTable {
-        const rows: ModelRow[] = models.map((m) => ({
+      @behavior static modelTable(self: Self, models: ModelSummary[]): { models: { id: string; name: string; idPrefix: string; level?: string; description: string; externalSsotType: string; hasLint: boolean; hasExporter: boolean; hasExternalChecker: boolean; hasCoverageChecker: boolean }[] } {
+        const rows = models.map((m) => ({
           id: m.id,
           name: m.name,
           idPrefix: m.idPrefix,
@@ -34,6 +34,12 @@ behaviors:
           hasExternalChecker: m.hasExternalChecker,
           hasCoverageChecker: m.hasCoverageChecker,
         }));
-        const sorted: ModelRow[] = SpeckeeperDocs.modelsByLevel(rows);
+        // The models in the order of the levels (L0 to L3, a model without a level last); the models of a level keep their order.
+        const levels: string[] = ["L0", "L1", "L2", "L3"];
+        const sorted = [
+          ...rows.filter((r) => r.level != null && !levels.includes(r.level ?? "")),
+          ...levels.map((level) => rows.filter((r) => r.level === level)).reduce((all, group) => [...all, ...group], [] as { id: string; name: string; idPrefix: string; level?: string; description: string; externalSsotType: string; hasLint: boolean; hasExporter: boolean; hasExternalChecker: boolean; hasCoverageChecker: boolean }[]),
+          ...rows.filter((r) => r.level == null),
+        ];
         return { models: sorted };
       }

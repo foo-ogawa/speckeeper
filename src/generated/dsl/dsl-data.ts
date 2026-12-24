@@ -274,13 +274,12 @@ export const resolvedDsl: Record<string, unknown> = {
     },
     "ssot-contracts-definitions": {
       "type": "source",
-      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Leaves, Renderer Contracts and templates, the list of models, and the configuration that binds them (ssot/README.md).",
+      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Renderer Contracts and templates, the list of models, and the configuration that binds them (ssot/README.md).",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
         "ssot.config.yaml",
         "ssot/contracts/**/*",
-        "ssot/leaves/**/*",
         "ssot/renderers/**/*",
         "ssot/models/**/*"
       ]

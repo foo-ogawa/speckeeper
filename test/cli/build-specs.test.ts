@@ -13,10 +13,10 @@ import { z } from 'zod';
 import { buildCommand } from '../../src/cli/build.js';
 import { Model, RelationSchema } from '../../src/core/model.js';
 import { EntityModel } from '../fixtures/entity-model.ts';
-import { loadLeafModule } from '../support/leaf-loader.ts';
+import { Design } from '../../ssot/behaviors/speckeeper.design@1.0.0.js';
 
-/** The derivation of the entity JSON Schemas that the generation of specs/ runs (ssot/leaves/speckeeper-export.ts). */
-const { SpeckeeperExport } = loadLeafModule(join(import.meta.dirname, '..', '..', 'ssot', 'leaves', 'speckeeper-export.ts'));
+/** The derivation of the entity JSON Schemas that the generation of specs/ runs (the operation entitySchemas of speckeeper.design). */
+const entitySchemas = (entities: unknown[]): Record<string, any> => Design.entitySchemas({ id: 'design', coverageThreshold: 80 }, entities as never).schemas;
 
 vi.mock('../../src/utils/config-loader.js');
 
@@ -137,10 +137,10 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
   });
 
   it('FR-302-01 maps entity attributes to JSON Schema properties in specs/schemas/entities/', () => {
-    const { texts } = SpeckeeperExport.entitySchemas([everyTypeEntity, plainEntity]) as { texts: Record<string, string> };
-    expect(Object.keys(texts)).toEqual(['E-900', 'E-901']);
+    const schemas = entitySchemas([everyTypeEntity, plainEntity]);
+    expect(Object.keys(schemas)).toEqual(['E-900', 'E-901']);
 
-    const schema = JSON.parse(texts['E-900'] as string);
+    const schema = JSON.parse(JSON.stringify(schemas['E-900']));
 
     expect(schema.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
     expect(schema.$id).toBe('E-900.json');
@@ -241,7 +241,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
       description: 'Enum attribute without enumValues',
       attributes: [{ name: 'status', type: 'enum', required: true }],
     };
-    expect(() => SpeckeeperExport.entitySchemas([brokenEntity])).toThrow(/E-902\.status.*enumValues/);
+    expect(() => entitySchemas([brokenEntity])).toThrow(/attribute of type "enum" requires enumValues/);
   });
 
   it('FR-302-01 fails the build when an enum attribute declares no values', async () => {

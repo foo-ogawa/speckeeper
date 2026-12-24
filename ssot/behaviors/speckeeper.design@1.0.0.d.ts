@@ -192,6 +192,107 @@ export interface Entity {
   tags?: string[];
   [key: string]: WireValue | undefined;
 }
+export interface Term {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  term: string;
+  englishTerm?: string;
+  definition: string;
+  category: string;
+  synonyms: { term: string; preferred: boolean; context?: string; [key: string]: WireValue | undefined; }[];
+  relatedTerms: string[];
+  relatedEntityId?: string;
+  abbreviation?: string;
+  expandedForm?: string;
+  translations: { language: string; term: string; definition?: string; [key: string]: WireValue | undefined; }[];
+  examples: string[];
+  deprecated: boolean;
+  deprecatedAlternative?: string;
+  tags?: string[];
+  children?: { term: string; englishTerm?: string; definition: string; [key: string]: WireValue | undefined; }[];
+  [key: string]: WireValue | undefined;
+}
+export interface NonFunctionalRequirement {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  name: string;
+  description: string;
+  type: string;
+  priority: string;
+  rationale?: string;
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; [key: string]: WireValue | undefined; }[];
+  category?: string;
+  parentId?: string;
+  notes?: string;
+  examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
+  seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
+  [key: string]: WireValue | undefined;
+}
+export interface Artifact {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  name: string;
+  category: string;
+  location: string;
+  purpose: string;
+  driftTarget: boolean;
+  generatedFrom?: string;
+  [key: string]: WireValue | undefined;
+}
+export interface DirectoryEntry {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  path: string;
+  description: string;
+  artifactId?: string;
+  filePattern?: string;
+  children: { id: string; path: string; description: string; artifactId?: string; filePattern?: string; children?: { id: string; path: string; description: string; artifactId?: string; filePattern?: string; children?: { id: string; path: string; description: string; artifactId?: string; filePattern?: string; [key: string]: WireValue | undefined; }[]; [key: string]: WireValue | undefined; }[]; [key: string]: WireValue | undefined; }[];
+  [key: string]: WireValue | undefined;
+}
 export interface Actor {
   id: string;
   level: string;
@@ -210,9 +311,6 @@ export interface Actor {
   description?: string;
   type: string;
   [key: string]: WireValue | undefined;
-}
-export interface ActorsDocument {
-  specs: ActorDocRow[];
 }
 export interface ActorComponent {
   id: string;
@@ -239,9 +337,6 @@ export interface ActorComponent {
   external: boolean;
   [key: string]: WireValue | undefined;
 }
-export interface ComponentsDocument {
-  specs: ComponentDocRow[];
-}
 export interface ExternalSystem {
   id: string;
   level: string;
@@ -267,97 +362,117 @@ export interface ExternalSystem {
   external: boolean;
   [key: string]: WireValue | undefined;
 }
-export interface EntitiesDocument {
-  specs: EntityDocRow[];
+export interface Constraint {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  name: string;
+  description: string;
+  type: string;
+  priority: string;
+  rationale?: string;
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; [key: string]: WireValue | undefined; }[];
+  category?: string;
+  parentId?: string;
+  notes?: string;
+  examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
+  seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
+  [key: string]: WireValue | undefined;
 }
-export interface TestRefsDocument {
-  specs: TestRefDocRow[];
+export interface Element {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  [key: string]: WireValue;
 }
-export interface UseCasesDocument {
-  specs: UseCaseDocRow[];
+export interface Boundary {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  name: string;
+  description: string;
+  type: string;
+  parentBoundaryId?: string;
+  allowCrossBoundaryDependencies: boolean;
+  [key: string]: WireValue | undefined;
+}
+export interface Layer {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  name: string;
+  description: string;
+  order: Int;
+  allowedDependencies?: string[];
+  [key: string]: WireValue | undefined;
+}
+export interface ArchRelation {
+  id: string;
+  level: string;
+  implementsTargets: string[];
+  satisfiesTargets: string[];
+  refinesTargets: string[];
+  verifiesTargets: string[];
+  verifiedByTargets: string[];
+  dependsOnTargets: string[];
+  usesTargets: string[];
+  includesTargets: string[];
+  tracesTargets: string[];
+  relatedToTargets: string[];
+  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  from: string;
+  to: string;
+  type?: string;
+  label: string;
+  technology?: string;
+  description?: string;
+  async: boolean;
+  [key: string]: WireValue | undefined;
 }
 export interface Design {
   id: string;
   coverageThreshold: Int;
   [key: string]: WireValue;
-}
-export interface ActorDocRow {
-  id: string;
-  name: string;
-  type: string;
-  description?: string;
-}
-export interface ComponentDocRow {
-  id: string;
-  name: string;
-  type: string;
-  description: string;
-  technology?: TechnologyDocRow;
-}
-export interface EntityDocRow {
-  id: string;
-  name: string;
-  description: string;
-  attributes: AttributeDocRow[];
-}
-export interface TestRefDocRow {
-  id: string;
-  description: string;
-  source: TestSourceDocRow;
-  verifiesRequirements: string[];
-  implementsCommand?: string;
-  testCasePatterns: TestPatternDocRow[];
-}
-export interface UseCaseDocRow {
-  id: string;
-  name: string;
-  actor: string;
-  mainFlow: MainStepDocRow[];
-}
-export interface TechnologyDocRow {
-  name: string;
-  version?: string;
-  description?: string;
-}
-export interface AttributeDocRow {
-  name: string;
-  type: string;
-  required: boolean;
-  description?: string;
-  enumValues?: string[];
-  referenceTo?: string;
-  itemType?: string;
-  constraints?: AttributeConstraintsDocRow;
-}
-export interface TestSourceDocRow {
-  path: string;
-  framework: string;
-  resultPath?: string;
-}
-export interface TestPatternDocRow {
-  acceptanceCriteriaId: string;
-  pattern: string;
-  description?: string;
-}
-export interface MainStepDocRow {
-  stepNumber: Float;
-  type: string;
-  description: string;
-  actorId?: string;
-  screenId?: string;
-  notes?: string;
-  condition?: string;
-  errorCaseId?: string;
-  includedUseCaseId?: string;
-  extensionPoint?: string;
-}
-export interface AttributeConstraintsDocRow {
-  minLength?: Float;
-  maxLength?: Float;
-  minimum?: Float;
-  maximum?: Float;
-  pattern?: string;
-  format?: string;
 }
 export declare class Design {
   private constructor();
@@ -365,11 +480,28 @@ export declare class Design {
   static implementedCommandsHaveSpecs(self: Self, commands: CliCommand[], declaredCommands: DeclaredCommand[]): Verdict;
   static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict;
   static functionalRequirementsImplementedByContainer(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[]): Verdict;
-  static docActors(self: Self, actors: Actor[]): ActorsDocument;
-  static docArchActors(self: Self, actorComponents: ActorComponent[]): ComponentsDocument;
-  static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): ComponentsDocument;
-  static docContainers(self: Self, containers: Container[]): ComponentsDocument;
-  static docEntities(self: Self, entities: Entity[]): EntitiesDocument;
-  static docTestRefs(self: Self, testRefs: TestRef[]): TestRefsDocument;
-  static docUseCases(self: Self, usecases: UseCase[]): UseCasesDocument;
+  static phaseWorkflow(self: Self, usecases: UseCase[]): { phases: { position: Int; phase: string; useCases: { id: string; name: string; description: string }[] }[] };
+  static glossary(self: Self, terms: Term[]): { terms: { term: string; englishTerm: string; definition: string; children: { term: string; englishTerm: string; definition: string }[] }[] };
+  static specChapter(self: Self, functionalRequirements: FunctionalRequirement[]): { sections: { heading: string; blocks: { heading: string; showDescription: boolean; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; notes: string; examples: { language: string; code: string; description: string }[]; seeAlso: { label: string; href: string }[] }[] }[] };
+  static nfrChapter(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): { sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] };
+  static ciList(self: Self, commands: CliCommand[]): { steps: { stepName: string; description: string }[] };
+  static artifactTable(self: Self, artifacts: Artifact[]): { rows: { category: string; location: string; purpose: string; drift: string }[] };
+  static directoryTree(self: Self, directoryEntries: DirectoryEntry[]): { lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] };
+  static humanActors(self: Self, actors: Actor[]): { actors: { name: string; description: string }[] };
+  static docActors(self: Self, actors: Actor[]): { specs: { id: string; name: string; type: string; description?: string }[] };
+  static docArchActors(self: Self, actorComponents: ActorComponent[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] };
+  static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] };
+  static docContainers(self: Self, containers: Container[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] };
+  static docArtifacts(self: Self, artifacts: Artifact[]): { groups: { heading: string; specs: { id: string; name: string; category: string; location: string; purpose: string; driftTarget: boolean; generatedFrom?: string }[] }[]; specs: { id: string; name: string; category: string; location: string; purpose: string; driftTarget: boolean; generatedFrom?: string }[] };
+  static docCliCommands(self: Self, commands: CliCommand[]): { specs: { id: string; name: string; description: string; hasSubCommands: boolean; parameters: { flag: string; kind: string; type: string; required: boolean; hasDefault: boolean; default: string; description: string }[]; subCommands: { name: string; description: string; parameters: { name: string; kind: string; alias?: string; type: string; description: string; required: boolean; default?: string; choices?: string[]; example?: string }[]; examples: string[] }[]; examples: string[]; exitCodes: { code: Int; description: string }[] }[] };
+  static docFunctionalRequirements(self: Self, functionalRequirements: FunctionalRequirement[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] };
+  static docNonfunctionalRequirements(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] };
+  static docConstraints(self: Self, constraints: Constraint[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] };
+  static docEntities(self: Self, entities: Entity[]): { specs: { id: string; name: string; description: string; attributes: { name: string; type: string; required: boolean; description?: string; enumValues?: string[]; referenceTo?: string; itemType?: string; constraints?: { minLength?: Float; maxLength?: Float; minimum?: Float; maximum?: Float; pattern?: string; format?: string } }[] }[] };
+  static docGlossary(self: Self, terms: Term[]): { specs: { id: string; term: string; category: string; definition: string; abbreviation?: string; expandedForm?: string }[] };
+  static docTestRefs(self: Self, testRefs: TestRef[]): { specs: { id: string; description: string; source: { path: string; framework: string; resultPath?: string }; verifiesRequirements: string[]; implementsCommand?: string; testCasePatterns: { acceptanceCriteriaId: string; pattern: string; description?: string }[] }[] };
+  static docUseCases(self: Self, usecases: UseCase[]): { specs: { id: string; name: string; actor: string; mainFlow: { stepNumber: Float; type: string; description: string; actorId?: string; screenId?: string; notes?: string; condition?: string; errorCaseId?: string; includedUseCaseId?: string; extensionPoint?: string }[] }[] };
+  static docDirectoryEntries(self: Self, directoryEntries: DirectoryEntry[]): { lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] };
+  static specIndex(self: Self, elements: Element[], usecases: UseCase[], actors: Actor[], terms: Term[], entities: Entity[], actorComponents: ActorComponent[], externalSystems: ExternalSystem[], containers: Container[], boundaries: Boundary[], layers: Layer[], archRelations: ArchRelation[], artifacts: Artifact[], directoryEntries: DirectoryEntry[], commands: CliCommand[], testRefs: TestRef[], functionalRequirements: FunctionalRequirement[], nonfunctionalRequirements: NonFunctionalRequirement[], constraints: Constraint[]): { graph: { nodes: { id: string; model: string }[]; edges: { from: string; type: string; to: string; description?: string }[] } };
+  static entitySchemas(self: Self, entities: Entity[]): { schemas: { [key: string]: { [key: string]: WireValue } } };
 }

@@ -377,10 +377,10 @@ speckeeper の CI の `ci:generate` は `embedoc build` で、`embeds/model-data
 
 ### 17.2 構成
 
-- 入力は operation の Behavior の出力である。仕様全体の Instance `speckeeper.design`（ID は `design`）の Relation（`usecases`・`actors`・`terms`・`artifacts`・`directoryEntries`・`functionalRequirements`・`nonfunctionalRequirements`・`commands`）の値を、利用者の Leaf `SpeckeeperDocs`（`ssot/leaves/speckeeper-docs.ts`）が、文書の順序・グループ（段階ごと、分類ごとの節、ID の順、CI の手順の順、木の枝の記号）に整える。文章の組み立て（見出し・箇条書き・表の罫線）は、handlebars のテンプレート（`ssot/renderers/*.md.hbs`）が行う。テンプレートに、業務の規則（どの要件がどの節に入るか、どのユースケースが対象か）は書かない。
+- 入力は operation の Behavior の出力である。仕様全体の Instance `speckeeper.design`（ID は `design`）の Relation（`usecases`・`actors`・`terms`・`artifacts`・`directoryEntries`・`functionalRequirements`・`nonfunctionalRequirements`・`commands`）の値を、`speckeeper.design` の operation の Behavior が、文書の順序・グループ（段階ごと、分類ごとの節、ID の順、CI の手順の順、木の枝の記号）に整える。文章の組み立て（見出し・箇条書き・表の罫線）は、handlebars のテンプレート（`ssot/renderers/*.md.hbs`）が行う。テンプレートに、業務の規則（どの要件がどの節に入るか、どのユースケースが対象か）は書かない。
 - Renderer Contract の `input` は、operation の出力の JSON Schema（`additionalProperties: false`）で、Instance の 1 件分の出力を持つ配列（`minItems`・`maxItems` が 1）である。出力が Schema に合わない場合は `generate` が `render-invalid-input` で停止する（試験の負の対照）。
 - `models` の一覧表の入力は、ssot-contracts の側の正本である Instance（`speckeeper.model-summary` の 17 件と集約 `speckeeper.model-catalog`。`ssot/models/`。手で保守する）である。Contract から導ける欄（`level`・`hasLint`・`hasExternalChecker`・`hasCoverageChecker`）は、`test/support/speckeeper-models.ts` の `modelDrift` が Contract の定義（Schema の `level` の `const`、モデル自身の検査・外部ファイルの検査・網羅の検査の Behavior の有無）から導いて照合し、Contract を変えて一覧がずれると試験が失敗する。`hasExporter` は Contract に対応が無く、照合しない。speckeeper の登録（`source/capture/models.json`）は、一覧の Instance と一致することを確認する期待値としてだけ使い、入力にしない。段階（L0 から L3）の順の並べ替えは、`modelTable` の Behavior が行う（speckeeper の登録の順は段階の順ではない）。
-- `speckeeper.requirement` に `examples`・`seeAlso` を加えた（speckeeper の schema が持ち、機能要件の章が出力する。それまでの Contract は、検査に使わない欄として省いていた）。`speckeeper.design` の Schema と変換の出力は、上の Relation の ID の一覧を持つ。
+- `speckeeper.requirement` に `examples`・`seeAlso` を加えた（speckeeper の schema が持ち、機能要件の章が出力する。それまでの Contract は、検査に使わない欄として省いていた）。`speckeeper.design` は、上の Relation を `all: true` で持つ。
 
 ### 17.3 比較と確認
 

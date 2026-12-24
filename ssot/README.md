@@ -7,7 +7,6 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 | `ssot/instances/<model>.yaml` | The specifications of one model (one YAML document each): the source of truth | hand |
 | `ssot/contracts/` | One Contract per model: the schema, the relations and the checks (invariants) of the specifications | hand |
 | `cli-contract.yaml` | Its commands are bound as Instances of `speckeeper.declared-command` (`ssot.config.yaml`); the specification of a command is compared with its declaration through a Relation | hand |
-| `ssot/leaves/` | Leaves: the grouping and ordering of the rows of the documents, and the JSON of `specs/` | hand |
 | `test-results/**/*.json`, `ssot/models/test-report-none.json` | Bound as Instances of `speckeeper.test-report`; a test reference reads the report its `source.resultPath` names (a path from the root under `test-results/`). The second file is an empty report that keeps the binding valid when no run has left one | test run / hand |
 | `ssot/behaviors/` | `validate` と `generate` が読み込む事前生成済みの Behavior | `ssot-contracts compile-behaviors` で生成 |
 | `ssot/renderers/` | Renderer Contracts and Handlebars templates (the layout of every generated Markdown document) | hand |
@@ -21,7 +20,7 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 ## Commands
 
 ```bash
-npx ssot-contracts compile-behaviors  # Contract・Leaf・生成元の版を変更したときに実行し、差分を commit する
+npx ssot-contracts compile-behaviors  # Contract・生成元の版を変更したときに実行し、差分を commit する
 npm run ssot:validate   # ssot-contracts validate: the lint, check and check --coverage of the design
 npm run ssot:check      # ssot-contracts generate --check: the generated files are up to date
 npm run docs            # generate, then embedoc build
@@ -30,6 +29,8 @@ npm run docs            # generate, then embedoc build
 `ssot-contracts validate` exits with 1 for a violation of severity error (and, with `--strict`, warning). Without `--strict` it ends with 0 on the warnings of the external checks (a test result file that is not there before the tests ran) and on the items that no test covers.
 
 An Instance file under `ssot/instances/` that no binding of `ssot.config.yaml` selects takes part in no check; `test/ssot/ssot-contracts.test.ts` fails for it. A relation whose two forms (`<type>Targets` and `relationNotes`) disagree is a violation (`relationNotesAgree`).
+
+The Contracts have no Leaf of their own: the checks and the ordering and grouping of the documents are written in the Behaviors, with the standard Leaves `Std.cycleClosingEdges` (the search for the relations that close a cycle), `Std.anyMatches` (the patterns that are data) and `Std.jsonText` (the quoted defaults in a message). Orders that need a comparison of strings are those of UTF-16 code units.
 
 `ssot/standard/` holds the Contracts of requirements and terms that the package ships for other projects (`contracts: [node_modules/speckeeper/ssot/standard]`). They use no Leaf; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 

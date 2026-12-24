@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-24T00:17:38.250Z",
-  "dsl_hash": "b3842250d69a20b80905d62a46ddf1cd048e6f7b728712a2382991068fab0c1d",
-  "generation_input_hash": "6d7d39e39b29dc5dd9b868aabf3f8cae9838ee089061ee125ed8b7c2c2b6ea79",
+  "generated_at": "2026-12-24T00:30:33.202Z",
+  "dsl_hash": "27a3c7419f96ca23202a69b996a4ab0aae54e5a2298a7a00f643e2e999f3a12c",
+  "generation_input_hash": "e137fc166fa78d130c0ebe0b00629a21b5c121773c7dde46c9814b75e6509816",
   "files": [
     "../src/generated/dsl/agents.ts",
     "../src/generated/dsl/tasks.ts",

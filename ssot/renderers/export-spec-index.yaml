@@ -5,7 +5,7 @@ description: specs/index.json（全仕様の参照グラフ）。
 renderer:
   engine: handlebars
   template:
-    $ref: export-text.hbs
+    $ref: export-spec-index.hbs
 output:
   mediaType: application/json
 input:
@@ -14,7 +14,7 @@ input:
   maxItems: 1
   items:
     type: object
-    required: [text]
+    required: [graph]
     additionalProperties: false
     properties:
-      text: { type: string }
+      graph: { type: object }

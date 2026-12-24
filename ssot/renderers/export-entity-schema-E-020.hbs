@@ -1,1 +1,2 @@
-{{#each this}}{{{lookup texts "E-020"}}}{{/each}}
+{{#each this}}{{#with (lookup schemas "E-020")}}{{{json this}}}
+{{/with}}{{/each}}
