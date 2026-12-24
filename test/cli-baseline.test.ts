@@ -273,6 +273,9 @@ const cases: Record<string, Case[]> = {
       cpSync(join(fixtures, 'scaffold'), directory, { recursive: true }),
     ),
     one('--output --format yaml', 'scaffold --source flow.md --output out --format yaml', { project: 'empty', setup: (directory) => cpSync(join(fixtures, 'scaffold'), directory, { recursive: true }) }),
+    ...['', ' --format yaml'].map((format) =>
+      one(`artifact classes, levels and checker bindings${format}`, `scaffold --source branches.md --dry-run${format}`, { project: 'empty', setup: (directory) => cpSync(join(fixtures, 'scaffold'), directory, { recursive: true }) }),
+    ),
     one('no --source', 'scaffold', { project: 'empty' }),
     one('--source of a file that does not exist', 'scaffold --source missing.md', { project: 'empty' }),
     one('a file without a flowchart', 'scaffold --source no-flowchart.md', { project: 'empty', setup: (directory) => cpSync(join(fixtures, 'scaffold'), directory, { recursive: true }) }),

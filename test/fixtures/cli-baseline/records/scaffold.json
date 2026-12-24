@@ -1329,6 +1329,22 @@
       }
     }
   ],
+  "artifact classes, levels and checker bindings": [
+    {
+      "run": "scaffold --source branches.md --dry-run",
+      "exit": 0,
+      "stdout": "sha256:d73dd4bce933336b7e164609f4d81192ba9e5b9a619c9fe2045a62f523c6590c (660 lines)",
+      "stderr": []
+    }
+  ],
+  "artifact classes, levels and checker bindings --format yaml": [
+    {
+      "run": "scaffold --source branches.md --dry-run --format yaml",
+      "exit": 0,
+      "stdout": "sha256:e2a80301d185207f6dadeec7b2e3745ea7c15de78192f06011b2363f63ab84f8 (593 lines)",
+      "stderr": []
+    }
+  ],
   "no --source": [
     {
       "run": "scaffold",
