@@ -20,6 +20,14 @@ relations:
     target: speckeeper.requirement
     all: true
     cardinality: many
+  testRefs:
+    target: speckeeper.test-ref
+    all: true
+    cardinality: many
+  commands:
+    target: speckeeper.cli-command
+    all: true
+    cardinality: many
   usecases:
     target: speckeeper.usecase
     all: true
@@ -32,8 +40,32 @@ relations:
     target: speckeeper.term
     all: true
     cardinality: many
+  artifacts:
+    target: speckeeper.artifact
+    all: true
+    cardinality: many
+  directoryEntries:
+    target: speckeeper.directory-entry
+    all: true
+    cardinality: many
+  functionalRequirements:
+    target: speckeeper.functional-requirement
+    all: true
+    cardinality: many
+  nonfunctionalRequirements:
+    target: speckeeper.nonfunctional-requirement
+    all: true
+    cardinality: many
+  containers:
+    target: speckeeper.container
+    all: true
+    cardinality: many
   entities:
     target: speckeeper.entity
+    all: true
+    cardinality: many
+  constraints:
+    target: speckeeper.constraint
     all: true
     cardinality: many
   actorComponents:
@@ -42,10 +74,6 @@ relations:
     cardinality: many
   externalSystems:
     target: speckeeper.external-system
-    all: true
-    cardinality: many
-  containers:
-    target: speckeeper.container
     all: true
     cardinality: many
   boundaries:
@@ -58,34 +86,6 @@ relations:
     cardinality: many
   archRelations:
     target: speckeeper.arch-relation
-    all: true
-    cardinality: many
-  artifacts:
-    target: speckeeper.artifact
-    all: true
-    cardinality: many
-  directoryEntries:
-    target: speckeeper.directory-entry
-    all: true
-    cardinality: many
-  commands:
-    target: speckeeper.cli-command
-    all: true
-    cardinality: many
-  testRefs:
-    target: speckeeper.test-ref
-    all: true
-    cardinality: many
-  functionalRequirements:
-    target: speckeeper.functional-requirement
-    all: true
-    cardinality: many
-  nonfunctionalRequirements:
-    target: speckeeper.nonfunctional-requirement
-    all: true
-    cardinality: many
-  constraints:
-    target: speckeeper.constraint
     all: true
     cardinality: many
   declaredCommands:
