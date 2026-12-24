@@ -10,7 +10,7 @@ export const compiledBehaviors = {
   "speckeeper.component@1.0.0": { digest: "sha256:1a804628c31e181cd53db87a4f69774e7d78912d1fba71041cbbb15d1d419a4f", load: () => import("./speckeeper.component@1.0.0.js") },
   "speckeeper.constraint@1.0.0": { digest: "sha256:467f0c1ec41cac985a311b251889ada03fb51548cca7bdf5d5fda4ab73c75a92", load: () => import("./speckeeper.constraint@1.0.0.js") },
   "speckeeper.container@1.0.0": { digest: "sha256:fb9d2f6c4737570808759367f9e963a0da4d8f30ac02810350ca46da1735d5e8", load: () => import("./speckeeper.container@1.0.0.js") },
-  "speckeeper.design@1.0.0": { digest: "sha256:a39c528734310498142c20bc0211963ec092b3ea0701aa930116ed52cd34deea", load: () => import("./speckeeper.design@1.0.0.js") },
+  "speckeeper.design@1.0.0": { digest: "sha256:d755819cfe10029db1634492104d7860d0e6e40c2ad4e785206f8bceef142dc9", load: () => import("./speckeeper.design@1.0.0.js") },
   "speckeeper.directory-entry@1.0.0": { digest: "sha256:7fd3486a56e0fd77ca2239a675ba294ceb18a67ca2b518777141cd3a93a0bee8", load: () => import("./speckeeper.directory-entry@1.0.0.js") },
   "speckeeper.element@1.0.0": { digest: "sha256:80abdafa4b1fd2f53e23d5ea6481b9f642802c1e6d09623195841db2f8002337", load: () => import("./speckeeper.element@1.0.0.js") },
   "speckeeper.entity@1.0.0": { digest: "sha256:56e6cf3f7f48e0d11f28f82087d91b07961e15b4f00c287d0ac3c813004b3e49", load: () => import("./speckeeper.entity@1.0.0.js") },
@@ -20,6 +20,6 @@ export const compiledBehaviors = {
   "speckeeper.model-catalog@1.0.0": { digest: "sha256:1a0341fc2967e135d249a8b7ceb1c6595e3f1d64549f94dbb0148f3fbc3066b2", load: () => import("./speckeeper.model-catalog@1.0.0.js") },
   "speckeeper.nonfunctional-requirement@1.0.0": { digest: "sha256:c5dad5951a04e1922e7605ed29dc99f8b1d6c561b9ad82214f5f0fd11c985c74", load: () => import("./speckeeper.nonfunctional-requirement@1.0.0.js") },
   "speckeeper.term@1.0.0": { digest: "sha256:3c22099e23a55ae6d427547ceda537064af8f0542dcaf95588aa9f05332cdbc6", load: () => import("./speckeeper.term@1.0.0.js") },
-  "speckeeper.test-ref@1.0.0": { digest: "sha256:69bd5ba2dcc382a7554967e5947470782e2707a1b75b1a7ca7ea3b78ce0b0c0a", load: () => import("./speckeeper.test-ref@1.0.0.js") },
+  "speckeeper.test-ref@1.0.0": { digest: "sha256:2f6e6d8cc9c217e9683f48411a0e4ca5cd205124ec85da47be834ad5f222b9ba", load: () => import("./speckeeper.test-ref@1.0.0.js") },
   "speckeeper.usecase@1.0.0": { digest: "sha256:175e248072ae1a6c80ffb37f5d4f3f09de1a55caa66260e9adc35f7c71a9e2c7", load: () => import("./speckeeper.usecase@1.0.0.js") },
 };

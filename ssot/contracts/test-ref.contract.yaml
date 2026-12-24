@@ -3,8 +3,10 @@ version: 1.0.0
 typeName: TestRef
 extends: speckeeper.element@1.0.0
 authority: |
-  テストのコードと要件・CLI コマンドの対応（モデル test-ref）。外部のテストのコードの検証（speckeeper の externalChecker。src/core/dsl/test-verification.ts の
-  verifyTests と src/core/spec-id.ts の ID の境界と同じ規則）は、テストのファイルの本文と結果のファイルを Relation で読む不変条件が行う。
+  テストのコードと要件・CLI コマンドの対応（モデル test-ref）。外部のテストのコードの検証（speckeeper の externalChecker に当たる検査）は、テストのファイルの
+  本文と結果のファイルを Relation で読む不変条件が行う。ID の境界は src/core/spec-id.ts と同じである。src/core/dsl/test-verification.ts の verifyTests とは
+  次の点が異なる。testCasePatterns は m フラグ無しで本文全体に照らすので、^ と $ は各行には当たらない。\b・先読み・後方参照・最短一致などは使えない。
+  Go・Python・PHP・Rust の注釈と JUnit XML の結果は読まない。
 schema:
   required: [description, source, verifiesRequirements, testCasePatterns]
   properties:
@@ -95,9 +97,7 @@ behaviors:
 
         const suites = report?.testResults ?? [];
         const assertions = suites.reduce((all, s) => [...all, ...(s.assertionResults ?? []).map((a) => ({ name: "\n" + (a.fullName ?? "") + "\n", passed: (a.status ?? "") === "passed" }))], [] as { name: string; passed: boolean }[]);
-        const suiteNames: string[] = suites.map((s) => "\n" + (s.name ?? "") + "\n");
         const failedSuiteNames: string[] = suites.filter((s) => (s.status ?? "") !== "passed").map((s) => "\n" + (s.name ?? "") + "\n");
-        const titles: string[] = assertions.map((a) => a.name);
         const failedTitles: string[] = assertions.filter((a) => !a.passed).map((a) => a.name);
         const metaCharacters: string[] = [".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"];
         const checkedIds: string[] = self.verifiesRequirements.filter((id) => testFiles.length > 0 && report != null);

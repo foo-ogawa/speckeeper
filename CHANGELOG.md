@@ -12,7 +12,7 @@
   - `--config`（`insights` を除く）と `scaffold --source` に存在しないパスを指定すると、command を実行せず引数の誤りにします。
   - 必須の option の指定漏れ、`ssot resolve` の `--contract` と `--instance` の指定の誤り、`extract` の command ID の指定漏れの文が変わります。
   - `review ingest --help` と `review rebaseline --help` は、その command の option だけを表示します。
-- `speckeeper agents` の出力から、package の内部の削除したファイルの宣言が無くなります。
+- `speckeeper agents` の出力の宣言が、package の内部の構成に合わせて変わります。削除したファイルの宣言が無くなり、`speckeeper lint` の検査の Contract と `speckeeper scaffold` の Renderer Contract、それぞれの生成物などの宣言が増えます。
 - `speckeeper lint` の共通の検査（ID の重複、参照先、関係の段階、循環、孤立、phase）を `contracts/` の Contract として宣言し、package に含めました。診断の内容と終了コードは変わりません。
 - 公開の API から `validateRelationLevel`・`detectCycles`・`RELATION_CONSTRAINTS`・型 `RelationValidationError`・`resolveReference`・`checkReferenceIntegrity` を削除しました。関係の段階・循環・参照先の検査には `speckeeper lint` を使ってください。
 - 依存から `handlebars` を外しました。project のコードで `handlebars` を使っている場合は、project の依存に追加してください。
