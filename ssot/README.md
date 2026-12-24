@@ -14,7 +14,7 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 | `ssot/models/design.yaml` | The Instance of the whole design: it holds only `coverageThreshold`; its Contract takes every Instance of each model through a Relation with `all: true` | hand |
 | `ssot/generated/` | Sections written by `generate`; the `ssot_output` embed (`embeds/ssot-output.ts`) places them into `docs/` | generated |
 | `docs/design/`, `docs/directory-entries.md`, `specs/` | Written by `generate` | generated |
-| `ssot.config.yaml` | Binds the Instance files to their Contracts, names the Leaves, and lists the files `generate` writes | hand |
+| `ssot.config.yaml` | Binds the Instance files to their Contracts and lists the files `generate` writes | hand |
 | `ssot/parity.md` | The record of the checks of `speckeeper lint`, `check` and `check --coverage` that the Contracts took over | hand |
 
 ## Commands

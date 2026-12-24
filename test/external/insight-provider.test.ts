@@ -63,7 +63,7 @@ describe('FR-700, FR-701: SpeckeeperInsightProvider', () => {
     });
   });
 
-  it('maps RELATION_CONSTRAINTS propagation per relation type', async () => {
+  it('maps propagation per relation type', async () => {
     const model = createMockModel();
     mockedLoadConfig.mockResolvedValue({
       specs: [

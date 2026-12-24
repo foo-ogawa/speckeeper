@@ -1,6 +1,6 @@
 # speckeeper の検査の棚卸しと ssot-contracts への対応
 
-ssot-contracts への移行（speckeeper の自己検査を ssot-contracts に移行する issue）の同等性の記録である。移行の元の試験（speckeeper の結果の取得値 `expected/`・文書の埋め込みの期待値 `expected-render/`・mutation の一覧・同等性の試験）は、foo-log-inc/ssot-contracts の `test/fixtures/speckeeper/` と `test/speckeeper*.test.ts` にある。この文書の `test/`・`test/support/` のパスは、そのリポのパスである。speckeeper のリポでは、Instance（正本）・Contract・Leaf・Renderer Contract・一覧の Instance を `ssot/` に、設定を `ssot.config.yaml` に置き、試験は `test/ssot/ssot-contracts.test.ts` である。移行に使った変換のスクリプト（`design/*.yaml` から Instance への変換）は、Instance を正本にした時点で廃止した（`ssot/README.md`）。
+ssot-contracts への移行（speckeeper の自己検査を ssot-contracts に移行する issue）の同等性の記録である。移行の元の試験（speckeeper の結果の取得値 `expected/`・文書の埋め込みの期待値 `expected-render/`・mutation の一覧・同等性の試験）は、foo-log-inc/ssot-contracts の `test/fixtures/speckeeper/` と `test/speckeeper*.test.ts` にある。この文書の `test/`・`test/support/` のパスは、そのリポのパスである。speckeeper のリポでは、Instance（正本）・Contract（検査は Behavior で書く）・Renderer Contract・一覧の Instance を `ssot/` に、設定を `ssot.config.yaml` に置き、試験は `test/ssot/ssot-contracts.test.ts` である。移行に使った変換のスクリプト（`design/*.yaml` から Instance への変換）は、Instance を正本にした時点で廃止した（`ssot/README.md`）。
 
 speckeeper が自身の `design/` に対して実行する検査の一覧である。ssot-contracts の Contract の Behavior への移行の同等性を試験するための基礎資料とする。
 
@@ -72,7 +72,7 @@ speckeeper が自身の `design/` に対して実行する検査の一覧であ�
 | No | 検査の ID（関数名） | 対象のモデル | 実行の単位 | 失敗の条件 | ソース | 実行の結果 | Behavior |
 |---|---|---|---|---|---|---|---|
 | C-01 | `CLICommandModel.externalChecker`（`checkCLICommand`） | cli-command | 1 件（仕様ごと） | B-01 と同じ関数を `check` でも実行する。条件は B-01 の 8 種（すべて error） | `design/_models/cli-command.ts:498` | 実行（19 / 0） | `speckeeper.cli-command.cmdSpecMatchesImplementation`（B-01 と同じ 1 つの不変条件。9 章） |
-| C-02 | `TestRefModel.externalChecker`（`verifyTests`） | test-ref | 1 件（仕様ごと） | error: テストファイルが 0 件（`source.path` に一致しない）／`testCasePatterns` が一致しない／結果ファイルのテストが失敗。warning: 仕様の ID（`verifiesRequirements`）がテストの `describe`・`it`・`test` の題に無い／結果ファイルが読めない／結果ファイルに該当の ID が無い | `design/_models/test-ref.ts:164`（`src/core/dsl/test-verification.ts` の `verifyTests`） | 実行（46 / 6 warning） | `speckeeper.test-ref.testSourceHasNoError`（error）・`speckeeper.test-ref.testSourceHasNoWarning`（warning）。利用者の Leaf `Speckeeper.testErrors`・`Speckeeper.testWarnings` |
+| C-02 | `TestRefModel.externalChecker`（`verifyTests`） | test-ref | 1 件（仕様ごと） | error: テストファイルが 0 件（`source.path` に一致しない）／`testCasePatterns` が一致しない／結果ファイルのテストが失敗。warning: 仕様の ID（`verifiesRequirements`）がテストの `describe`・`it`・`test` の題に無い／結果ファイルが読めない／結果ファイルに該当の ID が無い | `design/_models/test-ref.ts:164`（`src/core/dsl/test-verification.ts` の `verifyTests`） | 実行（46 / 6 warning） | `speckeeper.test-ref.testSourceHasNoError`（error）・`speckeeper.test-ref.testSourceHasNoWarning`（warning）。テストのファイルの本文と結果のファイルを Relation で読む不変条件 |
 
 ### 2.4 D: coverageChecker（4 件）
 
@@ -83,7 +83,7 @@ speckeeper が自身の `design/` に対して実行する検査の一覧であ�
 | D-01 | `relationCoverage`（container → functional-requirement、`implements`） | container | 仕様全体 | functional-requirement の仕様のうち、container のいずれの `implements` の対象にもならない物が有る。カバー率が閾値（既定 80%）を下回ると失敗 | `design/_models/architecture.ts:216`（`src/core/dsl/checkers.ts:154`） | 実行（66 / 未カバー 1: FR-1104、98%） | `speckeeper.design.functionalRequirementsImplementedByContainer` |
 | D-02 | `relationCoverage`（functional-requirement → usecase、`satisfies`、接頭辞 `UC-`） | functional-requirement | 仕様全体 | `UC-` で始まる usecase のうち、functional-requirement のいずれの `satisfies` の対象にもならない物が有る | `design/_models/requirement.ts:166`（`src/core/dsl/checkers.ts:154`） | 実行（7 / 未カバー 0、100%） | `speckeeper.usecase.satisfiedByFunctionalRequirement`（`inverseRelations.satisfyingFunctionalRequirements`。参照元は機能要件だけ） |
 | D-03 | `EntityModel.coverageChecker`（entity → artifact、`traces`） | entity | 仕様全体 | `traces` で `ART-` で始まる対象を持たない entity が有る | `design/_models/concept-model.ts:151` | 実行（9 / 未カバー 0、100%） | `speckeeper.entity.documentedInArtifact`（`Std.anyMatches`） |
-| D-04 | `TestRefModel.coverageChecker`（test-ref → requirement） | test-ref | 仕様全体 | `verificationMethod` が `test` の `acceptanceCriteria` のうち、いずれの `testCasePatterns` の `acceptanceCriteriaId` にもならない物が有る。3 つの requirement モデルが登録に無い場合は例外で停止する | `design/_models/test-ref.ts:242` | 実行（233 / 未カバー 0、100%） | `speckeeper.design.testsCoverAcceptanceCriteria`（仕様全体の検査。利用者の Leaf `Speckeeper.untestedCriteria`） |
+| D-04 | `TestRefModel.coverageChecker`（test-ref → requirement） | test-ref | 仕様全体 | `verificationMethod` が `test` の `acceptanceCriteria` のうち、いずれの `testCasePatterns` の `acceptanceCriteriaId` にもならない物が有る。3 つの requirement モデルが登録に無い場合は例外で停止する | `design/_models/test-ref.ts:242` | 実行（233 / 未カバー 0、100%） | `speckeeper.design.testsCoverAcceptanceCriteria`（仕様全体の検査。`speckeeper.design` の不変条件） |
 
 ### 2.5 E: deepValidation（定義 0 件、エンジン 4 件）
 
@@ -272,7 +272,7 @@ ssot-contracts では、同じ条件を Contract の Schema（`minItems`・`minL
 | E-01〜E-04 | `design/_models` の全モデルが `deepValidation` を定義しない（0 件）。エンジンの関数は、設定の `sources` の走査結果を入力とする | `grep -c deepValidation design/_models/*.ts` の合計が 0（5 章）。`probe` の `sources` が 0 件で、2 章の E の行は「実行されない」 |
 | F-06（`phase-tbd`） | 具体化スロット（`concretizationSlots`）は、どのモデルの Zod の schema にも無く、speckeeper の読み込みで除かれる。ゲートの phase は `--phase` の指定で、ssot-contracts に対応する指定が無い | 4 章の `lint --phase OPS` が 0 件。mutation `f06-phase-tbd`（未解決のスロットを足して `--phase OPS` で実行）の speckeeper の結果が、変更の無い仕様と同じ（試験 `AC3`） |
 | F-07〜F-10 | レビューのゲート（`REVIEW-001`〜`REVIEW-004`）は、`review` の設定とモデルの `reviewChecks` を入力とする | `design/_models` の `reviewChecks` が 0 件（5 章）。4 章の設定の実測で `review` が未設定 |
-| G-01〜G-06・G-08・G-09 | `check`・`check --coverage` の実行の仕組み（走査元の指定、走査の診断、外部ファイルの存在、結果の集計、終了コード）。検査の対象の仕様データを持たない | G-01 は 4 章の `check openapi`（走査元が無い）の実行。G-02〜G-04 は `sources` が 0 件、G-08 は `coverage.transitiveRelations` が未設定で実行されない。G-05・G-06 の内容は C-01・C-02 の Leaf が行い、G-09 の内容は D の各不変条件が行う。G-07 は対応する（12 章） |
+| G-01〜G-06・G-08・G-09 | `check`・`check --coverage` の実行の仕組み（走査元の指定、走査の診断、外部ファイルの存在、結果の集計、終了コード）。検査の対象の仕様データを持たない | G-01 は 4 章の `check openapi`（走査元が無い）の実行。G-02〜G-04 は `sources` が 0 件、G-08 は `coverage.transitiveRelations` が未設定で実行されない。G-05・G-06 の内容は C-01・C-02 の不変条件が行い、G-09 の内容は D の各不変条件が行う。G-07 は対応する（12 章） |
 
 ## 12. 違反の ID の対応表
 
@@ -315,7 +315,7 @@ speckeeper の `RequirementModelBase`（`design/_models/requirement.ts:166`）�
 - `speckeeper.directory-entry` の `children` は再帰の構造で、JSON Schema が再帰を表せないため、深さ 4 までの Schema を展開する。変換は、これより深い入れ子を拒否する。
 - コマンドのパラメータの `default` は、型の union（文字列・数値・真偽値）を Contract の Schema が表せないため、変換が文字列にして持つ。speckeeper の照合は `String(default)` どうしの比較で、結果は変わらない。
 - 関係の参照先が 1 件でも未解決の Instance は、その要素に対する `relationLevel` と `noOrphan` を実行しない（未解決は `kind: relation` の違反として別に報告される）。speckeeper は、未解決の参照を除いた関係について `relation-level` を検査する。仕様データが整合している限り、結果は同じである。
-- 外部のファイルを読む Leaf は、`test-results/all.json`（git の管理外）が無い環境を前提にする。`TEST-003`・`TEST-004`・`TEST-018`・`TEST-019` の「結果のファイルが読めない」が `check` の warning として 4 件出る（4 章と同じ）。
+- 外部のファイルを読む不変条件は、`test-results/all.json`（git の管理外）が無い環境を前提にする。`TEST-003`・`TEST-004`・`TEST-018`・`TEST-019` の「結果のファイルが読めない」が `check` の warning として 4 件出る（4 章と同じ）。
 - テストのファイルの検査は、リテラルのパスと `fs.globSync` で展開できる glob を対象にする（speckeeper の独自の glob の実装とは、構文の範囲が異なる。`design/` が使うのはリテラルのパスだけ）。
 
 ## 15. 期待値と Instance の再生成の手順
