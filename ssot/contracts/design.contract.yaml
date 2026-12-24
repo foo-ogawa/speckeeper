@@ -101,14 +101,14 @@ behaviors:
         // The edges are ordered by source, type and target, as the reference graph orders them, so the same relation closes the cycle as in speckeeper.
         const ids: string[] = elements.map((e) => e.id).toSorted().reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
         const edges = ids.map((id) => [
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.dependsOnTargets], [] as string[]),
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.implementsTargets], [] as string[]),
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.includesTargets], [] as string[]),
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.refinesTargets], [] as string[]),
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.satisfiesTargets], [] as string[]),
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.usesTargets], [] as string[]),
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.verifiedByTargets], [] as string[]),
-          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.verifiesTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.dependsOnTargets ?? [])], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.implementsTargets ?? [])], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.includesTargets ?? [])], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.refinesTargets ?? [])], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.satisfiesTargets ?? [])], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.usesTargets ?? [])], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.verifiedByTargets ?? [])], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...(e.verifiesTargets ?? [])], [] as string[]),
         ]
           .map((targets) => targets.filter((target) => ids.includes(target)).toSorted())
           .reduce((all, targets) => [...all, ...targets], [] as string[])
@@ -154,8 +154,8 @@ behaviors:
     source: |
       @behavior static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
         // The rate is Math.round(covered / total * 100), and 100 when there is nothing to cover.
-        const implemented: string[] = containers.reduce((all, c) => [...all, ...c.implementsTargets], [] as string[]);
-        const satisfied: string[] = functionalRequirements.reduce((all, r) => [...all, ...r.satisfiesTargets], [] as string[]);
+        const implemented: string[] = containers.reduce((all, c) => [...all, ...(c.implementsTargets ?? [])], [] as string[]);
+        const satisfied: string[] = functionalRequirements.reduce((all, r) => [...all, ...(r.satisfiesTargets ?? [])], [] as string[]);
         const requirementIds: string[] = functionalRequirements.map((r) => r.id).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
         const useCases: string[] = usecases.map((u) => u.id).filter((id) => id.startsWith("UC-")).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
         const covered: string[] = testRefs.reduce((all, t) => [...all, ...t.testCasePatterns.map((p) => p.acceptanceCriteriaId)], [] as string[]);
@@ -167,7 +167,7 @@ behaviors:
         const covered2: Int = useCases.filter((id) => satisfied.includes(id)).length;
         const percent2: Int = total2 !== 0 ? Math.round(covered2 / total2 * 100.0) : 100;
         const total3: Int = entities.length;
-        const covered3: Int = entities.filter((e) => e.tracesTargets.some((t) => t.startsWith("ART-"))).length;
+        const covered3: Int = entities.filter((e) => (e.tracesTargets ?? []).some((t) => t.startsWith("ART-"))).length;
         const percent3: Int = total3 !== 0 ? Math.round(covered3 / total3 * 100.0) : 100;
         const total4: Int = testable.length;
         const covered4: Int = testable.filter((id) => covered.includes(id)).length;
@@ -189,7 +189,7 @@ behaviors:
     description: 機能要件を、いずれかのコンテナが implements で参照している（speckeeper の Container の coverageChecker）。
     source: |
       @behavior static functionalRequirementsImplementedByContainer(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[]): Verdict {
-        const missing: string[] = functionalRequirements.filter((r) => !containers.some((c) => c.implementsTargets.includes(r.id))).map((r) => r.id);
+        const missing: string[] = functionalRequirements.filter((r) => !containers.some((c) => (c.implementsTargets ?? []).includes(r.id))).map((r) => r.id);
         const listed: string = missing.join(", ");
         return missing.length === 0
           ? { valid: true, reason: "" }
@@ -794,7 +794,7 @@ behaviors:
             .reduce((all, group) => [...all, ...group], [] as { id: string; model: string }[]))
           .reduce((all, group) => [...all, ...group], [] as { id: string; model: string }[]);
         const notes = elements
-          .map((e) => e.relationNotes.map((note) => ({ from: e.id, type: note.type, to: note.target, description: note.description ?? null })))
+          .map((e) => (e.relationNotes ?? []).map((note) => ({ from: e.id, type: note.type, to: note.target, description: note.description ?? null })))
           .reduce((all, group) => [...all, ...group], [] as { from: string; type: string; to: string; description: string | null }[]);
         const origins: string[] = notes.map((n) => n.from).toSorted().reduce((unique, from) => unique.includes(from) ? unique : [...unique, from], [] as string[]);
         const edges = origins

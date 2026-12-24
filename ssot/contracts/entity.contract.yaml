@@ -54,7 +54,7 @@ behaviors:
     description: エンティティが、traces で ART- で始まる成果物を参照している（speckeeper の Entity の coverageChecker）。
     source: |
       @behavior static documentedInArtifact(self: Self): Verdict {
-        return Std.anyMatches(self.tracesTargets, "^ART-")
+        return Std.anyMatches((self.tracesTargets ?? []), "^ART-")
           ? { valid: true, reason: "" }
           : { valid: false, reason: "the entity has no traces relation to an artifact (ART-*)" };
       }

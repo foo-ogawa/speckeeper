@@ -4,18 +4,18 @@ export type Self = Element;
 export interface Element {
   id: string;
   level: string;
-  implementsTargets: string[];
-  satisfiesTargets: string[];
-  refinesTargets: string[];
-  verifiesTargets: string[];
-  verifiedByTargets: string[];
-  dependsOnTargets: string[];
-  usesTargets: string[];
-  includesTargets: string[];
-  tracesTargets: string[];
-  relatedToTargets: string[];
-  relationNotes: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue;
+  implementsTargets?: string[];
+  satisfiesTargets?: string[];
+  refinesTargets?: string[];
+  verifiesTargets?: string[];
+  verifiedByTargets?: string[];
+  dependsOnTargets?: string[];
+  usesTargets?: string[];
+  includesTargets?: string[];
+  tracesTargets?: string[];
+  relatedToTargets?: string[];
+  relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  [key: string]: WireValue | undefined;
 }
 export interface Verdict {
   valid: boolean;

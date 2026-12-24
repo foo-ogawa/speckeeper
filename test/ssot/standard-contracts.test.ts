@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { stringify } from 'yaml';
+import { loadSsotSpecs } from '../../src/core/ssot-specs.ts';
 import { repoRoot, validateReport } from '../support/ssot-project.ts';
 
 type Relation = { type: string; target: string };
@@ -43,13 +44,13 @@ const term = {
   deprecated: false,
 };
 
-function validate(requirements: object[]) {
+function validateProject(requirements: object[], termSpec: object = term) {
   const directory = mkdtempSync(join(tmpdir(), 'speckeeper-standard-'));
   const shipped = join(directory, 'node_modules', 'speckeeper', 'ssot', 'standard');
   mkdirSync(shipped, { recursive: true });
   cpSync(join(repoRoot, 'ssot', 'standard'), shipped, { recursive: true });
   writeFileSync(join(directory, 'fr.yaml'), requirements.map((r) => stringify(r)).join('---\n'));
-  writeFileSync(join(directory, 'term.yaml'), stringify(term));
+  writeFileSync(join(directory, 'term.yaml'), stringify(termSpec));
   writeFileSync(
     join(directory, 'ssot.config.yaml'),
     stringify({
@@ -60,7 +61,11 @@ function validate(requirements: object[]) {
       ],
     }),
   );
-  const { status, report } = validateReport(directory);
+  return { directory, ...validateReport(directory) };
+}
+
+function validate(requirements: object[]) {
+  const { status, report } = validateProject(requirements);
   return { status, errors: report.violations.filter((v) => v.severity === 'error').map((v) => `${v.behavior}:${v.instance}`) };
 }
 
@@ -81,5 +86,33 @@ describe('FR-1300: the shipped Contracts stand alone', { timeout: 180_000 }, () 
     const noteless = { ...requirement('FR-001'), usesTargets: ['FR-002'] };
     const unknown = { ...requirement('FR-002'), relationNotes: [{ type: 'owns', target: 'FR-001' }] };
     expect(validate([noteless, unknown])).toEqual({ status: 1, errors: ['relationNotesAgree:FR-001', 'relationNotesAgree:FR-002'] });
+  });
+});
+
+/** The spec without the fields of the relations that hold nothing. */
+const omitted = (spec: object) =>
+  Object.fromEntries(Object.entries(spec).filter(([key, value]) => !(/Targets$|^relationNotes$/.test(key) && (value as unknown[]).length === 0)));
+
+/** What `validate` reports, and what `check` and `impact` read from the same project. */
+async function results(requirements: object[], termSpec: object) {
+  const { directory, status, report } = validateProject(requirements, termSpec);
+  const specs = await loadSsotSpecs(directory, {});
+  return { status, report, ids: specs.ids, requirements: specs.requirements, graph: specs.entries.map((e) => [e.model.id, e.data]) };
+}
+
+describe('FR-1300: a relation field with no value may be left out', { timeout: 180_000 }, () => {
+  it('gives the same validate, check and impact input as the empty arrays', async () => {
+    const specs = [requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')];
+    expect(Object.keys(omitted(specs[1]))).not.toContain('usesTargets');
+    const full = await results(specs, term);
+    expect(full.status).toBe(0);
+    expect(await results(specs.map(omitted), omitted(term))).toEqual(full);
+  });
+
+  it('negative control: the relation that is written is still checked when the others are left out', async () => {
+    const specs = [requirement('FR-001', [{ type: 'uses', target: 'FR-999' }])];
+    const full = await results(specs, term);
+    expect(full.status).toBe(1);
+    expect(await results(specs.map(omitted), omitted(term))).toEqual(full);
   });
 });

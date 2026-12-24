@@ -3,6 +3,7 @@
 ## 0.22.0
 
 - 要件と用語の Contract を `ssot/standard/` として package に含めました。
+- `ssot/standard/` の要素は、値の無い関係の欄（`<種別>Targets` と `relationNotes`）を省略できます。省略は空の配列と同じ意味で、空の配列を書く形もそのまま使えます。
 - `speckeeper.config` に `ssot` を書くと、`check` と `impact` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。
 - `check --coverage` の推移的な網羅率の直接の件数は、モデルにある ID だけを数えます。前の版は、モデルに無い ID を数えて高く出ていました。上げた後に数字が下がる事があります。
 - CLI の引数の解析と検査を、`cli-contracts` が生成する program に置き換えました。引数の誤りの終了コードは変わりません。次の点が変わります。
