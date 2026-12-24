@@ -55,9 +55,6 @@ instances:
     contract: speckeeper.model-summary@1.0.0
   - files: [ssot/models/model-catalog.yaml]
     contract: speckeeper.model-catalog@1.0.0
-leaves:
-  SpeckeeperDocs: ./ssot/leaves/speckeeper-docs.ts
-  SpeckeeperExport: ./ssot/leaves/speckeeper-export.ts
 generate:
   - renderer: ssot/renderers/usecase-phase-workflow.yaml
     input:
