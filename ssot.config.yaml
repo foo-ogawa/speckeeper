@@ -36,6 +36,11 @@ instances:
     contract: speckeeper.directory-entry@1.0.0
   - files: [ssot/instances/cli-command.yaml]
     contract: speckeeper.cli-command@1.0.0
+  # The commands cli-contract.yaml declares, which the specifications of the commands are compared with.
+  - files: [cli-contract.yaml]
+    contract: speckeeper.declared-command@1.0.0
+    select: /command_sets/*/commands/*
+    id: "{2}"
   - files: [ssot/instances/test-ref.yaml]
     contract: speckeeper.test-ref@1.0.0
   - files: [ssot/models/design.yaml]

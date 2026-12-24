@@ -90,6 +90,12 @@ schema:
       properties:
         path: { type: string }
         testSuitePattern: { type: string }
+relations:
+  declared:
+    target: speckeeper.declared-command
+    via: /name
+    cardinality: one
+    severity: none
 behaviors:
   cmdHasDescription:
     kind: invariant
@@ -146,24 +152,32 @@ behaviors:
       }
   cmdSpecMatchesContract:
     kind: invariant
-    description: コマンドの仕様が cli-contract.yaml の宣言（必須・選択肢・終了コード）と一致する（speckeeper の cmd-spec-contract-mismatch）。
+    description: コマンドの仕様が cli-contract.yaml の宣言（必須・選択肢・終了コード）と一致する（speckeeper の cmd-spec-contract-mismatch）。宣言の無いコマンドは照合しない。
     source: |
-      @behavior static cmdSpecMatchesContract(self: Self): Verdict {
-        const parameters: Param[] = self.parameters.map((p) => ({
-          name: p.name,
-          kind: p.kind,
-          ...(p.alias != null ? { alias: p.alias } : {}),
-          type: p.type,
-          description: p.description,
-          required: p.required,
-          ...(p.default != null ? { default: p.default } : {}),
-          ...(p.choices != null ? { choices: p.choices } : {}),
-          ...(p.example != null ? { example: p.example } : {}),
-        }));
-        const codes: ExitCode[] = self.exitCodes.map((exit) => ({ code: exit.code, description: exit.description }));
-        const mismatches: string[] = Speckeeper.contractMismatches(self.name, parameters, codes);
-        const listed: string = Speckeeper.list(mismatches);
-        return mismatches.length === 0
+      @behavior static cmdSpecMatchesContract(self: Self, declared: DeclaredCommand | null): Verdict {
+        const parameterMessages: string[][] = self.parameters.map((p) => (p.kind === "option" ? declared?.options ?? [] : declared?.arguments ?? [])
+          .filter((value) => value.name === p.name)
+          .map((value) => [
+            ...(p.required !== (value.required ?? false)
+              ? [(p.kind === "option" ? "option '--" + p.name + "'" : "argument '" + p.name + "'") + " is " + (p.required ? "required" : "optional") + " in the spec but " + ((value.required ?? false) ? "required" : "optional") + " in the contract"]
+              : []),
+            ...((p.choices ?? []).join(", ") !== (value.schema?.enum ?? value.schema?.items?.enum ?? []).join(", ")
+              ? [(p.kind === "option" ? "option '--" + p.name + "'" : "argument '" + p.name + "'") + " takes [" + (p.choices ?? []).join(", ") + "] in the spec but [" + (value.schema?.enum ?? value.schema?.items?.enum ?? []).join(", ") + "] in the contract"]
+              : []),
+          ])
+          .reduce((all, messages) => [...all, ...messages], [] as string[]));
+        const specExits: string = self.exitCodes
+          .reduce((sorted, exit) => [...sorted.filter((code) => code <= exit.code), exit.code, ...sorted.filter((code) => code > exit.code)], [] as Int[])
+          .map((code) => `${code as Int}`)
+          .join(", ");
+        const exitKeys: string[] = Object.keys(declared?.exits ?? {}).toSorted();
+        const contractExits: string = [...exitKeys.filter((key) => Array.from(key).length === 1), ...exitKeys.filter((key) => Array.from(key).length === 2), ...exitKeys.filter((key) => Array.from(key).length === 3)].join(", ");
+        const mismatches: string[] = [
+          ...parameterMessages.reduce((all, messages) => [...all, ...messages], [] as string[]),
+          ...(specExits !== contractExits ? ["exits with [" + specExits + "] in the spec but [" + contractExits + "] in the contract"] : []),
+        ];
+        const listed: string = mismatches.map((message) => "Command '" + self.name + "' " + message).join(", ");
+        return declared == null || mismatches.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: listed };
       }

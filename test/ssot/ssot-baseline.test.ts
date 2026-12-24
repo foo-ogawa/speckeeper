@@ -141,6 +141,7 @@ function design(name: string): string {
   mkdirSync(root);
   cpSync(join(repoRoot, 'ssot'), join(root, 'ssot'), { recursive: true });
   cpSync(join(repoRoot, 'ssot.config.yaml'), join(root, 'ssot.config.yaml'));
+  cpSync(join(repoRoot, 'cli-contract.yaml'), join(root, 'cli-contract.yaml'));
   symlinkSync(join(repoRoot, 'node_modules'), join(root, 'node_modules'));
   injections[name]!(root);
   // The step of `npm run ssot:aggregate`, while the design has one: the Instance of the whole design lists the IDs of the others.

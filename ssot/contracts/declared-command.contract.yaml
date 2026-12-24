@@ -1,0 +1,48 @@
+id: speckeeper.declared-command
+version: 1.0.0
+typeName: DeclaredCommand
+authority: |
+  cli-contract.yaml のコマンドの宣言（command set の commands の各要素。ID はコマンドの名前）。正本は cli-contract.yaml で、形は cli-contracts が定める。
+  ここでは、コマンドの仕様（speckeeper.cli-command）との照合で読む項目の型だけを宣言する。
+schema:
+  type: object
+  required: [exits]
+  properties:
+    options:
+      type: array
+      items:
+        type: object
+        required: [name]
+        properties:
+          name: { type: string }
+          required: { type: boolean }
+          schema:
+            type: object
+            properties:
+              enum: { type: array, items: { type: string } }
+              items:
+                type: object
+                properties:
+                  enum: { type: array, items: { type: string } }
+    arguments:
+      type: array
+      items:
+        type: object
+        required: [name]
+        properties:
+          name: { type: string }
+          required: { type: boolean }
+          schema:
+            type: object
+            properties:
+              enum: { type: array, items: { type: string } }
+              items:
+                type: object
+                properties:
+                  enum: { type: array, items: { type: string } }
+    exits:
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          description: { type: string }

@@ -828,8 +828,7 @@ export const type$28 = "bool";
 export function cf$29(n, v, f) {
     return (typeof v === "string" ? v : cgp_conformScalar(n, v, "string", f, undefined));
 }
-export const type$34 = "int";
-export function wj$36(v) {
+export function wj$31(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -877,7 +876,7 @@ export function wj$36(v) {
         out["subCommand"] = m3;
     return out;
 }
-export function wj$38(v) {
+export function wj$33(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -911,12 +910,12 @@ export function wj$38(v) {
         out["description"] = m1;
     return out;
 }
-export function wj$37(v) {
+export function wj$32(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$38(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$33(e)) : v;
 }
-export function wj$40(v) {
+export function wj$35(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -999,12 +998,12 @@ export function wj$40(v) {
         out["type"] = m8;
     return out;
 }
-export function wj$39(v) {
+export function wj$34(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$40(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$35(e)) : v;
 }
-export function wj$42(v) {
+export function wj$37(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1018,7 +1017,7 @@ export function wj$42(v) {
     const e2 = o["name"];
     const m2 = (e2 === undefined ? null : e2);
     const e3 = o["parameters"];
-    const m3 = wj$39(e3);
+    const m3 = wj$34(e3);
     for (const k of Object.keys(o)) {
         switch (k) {
             case "description":
@@ -1052,12 +1051,12 @@ export function wj$42(v) {
         out["parameters"] = m3;
     return out;
 }
-export function wj$41(v) {
+export function wj$36(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$42(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$37(e)) : v;
 }
-export function wj$43(v) {
+export function wj$38(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1091,7 +1090,7 @@ export function wj$43(v) {
         out["testSuitePattern"] = m1;
     return out;
 }
-export function wj$35(v) {
+export function wj$30(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1099,7 +1098,7 @@ export function wj$35(v) {
     const o = v;
     const out = {};
     const e0 = o["ciStep"];
-    const m0 = wj$36(e0);
+    const m0 = wj$31(e0);
     const e1 = o["componentId"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["dependsOnTargets"];
@@ -1109,9 +1108,9 @@ export function wj$35(v) {
     const e4 = o["examples"];
     const m4 = wj$14(e4);
     const e5 = o["exitCodes"];
-    const m5 = wj$37(e5);
+    const m5 = wj$32(e5);
     const e6 = o["globalParameters"];
-    const m6 = wj$39(e6);
+    const m6 = wj$34(e6);
     const e7 = o["id"];
     const m7 = (e7 === undefined ? null : e7);
     const e8 = o["implementsTargets"];
@@ -1123,7 +1122,7 @@ export function wj$35(v) {
     const e11 = o["name"];
     const m11 = (e11 === undefined ? null : e11);
     const e12 = o["parameters"];
-    const m12 = wj$39(e12);
+    const m12 = wj$34(e12);
     const e13 = o["refinesTargets"];
     const m13 = wj$14(e13);
     const e14 = o["relatedRequirements"];
@@ -1135,9 +1134,9 @@ export function wj$35(v) {
     const e17 = o["satisfiesTargets"];
     const m17 = wj$14(e17);
     const e18 = o["subCommands"];
-    const m18 = wj$41(e18);
+    const m18 = wj$36(e18);
     const e19 = o["testRef"];
-    const m19 = wj$43(e19);
+    const m19 = wj$38(e19);
     const e20 = o["tracesTargets"];
     const m20 = wj$14(e20);
     const e21 = o["usesTargets"];
@@ -1279,7 +1278,7 @@ export function wj$35(v) {
         out["verifiesTargets"] = m23;
     return out;
 }
-export function wj$47(v) {
+export function wj$51(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1320,12 +1319,12 @@ export function wj$47(v) {
         out["verificationMethod"] = m2;
     return out;
 }
-export function wj$46(v) {
+export function wj$50(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$47(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$51(e)) : v;
 }
-export function wj$49(v) {
+export function wj$53(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1366,12 +1365,12 @@ export function wj$49(v) {
         out["language"] = m2;
     return out;
 }
-export function wj$48(v) {
+export function wj$52(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$49(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$53(e)) : v;
 }
-export function wj$51(v) {
+export function wj$55(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1405,12 +1404,12 @@ export function wj$51(v) {
         out["label"] = m1;
     return out;
 }
-export function wj$50(v) {
+export function wj$54(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$51(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$55(e)) : v;
 }
-export function wj$45(v) {
+export function wj$49(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1418,7 +1417,7 @@ export function wj$45(v) {
     const o = v;
     const out = {};
     const e0 = o["acceptanceCriteria"];
-    const m0 = wj$46(e0);
+    const m0 = wj$50(e0);
     const e1 = o["category"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["dependsOnTargets"];
@@ -1426,7 +1425,7 @@ export function wj$45(v) {
     const e3 = o["description"];
     const m3 = (e3 === undefined ? null : e3);
     const e4 = o["examples"];
-    const m4 = wj$48(e4);
+    const m4 = wj$52(e4);
     const e5 = o["id"];
     const m5 = (e5 === undefined ? null : e5);
     const e6 = o["implementsTargets"];
@@ -1454,7 +1453,7 @@ export function wj$45(v) {
     const e17 = o["satisfiesTargets"];
     const m17 = wj$14(e17);
     const e18 = o["seeAlso"];
-    const m18 = wj$50(e18);
+    const m18 = wj$54(e18);
     const e19 = o["tracesTargets"];
     const m19 = wj$14(e19);
     const e20 = o["type"];
@@ -1598,7 +1597,7 @@ export function wj$45(v) {
         out["verifiesTargets"] = m23;
     return out;
 }
-export function wj$52(v) {
+export function wj$56(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -1772,11 +1771,11 @@ export function wj$52(v) {
         out["verifiesTargets"] = m21;
     return out;
 }
-export const type$69 = { "arr": { "name": "CasePattern", "obj": { "acceptanceCriteriaId": "string", "description": { "opt": "string" }, "pattern": "string" } } };
-export const type$72 = { "name": "CasePattern", "obj": { "acceptanceCriteriaId": "string", "description": { "opt": "string" }, "pattern": "string" } };
-export function cf$71(n, v, f) {
+export const type$73 = { "arr": { "name": "CasePattern", "obj": { "acceptanceCriteriaId": "string", "description": { "opt": "string" }, "pattern": "string" } } };
+export const type$76 = { "name": "CasePattern", "obj": { "acceptanceCriteriaId": "string", "description": { "opt": "string" }, "pattern": "string" } };
+export function cf$75(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$72, v);
+        return cgp_conformShapeFail(n, f, type$76, v);
     const o = v;
     let m0, m1, m2;
     if (Object.prototype.hasOwnProperty.call(o, "acceptanceCriteriaId")) {
@@ -1799,19 +1798,19 @@ export function cf$71(n, v, f) {
         return cgp_conformMissingProp(n, f, "pattern", type$6);
     return { "acceptanceCriteriaId": m0, "description": m1, "pattern": m2 };
 }
-export function cf$70(n, v, f) {
+export function cf$74(n, v, f) {
     if (!Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$69, v);
-    return v.map((e, i) => cf$71(n, e, f + "[" + i + "]"));
+        return cgp_conformShapeFail(n, f, type$73, v);
+    return v.map((e, i) => cf$75(n, e, f + "[" + i + "]"));
 }
-export const type$260 = { "arr": { "name": "EntityDocRow", "obj": { "attributes": { "arr": { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } } }, "description": "string", "id": "string", "name": "string" } } };
-export const type$262 = { "name": "EntityDocRow", "obj": { "attributes": { "arr": { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } } }, "description": "string", "id": "string", "name": "string" } };
-export const type$263 = { "arr": { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } } };
-export const type$266 = { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } };
-export const type$268 = { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } };
-export function cf$267(n, v, f) {
+export const type$265 = { "arr": { "name": "EntityDocRow", "obj": { "attributes": { "arr": { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } } }, "description": "string", "id": "string", "name": "string" } } };
+export const type$267 = { "name": "EntityDocRow", "obj": { "attributes": { "arr": { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } } }, "description": "string", "id": "string", "name": "string" } };
+export const type$268 = { "arr": { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } } };
+export const type$271 = { "name": "AttributeDocRow", "obj": { "constraints": { "opt": { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } } }, "description": { "opt": "string" }, "enumValues": { "opt": { "arr": "string" } }, "itemType": { "opt": "string" }, "name": "string", "referenceTo": { "opt": "string" }, "required": "bool", "type": "string" } };
+export const type$273 = { "name": "AttributeConstraintsDocRow", "obj": { "format": { "opt": "string" }, "maxLength": { "opt": "float" }, "maximum": { "opt": "float" }, "minLength": { "opt": "float" }, "minimum": { "opt": "float" }, "pattern": { "opt": "string" } } };
+export function cf$272(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$268, v);
+        return cgp_conformShapeFail(n, f, type$273, v);
     const o = v;
     let m0, m1, m2, m3, m4, m5;
     if (Object.prototype.hasOwnProperty.call(o, "format")) {
@@ -1852,14 +1851,14 @@ export function cf$267(n, v, f) {
         m5 = null;
     return { "format": m0, "maxLength": m1, "maximum": m2, "minLength": m3, "minimum": m4, "pattern": m5 };
 }
-export function cf$265(n, v, f) {
+export function cf$270(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$266, v);
+        return cgp_conformShapeFail(n, f, type$271, v);
     const o = v;
     let m0, m1, m2, m3, m4, m5, m6, m7;
     if (Object.prototype.hasOwnProperty.call(o, "constraints")) {
         const e = o["constraints"];
-        m0 = (e === null ? null : cf$267(n, e, f + "." + "constraints"));
+        m0 = (e === null ? null : cf$272(n, e, f + "." + "constraints"));
     }
     else
         m0 = null;
@@ -1907,22 +1906,22 @@ export function cf$265(n, v, f) {
         return cgp_conformMissingProp(n, f, "type", type$6);
     return { "constraints": m0, "description": m1, "enumValues": m2, "itemType": m3, "name": m4, "referenceTo": m5, "required": m6, "type": m7 };
 }
-export function cf$264(n, v, f) {
+export function cf$269(n, v, f) {
     if (!Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$263, v);
-    return v.map((e, i) => cf$265(n, e, f + "[" + i + "]"));
+        return cgp_conformShapeFail(n, f, type$268, v);
+    return v.map((e, i) => cf$270(n, e, f + "[" + i + "]"));
 }
-export function cf$261(n, v, f) {
+export function cf$266(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$262, v);
+        return cgp_conformShapeFail(n, f, type$267, v);
     const o = v;
     let m0, m1, m2, m3;
     if (Object.prototype.hasOwnProperty.call(o, "attributes")) {
         const e = o["attributes"];
-        m0 = cf$264(n, e, f + "." + "attributes");
+        m0 = cf$269(n, e, f + "." + "attributes");
     }
     else
-        return cgp_conformMissingProp(n, f, "attributes", type$263);
+        return cgp_conformMissingProp(n, f, "attributes", type$268);
     if (Object.prototype.hasOwnProperty.call(o, "description")) {
         const e = o["description"];
         m1 = (typeof e === "string" ? e : cgp_conformScalar(n, e, "string", f, "description"));
@@ -1943,12 +1942,12 @@ export function cf$261(n, v, f) {
         return cgp_conformMissingProp(n, f, "name", type$6);
     return { "attributes": m0, "description": m1, "id": m2, "name": m3 };
 }
-export function cf$259(n, v, f) {
+export function cf$264(n, v, f) {
     if (!Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$260, v);
-    return v.map((e, i) => cf$261(n, e, f + "[" + i + "]"));
+        return cgp_conformShapeFail(n, f, type$265, v);
+    return v.map((e, i) => cf$266(n, e, f + "[" + i + "]"));
 }
-export function wj$273(v) {
+export function wj$278(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2115,7 +2114,7 @@ export function wj$273(v) {
         out["usecases"] = m20;
     return out;
 }
-export function wj$278(v) {
+export function wj$283(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2156,7 +2155,7 @@ export function wj$278(v) {
         out["resultPath"] = m2;
     return out;
 }
-export function wj$280(v) {
+export function wj$285(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2197,12 +2196,12 @@ export function wj$280(v) {
         out["pattern"] = m2;
     return out;
 }
-export function wj$279(v) {
+export function wj$284(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$280(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$285(e)) : v;
 }
-export function wj$277(v) {
+export function wj$282(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2232,9 +2231,9 @@ export function wj$277(v) {
     const e10 = o["satisfiesTargets"];
     const m10 = wj$14(e10);
     const e11 = o["source"];
-    const m11 = wj$278(e11);
+    const m11 = wj$283(e11);
     const e12 = o["testCasePatterns"];
-    const m12 = wj$279(e12);
+    const m12 = wj$284(e12);
     const e13 = o["tracesTargets"];
     const m13 = wj$14(e13);
     const e14 = o["usesTargets"];
@@ -2348,17 +2347,17 @@ export function wj$277(v) {
         out["verifiesTargets"] = m17;
     return out;
 }
-export function wj$276(v) {
+export function wj$281(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$277(e)) : v;
-}
-export function wj$282(v) {
-    if (v === null || v === undefined)
-        return null;
-    return Array.isArray(v) ? v.map((e) => wj$52(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$282(e)) : v;
 }
 export function wj$287(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$56(e)) : v;
+}
+export function wj$292(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2420,7 +2419,7 @@ export function wj$287(v) {
         out["pattern"] = m5;
     return out;
 }
-export function wj$286(v) {
+export function wj$291(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2428,7 +2427,7 @@ export function wj$286(v) {
     const o = v;
     const out = {};
     const e0 = o["constraints"];
-    const m0 = wj$287(e0);
+    const m0 = wj$292(e0);
     const e1 = o["description"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["enumValues"];
@@ -2496,12 +2495,12 @@ export function wj$286(v) {
         out["type"] = m7;
     return out;
 }
-export function wj$285(v) {
+export function wj$290(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$286(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$291(e)) : v;
 }
-export function wj$284(v) {
+export function wj$289(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2509,7 +2508,7 @@ export function wj$284(v) {
     const o = v;
     const out = {};
     const e0 = o["attributes"];
-    const m0 = wj$285(e0);
+    const m0 = wj$290(e0);
     const e1 = o["auditable"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["boundedContextId"];
@@ -2668,12 +2667,12 @@ export function wj$284(v) {
         out["verifiesTargets"] = m20;
     return out;
 }
-export function wj$283(v) {
+export function wj$288(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$284(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$289(e)) : v;
 }
-export function wj$289(v) {
+export function wj$294(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2681,7 +2680,7 @@ export function wj$289(v) {
     const o = v;
     const out = {};
     const e0 = o["acceptanceCriteria"];
-    const m0 = wj$46(e0);
+    const m0 = wj$50(e0);
     const e1 = o["category"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["dependsOnTargets"];
@@ -2689,7 +2688,7 @@ export function wj$289(v) {
     const e3 = o["description"];
     const m3 = (e3 === undefined ? null : e3);
     const e4 = o["examples"];
-    const m4 = wj$48(e4);
+    const m4 = wj$52(e4);
     const e5 = o["id"];
     const m5 = (e5 === undefined ? null : e5);
     const e6 = o["implementsTargets"];
@@ -2717,7 +2716,7 @@ export function wj$289(v) {
     const e17 = o["satisfiesTargets"];
     const m17 = wj$14(e17);
     const e18 = o["seeAlso"];
-    const m18 = wj$50(e18);
+    const m18 = wj$54(e18);
     const e19 = o["tracesTargets"];
     const m19 = wj$14(e19);
     const e20 = o["type"];
@@ -2861,12 +2860,12 @@ export function wj$289(v) {
         out["verifiesTargets"] = m23;
     return out;
 }
-export function wj$288(v) {
+export function wj$293(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$289(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$294(e)) : v;
 }
-export function wj$295(v) {
+export function wj$300(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2907,12 +2906,12 @@ export function wj$295(v) {
         out["type"] = m2;
     return out;
 }
-export function wj$294(v) {
+export function wj$299(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$295(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$300(e)) : v;
 }
-export function wj$293(v) {
+export function wj$298(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2930,7 +2929,7 @@ export function wj$293(v) {
     const e4 = o["rejoinsAt"];
     const m4 = (e4 === undefined ? null : e4);
     const e5 = o["steps"];
-    const m5 = wj$294(e5);
+    const m5 = wj$299(e5);
     for (const k of Object.keys(o)) {
         switch (k) {
             case "branchPoint":
@@ -2974,12 +2973,12 @@ export function wj$293(v) {
         out["steps"] = m5;
     return out;
 }
-export function wj$292(v) {
+export function wj$297(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$293(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$298(e)) : v;
 }
-export function wj$297(v) {
+export function wj$302(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -2993,7 +2992,7 @@ export function wj$297(v) {
     const e2 = o["id"];
     const m2 = (e2 === undefined ? null : e2);
     const e3 = o["steps"];
-    const m3 = wj$294(e3);
+    const m3 = wj$299(e3);
     const e4 = o["trigger"];
     const m4 = (e4 === undefined ? null : e4);
     for (const k of Object.keys(o)) {
@@ -3034,12 +3033,12 @@ export function wj$297(v) {
         out["trigger"] = m4;
     return out;
 }
-export function wj$296(v) {
+export function wj$301(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$297(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$302(e)) : v;
 }
-export function wj$299(v) {
+export function wj$304(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3129,12 +3128,12 @@ export function wj$299(v) {
         out["type"] = m9;
     return out;
 }
-export function wj$298(v) {
+export function wj$303(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$299(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$304(e)) : v;
 }
-export function wj$291(v) {
+export function wj$296(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3144,13 +3143,13 @@ export function wj$291(v) {
     const e0 = o["actor"];
     const m0 = (e0 === undefined ? null : e0);
     const e1 = o["alternativeFlows"];
-    const m1 = wj$292(e1);
+    const m1 = wj$297(e1);
     const e2 = o["dependsOnTargets"];
     const m2 = wj$14(e2);
     const e3 = o["description"];
     const m3 = (e3 === undefined ? null : e3);
     const e4 = o["exceptions"];
-    const m4 = wj$296(e4);
+    const m4 = wj$301(e4);
     const e5 = o["id"];
     const m5 = (e5 === undefined ? null : e5);
     const e6 = o["implementsTargets"];
@@ -3160,7 +3159,7 @@ export function wj$291(v) {
     const e8 = o["level"];
     const m8 = (e8 === undefined ? null : e8);
     const e9 = o["mainFlow"];
-    const m9 = wj$298(e9);
+    const m9 = wj$303(e9);
     const e10 = o["name"];
     const m10 = (e10 === undefined ? null : e10);
     const e11 = o["phase"];
@@ -3336,12 +3335,12 @@ export function wj$291(v) {
         out["verifiesTargets"] = m25;
     return out;
 }
-export function wj$290(v) {
+export function wj$295(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$291(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$296(e)) : v;
 }
-export function wj$303(v) {
+export function wj$308(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3382,12 +3381,12 @@ export function wj$303(v) {
         out["term"] = m2;
     return out;
 }
-export function wj$302(v) {
+export function wj$307(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$303(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$308(e)) : v;
 }
-export function wj$305(v) {
+export function wj$310(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3428,12 +3427,12 @@ export function wj$305(v) {
         out["term"] = m2;
     return out;
 }
-export function wj$304(v) {
+export function wj$309(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$305(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$310(e)) : v;
 }
-export function wj$307(v) {
+export function wj$312(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3474,12 +3473,12 @@ export function wj$307(v) {
         out["term"] = m2;
     return out;
 }
-export function wj$306(v) {
+export function wj$311(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$307(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$312(e)) : v;
 }
-export function wj$301(v) {
+export function wj$306(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3491,7 +3490,7 @@ export function wj$301(v) {
     const e1 = o["category"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["children"];
-    const m2 = wj$302(e2);
+    const m2 = wj$307(e2);
     const e3 = o["definition"];
     const m3 = (e3 === undefined ? null : e3);
     const e4 = o["dependsOnTargets"];
@@ -3527,7 +3526,7 @@ export function wj$301(v) {
     const e19 = o["satisfiesTargets"];
     const m19 = wj$14(e19);
     const e20 = o["synonyms"];
-    const m20 = wj$304(e20);
+    const m20 = wj$309(e20);
     const e21 = o["tags"];
     const m21 = wj$14(e21);
     const e22 = o["term"];
@@ -3535,7 +3534,7 @@ export function wj$301(v) {
     const e23 = o["tracesTargets"];
     const m23 = wj$14(e23);
     const e24 = o["translations"];
-    const m24 = wj$306(e24);
+    const m24 = wj$311(e24);
     const e25 = o["usesTargets"];
     const m25 = wj$14(e25);
     const e26 = o["verifiedByTargets"];
@@ -3695,7 +3694,7 @@ export function wj$301(v) {
         out["verifiesTargets"] = m27;
     return out;
 }
-export function wj$309(v) {
+export function wj$314(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3703,7 +3702,7 @@ export function wj$309(v) {
     const o = v;
     const out = {};
     const e0 = o["acceptanceCriteria"];
-    const m0 = wj$46(e0);
+    const m0 = wj$50(e0);
     const e1 = o["category"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["dependsOnTargets"];
@@ -3711,7 +3710,7 @@ export function wj$309(v) {
     const e3 = o["description"];
     const m3 = (e3 === undefined ? null : e3);
     const e4 = o["examples"];
-    const m4 = wj$48(e4);
+    const m4 = wj$52(e4);
     const e5 = o["id"];
     const m5 = (e5 === undefined ? null : e5);
     const e6 = o["implementsTargets"];
@@ -3739,7 +3738,7 @@ export function wj$309(v) {
     const e17 = o["satisfiesTargets"];
     const m17 = wj$14(e17);
     const e18 = o["seeAlso"];
-    const m18 = wj$50(e18);
+    const m18 = wj$54(e18);
     const e19 = o["tracesTargets"];
     const m19 = wj$14(e19);
     const e20 = o["type"];
@@ -3883,7 +3882,7 @@ export function wj$309(v) {
         out["verifiesTargets"] = m23;
     return out;
 }
-export function wj$318(v) {
+export function wj$323(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -3938,14 +3937,148 @@ export function wj$318(v) {
         out["path"] = m4;
     return out;
 }
+export function wj$322(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$323(e)) : v;
+}
+export function wj$321(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["artifactId"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["children"];
+    const m1 = wj$322(e1);
+    const e2 = o["description"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["filePattern"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["id"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["path"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "artifactId":
+                out["artifactId"] = m0;
+                break;
+            case "children":
+                out["children"] = m1;
+                break;
+            case "description":
+                out["description"] = m2;
+                break;
+            case "filePattern":
+                out["filePattern"] = m3;
+                break;
+            case "id":
+                out["id"] = m4;
+                break;
+            case "path":
+                out["path"] = m5;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "artifactId"))
+        out["artifactId"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "children"))
+        out["children"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "filePattern"))
+        out["filePattern"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "path"))
+        out["path"] = m5;
+    return out;
+}
+export function wj$320(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$321(e)) : v;
+}
+export function wj$319(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["artifactId"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["children"];
+    const m1 = wj$320(e1);
+    const e2 = o["description"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["filePattern"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["id"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["path"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "artifactId":
+                out["artifactId"] = m0;
+                break;
+            case "children":
+                out["children"] = m1;
+                break;
+            case "description":
+                out["description"] = m2;
+                break;
+            case "filePattern":
+                out["filePattern"] = m3;
+                break;
+            case "id":
+                out["id"] = m4;
+                break;
+            case "path":
+                out["path"] = m5;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "artifactId"))
+        out["artifactId"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "children"))
+        out["children"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "filePattern"))
+        out["filePattern"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "path"))
+        out["path"] = m5;
+    return out;
+}
+export function wj$318(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$319(e)) : v;
+}
 export function wj$317(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$318(e)) : v;
-}
-export function wj$316(v) {
-    if (v === null || v === undefined)
-        return null;
     if (typeof v !== "object" || Array.isArray(v))
         return v;
     const o = v;
@@ -3953,141 +4086,7 @@ export function wj$316(v) {
     const e0 = o["artifactId"];
     const m0 = (e0 === undefined ? null : e0);
     const e1 = o["children"];
-    const m1 = wj$317(e1);
-    const e2 = o["description"];
-    const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["filePattern"];
-    const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["id"];
-    const m4 = (e4 === undefined ? null : e4);
-    const e5 = o["path"];
-    const m5 = (e5 === undefined ? null : e5);
-    for (const k of Object.keys(o)) {
-        switch (k) {
-            case "artifactId":
-                out["artifactId"] = m0;
-                break;
-            case "children":
-                out["children"] = m1;
-                break;
-            case "description":
-                out["description"] = m2;
-                break;
-            case "filePattern":
-                out["filePattern"] = m3;
-                break;
-            case "id":
-                out["id"] = m4;
-                break;
-            case "path":
-                out["path"] = m5;
-                break;
-            default: {
-                const x = (o[k] === undefined ? null : o[k]);
-                if (k === "__proto__")
-                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
-                else
-                    out[k] = x;
-            }
-        }
-    }
-    if (!Object.prototype.hasOwnProperty.call(o, "artifactId"))
-        out["artifactId"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "children"))
-        out["children"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "description"))
-        out["description"] = m2;
-    if (!Object.prototype.hasOwnProperty.call(o, "filePattern"))
-        out["filePattern"] = m3;
-    if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m4;
-    if (!Object.prototype.hasOwnProperty.call(o, "path"))
-        out["path"] = m5;
-    return out;
-}
-export function wj$315(v) {
-    if (v === null || v === undefined)
-        return null;
-    return Array.isArray(v) ? v.map((e) => wj$316(e)) : v;
-}
-export function wj$314(v) {
-    if (v === null || v === undefined)
-        return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    const e0 = o["artifactId"];
-    const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["children"];
-    const m1 = wj$315(e1);
-    const e2 = o["description"];
-    const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["filePattern"];
-    const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["id"];
-    const m4 = (e4 === undefined ? null : e4);
-    const e5 = o["path"];
-    const m5 = (e5 === undefined ? null : e5);
-    for (const k of Object.keys(o)) {
-        switch (k) {
-            case "artifactId":
-                out["artifactId"] = m0;
-                break;
-            case "children":
-                out["children"] = m1;
-                break;
-            case "description":
-                out["description"] = m2;
-                break;
-            case "filePattern":
-                out["filePattern"] = m3;
-                break;
-            case "id":
-                out["id"] = m4;
-                break;
-            case "path":
-                out["path"] = m5;
-                break;
-            default: {
-                const x = (o[k] === undefined ? null : o[k]);
-                if (k === "__proto__")
-                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
-                else
-                    out[k] = x;
-            }
-        }
-    }
-    if (!Object.prototype.hasOwnProperty.call(o, "artifactId"))
-        out["artifactId"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "children"))
-        out["children"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "description"))
-        out["description"] = m2;
-    if (!Object.prototype.hasOwnProperty.call(o, "filePattern"))
-        out["filePattern"] = m3;
-    if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m4;
-    if (!Object.prototype.hasOwnProperty.call(o, "path"))
-        out["path"] = m5;
-    return out;
-}
-export function wj$313(v) {
-    if (v === null || v === undefined)
-        return null;
-    return Array.isArray(v) ? v.map((e) => wj$314(e)) : v;
-}
-export function wj$312(v) {
-    if (v === null || v === undefined)
-        return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    const e0 = o["artifactId"];
-    const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["children"];
-    const m1 = wj$313(e1);
+    const m1 = wj$318(e1);
     const e2 = o["dependsOnTargets"];
     const m2 = wj$14(e2);
     const e3 = o["description"];
@@ -4223,12 +4222,12 @@ export function wj$312(v) {
         out["verifiesTargets"] = m17;
     return out;
 }
-export function wj$319(v) {
+export function wj$324(v) {
     if (v === null || v === undefined)
         return null;
     return Array.isArray(v) ? v.map((e) => wj$19(e)) : v;
 }
-export function wj$368(v) {
+export function wj$373(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))

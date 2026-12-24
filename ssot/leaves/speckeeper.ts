@@ -29,11 +29,6 @@ export interface Param {
   example?: string;
 }
 
-export interface ExitCode {
-  code: Int;
-  description: string;
-}
-
 export interface TestSource {
   path: string;
   framework: string;
@@ -210,31 +205,6 @@ export class Speckeeper {
     return errors;
   }
 
-  /** The differences between the specification of a command and its declaration in `cli-contract.yaml` (checkCLICommandAgainstContract). A command the contract does not declare has none. */
-  @leaf static contractMismatches(name: string, parameters: Param[], exitCodes: ExitCode[]): string[] {
-    const commands = parseContract(path().join(process.cwd(), "cli-contract.yaml"));
-    const declared = commands.get(name);
-    if (declared === undefined) return [];
-    const errors: string[] = [];
-    const mismatch = (message: string): void => {
-      errors.push(`Command '${name}' ${message}`);
-    };
-    const choices = (value: ContractValue): string => (value.schema?.enum ?? value.schema?.items?.enum ?? []).map(String).join(", ");
-    for (const parameter of parameters) {
-      const values = parameter.kind === "option" ? declared.options : declared.arguments;
-      const value = values?.find((v) => v.name === parameter.name);
-      if (value === undefined) continue;
-      const label = parameter.kind === "option" ? `option '--${parameter.name}'` : `argument '${parameter.name}'`;
-      if (parameter.required !== (value.required ?? false)) mismatch(`${label} is ${parameter.required ? "required" : "optional"} in the spec but ${value.required ? "required" : "optional"} in the contract`);
-      const specChoices = (parameter.choices ?? []).join(", ");
-      if (specChoices !== choices(value)) mismatch(`${label} takes [${specChoices}] in the spec but [${choices(value)}] in the contract`);
-    }
-    const specExits = exitCodes.map((e) => e.code).sort((a, b) => a - b).join(", ");
-    const contractExits = Object.keys(declared.exits).map(Number).sort((a, b) => a - b).join(", ");
-    if (specExits !== contractExits) mismatch(`exits with [${specExits}] in the spec but [${contractExits}] in the contract`);
-    return errors;
-  }
-
   /** The commands of the implementation (`src/generated/program.ts`) that run an action and whose name is not the name of a specification (cmd-impl-without-spec). */
   @leaf static commandsWithoutSpec(names: string[]): string[] {
     return [...parseProgram(path().join(process.cwd(), "src/generated/program.ts")).values()].filter((command) => command.runs && !names.includes(command.name)).map((command) => command.name);
@@ -273,7 +243,7 @@ export class Speckeeper {
 const builtin = (name: string): any => (process as any).getBuiltinModule(name);
 const fs = (): { readFileSync(p: string, e: string): string; statSync(p: string): { isFile(): boolean }; globSync(p: string, o: { cwd: string }): string[] } => builtin("node:fs");
 const path = (): { join(...p: string[]): string } => builtin("node:path");
-/** A package of the project in the working directory (yaml is a dependency of speckeeper). */
+/** A module of the project in the working directory. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const projectRequire = (name: string): any => builtin("node:module").createRequire(path().join(process.cwd(), "noop.js"))(name);
 /** Where a spec ID starts and ends in a title or a file name (src/core/spec-id.ts). */
@@ -296,17 +266,6 @@ interface CommandImpl {
   /** Whether the command runs an action. A group that only holds subcommands (`ssot`) has none. */
   runs: boolean;
 }
-interface ContractValue {
-  name: string;
-  required?: boolean;
-  schema?: { enum?: unknown[]; items?: { enum?: unknown[] } };
-}
-interface ContractCommand {
-  options?: ContractValue[];
-  arguments?: ContractValue[];
-  exits: Record<string, unknown>;
-}
-
 /** The declaration table (`INPUT`) of the generated program, which `src/generated/program.ts` holds as JSON. */
 interface ProgramTable {
   /** `action` is empty for the program itself and for a group that only holds subcommands (`ssot`). */
@@ -356,13 +315,6 @@ function parseProgram(filePath: string): Map<string, CommandImpl> {
       return [name, impl];
     }),
   );
-}
-
-/** The commands `cli-contract.yaml` declares, by the name the specification uses. */
-function parseContract(filePath: string): Map<string, ContractCommand> {
-  const yaml = projectRequire("yaml");
-  const contract = yaml.parse(fs().readFileSync(filePath, "utf-8")) as { command_sets: Record<string, { commands: Record<string, ContractCommand> }> };
-  return new Map(Object.values(contract.command_sets).flatMap((set) => Object.entries(set.commands)));
 }
 
 interface Verified {

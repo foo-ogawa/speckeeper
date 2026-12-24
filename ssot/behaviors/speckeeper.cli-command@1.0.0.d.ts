@@ -21,6 +21,12 @@ export interface Verdict {
   valid: boolean;
   reason: string;
 }
+export interface DeclaredCommand {
+  options?: { name: string; required?: boolean; schema?: { enum?: string[]; items?: { enum?: string[]; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
+  arguments?: { name: string; required?: boolean; schema?: { enum?: string[]; items?: { enum?: string[]; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
+  exits: { [key: string]: { description?: string; [key: string]: WireValue | undefined; } };
+  [key: string]: WireValue | undefined;
+}
 export interface CliCommand {
   id: string;
   level: string;
@@ -56,4 +62,5 @@ export declare class CliCommand {
   static cmdHasDescription(self: Self): Verdict;
   static examplesMin1(self: Self): Verdict;
   static cmdHasExitCodes(self: Self): Verdict;
+  static cmdSpecMatchesContract(self: Self, declared: DeclaredCommand | null): Verdict;
 }
