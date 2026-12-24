@@ -2740,7 +2740,24 @@
         "kind": "relation",
         "severity": "error",
         "relation": "elements",
-        "path": "/elements/83",
+        "reason": "the referenced Instance 'FR-100' in ssot/instances/functional-requirement.yaml[0] violates its Schema"
+      },
+      {
+        "contract": "speckeeper.design@1.0.0",
+        "instance": "design",
+        "file": "ssot/models/design.yaml",
+        "kind": "relation",
+        "severity": "error",
+        "relation": "elements",
+        "reason": "the referenced Instance 'FR-9001' in ssot/instances/functional-requirement.yaml[67] violates its Schema"
+      },
+      {
+        "contract": "speckeeper.design@1.0.0",
+        "instance": "design",
+        "file": "ssot/models/design.yaml",
+        "kind": "relation",
+        "severity": "error",
+        "relation": "elements",
         "reason": "the referenced Instance 'ART-001' in ssot/instances/artifact.yaml[0] violates its Schema"
       },
       {
@@ -2750,7 +2767,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "elements",
-        "path": "/elements/87",
         "reason": "the referenced Instance 'ARTX-1' in ssot/instances/artifact.yaml[4] violates its Schema"
       },
       {
@@ -2760,7 +2776,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "elements",
-        "path": "/elements/88",
         "reason": "the referenced Instance 'DIR-001' in ssot/instances/directory-entry.yaml[0] violates its Schema"
       },
       {
@@ -2770,7 +2785,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "elements",
-        "path": "/elements/115",
         "reason": "the referenced Instance 'TEST-003' in ssot/instances/test-ref.yaml[0] violates its Schema"
       },
       {
@@ -2779,28 +2793,7 @@
         "file": "ssot/models/design.yaml",
         "kind": "relation",
         "severity": "error",
-        "relation": "elements",
-        "path": "/elements/165",
-        "reason": "the referenced Instance 'FR-100' in ssot/instances/functional-requirement.yaml[0] violates its Schema"
-      },
-      {
-        "contract": "speckeeper.design@1.0.0",
-        "instance": "design",
-        "file": "ssot/models/design.yaml",
-        "kind": "relation",
-        "severity": "error",
-        "relation": "elements",
-        "path": "/elements/232",
-        "reason": "the referenced Instance 'FR-9001' in ssot/instances/functional-requirement.yaml[67] violates its Schema"
-      },
-      {
-        "contract": "speckeeper.design@1.0.0",
-        "instance": "design",
-        "file": "ssot/models/design.yaml",
-        "kind": "relation",
-        "severity": "error",
         "relation": "requirements",
-        "path": "/requirements/0",
         "reason": "the referenced Instance 'FR-100' in ssot/instances/functional-requirement.yaml[0] violates its Schema"
       },
       {
@@ -2810,7 +2803,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "requirements",
-        "path": "/requirements/67",
         "reason": "the referenced Instance 'FR-9001' in ssot/instances/functional-requirement.yaml[67] violates its Schema"
       },
       {
@@ -2820,7 +2812,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "testRefs",
-        "path": "/testRefs/0",
         "reason": "the referenced Instance 'TEST-003' in ssot/instances/test-ref.yaml[0] violates its Schema"
       },
       {
@@ -2830,7 +2821,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "artifacts",
-        "path": "/artifacts/0",
         "reason": "the referenced Instance 'ART-001' in ssot/instances/artifact.yaml[0] violates its Schema"
       },
       {
@@ -2840,7 +2830,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "artifacts",
-        "path": "/artifacts/4",
         "reason": "the referenced Instance 'ARTX-1' in ssot/instances/artifact.yaml[4] violates its Schema"
       },
       {
@@ -2850,7 +2839,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "directoryEntries",
-        "path": "/directoryEntries/0",
         "reason": "the referenced Instance 'DIR-001' in ssot/instances/directory-entry.yaml[0] violates its Schema"
       },
       {
@@ -2860,7 +2848,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "functionalRequirements",
-        "path": "/functionalRequirements/0",
         "reason": "the referenced Instance 'FR-100' in ssot/instances/functional-requirement.yaml[0] violates its Schema"
       },
       {
@@ -2870,7 +2857,6 @@
         "kind": "relation",
         "severity": "error",
         "relation": "functionalRequirements",
-        "path": "/functionalRequirements/67",
         "reason": "the referenced Instance 'FR-9001' in ssot/instances/functional-requirement.yaml[67] violates its Schema"
       },
       {
