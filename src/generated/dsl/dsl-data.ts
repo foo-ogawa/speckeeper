@@ -303,7 +303,25 @@ export const resolvedDsl: Record<string, unknown> = {
         "src/**/*.ts"
       ],
       "exclude_patterns": [
-        "src/generated/**"
+        "src/generated/**",
+        "src/ssot/generated/**"
+      ]
+    },
+    "lint-contracts": {
+      "type": "source",
+      "description": "The Contracts of the common checks of `speckeeper lint`, shipped in the package",
+      "authority": "canonical",
+      "change_control": "approval-required",
+      "path_patterns": [
+        "contracts/**/*.yaml"
+      ]
+    },
+    "lint-contracts-generated": {
+      "type": "generated-code",
+      "description": "The checks that ssot-contracts generates from contracts/ (`npm run ssot:generate`; `npm run ssot:check` reports a difference)",
+      "authority": "generated",
+      "path_patterns": [
+        "src/ssot/generated/**/*"
       ]
     },
     "generated-typescript": {
@@ -344,7 +362,8 @@ export const resolvedDsl: Record<string, unknown> = {
         "components.yaml",
         "agent-contracts.config.yaml",
         "cli-contracts.config.yaml",
-        "tsup.config.ts"
+        "tsup.config.ts",
+        "scripts/**/*.mjs"
       ]
     },
     "package-manifest": {
