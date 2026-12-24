@@ -10,8 +10,8 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { execFileSync, execSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { acceptanceCriterion, repoRoot } from '../design/design-data.ts';
@@ -101,11 +101,6 @@ describe('NFR-001: command performance at the declared scale', () => {
   let fileCount: number;
 
   beforeAll(() => {
-    if (!existsSync(join(repoRoot, 'dist', 'index.js'))) {
-      execSync('npm run build', { cwd: repoRoot, stdio: 'pipe' });
-    }
-    execSync('node esbuild.bundle.mjs', { cwd: repoRoot, stdio: 'pipe' });
-
     projectDir = mkdtempSync(join(tmpdir(), 'speckeeper-perf-'));
     writeFileSync(
       join(projectDir, 'package.json'),

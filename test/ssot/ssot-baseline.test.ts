@@ -6,7 +6,7 @@
  * The errors are put into the Instances (the source of truth), never into the Contracts. `validate` runs in a copy of the files the checks read
  * (src/, test/, cli-contract.yaml), which has no test result report, so a report left in the repository does not change the outcome.
  *
- * Needs `npm run build && npm run bundle`. To record again after an intended change: `UPDATE_BASELINE=1 npx vitest run test/ssot/ssot-baseline.test.ts`.
+ * test/support/global-setup.ts bundles the current sources; after a change to the package entries, run `npm run build` first. To record again after an intended change: `UPDATE_BASELINE=1 npx vitest run test/ssot/ssot-baseline.test.ts`.
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

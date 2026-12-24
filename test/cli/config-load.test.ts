@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { execSync, spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -43,15 +43,6 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
   };
 
   beforeAll(() => {
-    // The package entry has to exist for a config to import defineConfig from
-    // it. tsup cleans dist/, so it runs before the bundle.
-    if (!existsSync(join(repoRoot, 'dist', 'index.js'))) {
-      execSync('npm run build', { cwd: repoRoot, stdio: 'pipe' });
-    }
-    // Rebuilt from the current sources so these assertions cannot pass against
-    // a stale bundle.
-    execSync('node esbuild.bundle.mjs', { cwd: repoRoot, stdio: 'pipe' });
-
     projectDir = mkdtempSync(join(tmpdir(), 'speckeeper-config-'));
     writeFileSync(
       join(projectDir, 'package.json'),
@@ -66,7 +57,7 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
       join(projectDir, 'node_modules', 'zod'),
       'dir',
     );
-  }, 300_000);
+  });
 
   afterAll(() => {
     if (projectDir) rmSync(projectDir, { recursive: true, force: true });

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execSync, execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, cpSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, cpSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -10,10 +10,6 @@ describe("bundle-isolation", () => {
   let tempDir: string;
 
   beforeAll(() => {
-    if (!existsSync(BUNDLE_PATH)) {
-      execSync("node esbuild.bundle.mjs", { cwd: join(__dirname, "..", "..") });
-    }
-
     tempDir = mkdtempSync(join(tmpdir(), "speckeeper-test-"));
     cpSync(BUNDLE_PATH, join(tempDir, "speckeeper.bundle.mjs"));
 

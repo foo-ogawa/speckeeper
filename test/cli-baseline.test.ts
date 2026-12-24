@@ -3,7 +3,7 @@
  * test/fixtures/cli-baseline/records. Only the input and the output of the CLI are used, so the same test holds after the implementation
  * behind it is replaced.
  *
- * Needs `npm run build && npm run bundle`. To record again after an intended change: `UPDATE_BASELINE=1 npx vitest run test/cli-baseline.test.ts`.
+ * test/support/global-setup.ts bundles the current sources; after a change to the package entries, run `npm run build` first. To record again after an intended change: `UPDATE_BASELINE=1 npx vitest run test/cli-baseline.test.ts`.
  *
  * Every run is offline. The LLM commands run with --show-prompt and with the mock adapter; a real adapter is not run.
  */
