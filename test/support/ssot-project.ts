@@ -42,6 +42,7 @@ export function project(change: (directory: string) => void = () => {}): string 
   cpSync(join(repoRoot, 'ssot'), join(directory, 'ssot'), { recursive: true });
   cpSync(join(repoRoot, 'ssot.config.yaml'), join(directory, 'ssot.config.yaml'));
   cpSync(join(repoRoot, 'cli-contract.yaml'), join(directory, 'cli-contract.yaml'));
+  cpSync(join(repoRoot, 'test'), join(directory, 'test'), { recursive: true });
   symlinkSync(join(repoRoot, 'node_modules'), join(directory, 'node_modules'));
   change(directory);
   return directory;

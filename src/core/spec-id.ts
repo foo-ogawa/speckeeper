@@ -1,8 +1,8 @@
 /**
  * Where a spec ID starts and ends in a text, for everything that looks for IDs:
- * the annotation scanner, the test verification and the Leaves of speckeeper's
- * own design (ssot/leaves/speckeeper.ts, which loads this module with `require`,
- * so it imports nothing).
+ * the annotation scanner and the test verification. The Contract of speckeeper's
+ * own test references (ssot/contracts/test-ref.contract.yaml) writes the same
+ * boundaries without lookarounds, which its regular expressions do not have.
  *
  * An ID is a run of ASCII letters, digits, `_` and `-`; a `.` joins such runs
  * into one ID (`FR-1.2`), and the period that ends a sentence is not part of it.

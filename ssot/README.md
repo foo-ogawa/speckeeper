@@ -7,7 +7,8 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 | `ssot/instances/<model>.yaml` | The specifications of one model (one YAML document each): the source of truth | hand |
 | `ssot/contracts/` | One Contract per model: the schema, the relations and the checks (invariants) of the specifications | hand |
 | `cli-contract.yaml` | Its commands are bound as Instances of `speckeeper.declared-command` (`ssot.config.yaml`); the specification of a command is compared with its declaration through a Relation | hand |
-| `ssot/leaves/` | Leaves: the checks that read files (CLI implementation, test sources and results), the grouping and ordering of the rows of the documents, and the JSON of `specs/` | hand |
+| `ssot/leaves/` | Leaves: the grouping and ordering of the rows of the documents, and the JSON of `specs/` | hand |
+| `test-results/**/*.json`, `ssot/models/test-report-none.json` | Bound as Instances of `speckeeper.test-report`; a test reference reads the report its `source.resultPath` names (a path from the root under `test-results/`). The second file is an empty report that keeps the binding valid when no run has left one | test run / hand |
 | `ssot/behaviors/` | `validate` と `generate` が読み込む事前生成済みの Behavior | `ssot-contracts compile-behaviors` で生成 |
 | `ssot/renderers/` | Renderer Contracts and Handlebars templates (the layout of every generated Markdown document) | hand |
 | `ssot/models/model-summary.yaml`, `model-catalog.yaml` | The list of models that `docs/model_entity_catalog.md` shows (checked against the Contracts by `test/ssot/ssot-contracts.test.ts`) | hand |

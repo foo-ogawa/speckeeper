@@ -102,22 +102,28 @@ relations:
 behaviors:
   acyclic:
     kind: invariant
-    description: 一方向の関係が循環しない（speckeeper の relation-cycle。違反は循環を閉じる関係の元の要素ごと）。
+    description: 一方向の関係が循環しない（speckeeper の relation-cycle。違反は循環を閉じる関係の元の要素ごと）。traces と relatedTo は双方向のため含めない。
     source: |
       @behavior static acyclic(self: Self, elements: Element[]): Verdict {
-        const nodes: CycleNode[] = elements.map((e) => ({
-          id: e.id,
-          implementsTargets: e.implementsTargets,
-          satisfiesTargets: e.satisfiesTargets,
-          refinesTargets: e.refinesTargets,
-          verifiesTargets: e.verifiesTargets,
-          verifiedByTargets: e.verifiedByTargets,
-          dependsOnTargets: e.dependsOnTargets,
-          usesTargets: e.usesTargets,
-          includesTargets: e.includesTargets,
-        }));
-        const sources: string[] = Speckeeper.cycleSources(nodes);
-        const listed: string = Speckeeper.list(sources);
+        // The edges are ordered by source, type and target, as the reference graph orders them, so the same relation closes the cycle as in speckeeper.
+        const ids: string[] = elements.map((e) => e.id).toSorted().reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
+        const edges = ids.map((id) => [
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.dependsOnTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.implementsTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.includesTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.refinesTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.satisfiesTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.usesTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.verifiedByTargets], [] as string[]),
+          elements.filter((e) => e.id === id).reduce((all, e) => [...all, ...e.verifiesTargets], [] as string[]),
+        ]
+          .map((targets) => targets.filter((target) => ids.includes(target)).toSorted())
+          .reduce((all, targets) => [...all, ...targets], [] as string[])
+          .map((target) => ({ from: id, to: target })))
+          .reduce((all, list) => [...all, ...list], [] as { from: string; to: string }[]);
+        const closing = Std.cycleClosingEdges(edges);
+        const sources: string[] = closing.map((edge) => edge.from);
+        const listed: string = sources.join(", ");
         return sources.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "relations of these elements close a cycle: " + listed };
@@ -128,24 +134,9 @@ behaviors:
     description: verificationMethod が test の受け入れ基準を、いずれかのテスト参照の testCasePatterns が挙げている（speckeeper の TestRef の coverageChecker）。
     source: |
       @behavior static testsCoverAcceptanceCriteria(self: Self, requirements: Requirement[], testRefs: TestRef[]): Verdict {
-        const owners: CriteriaOfRequirement[] = requirements.map((r) => ({
-          id: r.id,
-          acceptanceCriteria: r.acceptanceCriteria.map((criterion) => ({
-            id: criterion.id,
-            description: criterion.description,
-            ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
-          })),
-        }));
-        const tests: PatternsOfTest[] = testRefs.map((t) => ({
-          id: t.id,
-          testCasePatterns: t.testCasePatterns.map((pattern) => ({
-            acceptanceCriteriaId: pattern.acceptanceCriteriaId,
-            pattern: pattern.pattern,
-            ...(pattern.description != null ? { description: pattern.description } : {}),
-          })),
-        }));
-        const untested: string[] = Speckeeper.untestedCriteria(owners, tests);
-        const listed: string = Speckeeper.list(untested);
+        const covered: string[] = testRefs.reduce((all, t) => [...all, ...t.testCasePatterns.map((p) => p.acceptanceCriteriaId)], [] as string[]);
+        const untested: string[] = requirements.reduce((all, r) => [...all, ...r.acceptanceCriteria.filter((c) => c.verificationMethod === "test" && !covered.includes(c.id)).map((c) => c.id)], [] as string[]);
+        const listed: string = untested.join(", ");
         return untested.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "acceptance criteria that no test case pattern names: " + listed };
@@ -169,29 +160,32 @@ behaviors:
     description: 網羅率（カバレッジ）が閾値以上である。speckeeper の check --coverage は、いずれかの網羅の検査の割合が閾値（coverage.threshold。既定 80）を下回ると終了コード 1 にする。閾値は Instance の coverageThreshold が持つ。項目ごとの未カバーは各 Contract の warning の不変条件が報告する。
     source: |
       @behavior static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
-        const functionalRequirementIds: string[] = functionalRequirements.map((r) => r.id);
-        const implementing: ImplementsRow[] = containers.map((c) => ({ implementsTargets: c.implementsTargets }));
-        const satisfying: SatisfiesRow[] = functionalRequirements.map((r) => ({ satisfiesTargets: r.satisfiesTargets }));
-        const usecaseIds: string[] = usecases.map((u) => u.id);
-        const tracing: TracesRow[] = entities.map((e) => ({ tracesTargets: e.tracesTargets }));
-        const owners: CriteriaOfRequirement[] = requirements.map((r) => ({
-          id: r.id,
-          acceptanceCriteria: r.acceptanceCriteria.map((criterion) => ({
-            id: criterion.id,
-            description: criterion.description,
-            ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
-          })),
-        }));
-        const tests: PatternsOfTest[] = testRefs.map((t) => ({
-          id: t.id,
-          testCasePatterns: t.testCasePatterns.map((pattern) => ({
-            acceptanceCriteriaId: pattern.acceptanceCriteriaId,
-            pattern: pattern.pattern,
-            ...(pattern.description != null ? { description: pattern.description } : {}),
-          })),
-        }));
-        const below: string[] = Speckeeper.coverageBelowThreshold(self.coverageThreshold, functionalRequirementIds, implementing, satisfying, usecaseIds, tracing, owners, tests);
-        const listed: string = Speckeeper.list(below);
+        // The rate is Math.round(covered / total * 100), and 100 when there is nothing to cover.
+        const implemented: string[] = containers.reduce((all, c) => [...all, ...c.implementsTargets], [] as string[]);
+        const satisfied: string[] = functionalRequirements.reduce((all, r) => [...all, ...r.satisfiesTargets], [] as string[]);
+        const requirementIds: string[] = functionalRequirements.map((r) => r.id).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
+        const useCases: string[] = usecases.map((u) => u.id).filter((id) => id.startsWith("UC-")).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
+        const covered: string[] = testRefs.reduce((all, t) => [...all, ...t.testCasePatterns.map((p) => p.acceptanceCriteriaId)], [] as string[]);
+        const testable = requirements.reduce((all, r) => [...all, ...r.acceptanceCriteria.filter((c) => c.verificationMethod === "test").map((c) => c.id)], [] as string[]);
+        const total1: Int = requirementIds.length;
+        const covered1: Int = requirementIds.filter((id) => implemented.includes(id)).length;
+        const percent1: Int = total1 !== 0 ? Math.round(covered1 / total1 * 100.0) : 100;
+        const total2: Int = useCases.length;
+        const covered2: Int = useCases.filter((id) => satisfied.includes(id)).length;
+        const percent2: Int = total2 !== 0 ? Math.round(covered2 / total2 * 100.0) : 100;
+        const total3: Int = entities.length;
+        const covered3: Int = entities.filter((e) => e.tracesTargets.some((t) => t.startsWith("ART-"))).length;
+        const percent3: Int = total3 !== 0 ? Math.round(covered3 / total3 * 100.0) : 100;
+        const total4: Int = testable.length;
+        const covered4: Int = testable.filter((id) => covered.includes(id)).length;
+        const percent4: Int = total4 !== 0 ? Math.round(covered4 / total4 * 100.0) : 100;
+        const below: string[] = [
+          ...(percent1 < self.coverageThreshold ? ["container → functional-requirement " + `${percent1 as Int}` + "% (" + `${covered1 as Int}` + "/" + `${total1 as Int}` + ")"] : []),
+          ...(percent2 < self.coverageThreshold ? ["functional-requirement → usecase " + `${percent2 as Int}` + "% (" + `${covered2 as Int}` + "/" + `${total2 as Int}` + ")"] : []),
+          ...(percent3 < self.coverageThreshold ? ["entity → artifact " + `${percent3 as Int}` + "% (" + `${covered3 as Int}` + "/" + `${total3 as Int}` + ")"] : []),
+          ...(percent4 < self.coverageThreshold ? ["test-ref → requirement " + `${percent4 as Int}` + "% (" + `${covered4 as Int}` + "/" + `${total4 as Int}` + ")"] : []),
+        ];
+        const listed: string = below.join(", ");
         return below.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "coverage below the threshold: " + listed };

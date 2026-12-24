@@ -44,7 +44,7 @@ function run_modelTable(h$modelsByLevel, input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(({ "description": cgp_slField("ref", el_n0, "description"), "externalSsotType": cgp_slField("ref", el_n0, "externalSsotType"), "hasCoverageChecker": cgp_slField("ref", el_n0, "hasCoverageChecker"), "hasExporter": cgp_slField("ref", el_n0, "hasExporter"), "hasExternalChecker": cgp_slField("ref", el_n0, "hasExternalChecker"), "hasLint": cgp_slField("ref", el_n0, "hasLint"), "id": cgp_slField("ref", el_n0, "id"), "idPrefix": cgp_slField("ref", el_n0, "idPrefix"), "level": cgp_slField("ref", el_n0, "level"), "name": cgp_slField("ref", el_n0, "name") }));
     }
-    const r_n0 = cf$409("n0", collected_n0, "result");
+    const r_n0 = cf$397("n0", collected_n0, "result");
     // ── op 'n1' (modelsByLevel) ──
     if (!h$modelsByLevel)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'modelsByLevel' has no handler (fail-closed)");
@@ -54,7 +54,7 @@ function run_modelTable(h$modelsByLevel, input) {
     const o_n1 = h$modelsByLevel(ports_n1, { nodeId: "n1", component: "modelsByLevel" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = cf$409("n1", o_n1.ok, "result");
+    const r_n1 = cf$397("n1", o_n1.ok, "result");
     return ({ "models": r_n1 });
 }
 async function run_modelTable_async(h$modelsByLevel, input) {
@@ -67,7 +67,7 @@ async function run_modelTable_async(h$modelsByLevel, input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(({ "description": cgp_slField("ref", el_n0, "description"), "externalSsotType": cgp_slField("ref", el_n0, "externalSsotType"), "hasCoverageChecker": cgp_slField("ref", el_n0, "hasCoverageChecker"), "hasExporter": cgp_slField("ref", el_n0, "hasExporter"), "hasExternalChecker": cgp_slField("ref", el_n0, "hasExternalChecker"), "hasLint": cgp_slField("ref", el_n0, "hasLint"), "id": cgp_slField("ref", el_n0, "id"), "idPrefix": cgp_slField("ref", el_n0, "idPrefix"), "level": cgp_slField("ref", el_n0, "level"), "name": cgp_slField("ref", el_n0, "name") }));
     }
-    const r_n0 = cf$409("n0", collected_n0, "result");
+    const r_n0 = cf$397("n0", collected_n0, "result");
     // ── op 'n1' (modelsByLevel) ──
     if (!h$modelsByLevel)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'modelsByLevel' has no handler (fail-closed)");
@@ -77,7 +77,7 @@ async function run_modelTable_async(h$modelsByLevel, input) {
     const o_n1 = await h$modelsByLevel(ports_n1, { nodeId: "n1", component: "modelsByLevel" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = cf$409("n1", o_n1.ok, "result");
+    const r_n1 = cf$397("n1", o_n1.ok, "result");
     return ({ "models": r_n1 });
 }
 function inJson_modelTable(json) {
@@ -86,10 +86,10 @@ function inJson_modelTable(json) {
         const v = json[k];
         switch (k) {
             case "models":
-                input["models"] = wj$413(v);
+                input["models"] = wj$401(v);
                 break;
             case "self":
-                input["self"] = wj$415(v);
+                input["self"] = wj$403(v);
                 break;
             default:
                 if (k === "__proto__")
@@ -127,17 +127,17 @@ export function bindJsonAsync(handlers) {
         "modelTable": bindJsonAsync_modelTable(handlers),
     };
 }
-function cf$409(n, v, f) {
+function cf$397(n, v, f) {
     if (!Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$410, v);
-    return v.map((e, i) => cf$411(n, e, f + "[" + i + "]"));
+        return cgp_conformShapeFail(n, f, type$398, v);
+    return v.map((e, i) => cf$399(n, e, f + "[" + i + "]"));
 }
-function wj$413(v) {
+function wj$401(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$414(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$402(e)) : v;
 }
-function wj$415(v) {
+function wj$403(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -164,10 +164,10 @@ function wj$415(v) {
         out["models"] = m1;
     return out;
 }
-const type$410 = { "arr": { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } } };
-function cf$411(n, v, f) {
+const type$398 = { "arr": { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } } };
+function cf$399(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$412, v);
+        return cgp_conformShapeFail(n, f, type$400, v);
     const o = v;
     let m0, m1, m2, m3, m4, m5, m6, m7, m8, m9;
     if (Object.prototype.hasOwnProperty.call(o, "description")) {
@@ -232,7 +232,7 @@ function cf$411(n, v, f) {
         return cgp_conformMissingProp(n, f, "name", type$6);
     return { "description": m0, "externalSsotType": m1, "hasCoverageChecker": m2, "hasExporter": m3, "hasExternalChecker": m4, "hasLint": m5, "id": m6, "idPrefix": m7, "level": m8, "name": m9 };
 }
-function wj$414(v) {
+function wj$402(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -315,9 +315,9 @@ function wj$414(v) {
         out["name"] = m9;
     return out;
 }
-const type$412 = { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } };
+const type$400 = { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } };
 
-export const digest = "sha256:4538d1ac41feebe8d5dfe984149f9ff0e2b554abbec519bae1cdfdbe39cbe5e9";
+export const digest = "sha256:003acdd7d24d75d2992cbe6f4a27b2c49a5ae0ef3cfc9482ee3f4576e475aa9b";
 export const className = "ModelCatalog";
 export const methods = [{"method":"modelTable","behavior":"modelTable","kind":"operation","effective":true,"definedIn":{"id":"speckeeper.model-catalog","version":"1.0.0","digest":"sha256:f1775c53cffd1ff7fd441a1b0d5800f71c5b7f37101bf58d7f3ddcf0b567d64b"},"relations":["models"],"path":"ssot/contracts/model-catalog.contract.yaml#/behaviors/modelTable"}];
 export const wireTable = {"declared":[["AcceptanceCriterion",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["verificationMethod",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["RequirementExample",{"kind":"object","members":[["language",{"shape":{"kind":"value"},"optional":true}],["code",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["SeeAlso",{"kind":"object","members":[["label",{"shape":{"kind":"value"},"optional":false}],["href",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["RequirementRow",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":true}],["parentId",{"shape":{"kind":"value"},"optional":true}],["acceptanceCriteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"AcceptanceCriterion"}},"optional":false}],["notes",{"shape":{"kind":"value"},"optional":true}],["examples",{"shape":{"kind":"array","element":{"kind":"ref","name":"RequirementExample"}},"optional":true}],["seeAlso",{"shape":{"kind":"array","element":{"kind":"ref","name":"SeeAlso"}},"optional":true}]],"extends":[]}],["UseCaseRow",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["phase",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["UseCaseLine",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["PhaseGroup",{"kind":"object","members":[["position",{"shape":{"kind":"int"},"optional":false}],["phase",{"shape":{"kind":"value"},"optional":false}],["useCases",{"shape":{"kind":"array","element":{"kind":"ref","name":"UseCaseLine"}},"optional":false}]],"extends":[]}],["TermChildRow",{"kind":"object","members":[["term",{"shape":{"kind":"value"},"optional":false}],["englishTerm",{"shape":{"kind":"value"},"optional":true}],["definition",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["TermRow",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["term",{"shape":{"kind":"value"},"optional":false}],["englishTerm",{"shape":{"kind":"value"},"optional":true}],["definition",{"shape":{"kind":"value"},"optional":false}],["category",{"shape":{"kind":"value"},"optional":false}],["children",{"shape":{"kind":"array","element":{"kind":"ref","name":"TermChildRow"}},"optional":true}]],"extends":[]}],["TermChildLine",{"kind":"object","members":[["term",{"shape":{"kind":"value"},"optional":false}],["englishTerm",{"shape":{"kind":"value"},"optional":false}],["definition",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["TermLine",{"kind":"object","members":[["term",{"shape":{"kind":"value"},"optional":false}],["englishTerm",{"shape":{"kind":"value"},"optional":false}],["definition",{"shape":{"kind":"value"},"optional":false}],["children",{"shape":{"kind":"array","element":{"kind":"ref","name":"TermChildLine"}},"optional":false}]],"extends":[]}],["ChapterCriterion",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["verificationMethod",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ChapterExample",{"kind":"object","members":[["language",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ChapterBlock",{"kind":"object","members":[["heading",{"shape":{"kind":"value"},"optional":false}],["showDescription",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["criteria",{"shape":{"kind":"array","element":{"kind":"ref","name":"ChapterCriterion"}},"optional":false}],["notes",{"shape":{"kind":"value"},"optional":false}],["examples",{"shape":{"kind":"array","element":{"kind":"ref","name":"ChapterExample"}},"optional":false}],["seeAlso",{"shape":{"kind":"array","element":{"kind":"ref","name":"SeeAlso"}},"optional":false}]],"extends":[]}],["ChapterSection",{"kind":"object","members":[["heading",{"shape":{"kind":"value"},"optional":false}],["blocks",{"shape":{"kind":"array","element":{"kind":"ref","name":"ChapterBlock"}},"optional":false}]],"extends":[]}],["NfrItem",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["criteria",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["notes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["NfrSection",{"kind":"object","members":[["heading",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"NfrItem"}},"optional":false}]],"extends":[]}],["CiStepData",{"kind":"object","members":[["enabled",{"shape":{"kind":"value"},"optional":false}],["order",{"shape":{"kind":"ref","name":"Float"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":true}],["subCommand",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["CommandRow",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["ciStep",{"shape":{"kind":"ref","name":"CiStepData"},"optional":true}]],"extends":[]}],["CiLine",{"kind":"object","members":[["stepName",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ArtifactRow",{"kind":"object","members":[["category",{"shape":{"kind":"value"},"optional":false}],["location",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["driftTarget",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ArtifactLine",{"kind":"object","members":[["category",{"shape":{"kind":"value"},"optional":false}],["location",{"shape":{"kind":"value"},"optional":false}],["purpose",{"shape":{"kind":"value"},"optional":false}],["drift",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["DirectoryLeaf",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["artifactId",{"shape":{"kind":"value"},"optional":true}],["filePattern",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["DirectoryChild2",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["artifactId",{"shape":{"kind":"value"},"optional":true}],["filePattern",{"shape":{"kind":"value"},"optional":true}],["children",{"shape":{"kind":"array","element":{"kind":"ref","name":"DirectoryLeaf"}},"optional":true}]],"extends":[]}],["DirectoryChild1",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["artifactId",{"shape":{"kind":"value"},"optional":true}],["filePattern",{"shape":{"kind":"value"},"optional":true}],["children",{"shape":{"kind":"array","element":{"kind":"ref","name":"DirectoryChild2"}},"optional":true}]],"extends":[]}],["DirectoryRow",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["children",{"shape":{"kind":"array","element":{"kind":"ref","name":"DirectoryChild1"}},"optional":false}]],"extends":[]}],["TreeLine",{"kind":"object","members":[["separator",{"shape":{"kind":"value"},"optional":false}],["indent",{"shape":{"kind":"value"},"optional":false}],["branch",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ActorRow",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["ActorLine",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ModelRow",{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}],["idPrefix",{"shape":{"kind":"value"},"optional":false}],["level",{"shape":{"kind":"value"},"optional":true}],["description",{"shape":{"kind":"value"},"optional":false}],["externalSsotType",{"shape":{"kind":"value"},"optional":false}],["hasLint",{"shape":{"kind":"value"},"optional":false}],["hasExporter",{"shape":{"kind":"value"},"optional":false}],["hasExternalChecker",{"shape":{"kind":"value"},"optional":false}],["hasCoverageChecker",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["ModelTable",{"kind":"object","members":[["models",{"shape":{"kind":"array","element":{"kind":"ref","name":"ModelRow"}},"optional":false}]],"extends":[]}]],"methods":[["SpeckeeperDocs.phaseGroups",{"params":[["useCases",{"kind":"array","element":{"kind":"ref","name":"UseCaseRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"PhaseGroup"}}}],["SpeckeeperDocs.glossaryTerms",{"params":[["terms",{"kind":"array","element":{"kind":"ref","name":"TermRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"TermLine"}}}],["SpeckeeperDocs.specChapter",{"params":[["requirements",{"kind":"array","element":{"kind":"ref","name":"RequirementRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"ChapterSection"}}}],["SpeckeeperDocs.nfrChapter",{"params":[["requirements",{"kind":"array","element":{"kind":"ref","name":"RequirementRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"NfrSection"}}}],["SpeckeeperDocs.ciSteps",{"params":[["commands",{"kind":"array","element":{"kind":"ref","name":"CommandRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CiLine"}}}],["SpeckeeperDocs.artifactLines",{"params":[["artifacts",{"kind":"array","element":{"kind":"ref","name":"ArtifactRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"ArtifactLine"}}}],["SpeckeeperDocs.directoryTree",{"params":[["entries",{"kind":"array","element":{"kind":"ref","name":"DirectoryRow"}}],["drawRoots",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"TreeLine"}}}],["SpeckeeperDocs.topLevelDirectories",{"params":[["entries",{"kind":"array","element":{"kind":"ref","name":"DirectoryRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"DirectoryRow"}}}],["SpeckeeperDocs.humanActors",{"params":[["actors",{"kind":"array","element":{"kind":"ref","name":"ActorRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"ActorLine"}}}],["SpeckeeperDocs.modelsByLevel",{"params":[["models",{"kind":"array","element":{"kind":"ref","name":"ModelRow"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"ModelRow"}}}],["ModelCatalog.modelTable",{"params":[["self",{"kind":"ref","name":"Self"}],["models",{"kind":"array","element":{"kind":"ref","name":"ModelSummary"}}]],"result":{"kind":"ref","name":"ModelTable"}}]]};

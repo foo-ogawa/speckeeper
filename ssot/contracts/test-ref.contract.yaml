@@ -3,7 +3,8 @@ version: 1.0.0
 typeName: TestRef
 extends: speckeeper.element@1.0.0
 authority: |
-  テストのコードと要件・CLI コマンドの対応（モデル test-ref）。外部のテストのコードの検証（speckeeper の externalChecker）は、利用者の Leaf（Speckeeper）が行う。
+  テストのコードと要件・CLI コマンドの対応（モデル test-ref）。外部のテストのコードの検証（speckeeper の externalChecker。src/core/dsl/test-verification.ts の
+  verifyTests と src/core/spec-id.ts の ID の境界と同じ規則）は、テストのファイルの本文と結果のファイルを Relation で読む不変条件が行う。
 schema:
   required: [description, source, verifiesRequirements, testCasePatterns]
   properties:
@@ -27,6 +28,19 @@ schema:
           acceptanceCriteriaId: { type: string }
           pattern: { type: string }
           description: { type: string }
+relations:
+  testFiles:
+    via: /source/path
+    cardinality: one
+    format: text
+    base: root
+    severity: none
+  report:
+    target: speckeeper.test-report
+    via: /source/resultPath
+    cardinality: one
+    optional: true
+    severity: none
 behaviors:
   verifiesRequirementsMin1:
     kind: invariant
@@ -71,20 +85,35 @@ behaviors:
     description: >-
       テストのファイルがあり、testCasePatterns が全て一致し、結果のファイルのテストが失敗していない（speckeeper の externalChecker の error）。
     source: |
-      @behavior static testSourceHasNoError(self: Self): Verdict {
-        const source: TestSource = {
-          path: self.source.path,
-          framework: self.source.framework,
-          ...(self.source.resultPath != null ? { resultPath: self.source.resultPath } : {}),
-        };
-        const patterns: CasePattern[] = self.testCasePatterns.map((pattern) => ({
-          acceptanceCriteriaId: pattern.acceptanceCriteriaId,
-          pattern: pattern.pattern,
-          ...(pattern.description != null ? { description: pattern.description } : {}),
-        }));
-        const problems: string[] = Speckeeper.testErrors(source, self.verifiesRequirements, patterns);
-        const listed: string = Speckeeper.list(problems);
-        return problems.length === 0
+      @behavior static testSourceHasNoError(self: Self, testFiles: TextFile[], report: TestReport | null): Verdict {
+        const contents: string[] = testFiles.map((file) => file.content);
+        const patternTexts: string[] = self.testCasePatterns.map((p) => p.pattern);
+        const matches: boolean[] = patternTexts.filter((pattern) => testFiles.length > 0).map((pattern) => Std.anyMatches(contents, pattern));
+        const patterns = self.testCasePatterns.reduce((rows, p) => [...rows, { id: p.acceptanceCriteriaId, pattern: p.pattern, matched: matches[rows.length] ?? false }], [] as { id: string; pattern: string; matched: boolean }[]);
+        const matchedIds: string[] = patterns.filter((p) => p.matched).map((p) => p.id);
+        const unmatched: string[] = patterns.filter((p) => !matchedIds.includes(p.id)).map((p) => "Test case pattern not matched for '" + p.id + "': " + p.pattern);
+
+        const suites = report?.testResults ?? [];
+        const assertions = suites.reduce((all, s) => [...all, ...(s.assertionResults ?? []).map((a) => ({ name: "\n" + (a.fullName ?? "") + "\n", passed: (a.status ?? "") === "passed" }))], [] as { name: string; passed: boolean }[]);
+        const suiteNames: string[] = suites.map((s) => "\n" + (s.name ?? "") + "\n");
+        const failedSuiteNames: string[] = suites.filter((s) => (s.status ?? "") !== "passed").map((s) => "\n" + (s.name ?? "") + "\n");
+        const titles: string[] = assertions.map((a) => a.name);
+        const failedTitles: string[] = assertions.filter((a) => !a.passed).map((a) => a.name);
+        const metaCharacters: string[] = [".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"];
+        const checkedIds: string[] = self.verifiesRequirements.filter((id) => testFiles.length > 0 && report != null);
+        const literals: string[] = checkedIds.map((id) => Array.from(id).map((c) => metaCharacters.includes(c) ? "\\" + c : c).join(""));
+        const inNames: string[] = literals.map((id) => "[^A-Za-z0-9]" + id + "(?:[^A-Za-z0-9.-]|[-.][^0-9])");
+        const inTitles: string[] = literals.map((id) => "[^A-Za-z0-9-]" + id + "(?:[^A-Za-z0-9.-]|\\.[^0-9])");
+        const failedName: boolean[] = inNames.map((pattern) => Std.anyMatches(failedSuiteNames, pattern));
+        const failedTitle: boolean[] = inTitles.map((pattern) => Std.anyMatches(failedTitles, pattern));
+        const failed: string[] = checkedIds
+          .reduce((rows, id) => [...rows, { id: id, failed: (failedName[rows.length] ?? false) || (failedTitle[rows.length] ?? false) }], [] as { id: string; failed: boolean }[])
+          .filter((row) => row.failed)
+          .map((row) => "Test for requirement '" + row.id + "' failed");
+
+        const problems: string[] = testFiles.length === 0 ? ["Test file(s) not found: " + self.source.path] : [...unmatched, ...failed];
+        const listed: string = problems.join(", ");
+        return self.source.path === "" || problems.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: listed };
       }
@@ -93,21 +122,39 @@ behaviors:
     severity: warning
     description: >-
       verifiesRequirements の全ての ID がテストの題に現れ、結果のファイルが読めて、全ての ID の結果がある（speckeeper の externalChecker の warning）。
+      結果のファイルは、ssot.config.yaml が束縛する test-results/ の下の JSON を読む。
     source: |
-      @behavior static testSourceHasNoWarning(self: Self): Verdict {
-        const source: TestSource = {
-          path: self.source.path,
-          framework: self.source.framework,
-          ...(self.source.resultPath != null ? { resultPath: self.source.resultPath } : {}),
-        };
-        const patterns: CasePattern[] = self.testCasePatterns.map((pattern) => ({
-          acceptanceCriteriaId: pattern.acceptanceCriteriaId,
-          pattern: pattern.pattern,
-          ...(pattern.description != null ? { description: pattern.description } : {}),
-        }));
-        const problems: string[] = Speckeeper.testWarnings(source, self.verifiesRequirements, patterns);
-        const listed: string = Speckeeper.list(problems);
-        return problems.length === 0
+      @behavior static testSourceHasNoWarning(self: Self, testFiles: TextFile[], report: TestReport | null): Verdict {
+        const contents: string[] = testFiles.map((file) => file.content + "\n");
+        const metaCharacters: string[] = [".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"];
+        const checkedIds: string[] = self.verifiesRequirements.filter((id) => testFiles.length > 0);
+        const literals: string[] = checkedIds.map((id) => Array.from(id).map((c) => metaCharacters.includes(c) ? "\\" + c : c).join(""));
+        // A spec ID in the title of a describe, it or test, where it is not part of a longer ID.
+        const mentionPatterns: string[] = literals.map((id) => "(?:describe|it|test)\\s*\\(\\s*['\"`](?:[^'\"`]*[^A-Za-z0-9'\"`-])?" + id + "(?:[^A-Za-z0-9.-]|\\.[^0-9])");
+        const mentions: boolean[] = mentionPatterns.map((pattern) => Std.anyMatches(contents, pattern));
+        const unmentioned: string[] = checkedIds
+          .reduce((rows, id) => [...rows, { id: id, mentioned: mentions[rows.length] ?? false }], [] as { id: string; mentioned: boolean }[])
+          .filter((row) => !row.mentioned)
+          .map((row) => "Requirement '" + row.id + "' not mentioned in test file(s)");
+
+        const suites = report?.testResults ?? [];
+        const suiteNames: string[] = suites.map((s) => "\n" + (s.name ?? "") + "\n");
+        const titles: string[] = suites.reduce((all, s) => [...all, ...(s.assertionResults ?? []).map((a) => "\n" + (a.fullName ?? "") + "\n")], [] as string[]);
+        const reportedIds: string[] = checkedIds.filter((id) => report != null);
+        const reportedLiterals: string[] = reportedIds.map((id) => Array.from(id).map((c) => metaCharacters.includes(c) ? "\\" + c : c).join(""));
+        const inNames: string[] = reportedLiterals.map((id) => "[^A-Za-z0-9]" + id + "(?:[^A-Za-z0-9.-]|[-.][^0-9])");
+        const inTitles: string[] = reportedLiterals.map((id) => "[^A-Za-z0-9-]" + id + "(?:[^A-Za-z0-9.-]|\\.[^0-9])");
+        const seenName: boolean[] = inNames.map((pattern) => Std.anyMatches(suiteNames, pattern));
+        const seenTitle: boolean[] = inTitles.map((pattern) => Std.anyMatches(titles, pattern));
+        const notFound: string[] = reportedIds
+          .reduce((rows, id) => [...rows, { id: id, seen: (seenName[rows.length] ?? false) || (seenTitle[rows.length] ?? false) }], [] as { id: string; seen: boolean }[])
+          .filter((row) => !row.seen)
+          .map((row) => "No test result found for requirement '" + row.id + "'");
+
+        const unreadable: string[] = self.source.resultPath != null && report == null ? ["Test result file not readable: " + (self.source.resultPath ?? "")] : [];
+        const problems: string[] = [...unmentioned, ...unreadable, ...notFound];
+        const listed: string = problems.join(", ");
+        return self.source.path === "" || testFiles.length === 0 || problems.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: listed };
       }

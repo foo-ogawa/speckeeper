@@ -319,9 +319,9 @@ function groupBy<T>(items: T[], key: (item: T) => string): [string, T[]][] {
 }
 
 /** The JSON Schema keywords of one logical type of an entity attribute. */
-type SchemaProperty = Record<string, unknown>;
+type JsonSchemaProperty = Record<string, unknown>;
 
-function logicalTypeSchema(attr: { type: string; enumValues?: string[]; itemType?: string; referenceTo?: string }, where: string): SchemaProperty {
+function logicalTypeSchema(attr: { type: string; enumValues?: string[]; itemType?: string; referenceTo?: string }, where: string): JsonSchemaProperty {
   switch (attr.type) {
     case "string":
       return { type: "string" };
@@ -357,7 +357,7 @@ function logicalTypeSchema(attr: { type: string; enumValues?: string[]; itemType
   }
 }
 
-function attributeSchema(attr: AttributeDocRow, where: string): SchemaProperty {
+function attributeSchema(attr: AttributeDocRow, where: string): JsonSchemaProperty {
   const property = logicalTypeSchema(attr, where);
   if (attr.description) property["description"] = attr.description;
   const constraints = attr.constraints;
@@ -430,7 +430,7 @@ export class SpeckeeperExport {
   @leaf static entitySchemas(entities: EntityDocRow[]): ExportTexts {
     const texts: { [key: string]: string } = {};
     for (const entity of entities) {
-      const properties: { [name: string]: SchemaProperty } = {};
+      const properties: { [name: string]: JsonSchemaProperty } = {};
       const required: string[] = [];
       for (const attr of entity.attributes) {
         properties[attr.name] = attributeSchema(attr, `${entity.id}.${attr.name}`);

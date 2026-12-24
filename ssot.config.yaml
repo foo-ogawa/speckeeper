@@ -44,6 +44,11 @@ instances:
     members: { name: "{2}" }
   - files: [ssot/instances/test-ref.yaml]
     contract: speckeeper.test-ref@1.0.0
+  # The reports of the test runs, which a test reference names by its path from the root (source.resultPath). A binding has to
+  # select at least one file, so ssot/models/test-report-none.json (an empty report that no test reference names) is bound with them.
+  - files: ["test-results/**/*.json", ssot/models/test-report-none.json]
+    contract: speckeeper.test-report@1.0.0
+    id: "{file}"
   - files: [ssot/models/design.yaml]
     contract: speckeeper.design@1.0.0
   - files: [ssot/models/model-summary.yaml]
@@ -51,7 +56,6 @@ instances:
   - files: [ssot/models/model-catalog.yaml]
     contract: speckeeper.model-catalog@1.0.0
 leaves:
-  Speckeeper: ./ssot/leaves/speckeeper.ts
   SpeckeeperDocs: ./ssot/leaves/speckeeper-docs.ts
   SpeckeeperExport: ./ssot/leaves/speckeeper-export.ts
 generate:
