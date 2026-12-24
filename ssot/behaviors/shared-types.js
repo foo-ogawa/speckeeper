@@ -666,6 +666,166 @@ export function wj$19(v) {
         out["verifiesTargets"] = m15;
     return out;
 }
+export function wj$20(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["async"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["dependsOnTargets"];
+    const m1 = wj$14(e1);
+    const e2 = o["description"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["from"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["id"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["implementsTargets"];
+    const m5 = wj$14(e5);
+    const e6 = o["includesTargets"];
+    const m6 = wj$14(e6);
+    const e7 = o["label"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["level"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["refinesTargets"];
+    const m9 = wj$14(e9);
+    const e10 = o["relatedToTargets"];
+    const m10 = wj$14(e10);
+    const e11 = o["relationNotes"];
+    const m11 = wj$15(e11);
+    const e12 = o["satisfiesTargets"];
+    const m12 = wj$14(e12);
+    const e13 = o["technology"];
+    const m13 = (e13 === undefined ? null : e13);
+    const e14 = o["to"];
+    const m14 = (e14 === undefined ? null : e14);
+    const e15 = o["tracesTargets"];
+    const m15 = wj$14(e15);
+    const e16 = o["type"];
+    const m16 = (e16 === undefined ? null : e16);
+    const e17 = o["usesTargets"];
+    const m17 = wj$14(e17);
+    const e18 = o["verifiedByTargets"];
+    const m18 = wj$14(e18);
+    const e19 = o["verifiesTargets"];
+    const m19 = wj$14(e19);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "async":
+                out["async"] = m0;
+                break;
+            case "dependsOnTargets":
+                out["dependsOnTargets"] = m1;
+                break;
+            case "description":
+                out["description"] = m2;
+                break;
+            case "from":
+                out["from"] = m3;
+                break;
+            case "id":
+                out["id"] = m4;
+                break;
+            case "implementsTargets":
+                out["implementsTargets"] = m5;
+                break;
+            case "includesTargets":
+                out["includesTargets"] = m6;
+                break;
+            case "label":
+                out["label"] = m7;
+                break;
+            case "level":
+                out["level"] = m8;
+                break;
+            case "refinesTargets":
+                out["refinesTargets"] = m9;
+                break;
+            case "relatedToTargets":
+                out["relatedToTargets"] = m10;
+                break;
+            case "relationNotes":
+                out["relationNotes"] = m11;
+                break;
+            case "satisfiesTargets":
+                out["satisfiesTargets"] = m12;
+                break;
+            case "technology":
+                out["technology"] = m13;
+                break;
+            case "to":
+                out["to"] = m14;
+                break;
+            case "tracesTargets":
+                out["tracesTargets"] = m15;
+                break;
+            case "type":
+                out["type"] = m16;
+                break;
+            case "usesTargets":
+                out["usesTargets"] = m17;
+                break;
+            case "verifiedByTargets":
+                out["verifiedByTargets"] = m18;
+                break;
+            case "verifiesTargets":
+                out["verifiesTargets"] = m19;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "async"))
+        out["async"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "dependsOnTargets"))
+        out["dependsOnTargets"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "from"))
+        out["from"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "implementsTargets"))
+        out["implementsTargets"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "includesTargets"))
+        out["includesTargets"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "label"))
+        out["label"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "level"))
+        out["level"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "refinesTargets"))
+        out["refinesTargets"] = m9;
+    if (!Object.prototype.hasOwnProperty.call(o, "relatedToTargets"))
+        out["relatedToTargets"] = m10;
+    if (!Object.prototype.hasOwnProperty.call(o, "relationNotes"))
+        out["relationNotes"] = m11;
+    if (!Object.prototype.hasOwnProperty.call(o, "satisfiesTargets"))
+        out["satisfiesTargets"] = m12;
+    if (!Object.prototype.hasOwnProperty.call(o, "technology"))
+        out["technology"] = m13;
+    if (!Object.prototype.hasOwnProperty.call(o, "to"))
+        out["to"] = m14;
+    if (!Object.prototype.hasOwnProperty.call(o, "tracesTargets"))
+        out["tracesTargets"] = m15;
+    if (!Object.prototype.hasOwnProperty.call(o, "type"))
+        out["type"] = m16;
+    if (!Object.prototype.hasOwnProperty.call(o, "usesTargets"))
+        out["usesTargets"] = m17;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiedByTargets"))
+        out["verifiedByTargets"] = m18;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiesTargets"))
+        out["verifiesTargets"] = m19;
+    return out;
+}
 export function wj$21(v) {
     if (v === null || v === undefined)
         return null;
@@ -817,6 +977,152 @@ export function wj$21(v) {
         out["verifiedByTargets"] = m17;
     if (!Object.prototype.hasOwnProperty.call(o, "verifiesTargets"))
         out["verifiesTargets"] = m18;
+    return out;
+}
+export function wj$22(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["allowCrossBoundaryDependencies"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["dependsOnTargets"];
+    const m1 = wj$14(e1);
+    const e2 = o["description"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["id"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["implementsTargets"];
+    const m4 = wj$14(e4);
+    const e5 = o["includesTargets"];
+    const m5 = wj$14(e5);
+    const e6 = o["level"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["name"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["parentBoundaryId"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["refinesTargets"];
+    const m9 = wj$14(e9);
+    const e10 = o["relatedToTargets"];
+    const m10 = wj$14(e10);
+    const e11 = o["relationNotes"];
+    const m11 = wj$15(e11);
+    const e12 = o["satisfiesTargets"];
+    const m12 = wj$14(e12);
+    const e13 = o["tracesTargets"];
+    const m13 = wj$14(e13);
+    const e14 = o["type"];
+    const m14 = (e14 === undefined ? null : e14);
+    const e15 = o["usesTargets"];
+    const m15 = wj$14(e15);
+    const e16 = o["verifiedByTargets"];
+    const m16 = wj$14(e16);
+    const e17 = o["verifiesTargets"];
+    const m17 = wj$14(e17);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "allowCrossBoundaryDependencies":
+                out["allowCrossBoundaryDependencies"] = m0;
+                break;
+            case "dependsOnTargets":
+                out["dependsOnTargets"] = m1;
+                break;
+            case "description":
+                out["description"] = m2;
+                break;
+            case "id":
+                out["id"] = m3;
+                break;
+            case "implementsTargets":
+                out["implementsTargets"] = m4;
+                break;
+            case "includesTargets":
+                out["includesTargets"] = m5;
+                break;
+            case "level":
+                out["level"] = m6;
+                break;
+            case "name":
+                out["name"] = m7;
+                break;
+            case "parentBoundaryId":
+                out["parentBoundaryId"] = m8;
+                break;
+            case "refinesTargets":
+                out["refinesTargets"] = m9;
+                break;
+            case "relatedToTargets":
+                out["relatedToTargets"] = m10;
+                break;
+            case "relationNotes":
+                out["relationNotes"] = m11;
+                break;
+            case "satisfiesTargets":
+                out["satisfiesTargets"] = m12;
+                break;
+            case "tracesTargets":
+                out["tracesTargets"] = m13;
+                break;
+            case "type":
+                out["type"] = m14;
+                break;
+            case "usesTargets":
+                out["usesTargets"] = m15;
+                break;
+            case "verifiedByTargets":
+                out["verifiedByTargets"] = m16;
+                break;
+            case "verifiesTargets":
+                out["verifiesTargets"] = m17;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "allowCrossBoundaryDependencies"))
+        out["allowCrossBoundaryDependencies"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "dependsOnTargets"))
+        out["dependsOnTargets"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "implementsTargets"))
+        out["implementsTargets"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "includesTargets"))
+        out["includesTargets"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "level"))
+        out["level"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "name"))
+        out["name"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "parentBoundaryId"))
+        out["parentBoundaryId"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "refinesTargets"))
+        out["refinesTargets"] = m9;
+    if (!Object.prototype.hasOwnProperty.call(o, "relatedToTargets"))
+        out["relatedToTargets"] = m10;
+    if (!Object.prototype.hasOwnProperty.call(o, "relationNotes"))
+        out["relationNotes"] = m11;
+    if (!Object.prototype.hasOwnProperty.call(o, "satisfiesTargets"))
+        out["satisfiesTargets"] = m12;
+    if (!Object.prototype.hasOwnProperty.call(o, "tracesTargets"))
+        out["tracesTargets"] = m13;
+    if (!Object.prototype.hasOwnProperty.call(o, "type"))
+        out["type"] = m14;
+    if (!Object.prototype.hasOwnProperty.call(o, "usesTargets"))
+        out["usesTargets"] = m15;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiedByTargets"))
+        out["verifiedByTargets"] = m16;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiesTargets"))
+        out["verifiesTargets"] = m17;
     return out;
 }
 export function cf$23(n, v, f) {
@@ -2330,112 +2636,17 @@ export function wj$265(v) {
         return v;
     const o = v;
     const out = {};
-    const e0 = o["actorComponents"];
-    const m0 = wj$14(e0);
-    const e1 = o["actors"];
-    const m1 = wj$14(e1);
-    const e2 = o["archRelations"];
-    const m2 = wj$14(e2);
-    const e3 = o["artifacts"];
-    const m3 = wj$14(e3);
-    const e4 = o["boundaries"];
-    const m4 = wj$14(e4);
-    const e5 = o["commands"];
-    const m5 = wj$14(e5);
-    const e6 = o["constraints"];
-    const m6 = wj$14(e6);
-    const e7 = o["containers"];
-    const m7 = wj$14(e7);
-    const e8 = o["coverageThreshold"];
-    const m8 = cgp_intOfJson(e8);
-    const e9 = o["directoryEntries"];
-    const m9 = wj$14(e9);
-    const e10 = o["elements"];
-    const m10 = wj$14(e10);
-    const e11 = o["entities"];
-    const m11 = wj$14(e11);
-    const e12 = o["externalSystems"];
-    const m12 = wj$14(e12);
-    const e13 = o["functionalRequirements"];
-    const m13 = wj$14(e13);
-    const e14 = o["id"];
-    const m14 = (e14 === undefined ? null : e14);
-    const e15 = o["layers"];
-    const m15 = wj$14(e15);
-    const e16 = o["nonfunctionalRequirements"];
-    const m16 = wj$14(e16);
-    const e17 = o["requirements"];
-    const m17 = wj$14(e17);
-    const e18 = o["terms"];
-    const m18 = wj$14(e18);
-    const e19 = o["testRefs"];
-    const m19 = wj$14(e19);
-    const e20 = o["usecases"];
-    const m20 = wj$14(e20);
+    const e0 = o["coverageThreshold"];
+    const m0 = cgp_intOfJson(e0);
+    const e1 = o["id"];
+    const m1 = (e1 === undefined ? null : e1);
     for (const k of Object.keys(o)) {
         switch (k) {
-            case "actorComponents":
-                out["actorComponents"] = m0;
-                break;
-            case "actors":
-                out["actors"] = m1;
-                break;
-            case "archRelations":
-                out["archRelations"] = m2;
-                break;
-            case "artifacts":
-                out["artifacts"] = m3;
-                break;
-            case "boundaries":
-                out["boundaries"] = m4;
-                break;
-            case "commands":
-                out["commands"] = m5;
-                break;
-            case "constraints":
-                out["constraints"] = m6;
-                break;
-            case "containers":
-                out["containers"] = m7;
-                break;
             case "coverageThreshold":
-                out["coverageThreshold"] = m8;
-                break;
-            case "directoryEntries":
-                out["directoryEntries"] = m9;
-                break;
-            case "elements":
-                out["elements"] = m10;
-                break;
-            case "entities":
-                out["entities"] = m11;
-                break;
-            case "externalSystems":
-                out["externalSystems"] = m12;
-                break;
-            case "functionalRequirements":
-                out["functionalRequirements"] = m13;
+                out["coverageThreshold"] = m0;
                 break;
             case "id":
-                out["id"] = m14;
-                break;
-            case "layers":
-                out["layers"] = m15;
-                break;
-            case "nonfunctionalRequirements":
-                out["nonfunctionalRequirements"] = m16;
-                break;
-            case "requirements":
-                out["requirements"] = m17;
-                break;
-            case "terms":
-                out["terms"] = m18;
-                break;
-            case "testRefs":
-                out["testRefs"] = m19;
-                break;
-            case "usecases":
-                out["usecases"] = m20;
+                out["id"] = m1;
                 break;
             default: {
                 const x = (o[k] === undefined ? null : o[k]);
@@ -2446,48 +2657,10 @@ export function wj$265(v) {
             }
         }
     }
-    if (!Object.prototype.hasOwnProperty.call(o, "actorComponents"))
-        out["actorComponents"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "actors"))
-        out["actors"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "archRelations"))
-        out["archRelations"] = m2;
-    if (!Object.prototype.hasOwnProperty.call(o, "artifacts"))
-        out["artifacts"] = m3;
-    if (!Object.prototype.hasOwnProperty.call(o, "boundaries"))
-        out["boundaries"] = m4;
-    if (!Object.prototype.hasOwnProperty.call(o, "commands"))
-        out["commands"] = m5;
-    if (!Object.prototype.hasOwnProperty.call(o, "constraints"))
-        out["constraints"] = m6;
-    if (!Object.prototype.hasOwnProperty.call(o, "containers"))
-        out["containers"] = m7;
     if (!Object.prototype.hasOwnProperty.call(o, "coverageThreshold"))
-        out["coverageThreshold"] = m8;
-    if (!Object.prototype.hasOwnProperty.call(o, "directoryEntries"))
-        out["directoryEntries"] = m9;
-    if (!Object.prototype.hasOwnProperty.call(o, "elements"))
-        out["elements"] = m10;
-    if (!Object.prototype.hasOwnProperty.call(o, "entities"))
-        out["entities"] = m11;
-    if (!Object.prototype.hasOwnProperty.call(o, "externalSystems"))
-        out["externalSystems"] = m12;
-    if (!Object.prototype.hasOwnProperty.call(o, "functionalRequirements"))
-        out["functionalRequirements"] = m13;
+        out["coverageThreshold"] = m0;
     if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m14;
-    if (!Object.prototype.hasOwnProperty.call(o, "layers"))
-        out["layers"] = m15;
-    if (!Object.prototype.hasOwnProperty.call(o, "nonfunctionalRequirements"))
-        out["nonfunctionalRequirements"] = m16;
-    if (!Object.prototype.hasOwnProperty.call(o, "requirements"))
-        out["requirements"] = m17;
-    if (!Object.prototype.hasOwnProperty.call(o, "terms"))
-        out["terms"] = m18;
-    if (!Object.prototype.hasOwnProperty.call(o, "testRefs"))
-        out["testRefs"] = m19;
-    if (!Object.prototype.hasOwnProperty.call(o, "usecases"))
-        out["usecases"] = m20;
+        out["id"] = m1;
     return out;
 }
 export function wj$271(v) {
@@ -4050,7 +4223,17 @@ export function wj$298(v) {
         return null;
     return Array.isArray(v) ? v.map((e) => wj$19(e)) : v;
 }
-export function wj$304(v) {
+export function wj$300(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$17(e)) : v;
+}
+export function wj$303(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$74(e)) : v;
+}
+export function wj$308(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -4112,7 +4295,7 @@ export function wj$304(v) {
         out["pattern"] = m5;
     return out;
 }
-export function wj$303(v) {
+export function wj$307(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -4120,7 +4303,7 @@ export function wj$303(v) {
     const o = v;
     const out = {};
     const e0 = o["constraints"];
-    const m0 = wj$304(e0);
+    const m0 = wj$308(e0);
     const e1 = o["description"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["enumValues"];
@@ -4188,12 +4371,12 @@ export function wj$303(v) {
         out["type"] = m7;
     return out;
 }
-export function wj$302(v) {
+export function wj$306(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$303(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$307(e)) : v;
 }
-export function wj$301(v) {
+export function wj$305(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -4201,7 +4384,7 @@ export function wj$301(v) {
     const o = v;
     const out = {};
     const e0 = o["attributes"];
-    const m0 = wj$302(e0);
+    const m0 = wj$306(e0);
     const e1 = o["auditable"];
     const m1 = (e1 === undefined ? null : e1);
     const e2 = o["boundedContextId"];
@@ -4360,245 +4543,12 @@ export function wj$301(v) {
         out["verifiesTargets"] = m20;
     return out;
 }
-export function wj$300(v) {
+export function wj$304(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$301(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$305(e)) : v;
 }
-export function wj$388(v) {
-    if (v === null || v === undefined)
-        return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    const e0 = o["framework"];
-    const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["path"];
-    const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["resultPath"];
-    const m2 = (e2 === undefined ? null : e2);
-    for (const k of Object.keys(o)) {
-        switch (k) {
-            case "framework":
-                out["framework"] = m0;
-                break;
-            case "path":
-                out["path"] = m1;
-                break;
-            case "resultPath":
-                out["resultPath"] = m2;
-                break;
-            default: {
-                const x = (o[k] === undefined ? null : o[k]);
-                if (k === "__proto__")
-                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
-                else
-                    out[k] = x;
-            }
-        }
-    }
-    if (!Object.prototype.hasOwnProperty.call(o, "framework"))
-        out["framework"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "path"))
-        out["path"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "resultPath"))
-        out["resultPath"] = m2;
-    return out;
-}
-export function wj$390(v) {
-    if (v === null || v === undefined)
-        return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    const e0 = o["acceptanceCriteriaId"];
-    const m0 = (e0 === undefined ? null : e0);
-    const e1 = o["description"];
-    const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["pattern"];
-    const m2 = (e2 === undefined ? null : e2);
-    for (const k of Object.keys(o)) {
-        switch (k) {
-            case "acceptanceCriteriaId":
-                out["acceptanceCriteriaId"] = m0;
-                break;
-            case "description":
-                out["description"] = m1;
-                break;
-            case "pattern":
-                out["pattern"] = m2;
-                break;
-            default: {
-                const x = (o[k] === undefined ? null : o[k]);
-                if (k === "__proto__")
-                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
-                else
-                    out[k] = x;
-            }
-        }
-    }
-    if (!Object.prototype.hasOwnProperty.call(o, "acceptanceCriteriaId"))
-        out["acceptanceCriteriaId"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "description"))
-        out["description"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "pattern"))
-        out["pattern"] = m2;
-    return out;
-}
-export function wj$389(v) {
-    if (v === null || v === undefined)
-        return null;
-    return Array.isArray(v) ? v.map((e) => wj$390(e)) : v;
-}
-export function wj$387(v) {
-    if (v === null || v === undefined)
-        return null;
-    if (typeof v !== "object" || Array.isArray(v))
-        return v;
-    const o = v;
-    const out = {};
-    const e0 = o["dependsOnTargets"];
-    const m0 = wj$14(e0);
-    const e1 = o["description"];
-    const m1 = (e1 === undefined ? null : e1);
-    const e2 = o["id"];
-    const m2 = (e2 === undefined ? null : e2);
-    const e3 = o["implementsCommand"];
-    const m3 = (e3 === undefined ? null : e3);
-    const e4 = o["implementsTargets"];
-    const m4 = wj$14(e4);
-    const e5 = o["includesTargets"];
-    const m5 = wj$14(e5);
-    const e6 = o["level"];
-    const m6 = (e6 === undefined ? null : e6);
-    const e7 = o["refinesTargets"];
-    const m7 = wj$14(e7);
-    const e8 = o["relatedToTargets"];
-    const m8 = wj$14(e8);
-    const e9 = o["relationNotes"];
-    const m9 = wj$15(e9);
-    const e10 = o["satisfiesTargets"];
-    const m10 = wj$14(e10);
-    const e11 = o["source"];
-    const m11 = wj$388(e11);
-    const e12 = o["testCasePatterns"];
-    const m12 = wj$389(e12);
-    const e13 = o["tracesTargets"];
-    const m13 = wj$14(e13);
-    const e14 = o["usesTargets"];
-    const m14 = wj$14(e14);
-    const e15 = o["verifiedByTargets"];
-    const m15 = wj$14(e15);
-    const e16 = o["verifiesRequirements"];
-    const m16 = wj$14(e16);
-    const e17 = o["verifiesTargets"];
-    const m17 = wj$14(e17);
-    for (const k of Object.keys(o)) {
-        switch (k) {
-            case "dependsOnTargets":
-                out["dependsOnTargets"] = m0;
-                break;
-            case "description":
-                out["description"] = m1;
-                break;
-            case "id":
-                out["id"] = m2;
-                break;
-            case "implementsCommand":
-                out["implementsCommand"] = m3;
-                break;
-            case "implementsTargets":
-                out["implementsTargets"] = m4;
-                break;
-            case "includesTargets":
-                out["includesTargets"] = m5;
-                break;
-            case "level":
-                out["level"] = m6;
-                break;
-            case "refinesTargets":
-                out["refinesTargets"] = m7;
-                break;
-            case "relatedToTargets":
-                out["relatedToTargets"] = m8;
-                break;
-            case "relationNotes":
-                out["relationNotes"] = m9;
-                break;
-            case "satisfiesTargets":
-                out["satisfiesTargets"] = m10;
-                break;
-            case "source":
-                out["source"] = m11;
-                break;
-            case "testCasePatterns":
-                out["testCasePatterns"] = m12;
-                break;
-            case "tracesTargets":
-                out["tracesTargets"] = m13;
-                break;
-            case "usesTargets":
-                out["usesTargets"] = m14;
-                break;
-            case "verifiedByTargets":
-                out["verifiedByTargets"] = m15;
-                break;
-            case "verifiesRequirements":
-                out["verifiesRequirements"] = m16;
-                break;
-            case "verifiesTargets":
-                out["verifiesTargets"] = m17;
-                break;
-            default: {
-                const x = (o[k] === undefined ? null : o[k]);
-                if (k === "__proto__")
-                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
-                else
-                    out[k] = x;
-            }
-        }
-    }
-    if (!Object.prototype.hasOwnProperty.call(o, "dependsOnTargets"))
-        out["dependsOnTargets"] = m0;
-    if (!Object.prototype.hasOwnProperty.call(o, "description"))
-        out["description"] = m1;
-    if (!Object.prototype.hasOwnProperty.call(o, "id"))
-        out["id"] = m2;
-    if (!Object.prototype.hasOwnProperty.call(o, "implementsCommand"))
-        out["implementsCommand"] = m3;
-    if (!Object.prototype.hasOwnProperty.call(o, "implementsTargets"))
-        out["implementsTargets"] = m4;
-    if (!Object.prototype.hasOwnProperty.call(o, "includesTargets"))
-        out["includesTargets"] = m5;
-    if (!Object.prototype.hasOwnProperty.call(o, "level"))
-        out["level"] = m6;
-    if (!Object.prototype.hasOwnProperty.call(o, "refinesTargets"))
-        out["refinesTargets"] = m7;
-    if (!Object.prototype.hasOwnProperty.call(o, "relatedToTargets"))
-        out["relatedToTargets"] = m8;
-    if (!Object.prototype.hasOwnProperty.call(o, "relationNotes"))
-        out["relationNotes"] = m9;
-    if (!Object.prototype.hasOwnProperty.call(o, "satisfiesTargets"))
-        out["satisfiesTargets"] = m10;
-    if (!Object.prototype.hasOwnProperty.call(o, "source"))
-        out["source"] = m11;
-    if (!Object.prototype.hasOwnProperty.call(o, "testCasePatterns"))
-        out["testCasePatterns"] = m12;
-    if (!Object.prototype.hasOwnProperty.call(o, "tracesTargets"))
-        out["tracesTargets"] = m13;
-    if (!Object.prototype.hasOwnProperty.call(o, "usesTargets"))
-        out["usesTargets"] = m14;
-    if (!Object.prototype.hasOwnProperty.call(o, "verifiedByTargets"))
-        out["verifiedByTargets"] = m15;
-    if (!Object.prototype.hasOwnProperty.call(o, "verifiesRequirements"))
-        out["verifiesRequirements"] = m16;
-    if (!Object.prototype.hasOwnProperty.call(o, "verifiesTargets"))
-        out["verifiesTargets"] = m17;
-    return out;
-}
-export function wj$395(v) {
+export function wj$310(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -4771,4 +4721,386 @@ export function wj$395(v) {
     if (!Object.prototype.hasOwnProperty.call(o, "verifiesTargets"))
         out["verifiesTargets"] = m21;
     return out;
+}
+export function wj$309(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$310(e)) : v;
+}
+export function wj$312(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["allowedDependencies"];
+    const m0 = wj$14(e0);
+    const e1 = o["dependsOnTargets"];
+    const m1 = wj$14(e1);
+    const e2 = o["description"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["id"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["implementsTargets"];
+    const m4 = wj$14(e4);
+    const e5 = o["includesTargets"];
+    const m5 = wj$14(e5);
+    const e6 = o["level"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["name"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["order"];
+    const m8 = cgp_intOfJson(e8);
+    const e9 = o["refinesTargets"];
+    const m9 = wj$14(e9);
+    const e10 = o["relatedToTargets"];
+    const m10 = wj$14(e10);
+    const e11 = o["relationNotes"];
+    const m11 = wj$15(e11);
+    const e12 = o["satisfiesTargets"];
+    const m12 = wj$14(e12);
+    const e13 = o["tracesTargets"];
+    const m13 = wj$14(e13);
+    const e14 = o["usesTargets"];
+    const m14 = wj$14(e14);
+    const e15 = o["verifiedByTargets"];
+    const m15 = wj$14(e15);
+    const e16 = o["verifiesTargets"];
+    const m16 = wj$14(e16);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "allowedDependencies":
+                out["allowedDependencies"] = m0;
+                break;
+            case "dependsOnTargets":
+                out["dependsOnTargets"] = m1;
+                break;
+            case "description":
+                out["description"] = m2;
+                break;
+            case "id":
+                out["id"] = m3;
+                break;
+            case "implementsTargets":
+                out["implementsTargets"] = m4;
+                break;
+            case "includesTargets":
+                out["includesTargets"] = m5;
+                break;
+            case "level":
+                out["level"] = m6;
+                break;
+            case "name":
+                out["name"] = m7;
+                break;
+            case "order":
+                out["order"] = m8;
+                break;
+            case "refinesTargets":
+                out["refinesTargets"] = m9;
+                break;
+            case "relatedToTargets":
+                out["relatedToTargets"] = m10;
+                break;
+            case "relationNotes":
+                out["relationNotes"] = m11;
+                break;
+            case "satisfiesTargets":
+                out["satisfiesTargets"] = m12;
+                break;
+            case "tracesTargets":
+                out["tracesTargets"] = m13;
+                break;
+            case "usesTargets":
+                out["usesTargets"] = m14;
+                break;
+            case "verifiedByTargets":
+                out["verifiedByTargets"] = m15;
+                break;
+            case "verifiesTargets":
+                out["verifiesTargets"] = m16;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "allowedDependencies"))
+        out["allowedDependencies"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "dependsOnTargets"))
+        out["dependsOnTargets"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "implementsTargets"))
+        out["implementsTargets"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "includesTargets"))
+        out["includesTargets"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "level"))
+        out["level"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "name"))
+        out["name"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "order"))
+        out["order"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "refinesTargets"))
+        out["refinesTargets"] = m9;
+    if (!Object.prototype.hasOwnProperty.call(o, "relatedToTargets"))
+        out["relatedToTargets"] = m10;
+    if (!Object.prototype.hasOwnProperty.call(o, "relationNotes"))
+        out["relationNotes"] = m11;
+    if (!Object.prototype.hasOwnProperty.call(o, "satisfiesTargets"))
+        out["satisfiesTargets"] = m12;
+    if (!Object.prototype.hasOwnProperty.call(o, "tracesTargets"))
+        out["tracesTargets"] = m13;
+    if (!Object.prototype.hasOwnProperty.call(o, "usesTargets"))
+        out["usesTargets"] = m14;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiedByTargets"))
+        out["verifiedByTargets"] = m15;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiesTargets"))
+        out["verifiesTargets"] = m16;
+    return out;
+}
+export function wj$315(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["framework"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["path"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["resultPath"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "framework":
+                out["framework"] = m0;
+                break;
+            case "path":
+                out["path"] = m1;
+                break;
+            case "resultPath":
+                out["resultPath"] = m2;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "framework"))
+        out["framework"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "path"))
+        out["path"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "resultPath"))
+        out["resultPath"] = m2;
+    return out;
+}
+export function wj$317(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["acceptanceCriteriaId"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["description"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["pattern"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "acceptanceCriteriaId":
+                out["acceptanceCriteriaId"] = m0;
+                break;
+            case "description":
+                out["description"] = m1;
+                break;
+            case "pattern":
+                out["pattern"] = m2;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "acceptanceCriteriaId"))
+        out["acceptanceCriteriaId"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "pattern"))
+        out["pattern"] = m2;
+    return out;
+}
+export function wj$316(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$317(e)) : v;
+}
+export function wj$314(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["dependsOnTargets"];
+    const m0 = wj$14(e0);
+    const e1 = o["description"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["id"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["implementsCommand"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["implementsTargets"];
+    const m4 = wj$14(e4);
+    const e5 = o["includesTargets"];
+    const m5 = wj$14(e5);
+    const e6 = o["level"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["refinesTargets"];
+    const m7 = wj$14(e7);
+    const e8 = o["relatedToTargets"];
+    const m8 = wj$14(e8);
+    const e9 = o["relationNotes"];
+    const m9 = wj$15(e9);
+    const e10 = o["satisfiesTargets"];
+    const m10 = wj$14(e10);
+    const e11 = o["source"];
+    const m11 = wj$315(e11);
+    const e12 = o["testCasePatterns"];
+    const m12 = wj$316(e12);
+    const e13 = o["tracesTargets"];
+    const m13 = wj$14(e13);
+    const e14 = o["usesTargets"];
+    const m14 = wj$14(e14);
+    const e15 = o["verifiedByTargets"];
+    const m15 = wj$14(e15);
+    const e16 = o["verifiesRequirements"];
+    const m16 = wj$14(e16);
+    const e17 = o["verifiesTargets"];
+    const m17 = wj$14(e17);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "dependsOnTargets":
+                out["dependsOnTargets"] = m0;
+                break;
+            case "description":
+                out["description"] = m1;
+                break;
+            case "id":
+                out["id"] = m2;
+                break;
+            case "implementsCommand":
+                out["implementsCommand"] = m3;
+                break;
+            case "implementsTargets":
+                out["implementsTargets"] = m4;
+                break;
+            case "includesTargets":
+                out["includesTargets"] = m5;
+                break;
+            case "level":
+                out["level"] = m6;
+                break;
+            case "refinesTargets":
+                out["refinesTargets"] = m7;
+                break;
+            case "relatedToTargets":
+                out["relatedToTargets"] = m8;
+                break;
+            case "relationNotes":
+                out["relationNotes"] = m9;
+                break;
+            case "satisfiesTargets":
+                out["satisfiesTargets"] = m10;
+                break;
+            case "source":
+                out["source"] = m11;
+                break;
+            case "testCasePatterns":
+                out["testCasePatterns"] = m12;
+                break;
+            case "tracesTargets":
+                out["tracesTargets"] = m13;
+                break;
+            case "usesTargets":
+                out["usesTargets"] = m14;
+                break;
+            case "verifiedByTargets":
+                out["verifiedByTargets"] = m15;
+                break;
+            case "verifiesRequirements":
+                out["verifiesRequirements"] = m16;
+                break;
+            case "verifiesTargets":
+                out["verifiesTargets"] = m17;
+                break;
+            default: {
+                const x = (o[k] === undefined ? null : o[k]);
+                if (k === "__proto__")
+                    Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+                else
+                    out[k] = x;
+            }
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "dependsOnTargets"))
+        out["dependsOnTargets"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "id"))
+        out["id"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "implementsCommand"))
+        out["implementsCommand"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "implementsTargets"))
+        out["implementsTargets"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "includesTargets"))
+        out["includesTargets"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "level"))
+        out["level"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "refinesTargets"))
+        out["refinesTargets"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "relatedToTargets"))
+        out["relatedToTargets"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "relationNotes"))
+        out["relationNotes"] = m9;
+    if (!Object.prototype.hasOwnProperty.call(o, "satisfiesTargets"))
+        out["satisfiesTargets"] = m10;
+    if (!Object.prototype.hasOwnProperty.call(o, "source"))
+        out["source"] = m11;
+    if (!Object.prototype.hasOwnProperty.call(o, "testCasePatterns"))
+        out["testCasePatterns"] = m12;
+    if (!Object.prototype.hasOwnProperty.call(o, "tracesTargets"))
+        out["tracesTargets"] = m13;
+    if (!Object.prototype.hasOwnProperty.call(o, "usesTargets"))
+        out["usesTargets"] = m14;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiedByTargets"))
+        out["verifiedByTargets"] = m15;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiesRequirements"))
+        out["verifiesRequirements"] = m16;
+    if (!Object.prototype.hasOwnProperty.call(o, "verifiesTargets"))
+        out["verifiesTargets"] = m17;
+    return out;
+}
+export function wj$313(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$314(e)) : v;
 }

@@ -44,7 +44,7 @@ function run_modelTable(h$modelsByLevel, input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(({ "description": cgp_slField("ref", el_n0, "description"), "externalSsotType": cgp_slField("ref", el_n0, "externalSsotType"), "hasCoverageChecker": cgp_slField("ref", el_n0, "hasCoverageChecker"), "hasExporter": cgp_slField("ref", el_n0, "hasExporter"), "hasExternalChecker": cgp_slField("ref", el_n0, "hasExternalChecker"), "hasLint": cgp_slField("ref", el_n0, "hasLint"), "id": cgp_slField("ref", el_n0, "id"), "idPrefix": cgp_slField("ref", el_n0, "idPrefix"), "level": cgp_slField("ref", el_n0, "level"), "name": cgp_slField("ref", el_n0, "name") }));
     }
-    const r_n0 = cf$397("n0", collected_n0, "result");
+    const r_n0 = cf$400("n0", collected_n0, "result");
     // ── op 'n1' (modelsByLevel) ──
     if (!h$modelsByLevel)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'modelsByLevel' has no handler (fail-closed)");
@@ -54,7 +54,7 @@ function run_modelTable(h$modelsByLevel, input) {
     const o_n1 = h$modelsByLevel(ports_n1, { nodeId: "n1", component: "modelsByLevel" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = cf$397("n1", o_n1.ok, "result");
+    const r_n1 = cf$400("n1", o_n1.ok, "result");
     return ({ "models": r_n1 });
 }
 async function run_modelTable_async(h$modelsByLevel, input) {
@@ -67,7 +67,7 @@ async function run_modelTable_async(h$modelsByLevel, input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(({ "description": cgp_slField("ref", el_n0, "description"), "externalSsotType": cgp_slField("ref", el_n0, "externalSsotType"), "hasCoverageChecker": cgp_slField("ref", el_n0, "hasCoverageChecker"), "hasExporter": cgp_slField("ref", el_n0, "hasExporter"), "hasExternalChecker": cgp_slField("ref", el_n0, "hasExternalChecker"), "hasLint": cgp_slField("ref", el_n0, "hasLint"), "id": cgp_slField("ref", el_n0, "id"), "idPrefix": cgp_slField("ref", el_n0, "idPrefix"), "level": cgp_slField("ref", el_n0, "level"), "name": cgp_slField("ref", el_n0, "name") }));
     }
-    const r_n0 = cf$397("n0", collected_n0, "result");
+    const r_n0 = cf$400("n0", collected_n0, "result");
     // ── op 'n1' (modelsByLevel) ──
     if (!h$modelsByLevel)
         throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'modelsByLevel' has no handler (fail-closed)");
@@ -77,7 +77,7 @@ async function run_modelTable_async(h$modelsByLevel, input) {
     const o_n1 = await h$modelsByLevel(ports_n1, { nodeId: "n1", component: "modelsByLevel" });
     if ("error" in o_n1)
         throw new PlanFailure("OP_FAILED", `operation 'n1' failed under 'fail' policy: ${o_n1.error}`);
-    const r_n1 = cf$397("n1", o_n1.ok, "result");
+    const r_n1 = cf$400("n1", o_n1.ok, "result");
     return ({ "models": r_n1 });
 }
 function inJson_modelTable(json) {
@@ -86,10 +86,10 @@ function inJson_modelTable(json) {
         const v = json[k];
         switch (k) {
             case "models":
-                input["models"] = wj$401(v);
+                input["models"] = wj$404(v);
                 break;
             case "self":
-                input["self"] = wj$403(v);
+                input["self"] = wj$406(v);
                 break;
             default:
                 if (k === "__proto__")
@@ -127,17 +127,17 @@ export function bindJsonAsync(handlers) {
         "modelTable": bindJsonAsync_modelTable(handlers),
     };
 }
-function cf$397(n, v, f) {
+function cf$400(n, v, f) {
     if (!Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$398, v);
-    return v.map((e, i) => cf$399(n, e, f + "[" + i + "]"));
+        return cgp_conformShapeFail(n, f, type$401, v);
+    return v.map((e, i) => cf$402(n, e, f + "[" + i + "]"));
 }
-function wj$401(v) {
+function wj$404(v) {
     if (v === null || v === undefined)
         return null;
-    return Array.isArray(v) ? v.map((e) => wj$402(e)) : v;
+    return Array.isArray(v) ? v.map((e) => wj$405(e)) : v;
 }
-function wj$403(v) {
+function wj$406(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -164,10 +164,10 @@ function wj$403(v) {
         out["models"] = m1;
     return out;
 }
-const type$398 = { "arr": { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } } };
-function cf$399(n, v, f) {
+const type$401 = { "arr": { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } } };
+function cf$402(n, v, f) {
     if (v === null || typeof v !== "object" || Array.isArray(v))
-        return cgp_conformShapeFail(n, f, type$400, v);
+        return cgp_conformShapeFail(n, f, type$403, v);
     const o = v;
     let m0, m1, m2, m3, m4, m5, m6, m7, m8, m9;
     if (Object.prototype.hasOwnProperty.call(o, "description")) {
@@ -232,7 +232,7 @@ function cf$399(n, v, f) {
         return cgp_conformMissingProp(n, f, "name", type$6);
     return { "description": m0, "externalSsotType": m1, "hasCoverageChecker": m2, "hasExporter": m3, "hasExternalChecker": m4, "hasLint": m5, "id": m6, "idPrefix": m7, "level": m8, "name": m9 };
 }
-function wj$402(v) {
+function wj$405(v) {
     if (v === null || v === undefined)
         return null;
     if (typeof v !== "object" || Array.isArray(v))
@@ -315,7 +315,7 @@ function wj$402(v) {
         out["name"] = m9;
     return out;
 }
-const type$400 = { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } };
+const type$403 = { "name": "ModelRow", "obj": { "description": "string", "externalSsotType": "string", "hasCoverageChecker": "bool", "hasExporter": "bool", "hasExternalChecker": "bool", "hasLint": "bool", "id": "string", "idPrefix": "string", "level": { "opt": "string" }, "name": "string" } };
 
 export const digest = "sha256:003acdd7d24d75d2992cbe6f4a27b2c49a5ae0ef3cfc9482ee3f4576e475aa9b";
 export const className = "ModelCatalog";

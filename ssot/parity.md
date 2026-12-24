@@ -63,7 +63,7 @@ speckeeper が自身の `design/` に対して実行する検査の一覧であ�
 |---|---|---|---|---|---|---|---|---|
 | B-01 | `cmd-spec-impl-mismatch` | cli-command | 1 件（仕様ごと） | error | `checkCLICommand` が 1 件以上の error を返す。条件は次の 8 種: 実装にコマンドが無い／仕様のオプションが実装に無い／別名（alias）の相違／値を取るかの相違（`boolean` 以外は値を取る）／既定値の相違／実装のオプションが仕様に無い／引数の並びの相違／引数の必須・任意の相違 | `design/_models/cli-command.ts:512`（`checkCLICommand`、`cli-command.ts:260`） | 実行（19 / 0） | `speckeeper.cli-command.cmdSpecMatchesImplementation`（C-01 と同じ 1 つの不変条件。9 章） |
 | B-02 | `cmd-spec-contract-mismatch` | cli-command | 1 件（仕様ごと） | error | `checkCLICommandAgainstContract` が 1 件以上の error を返す。条件は次の 3 種: パラメータの必須・任意が契約と相違／選択肢（choices と契約の enum）の相違／終了コードの集合の相違。契約に宣言が無いコマンドは対象外 | `design/_models/cli-command.ts:520`（`checkCLICommandAgainstContract`、`cli-command.ts:347`） | 実行（19 / 0） | `speckeeper.cli-command.cmdSpecMatchesContract` |
-| B-03 | `cmd-impl-without-spec` | cli-command | 1 件（実装のコマンドごと） | error | 実装に有るコマンドと同名の仕様が無い | `design/_models/cli-command.ts:531` | 実行（実装のコマンドごと / 0） | `speckeeper.design.implementedCommandsHaveSpecs`（仕様全体の検査。集約の Instance の不変条件） |
+| B-03 | `cmd-impl-without-spec` | cli-command | 1 件（実装のコマンドごと） | error | 実装に有るコマンドと同名の仕様が無い | `design/_models/cli-command.ts:531` | 実行（実装のコマンドごと / 0） | `speckeeper.design.implementedCommandsHaveSpecs`（仕様全体の検査。`speckeeper.design` の不変条件） |
 
 ### 2.3 C: externalChecker（2 件）
 
@@ -223,7 +223,7 @@ speckeeper の 17 モデル（`design/_models`）を、`ssot/contracts/` の 21 
 | Contract | 親 | speckeeper のモデル | level | 検査（A〜D・F の行） |
 |---|---|---|---|---|
 | `speckeeper.element` | なし | 全モデルの共通 | （子が定める） | F-03 `relationLevel`、F-05 `noOrphan` |
-| `speckeeper.design` | なし | なし（仕様全体の集約） | なし | F-04 `acyclic`、D-04 `testsCoverAcceptanceCriteria`、B-03 `implementedCommandsHaveSpecs` |
+| `speckeeper.design` | なし | なし（仕様全体の Instance） | なし | F-04 `acyclic`、D-04 `testsCoverAcceptanceCriteria`、B-03 `implementedCommandsHaveSpecs` |
 | `speckeeper.requirement` | `element` | 要件の共通の親（抽象） | L1 | A-01・A-02・A-04（A-03 は抽象の Behavior） |
 | `speckeeper.functional-requirement` | `requirement` | `functional-requirement` | L1 | A-03（接頭辞 FR）、D-01 |
 | `speckeeper.nonfunctional-requirement` | `requirement` | `nonfunctional-requirement` | L1 | A-03（接頭辞 NFR） |
@@ -249,7 +249,7 @@ speckeeper の 17 モデル（`design/_models`）を、`ssot/contracts/` の 21 
 - 全モデルの共通の親 `speckeeper.element` が、`id`・`level`・関係の種別ごとの配列（`<種別>Targets`。10 種）を持つ。speckeeper の汎用の関係 `relations: [{ type, target, description }]` は、変換で種別ごとの配列にする（`description` は `relationNotes` に写す）。種別ごとの Relation の参照先は `speckeeper.element` で、親を参照先とする Relation は全モデルの Instance を参照できる（仕様案 5.6）。逆方向の Relation（`<種別>Sources`）も同じ形で持つ。
 - ID の一意性（F-01）は、全モデルが `speckeeper.element` の子のため、継承の根が同じ系統の ID の一意性（`validate` の `kind: identity`）で全モデルにまたがって判定される。参照の整合性（F-02）は、種別ごとの Relation の未解決（`kind: relation`）で判定される。
 - `level` は各モデルの Contract の Schema の `const` で定め、変換が Instance にも書く。関係のレベルの規則（F-03）は、`element` の Behavior `relationLevel` が持つ（speckeeper の `RELATION_CONSTRAINTS`）。
-- 仕様全体の検査（F-04・D-04・B-03・G-07 の割合と閾値の判定）は、1 つの Instance の Behavior が直接の隣しか見えないため、集約の Instance（`speckeeper.design`、ID は `design`）の不変条件で表す。集約の Instance は変換のスクリプトが生成し、手で保守しない。集約に載せ忘れた要素は、CI が集約を再生成して差分で検出する。
+- 仕様全体の検査（F-04・D-04・B-03・G-07 の割合と閾値の判定）は、1 つの Instance の Behavior が直接の隣しか見えないため、仕様全体の Instance（`speckeeper.design`、ID は `design`）の不変条件で表す。この Instance は各モデルの全ての Instance を `all: true` の Relation で受け取り、手で持つのは閾値だけである。`ssot/instances/` の下で、どの束縛にも含まれないファイルは `test/ssot/ssot-contracts.test.ts` が失敗にする。
 - 外部のファイルを読む検査（B-01・B-02・B-03・C-01・C-02）は、Relation で読むファイルと Behavior で表す。CLI の仕様の照合（B-01〜B-03）の相手は `cli-contract.yaml` のコマンドの宣言（`speckeeper.declared-command`）である。`src/generated/program.ts` はこの宣言からの生成物で、CI が生成の結果との一致を確認する。生成器が足す組み込み（コマンド `extract` と、`--adapter` を持つコマンドの `--show-prompt`）は照合しない。テストのファイル（C-01・C-02）は `format: text` の Relation で root から読み、結果のファイルは `test-results/` の下の JSON を Instance（`speckeeper.test-report`）として束縛して読む。
 - 検査の重大度（error・warning・info）は、不変条件の `severity`（docs/severity.md）で表す。値は 2 章の「重大度」の列である（`severity` を書かない不変条件は error）。継承する不変条件（`reqIdFormat`）は、親の宣言と各子の実装が同じ値を書く。
 
@@ -305,13 +305,13 @@ speckeeper の `RequirementModelBase`（`design/_models/requirement.ts:166`）�
 表し方は次のとおりである。網羅性の不変条件を、親 `speckeeper.requirement` に置かず、それを要する側にだけ置く。
 
 - D-02（機能要件が satisfies で参照するユースケースの網羅）: ユースケースの Contract `speckeeper.usecase` に不変条件 `satisfiedByFunctionalRequirement` を置き、参照元を機能要件（`speckeeper.functional-requirement`）だけにする（`inverseRelations.satisfyingFunctionalRequirements` の `source`）。非機能要件・制約は参照元に含めない。
-- D-01（コンテナが implements で参照する機能要件の網羅）: 集約の Contract `speckeeper.design` に不変条件 `functionalRequirementsImplementedByContainer` を置く。対象は機能要件だけで、非機能要件・制約は含まない。
+- D-01（コンテナが implements で参照する機能要件の網羅）: 仕様全体の Contract `speckeeper.design` に不変条件 `functionalRequirementsImplementedByContainer` を置く。対象は機能要件だけで、非機能要件・制約は含まない。
 
 試験は、非機能要件・制約の Instance が、これらの網羅の違反の対象にならないことと、機能要件の Instance が対象になることを、mutation `d01`・`d02` の比較（機能要件を足すと違反が出る）と、解決済みの Contract の確認（`speckeeper.nonfunctional-requirement`・`speckeeper.constraint` が網羅の Behavior を持たない）で確認する。
 
 ## 14. 差異と制約
 
-- 重大度は不変条件の `severity` で表し、比較の key に含める（12 章）。`check --coverage` の未カバーの項目は、speckeeper が項目ごとの重大度を持たず、結果の成否を割合と閾値（`coverage.threshold`、既定 80%）で決めるため、warning として扱う（G-07）。割合と閾値による成否は、集約の Instance `speckeeper.design` の不変条件 `coverageAboveThreshold`（error。閾値は Instance の `coverageThreshold`。speckeeper の設定の値で、スナップショットは設定を持たないため既定の 80）で表し、比較の key `coverage-threshold|design|error` と、speckeeper の終了コード（網羅率を閾値未満にした mutation `e01-coverage-threshold` で 1）で照合する。`check` の終了コード（warning は失敗にしない）は、`validate`（`--strict` 無し）が同じ規則で 0 を返すことを、変更の無い設計データについてだけ照合する。`lint` を `--strict` 無しで実行した結果は取得していない。
+- 重大度は不変条件の `severity` で表し、比較の key に含める（12 章）。`check --coverage` の未カバーの項目は、speckeeper が項目ごとの重大度を持たず、結果の成否を割合と閾値（`coverage.threshold`、既定 80%）で決めるため、warning として扱う（G-07）。割合と閾値による成否は、仕様全体の Instance `speckeeper.design` の不変条件 `coverageAboveThreshold`（error。閾値は Instance の `coverageThreshold`。speckeeper の設定の値で、スナップショットは設定を持たないため既定の 80）で表し、比較の key `coverage-threshold|design|error` と、speckeeper の終了コード（網羅率を閾値未満にした mutation `e01-coverage-threshold` で 1）で照合する。`check` の終了コード（warning は失敗にしない）は、`validate`（`--strict` 無し）が同じ規則で 0 を返すことを、変更の無い設計データについてだけ照合する。`lint` を `--strict` 無しで実行した結果は取得していない。
 - `speckeeper.directory-entry` の `children` は再帰の構造で、JSON Schema が再帰を表せないため、深さ 4 までの Schema を展開する。変換は、これより深い入れ子を拒否する。
 - コマンドのパラメータの `default` は、型の union（文字列・数値・真偽値）を Contract の Schema が表せないため、変換が文字列にして持つ。speckeeper の照合は `String(default)` どうしの比較で、結果は変わらない。
 - 関係の参照先が 1 件でも未解決の Instance は、その要素に対する `relationLevel` と `noOrphan` を実行しない（未解決は `kind: relation` の違反として別に報告される）。speckeeper は、未解決の参照を除いた関係について `relation-level` を検査する。仕様データが整合している限り、結果は同じである。
@@ -377,7 +377,7 @@ speckeeper の CI の `ci:generate` は `embedoc build` で、`embeds/model-data
 
 ### 17.2 構成
 
-- 入力は operation の Behavior の出力である。集約の Instance `speckeeper.design`（ID は `design`）の Relation（`usecases`・`actors`・`terms`・`artifacts`・`directoryEntries`・`functionalRequirements`・`nonfunctionalRequirements`・`commands`）の値を、利用者の Leaf `SpeckeeperDocs`（`ssot/leaves/speckeeper-docs.ts`）が、文書の順序・グループ（段階ごと、分類ごとの節、ID の順、CI の手順の順、木の枝の記号）に整える。文章の組み立て（見出し・箇条書き・表の罫線）は、handlebars のテンプレート（`ssot/renderers/*.md.hbs`）が行う。テンプレートに、業務の規則（どの要件がどの節に入るか、どのユースケースが対象か）は書かない。
+- 入力は operation の Behavior の出力である。仕様全体の Instance `speckeeper.design`（ID は `design`）の Relation（`usecases`・`actors`・`terms`・`artifacts`・`directoryEntries`・`functionalRequirements`・`nonfunctionalRequirements`・`commands`）の値を、利用者の Leaf `SpeckeeperDocs`（`ssot/leaves/speckeeper-docs.ts`）が、文書の順序・グループ（段階ごと、分類ごとの節、ID の順、CI の手順の順、木の枝の記号）に整える。文章の組み立て（見出し・箇条書き・表の罫線）は、handlebars のテンプレート（`ssot/renderers/*.md.hbs`）が行う。テンプレートに、業務の規則（どの要件がどの節に入るか、どのユースケースが対象か）は書かない。
 - Renderer Contract の `input` は、operation の出力の JSON Schema（`additionalProperties: false`）で、Instance の 1 件分の出力を持つ配列（`minItems`・`maxItems` が 1）である。出力が Schema に合わない場合は `generate` が `render-invalid-input` で停止する（試験の負の対照）。
 - `models` の一覧表の入力は、ssot-contracts の側の正本である Instance（`speckeeper.model-summary` の 17 件と集約 `speckeeper.model-catalog`。`ssot/models/`。手で保守する）である。Contract から導ける欄（`level`・`hasLint`・`hasExternalChecker`・`hasCoverageChecker`）は、`test/support/speckeeper-models.ts` の `modelDrift` が Contract の定義（Schema の `level` の `const`、モデル自身の検査・外部ファイルの検査・網羅の検査の Behavior の有無）から導いて照合し、Contract を変えて一覧がずれると試験が失敗する。`hasExporter` は Contract に対応が無く、照合しない。speckeeper の登録（`source/capture/models.json`）は、一覧の Instance と一致することを確認する期待値としてだけ使い、入力にしない。段階（L0 から L3）の順の並べ替えは、`modelTable` の Behavior が行う（speckeeper の登録の順は段階の順ではない）。
 - `speckeeper.requirement` に `examples`・`seeAlso` を加えた（speckeeper の schema が持ち、機能要件の章が出力する。それまでの Contract は、検査に使わない欄として省いていた）。`speckeeper.design` の Schema と変換の出力は、上の Relation の ID の一覧を持つ。

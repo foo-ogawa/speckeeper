@@ -278,25 +278,6 @@ export interface UseCasesDocument {
 }
 export interface Design {
   id: string;
-  elements: string[];
-  requirements: string[];
-  testRefs: string[];
-  commands: string[];
-  usecases: string[];
-  actors: string[];
-  terms: string[];
-  artifacts: string[];
-  directoryEntries: string[];
-  functionalRequirements: string[];
-  nonfunctionalRequirements: string[];
-  constraints: string[];
-  containers: string[];
-  entities: string[];
-  actorComponents: string[];
-  externalSystems: string[];
-  boundaries: string[];
-  layers: string[];
-  archRelations: string[];
   coverageThreshold: Int;
   [key: string]: WireValue;
 }

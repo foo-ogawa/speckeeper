@@ -6,20 +6,19 @@
  *  - Question 1: does `ssot-contracts validate` fail the run for a violation that `speckeeper lint` failed it for? Source: the CI step that replaces
  *    `speckeeper lint`. Method: the design passes (exit code 0), and the same design with one error-severity violation (REL-A001 `to` equal to `from`,
  *    the check relation-from-to-different) fails (exit code 1) with a violation of the Behavior relationFromToDifferent for REL-A001.
- *  - Question 2: are the Instances, which are edited by hand, kept consistent? Sources: the aggregate Instance (the IDs of every model) is generated
- *    from the Instances; an Instance that it does not list makes the regenerated aggregate differ (CI compares them), and a relation held in two forms that disagree is a violation. Method: each is introduced
- *    into a copy of the design and the check that guards it fails; the unchanged copy passes.
+ *  - Question 2: are the Instances, which are edited by hand, kept consistent? Sources: the checks of the whole design take the Instances of the bound
+ *    files (`all: true`), so an Instance file that no binding selects takes part in no check; a relation held in two forms that disagree is a violation.
+ *    Method: the files of ssot/instances are compared with the bindings (negative control: an unbound file is reported), and the disagreement is introduced
+ *    into a copy of the design.
  *  - Question 3: does the list of models that the documents show (ssot/models/model-summary.yaml, kept by hand) follow what the Contracts define?
  *    Method: derive the level and the kinds of checks of each model from its resolved Contract and compare. Negative control: a changed field is reported.
  *  - Question 4: are the files that `generate` writes up to date, and does every entity Instance have the file of its JSON Schema? Method:
  *    `generate --check` exits with 0; the bindings are compared with the entity Instances. Negative control: an entity Instance without a binding is reported.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { parse, parseAllDocuments, stringify } from 'yaml';
-// @ts-expect-error ssot/aggregate.mjs is a script without type declarations.
-import { aggregate } from '../../ssot/aggregate.mjs';
+import { parse, parseAllDocuments } from 'yaml';
 import { project, repoRoot, replaceInFile, ssot, validateReport } from '../support/ssot-project.ts';
 
 const config = (): { instances: { files: string[]; contract: string }[]; generate: { renderer: string; input: { contract: string; operation?: string }; output: string }[] } =>
@@ -48,20 +47,20 @@ describe('ssot-contracts validate gives the result of speckeeper lint, check and
 });
 
 describe('the Instances, edited by hand, are kept consistent', { timeout: 180_000 }, () => {
-  it('the aggregate Instance is what the Instances of the models give, and no Instance of a model is left out of it', () => {
-    expect(readFileSync(join(repoRoot, 'ssot', 'models', 'design.yaml'), 'utf8')).toBe(aggregate(repoRoot));
+  /** The files of ssot/instances that no binding of the configuration selects. */
+  function unboundInstanceFiles(files: string[]): string[] {
+    const bound = config().instances.flatMap((binding) => binding.files);
+    return files.map((file) => `ssot/instances/${file}`).filter((file) => !bound.includes(file));
+  }
+  const instanceFiles = (): string[] => readdirSync(join(repoRoot, 'ssot', 'instances'));
+
+  it('every Instance file is bound, so that the checks of the whole design see it', () => {
+    expect(instanceFiles().length).toBeGreaterThan(0);
+    expect(unboundInstanceFiles(instanceFiles())).toEqual([]);
   });
 
-  it('negative control: an Instance that the aggregate Instance does not list makes the regenerated aggregate differ', () => {
-    const added = project((directory) => {
-      const file = join(directory, 'ssot', 'instances', 'term.yaml');
-      const terms = readFileSync(file, 'utf8');
-      const first = parseAllDocuments(terms)[0]!.toJSON() as { id: string };
-      const copy = stringify({ ...first, id: 'TERM-NEW' }, { lineWidth: 0 });
-      // The Instance is appended after the existing ones.
-      replaceInFile(directory, 'ssot/instances/term.yaml', terms, `${terms}${terms.endsWith('\n') ? '' : '\n'}---\n${copy}`);
-    });
-    expect(aggregate(added)).not.toBe(readFileSync(join(added, 'ssot', 'models', 'design.yaml'), 'utf8'));
+  it('negative control: an Instance file that no binding selects is reported', () => {
+    expect(unboundInstanceFiles([...instanceFiles(), 'stray.yaml'])).toEqual(['ssot/instances/stray.yaml']);
   });
 
   it('negative control: a relation whose two forms disagree fails the run with the violation of relationNotesAgree', () => {

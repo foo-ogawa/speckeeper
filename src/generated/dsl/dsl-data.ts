@@ -249,7 +249,7 @@ export const resolvedDsl: Record<string, unknown> = {
   "artifacts": {
     "spec-definitions": {
       "type": "source",
-      "description": "The design specifications of speckeeper: the ssot-contracts Instances of the 17 models (ssot/README.md). The aggregate Instance that indexes their IDs is generated.",
+      "description": "The design specifications of speckeeper: the ssot-contracts Instances of the 17 models (ssot/README.md).",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
@@ -274,7 +274,7 @@ export const resolvedDsl: Record<string, unknown> = {
     },
     "ssot-contracts-definitions": {
       "type": "source",
-      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Leaves, Renderer Contracts and templates, the list of models, the generation of the aggregate Instance, and the configuration that binds them (ssot/README.md).",
+      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Leaves, Renderer Contracts and templates, the list of models, and the configuration that binds them (ssot/README.md).",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
@@ -282,19 +282,14 @@ export const resolvedDsl: Record<string, unknown> = {
         "ssot/contracts/**/*",
         "ssot/leaves/**/*",
         "ssot/renderers/**/*",
-        "ssot/models/**/*",
-        "ssot/aggregate.mjs"
-      ],
-      "exclude_patterns": [
-        "ssot/models/design.yaml"
+        "ssot/models/**/*"
       ]
     },
     "ssot-contracts-generated": {
       "type": "generated-code",
-      "description": "What ssot-contracts writes from the design: the aggregate Instance, the sections placed into docs/ by the ssot_output embed, docs/design, docs/directory-entries.md and specs/.",
+      "description": "What ssot-contracts writes from the design: the sections placed into docs/ by the ssot_output embed, docs/design, docs/directory-entries.md and specs/.",
       "authority": "generated",
       "path_patterns": [
-        "ssot/models/design.yaml",
         "ssot/generated/**/*",
         "docs/design/**/*.md",
         "docs/directory-entries.md",

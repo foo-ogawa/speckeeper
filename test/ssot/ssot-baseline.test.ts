@@ -8,8 +8,7 @@
  *
  * Needs `npm run build && npm run bundle`. To record again after an intended change: `UPDATE_BASELINE=1 npx vitest run test/ssot/ssot-baseline.test.ts`.
  */
-import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseAllDocuments, stringify } from 'yaml';
@@ -145,11 +144,6 @@ function design(name: string): string {
   cpSync(join(repoRoot, 'test'), join(root, 'test'), { recursive: true });
   symlinkSync(join(repoRoot, 'node_modules'), join(root, 'node_modules'));
   injections[name]!(root);
-  // The step of `npm run ssot:aggregate`, while the design has one: the Instance of the whole design lists the IDs of the others.
-  if (existsSync(join(root, 'ssot', 'aggregate.mjs'))) {
-    const step = spawnSync(process.execPath, ['ssot/aggregate.mjs'], { cwd: root, encoding: 'utf8' });
-    if (step.status !== 0) throw new Error(step.stderr);
-  }
   return root;
 }
 

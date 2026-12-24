@@ -54,8 +54,6 @@ jobs:
         run: npm run bundle
       - name: Design consistency
         run: |
-          npm run ssot:aggregate
-          git diff --exit-code -- ssot/models/design.yaml
           npx ssot-contracts compile-behaviors --check
           npm run ssot:validate
       - name: Generated artifacts match the design

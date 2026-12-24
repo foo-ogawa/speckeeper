@@ -2,98 +2,91 @@ id: speckeeper.design
 version: 1.0.0
 typeName: Design
 authority: |
-  speckeeper の仕様全体を表す集約の Instance（ID は design）。仕様全体を見る検査（関係の循環、テストによる受け入れ基準の網羅、
-  CLI の実装と仕様の対応）は、1 つの Instance の Behavior から見えない範囲のため、この Contract の不変条件で表す。
-  Instance の ID の一覧は ssot/aggregate.mjs が各モデルの Instance のファイルから生成し（手で保守しない）、閾値 coverageThreshold だけを手で持つ。
+  speckeeper の仕様全体を表す Instance（ID は design）。仕様全体を見る検査（関係の循環、テストによる受け入れ基準の網羅、
+  CLI の実装と仕様の対応）と文書の生成は、1 つの Instance の Behavior から見えない範囲のため、この Contract の Behavior で表す。
+  各モデルの全ての Instance は all: true の Relation で受け取り、Instance は閾値 coverageThreshold だけを手で持つ。
 schema:
   type: object
-  required: [id, elements, requirements, testRefs, commands, usecases, actors, terms, artifacts, directoryEntries, functionalRequirements, nonfunctionalRequirements, constraints, containers, entities, actorComponents, externalSystems, boundaries, layers, archRelations, coverageThreshold]
+  required: [id, coverageThreshold]
   properties:
     id: { type: string }
-    elements: { type: array, items: { type: string } }
-    requirements: { type: array, items: { type: string } }
-    testRefs: { type: array, items: { type: string } }
-    commands: { type: array, items: { type: string } }
-    usecases: { type: array, items: { type: string } }
-    actors: { type: array, items: { type: string } }
-    terms: { type: array, items: { type: string } }
-    artifacts: { type: array, items: { type: string } }
-    directoryEntries: { type: array, items: { type: string } }
-    functionalRequirements: { type: array, items: { type: string } }
-    nonfunctionalRequirements: { type: array, items: { type: string } }
-    constraints: { type: array, items: { type: string } }
-    containers: { type: array, items: { type: string } }
-    entities: { type: array, items: { type: string } }
-    actorComponents: { type: array, items: { type: string } }
-    externalSystems: { type: array, items: { type: string } }
-    boundaries: { type: array, items: { type: string } }
-    layers: { type: array, items: { type: string } }
-    archRelations: { type: array, items: { type: string } }
     coverageThreshold: { type: integer, minimum: 0, maximum: 100 }
 relations:
   elements:
     target: speckeeper.element
-    via: /elements
+    all: true
     cardinality: many
   requirements:
     target: speckeeper.requirement
-    via: /requirements
-    cardinality: many
-  testRefs:
-    target: speckeeper.test-ref
-    via: /testRefs
-    cardinality: many
-  commands:
-    target: speckeeper.cli-command
-    via: /commands
+    all: true
     cardinality: many
   usecases:
     target: speckeeper.usecase
-    via: /usecases
+    all: true
     cardinality: many
   actors:
     target: speckeeper.actor
-    via: /actors
+    all: true
     cardinality: many
   terms:
     target: speckeeper.term
-    via: /terms
-    cardinality: many
-  artifacts:
-    target: speckeeper.artifact
-    via: /artifacts
-    cardinality: many
-  directoryEntries:
-    target: speckeeper.directory-entry
-    via: /directoryEntries
-    cardinality: many
-  functionalRequirements:
-    target: speckeeper.functional-requirement
-    via: /functionalRequirements
-    cardinality: many
-  nonfunctionalRequirements:
-    target: speckeeper.nonfunctional-requirement
-    via: /nonfunctionalRequirements
-    cardinality: many
-  containers:
-    target: speckeeper.container
-    via: /containers
+    all: true
     cardinality: many
   entities:
     target: speckeeper.entity
-    via: /entities
-    cardinality: many
-  constraints:
-    target: speckeeper.constraint
-    via: /constraints
+    all: true
     cardinality: many
   actorComponents:
     target: speckeeper.actor-component
-    via: /actorComponents
+    all: true
     cardinality: many
   externalSystems:
     target: speckeeper.external-system
-    via: /externalSystems
+    all: true
+    cardinality: many
+  containers:
+    target: speckeeper.container
+    all: true
+    cardinality: many
+  boundaries:
+    target: speckeeper.boundary
+    all: true
+    cardinality: many
+  layers:
+    target: speckeeper.layer
+    all: true
+    cardinality: many
+  archRelations:
+    target: speckeeper.arch-relation
+    all: true
+    cardinality: many
+  artifacts:
+    target: speckeeper.artifact
+    all: true
+    cardinality: many
+  directoryEntries:
+    target: speckeeper.directory-entry
+    all: true
+    cardinality: many
+  commands:
+    target: speckeeper.cli-command
+    all: true
+    cardinality: many
+  testRefs:
+    target: speckeeper.test-ref
+    all: true
+    cardinality: many
+  functionalRequirements:
+    target: speckeeper.functional-requirement
+    all: true
+    cardinality: many
+  nonfunctionalRequirements:
+    target: speckeeper.nonfunctional-requirement
+    all: true
+    cardinality: many
+  constraints:
+    target: speckeeper.constraint
+    all: true
     cardinality: many
   declaredCommands:
     target: speckeeper.declared-command
@@ -713,10 +706,28 @@ behaviors:
       }
   specIndex:
     kind: operation
-    description: specs/index.json の本文（全仕様の参照グラフ）。ノードのモデルは、この Instance の各モデルの ID の一覧で決まる。
+    description: specs/index.json の本文（全仕様の参照グラフ）。ノードのモデルは、モデルごとの Relation で決まる。
     source: |
-      @behavior static specIndex(self: Self, elements: Element[]): ExportDocument {
-        const models: ModelIdLists = { usecases: self.usecases, actors: self.actors, terms: self.terms, entities: self.entities, actorComponents: self.actorComponents, externalSystems: self.externalSystems, containers: self.containers, boundaries: self.boundaries, layers: self.layers, archRelations: self.archRelations, artifacts: self.artifacts, directoryEntries: self.directoryEntries, commands: self.commands, testRefs: self.testRefs, functionalRequirements: self.functionalRequirements, nonfunctionalRequirements: self.nonfunctionalRequirements, constraints: self.constraints };
+      @behavior static specIndex(self: Self, elements: Element[], usecases: UseCase[], actors: Actor[], terms: Term[], entities: Entity[], actorComponents: ActorComponent[], externalSystems: ExternalSystem[], containers: Container[], boundaries: Boundary[], layers: Layer[], archRelations: ArchRelation[], artifacts: Artifact[], directoryEntries: DirectoryEntry[], commands: CliCommand[], testRefs: TestRef[], functionalRequirements: FunctionalRequirement[], nonfunctionalRequirements: NonFunctionalRequirement[], constraints: Constraint[]): ExportDocument {
+        const models: ModelIdLists = {
+          usecases: usecases.map((instance) => instance.id),
+          actors: actors.map((instance) => instance.id),
+          terms: terms.map((instance) => instance.id),
+          entities: entities.map((instance) => instance.id),
+          actorComponents: actorComponents.map((instance) => instance.id),
+          externalSystems: externalSystems.map((instance) => instance.id),
+          containers: containers.map((instance) => instance.id),
+          boundaries: boundaries.map((instance) => instance.id),
+          layers: layers.map((instance) => instance.id),
+          archRelations: archRelations.map((instance) => instance.id),
+          artifacts: artifacts.map((instance) => instance.id),
+          directoryEntries: directoryEntries.map((instance) => instance.id),
+          commands: commands.map((instance) => instance.id),
+          testRefs: testRefs.map((instance) => instance.id),
+          functionalRequirements: functionalRequirements.map((instance) => instance.id),
+          nonfunctionalRequirements: nonfunctionalRequirements.map((instance) => instance.id),
+          constraints: constraints.map((instance) => instance.id),
+        };
         const rows: GraphElementRow[] = elements.map((e) => ({
           id: e.id,
           relationNotes: e.relationNotes.map((note) => ({
