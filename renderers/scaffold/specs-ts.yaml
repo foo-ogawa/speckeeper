@@ -1,0 +1,12 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: scaffold-specs-ts
+description: scaffold が書く仕様のデータのファイル（<名前>.ts）。
+renderer:
+  engine: handlebars
+  template:
+    $ref: specs.ts.hbs
+output:
+  mediaType: text/typescript
+input:
+  type: object

@@ -304,7 +304,8 @@ export const resolvedDsl: Record<string, unknown> = {
       ],
       "exclude_patterns": [
         "src/generated/**",
-        "src/ssot/generated/**"
+        "src/ssot/generated/**",
+        "src/scaffold/generated/**"
       ]
     },
     "lint-contracts": {
@@ -322,6 +323,23 @@ export const resolvedDsl: Record<string, unknown> = {
       "authority": "generated",
       "path_patterns": [
         "src/ssot/generated/**/*"
+      ]
+    },
+    "scaffold-renderers": {
+      "type": "source",
+      "description": "The Renderer Contracts and templates of the files `speckeeper scaffold` writes",
+      "authority": "canonical",
+      "change_control": "approval-required",
+      "path_patterns": [
+        "renderers/**/*"
+      ]
+    },
+    "scaffold-renderers-generated": {
+      "type": "generated-code",
+      "description": "The renderers that ssot-contracts generates from renderers/ (`npm run ssot:generate`; `npm run ssot:check` reports a difference)",
+      "authority": "generated",
+      "path_patterns": [
+        "src/scaffold/generated/**/*"
       ]
     },
     "generated-typescript": {

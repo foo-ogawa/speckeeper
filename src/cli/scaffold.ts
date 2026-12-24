@@ -9,8 +9,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { parseMarkdownFlowchart } from '../scaffold/mermaid-parser.js';
 import { resolveEdges } from '../scaffold/edge-vocabulary.js';
-import { generateAllModelFiles } from '../scaffold/model-generator.js';
-import { generateModelsIndex } from '../scaffold/index-generator.js';
+import { generateAllModelFiles, generateModelsIndex } from '../scaffold/model-generator.js';
 import type { GeneratedFile, MermaidNode, ScaffoldDiagnostic } from '../scaffold/types.js';
 
 const SPECKEEPER_CLASS = 'speckeeper';

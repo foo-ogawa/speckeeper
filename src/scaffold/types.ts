@@ -131,4 +131,6 @@ export interface GeneratedFile {
   relativePath: string;
   /** File content */
   content: string;
+  /** The class a model file exports */
+  className?: string;
 }

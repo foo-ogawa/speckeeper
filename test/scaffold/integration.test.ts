@@ -8,8 +8,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { parseMarkdownFlowchart } from '../../src/scaffold/mermaid-parser.js';
 import { resolveEdges } from '../../src/scaffold/edge-vocabulary.js';
-import { generateAllModelFiles } from '../../src/scaffold/model-generator.js';
-import { generateModelsIndex } from '../../src/scaffold/index-generator.js';
+import { generateAllModelFiles, generateModelsIndex } from '../../src/scaffold/model-generator.js';
 import type { MermaidNode } from '../../src/scaffold/types.js';
 
 const README_PATH = join(__dirname, 'fixtures/app-skelton-example.md');
