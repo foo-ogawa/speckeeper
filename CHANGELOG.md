@@ -1,6 +1,6 @@
 # 変更履歴
 
-## Unreleased
+## 0.22.0
 
 - 要件と用語の Contract を `ssot/standard/` として package に含めました。
 - `speckeeper.config` に `ssot` を書くと、`check` と `impact` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。
