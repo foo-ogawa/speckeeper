@@ -4,6 +4,18 @@
  * file path.
  *
  * Uses real files on disk, so the search and the reads actually run.
+ *
+ * Test design of the result formats of go test -json and node:test:
+ *  - Question: are the pass, fail and skip events of the tests in the output of `go test -json` read, with a skip not counted as a
+ *    pass, and is a file that is no such stream reported as not found? Source: the result formats that the SSOT check reads (the
+ *    JSON of Vitest and Jest, JUnit XML, go test -json, the JUnit of node:test). Method: a stream that `go test -json` printed for a
+ *    package of three tests (one with a subtest, one failing, one skipped), with its output events; a broken stream and an empty
+ *    file. Criterion: the IDs of the passing, failing and skipped tests are passed, failed and failed; the broken and empty files are
+ *    not found. Without the reader of the stream the file is not JSON and every ID is not found.
+ *  - Question: does the JUnit reader name the IDs of the titles that node:test writes (`--test-reporter=junit`), whose names are no
+ *    function names? Source: as above. Method: a report that node:test printed for a describe block of a passing and a skipped test,
+ *    a failing test and a todo test. Criterion: the IDs in the titles are classified; an ID that is only the beginning of a longer ID
+ *    in a title is not found. Without the title match of JUnit every ID is not found.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,6 +25,7 @@ import {
   verifyTests,
   findTestFiles,
   parseTestResults,
+  readTestReport,
 } from '../../../src/core/dsl/test-verification.js';
 
 let tempDir: string;
@@ -230,4 +243,121 @@ it('FR-107-04 counts a failure even when the test prefix differs in case', () =>
   expect(parseTestResults(path, ['FR-001'])).toEqual({
     found: true, passed: [], failed: ['FR-001'], notFound: [],
   });
+});
+
+describe('FR-107-04: the events of go test -json', () => {
+  // As `go test -json` prints it for a package of three tests; the output events are kept, the times shortened.
+  const STREAM = [
+    { Action: 'start', Package: 'example.com/orders' },
+    { Action: 'run', Package: 'example.com/orders', Test: 'Test_FR_001__stores' },
+    { Action: 'output', Package: 'example.com/orders', Test: 'Test_FR_001__stores', Output: '=== RUN   Test_FR_001__stores\n' },
+    { Action: 'run', Package: 'example.com/orders', Test: 'Test_FR_001__stores/count=2' },
+    { Action: 'pass', Package: 'example.com/orders', Test: 'Test_FR_001__stores/count=2', Elapsed: 0 },
+    { Action: 'pass', Package: 'example.com/orders', Test: 'Test_FR_001__stores', Elapsed: 0 },
+    { Action: 'run', Package: 'example.com/orders', Test: 'Test_FR_002' },
+    { Action: 'output', Package: 'example.com/orders', Test: 'Test_FR_002', Output: '    orders_test.go:9: no\n' },
+    { Action: 'fail', Package: 'example.com/orders', Test: 'Test_FR_002', Elapsed: 0 },
+    { Action: 'run', Package: 'example.com/orders', Test: 'Test_FR_003' },
+    { Action: 'skip', Package: 'example.com/orders', Test: 'Test_FR_003', Elapsed: 0 },
+    { Action: 'output', Package: 'example.com/orders', Output: 'FAIL\n' },
+    { Action: 'fail', Package: 'example.com/orders', Elapsed: 0.003 },
+  ].map(event => JSON.stringify({ Time: '2026-01-01T00:00:00Z', ...event })).join('\n') + '\n';
+
+  it('FR-107-04 classifies the passing, failing and skipped tests, and does not count a skip as a pass', () => {
+    const path = join(tempDir, 'go-test.json');
+    writeFileSync(path, STREAM);
+
+    expect(parseTestResults(path, ['FR-001', 'FR-002', 'FR-003', 'FR-004'])).toEqual({
+      found: true, passed: ['FR-001'], failed: ['FR-002', 'FR-003'], notFound: ['FR-004'],
+    });
+    // Only the final events of the tests are results; the events of the package and the output events are not.
+    expect(readTestReport(path)).toEqual({
+      format: 'go',
+      cases: [
+        { name: 'Test_FR_001__stores/count=2', suite: 'example.com/orders', passed: true },
+        { name: 'Test_FR_001__stores', suite: 'example.com/orders', passed: true },
+        { name: 'Test_FR_002', suite: 'example.com/orders', passed: false },
+        { name: 'Test_FR_003', suite: 'example.com/orders', passed: false },
+      ],
+    });
+  });
+
+  it('FR-107-04 fails the ID when a subtest fails, though its parent is read first', () => {
+    const path = join(tempDir, 'go-test.json');
+    writeFileSync(path, [
+      { Action: 'pass', Package: 'p', Test: 'Test_FR_001__ok' },
+      { Action: 'fail', Package: 'p', Test: 'Test_FR_001__ok/empty' },
+    ].map(event => JSON.stringify(event)).join('\n'));
+
+    expect(parseTestResults(path, ['FR-001']).failed).toEqual(['FR-001']);
+  });
+
+  it.each([
+    ['a stream with a line that is not JSON', `${STREAM}panic: build failed\n`],
+    ['a stream of objects that are not events', '{"Test":"Test_FR_001"}\n{"Test":"Test_FR_002"}\n'],
+    ['an empty file', ''],
+  ])('FR-107-04 reports %s as not found', (_, text) => {
+    const path = join(tempDir, 'go-test.json');
+    writeFileSync(path, text);
+
+    expect(parseTestResults(path, ['FR-001'])).toEqual({ found: false, passed: [], failed: [], notFound: ['FR-001'] });
+  });
+});
+
+describe('FR-107-04: the JUnit report of node:test', () => {
+  // As `node --test --test-reporter=junit` prints it (the stack of the failure shortened, the path made up).
+  const REPORT = `<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testsuite name="FR-001 orders" time="0.000724" disabled="0" errors="0" tests="2" failures="0" skipped="1" timestamp="2026-01-01T00:00:00.000Z" hostname="host">
+		<testcase name="FR-001-01 stores the order" time="0.000213" classname="FR-001 orders" file="/p/test/orders.test.mjs"/>
+		<testcase name="FR-001-02 rejects" time="0.000041" classname="FR-001 orders" file="/p/test/orders.test.mjs">
+			<skipped type="skipped" message="later"/>
+		</testcase>
+	</testsuite>
+	<testcase name="FR-002 ships" time="0.000075" classname="test" file="/p/test/orders.test.mjs" failure="no">
+		<failure type="testCodeFailure" message="no">
+[Error [ERR_TEST_FAILURE]: no] { code: 'ERR_TEST_FAILURE' }
+		</failure>
+	</testcase>
+	<testcase name="FR-003 todo" time="0.000033" classname="test" file="/p/test/orders.test.mjs">
+		<skipped type="todo" message="true"/>
+	</testcase>
+	<!-- tests 4 -->
+	<!-- pass 1 -->
+</testsuites>
+`;
+
+  it('FR-107-04 classifies the IDs in the titles, and a skip and a todo are no pass', () => {
+    const path = join(tempDir, 'node-test.xml');
+    writeFileSync(path, REPORT);
+
+    // FR-001 is the title of the describe block (the classname), which names no result; FR-0010 is not in FR-001-01.
+    expect(parseTestResults(path, ['FR-001', 'FR-001-01', 'FR-001-02', 'FR-002', 'FR-003', 'FR-0010'])).toEqual({
+      found: true, passed: ['FR-001-01'], failed: ['FR-001-02', 'FR-002', 'FR-003'], notFound: ['FR-001', 'FR-0010'],
+    });
+  });
+
+  it('FR-107-04 gives the file, the classname and the name of each test case', () => {
+    const path = join(tempDir, 'node-test.xml');
+    writeFileSync(path, REPORT);
+
+    expect(readTestReport(path)).toEqual({
+      format: 'junit',
+      cases: [
+        { name: 'FR-001-01 stores the order', file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: true },
+        { name: 'FR-001-02 rejects', file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: false },
+        { name: 'FR-002 ships', file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
+        { name: 'FR-003 todo', file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
+      ],
+    });
+  });
+});
+
+it('FR-107-04 gives a result of a whole file and the results of its tests from the JSON of Vitest', () => {
+  expect(readTestReport(join(tempDir, 'results.json')).cases).toEqual([
+    { file: 'test/orders.test.ts', passed: true },
+    { file: 'test/orders.test.ts', name: 'FR-001: order placement > FR-001-01 stores the order', passed: true },
+    { file: 'test/shipping.test.ts', passed: false },
+    { file: 'test/shipping.test.ts', name: 'FR-002: shipping > FR-002-01 picks the cheapest carrier', passed: false },
+  ]);
 });

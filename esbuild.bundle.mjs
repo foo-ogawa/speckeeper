@@ -5,6 +5,8 @@ import { chmodSync, statSync } from "node:fs";
 // tsx resolves loader paths via import.meta.url relative to its package
 // directory and cannot be inlined into a single-file bundle. @aaac/runtime is
 // an optional peer dependency: the LLM commands load it from the project.
+// typescript is an optional peer dependency as well: the fragments of the
+// TypeScript sources are read with the compiler of the project.
 const externalSdks = [
   "@aaac/runtime",
   "@anthropic-ai/claude-agent-sdk",
@@ -14,6 +16,7 @@ const externalSdks = [
   "@google/genai",
   "better-sqlite3",
   "tsx",
+  "typescript",
 ];
 
 const resolveRuntimeDynamicImports = {

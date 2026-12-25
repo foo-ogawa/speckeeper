@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { globSync } from '../../utils/glob.js';
 import { annotationScanner } from '../global-scanner.js';
-import { parseJUnit } from './junit.js';
+import { readJUnit } from './junit.js';
 import { specIdInFileNameSource, specIdInTitleSource } from '../spec-id.js';
 
 /** A spec ID paired with the test case name pattern that covers it */
@@ -60,6 +60,27 @@ export interface TestResultSummary {
   notFound: string[];
 }
 
+/** One result of a test result file */
+export interface TestCaseResult {
+  /** The test file: `testResults[].name` (Vitest, Jest), the `file` attribute of a `testcase` (JUnit; node:test writes it) */
+  file?: string;
+  /** The `classname` of a `testcase` (JUnit), the `Package` of the event (`go test -json`) */
+  suite?: string;
+  /**
+   * The test: `assertionResults[].fullName` (Vitest, Jest), the `name` of a `testcase` (JUnit), the `Test` of the event (`go test -json`;
+   * a subtest is `TestX/name`). Absent for the result of a whole test file of Vitest or Jest.
+   */
+  name?: string;
+  /** The test passed; a failure, an error and a skip are not a pass */
+  passed: boolean;
+}
+
+export interface TestReport {
+  /** `json`: Vitest and Jest; `junit`: JUnit XML (node:test, pytest, PHPUnit, cargo nextest, bats); `go`: `go test -json` */
+  format: 'json' | 'junit' | 'go';
+  cases: TestCaseResult[];
+}
+
 /** Shape of a vitest/jest JSON report, narrowed to the fields read here */
 interface FrameworkResultFile {
   testResults?: Array<{
@@ -67,6 +88,13 @@ interface FrameworkResultFile {
     status?: string;
     assertionResults?: Array<{ fullName?: string; status?: string }>;
   }>;
+}
+
+/** Shape of an event of `go test -json`, narrowed to the fields read here */
+interface GoTestEvent {
+  Action?: unknown;
+  Package?: unknown;
+  Test?: unknown;
 }
 
 /**
@@ -90,49 +118,106 @@ function specIdsNamedIn(content: string, specIds: string[]): Set<string> {
 }
 
 /**
- * Test result parsing: read the framework's JSON or JUnit XML report and classify each spec ID.
- * A report that cannot be read or parsed is reported as not found rather than as
- * a pass, so a missing report never looks like a green run.
+ * Test result reading: the results of the framework's report — the JSON of Vitest and Jest, JUnit XML, or the events of
+ * `go test -json` (one JSON object per line). Throws when the file cannot be read or is none of these.
  */
-export function parseTestResults(resultPath: string, specIds: string[]): TestResultSummary {
+export function readTestReport(resultPath: string): TestReport {
+  const text = readFileSync(resultPath, 'utf-8');
+  if (text.trimStart().startsWith('<')) return { format: 'junit', cases: readJUnit(text) };
   let report: FrameworkResultFile;
   try {
-    const text = readFileSync(resultPath, 'utf-8');
-    if (text.trimStart().startsWith('<')) return parseJUnit(text, specIds);
     report = JSON.parse(text) as FrameworkResultFile;
+  } catch {
+    // Not one JSON value: the parse stopped at the end of the first line of a stream of events.
+    return { format: 'go', cases: readGoTestEvents(text) };
+  }
+  const cases: TestCaseResult[] = [];
+  for (const suite of report.testResults ?? []) {
+    cases.push({ file: suite.name ?? '', passed: suite.status === 'passed' });
+    for (const assertion of suite.assertionResults ?? []) {
+      cases.push({ file: suite.name ?? '', name: assertion.fullName ?? '', passed: assertion.status === 'passed' });
+    }
+  }
+  return { format: 'json', cases };
+}
+
+/** The final events (`pass`, `fail`, `skip`) of the tests in the output of `go test -json`; the events of a package have no `Test` */
+function readGoTestEvents(text: string): TestCaseResult[] {
+  const cases: TestCaseResult[] = [];
+  let events = 0;
+  for (const line of text.split('\n')) {
+    if (line.trim() === '') continue;
+    const event = JSON.parse(line) as GoTestEvent;
+    if (typeof event?.Action !== 'string') throw new Error('Not an event of go test -json');
+    events++;
+    if (typeof event.Test !== 'string' || !['pass', 'fail', 'skip'].includes(event.Action)) continue;
+    const result: TestCaseResult = { name: event.Test, passed: event.Action === 'pass' };
+    if (typeof event.Package === 'string') result.suite = event.Package;
+    cases.push(result);
+  }
+  if (events === 0) throw new Error('No event of go test -json');
+  return cases;
+}
+
+/**
+ * The key of a test case name of JUnit or `go test -json` that the function name of a test gives: the runner's decorations
+ * (parameters, subtests, the module path) and the `test_` prefix removed. A single underscore belongs to the ID; only a double
+ * underscore starts a description.
+ */
+function testKey(name: string): string {
+  const fn = name.split(/[\s/[]/, 1)[0].split('::').at(-1)!;
+  return fn.replace(/^test_/i, '').toLowerCase();
+}
+
+/**
+ * Test result parsing: read the framework's report (`readTestReport`) and classify each spec ID.
+ * A report that cannot be read or parsed is reported as not found rather than as
+ * a pass, so a missing report never looks like a green run.
+ *
+ * A result of Vitest and Jest names the IDs in its title (and a result of a whole file, in the file name). A test case of JUnit and
+ * `go test -json` names the ID that its function name spells (`test_fr_001`, `Test_FR_001__ok`); a name that spells none (a title of
+ * node:test or bats, `FR-001 stores the order`) names the IDs in it as a title does. A name that spells two IDs (`FR-001` and
+ * `FR_001`) names neither.
+ */
+export function parseTestResults(resultPath: string, specIds: string[]): TestResultSummary {
+  let report: TestReport;
+  try {
+    report = readTestReport(resultPath);
   } catch {
     return { found: false, passed: [], failed: [], notFound: [...specIds] };
   }
 
-  const passed: string[] = [];
-  const failed: string[] = [];
-  const notFound: string[] = [];
-
-  for (const specId of specIds) {
-    let seen = false;
-    let allPassed = true;
-    const inFileName = new RegExp(specIdInFileNameSource(specId));
-    const inTitle = new RegExp(specIdInTitleSource(specId));
-
-    for (const suite of report.testResults ?? []) {
-      if (inFileName.test(suite.name ?? '')) {
-        seen = true;
-        if (suite.status !== 'passed') allPassed = false;
-      }
-      for (const assertion of suite.assertionResults ?? []) {
-        if (inTitle.test(assertion.fullName ?? '')) {
-          seen = true;
-          if (assertion.status !== 'passed') allPassed = false;
-        }
-      }
-    }
-
-    if (!seen) notFound.push(specId);
-    else if (allPassed) passed.push(specId);
-    else failed.push(specId);
+  const patterns = specIds.map(id => ({
+    id,
+    inFileName: new RegExp(specIdInFileNameSource(id)),
+    inTitle: new RegExp(specIdInTitleSource(id)),
+  }));
+  const keys = new Map<string, string | null>();
+  for (const id of new Set(specIds)) {
+    const key = id.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+    keys.set(key, keys.has(key) ? null : id);
   }
+  const inTitle = (name: string) => patterns.filter(p => p.inTitle.test(name)).map(p => p.id);
+  const named = (result: TestCaseResult): string[] => {
+    if (result.name === undefined) return patterns.filter(p => p.inFileName.test(result.file ?? '')).map(p => p.id);
+    if (report.format === 'json') return inTitle(result.name);
+    const key = testKey(result.name);
+    const short = key.replace(/__.+$/, '');
+    if (keys.has(key)) return keys.get(key) === null ? [] : [keys.get(key)!];
+    if (keys.has(short)) return keys.get(short) === null ? [] : [keys.get(short)!];
+    return inTitle(result.name);
+  };
 
-  return { found: true, passed, failed, notFound };
+  const outcomes = new Map<string, boolean>();
+  for (const result of report.cases) {
+    for (const id of named(result)) outcomes.set(id, (outcomes.get(id) ?? true) && result.passed);
+  }
+  return {
+    found: true,
+    passed: specIds.filter(id => outcomes.get(id) === true),
+    failed: specIds.filter(id => outcomes.get(id) === false),
+    notFound: specIds.filter(id => !outcomes.has(id)),
+  };
 }
 
 /**
