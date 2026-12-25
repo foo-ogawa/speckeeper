@@ -4,17 +4,33 @@
  * - `ssot_text`: a text field of an SSOT Instance, `<!--@embedoc:ssot_text id="TX-1" field="statement"-->`.
  * - `test_example`: the lines of a region of a test file, `<!--@embedoc:test_example file="test/example.test.ts" region="basic-usage"-->`.
  *
- * embedoc's `defineEmbed` returns its argument, so the embeds are the definitions themselves and embedoc is not loaded at run time:
- * it is only the type of the definitions.
+ * embedoc's `defineEmbed` returns its argument, so the embeds are the definitions themselves and embedoc is needed neither at run time nor for
+ * the types (`EmbedDefinition` below).
  */
 import path from 'node:path';
-import type { EmbedDefinition } from 'embedoc';
 import type { InstanceDocument } from 'ssot-contracts';
 import { languageOf, readProjectFile } from './files.js';
 
+/**
+ * A definition of an embed as embedoc takes it (its `EmbedDefinition`), with the part of the context that the embeds here read. Written here, as
+ * the package does not depend on embedoc: an import of its type would be in the declarations of `speckeeper/embedoc`.
+ */
+// @implements DOCS-1, DOCS-7
+export interface EmbedDefinition {
+  render(ctx: {
+    /** The attributes of the marker */
+    params: Record<string, string>;
+    /** The path of the document */
+    filePath: string;
+    markdown: { codeBlock(code: string, language?: string): string };
+  }): Promise<{ content: string }>;
+}
+
 /** The Instances of each root (the folder of ssot.config.yaml) by ID, read once per process for all the markers of a build */
+// @implements DOCS-1
 const instancesByRoot = new Map<string, Promise<Map<string, InstanceDocument>>>();
 
+// @implements DOCS-1
 function instancesOf(root: string): Promise<Map<string, InstanceDocument>> {
   let instances = instancesByRoot.get(root);
   if (instances === undefined) {
@@ -26,6 +42,7 @@ function instancesOf(root: string): Promise<Map<string, InstanceDocument>> {
   return instances;
 }
 
+// @implements DOCS-1
 async function readInstances(root: string): Promise<Map<string, InstanceDocument>> {
   const { directorySource, loadInstances } = await import('ssot-contracts');
   const byId = new Map<string, InstanceDocument>();
@@ -40,6 +57,7 @@ async function readInstances(root: string): Promise<Map<string, InstanceDocument
  * The field `field` of the Instance whose ID is `id`, below `root` (default `.`, relative to the working directory). Without `field`,
  * the text of an explanation (`speckeeper.explanation`) and the statement of any other Instance.
  */
+// @implements DOCS-1, DOCS-2
 export const ssotText: EmbedDefinition = {
   async render(ctx) {
     const id = ctx.params['id'];
@@ -62,12 +80,14 @@ export const ssotText: EmbedDefinition = {
 };
 
 /** A line `// #region <name>`, `# #region <name>`, `// #endregion` or `# #endregion` */
+// @implements DOCS-7
 const REGION_MARK = /^\s*(?:\/\/|#)\s*#(region|endregion)\b\s*(.*?)\s*$/;
 
 /**
  * The lines between `#region <region>` and the `#endregion` that closes it, without these two lines. A region may hold other regions;
  * their lines are part of it.
  */
+// @implements DOCS-7
 function regionLines(content: string, region: string, fail: (problem: string) => Error): string[] {
   const open: boolean[] = [];
   let lines: string[] | undefined;
@@ -97,6 +117,7 @@ function regionLines(content: string, region: string, fail: (problem: string) =>
 }
 
 /** The lines without the indentation that all the lines that are not blank have */
+// @implements DOCS-7
 function dedent(lines: string[]): string[] {
   let common: string | undefined;
   for (const line of lines) {
@@ -112,6 +133,7 @@ function dedent(lines: string[]): string[] {
  * The lines of the region `region` of the file `file` (relative to the working directory), as a code block of the language of the file
  * without their common indentation; with `fence="none"`, as they are written (a document that a test reads, which may hold code blocks).
  */
+// @implements DOCS-7
 export const testExample: EmbedDefinition = {
   async render(ctx) {
     const file = ctx.params['file'];

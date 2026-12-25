@@ -11,16 +11,22 @@
  * are in its fragment, and the comments before them, or between them, lead it.
  */
 import { OPENING_BRACKETS, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, type Lexed, type SourceComment } from './common.js';
-import type { Fragment, FragmentScanner } from './types.js';
+import type { Fragment, FragmentScanner, ScanOptions } from './types.js';
 
 /** The openings of a doc comment: `///` (not `////`), `//!`, `/**` (not `/***` nor the empty `/**\/`) and `/*!` */
+// @implements FRAG-5
 const DOC_COMMENT = /^\/\/(?:\/(?!\/)|!)|^\/\*(?:\*(?![*/])|!)/;
 
+// @implements FRAG-5
 const IDENT = 0;
+// @implements FRAG-5
 const LIFETIME = 1;
+// @implements FRAG-5
 const LITERAL = 2;
+// @implements FRAG-5
 const PUNCT = 3;
 
+// @implements FRAG-5
 interface Token {
   type: typeof IDENT | typeof LIFETIME | typeof LITERAL | typeof PUNCT;
   /** The identifier (a raw identifier keeps its `r#`), the lifetime, the punctuation character, or the literal's source */
@@ -32,26 +38,35 @@ interface Token {
   end: number;
 }
 
+// @implements FRAG-5
 const ASCII_IDENT_START = /[A-Za-z_]/;
+// @implements FRAG-5
 const ASCII_IDENT_PART = /[A-Za-z0-9_]/;
+// @implements FRAG-5
 const IDENT_START = /[\p{XID_Start}_]/u;
+// @implements FRAG-5
 const IDENT_PART = /\p{XID_Continue}/u;
 
 /** The keywords of the items that are declarations named by the identifier after the keyword (impl, static and macros are named otherwise) */
+// @implements FRAG-5
 const DECLARATIONS = new Set(['fn', 'struct', 'enum', 'union', 'trait', 'const', 'type']);
 /** The words that begin a function pointer type (`fn(u8)`, `unsafe extern "C" fn()`, `for<'a> fn(&'a u8)`), which is not a path */
+// @implements FRAG-5
 const FUNCTION_TYPE_WORDS = new Set(['fn', 'unsafe', 'extern', 'for']);
 
+// @implements FRAG-5
 function isIdentStart(c: string | undefined): boolean {
   if (c === undefined) return false;
   return c < '\x80' ? ASCII_IDENT_START.test(c) : IDENT_START.test(c);
 }
 
+// @implements FRAG-5
 function isIdentPart(c: string | undefined): boolean {
   if (c === undefined) return false;
   return c < '\x80' ? ASCII_IDENT_PART.test(c) : IDENT_PART.test(c);
 }
 
+// @implements FRAG-5
 function lex(s: string): Lexed<Token> {
   const tokens: Token[] = [];
   const comments: SourceComment[] = [];
@@ -210,6 +225,7 @@ function lex(s: string): Lexed<Token> {
 }
 
 /** Where the items being read are: the module path that prefixes their names, the type whose methods they are, and `#[cfg(test)]` */
+// @implements FRAG-5
 interface Scope {
   /** `module::` for the items of `mod module { … }`, empty at the top of the file */
   path: string;
@@ -219,10 +235,12 @@ interface Scope {
   testOnly: boolean;
 }
 
+// @implements FRAG-5
 export const rustScanner: FragmentScanner = {
   language: 'rust',
-  scan(content: string, options: { test: boolean }): Fragment[] {
+  scan(content: string, options: ScanOptions): Fragment[] {
     const lexed = lex(content);
+    options.comments?.push(...lexed.comments);
     const { tokens, match } = lexed;
     const fragments: Fragment[] = [];
     const count = tokens.length;

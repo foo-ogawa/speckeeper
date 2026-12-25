@@ -19,14 +19,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import process from "node:process";
 
+// @implements DEPLOYABILITY-013
 const RANK = ["info", "low", "moderate", "high", "critical"];
 
+// @implements DEPLOYABILITY-013
 const option = (name) => {
   const at = process.argv.indexOf(name);
   return at === -1 ? undefined : process.argv[at + 1];
 };
 
+// @implements DEPLOYABILITY-013
 const threshold = RANK.indexOf(option("--level") ?? "moderate");
+// @implements DEPLOYABILITY-013
 if (threshold === -1) throw new Error(`unknown --level: ${option("--level")}`);
 
 // Every lockfile in the repository. `git ls-files` keeps the set in step with the repository —
@@ -34,6 +38,7 @@ if (threshold === -1) throw new Error(`unknown --level: ${option("--level")}`);
 // same listing (`dirname` of a root lockfile is "."), rather than being prepended: a repository
 // whose npm tree sits in a subdirectory has no root lockfile at all, and `npm audit` run at such
 // a root walks UP out of the checkout and reports whatever tree it finds above it.
+// @implements DEPLOYABILITY-013
 const trees = execFileSync("git", ["ls-files", "*package-lock.json"], { encoding: "utf8" })
   .split("\n")
   .filter(Boolean)
@@ -41,7 +46,9 @@ const trees = execFileSync("git", ["ls-files", "*package-lock.json"], { encoding
 
 // Read the lockfiles rather than an install: the fix rewrites them, while node_modules still
 // holds the tree from before it.
+// @implements DEPLOYABILITY-013
 const found = new Map();
+// @implements DEPLOYABILITY-013
 for (const tree of trees) {
   let raw;
   try {
@@ -73,7 +80,9 @@ for (const tree of trees) {
   }
 }
 
+// @implements DEPLOYABILITY-013
 const against = option("--against");
+// @implements DEPLOYABILITY-013
 if (!against) {
   process.stdout.write([...found.values()].sort().map((line) => `${line}\n`).join(""));
   process.exit(0);
@@ -81,24 +90,31 @@ if (!against) {
 
 // An advisory is identified by its id and the tree it sits in, never by the whole line: an
 // upstream title edit must not read as a new finding.
+// @implements DEPLOYABILITY-013
 const baseline = new Set(
   readFileSync(against, "utf8")
     .split("\n")
     .filter(Boolean)
     .map((line) => line.split("\t").slice(0, 2).join("\t")),
 );
+// @implements DEPLOYABILITY-013
 const introduced = [...found].filter(([key]) => !baseline.has(key)).map(([, line]) => line);
+// @implements DEPLOYABILITY-013
 const surviving = [...found].filter(([key]) => baseline.has(key)).map(([, line]) => line).sort();
 
+// @implements DEPLOYABILITY-013
 const residual = option("--residual");
+// @implements DEPLOYABILITY-013
 if (residual) writeFileSync(residual, surviving.length ? asMarkdown(surviving) : "");
 
+// @implements DEPLOYABILITY-013
 if (introduced.length) {
   const report = ["::error::the lockfile fix pulled in advisories that were not there before it ran", ...introduced.sort()];
   process.stdout.write(report.map((line) => `${line}\n`).join(""));
   process.exit(1);
 }
 
+// @implements DEPLOYABILITY-013
 function asMarkdown(lines) {
   return [
     "",

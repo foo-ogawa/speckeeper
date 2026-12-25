@@ -4,8 +4,10 @@
  * When installed, types are structurally identical to `agent-contracts-analyzer`.
  */
 
+// @implements IMPACT-704
 export type PropagationDirection = 'forward' | 'backward' | 'both';
 
+// @implements IMPACT-704
 export interface SymbolAnchor {
   symbolId: string;
   filePath: string;
@@ -13,6 +15,7 @@ export interface SymbolAnchor {
   endLine: number;
 }
 
+// @implements IMPACT-704
 export interface ExternalEvidence {
   kind: string;
   detail: string;
@@ -23,6 +26,7 @@ export interface ExternalEvidence {
   llmConfidence?: number;
 }
 
+// @implements IMPACT-704
 export interface ExternalEdge {
   from: string;
   to: string;
@@ -33,6 +37,7 @@ export interface ExternalEdge {
   evidence?: ExternalEvidence[];
 }
 
+// @implements IMPACT-704
 export interface AnchorMapping {
   domainId: string;
   filePaths: string[];
@@ -41,6 +46,7 @@ export interface AnchorMapping {
   artifactId?: string;
 }
 
+// @implements IMPACT-704
 export interface ExternalInsight {
   source: string;
   sourceVersion?: string;
@@ -49,6 +55,7 @@ export interface ExternalInsight {
   anchorMapping?: AnchorMapping[];
 }
 
+// @implements IMPACT-704
 export interface InsightQuery {
   projectRoot: string;
   changedFiles?: string[];
@@ -59,6 +66,7 @@ export interface InsightQuery {
   };
 }
 
+// @implements IMPACT-704
 export interface InsightProvider {
   readonly name: string;
   provide(query: InsightQuery): Promise<ExternalInsight>;

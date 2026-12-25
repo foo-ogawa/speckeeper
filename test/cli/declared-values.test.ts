@@ -27,8 +27,8 @@ interface ValueSchema {
 interface Declared {
   name: string;
   required?: boolean;
+  repeatable?: boolean;
   variadic?: boolean;
-  file?: { exists?: boolean };
   schema?: ValueSchema;
 }
 
@@ -66,9 +66,9 @@ function cases(): Case[] {
     const fill = (index: number, value: string): string[] =>
       args.flatMap((a, i) => (i === index ? [value] : a.required ? [a.schema?.enum?.[0] ?? 'x'] : []));
     const exit = command.exits['2'] !== undefined ? 2 : 1;
-    // The other required options; a file that must exist is named by one that does
+    // The other required options
     const required = (tested: Declared): string[] =>
-      (command.options ?? []).flatMap(o => (o.required && o !== tested ? [`--${o.name}`, o.file?.exists ? 'package.json' : 'x'] : []));
+      (command.options ?? []).flatMap(o => (o.required && o !== tested ? [`--${o.name}`, 'x'] : []));
 
     const restricted = (schema: ValueSchema | undefined): ValueSchema | undefined => {
       const values = schema?.items ?? schema;
@@ -114,12 +114,13 @@ class Exited extends Error {
   }
 }
 
-/** Parses an invocation with handlers that only record that they ran */
-async function invoke(argv: string[]): Promise<{ ran: string[]; exit?: number; stderr: string }> {
+/** Parses an invocation with handlers that only record that they ran, and the options the last one was given */
+async function invoke(argv: string[]): Promise<{ ran: string[]; options?: unknown; exit?: number; stderr: string }> {
   const ran: string[] = [];
+  let options: unknown;
   const handlers = new Proxy({}, {
     // The program resolves the handlers, so the proxy must not look like a promise (no `then`)
-    get: (_target, name) => (name === 'then' ? undefined : async () => { ran.push(String(name)); }),
+    get: (_target, name) => (name === 'then' ? undefined : async (...args: unknown[]) => { ran.push(String(name)); options = args.at(-2); }),
   }) as CommandHandlers;
   const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
   vi.spyOn(process, 'exit').mockImplementation((code?: string | number | null) => {
@@ -127,7 +128,7 @@ async function invoke(argv: string[]): Promise<{ ran: string[]; exit?: number; s
   });
   try {
     await createProgram(handlers, '0.0.0', { onUsageError: endInvalidArguments }).parse(['node', 'speckeeper', ...argv]);
-    return { ran, stderr: stderr.mock.calls.map(c => String(c[0])).join('') };
+    return { ran, options, stderr: stderr.mock.calls.map(c => String(c[0])).join('') };
   } catch (error) {
     if (!(error instanceof Exited)) throw error;
     return { ran, exit: error.code, stderr: stderr.mock.calls.map(c => String(c[0])).join('') };
@@ -136,6 +137,7 @@ async function invoke(argv: string[]): Promise<{ ran: string[]; exit?: number; s
   }
 }
 
+// @verifies TESTABILITY-014-02, CHECK-602-02
 describe('values the project decides', () => {
   it.each([
     [['check', 'annotation'], 'the type of a configured source, such as the built-in annotation'],
@@ -148,6 +150,7 @@ describe('values the project decides', () => {
   });
 });
 
+// @verifies COMMON-113-01
 describe('options the contract does not declare', () => {
   it.each([
     [['build', '--watch']],
@@ -162,6 +165,7 @@ describe('options the contract does not declare', () => {
   });
 });
 
+// @verifies COMMON-113-01, CONFIG-2
 describe('invocations that leave out or combine what the contract constrains', () => {
   it.each([
     [['ssot', 'resolve']],
@@ -174,8 +178,10 @@ describe('invocations that leave out or combine what the contract constrains', (
     expect(JSON.parse(result.stderr)).toEqual({ errors: [{ code: 'usage', message: expect.any(String) }] });
   });
 
-  it('extract without a command ID ends with exit 2', async () => {
-    expect((await invoke(['extract'])).exit).toBe(2);
+  it('extract without a command ID ends with exit 2 and its own JSON', async () => {
+    const result = await invoke(['extract']);
+    expect(result.exit).toBe(2);
+    expect(result.stderr).toBe('{"code":"INVALID_ARGS","message":"Specify command IDs or use --all"}\n');
   });
 
   it('insights --config is relative to --project-root, not to the working directory', async () => {
@@ -185,6 +191,7 @@ describe('invocations that leave out or combine what the contract constrains', (
   });
 });
 
+// @verifies TESTABILITY-014-02
 describe('TESTABILITY-014: every value the contract restricts is checked before the command runs', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -232,28 +239,39 @@ function speckeeper(args: string[], options: { cwd?: string; input?: string } = 
 
 const impactJson = JSON.stringify({ target: 'FR-100', targetType: 'functional-requirement', impactedNodes: [] });
 
+// @verifies COMMON-113-01
 describe('several values after one repeated option', () => {
-  it.each([
-    [['review', '--dry-run', '--check', 'a', 'b'], '--check', 1],
-    [['review', 'rebaseline', '--reason', 'r', '--target=a', 'b'], '--target', 1],
-    [['ssot', 'validate', '-c', 'a', 'b'], '--contract', 2],
-    [['ssot', 'impact', '--target', 'x:y', '--relation', 'a', 'b'], '--relation', 2],
-  ])('%j is rejected, not run without the second value, and says how to repeat the option', (argv, option, exit) => {
-    const result = speckeeper(argv);
-    expect(result.status).toBe(exit);
-    expect(result.stdout).toBe('');
-    expect(result.stderr).toBe(
-      `error: too many arguments\n${option} takes one value each time; repeat it for more values: ${option} <value> ${option} <value>\n`,
-    );
-  }, 150_000);
+  const repeated = contractCommands.flatMap(([id, command]) =>
+    (command.options ?? []).filter(o => o.repeatable).map(o => {
+      const required = (command.options ?? []).flatMap(other => (other.required && other !== o ? [`--${other.name}`, 'x'] : []));
+      return [`${id} --${o.name}`, o.name, [...id.split('.'), ...required, `--${o.name}`]] as const;
+    }),
+  );
 
-  it('an argument too many without a repeated option gets no hint', () => {
-    const result = speckeeper(['lint', 'extra']);
+  it('the contract declares the repeated options the cases cover', () => {
+    expect(repeated.map(([title]) => title)).toEqual([
+      'review --check', 'review --target', 'review.rebaseline --check', 'review.rebaseline --target',
+      'ssot.validate --contract', 'ssot.generate --renderer', 'ssot.impact --relation',
+    ]);
+  });
+
+  it.each(repeated)('%s takes the values that follow it, and those of each time it is given', async (_title, name, argv) => {
+    for (const values of [['a', 'b', `--${name}`, 'c'], ['a', `--${name}`, 'b', `--${name}`, 'c']]) {
+      const result = await invoke([...argv, ...values]);
+      expect(result.exit, result.stderr).toBeUndefined();
+      expect(result.options).toMatchObject({ [name]: ['a', 'b', 'c'] });
+    }
+  });
+
+  it('a value written after = takes no value that follows it', async () => {
+    const result = await invoke(['review', '--target=a', 'b']);
+    expect(result.ran).toEqual([]);
+    expect(result.exit).toBe(1);
     expect(result.stderr).toBe('error: too many arguments\n');
-    expect(result.status).toBe(1);
-  }, 150_000);
+  });
 });
 
+// @verifies TESTABILITY-014-02
 describe('TESTABILITY-014: the CLI rejects a value outside what the contract declares', () => {
   it('TESTABILITY-014-02 impact --depth abc ends with exit 1 and names --depth', () => {
     const result = speckeeper(['impact', 'FR-100', '--depth', 'abc']);

@@ -10,6 +10,7 @@ import {
 } from "../agents/index.js";
 import type { AuditConfig, AuditOptions } from "../agents/index.js";
 
+// @implements LLM-1103
 export interface CommandProposeAcceptanceCriteriaOptions {
   config?: string;
   adapter?: string;
@@ -21,6 +22,7 @@ export interface CommandProposeAcceptanceCriteriaOptions {
   logFile?: string;
 }
 
+// @implements LLM-1103
 export async function commandProposeAcceptanceCriteria(
   specIds: string[],
   opts: CommandProposeAcceptanceCriteriaOptions,

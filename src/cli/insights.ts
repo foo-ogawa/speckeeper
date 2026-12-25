@@ -6,12 +6,14 @@
 
 import { createSpeckeeperInsightProvider } from '../external/insight-provider.js';
 
+// @implements IMPACT-704
 export interface InsightsCommandOptions {
   format?: string;
   projectRoot?: string;
   config?: string;
 }
 
+// @implements IMPACT-704
 export async function insightsCommand(options: InsightsCommandOptions): Promise<void> {
   const projectRoot = options.projectRoot ?? process.cwd();
 

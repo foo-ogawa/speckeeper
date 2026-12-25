@@ -9,6 +9,7 @@ import type { Phase } from './common.js';
  * Export Context
  * Context information passed to exporter functions
  */
+// @implements BUILD-300
 export interface ExportContext {
   /** Access to all models (MetaModelRegistry type, using unknown to avoid circular references) */
   registry: unknown;
@@ -24,6 +25,7 @@ export interface ExportContext {
  * Lint Context
  * Context information passed to lint functions
  */
+// @implements LINT-402
 export interface LintContext {
   /** Access to all models (MetaModelRegistry type) */
   registry: unknown;
@@ -37,6 +39,7 @@ export interface LintContext {
  * Check Context
  * Context information passed to external SSOT check functions
  */
+// @implements CHECK-603
 export interface CheckContext {
   /** Access to all models (MetaModelRegistry type) */
   registry: unknown;
@@ -49,6 +52,7 @@ export interface CheckContext {
 /**
  * Lint Issue
  */
+// @implements LINT-402
 export interface LintIssue {
   /** Issue message */
   message: string;
@@ -61,6 +65,7 @@ export interface LintIssue {
 /**
  * Check Result
  */
+// @implements CHECK-603
 export interface CheckResult {
   /** Whether successful */
   success: boolean;
@@ -70,6 +75,7 @@ export interface CheckResult {
   warnings: CheckWarning[];
 }
 
+// @implements CHECK-603
 export interface CheckError {
   /** Error message */
   message: string;
@@ -79,6 +85,7 @@ export interface CheckError {
   externalRef?: string;
 }
 
+// @implements CHECK-603
 export interface CheckWarning {
   /** Warning message */
   message: string;
@@ -93,6 +100,7 @@ export interface CheckWarning {
 /**
  * Markdown Exporter
  */
+// @implements BUILD-300
 export interface MarkdownExporter<T> {
   /** Single document generation */
   single: (model: T, context: ExportContext) => string;
@@ -107,6 +115,7 @@ export interface MarkdownExporter<T> {
 /**
  * Mermaid Diagram Exporter
  */
+// @implements BUILD-300
 export interface MermaidExporter<T> {
   /** Diagram type */
   diagramType: 'flowchart' | 'sequenceDiagram' | 'erDiagram' | 'stateDiagram' | 'C4Context' | 'C4Container' | 'C4Component' | 'custom';
@@ -121,6 +130,7 @@ export interface MermaidExporter<T> {
 /**
  * JSON Schema Exporter Settings
  */
+// @implements BUILD-300
 export interface JsonSchemaExporter {
   /** Enabled */
   enabled: boolean;
@@ -135,6 +145,7 @@ export interface JsonSchemaExporter {
 /**
  * Lint Rule
  */
+// @implements LINT-402
 export interface LintRule<T> {
   /** Rule ID */
   id: string;
@@ -153,6 +164,7 @@ export interface LintRule<T> {
 /**
  * External SSOT Checker
  */
+// @implements CHECK-603
 export interface ExternalChecker<T> {
   /** External SSOT type to check */
   targetType: 'openapi' | 'ddl' | 'iac' | 'custom';
@@ -169,6 +181,7 @@ export interface ExternalChecker<T> {
 /**
  * Inter-model Reference Definition (for traceability)
  */
+// @implements IMPACT-701
 export interface ReferenceDefinition {
   /** Field name with reference */
   field: string;
@@ -188,6 +201,7 @@ export interface ReferenceDefinition {
  * Model Definition
  * Interface for users to define new entities
  */
+// @implements COMMON-104
 export interface ModelDefinition<T extends z.ZodTypeAny = z.ZodTypeAny> {
   /** Model unique identifier (kebab-case recommended) */
   id: string;
@@ -236,6 +250,7 @@ export interface ModelDefinition<T extends z.ZodTypeAny = z.ZodTypeAny> {
  * Meta Model Registry
  * Manages registered model definitions and model instances
  */
+// @implements COMMON-104
 export interface MetaModelRegistry {
   /** Registered model definitions */
   definitions: Map<string, ModelDefinition>;
@@ -250,6 +265,7 @@ export interface MetaModelRegistry {
 /**
  * Additional settings for meta model
  */
+// @implements COMMON-104
 export interface MetaModelConfig {
   /** Custom model definitions */
   models?: ModelDefinition[];
@@ -263,6 +279,7 @@ export interface MetaModelConfig {
  * Base type for model instances
  * All model instances have an id
  */
+// @implements COMMON-101
 export interface BaseModelInstance {
   id: string;
 }
@@ -270,12 +287,14 @@ export interface BaseModelInstance {
 /**
  * Helper type for creating type-safe model definitions
  */
+// @implements COMMON-104
 export type InferModelType<T extends ModelDefinition> = z.infer<T['schema']>;
 
 // ============================================================================
 // Zod Schemas for Meta Types
 // ============================================================================
 
+// @implements IMPACT-701
 export const ReferenceDefinitionSchema = z.object({
   field: z.string(),
   targetModel: z.string(),
@@ -283,23 +302,27 @@ export const ReferenceDefinitionSchema = z.object({
   isArray: z.boolean().optional(),
 });
 
+// @implements LINT-402
 export const LintIssueSchema = z.object({
   message: z.string(),
   field: z.string().optional(),
   suggestion: z.string().optional(),
 });
 
+// @implements CHECK-603
 export const CheckErrorSchema = z.object({
   message: z.string(),
   modelId: z.string(),
   externalRef: z.string().optional(),
 });
 
+// @implements CHECK-603
 export const CheckWarningSchema = z.object({
   message: z.string(),
   modelId: z.string(),
 });
 
+// @implements CHECK-603
 export const CheckResultSchema = z.object({
   success: z.boolean(),
   errors: z.array(CheckErrorSchema),

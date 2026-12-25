@@ -57,6 +57,7 @@ function createMockConfig(models: ReturnType<typeof createMockModel>[]) {
   };
 }
 
+// @verifies COMMON-104-05, CHECK-602-01, CHECK-602-02, CHECK-602-04, CHECK-603-03, CHECK-603-04, CHECK-604-01, CHECK-604-03
 describe('COMMON-104, CHECK-602, CHECK-603: checkCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -208,5 +209,48 @@ describe('COMMON-104, CHECK-602, CHECK-603: checkCommand', () => {
 
       expect(process.exitCode).toBeUndefined();
     });
+  });
+});
+
+// @verifies TRANSPARENCY-007-01, TRANSPARENCY-007-02, TRANSPARENCY-007-03
+describe('TRANSPARENCY-007: an error of check names the spec, its file and the field', () => {
+  let logSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    process.exitCode = undefined;
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+  });
+
+  it('TRANSPARENCY-007-03 check prints the field that the message does not name, and the file of the spec', async () => {
+    const model = createMockModel({
+      externalSourcePath: 'test/fixtures/data.txt',
+      checkResult: {
+        success: false,
+        errors: [
+          { message: 'No test file is found', specId: 'SPEC-001', field: 'source.path' },
+          { message: 'Column "email" is missing', specId: 'SPEC-001', field: 'email' },
+        ],
+        warnings: [{ message: 'The file is old', specId: 'SPEC-001', field: 'source.age' }],
+      },
+    });
+    const config = createMockConfig([model]);
+    config.specs[0]!.data = [{ id: 'SPEC-001', _sourceFile: 'design/refs.yaml' }] as never;
+    mockedLoadConfig.mockResolvedValue(config as never);
+    mockedExistsSync.mockReturnValue(true);
+    mockedReadFileSync.mockReturnValue('model: test-ref\nspecs:\n  - id: SPEC-001\n' as never);
+
+    await checkCommand('all', {});
+
+    const output = logSpy.mock.calls.map(c => String(c[0])).join('\n');
+    expect(output).toContain('[SPEC-001] No test file is found\n    Field: source.path\n    File: design/refs.yaml:3');
+    expect(output).toContain('[SPEC-001] Column "email" is missing\n    File: design/refs.yaml:3');
+    expect(output).not.toContain('source.age');
+    expect(process.exitCode).toBe(1);
   });
 });

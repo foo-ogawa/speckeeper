@@ -4,10 +4,12 @@
 // self-inspection of this repository, so the configuration of each output is given here.
 import { compileBehaviors, directorySource } from 'ssot-contracts';
 
+// @implements BUILD-303
 const outputs = [
   { contracts: ['contracts'], out: 'src/ssot/generated' },
   { contracts: ['renderers/scaffold'], out: 'src/scaffold/generated', embed: ['renderers/scaffold/*.yaml'], embedText: ['renderers/scaffold/*.hbs'] },
 ];
+// @implements BUILD-303
 for (const { contracts, ...options } of outputs) {
   const source = directorySource('.', { config: { contracts, instances: [] } });
   const report = await compileBehaviors(source, { ...options, validators: true, check: process.argv.includes('--check') });

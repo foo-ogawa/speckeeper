@@ -13,10 +13,11 @@
  *    Criterion: the lines that embedoc does not write are returned.
  */
 import { describe, expect, it } from 'vitest';
-import { textOutsideEmbeds } from '../../src/core/docs-check.ts';
+import { readEmbeds } from '../../src/core/docs-check.ts';
 
-const lines = (document: string) => textOutsideEmbeds(document).map(({ line, text }) => `${line}: ${text}`);
+const lines = (document: string) => readEmbeds(document).outside.map(({ line, text }) => `${line}: ${text}`);
 
+// @verifies DOCS-5-01
 describe('the text outside the marker blocks', () => {
   it('passes a document of headings, blank lines and marker blocks', () => {
     const document = [
@@ -114,7 +115,7 @@ describe('the text outside the marker blocks', () => {
   it('reads the markers of the comment style of the target', () => {
     const document = ['// @embedoc:ssot_text id="TX-1"', 'The order is stored.', '// @embedoc:end', 'Written by hand.', '<!--@embedoc:end-->'].join('\n');
 
-    expect(textOutsideEmbeds(document, { start: '//', end: '' }).map(({ line }) => line)).toEqual([4, 5]);
+    expect(readEmbeds(document, { start: '//', end: '' }).outside.map(({ line }) => line)).toEqual([4, 5]);
     // The same document with the HTML markers of Markdown has no block.
     expect(lines(document)).toHaveLength(5);
   });

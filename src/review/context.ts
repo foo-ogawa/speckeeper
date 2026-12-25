@@ -2,10 +2,13 @@
  * Context providers: build the context of one target's packet.
  */
 import YAML from 'yaml';
-import { compareStrings, traverseReferenceGraph, type ReachedSpec, type ReferenceGraphEdge } from '../core/model.js';
+import { compareStrings, traverseReferenceGraph, type ReachedSpec, type ReferenceGraph, type ReferenceGraphEdge } from '../core/model.js';
 import type { TracedFragment } from '../core/ssot-inventory.js';
-import type { ContextProvider, ContextResult, ReviewRegistry, ReviewTarget } from './types.js';
+import { REQUIREMENT_CONTRACTS } from '../core/ssot-names.js';
+import { partKey } from './packet.js';
+import type { ContextPart, ContextProvider, ContextResult, ReviewRegistry, ReviewTarget } from './types.js';
 
+// @implements REVIEW-1201
 export interface RelationsContextOptions {
   /** Relations to follow from the target's specs. Default 1 */
   depth?: number;
@@ -22,6 +25,7 @@ export interface RelationsContextOptions {
  * The specs are found with the traversal impact uses (both directions), so the
  * set of specs whose change makes a record stale is the set impact reports.
  */
+// @implements REVIEW-1201
 export function relationsContext(options: RelationsContextOptions = {}): ContextProvider {
   const depth = options.depth ?? 1;
   const { relationTypes, edgeFilter } = options;
@@ -70,18 +74,32 @@ export function relationsContext(options: RelationsContextOptions = {}): Context
 
 /**
  * The built-in `ssot-trace` context: each spec of the target (an SSOT Instance, as YAML), with the fragments of the sources whose
- * `@implements` names it and the tests whose `@verifies` names it or one of its acceptance criteria, each with its file, its lines and its
- * text. The text is in the body, so a change of a fragment changes the packet hash and makes the record stale.
+ * annotation `implements` names it and the tests whose annotation `verifies` names it or one of its acceptance criteria, each with its file, its name and its
+ * text. The text is in the body, so a change of a fragment changes the packet hash and makes the record stale; each fragment is an input of its
+ * own, named with the item that it is tied to, with the relations from that item to its requirements.
  */
+// @implements REVIEW-1214, REVIEW-1215
 export function ssotTraceContext(): ContextProvider {
   return {
     id: 'ssot-trace',
     build(target: ReviewTarget, registry: ReviewRegistry): ContextResult {
-      const shown = (fragment: TracedFragment) => ({
-        location: `${fragment.path}:${fragment.line}-${fragment.endLine}`,
-        name: fragment.name,
-        text: fragment.text,
-      });
+      const { fragments = [] } = registry;
+      const parts: ContextPart[] = [];
+      const paths: Record<string, ReferenceGraphEdge[]> = {};
+      const tied = (id: string, relation: 'implements' | 'verifies', found: TracedFragment[]) => {
+        const path = requirementsOf(registry.graph, id);
+        // The name tells a fragment, with its place among those of the same name: its lines change with every change above it
+        const named = new Map<string, number>();
+        return found.map(({ path: file, name: declared, text }) => {
+          const nth = (named.get(`${file}#${declared}`) ?? 0) + 1;
+          named.set(`${file}#${declared}`, nth);
+          const name = nth === 1 ? declared : `${declared} [${nth}]`;
+          const part = { path: file, name: `${name} (${relation} ${id})`, text };
+          parts.push(part);
+          if (path.length > 0) paths[partKey(part)] = path;
+          return { file, name, text };
+        });
+      };
       const body = YAML.stringify({
         target: target.specIds.map(id => {
           const spec = registry.specs.get(id) as Record<string, unknown> | undefined;
@@ -90,17 +108,35 @@ export function ssotTraceContext(): ContextProvider {
           return {
             id,
             item: spec === undefined ? null : Object.fromEntries(Object.entries(spec).filter(([key]) => key !== 'relations')),
-            implementedBy: registry.fragments.filter(f => f.implements.includes(id)).map(shown),
-            verifiedBy: registry.fragments.filter(f => f.verifies.some(v => names.has(v))).map(shown),
+            implementedBy: tied(id, 'implements', fragments.filter(f => f.implements.includes(id))),
+            verifiedBy: tied(id, 'verifies', fragments.filter(f => f.verifies.some(v => names.has(v)))),
           };
         }),
       }, { lineWidth: 0 });
-      return { body, inputs: [...target.specIds] };
+      return { body, inputs: [...target.specIds], parts, paths };
     },
   };
 }
 
+/**
+ * The relations from an item of the SSOT to the requirements that it satisfies, directly or (a decision) through the design item that it refines;
+ * none for a requirement, which its fragments name themselves
+ */
+// @implements REVIEW-1215
+function requirementsOf(graph: ReferenceGraph, id: string, seen = new Set<string>()): ReferenceGraphEdge[] {
+  const isRequirement = (spec: string) => graph.nodes.some(node => node.id === spec && REQUIREMENT_CONTRACTS.has(`speckeeper.${node.model}`));
+  if (seen.has(id) || isRequirement(id)) return [];
+  seen.add(id);
+  return graph.edges.filter(edge => edge.from === id).flatMap(edge => {
+    if (edge.type === 'satisfies') return isRequirement(edge.to) ? [edge] : [];
+    if (edge.type !== 'refines') return [];
+    const rest = requirementsOf(graph, edge.to, seen);
+    return rest.length > 0 ? [edge, ...rest] : [];
+  });
+}
+
 /** The relations from `start` to `id`, following each reached spec's `via` edge back */
+// @implements REVIEW-1201, REVIEW-1206
 function pathBack(id: string, start: string, via: Map<string, ReferenceGraphEdge>): ReferenceGraphEdge[] {
   const steps: ReferenceGraphEdge[] = [];
   for (let current = id, edge = via.get(current); edge && current !== start; edge = via.get(current)) {

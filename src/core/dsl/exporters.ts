@@ -5,11 +5,13 @@
  */
 import type { Exporter } from '../model.js';
 
+// @implements COMMON-107
 interface MetaField<T> {
   key: keyof T & string;
   label?: string;
 }
 
+// @implements COMMON-107
 interface SectionConfig<T> {
   heading: string;
   field?: keyof T & string;
@@ -17,12 +19,14 @@ interface SectionConfig<T> {
   optional?: boolean;
 }
 
+// @implements COMMON-107
 interface ColumnConfig<T> {
   key: keyof T & string;
   label?: string;
   render?: (value: unknown, spec: T) => string;
 }
 
+// @implements COMMON-107
 export interface MarkdownExporterConfig<T> {
   outputDir: string;
   single?: {
@@ -39,6 +43,7 @@ export interface MarkdownExporterConfig<T> {
 /**
  * Create a markdown exporter from declarative configuration.
  */
+// @implements COMMON-107
 export function markdownExporter<T extends { id: string }>(
   config: MarkdownExporterConfig<T>,
 ): Exporter<T> {

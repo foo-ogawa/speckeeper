@@ -33,6 +33,7 @@ paths:
           description: ok
 `;
 
+// @verifies MODEL-201-01
 describe('MODEL-201, MODEL-201-01: external SSOT paths come from the config', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;

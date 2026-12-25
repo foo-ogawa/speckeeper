@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 
 const BUNDLE_PATH = join(__dirname, "..", "..", "dist", "speckeeper.bundle.mjs");
 
+// @verifies DEPLOYABILITY-011-01, LLM-1100-03, LLM-1211-02
 describe("bundle-isolation", () => {
   let tempDir: string;
 

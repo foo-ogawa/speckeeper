@@ -38,6 +38,7 @@ function useConfig(models: Array<ReturnType<typeof createMockModel> & { ids?: st
   } as never);
 }
 
+// @verifies COMMON-104-06, COMMON-112-01
 describe('COMMON-104: newCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let errorSpy: ReturnType<typeof vi.spyOn>;

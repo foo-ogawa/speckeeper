@@ -24,6 +24,7 @@ import type {
  * - refines (lint): speckeeper → speckeeper, reference integrity + level constraint
  * - All other speckeeper↔speckeeper edges: generic reference integrity (lint)
  */
+// @implements COMMON-109, IMPACT-702
 export const EDGE_VOCABULARY: EdgeVocabularyEntry[] = [
   // check: speckeeper → external SSOT
   {
@@ -107,6 +108,7 @@ export const EDGE_VOCABULARY: EdgeVocabularyEntry[] = [
 /**
  * Well-known labels for edges between non-speckeeper nodes.
  */
+// @implements COMMON-109
 export const EXTERNAL_LABELS: EdgeVocabularyEntry[] = [
   {
     label: 'generate',
@@ -131,12 +133,15 @@ export const EXTERNAL_LABELS: EdgeVocabularyEntry[] = [
   },
 ];
 
+// @implements COMMON-109
 const ALL_VOCABULARY = [...EDGE_VOCABULARY, ...EXTERNAL_LABELS];
 
+// @implements COMMON-109
 const SORTED_VOCABULARY = [...ALL_VOCABULARY].sort(
   (a, b) => b.label.length - a.label.length,
 );
 
+// @implements COMMON-109
 const SORTED_SPECKEEPER_VOCABULARY = [...EDGE_VOCABULARY].sort(
   (a, b) => b.label.length - a.label.length,
 );
@@ -148,6 +153,7 @@ const SORTED_SPECKEEPER_VOCABULARY = [...EDGE_VOCABULARY].sort(
 /**
  * Normalise a raw edge label to its canonical vocabulary entry.
  */
+// @implements COMMON-109
 export function normalizeLabel(
   rawLabel: string | undefined,
   vocabulary: EdgeVocabularyEntry[] = SORTED_VOCABULARY,
@@ -189,8 +195,10 @@ export function normalizeLabel(
 // ---------------------------------------------------------------------------
 
 /** Known test-like node classes */
+// @implements COMMON-109
 const TEST_CLASSES = new Set(['test', 'e2e-test', 'unit-test', 'integration-test']);
 
+// @implements COMMON-109
 function isTestLikeByClass(node: MermaidNode | undefined): boolean {
   if (!node) return false;
   return node.classes.some(c => TEST_CLASSES.has(c) || c.includes('test'));
@@ -200,6 +208,7 @@ function isTestLikeByClass(node: MermaidNode | undefined): boolean {
  * Resolve raw edges to vocabulary-backed ResolvedEdges,
  * collecting diagnostics along the way.
  */
+// @implements COMMON-109, IMPACT-702
 export function resolveEdges(
   edges: MermaidEdge[],
   nodes: Map<string, MermaidNode>,
@@ -320,36 +329,10 @@ export function resolveEdges(
 }
 
 // ---------------------------------------------------------------------------
-// Category helpers
+// Category helper
 // ---------------------------------------------------------------------------
 
-export function isLintEdge(entry: EdgeVocabularyEntry): boolean {
-  return entry.category === 'lint';
-}
-
+// @implements COMMON-109, IMPACT-703
 export function isCheckEdge(entry: EdgeVocabularyEntry): boolean {
   return entry.category === 'check';
-}
-
-export function isCoverageEdge(entry: EdgeVocabularyEntry): boolean {
-  return entry.category === 'coverage';
-}
-
-export function isDriftEdge(entry: EdgeVocabularyEntry): boolean {
-  return entry.category === 'drift';
-}
-
-/**
- * Determine whether a node is test-like (by ID, label, or class).
- */
-export function isTestLikeNode(node: MermaidNode | undefined): boolean {
-  if (!node) return false;
-  if (isTestLikeByClass(node)) return true;
-  const id = node.id.toUpperCase();
-  const testIds = ['UT', 'IT', 'DUT', 'E2ET'];
-  if (testIds.includes(id)) return true;
-  if (id.includes('TEST')) return true;
-  const label = (node.label ?? '').toLowerCase();
-  if (label.includes('テスト') || label.includes('test')) return true;
-  return false;
 }

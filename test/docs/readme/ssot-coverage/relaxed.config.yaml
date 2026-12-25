@@ -1,0 +1,12 @@
+# #region relaxed
+# speckeeper.config.yaml
+ssot:
+  requireRequirementTrace:
+    enforce: false
+    reason: 既存のコードの設計を要件に結び直している途中（2026-06 まで）
+  # #endregion
+  fragments:
+    - sources: ['src/**']
+      tests: ['test/**/*.test.ts', 'scripts/*.sh']
+  testSupport:
+    - { files: ['test/total-suite.ts'], items: [DS-2] }

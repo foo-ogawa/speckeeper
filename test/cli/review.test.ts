@@ -21,7 +21,7 @@ import { resolveReviewSetup } from '../../src/review/checks.js';
 import { carryOverStatus, findingFingerprint, readRecord, writeRecord, type RecordedFinding } from '../../src/review/record.js';
 import type { HostInfo } from '../../src/review/judge.js';
 import { AdapterError } from '@aaac/runtime';
-import { runDesignLint, COMMON_LINT_RULES } from '../../src/core/design-lint.js';
+import { runDesignLint } from '../../src/core/design-lint.js';
 
 vi.mock('../../src/utils/config-loader.js', () => ({ loadConfig: vi.fn(), findConfigFile: vi.fn(() => null) }));
 
@@ -217,6 +217,7 @@ afterEach(() => {
 // Declaration
 // ============================================================================
 
+// @verifies REVIEW-1200-01, REVIEW-1200-02, REVIEW-1200-03
 describe('REVIEW-1200 review check declaration', () => {
   it('REVIEW-1200-01 plans checks declared in config review.checks and in a model\'s reviewChecks', async () => {
     useProject({
@@ -294,6 +295,7 @@ describe('REVIEW-1200 review check declaration', () => {
 // Context providers
 // ============================================================================
 
+// @verifies REVIEW-1201-01, REVIEW-1201-02
 describe('REVIEW-1201 review context provider', () => {
   it('REVIEW-1201-01 accepts an async provider and hashes the files it reports', async () => {
     writeFileSync(join(project.dir, 'glossary.md'), 'Report: a document.\n');
@@ -358,6 +360,7 @@ describe('REVIEW-1201 review context provider', () => {
 // Packet
 // ============================================================================
 
+// @verifies REVIEW-1202-01, REVIEW-1202-02, REVIEW-1202-03, RELIABILITY-017-01
 describe('RELIABILITY-017, REVIEW-1202 review packet hash', () => {
   it('REVIEW-1202-01 RELIABILITY-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is', async () => {
     writeFileSync(join(project.dir, 'prompt-lf.md'), 'Report vague criteria.\nBe brief.\n');
@@ -421,6 +424,7 @@ describe('RELIABILITY-017, REVIEW-1202 review packet hash', () => {
 // Judge execution
 // ============================================================================
 
+// @verifies REVIEW-1203-01, REVIEW-1203-02, REVIEW-1203-03, REVIEW-1203-04
 describe('REVIEW-1203 review judge execution', () => {
   it('REVIEW-1203-01 creates each adapter without tools and with an empty temporary working directory', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
@@ -515,6 +519,7 @@ describe('REVIEW-1203 review judge execution', () => {
 // Credentials
 // ============================================================================
 
+// @verifies REVIEW-1204-01, REVIEW-1204-02, REVIEW-1204-03, REVIEW-1204-04
 describe('REVIEW-1204 review credential policy', () => {
   beforeEach(() => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
@@ -578,6 +583,7 @@ describe('REVIEW-1204 review credential policy', () => {
 // Output schema
 // ============================================================================
 
+// @verifies REVIEW-1203-05, REVIEW-1203-06, REVIEW-1203-07
 describe('REVIEW-1203 a judge that does not start or answer', () => {
   it('REVIEW-1203-05 stops a judge that does not answer within the limit, keeps the records written, and exits 12', async () => {
     useProject({
@@ -648,6 +654,7 @@ describe('REVIEW-1203 a judge that does not start or answer', () => {
   });
 });
 
+// @verifies REVIEW-1210-01, REVIEW-1203-04, REVIEW-1206-02
 describe('review --emit and ingest paths, and the token estimate', () => {
   it('REVIEW-1210-01 writes and reads an absolute --emit directory where it points, not under the project', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
@@ -718,6 +725,7 @@ describe('review --emit and ingest paths, and the token estimate', () => {
   });
 });
 
+// @verifies REVIEW-1205-01, REVIEW-1205-02, REVIEW-1205-03
 describe('REVIEW-1205 review output schema', () => {
   beforeEach(() => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
@@ -755,6 +763,7 @@ describe('REVIEW-1205 review output schema', () => {
 // Incremental selection
 // ============================================================================
 
+// @verifies REVIEW-1206-01, REVIEW-1206-02, REVIEW-1206-03
 describe('REVIEW-1206 incremental review selection', () => {
   it('REVIEW-1206-01 skips an unchanged target without calling the LLM', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
@@ -856,6 +865,7 @@ describe('REVIEW-1206 incremental review selection', () => {
 // Verifier
 // ============================================================================
 
+// @verifies REVIEW-1207-01
 describe('REVIEW-1207 review verifier', () => {
   it('REVIEW-1207-01 keeps a false positive with its text, status and the verifier rationale', async () => {
     useProject({
@@ -894,6 +904,7 @@ describe('REVIEW-1207 review verifier', () => {
 // Records
 // ============================================================================
 
+// @verifies REVIEW-1207-01
 describe('REVIEW-1207 verifier verdicts across judgments', () => {
   it('REVIEW-1207-01 decides the verifier false positive again on the next judgment', async () => {
     useProject({
@@ -916,6 +927,7 @@ describe('REVIEW-1207 verifier verdicts across judgments', () => {
   });
 });
 
+// @verifies REVIEW-1213-01, REVIEW-1213-02, REVIEW-1213-03, REVIEW-1213-04
 describe('REVIEW-1213 review rules', () => {
   const rules = [
     { code: 'AC-VAGUE', severity: 'warning' as const, description: 'A criterion without a number or a decision rule' },
@@ -1011,6 +1023,7 @@ describe('REVIEW-1213 review rules', () => {
   });
 });
 
+// @verifies REVIEW-1208-01, REVIEW-1208-02, REVIEW-1208-03, REVIEW-1208-04, REVIEW-1208-05
 describe('REVIEW-1208 judgment record store', () => {
   const finding = (code: string, extra: Partial<RecordedFinding> = {}): RecordedFinding => ({
     fingerprint: findingFingerprint('c', 't', { code, severity: 'warning', message: 'm', subject: 'REQ-001' }),
@@ -1118,6 +1131,7 @@ describe('REVIEW-1208 judgment record store', () => {
 // Gate
 // ============================================================================
 
+// @verifies REVIEW-1209-01, REVIEW-1209-02, REVIEW-1209-03, REVIEW-1209-04, RELIABILITY-016-01
 describe('RELIABILITY-016, REVIEW-1209 review gate in lint', () => {
   async function gate(review: ReviewConfigInput = {}, env: Record<string, string> = {}) {
     const saved = { ...process.env };
@@ -1228,21 +1242,13 @@ describe('RELIABILITY-016, REVIEW-1209 review gate in lint', () => {
     expect(rejudge.calls.map(c => c.target)).toEqual(['REQ-001']);
     expect(readRecord(recordFile('req-verifiability', 'REQ-001'))!.judge).toEqual({ adapter: 'claude', model: 'claude-new' });
   });
-
-  it('REVIEW-1209-01 lists the review rule IDs among the common lint items', () => {
-    expect(COMMON_LINT_RULES).toMatchObject({
-      stale: 'REVIEW-001',
-      openFindings: 'REVIEW-002',
-      orphanRecord: 'REVIEW-003',
-      judgeChange: 'REVIEW-004',
-    });
-  });
 });
 
 // ============================================================================
 // Emit and ingest
 // ============================================================================
 
+// @verifies REVIEW-1210-01
 describe('REVIEW-1210 manual review emit and ingest', () => {
   it('REVIEW-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
@@ -1279,6 +1285,7 @@ describe('REVIEW-1210 manual review emit and ingest', () => {
 // Rebaseline
 // ============================================================================
 
+// @verifies REVIEW-1212-02, REVIEW-1210, REVIEW-1206
 describe('review subcommands on the command line', () => {
   it('REVIEW-1212-02 hands review rebaseline and review ingest the options written after them', async () => {
     const { createProgram } = await import('../../src/generated/program.js');
@@ -1315,6 +1322,7 @@ describe('review subcommands on the command line', () => {
   });
 });
 
+// @verifies REVIEW-1212-01, REVIEW-1212-02
 describe('REVIEW-1212 review rebaseline', () => {
   it('REVIEW-1212-01 replaces the hashes, keeps the findings, and records the change without a personal identity', async () => {
     execFileSync('git', ['init', '-q'], { cwd: project.dir });

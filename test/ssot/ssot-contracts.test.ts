@@ -27,6 +27,7 @@ const config = (): { instances: { files: string[]; contract: string }[]; generat
 const errorsOf = (report: { violations: { severity: string; behavior?: string; instance: string; kind: string }[] }) =>
   report.violations.filter((v) => v.severity === 'error').map((v) => `${v.kind}:${v.behavior ?? ''}:${v.instance}`);
 
+// @verifies SSOT-1301-01
 describe('ssot-contracts validate gives the result of speckeeper lint, check and check --coverage', { timeout: 180_000 }, () => {
   it('the design of this repository passes (exit code 0, no schema, identity, relation violation, no error)', () => {
     const { status, report } = validateReport();
@@ -46,6 +47,7 @@ describe('ssot-contracts validate gives the result of speckeeper lint, check and
   });
 });
 
+// @verifies SSOT-1301-01
 describe('the Instances, edited by hand, are kept consistent', { timeout: 180_000 }, () => {
   /** The files of ssot/instances that no binding of the configuration selects. */
   function unboundInstanceFiles(files: string[]): string[] {
@@ -139,6 +141,7 @@ function modelDrift(summaries: Record<string, unknown>[], contracts: Map<string,
   return differences;
 }
 
+// @verifies SSOT-1301-01
 describe('the list of models in the documents follows the Contracts', { timeout: 180_000 }, () => {
   const summaries = (): Record<string, unknown>[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'models', 'model-summary.yaml'), 'utf8')).map((d) => d.toJSON() as Record<string, unknown>);
 
@@ -153,6 +156,7 @@ describe('the list of models in the documents follows the Contracts', { timeout:
   });
 });
 
+// @verifies SSOT-1301-01
 describe('the files ssot-contracts generate writes are up to date', { timeout: 180_000 }, () => {
   const entityIds = (): string[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'instances', 'entity.yaml'), 'utf8')).map((d) => (d.toJSON() as { id: string }).id);
   /** A binding writes one file, and a binding with `forEach: instance` (the JSON Schemas of the entities) one for each entity. */

@@ -4,9 +4,6 @@ import {
   normalizeLabel,
   resolveEdges,
   isCheckEdge,
-  isLintEdge,
-  isDriftEdge,
-  isTestLikeNode,
 } from '../../src/scaffold/edge-vocabulary.js';
 import type { MermaidEdge, MermaidNode } from '../../src/scaffold/types.js';
 
@@ -27,6 +24,7 @@ function makeEdge(
 // Vocabulary structure
 // ---------------------------------------------------------------------------
 
+// @verifies IMPACT-702-01, IMPACT-702-05
 describe('IMPACT-702: EDGE_VOCABULARY', () => {
   it('contains verifiedBy as check category', () => {
     const entry = EDGE_VOCABULARY.find(v => v.label === 'verifiedBy');
@@ -65,6 +63,7 @@ describe('IMPACT-702: EDGE_VOCABULARY', () => {
 // Category helpers
 // ---------------------------------------------------------------------------
 
+// @verifies COMMON-109-01, IMPACT-702-01
 describe('category helpers', () => {
   it('isCheckEdge identifies check entries', () => {
     const impl = EDGE_VOCABULARY.find(v => v.label === 'implements')!;
@@ -72,22 +71,13 @@ describe('category helpers', () => {
     expect(isCheckEdge(impl)).toBe(true);
     expect(isCheckEdge(vBy)).toBe(true);
   });
-
-  it('isLintEdge identifies lint entries', () => {
-    const refines = EDGE_VOCABULARY.find(v => v.label === 'refines')!;
-    expect(isLintEdge(refines)).toBe(true);
-  });
-
-  it('isDriftEdge returns false for non-drift entries', () => {
-    const impl = EDGE_VOCABULARY.find(v => v.label === 'implements')!;
-    expect(isDriftEdge(impl)).toBe(false);
-  });
 });
 
 // ---------------------------------------------------------------------------
 // Label normalisation
 // ---------------------------------------------------------------------------
 
+// @verifies COMMON-109-01
 describe('normalizeLabel', () => {
   it('matches exact vocabulary label', () => {
     const result = normalizeLabel('verifiedBy');
@@ -116,6 +106,7 @@ describe('normalizeLabel', () => {
 // Edge resolution with diagnostics
 // ---------------------------------------------------------------------------
 
+// @verifies COMMON-109-01, IMPACT-702-02, IMPACT-702-03, IMPACT-702-04
 describe('resolveEdges', () => {
   it('resolves known label between speckeeper nodes', () => {
     const nodes = new Map<string, MermaidNode>();
@@ -192,6 +183,30 @@ describe('resolveEdges', () => {
     expect(targetWarning).toBeUndefined();
   });
 
+  it.each<[string, MermaidNode, boolean]>([
+    ['with the class test', makeNode('N', ['test']), false],
+    ['with the class e2e-test', makeNode('N', ['e2e-test']), false],
+    ['with the ID UT', makeNode('UT', []), false],
+    ['with an ID that contains TEST', makeNode('MYTEST', []), false],
+    ['with test in its label', makeNode('X', [], 'Unit test'), false],
+    ['of an API', makeNode('API', ['openapi'], 'OpenAPI spec'), true],
+    ['of implementation code', makeNode('IMPL', ['code'], 'Implementation'), true],
+  ])('checks that the verifiedBy target is a test: a node %s', (_case, target, warns) => {
+    const nodes = new Map<string, MermaidNode>([['FR', makeNode('FR', ['speckeeper'])], [target.id, target]]);
+
+    const { diagnostics } = resolveEdges([makeEdge('FR', target.id, 'verifiedBy')], nodes, 'speckeeper');
+
+    expect(diagnostics.map(d => d.message)).toEqual(
+      warns ? [`"verifiedBy" target "${target.id}" does not appear to be a test node; verifiedBy is intended for test targets`] : [],
+    );
+  });
+
+  it('does not check a verifiedBy target that no node declares', () => {
+    const nodes = new Map<string, MermaidNode>([['FR', makeNode('FR', ['speckeeper'])]]);
+
+    expect(resolveEdges([makeEdge('FR', 'API', 'verifiedBy')], nodes, 'speckeeper').diagnostics).toEqual([]);
+  });
+
   it('IMPACT-702-04 resolves both an implements and a verifiedBy edge of one source node', () => {
     const nodes = new Map<string, MermaidNode>();
     nodes.set('FR', makeNode('FR', ['speckeeper']));
@@ -219,9 +234,6 @@ describe('resolveEdges', () => {
 
     // The direction the label now carries: the test is the source, the code under
     // test is the target. Neither end is a speckeeper node.
-    expect(isTestLikeNode(nodes.get('UT'))).toBe(true);
-    expect(isTestLikeNode(nodes.get('IMPL'))).toBe(false);
-
     const { resolved, diagnostics } = resolveEdges(
       [makeEdge('UT', 'IMPL', 'verifies')],
       nodes,
@@ -252,39 +264,5 @@ describe('resolveEdges', () => {
     expect(resolved.map(e => e.normalizedLabel)).toEqual(['implements', 'verifiedBy']);
     expect(diagnostics).toHaveLength(1);
     expect(diagnostics[0].context).toBe('FR → SR');
-  });
-});
-
-// ---------------------------------------------------------------------------
-// Test-like node detection
-// ---------------------------------------------------------------------------
-
-describe('isTestLikeNode', () => {
-  it('returns true for node with test class', () => {
-    expect(isTestLikeNode(makeNode('UT', ['test']))).toBe(true);
-  });
-
-  it('returns true for node with e2e-test class', () => {
-    expect(isTestLikeNode(makeNode('E2E', ['e2e-test']))).toBe(true);
-  });
-
-  it('returns true for node ID UT', () => {
-    expect(isTestLikeNode(makeNode('UT', []))).toBe(true);
-  });
-
-  it('returns true for node ID containing TEST', () => {
-    expect(isTestLikeNode(makeNode('MYTEST', []))).toBe(true);
-  });
-
-  it('returns true for node with test in label', () => {
-    expect(isTestLikeNode(makeNode('X', [], 'Unit test'))).toBe(true);
-  });
-
-  it('returns false for regular node', () => {
-    expect(isTestLikeNode(makeNode('API', ['openapi'], 'OpenAPI spec'))).toBe(false);
-  });
-
-  it('returns false for undefined', () => {
-    expect(isTestLikeNode(undefined)).toBe(false);
   });
 });

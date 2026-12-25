@@ -1,7 +1,7 @@
 /**
- * CHECK-605, PORTABILITY-002, PORTABILITY-003, COMPATIBILITY-008, TESTABILITY-015: repository-level facts the
+ * CHECK-605, PORTABILITY-002, PORTABILITY-003, COMPATIBILITY-008, TESTABILITY-015, TESTABILITY-018: repository-level facts the
  * requirements state — the retired checker locations, the runtimes and operating
- * systems the suites run on, the TypeScript compilation settings, and the wiring
+ * systems the suites run on, the TypeScript compilation settings, the rules of eslint, and the wiring
  * that keeps the existing test suites running.
  *
  * The paths, versions and thresholds come from the requirement text, the artifact
@@ -11,6 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { ESLint } from 'eslint';
 import { parse as parseYaml } from 'yaml';
 import {
   acceptanceCriterion,
@@ -31,7 +32,7 @@ interface VitestSuiteConfig {
   test: { include: string[]; exclude?: string[] };
 }
 
-function packageJson(): { scripts: Record<string, string>; engines: { node: string } } {
+function packageJson(): { scripts: Record<string, string>; engines: { node: string }; peerDependencies: Record<string, string>; peerDependenciesMeta: Record<string, { optional?: boolean }> } {
   return JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf-8'));
 }
 
@@ -39,6 +40,7 @@ function collected(config: VitestSuiteConfig): string[] {
   return repoFiles(config.test.include, config.test.exclude ?? []);
 }
 
+// @verifies CHECK-605-04, CHECK-605-05
 describe('CHECK-605: the separate checker locations are gone', () => {
   it('CHECK-605-04 no speckeeper source file references the retired checker directory', () => {
     // The source file set is the one artifact-contracts.yaml declares as source code.
@@ -61,6 +63,7 @@ describe('CHECK-605: the separate checker locations are gone', () => {
   });
 });
 
+// @verifies COMPATIBILITY-008-01, COMPATIBILITY-008-02
 describe('COMPATIBILITY-008: TypeScript compatibility', () => {
   it('COMPATIBILITY-008-01 the project compiles on the required TypeScript version', { timeout: 300_000 }, () => {
     const versionMatch = designItem('COMPATIBILITY-008').statement.match(/TypeScript (\d+)(?:\.(\d+))?/);
@@ -103,8 +106,21 @@ describe('COMPATIBILITY-008: TypeScript compatibility', () => {
     );
     expect(relaxed).toEqual([]);
   });
+
+  it('COMPATIBILITY-008-01 the README and the design state the same version of TypeScript, and the peer range fails the install of no version', () => {
+    const stated = /^- TypeScript >= (\d+\.\d+) /m.exec(readFileSync(join(repoRoot, 'README.md'), 'utf-8'));
+    expect(stated, 'the README states no version of TypeScript').not.toBeNull();
+    expect(designItem('COMPATIBILITY-008').statement).toContain(`TypeScript ${stated![1]}+`);
+
+    // npm fails the install of a project whose typescript is outside the range of an optional peer (ERESOLVE), also when speckeeper does not load it.
+    // The fragments of TypeScript tell by the compiler API whether they can be read (loadTypeScript).
+    const { peerDependencies, peerDependenciesMeta } = packageJson();
+    expect(peerDependencies['typescript']).toBe('*');
+    expect(peerDependenciesMeta['typescript']).toEqual({ optional: true });
+  });
 });
 
+// @verifies TESTABILITY-015-01
 describe('TESTABILITY-015: the existing tests keep running', () => {
   it('TESTABILITY-015-01 every test file on disk is collected by exactly one configured suite', async () => {
     const unitSuite = (await import('../../vitest.config.ts')).default as VitestSuiteConfig;
@@ -139,6 +155,7 @@ describe('TESTABILITY-015: the existing tests keep running', () => {
   });
 });
 
+// @verifies PORTABILITY-002-01, PORTABILITY-002-02, PORTABILITY-003-01, PORTABILITY-003-02
 describe('PORTABILITY-002, PORTABILITY-003: the suites run on every supported runtime and system', () => {
   interface MatrixJob {
     'runs-on'?: string;
@@ -210,5 +227,26 @@ describe('PORTABILITY-002, PORTABILITY-003: the suites run on every supported ru
 
     expect(commands).toContain('npm run test:ci');
     expect(commands).toContain('npm run test:bundle');
+  });
+});
+
+// @verifies TESTABILITY-018
+describe('TESTABILITY-018: the sources are checked by the rules of eslint', { timeout: 60_000 }, () => {
+  const eslint = new ESLint({ cwd: repoRoot });
+  /** Breaks one recommended rule of eslint (no-debugger) and one of typescript-eslint (no-unused-vars) */
+  const source = 'const unused = 1;\ndebugger;\n';
+
+  it.each(['src/core/new-file.ts', 'test/core/new-file.test.ts', 'vitest.config.ts', 'eslint.config.js'])('checks %s by the recommended rules', async (filePath) => {
+    const [result] = await eslint.lintText(source, { filePath: join(repoRoot, filePath) });
+
+    expect(result!.messages.map((message) => message.ruleId).sort()).toEqual(['@typescript-eslint/no-unused-vars', 'no-debugger']);
+  });
+
+  it.each(['src/generated/program.ts', 'src/ssot/generated/new-file.ts', 'src/scaffold/generated/new-file.ts', 'dist/index.js', 'scripts/new-file.mjs'])('leaves %s out', async (filePath) => {
+    expect(await eslint.isPathIgnored(join(repoRoot, filePath))).toBe(true);
+  });
+
+  it('is what npm run lint runs', () => {
+    expect(packageJson().scripts['lint']).toBe('eslint');
   });
 });

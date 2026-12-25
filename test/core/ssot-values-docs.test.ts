@@ -24,12 +24,12 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { stringify } from 'yaml';
 import { checkCommand } from '../../src/cli/check.js';
-import { textOutsideEmbeds } from '../../src/core/docs-check.js';
+import { readEmbeds } from '../../src/core/docs-check.js';
 import { repoRoot } from '../support/ssot-project.js';
 
 const TYPES = ['implements', 'satisfies', 'refines', 'verifies', 'verifiedBy', 'dependsOn', 'uses', 'includes', 'traces', 'relatedTo'];
@@ -106,6 +106,7 @@ const SOURCES: Record<string, string> = {
 
 const FRAGMENTS = [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }];
 
+// @verifies VALUE-1-01, VALUE-2-01, DOCS-3-01, DOCS-4-01, DOCS-5-01, DOCS-8-01, TRACE-20-01, FR-005-05
 describe('check: values, documents and use cases of the SSOT', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -130,7 +131,11 @@ describe('check: values, documents and use cases of the SSOT', { timeout: 180_00
       }),
     );
     for (const [file, docs] of Object.entries(instances)) write(file, docs.map((doc) => stringify(doc)).join('---\n'));
-    write('speckeeper.config.yaml', stringify({ ssot: { root: '.', ...ssot } }));
+    // each requirement has an implementation and a test there: the requirements without one are no question of these tests
+    const requirements = (instances['fr.yaml'] ?? []).map((item) => (item as { id: string }).id).join(' ');
+    write('notes/implements.txt', `// @implements ${requirements}\n`);
+    write('notes/verifies.txt', `// @verifies ${requirements}\n`);
+    write('speckeeper.config.yaml', stringify({ ssot: { root: '.', ...ssot }, sources: [{ type: 'annotation', paths: ['notes/implements.txt'], relation: 'implements' }, { type: 'annotation', paths: ['notes/verifies.txt'], relation: 'verifiedBy' }] }));
     for (const [path, content] of Object.entries(SOURCES)) write(path, content);
   };
   const withDesign = (values: Record<string, Value[]>) => ({
@@ -241,8 +246,25 @@ describe('check: values, documents and use cases of the SSOT', { timeout: 180_00
       expect(text).not.toContain('✗');
       expect(text).toContain('Documents: 1 (lines outside the marker blocks 0)');
       // The reading of the markers returns the front matter as text: the check passes it over
-      expect(textOutsideEmbeds(SOURCES['docs/a.md']!).map(({ line }) => line)).toEqual([1, 2, 3]);
+      expect(readEmbeds(SOURCES['docs/a.md']!).outside.map(({ line }) => line)).toEqual([1, 2, 3]);
       expect(process.exitCode).toBeUndefined();
+    });
+
+    it('lists the files that git tracks once for the fragments and the documents (before the change, twice)', async () => {
+      project({ docs: ['docs/**/*.md'], fragments: FRAGMENTS });
+      // a git that notes each call before the real one
+      const calls = join(directory, '.git', 'calls');
+      const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf-8' }).trim();
+      const bin = join(directory, '.git', 'bin');
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, 'git'), `#!/bin/sh\necho "$1" >> '${calls}'\nexec '${real}' "$@"\n`, { mode: 0o755 });
+      vi.stubEnv('PATH', `${bin}:${process.env['PATH']}`);
+      try {
+        expect(await check()).toContain('Documents: 1 (lines outside the marker blocks 0)');
+      } finally {
+        vi.unstubAllEnvs();
+      }
+      expect(readFileSync(calls, 'utf-8').split('\n').filter((call) => call === 'ls-files')).toHaveLength(1);
     });
 
     it('passes over the front matter of a document with CRLF line endings, and fails for the line after it', async () => {

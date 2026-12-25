@@ -16,6 +16,8 @@ acceptanceCriteria:
   - id: FR-001-02
     description: 同じ ID の項目が 2 件以上在る場合、検査は失敗する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-010
 ---
 id: FR-002
 level: L1
@@ -64,6 +66,8 @@ acceptanceCriteria:
   - id: FR-003-02
     description: 2 件の要求の間に文の意味の矛盾を読んだ結果を関係として記録し、解消の記録が無い状態で検査を実行すると、検査は失敗し、その 2 件を報告する。同じ関係に解消の記録を付けると、その関係による失敗は出なくなる。
     verificationMethod: test
+satisfiesTargets:
+  - UC-010
 ---
 id: FR-005
 level: L1
@@ -96,6 +100,8 @@ acceptanceCriteria:
   - id: FR-005-05
     description: 機械が読む文書と指定した md は、この検査の対象にならない。
     verificationMethod: test
+satisfiesTargets:
+  - UC-011
 ---
 id: FR-007
 level: L1

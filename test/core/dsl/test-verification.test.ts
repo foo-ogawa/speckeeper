@@ -279,14 +279,15 @@ describe('COMMON-107-04: the events of go test -json', () => {
     expect(parseTestResults(path, ['FR-001', 'FR-002', 'FR-003', 'FR-004'])).toEqual({
       found: true, passed: ['FR-001'], failed: ['FR-002', 'FR-003'], notFound: ['FR-004'],
     });
-    // Only the final events of the tests are results; the events of the package and the output events are not.
+    // The final events of the tests and of the package are results (the one of the package names no test); the output events are not.
     expect(readTestReport(path)).toEqual({
       format: 'go',
       cases: [
         { name: 'Test_FR_001__stores/count=2', path: ['Test_FR_001__stores/count=2'], suite: 'example.com/orders', passed: true },
         { name: 'Test_FR_001__stores', path: ['Test_FR_001__stores'], suite: 'example.com/orders', passed: true },
         { name: 'Test_FR_002', path: ['Test_FR_002'], suite: 'example.com/orders', passed: false },
-        { name: 'Test_FR_003', path: ['Test_FR_003'], suite: 'example.com/orders', passed: false },
+        { name: 'Test_FR_003', path: ['Test_FR_003'], suite: 'example.com/orders', passed: false, skipped: true },
+        { suite: 'example.com/orders', passed: false },
       ],
     });
   });
@@ -355,9 +356,9 @@ describe('COMMON-107-04: the JUnit report of node:test', () => {
       format: 'junit',
       cases: [
         { name: 'FR-001-01 stores the order', path: ['FR-001 orders', 'FR-001-01 stores the order'], file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: true },
-        { name: 'FR-001-02 rejects', path: ['FR-001 orders', 'FR-001-02 rejects'], file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: false },
+        { name: 'FR-001-02 rejects', path: ['FR-001 orders', 'FR-001-02 rejects'], file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: false, skipped: true },
         { name: 'FR-002 ships', path: ['FR-002 ships'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
-        { name: 'FR-003 todo', path: ['FR-003 todo'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
+        { name: 'FR-003 todo', path: ['FR-003 todo'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false, skipped: true },
       ],
     });
   });
@@ -387,7 +388,7 @@ it('COMMON-107-04 gives the ancestorTitles and the title of a test of the JSON o
     testResults: [{ name: 'test/a.test.ts', status: 'passed', assertionResults: [{ ancestorTitles: ['a', 'b'], title: 't', fullName: 'a b t', status: 'passed' }] }],
   }));
 
-  expect(readTestReport(path).cases[1]).toEqual({ file: 'test/a.test.ts', name: 'a b t', path: ['a', 'b', 't'], passed: true });
+  expect(readTestReport(path).cases[1]).toEqual({ file: 'test/a.test.ts', name: 'a b t', path: ['a', 'b', 't'], titled: true, passed: true });
 });
 
 // Test design of the parts that a runner adds to a name:
@@ -441,5 +442,23 @@ describe('COMMON-107-04: the parts that a runner adds to the name of a test name
 
   it('COMMON-107-04 a skipped test that names the ID in its title fails the ID', () => {
     expect(junit(['test_fr_001'], ['FR-001 later', 'skipped'])).toEqual({ passed: [], failed: ['FR-001'] });
+  });
+});
+
+// @verifies COMMON-107-04
+describe('COMMON-107-04: a JSON file that is no report', () => {
+  it.each([
+    ['null', 'the file holds null'],
+    ['{"testResults":[null]}', 'testResults holds null'],
+    ['{"testResults":{}}', 'testResults is not a list'],
+    ['{"testResults":5}', 'testResults is not a list'],
+    ['{"testResults":[{"name":"a","assertionResults":[null]}]}', 'assertionResults holds null'],
+    ['{"testResults":[{"name":"a","assertionResults":{}}]}', 'assertionResults is not a list'],
+  ])('COMMON-107-04 throws for %s with the path of the file', (text, cause) => {
+    const path = join(tempDir, 'form.json');
+    writeFileSync(path, text);
+
+    expect(() => parseTestResults(path, ['FR-001'])).toThrow(`The form of the test result file cannot be read: ${path} (${cause})`);
+    expect(() => readTestReport(path)).toThrow(cause);
   });
 });

@@ -58,6 +58,14 @@ export {
   getLevelIndex,
 } from './core/relation.js';
 
+// The checks of relations as functions
+export {
+  RELATION_CONSTRAINTS,
+  validateRelationLevel,
+  detectCycles,
+} from './core/relation-checks.js';
+export type { RelationValidationError } from './core/relation-checks.js';
+
 export * from './core/model-registry.js';
 export * from './core/config-api.js';
 

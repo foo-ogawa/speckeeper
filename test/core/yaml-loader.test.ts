@@ -69,6 +69,7 @@ function writeTempFile(relativePath: string, content: string): string {
 // Tests
 // ---------------------------------------------------------------------------
 
+// @verifies COMMON-104-02, EXTENSIBILITY-004-01, EXTENSIBILITY-005-02, EXTENSIBILITY-005-03, TRANSPARENCY-007-01, TRANSPARENCY-007-02, TRANSPARENCY-007-03
 describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, TRANSPARENCY-007: loadYamlSpecs', () => {
   beforeEach(() => {
     if (existsSync(testDir)) rmSync(testDir, { recursive: true });
@@ -202,6 +203,7 @@ specs:
   });
 });
 
+// @verifies EXTENSIBILITY-005-02, EXTENSIBILITY-005-03
 describe('EXTENSIBILITY-005: loadYamlDir', () => {
   beforeEach(() => {
     if (existsSync(testDir)) rmSync(testDir, { recursive: true });

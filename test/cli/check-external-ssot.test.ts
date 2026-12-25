@@ -57,6 +57,7 @@ function issuesFromDeclaredChecker(model: AnyModel): string[] {
   return issues;
 }
 
+// @verifies CHECK-605-02, CHECK-605-03, CHECK-604-05
 describe('CHECK-605: verification logic lives in the _models/ definitions', () => {
   beforeEach(() => {
     // The declared checkers resolve their sources against the working directory.
@@ -138,6 +139,7 @@ describe('CHECK-605: verification logic lives in the _models/ definitions', () =
   });
 });
 
+// @verifies CHECK-1017-01, CHECK-1017-02
 describe('CHECK-1017: source path comes from the checker config, else a hardcoded default', () => {
   beforeEach(() => {
     vi.spyOn(process, 'cwd').mockReturnValue(repoRoot);

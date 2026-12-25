@@ -23,6 +23,7 @@ const source = (...lines: string[]): string => lines.join('\n');
 const shape = ({ kind, name, line, endLine }: Fragment) => ({ kind, name, line, endLine });
 const shapes = (content: string, test = false) => goScanner.scan(content, { test }).map(shape);
 
+// @verifies FRAG-4-01
 describe('declarations', () => {
   it('returns each outermost func, type, var and const once, with what is inside a function as part of it', () => {
     const content = source(
@@ -102,6 +103,7 @@ describe('declarations', () => {
   });
 });
 
+// @verifies FRAG-4-01
 describe('package and imports', () => {
   it('returns nothing for package and imports, and a statement for an import that only runs its package', () => {
     const content = source(
@@ -137,6 +139,7 @@ describe('package and imports', () => {
   });
 });
 
+// @verifies FRAG-4-01
 describe('strings and comments', () => {
   it('is not misled by func, braces and parentheses inside strings, runes, raw strings and comments', () => {
     const content = source(
@@ -162,6 +165,7 @@ describe('strings and comments', () => {
   });
 });
 
+// @verifies FRAG-4-01
 describe('leading comments', () => {
   it('returns the run of comments right before a fragment, ended by a blank line, without a comment that trails code', () => {
     const content = source(
@@ -194,6 +198,7 @@ describe('leading comments', () => {
   });
 });
 
+// @verifies FRAG-4-01
 describe('tests', () => {
   const content = source(
     'package shop_test',

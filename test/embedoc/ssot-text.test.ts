@@ -13,10 +13,19 @@
  *  - Question: is embedoc not needed at run time? Source: the package does not depend on embedoc. Method: embedoc is replaced by a
  *    module that throws when it is loaded, and the dependencies of package.json are read. Criterion: the embeds render, and embedoc
  *    is no dependency.
+ *  - Question: does a new build of embedoc replace the text in the document after the Instance changed? Source: the acceptance criterion
+ *    FR-005-02. Method: `embedoc build` runs in a project before and after a change of the statement. Criterion: the document holds the new
+ *    text and not the old one.
+ *  - Question: does embedoc take the two embeds as its definitions, while the declarations of the package do not import it? Source: as above; a project
+ *    without embedoc checks its types with the declarations of the package. Method: a file that gives the embeds to the types of embedoc (a
+ *    development dependency) is compiled, beside a definition of another context; the declarations are emitted. Criterion: an error of the
+ *    other definition only, and no import of embedoc in the declarations.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EmbedContext } from 'embedoc';
 import { repoRoot } from '../support/ssot-project.ts';
@@ -69,6 +78,7 @@ afterEach(() => {
   reads.roots.length = 0;
 });
 
+// @verifies DOCS-1-01
 describe('ssot_text writes a text field of an Instance', () => {
   it('writes the text of an explanation and the statement of a specification without field', async () => {
     expect(await render({ id: 'TX-1', root })).toEqual({ content: 'An order is stored\nwhen it is placed.' });
@@ -103,6 +113,7 @@ describe('ssot_text writes a text field of an Instance', () => {
   });
 });
 
+// @verifies DOCS-2-01
 describe('ssot_text fails the build of embedoc', () => {
   it.each([
     [{ root }, /ssot_text in \/project\/docs\/orders\.md: the `id` parameter is required/],
@@ -115,9 +126,68 @@ describe('ssot_text fails the build of embedoc', () => {
   });
 });
 
+// @verifies DOCS-1-01
 it('does not depend on embedoc at run time', () => {
   const manifest = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf-8')) as Record<string, Record<string, string> | undefined>;
   for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) expect(manifest[field]?.['embedoc']).toBeUndefined();
   // The module was imported above, with embedoc replaced by a module that throws when it is loaded.
   expect(typeof ssotText.render).toBe('function');
+});
+
+// @verifies DOCS-1, DOCS-7
+it('the embeds are definitions of embedoc, and their declarations do not import it', { timeout: 60_000 }, () => {
+  const user = join(repoRoot, 'src', 'user-of-the-embeds.ts');
+  const source = `
+import type { DefineEmbedFn, EmbedDefinition } from 'embedoc';
+import { ssotText, testExample } from './embedoc/index.js';
+declare const defineEmbed: DefineEmbedFn;
+export const embeds: Record<string, EmbedDefinition> = { ssot_text: ssotText, test_example: testExample };
+export const defined = [defineEmbed(ssotText), defineEmbed(testExample)];
+export const listed = { ssot_text: ssotText, test_example: testExample };
+export const otherContext: EmbedDefinition = { render: async (ctx: { document: string }) => ({ content: ctx.document }) };
+`;
+  const { options } = ts.parseJsonConfigFileContent(ts.readConfigFile(join(repoRoot, 'tsconfig.json'), ts.sys.readFile).config, ts.sys, repoRoot);
+  const host = ts.createCompilerHost(options);
+  const { getSourceFile, fileExists } = host;
+  host.fileExists = (path) => path === user || fileExists.call(host, path);
+  host.getSourceFile = (path, ...rest) => (path === user ? ts.createSourceFile(path, source, ts.ScriptTarget.ES2022) : getSourceFile.call(host, path, ...rest));
+  const program = ts.createProgram([user], { ...options, noEmit: false, emitDeclarationOnly: true, allowImportingTsExtensions: false, declarationMap: false }, host);
+  const file = program.getSourceFile(user)!;
+
+  // the negative control is the only definition that embedoc does not take
+  const failed = [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file), ...program.getDeclarationDiagnostics(file)].map(
+    ({ start }) => /const (\w+)/.exec(source.split('\n')[file.getLineAndCharacterOfPosition(start!).line]!)?.[1],
+  );
+  expect([...new Set(failed)]).toEqual(['otherContext']);
+
+  let declarations = '';
+  program.emit(program.getSourceFile(join(repoRoot, 'src', 'embedoc', 'index.ts')), (_path, text) => void (declarations += text), undefined, true);
+  expect(declarations).toContain('export declare const ssotText');
+  expect(declarations).toContain('export declare const testExample');
+  expect(declarations).not.toMatch(/from ['"]embedoc['"]|import\(['"]embedoc['"]\)/);
+});
+
+// @verifies FR-005-02
+it('embedoc build writes the changed text of an item into the document that names it', { timeout: 60_000 }, () => {
+  const spec = (statement: string) => `id: SP-1\nstatement: ${statement}\nsatisfiesTargets: [FR-1]\n`;
+  const folder = project('id: TX-1\ntext: Note.\ndescribesTargets: [SP-1]\n', spec('The order is stored.'));
+  mkdirSync(join(folder, 'node_modules'));
+  symlinkSync(repoRoot, join(folder, 'node_modules', 'speckeeper'));
+  symlinkSync(join(repoRoot, 'node_modules', 'embedoc'), join(folder, 'node_modules', 'embedoc'));
+  mkdirSync(join(folder, 'embeds'));
+  writeFileSync(join(folder, 'package.json'), '{ "type": "module" }\n');
+  writeFileSync(join(folder, 'embeds', 'index.ts'), "import { ssotText } from 'speckeeper/embedoc';\nexport const embeds = { ssot_text: ssotText };\n");
+  writeFileSync(join(folder, 'embedoc.config.yaml'), 'version: "1.0"\ntargets:\n  - pattern: "./orders.md"\n    comment_style: html\nembeds_dir: ./embeds\n');
+  writeFileSync(join(folder, 'orders.md'), '# Orders\n\n<!--@embedoc:ssot_text id="SP-1"-->\n<!--@embedoc:end-->\n');
+  const build = () => {
+    const { status, stdout, stderr } = spawnSync(join(repoRoot, 'node_modules', '.bin', 'embedoc'), ['build'], { cwd: folder, encoding: 'utf-8' });
+    expect(status, stdout + stderr).toBe(0);
+    return readFileSync(join(folder, 'orders.md'), 'utf-8');
+  };
+
+  expect(build()).toContain('The order is stored.');
+  writeFileSync(join(folder, 'ssot', 'spec.yaml'), spec('The order is stored in one transaction.'));
+  const document = build();
+  expect(document).toContain('The order is stored in one transaction.');
+  expect(document).not.toContain('The order is stored.');
 });

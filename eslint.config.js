@@ -1,6 +1,7 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
+// @implements TESTABILITY-018
 export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

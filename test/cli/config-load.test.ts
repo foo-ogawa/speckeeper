@@ -24,6 +24,8 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const bundlePath = join(repoRoot, 'dist', 'speckeeper.bundle.mjs');
 
+// @verifies USABILITY-002-01, CONFIG-2-01, CONFIG-3-01, COMMON-104-07, EXTENSIBILITY-004-03, EXTENSIBILITY-005-01, COMPATIBILITY-009-01
+// @verifies LINT-403-01, CONFIG-4
 describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, COMPATIBILITY-009: speckeeper CLI config loading', () => {
   let projectDir: string;
 

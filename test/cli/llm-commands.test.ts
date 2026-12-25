@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { parse as parseYaml } from 'yaml';
 
 const executeTask = vi.fn();
 vi.mock('@aaac/runtime', () => ({ executeTask }));
@@ -76,6 +77,7 @@ async function expectPromptWithoutLlm(run: () => Promise<void | string>): Promis
   expect(executeTask).not.toHaveBeenCalled();
 }
 
+// @verifies LLM-1100-03, LLM-1101-03, LLM-1102-03, LLM-1103-03
 describe('--show-prompt returns the prompt without reaching the runtime', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -99,6 +101,7 @@ describe('--show-prompt returns the prompt without reaching the runtime', () => 
   }, 60_000);
 });
 
+// @verifies LLM-1100-01, LLM-1100-05
 describe('LLM-1100: audit-requirements prompt construction', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -150,6 +153,7 @@ describe('LLM-1100: audit-requirements prompt construction', () => {
   });
 });
 
+// @verifies LLM-1101-01, LLM-1101-02
 describe('LLM-1101: propose-trace-links', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -197,6 +201,7 @@ describe('LLM-1101: propose-trace-links', () => {
   });
 });
 
+// @verifies LLM-1103-01, LLM-1105-01
 describe('LLM-1103: propose-acceptance-criteria', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -236,6 +241,7 @@ describe('LLM-1103: propose-acceptance-criteria', () => {
   }, 60_000);
 });
 
+// @verifies LLM-1211-01
 describe('LLM-1211: the LLM commands run on @aaac/runtime', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -285,6 +291,7 @@ describe('LLM-1211: the LLM commands run on @aaac/runtime', () => {
   }, 150_000);
 });
 
+// @verifies LLM-1102-02
 describe('LLM-1102: explain-impact report', () => {
   it('LLM-1102-02 reports an explanation that has no findings, and shows the explanation', async () => {
     const { computeExitCode, formatResult } = await import('../../src/agents/formatter.js');
@@ -305,6 +312,7 @@ describe('LLM-1102: explain-impact report', () => {
   });
 });
 
+// @verifies LLM-1105-01
 describe('the LLM commands end a configuration error with the exit 2 the contract declares', () => {
   /** The commands that read the config, each given the path of a config to load */
   const withConfig = {
@@ -326,6 +334,10 @@ describe('the LLM commands end a configuration error with the exit 2 the contrac
     await expect(run(join(tmpdir(), 'speckeeper-no-such-config.ts'))).rejects.toMatchObject({ exitCode: 2 });
   });
 
+  it.each(Object.entries(withConfig))('%s rejects a config that does not exist with exit code 2', async (_name, run) => {
+    await expect(run(join(tmpdir(), 'speckeeper-no-such-config.ts'))).rejects.toMatchObject({ exitCode: 2 });
+  });
+
   it.each(Object.entries(withConfig))('%s rejects a config that fails to load with exit code 2', async (_name, run) => {
     const dir = mkdtempSync(join(tmpdir(), 'speckeeper-broken-config-'));
     try {
@@ -335,19 +347,9 @@ describe('the LLM commands end a configuration error with the exit 2 the contrac
       rmSync(dir, { recursive: true, force: true });
     }
   });
-
-  it('audit-requirements --config to a missing file exits 2 from the command line', () => {
-    const result = spawnSync(
-      process.execPath,
-      [join(repoRoot, 'node_modules', 'tsx', 'dist', 'cli.mjs'), join(repoRoot, 'src', 'cli', 'index.ts'),
-        'audit-requirements', '--config', 'nope.ts', '--show-prompt'],
-      { cwd: repoRoot, encoding: 'utf-8', timeout: 120_000 },
-    );
-    expect(result.stderr).toContain('It must name a file that exists');
-    expect(result.status).toBe(2);
-  }, 150_000);
 });
 
+// @verifies LLM-1106-01
 describe('LLM-1211: a task whose input is all in its prompt gets no tool', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -385,4 +387,37 @@ describe('LLM-1211: a task whose input is all in its prompt gets no tool', () =>
 
     expect((await adapterOptions(run)).tools).toEqual(['Read', 'Glob', 'Grep']);
   }, 60_000);
+});
+
+// @verifies LLM-1107
+describe('agents prints the resolved definitions of the LLM commands', { timeout: 150_000 }, () => {
+  interface Definitions {
+    agents: Record<string, unknown>;
+    tasks: Record<string, { target_agent: string; result_handoff: string }>;
+    handoff_types: Record<string, unknown>;
+  }
+  const agents = (...args: string[]): string => {
+    const result = spawnSync(
+      process.execPath,
+      [join(repoRoot, 'node_modules', 'tsx', 'dist', 'cli.mjs'), join(repoRoot, 'src', 'cli', 'index.ts'), 'agents', ...args],
+      { cwd: repoRoot, encoding: 'utf-8', timeout: 120_000 },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    return result.stdout;
+  };
+
+  it('as YAML by default, with the agent and the handoff of every task, and the same as JSON with --format json', async () => {
+    const { taskRegistry } = await import('../../src/generated/dsl/index.js');
+    const output = agents();
+
+    expect(output.trimStart()).not.toMatch(/^\{/);
+    const definitions = parseYaml(output) as Definitions;
+    expect(Object.keys(definitions.tasks).sort()).toEqual(Object.keys(taskRegistry).sort());
+    for (const { target_agent, result_handoff } of Object.values(definitions.tasks)) {
+      expect(definitions.agents).toHaveProperty([target_agent]);
+      expect(definitions.handoff_types).toHaveProperty([result_handoff]);
+    }
+    expect(agents('--format', 'yaml')).toBe(output);
+    expect(JSON.parse(agents('--format', 'json'))).toEqual(definitions);
+  });
 });

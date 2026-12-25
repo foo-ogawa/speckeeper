@@ -27,6 +27,7 @@ function writeSpecModule(dir: string, filename: string): string {
   return path;
 }
 
+// @verifies CONVERSION-1104-01, CONVERSION-1104-02, CONVERSION-1104-03, CONVERSION-1104-04
 describe('CONVERSION-1104: runConvert', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
@@ -99,6 +100,7 @@ describe('CONVERSION-1104: runConvert', () => {
   });
 });
 
+// @verifies CONVERSION-1104-02, CONVERSION-1104-04
 describe('CONVERSION-1104: convert does not overwrite a file', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;

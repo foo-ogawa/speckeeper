@@ -3,7 +3,7 @@
  * - `values`: two values of the design items and decisions for one `subject` and `property` whose `language` and `dialect` overlap differ; or
  *   the name of an error (`property: error`) is written in no fragment whose `@implements` names the item (the text is looked for as written;
  *   its meaning is not read).
- * - `docs`: a line of a Markdown document outside the embedoc marker blocks (`textOutsideEmbeds`), the front matter, its implementation marks
+ * - `docs`: a line of a Markdown document outside the embedoc marker blocks (`readEmbeds`), the front matter, its implementation marks
  *   (`<!-- @implements <ID> -->`, which the coverage of `doc` reads; another comment is text) and the generated
  *   documents aside.
  * - `requireUsecase`: a requirement names no use case in its `satisfiesTargets`.
@@ -26,16 +26,20 @@ import {
 } from './docs-check.js';
 import { annotationsIn } from './fragments/index.js';
 import { docsMatcher, generatedMatcher, trackedFiles, tracedFragments, type SsotInventory } from './ssot-inventory.js';
-import { REQUIREMENT_CONTRACTS, type SsotIssue, type SsotSettings, type SsotSpecs, type SsotValue } from './ssot-specs.js';
+import { REQUIREMENT_CONTRACTS } from './ssot-names.js';
+import type { SsotIssue, SsotSettings, SsotSpecs, SsotValue } from './ssot-specs.js';
 
+// @implements TRACE-20
 export const USECASE_CONTRACT = 'speckeeper.usecase';
 
 /** The settings turn on one of the checks */
+// @implements VALUE-1, DOCS-3, TRACE-20
 export function takesRules(settings: SsotSettings): boolean {
   return settings.values === true || settings.docs !== undefined || settings.requireUsecase === true;
 }
 
 /** `documents` are the documents of `docs` as `readDocuments` read them */
+// @implements VALUE-1, DOCS-3, TRACE-20
 export function checkSsotRules(
   specs: SsotSpecs,
   settings: SsotSettings,
@@ -51,19 +55,24 @@ export function checkSsotRules(
   return { issues, summary };
 }
 
+// @implements VALUE-1, DOCS-3, TRACE-20
 type Report = (message: string, specId?: string) => void;
 
+// @implements VALUE-1
 interface PlacedValue extends SsotValue {
   id: string;
   file: string;
 }
 
 /** A field left out is every language or dialect, so it overlaps any */
+// @implements VALUE-1
 const overlaps = (a: string | undefined, b: string | undefined): boolean => a === undefined || b === undefined || a === b;
+// @implements VALUE-1
 const scopeOf = (value: SsotValue): string =>
   [value.language === undefined ? '' : `language ${value.language}`, value.dialect === undefined ? '' : `dialect ${value.dialect}`].filter(Boolean).join(', ') ||
   'every language and dialect';
 
+// @implements VALUE-1, VALUE-2
 function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, error: Report): string {
   const bySubject = new Map<string, PlacedValue[]>();
   let count = 0;
@@ -113,6 +122,7 @@ function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, err
 }
 
 /** A document of `docs`, with its marker blocks and its lines outside them (`readEmbeds`), read once; `content` is undefined when it could not be read */
+// @implements DOCS-3, DOCS-8
 export interface SsotDocument {
   path: string;
   content?: string;
@@ -131,6 +141,7 @@ export interface SsotDocument {
 }
 
 /** The lines outside the marker blocks of a document, split into its implementation marks (with their IDs) and its text */
+// @implements DOCS-3, DOCS-8
 function implementationMarks(blocks: EmbedBlock[], outside: OutsideText[], style: MarkerCommentStyle): Pick<SsotDocument, 'outside' | 'marks' | 'implements'> {
   const ids = blocks.flatMap((block) => (block.name === 'ssot_text' && block.attributes['id'] !== undefined ? [block.attributes['id']] : []));
   const text: OutsideText[] = [];
@@ -147,6 +158,7 @@ function implementationMarks(blocks: EmbedBlock[], outside: OutsideText[], style
 }
 
 /** The IDs of a line that is an implementation mark, or undefined for any other line (another comment is text) */
+// @implements DOCS-8
 function markedIds({ line, text }: OutsideText, style: MarkerCommentStyle): string[] | undefined {
   const comment = text.trim();
   if (comment.length < style.start.length + style.end.length || !comment.startsWith(style.start) || !comment.endsWith(style.end)) return undefined;
@@ -159,12 +171,17 @@ function markedIds({ line, text }: OutsideText, style: MarkerCommentStyle): stri
 
 /**
  * The documents of `docs` (the generated documents aside), each read once, for the check of the documents and the coverage of `doc`
- * (`ssot-coverage.ts`), with the errors of the listing and of the reading
+ * (`ssot-coverage.ts`), with the errors of the listing and of the reading. `tracked` are the files that git tracks, when the inventory has
+ * listed them (or the message of the failure)
  */
-export function readDocuments(rootDir: string, settings: SsotSettings): { documents: SsotDocument[]; issues: SsotIssue[] } {
+// @implements DOCS-4, DOCS-5
+export function readDocuments(
+  rootDir: string,
+  settings: SsotSettings,
+  tracked: Iterable<string> | string = trackedFiles(rootDir),
+): { documents: SsotDocument[]; issues: SsotIssue[] } {
   const issues: SsotIssue[] = [];
   const error = (message: string): void => void issues.push({ severity: 'error', message });
-  const tracked = trackedFiles(rootDir);
   if (typeof tracked === 'string') {
     error(`The files that git tracks cannot be listed in ${rootDir}: ${tracked}`);
     return { documents: [], issues };
@@ -190,6 +207,7 @@ export function readDocuments(rootDir: string, settings: SsotSettings): { docume
   return { documents, issues };
 }
 
+// @implements DOCS-3, DOCS-4
 function checkDocs(documents: SsotDocument[], patterns: string[], error: Report): string {
   let outside = 0;
   for (const { path, content, outside: lines } of documents) {
@@ -210,6 +228,7 @@ function checkDocs(documents: SsotDocument[], patterns: string[], error: Report)
  * The comment style of the markers of a document: the `comment_style` of the first target of embedoc.config.yaml (in the folder of the
  * speckeeper config) whose pattern matches it, by the styles of embedoc and the `comment_styles` of the file; `html` without the file or a target.
  */
+// @implements DOCS-5
 function embedocStyles(rootDir: string, error: (message: string) => void): (path: string) => MarkerCommentStyle {
   const file = join(rootDir, 'embedoc.config.yaml');
   if (!existsSync(file)) return () => HTML_COMMENT_STYLE;
@@ -230,6 +249,7 @@ function embedocStyles(rootDir: string, error: (message: string) => void): (path
   return (path) => targets.find((target) => target.matches(path))?.style ?? HTML_COMMENT_STYLE;
 }
 
+// @implements TRACE-20
 function checkUsecases(specs: SsotSpecs, error: Report): string {
   const usecases = new Set([...specs.items].filter(([, item]) => item.contract === USECASE_CONTRACT).map(([id]) => id));
   const requirements = [...specs.items].filter(([, item]) => REQUIREMENT_CONTRACTS.has(item.contract));

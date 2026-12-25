@@ -73,7 +73,7 @@ export interface TestCaseResult {
   suite?: string;
   /**
    * The test: `assertionResults[].fullName` (Vitest, Jest), the `name` of a `testcase` (JUnit), the `Test` of the event (`go test -json`;
-   * a subtest is `TestX/name`). Absent for the result of a whole test file of Vitest or Jest.
+   * a subtest is `TestX/name`). Absent for the result of a whole test file of Vitest or Jest, and of a whole package of Go.
    */
   name?: string;
   /**
@@ -81,8 +81,12 @@ export interface TestCaseResult {
    * `name` of each `testsuite` around a `testcase` and its `name` (JUnit), the `Test` (`go test -json`). Present when `name` is.
    */
   path?: string[];
+  /** `path` holds the titles each by itself (`ancestorTitles` of Vitest and Jest); otherwise a name of it may hold several, joined */
+  titled?: true;
   /** The test passed; a failure, an error and a skip are not a pass */
   passed: boolean;
+  /** It did not pass because it did not run */
+  skipped?: true;
 }
 
 // @implements COMMON-107, COVER-5
@@ -132,6 +136,27 @@ function specIdsNamedIn(content: string, specIds: string[]): Set<string> {
   return named;
 }
 
+/** A JSON result file whose values are not laid out as a report of Vitest or Jest */
+// @implements COMMON-107
+class TestReportFormError extends Error {
+  override readonly name = 'TestReportFormError';
+
+  // @implements COMMON-107
+  constructor(resultPath: string, cause: string) {
+    super(`The form of the test result file cannot be read: ${resultPath} (${cause})`);
+  }
+}
+
+/** The entries of a list of a report, empty when the report has none; a value that is no list and a null entry are no report */
+// @implements COMMON-107, COVER-5
+function entriesOf<T>(list: T[] | null | undefined, field: string, resultPath: string): T[] {
+  if (list == null) return [];
+  if (typeof list[Symbol.iterator] !== 'function') throw new TestReportFormError(resultPath, `${field} is not a list`);
+  const entries = [...list];
+  if (entries.includes(null as T)) throw new TestReportFormError(resultPath, `${field} holds null`);
+  return entries;
+}
+
 /**
  * Test result reading: the results of the framework's report — the JSON of Vitest and Jest, JUnit XML, or the events of
  * `go test -json` (one JSON object per line). Throws when the file cannot be read or is none of these.
@@ -147,14 +172,22 @@ export function readTestReport(resultPath: string): TestReport {
     // Not one JSON value: the parse stopped at the end of the first line of a stream of events.
     return { format: 'go', cases: readGoTestEvents(text) };
   }
+  if (report === null) throw new TestReportFormError(resultPath, 'the file holds null');
   const cases: TestCaseResult[] = [];
-  for (const suite of report.testResults ?? []) {
+  for (const suite of entriesOf(report.testResults, 'testResults', resultPath)) {
     cases.push({ file: suite.name ?? '', passed: suite.status === 'passed' });
-    for (const assertion of suite.assertionResults ?? []) {
+    for (const assertion of entriesOf(suite.assertionResults, 'assertionResults', resultPath)) {
       const name = assertion.fullName ?? '';
       // a report without the titles of the suites names the test by its full name only
       const path = [...(assertion.ancestorTitles ?? []), assertion.title ?? name];
-      cases.push({ file: suite.name ?? '', name, path, passed: assertion.status === 'passed' });
+      cases.push({
+        file: suite.name ?? '',
+        name,
+        path,
+        ...(assertion.ancestorTitles === undefined ? {} : { titled: true as const }),
+        passed: assertion.status === 'passed',
+        ...(assertion.status === 'passed' || assertion.status === 'failed' ? {} : { skipped: true as const }),
+      });
     }
   }
   return { format: 'json', cases };
@@ -170,10 +203,11 @@ function readGoTestEvents(text: string): TestCaseResult[] {
     const event = JSON.parse(line) as GoTestEvent;
     if (typeof event?.Action !== 'string') throw new Error('Not an event of go test -json');
     events++;
-    if (typeof event.Test !== 'string' || !['pass', 'fail', 'skip'].includes(event.Action)) continue;
-    const result: TestCaseResult = { name: event.Test, path: [event.Test], passed: event.Action === 'pass' };
-    if (typeof event.Package === 'string') result.suite = event.Package;
-    cases.push(result);
+    if (!['pass', 'fail', 'skip'].includes(event.Action)) continue;
+    const outcome = { passed: event.Action === 'pass', ...(event.Action === 'skip' ? { skipped: true as const } : {}) };
+    const suite = typeof event.Package === 'string' ? { suite: event.Package } : {};
+    if (typeof event.Test === 'string') cases.push({ name: event.Test, path: [event.Test], ...suite, ...outcome });
+    else cases.push({ ...suite, ...outcome });
   }
   if (events === 0) throw new Error('No event of go test -json');
   return cases;
@@ -196,7 +230,8 @@ function undecorated(name: string): { fn: string; title: string } {
 /**
  * Test result parsing: read the framework's report (`readTestReport`) and classify each spec ID.
  * A report that cannot be read or parsed is reported as not found rather than as
- * a pass, so a missing report never looks like a green run.
+ * a pass, so a missing report never looks like a green run. A JSON file that is
+ * no report (`TestReportFormError`) throws, so the check that asked for it fails.
  *
  * A result of Vitest and Jest names the IDs in its title (and a result of a whole file, in the file name). A test case of JUnit and
  * `go test -json` names the ID that its function name spells (`test_fr_001`, `Test_FR_001__ok`); a title that spells none (of node:test,
@@ -208,7 +243,8 @@ export function parseTestResults(resultPath: string, specIds: string[]): TestRes
   let report: TestReport;
   try {
     report = readTestReport(resultPath);
-  } catch {
+  } catch (error) {
+    if (error instanceof TestReportFormError && specIds.length > 0) throw error;
     return { found: false, passed: [], failed: [], notFound: [...specIds] };
   }
   return summarizeTestReport(report, specIds);

@@ -10,6 +10,7 @@ import {
 } from "../agents/index.js";
 import type { AuditConfig, AuditOptions } from "../agents/index.js";
 
+// @implements LLM-1101
 export interface CommandProposeTraceLinksOptions {
   config?: string;
   adapter?: string;
@@ -21,6 +22,7 @@ export interface CommandProposeTraceLinksOptions {
   logFile?: string;
 }
 
+// @implements LLM-1101
 export async function commandProposeTraceLinks(
   opts: CommandProposeTraceLinksOptions,
 ): Promise<void | string> {

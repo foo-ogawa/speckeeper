@@ -18,6 +18,7 @@ import {
 // Build Command Options
 // ============================================================================
 
+// @implements BUILD-300
 export interface BuildCommandOptions {
   config?: string;
   /** Base directory the docs and specs trees are written under */
@@ -29,6 +30,7 @@ export interface BuildCommandOptions {
 // Build Command
 // ============================================================================
 
+// @implements BUILD-300
 export async function buildCommand(options: BuildCommandOptions): Promise<void> {
   console.log(chalk.blue('speckeeper build'));
   console.log('');

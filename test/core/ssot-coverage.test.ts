@@ -57,6 +57,49 @@
  *    the helpers of a test file, which belong to the IDs of its tests. Method: a Go fragment that implements FR-002 with its test, and without
  *    it; a helper of a test file whose tests name a decision, with the decision implemented nowhere else. Criterion: the line of the
  *    requirements with go, the error of the language without a test, and the error of the decision without an implementation.
+ *  - Question 10: is a call with `@verifies` of a function that holds the tests (`suite(make)`) a test, and which results are its? Source: the
+ *    report of a user whose suites are shared by test files, each of which only calls them, and the rule decided for it: the titles of such
+ *    tests are not known, so every result of the test file that ties to no other test is a result of the call (of each such call of the
+ *    file), and none is no pass. Method: a file with one call and one `it`, and a file with two calls, in both modes; one result failed or
+ *    skipped; no result left for the call; results of another file. Criterion: the coverage of the items that only the call verifies, and
+ *    the line of the counts of the ties. Negative control: the same call without `@verifies`. A result that is of another test by its title,
+ *    with or without `@verifies`, is none of the call, and a call beside a test whose title is no string (a variable, a template with values)
+ *    fails, as the results left may be of either; so does one beside a statement that holds a call of a test, or a call without `@verifies` that is no
+ *    hook and none of vi or jest. Method: a file with the call, whose tests did not run, and a test of each form of title or statement.
+ *  - Question 11: are the results of a test of `.each` (and `.for`) tied to it? Source: Vitest and Jest write a value in the place of each
+ *    `%s`, `%i`, … and `$name` of the title, so a title fits when the texts around these places are in it in order. Method: results of each
+ *    form of the title, one of them failed; titles that lack a text; a `.each` that fits any title beside a test with a title of its own, one
+ *    with more text, and one of the same text; JUnit; a value that names a language. Criterion: the coverage of the item that only the
+ *    `.each` verifies, the line of the counts of the ties and the error for two tests.
+ *  - Question 13: is an item whose acceptance criteria are all verified otherwise than by a test (review, demo, inspection, analysis) asked for
+ *    no test but still for its implementation, and are the items and the criteria counted apart as verified by a test, otherwise with a record,
+ *    and not yet? Source: the rule decided for such items; `evidence` of a criterion is its record (files of the repository, IDs of items), its
+ *    lack is counted and not failed, and an entry that is neither fails. Method: a design item, a requirement and a decision without a test, by
+ *    each method, in both modes; with and without records; entries of no file, of a file that git does not track, of a folder, of no item.
+ *    Criterion: no error, the lines of the ratio (whose numerator is the items verified by a test) and of the three counts, and the error of the
+ *    entry. Negative controls, which ask for a test as before: no criterion, one of them verified by test, without a method or of an unknown one.
+ *  - Question 14: with `fragments` and `results`, in both modes and without `coverage`, are the diagnostics of the results of a requirement (none, or one that failed or was skipped) given by the
+ *    results that tie to its tests, and not by the IDs in the titles? Source: the report of the examples of the README, where a requirement
+ *    whose results passed was still said to have none, which fails `--strict`; the results are judged in one way. Method: tests whose titles
+ *    hold no ID, one of them failed or skipped, one without a result, a title that names another requirement than its test, a requirement that
+ *    is verified by inspection; `ssot.results` without `fragments`. Criterion: the warnings and errors of the requirements, all of them listed.
+ *
+ *  - Question 15: is a result never counted for a test that it is not of, and a failure never lost? Source: the findings of a review of the ties,
+ *    each shown by a run: a title that begins with the one of another test, a failure outside the tests of a file or a package, the failure of a
+ *    test itself beside children of languages, a failed test of an item with a record, classes of one file, files of one name, long titles, and a
+ *    failure that ties to no test beside a test whose title is not known.
+ *    Method: for each, the reports of the runner with and without the failure. Criterion: the line of the design items by their results, no
+ *    error of a name of 2 tests, and the time for the long title.
+ *
+ *  - Question 17: does a failed or skipped result of a test fail the check, once, whatever the test names and whatever else tests it? Source: the
+ *    rule decided for it: no way of verification, no setting of the coverage, no requirement that is not reached and no other test takes a
+ *    failure away. Method: a test of two results, one of them failed or skipped, for each kind of item that a test may name, each with another
+ *    test that passed, in the three settings of `coverage`; a test whose children are languages. Criterion: exactly one error, the one of the
+ *    test, and none with the same results passed.
+ *  - Question 16: does the summary give the number and the ratio of the requirements with code, and with a test, of all requirements? Source: the
+ *    acceptance criterion FR-009-02. Method: a number of requirements of which some have code, a test or a criterion verified by inspection; 999
+ *    of 1000 and 1 of 3000; no requirement. Criterion: the line of the ratios; no ratio of 100% that is not all, none of 0% that is some, and
+ *    the requirements verified otherwise than by a test in no ratio of the tests.
  *
  * The Contracts are written here with their IDs only: the check tells the kinds by the ID of the Contract and reads the fields `appliesTo`,
  * `derivedFrom`, `satisfiesTargets`, `refinesTargets` and `acceptanceCriteria`.
@@ -135,6 +178,8 @@ const RESULTS = ['build/vitest.json', 'build/go.json'];
 
 type Status = 'passed' | 'failed' | 'skipped' | 'pending';
 
+// @verifies COVER-1-01, COVER-2-01, COVER-3-01, COVER-4-01, COVER-5-01, COVER-5-02, COVER-6-01, COVER-7-01, COVER-8-01, COVER-10-01, DOCS-8
+// @verifies COVER-5-03, COVER-5-04, COVER-5-05, COVER-5-06, COVER-5-07, COVER-13-01, FR-009-02, COVER-9-02, COVER-11-01, COVER-12-01, TRACE-17-01, FR-009-01, FR-009-03, NFR-002-01
 describe('check: the coverage by language and the ties of the test results', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -143,7 +188,9 @@ describe('check: the coverage by language and the ties of the test results', { t
     mkdirSync(dirname(join(directory, path)), { recursive: true });
     writeFileSync(join(directory, path), content);
   };
-  const project = (options: { ssot?: Record<string, unknown>; instances?: Record<string, object[]>; sources?: Record<string, string> } = {}) => {
+  /** The annotations of the tests by a source of the config, for the settings without fragments */
+  const ANNOTATIONS = { sources: [{ type: 'annotation', paths: ['test/*.ts'], relation: 'verifiedBy' }] };
+  const project = (options: { ssot?: Record<string, unknown>; rest?: Record<string, unknown>; instances?: Record<string, object[]>; sources?: Record<string, string> } = {}) => {
     const instances = options.instances ?? INSTANCES;
     for (const contract of Object.values(CONTRACTS)) {
       write(`node_modules/local/${contract}.contract.yaml`, stringify({ id: contract, version: '1.0.0', typeName: 'Item', schema: { type: 'object' } }));
@@ -156,7 +203,9 @@ describe('check: the coverage by language and the ties of the test results', { t
       }),
     );
     for (const [file, docs] of Object.entries(instances)) write(file, docs.map((doc) => stringify(doc)).join('---\n'));
-    write('speckeeper.config.yaml', stringify({ ssot: { root: '.', fragments: FRAGMENTS, vendored: VENDORED, ...options.ssot } }));
+    // some design items here satisfy no requirement, which is no question of these tests
+    const requireRequirementTrace = { enforce: false, reason: 'the coverage is counted here' };
+    write('speckeeper.config.yaml', stringify({ ssot: { root: '.', fragments: FRAGMENTS, vendored: VENDORED, requireRequirementTrace, ...options.ssot }, ...options.rest }));
     for (const [path, content] of Object.entries(options.sources ?? SOURCES)) write(path, content);
   };
   /**
@@ -259,6 +308,32 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(process.exitCode).toBeUndefined();
     });
 
+    it('does not take an ID in the name of a subtest for a result of the requirement, in go test -json and in JUnit, whether it passed or failed', async () => {
+      const UNNAMED = '[FR-001] No test result names the requirement';
+      const FAILED = '[FR-001] A test of the requirement failed or was skipped';
+      const read = async (format: 'go' | 'junit', test: string, passed: boolean) => {
+        output.length = 0;
+        // without fragments, the names of the results name the requirements
+        project({ ssot: { fragments: undefined, vendored: undefined, results: [format === 'go' ? 'build/tests.report.json' : 'build/tests.xml'] }, rest: ANNOTATIONS });
+        if (format === 'go') write('build/tests.report.json', goEvents('example.com/m/go', [[test, passed ? 'pass' : 'fail']]));
+        else write('build/tests.xml', junit([{ name: test, ...(passed ? {} : { status: 'failure' as const }) }]));
+        return check();
+      };
+      for (const format of ['go', 'junit'] as const) {
+        for (const test of ['TestX/FR-001_場面', 'TestX/FR-001-01', 'TestX/FR-001']) {
+          for (const passed of [true, false]) {
+            const text = await read(format, test, passed);
+            expect([format, test, passed, text.includes(UNNAMED), text.includes(FAILED)]).toEqual([format, test, passed, true, false]);
+          }
+        }
+        // negative control: the name of the test function itself, with a subtest too
+        for (const test of ['Test_FR_001', 'Test_FR_001/case']) {
+          expect(await read(format, test, true)).not.toContain(UNNAMED);
+          expect(await read(format, test, false)).toContain(FAILED);
+        }
+      }
+    });
+
     it('ties the results of JUnit without a file in the test files of the tests of the entry', async () => {
       project({ ssot: results([{ file: 'build/ts.xml', tests: ['test/**'] }, { file: 'build/go.xml', tests: ['go/**'] }]) });
       write('build/ts.xml', junit([{ name: 'add &gt; sums', classname: 'test/add.test.ts' }, { name: 'orders' }]));
@@ -358,7 +433,7 @@ describe('check: the coverage by language and the ties of the test results', { t
         // 配列の往復 > ts passed, map > ts failed, ts passed
         expect(text).toContain('Coverage of design items: ts 1/1');
         expect(text).toContain('Coverage of decisions: ts 0/1 (unmet: DS-1-1)');
-        expect(text).toContain('The decision is not covered in ts: no passing test');
+        expect(text).toContain('The test "map" failed or was skipped: it verifies DS-1-1 (');
         expect(text).toContain('Coverage of requirements: ts 1/1');
         expect(text).toContain('Coverage of acceptance criteria verified by test: 2/2');
       };
@@ -487,7 +562,7 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(text).toContain('The acceptance criterion verified by test applies to no language (its item applies to none)');
       expect(text).toContain('The acceptance criterion verified by test is not covered in ts: no test');
       expect(text).toContain('Coverage of acceptance criteria verified by test: 2/4 (unmet: FR-002-01, DS-2-01)');
-      expect(text).not.toContain('FR-002-02');
+      expect(text.split('\n').filter((line) => line.includes('FR-002-02'))).toEqual([expect.stringContaining('without a record 2 (FR-001-02, FR-002-02)')]);
       expect(process.exitCode).toBe(1);
     });
 
@@ -498,10 +573,14 @@ describe('check: the coverage by language and the ties of the test results', { t
       const text = await check();
       // in ts the passing test orders names DS-1-01, the criterion of DS-1, so it is a test of DS-1 too; the failed add counts for none
       expect(text).toContain('Coverage of design items: ts 1/1, go 0/1 (unmet: DS-1)');
-      expect(text).toContain('The acceptance criterion verified by test is not covered in ts: no passing test');
+      // each failed test is one error, and the items that lack a passing test for it are in the counts only
+      expect(text.split('\n').filter((line) => line.includes('✗')).map((line) => line.trim())).toEqual([
+        '✗ The test "TestAdd" failed or was skipped: it verifies DS-1, FR-001-01, DS-1-01 (go/add_test.go:6)',
+        '✗ The test "add" failed or was skipped: it verifies DS-1, FR-001-01 (test/add.test.ts:4)',
+      ]);
+      expect(text).toContain('Coverage of acceptance criteria verified by test: 0/2 (unmet: FR-001-01, DS-1-01)');
       // the decision has its own test, which passed
       expect(text).toContain('Coverage of decisions: ts 1/1');
-      expect(text).toContain('The acceptance criterion verified by test is not covered in go: no passing test');
       expect(process.exitCode).toBe(1);
     });
 
@@ -510,7 +589,9 @@ describe('check: the coverage by language and the ties of the test results', { t
       write('build/vitest.json', vitest('test/add.test.ts', [['add > sums', 'passed'], ['orders', 'skipped']]));
       write('build/go.json', goEvents('example.com/m/go', [['TestOther', 'pass']]));
       const text = await check();
-      expect(text).toContain('The decision is not covered in ts: no passing test');
+      expect(text).toContain('The test "orders" failed or was skipped: it verifies DS-1-1, DS-1-01 (test/add.test.ts:9)');
+      expect(text).not.toContain('The decision is not covered in ts');
+      // a test without a result is no failed one: the coverage says it
       expect(text).toContain('The design item is not covered in go: no passing test');
       expect(text).toContain('Coverage of acceptance criteria verified by test: 0/2 (unmet: FR-001-01, DS-1-01)');
       expect(process.exitCode).toBe(1);
@@ -779,7 +860,7 @@ describe('check: the coverage by language and the ties of the test results', { t
       union(['python', 'php'], results(['build/vitest.json'], names));
       unionResults('failed');
       const text = await check();
-      expect(text).toContain('The acceptance criterion verified by test is not covered in php: no passing test');
+      expect(text).toMatch(/The test "[^"]*" failed or was skipped in php: it verifies [^(]* \(/);
       expect(text).toContain('Coverage of acceptance criteria verified by test: 0/2 (unmet: FR-001-01, DS-1-01)');
       expect(process.exitCode).toBe(1);
     });
@@ -982,14 +1063,1179 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(process.exitCode).toBe(1);
     });
   });
+
+  describe('10. a call of tests that another file holds, with @verifies', () => {
+    /** A test file whose suites are in functions of another file: the comment before each call names what it verifies */
+    const shared = (...calls: string[]) => ({ ...SOURCES, 'test/add.test.ts': ["import { it } from 'vitest';", "import { suite } from './suite.js';", '', ...calls, ''].join('\n') });
+    const ONE = ['// @verifies DS-1, DS-1-01, FR-001-01', 'suite(make);', '', '// @verifies DS-1-1', "it('orders', () => {});"];
+    const TWO = ['// @verifies DS-1, DS-1-01, FR-001-01', 'suite(make);', '', '// @verifies DS-1-1', "suite('orders', make);"];
+    const ran = async (sources: Record<string, string>, cases: [string, Status][], ssot: Record<string, unknown> = results()) => {
+      project({ ssot, sources });
+      write('build/vitest.json', vitest('test/add.test.ts', cases));
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
+      return check();
+    };
+
+    it('counts the call as a test in the mode markers (before the change it was a helper, and no test of the file named an ID)', async () => {
+      const text = await ran(shared(...TWO), [], markers);
+      expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: does not count the call without @verifies', async () => {
+      const text = await ran(shared('suite(make);', '', ...ONE.slice(3)), [], markers);
+      expect(text).toContain('The design item is not covered in ts: no test');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('ties the results of the file that tie to no other test to the call', async () => {
+      const text = await ran(shared(...ONE), [['store > puts', 'passed'], ['store > gets', 'passed'], ['orders', 'passed']]);
+      expect(text).toContain('Test results: 2 files, 4 results, tied to a test 4, tied to none 0');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it.each(['failed', 'skipped'] as const)('does not pass the call when one of those results is %s, and passes the other test', async (status) => {
+      const text = await ran(shared(...ONE), [['store > puts', 'passed'], ['store > gets', status], ['orders', 'passed']]);
+      expect(text).toContain('The test "suite" failed or was skipped: it verifies DS-1, DS-1-01, FR-001-01 (test/add.test.ts:5)');
+      expect(text).toContain('Coverage of design items: ts 0/1 (unmet: DS-1)');
+      expect(text).toContain('Coverage of decisions: ts 1/1');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('does not pass the call without a result of its own: the results of the other test and of another file are not its', async () => {
+      const text = await ran(shared(...ONE), [['orders', 'passed']]);
+      expect(text).toContain('The design item is not covered in ts: no passing test');
+      expect(process.exitCode).toBe(1);
+
+      output.length = 0;
+      write('build/vitest.json', vitestFiles([['test/add.test.ts', [['orders', 'passed']]], ['test/other.test.ts', [['store > puts', 'passed']]]]));
+      await checkCommand(undefined, {});
+      expect(output.join('\n')).toContain('Test results: 2 files, 3 results, tied to a test 2, tied to none 1');
+      expect(output.join('\n')).toContain('The design item is not covered in ts: no passing test');
+    });
+
+    it('ties the same results to two calls of one file, each result counted once: both pass, or neither', async () => {
+      const passed = await ran(shared(...TWO), [['store > puts', 'passed'], ['orders > last', 'passed']]);
+      expect(passed).toContain('Test results: 2 files, 3 results, tied to a test 3, tied to none 0');
+      expect(passed).not.toContain('✗');
+
+      output.length = 0;
+      write('build/vitest.json', vitest('test/add.test.ts', [['store > puts', 'passed'], ['orders > last', 'failed']]));
+      await checkCommand(undefined, {});
+      expect(output.join('\n')).toContain('The test "suite" failed or was skipped: it verifies DS-1, DS-1-01, FR-001-01 (');
+      expect(output.join('\n')).toContain('The test "orders" failed or was skipped: it verifies DS-1-1 (');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it.each([
+      ['a string', "it('lists', () => {});", 'lists'],
+      ['a string of .each', "it.each([1, 2])('lists %i', () => {});", 'lists 1'],
+      ['a table of .each', 'it.each`\n  a\n  ${1}\n`(\'lists $a\', () => {});', 'lists 1'],
+      ['a string of describe.each', "describe.each(['left'])('%s', () => {});", 'left > lists'],
+    ])('does not take the result of a test without @verifies for a result of the call: its title is %s', async (_, test, result) => {
+      // before the change, the results of .each tied to no test, and passed for the call that had none
+      const text = await ran(shared(...ONE, '', test), [[result, 'passed']]);
+      expect(text).toContain('The design item is not covered in ts: no passing test');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('ties a result to the call by its outermost title: a test of the call with the title of another test of the file is of the call', async () => {
+      // before the change, `store > orders` was tied to the outermost `orders`, and its failure was none of the call
+      const text = await ran(shared(...ONE), [['store > puts', 'passed'], ['store > orders', 'failed'], ['orders', 'passed']]);
+      expect(text).toContain('The test "suite" failed or was skipped: ');
+      expect(text).not.toContain('The test "orders" failed');
+      expect(text).toContain('Coverage of decisions: ts 1/1');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('fails for a call in a file with a test whose title is no string: their results cannot be told apart', async () => {
+      const calls = [...ONE, '', '// @verifies DS-1-1', 'it(title, () => {});', '', 'describe(`the ${name}`, () => {});'];
+      const text = await ran(shared(...calls), [['orders', 'passed'], ['store > puts', 'passed']]);
+      expect(text).toContain(
+        'The results of the call "suite" cannot be told from those of other tests of the file whose titles are not known: title (line 11), `the ${name}` (line 13); ' +
+          'write each test of the file at the outermost level with a string as its title, or put the call in another file (test/add.test.ts:5)',
+      );
+      expect(text).toContain('The design item is not covered in ts: no passing test');
+      // the test of a title of its own keeps its result
+      expect(text).toContain('Coverage of decisions: ts 1/1');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it.each([
+      ['a loop', 'for (const n of [1]) {\n  it(`case ${n}`, () => {});\n}', 'for (const n of [1]) {'],
+      ['a condition', "if (process.env.CI) it.skip('case 1', () => {});", "if (process.env.CI) it.skip('case 1', () => {});"],
+      ['a block', "{\n  describe.each([1])('case %i', () => {});\n}", '{'],
+      ['a callback', '[1].forEach((n) => test(`case ${n}`, () => {}));', '[1].forEach((n) => test(`case ${n}`, () => {}));'],
+      ['a call of tests without @verifies', 'suite(other);', 'suite(other);'],
+      ['a call after a hook on the line before', 'beforeEach(() => {});\nsuites.shared(other);', 'suites.shared(other);'],
+    ])('fails for a call in a file with tests that are not told at the outermost level: %s', async (_, statement, name) => {
+      const sources = shared(...ONE, '', statement);
+      const line = sources['test/add.test.ts'].split('\n').indexOf(name) + 1;
+      // the call ran no test: before the change, it passed by the result of the other tests
+      const text = await ran(sources, [['orders', 'passed'], ['case 1', 'passed']]);
+      expect(text).toContain(`The results of the call "suite" cannot be told from those of other tests of the file whose titles are not known: ${name} (line ${line}); `);
+      expect(text).toContain('The design item is not covered in ts: no passing test');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('negative control: does not fail for the hooks, the calls of vi and jest, and what holds no call of a test', async () => {
+      const others = [
+        'beforeAll(() => {});',
+        'afterAll(() => {});',
+        'beforeEach(() => {});',
+        'afterEach(() => {});',
+        "vi.mock('./add.js');",
+        'vi.mocked(add).mockReturnValue(1);',
+        "jest.mock('./add.js');",
+        'for (const n of [1]) cases.push(n);',
+        "cases[0] = 'it';",
+        "function unused() { describe('case 1', () => {}); }",
+        "const later = () => it('case 1', () => {});",
+      ];
+      const text = await ran(shared(...ONE, '', ...others), [['store > puts', 'passed'], ['orders', 'passed']]);
+      expect(text).toContain('Test results: 2 files, 3 results, tied to a test 3, tied to none 0');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: does not fail for the same statements in a file without a call with @verifies', async () => {
+      const loop = 'for (const n of [1]) it(`case ${n}`, () => {});\nsuite(other);\n';
+      project({ ssot: results(), sources: { ...SOURCES, 'test/add.test.ts': `${SOURCES['test/add.test.ts']}\n${loop}` } });
+      write('build/vitest.json', vitest('test/add.test.ts', [['add > sums', 'passed'], ['orders', 'passed'], ['case 1', 'failed']]));
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
+      const text = await check();
+      expect(text).toContain('Test results: 2 files, 4 results, tied to a test 3, tied to none 1');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: does not fail for it in the mode markers, or for a title that is no string in a file without a call', async () => {
+      expect(await ran(shared(...ONE, '', '// @verifies DS-1-1', 'it(title, () => {});'), [], markers)).not.toContain('✗');
+      output.length = 0;
+      project({ ssot: results(), sources: { ...SOURCES, 'test/more.test.ts': "import { it } from 'vitest';\n\n// @verifies DS-1-1\nit(title, () => {});\n" } });
+      passingResults();
+      expect(await check()).not.toContain('cannot be told');
+    });
+  });
+
+  describe('11. the results of a test of .each', () => {
+    const each = (...tests: string[]) => ({
+      ...SOURCES,
+      'test/add.test.ts': ["import { describe, it } from 'vitest';", '', '// @verifies DS-1, DS-1-01, FR-001-01', tests[0]!, '', '// @verifies DS-1-1', tests[1] ?? "it('orders', () => {});", ''].join('\n'),
+    });
+    const ran = async (sources: Record<string, string>, cases: [string, Status][]) => {
+      project({ ssot: results(), sources });
+      write('build/vitest.json', vitest('test/add.test.ts', cases));
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
+      return check();
+    };
+    const PASSED: [string, Status] = ['orders', 'passed'];
+
+    it.each([
+      ["it.each([1, 2])('adds %i + %s', () => {});", ['adds 1 + one', 'adds 2 + two (and more)']],
+      ["describe.each(cases)('add $a.b', () => {});", ['add 1 > sums', 'add {"c":2} > nested > sums']],
+      ['it.each`\n  a | b\n  ${1} | ${2}\n`(\'adds $a.\', () => {});', ['adds 1.']],
+      ["describe.each(cases)('%s', () => {});", ['left > sums', 'right > orders']],
+      ["test.for([1])('adds (%i)', () => {});", ['adds (1)']],
+    ])('ties them by the texts around the values: %s (before the change, the test had no result)', async (test, titles) => {
+      const text = await ran(each(test), [...titles.map((title): [string, Status] => [title, 'passed']), PASSED]);
+      expect(text).toContain(`Test results: 2 files, ${titles.length + 2} results, tied to a test ${titles.length + 2}, tied to none 0`);
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+
+      output.length = 0;
+      write('build/vitest.json', vitest('test/add.test.ts', [...titles.map((title, i): [string, Status] => [title, i === 0 ? 'failed' : 'passed']), PASSED]));
+      await checkCommand(undefined, {});
+      expect(output.join('\n')).toContain('failed or was skipped: it verifies DS-1, DS-1-01, FR-001-01 (test/add.test.ts:4)');
+      expect(output.join('\n')).toContain('Coverage of design items: ts 0/1 (unmet: DS-1)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('does not tie a result that lacks a text of the title, and reads the text as it is', async () => {
+      const text = await ran(each("it.each([1])('adds (%i) or .', () => {});"), [['adds 1 or .', 'passed'], ['adds (1) or x', 'passed'], ['it adds (1) or .', 'passed'], PASSED]);
+      expect(text).toContain('Test results: 2 files, 5 results, tied to a test 2, tied to none 3');
+      expect(text).toContain('The design item is not covered in ts: no passing test');
+    });
+
+    it('ties a result to the test whose title it is, and else to the .each with the most text, before a .each that fits any title', async () => {
+      // '%s' fits every title: the results of the other tests are not its, and it has none here
+      const string = await ran(each("describe.each(cases)('%s', () => {});"), [PASSED]);
+      expect(string).toContain('The design item is not covered in ts: no passing test');
+      expect(string).toContain('Coverage of decisions: ts 1/1');
+      output.length = 0;
+      const more = await ran(each("describe.each(cases)('%s', () => {});", "describe.each(cases)('orders (%s)', () => {});"), [['orders (left) > first', 'passed']]);
+      expect(more).toContain('The design item is not covered in ts: no passing test');
+      expect(more).toContain('Coverage of decisions: ts 1/1');
+      output.length = 0;
+      const longer = await ran(each("it.each([1])('orders %i', () => {});"), [['orders 1', 'passed'], PASSED]);
+      expect(longer).toContain('Test results: 2 files, 3 results, tied to a test 3, tied to none 0');
+      expect(longer).not.toContain('✗');
+    });
+
+    it('fails for a title that fits two .each of the same text', async () => {
+      const text = await ran(each("describe.each(cases)('%s', () => {});", "describe.each(others)('%s', () => {});"), [['left > sums', 'passed']]);
+      expect(text).toContain('The test result "left sums" (build/vitest.json) ties to 2 tests: test/add.test.ts:4 %s; test/add.test.ts:7 %s');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('ties the results of JUnit, whose suite is the test file and whose names hold the titles joined by >', async () => {
+      project({ ssot: results([{ file: 'build/ts.xml', tests: ['test/**'] }, 'build/go.json']), sources: each("describe.each(cases)('%s', () => {});") });
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
+      write(
+        'build/ts.xml',
+        '<?xml version="1.0"?>\n<testsuites><testsuite name="test/add.test.ts"><testcase name="left &gt; sums"/><testcase name="orders"/></testsuite></testsuites>',
+      );
+      const text = await check();
+      expect(text).toContain('Test results: 2 files, 3 results, tied to a test 3, tied to none 0');
+      expect(text).not.toContain('✗');
+
+      // negative control: the name of the suite is no result of '%s'
+      output.length = 0;
+      write('build/ts.xml', '<?xml version="1.0"?>\n<testsuites><testsuite name="test/add.test.ts"><testcase name="orders"/></testsuite></testsuites>');
+      await checkCommand(undefined, {});
+      expect(output.join('\n')).toContain('The design item is not covered in ts: no passing test');
+      expect(output.join('\n')).toContain('Coverage of decisions: ts 1/1');
+    });
+
+    it('counts the languages that the values of the title name, and not those of its text', async () => {
+      const sources = { ...each("it.each(LANGUAGES)('the ts emitter writes %s', () => {});"), 'src/add.ts': SOURCES['src/add.ts']! };
+      project({
+        ssot: {
+          ...results(RESULTS, { languageNames: { ts: 'ts', go: 'go' } }),
+          fragments: [{ sources: ['src/**/*.ts', 'go/add.go'], tests: ['go/*_test.go'] }, { tests: ['test/**/*.test.ts'], targets: ['ts', 'go'] }],
+        },
+        sources,
+      });
+      write('build/vitest.json', vitest('test/add.test.ts', [['the ts emitter writes go', 'passed'], PASSED]));
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
+      const text = await check();
+      expect(text).toContain('The design item is not covered in ts: no passing test');
+      expect(text).toContain('Coverage of design items: ts 0/1 (unmet: DS-1), go 1/1');
+    });
+  });
+
+  describe('12. a test file without a test unit, one test by the annotation at its head', () => {
+    const SCRIPT = "// @verifies(ts) DS-1, DS-1-01, FR-001-01\n// @verifies(go) DS-1, DS-1-01, FR-001-01\nimport { execFileSync } from 'node:child_process';\n\nexecFileSync('./add');\n";
+    /** The only test of DS-1 is the script; the results are the ones of JUnit with the file of each test */
+    const ran = async (cases: { name: string; file?: string; status?: 'failure' | 'skipped' }[], ssot: Record<string, unknown> = results(['build/script.xml', 'build/vitest.json'])) => {
+      project({
+        ssot: { ...ssot, fragments: [{ sources: ['src/**/*.ts', 'go/add.go'], tests: ['test/**/*.test.ts', 'scripts/check.ts'] }] },
+        sources: { ...SOURCES, 'test/add.test.ts': SOURCES['test/add.test.ts']!.replace('// @verifies DS-1, FR-001-01', '// @verifies DS-1-1').replace(', DS-1-01', ''), 'scripts/check.ts': SCRIPT, 'go/add_test.go': '' },
+      });
+      write('.gitignore', 'go/add_test.go\nnode_modules\n');
+      write('build/vitest.json', vitest('test/add.test.ts', [['add > sums', 'passed'], ['orders', 'passed']]));
+      write('build/script.xml', junit(cases));
+      return check();
+    };
+
+    it('counts the file in the mode markers by its annotation, in the languages that it names', async () => {
+      const text = await ran([], markers);
+      expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('ties all the results of the file to it in the mode results', async () => {
+      const text = await ran([{ name: 'go', file: 'scripts/check.ts' }, { name: 'php > adds', file: 'scripts/check.ts' }]);
+      expect(text).toContain('Test results: 2 files, 4 results, tied to a test 4, tied to none 0');
+      expect(text).toContain('Verification of design items: by a test with a passed result 1 (DS-1), otherwise with a record 0; ');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it.each([
+      ['there is none', [], 'with a failed or skipped result 0, with a test and no result 1 (DS-1)'],
+      ['there is only one of another file, and one without a file', [{ name: 'go', file: 'scripts/other.ts' }, { name: 'scripts/check.ts' }], 'with a failed or skipped result 0, with a test and no result 1 (DS-1)'],
+      ['one of them failed', [{ name: 'go', file: 'scripts/check.ts' }, { name: 'php', file: 'scripts/check.ts', status: 'failure' as const }], 'with a failed or skipped result 1 (DS-1), with a test and no result 0'],
+      ['one of them was skipped', [{ name: 'go', file: 'scripts/check.ts' }, { name: 'php', file: 'scripts/check.ts', status: 'skipped' as const }], 'with a failed or skipped result 1 (DS-1), with a test and no result 0'],
+    ])('does not pass in the mode results, in any of its languages, when %s', async (_, cases, counted) => {
+      const text = await ran(cases);
+      expect(text).toContain(`Verification of design items: by a test with a passed result 0, otherwise with a record 0; not yet: ${counted}, without a test 0, without a record 0`);
+      expect(text).toContain('Coverage of design items: ts 0/1 (unmet: DS-1), go 0/1 (unmet: DS-1)');
+      const failures = text.split('\n').filter((line) => line.includes('[DS-1] The design item') || line.includes('The test ')).map((line) => line.trim());
+      expect(failures).toEqual(
+        counted.startsWith('with a failed or skipped result 1')
+          ? ['✗ The test "scripts/check.ts" failed or was skipped: it verifies DS-1, DS-1-01, FR-001-01 (scripts/check.ts:1)']
+          : ['✗ [DS-1] The design item is not covered in ts: no passing test', '✗ [DS-1] The design item is not covered in go: no passing test'],
+      );
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('counts the results of the file by the languages that they name, with targets and languageNames: a failure in rust is none in go', async () => {
+      const HEAD = '// @verifies(go) DS-G\n// @verifies(rust) DS-R\nimport { execFileSync } from \'node:child_process\';\n\nexecFileSync(\'./livedb\');\n';
+      const byLanguage = async (glob: Record<string, unknown>, coverage: Record<string, unknown>, status?: 'failure') => {
+        output.length = 0;
+        project({
+          ssot: {
+            ...results(['build/script.xml', ...RESULTS], coverage),
+            fragments: [...FRAGMENTS, { sources: ['rust/src/lib.rs'] }, { tests: ['scripts/livedb.ts'], ...glob }],
+          },
+          instances: { ...INSTANCES, 'design.yaml': [...INSTANCES['design.yaml']!, ...[['DS-G', 'go'], ['DS-R', 'rust']].map(([id, language]) => ({ ...design(id!, [language!], ['FR-001'], 'record'), acceptanceCriteria: [] }))] },
+          sources: {
+            ...SOURCES,
+            'go/add.go': `${SOURCES['go/add.go']}\n// @implements DS-G\nfunc Get() {}\n`,
+            'rust/src/lib.rs': '// @implements DS-R\npub fn get() {}\n',
+            'scripts/livedb.ts': HEAD,
+          },
+        });
+        passingResults();
+        write('build/script.xml', junit([{ name: 'go livedb', file: 'scripts/livedb.ts' }, { name: 'rust livedb', file: 'scripts/livedb.ts', ...(status === undefined ? {} : { status }) }]));
+        return check();
+      };
+      const targets = { targets: ['go', 'rust'] };
+      const names = { languageNames: { go: 'go', rust: 'rust' } };
+      const passed = await byLanguage(targets, names);
+      expect(passed).not.toContain('[DS-G]');
+      expect(passed).not.toContain('[DS-R]');
+
+      const failed = await byLanguage(targets, names, 'failure');
+      expect(failed).not.toContain('[DS-G]');
+      expect(failed).toContain('✗ The test "scripts/livedb.ts" failed or was skipped in rust: it verifies DS-R (scripts/livedb.ts:1)');
+      expect(failed).toContain('with a passed result 2 (DS-1, DS-G), otherwise with a record 0; not yet: with a failed or skipped result 1 (DS-R), with a test and no result 0');
+
+      // without the names of the languages, or without the languages of the glob, a failure is one in each language
+      for (const [glob, coverage] of [[targets, {}], [{}, names], [{}, {}]] as const) {
+        const together = await byLanguage(glob, coverage, 'failure');
+        expect(together).toContain('✗ The test "scripts/livedb.ts" failed or was skipped: it verifies DS-G, DS-R (scripts/livedb.ts:1)');
+      }
+    });
+  });
+
+  describe('13. the items verified otherwise than by a test, and the records of their verification', () => {
+    type Criterion = { verificationMethod?: string; evidence?: string[] };
+    const criteriaOf = (id: string, list: Criterion[]) => list.map((criterion, i) => ({ id: `${id}-0${i + 1}`, description: 'd', ...criterion }));
+    /** The well-formed project with DS-2, a design item of ts with these acceptance criteria, implemented and named by no test */
+    const withDesign = (list: Criterion[], options: { ssot?: Record<string, unknown>; implemented?: boolean; instances?: Record<string, object[]> } = {}) => {
+      project({
+        ssot: options.ssot ?? markers,
+        instances: { ...INSTANCES, 'design.yaml': [...INSTANCES['design.yaml']!, { ...design('DS-2', ['ts'], [], 'record'), acceptanceCriteria: criteriaOf('DS-2', list) }], ...options.instances },
+        sources: {
+          ...SOURCES,
+          'src/add.ts': `${SOURCES['src/add.ts']}\n// @implements ${options.implemented === false ? 'DS-1' : 'DS-2'}\nexport const TWO = 2;\n`,
+          'docs/review.md': '# The review\n',
+          '.gitignore': 'node_modules\nlocal/\n',
+          'local/review.md': '# Not tracked\n',
+        },
+      });
+      passingResults();
+    };
+    const NO_TEST = 'The design item is not covered in ts: no test';
+
+    it.each(['review', 'demo', 'inspection', 'analysis'])('does not ask for a test of a design item whose only acceptance criterion is verified by %s, in both modes (before the change, it failed)', async (method) => {
+      for (const ssot of [markers, results()]) {
+        output.length = 0;
+        withDesign([{ verificationMethod: method }], { ssot });
+        const text = await check();
+        expect(text).not.toContain('✗');
+        // it is no item verified by test: it is in the total of the ratio, and not in its numerator
+        expect(text).toContain('Coverage of design items: ts 1/2 (verified without a test: DS-2), go 1/1');
+        expect(process.exitCode).toBeUndefined();
+      }
+    });
+
+    it('still asks for its implementation', async () => {
+      withDesign([{ verificationMethod: 'inspection' }], { implemented: false });
+      const text = await check();
+      expect(text).toContain('The design item is not covered in ts: no implementation fragment');
+      expect(text).not.toContain('no implementation fragment, no test');
+      expect(text).toContain('Coverage of design items: ts 1/2 (unmet: DS-2), go 1/1');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it.each<[string, Criterion[]]>([
+      ['has no acceptance criterion', []],
+      ['has one verified by test among the others', [{ verificationMethod: 'inspection', evidence: ['docs/review.md'] }, { verificationMethod: 'test', evidence: ['docs/review.md'] }]],
+      ['has one without a verificationMethod', [{ evidence: ['docs/review.md'] }]],
+      ['has one without a verificationMethod among the others', [{ verificationMethod: 'review' }, {}]],
+      ['has one with a verificationMethod that is not known', [{ verificationMethod: 'none' }]],
+    ])('negative control: asks for a test, as before, of a design item that %s', async (_, list) => {
+      withDesign(list, { ssot: { coverage: { mode: 'markers', criteria: 'count' } } });
+      const text = await check();
+      expect(text).toContain(NO_TEST);
+      expect(text).toContain('Coverage of design items: ts 1/2 (unmet: DS-2), go 1/1');
+      expect(text).toContain('Verification of design items: by a test 1, otherwise with a record 0; not yet: without a test 1 (DS-2), without a record 0');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('takes a requirement and a decision the same way', async () => {
+      withDesign([{ verificationMethod: 'review' }], {
+        instances: {
+          'fr.yaml': [requirement('FR-001'), { id: 'FR-002', acceptanceCriteria: criteriaOf('FR-002', [{ verificationMethod: 'demo' }]) }],
+          'design.yaml': [...INSTANCES['design.yaml']!, { ...design('DS-2', ['ts'], ['FR-002']), acceptanceCriteria: criteriaOf('DS-2', [{ verificationMethod: 'review' }]) }],
+          'decision.yaml': [decision('DS-1-1', 'DS-1', ['ts']), { ...decision('DS-2-1', 'DS-2', ['ts']), acceptanceCriteria: criteriaOf('DS-2-1', [{ verificationMethod: 'inspection' }]) }],
+        },
+      });
+      write('src/two.ts', '// @implements DS-2-1\nexport const THREE = 3;\n');
+      const text = await check();
+      expect(text).not.toContain('✗');
+      expect(text).toContain('Coverage of requirements: ts 1/2 (verified without a test: FR-002), go 1/1');
+      expect(text).toContain('Coverage of decisions: ts 1/2 (verified without a test: DS-2-1)');
+      expect(text).toContain('Verification of requirements: by a test 1, otherwise with a record 0; not yet: without a test 0, without a record 1 (FR-002)');
+      expect(text).toContain('Verification of decisions: by a test 1, otherwise with a record 0; not yet: without a test 0, without a record 1 (DS-2-1)');
+    });
+
+    it('counts such an item as verified by a test when a test names it, and not by the tests of what satisfies it', async () => {
+      withDesign([{ verificationMethod: 'inspection' }], {
+        instances: { 'fr.yaml': [{ ...requirement('FR-001'), acceptanceCriteria: criteriaOf('FR-001', [{ verificationMethod: 'demo' }]) }] },
+      });
+      write('test/add.test.ts', `${SOURCES['test/add.test.ts']!.replace(', FR-001-01', '')}\n// @verifies DS-2\nit('two', () => {});\n`);
+      write('go/add_test.go', SOURCES['go/add_test.go']!.replace(', FR-001-01', ''));
+      const text = await check();
+      expect(text).not.toContain('✗');
+      expect(text).toContain('Coverage of design items: ts 2/2, go 1/1');
+      expect(text).toContain('Verification of design items: by a test 2, otherwise with a record 0; not yet: without a test 0, without a record 0');
+      // DS-1, which satisfies FR-001, has a test in ts and in go
+      expect(text).toContain('Coverage of requirements: ts 0/1 (verified without a test: FR-001), go 0/1 (verified without a test: FR-001)');
+      expect(text).toContain('Verification of requirements: by a test 0, otherwise with a record 0; not yet: without a test 0, without a record 1 (FR-001)');
+    });
+
+    it('counts apart the items verified by a test, otherwise with a record, and not yet, and the acceptance criteria the same way', async () => {
+      withDesign([{ verificationMethod: 'inspection', evidence: ['docs/review.md'] }, { verificationMethod: 'analysis', evidence: ['FR-001', './docs/review.md'] }]);
+      const recorded = await check();
+      expect(recorded).not.toContain('✗');
+      expect(recorded).toContain('Verification of design items: by a test 1, otherwise with a record 1 (DS-2); not yet: without a test 0, without a record 0');
+      expect(recorded).toContain(
+        // FR-001-02 is verified by review and has no record
+        'Verification of acceptance criteria: by a test 2, otherwise with a record 2 (DS-2-01, DS-2-02); not yet: without a test 0, without a record 1 (FR-001-02)',
+      );
+
+      // a record of one of two criteria is no record of the item; the lack of a record is counted and not failed
+      output.length = 0;
+      withDesign([{ verificationMethod: 'inspection', evidence: ['docs/review.md'] }, { verificationMethod: 'analysis' }]);
+      const partly = await check();
+      expect(partly).not.toContain('✗');
+      expect(partly).toContain('Verification of design items: by a test 1, otherwise with a record 0; not yet: without a test 0, without a record 1 (DS-2)');
+      expect(partly).toContain('otherwise with a record 1 (DS-2-01); not yet: without a test 0, without a record 2 (FR-001-02, DS-2-02)');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('counts an item with a failed test as not yet verified, and a criterion without a verificationMethod apart', async () => {
+      withDesign([{ verificationMethod: 'inspection' }, {}], { ssot: results() });
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'fail']]));
+      const text = await check();
+      expect(text).toContain(
+        'Verification of design items: by a test with a passed result 0, otherwise with a record 0; ' +
+          'not yet: with a failed or skipped result 1 (DS-1), with a test and no result 0, without a test 1 (DS-2), without a record 0',
+      );
+      expect(text).toContain('without a verificationMethod 1 (DS-2-02)');
+    });
+
+    it('in the mode results, counts apart the items with a passed result, a failed or skipped one, a test and no result, and no test (before the change, the last three were one)', async () => {
+      const tests = ['DS-P', 'DS-F', 'DS-S', 'DS-M', 'DS-G', 'DS-X'].map((id) => `// @verifies ${id}\nit('${id}', () => {});\n`).join('\n');
+      const languages: Record<string, string[]> = { 'DS-G': ['ts', 'go'], 'DS-X': ['ts', 'go'] };
+      const items = ['DS-P', 'DS-F', 'DS-S', 'DS-M', 'DS-N', 'DS-G', 'DS-X'].map((id) => ({ ...design(id, languages[id] ?? ['ts'], ['FR-001'], 'record'), acceptanceCriteria: [] }));
+      const cases: [string, Status][] = [['add > sums', 'passed'], ['orders', 'passed'], ['DS-P', 'passed'], ['DS-F', 'failed'], ['DS-S', 'skipped'], ['DS-G', 'passed'], ['DS-X', 'failed']];
+      const counted = async (ssot: Record<string, unknown>) => {
+        output.length = 0;
+        project({ ssot, instances: { ...INSTANCES, 'design.yaml': [...INSTANCES['design.yaml']!, ...items] }, sources: { ...SOURCES, 'test/more.test.ts': `import { it } from 'vitest';\n\n${tests}` } });
+        write('build/vitest.json', vitestFiles([['test/add.test.ts', cases.slice(0, 2)], ['test/more.test.ts', cases.slice(2)]]));
+        write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
+        return check();
+      };
+      const text = await counted(results());
+      // DS-G passes in ts and has no test in go; DS-X failed in ts and has no test in go: an item is counted once, by its failed result first
+      expect(text).toContain(
+        'Verification of design items: by a test with a passed result 2 (DS-1, DS-P), otherwise with a record 0; ' +
+          'not yet: with a failed or skipped result 3 (DS-F, DS-S, DS-X), with a test and no result 1 (DS-M), without a test 2 (DS-N, DS-G), without a record 0',
+      );
+      // the failures are as before: a test without a result does not pass
+      expect(text).toContain('[DS-M] The design item is not covered in ts: no implementation fragment, no passing test');
+      expect(text).toContain('[DS-N] The design item is not covered in ts: no implementation fragment, no test');
+      // in the mode markers the results are not read
+      expect(await counted(markers)).toContain('Verification of design items: by a test 5, otherwise with a record 0; not yet: without a test 3 (DS-N, DS-G, DS-X), without a record 0');
+    });
+
+    it('asks a project whose design items are all of documents for no test fragment', async () => {
+      const documents = async (languages: string[], markdown: string) => {
+        output.length = 0;
+        process.exitCode = undefined;
+        project({
+          ssot: { fragments: undefined, vendored: undefined, docs: ['docs/**'], coverage: { mode: 'markers', criteria: 'count' } },
+          instances: { 'fr.yaml': [{ id: 'FR-001' }], 'design.yaml': [{ ...design('DS-1', languages, ['FR-001']), acceptanceCriteria: [] }] },
+          sources: { '.gitignore': 'node_modules\n', 'docs/a.md': markdown },
+        });
+        return (await check()).split('\n').filter((line) => line.includes('✗')).map((line) => line.trim());
+      };
+      // before the change, 'No test fragment was seen for the coverage' failed it
+      expect(await documents(['doc'], '<!-- @implements DS-1 -->\n')).toEqual([]);
+      expect(process.exitCode).toBeUndefined();
+      // negative control: a language of fragments asks for one
+      expect(await documents(['doc', 'ts'], '<!-- @implements DS-1 -->\n')).toContain('✗ No test fragment was seen for the coverage');
+    });
+
+    it('counts a design item of a document, of which no test is asked, apart', async () => {
+      project({
+        ssot: { ...markers, docs: ['docs/**'] },
+        instances: { ...INSTANCES, 'design.yaml': [...INSTANCES['design.yaml']!, { ...design('DS-2', ['doc'], [], 'record'), acceptanceCriteria: [] }] },
+        sources: { ...SOURCES, 'docs/two.md': '<!-- @implements DS-2 -->\n' },
+      });
+      const text = await check();
+      expect(text).toContain('Verification of design items: by a test 1, otherwise with a record 0; not yet: without a test 0, without a record 0; no test asked for (files and documents) 1 (DS-2)');
+    });
+
+    it.each([
+      ['a path of no file', 'docs/none.md'],
+      ['a file that git does not track', 'local/review.md'],
+      ['a folder', 'docs'],
+      ['an ID that no item has', 'DS-404'],
+    ])('fails for %s in evidence, which is no record, whatever the method', async (_, evidence) => {
+      withDesign([{ verificationMethod: 'inspection', evidence: ['docs/review.md', evidence] }]);
+      const text = await check();
+      const message = `The evidence "${evidence}" is neither a file that git tracks nor the ID of an item of the SSOT (design.yaml)`;
+      expect(text).toContain(message);
+      expect(text).toContain('without a record 1 (DS-2)');
+      expect(process.exitCode).toBe(1);
+
+      output.length = 0;
+      withDesign([{ verificationMethod: 'test', evidence: [evidence] }]);
+      expect(await check()).toContain(message);
+    });
+
+    it.each([
+      ['the ID of its item', 'DS-2'],
+      ['its own ID', 'DS-2-01'],
+      ['the ID of another acceptance criterion of its item', 'DS-2-02'],
+    ])('fails for %s in the evidence of a criterion, which is no record of it (before the change, the ID of the item was one)', async (_, evidence) => {
+      withDesign([{ verificationMethod: 'inspection', evidence: [evidence] }, { verificationMethod: 'review', evidence: ['docs/review.md'] }]);
+      const text = await check();
+      expect(text).toContain(`The evidence "${evidence}" is the item of the acceptance criterion itself, or one of its acceptance criteria: name the record of its verification (design.yaml)`);
+      expect(text).not.toContain(`The evidence "${evidence}" is neither`);
+      expect(text).toContain('Verification of design items: by a test 1, otherwise with a record 0; not yet: without a test 0, without a record 1 (DS-2)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('passes a project whose items are all verified otherwise, without a test, and negative control: fails it when one asks for a test', async () => {
+      const only = (method: string) =>
+        project({
+          ssot: { ...markers, fragments: [{ sources: ['src/**/*.ts'] }], vendored: undefined },
+          instances: { 'design.yaml': [{ ...design('DS-1', ['ts'], [], 'record'), acceptanceCriteria: criteriaOf('DS-1', [{ verificationMethod: method }]) }] },
+          sources: { '.gitignore': 'node_modules\n', 'src/add.ts': '// @implements DS-1\nexport const ONE = 1;\n' },
+        });
+      only('review');
+      const text = await check();
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+      output.length = 0;
+      only('test');
+      const asked = await check();
+      expect(asked).toContain('No test fragment was seen for the coverage');
+      expect(process.exitCode).toBe(1);
+    });
+  });
+
+  describe('14. the results of each requirement, by the tests that they tie to', () => {
+    const NO_RESULT = 'No test result names the requirement';
+    const FAILED = '✗ The test "add" failed or was skipped: it verifies DS-1, FR-001-01 (test/add.test.ts:4)';
+    const warnings = (text: string) => text.split('\n').filter((line) => /[⚠✗]/.test(line)).map((line) => line.trim());
+    /** `check --strict` of the project: FR-001 is reached by DS-1 (and by its criterion FR-001-01), and no title holds an ID */
+    const strict = async (cases: [string, Status][], options: { ssot?: Record<string, unknown>; instances?: Record<string, object[]>; sources?: Record<string, string> } = {}) => {
+      output.length = 0;
+      process.exitCode = undefined;
+      project({ ssot: options.ssot ?? results(), instances: options.instances ?? INSTANCES, sources: options.sources ?? SOURCES });
+      write('build/vitest.json', vitest('test/add.test.ts', cases));
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
+      git('init', '-q');
+      git('add', '-A');
+      await checkCommand(undefined, { strict: true });
+      return output.join('\n');
+    };
+    const PASSED: [string, Status][] = [['add > sums', 'passed'], ['orders', 'passed']];
+
+    it('takes the results tied to its tests, with no ID in their titles: no warning, also with --strict (before the change, it had none)', async () => {
+      expect(warnings(await strict(PASSED))).toEqual([]);
+      expect(process.exitCode).toBeUndefined();
+
+      // by the tests of the design item and the decision only, which name neither the requirement nor its criterion
+      const sources = Object.fromEntries(Object.entries(SOURCES).map(([path, content]) => [path, content.replace(', FR-001-01', '')]));
+      const count = { ssot: results(RESULTS, { criteria: 'count' }), sources };
+      expect(warnings(await strict(PASSED, count))).toEqual([]);
+    });
+
+    it.each(['failed', 'skipped'] as const)('still fails it when a result of one of its tests is %s, though the title names no ID', async (status) => {
+      const text = await strict([['add > sums', status], ['orders', 'passed']]);
+      expect(warnings(text)).toEqual([FAILED]);
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('still warns when no result ties to its tests, though a title names it', async () => {
+      const instances = { ...INSTANCES, 'fr.yaml': [requirement('FR-001'), requirement('FR-002')], 'design.yaml': [...INSTANCES['design.yaml']!, design('DS-2', ['ts'], ['FR-002'])] };
+      const sources = {
+        ...SOURCES,
+        'src/two.ts': '// @implements DS-2\nexport const TWO = 2;\n',
+        'test/two.test.ts': "import { it } from 'vitest';\n\n// @verifies DS-2, DS-2-01, FR-002-01\nit('two', () => {});\n",
+        // a test of DS-1-1 whose title names FR-002
+        'test/add.test.ts': SOURCES['test/add.test.ts']!.replace("it('orders'", "it('FR-002 orders'"),
+      };
+      const text = await strict([['add > sums', 'passed'], ['FR-002 orders', 'passed']], { instances, sources });
+      // the coverage says it, once
+      expect(warnings(text).filter((line) => line.includes('[FR-002]'))).toEqual(['✗ [FR-002] The requirement is not covered in ts: no passing test']);
+      expect(text).not.toContain(NO_RESULT);
+      expect(text).toContain('with a test and no result 1 (FR-002)');
+      // and its failure is none of FR-002
+      const failing = warnings(await strict([['add > sums', 'passed'], ['FR-002 orders', 'failed']], { instances, sources }));
+      expect(failing).toContain('✗ The test "FR-002 orders" failed or was skipped: it verifies DS-1-1, DS-1-01 (test/add.test.ts:9)');
+      expect(failing.filter((line) => line.includes('[FR-002]'))).toEqual(['✗ [FR-002] The requirement is not covered in ts: no passing test']);
+    });
+
+    it.each<[string, Record<string, unknown>]>([
+      ['in the mode markers', { results: RESULTS, ...markers }],
+      ['without coverage', { results: RESULTS }],
+    ])('judges them the same way %s (before the change, by the IDs in the titles)', async (_, ssot) => {
+      expect(warnings(await strict(PASSED, { ssot }))).toEqual([]);
+      expect(process.exitCode).toBeUndefined();
+      expect(warnings(await strict([['add > sums', 'skipped'], ['orders', 'passed']], { ssot }))).toEqual([FAILED]);
+      // no result ties to a test of FR-001: the one of go is of another package, and a title that names it is of no test
+      const sources = { ...SOURCES, 'go.mod': 'module example.com/other\n\ngo 1.22\n' };
+      expect(warnings(await strict([['FR-001 sums', 'passed']], { ssot, sources }))).toEqual([`✗ [FR-001] ${NO_RESULT}`]);
+      // a title of two tests is of neither: the result is said to be undecided
+      const twice = { ...SOURCES, 'test/add.test.ts': `${SOURCES['test/add.test.ts']}\n// @verifies DS-1-1\nit('orders', () => {});\n` };
+      expect(warnings(await strict(PASSED, { ssot, sources: twice }))).toEqual([
+        '✗ The test result "orders" (build/vitest.json) ties to 2 tests: test/add.test.ts:9 orders; test/add.test.ts:12 orders',
+      ]);
+    });
+
+    it('in the mode markers, counts the coverage by the annotations as before, whatever the results are', async () => {
+      const text = await strict([['add > sums', 'failed'], ['orders', 'failed']], { ssot: { results: RESULTS, ...markers } });
+      expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(text).toContain('Verification of design items: by a test 1, otherwise with a record 0; not yet: without a test 0, without a record 0');
+      expect(warnings(text)).toEqual([FAILED, '✗ The test "orders" failed or was skipped: it verifies DS-1-1, DS-1-01 (test/add.test.ts:9)']);
+    });
+
+    it('asks a requirement verified otherwise than by a test for no test and no result, and still fails one without a criterion, once', async () => {
+      const inspected = (acceptanceCriteria: object[]) => ({
+        instances: { ...INSTANCES, 'fr.yaml': [requirement('FR-001'), { id: 'FR-002', acceptanceCriteria }] },
+        sources: { ...SOURCES, 'src/two.ts': '// @implements FR-002\nexport const TWO = 2;\n' },
+      });
+      expect(warnings(await strict(PASSED, inspected([{ id: 'FR-002-01', description: 'd', verificationMethod: 'inspection' }])))).toEqual([]);
+      const text = await strict(PASSED, inspected([]));
+      expect(warnings(text)).toEqual(['✗ [FR-002] The requirement is not covered in ts: no test']);
+      const uncovered = await strict(PASSED, { ...inspected([]), ssot: { results: RESULTS } });
+      expect(warnings(uncovered)).toEqual(['✗ [FR-002] No test names the requirement']);
+    });
+
+    it('counts what the coverage counts as an implementation, and asks for no test of a requirement of files and documents only, without coverage too', async () => {
+      const whole = {
+        instances: { ...INSTANCES, 'fr.yaml': [requirement('FR-001'), { id: 'FR-002' }, { id: 'FR-003' }, { id: 'FR-004' }], 'design.yaml': [...INSTANCES['design.yaml']!, ...[['DS-W', 'file', 'FR-002'], ['DS-D', 'doc', 'FR-003'], ['DS-G', 'ts', 'FR-004']].map(([id, language, satisfies]) => ({ ...design(id!, [language!], [satisfies!]), acceptanceCriteria: [] }))] },
+        sources: {
+          ...SOURCES,
+          'ci/build.yml': 'name: ci\n',
+          'docs/guide.md': '<!-- @implements DS-D -->\n',
+          'gen/out.ts': '// generated: do not edit\nexport const x = 1;\n',
+          'test/gen.test.ts': "import { it } from 'vitest';\n\n// @verifies DS-G\nit('gen', () => {});\n",
+        },
+      };
+      const ssot = { files: [{ files: ['ci/**'], items: ['DS-W'] }], docs: ['docs/**'], generated: [{ files: ['gen/**'], items: ['DS-G'] }] };
+      const failures = (text: string) => warnings(text).filter((line) => /\[FR-00[234]\]/.test(line));
+      expect(failures(await strict(PASSED, { ...whole, ssot }))).toEqual([]);
+      expect(failures(await strict(PASSED, { ...whole, ssot: { ...ssot, ...markers } }))).toEqual([]);
+      // negative control: without the files and the document
+      expect(failures(await strict(PASSED, { ...whole, ssot: { generated: [{ files: ['gen/**'], items: ['DS-1'] }] } }))).toEqual([
+        '✗ [FR-002] No implementation names the requirement',
+        '✗ [FR-003] No implementation names the requirement',
+        '✗ [FR-004] No implementation names the requirement',
+      ]);
+    });
+
+    it('negative control: without fragments, the titles name the requirements as before', async () => {
+      const only = async (title: string, status: Status = 'passed') => {
+        output.length = 0;
+        project();
+        write('speckeeper.config.yaml', stringify({ ssot: { root: '.', results: ['build/vitest.json'] }, ...ANNOTATIONS }));
+        write('build/vitest.json', vitest('test/add.test.ts', [[title, status]]));
+        return check();
+      };
+      expect(await only('add > sums')).toContain(`[FR-001] ${NO_RESULT}`);
+      expect(await only('FR-001 sums')).not.toContain(NO_RESULT);
+      expect(await only('FR-001 sums', 'failed')).toContain('[FR-001] A test of the requirement failed or was skipped');
+    });
+  });
+  describe('15. results that would pass, or fail, a test that they are not of', () => {
+    /** Design items of a language, each implemented, with the test files and the result files given; only the lines of the design items are looked at */
+    const judged = async (items: [id: string, language: string, more?: object][], files: Record<string, string>, options: { coverage?: object; fragments?: object; results?: unknown[] } = {}) => {
+      output.length = 0;
+      process.exitCode = undefined;
+      const implementations: Record<string, [string, (id: string, i: number) => string]> = {
+        ts: ['src/items.ts', (id, i) => `// @implements ${id}\nexport const item${i} = 1;\n`],
+        go: ['lib/items.go', (id, i) => `// @implements ${id}\nfunc Item${i}() {}\n`],
+        python: ['lib/items.py', (id, i) => `# @implements ${id}\nitem${i} = 1\n`],
+        shell: ['lib/items.sh', (id, i) => `# @implements ${id}\nitem${i}() { :; }\n`],
+      };
+      const sources: Record<string, string> = { '.gitignore': 'node_modules\nbuild\n', 'go.mod': 'module example.com/m\n\ngo 1.22\n' };
+      items.forEach(([id, language], i) => {
+        const [path, of] = implementations[language]!;
+        sources[path] = `${sources[path] ?? (language === 'go' ? 'package lib\n\n' : '')}${of(id, i)}\n`;
+      });
+      project({
+        ssot: {
+          fragments: [{ sources: ['src/**', 'lib/**'], tests: ['test/**'], ...options.fragments }],
+          vendored: undefined,
+          ...results(options.results ?? ['build/*'], { criteria: 'count', ...options.coverage }),
+        },
+        instances: { 'fr.yaml': [{ id: 'FR-001' }], 'design.yaml': items.map(([id, language, more]) => ({ ...design(id, [language], ['FR-001']), acceptanceCriteria: [], ...more })) },
+        sources: { ...sources, ...Object.fromEntries(Object.entries(files).filter(([path]) => !path.startsWith('build/'))) },
+      });
+      for (const [path, content] of Object.entries(files)) if (path.startsWith('build/')) write(path, content);
+      const text = await check();
+      return { text, line: /Verification of design items: (.*)/.exec(text)![1]! };
+    };
+    const xml = (...suites: [name: string, cases: [name: string, status?: 'failure' | 'skipped'][], classname?: string, file?: string][]) =>
+      `<?xml version="1.0"?>\n<testsuites>${suites
+        .map(([name, cases, classname = name, file]) => `<testsuite name="${name}">${cases.map(([test, status]) => `<testcase classname="${classname}" name="${test.replaceAll('>', '&gt;')}"${file === undefined ? '' : ` file="${file}"`}>${status === undefined ? '' : `<${status}/>`}</testcase>`).join('')}</testsuite>`)
+        .join('')}</testsuites>`;
+    /** The JSON of Vitest with the status of each file */
+    const vitestStatus = (status: string, file: string, cases: [string, Status][]) => vitest(file, cases).replace('"status":"passed"', `"status":"${status}"`);
+
+    it('ties a result of Vitest and Jest by the whole title of its outermost suite: a longer title is of another test', async () => {
+      const test = "import { suite } from './s.js';\n\n// @verifies DS-1\nsuite(1);\n\n// @verifies DS-2\ndescribe('store', () => {});\n";
+      const file = 'test/a.test.ts';
+      const { text, line } = await judged([['DS-1', 'ts'], ['DS-2', 'ts']], { [file]: test, 'build/v.json': vitest(file, [['store > x', 'passed'], ['shared ok', 'passed'], ['store rejects bad > z', 'failed']]) });
+      // before the change, the failure in the suite was one of 'store', and the suite passed
+      expect(line).toContain('by a test with a passed result 1 (DS-2)');
+      expect(line).toContain('with a failed or skipped result 1 (DS-1)');
+      expect(text).toContain('Test results: 1 file, 3 results, tied to a test 3, tied to none 0');
+      // a report with the full names only names the outermost suite at the head of the name, as JUnit does
+      const names = JSON.stringify({ testResults: [{ name: join(directory, file), status: 'passed', assertionResults: [{ fullName: 'store x', status: 'passed' }, { fullName: 'shared ok', status: 'passed' }] }] });
+      expect((await judged([['DS-1', 'ts'], ['DS-2', 'ts']], { [file]: test, 'build/v.json': names })).line).toContain('by a test with a passed result 2 (DS-1, DS-2)');
+    });
+
+    it('ties the results of describe.each to it, by the titles of Vitest with values of any characters', async () => {
+      const file = 'test/a.test.ts';
+      const test = "// @verifies DS-1\ndescribe.each(['@boundTo', '@ownsMany'] as const)('a queue filled by %s', (how) => {\n  it('keeps every entry', () => {});\n});\n\n// @verifies DS-2\ndescribe('a queue', () => {});\n";
+      const cases: [string, Status][] = [['a queue filled by @boundTo > keeps every entry', 'passed'], ['a queue filled by @ownsMany > keeps every entry', 'passed'], ['a queue > is empty', 'passed']];
+      const { text, line } = await judged([['DS-1', 'ts'], ['DS-2', 'ts']], { [file]: test, 'build/v.json': vitest(file, cases) });
+      expect(text).toContain('Test results: 1 file, 3 results, tied to a test 3, tied to none 0');
+      expect(line).toContain('by a test with a passed result 2 (DS-1, DS-2)');
+      const failed = await judged([['DS-1', 'ts'], ['DS-2', 'ts']], { [file]: test, 'build/v.json': vitest(file, [cases[0]!, [cases[1]![0], 'failed'], cases[2]!]) });
+      expect(failed.line).toContain('by a test with a passed result 1 (DS-2)');
+      expect(failed.line).toContain('with a failed or skipped result 1 (DS-1)');
+    });
+
+    it('takes the longest title for a name that begins with two (before the change, the check failed for a name of 2 tests)', async () => {
+      const files = { 'test/a.test.ts': "// @verifies DS-1\ndescribe('store', () => {});\n\n// @verifies DS-2\ndescribe('store fails', () => {});\n" };
+      const { text, line } = await judged([['DS-1', 'ts'], ['DS-2', 'ts']], { ...files, 'build/v.xml': xml(['test/a.test.ts', [['store > x'], ['store fails > y', 'failure']]]) });
+      expect(text).not.toContain('ties to 2 tests');
+      expect(line).toContain('by a test with a passed result 1 (DS-1)');
+      expect(line).toContain('with a failed or skipped result 1 (DS-2)');
+    });
+
+    it.each([
+      ['a file that is one test', "// @verifies DS-1\nimport { it, afterAll } from 'vitest';\n\nfor (const x of [1]) it(`t${x}`, () => {});\n", 't1'],
+      ['a describe', "// @verifies DS-1\ndescribe('x', () => {});\n", 'x > t1'],
+      ['a call of shared tests', "import { suite } from './s.js';\n\n// @verifies DS-1\nsuite(1);\n", 'shared'],
+    ])('does not pass %s whose results passed in a file that failed outside its tests (afterAll)', async (_, test, title) => {
+      const file = 'test/a.test.ts';
+      const of = async (status: string, cases: [string, Status][]) => (await judged([['DS-1', 'ts']], { [file]: test, 'build/v.json': vitestStatus(status, file, cases) })).line;
+      expect(await of('passed', [[title, 'passed']])).toContain('by a test with a passed result 1 (DS-1)');
+      expect(await of('failed', [[title, 'passed']])).toContain('with a failed or skipped result 1 (DS-1)');
+      // a file of which no test ran
+      expect(await of('failed', [])).toContain('with a failed or skipped result 1 (DS-1)');
+      // JUnit of Vitest writes such a failure as a testcase named by the file
+      const junitOf = async (cases: [string, 'failure'?][]) => (await judged([['DS-1', 'ts']], { [file]: test, 'build/v.xml': xml([file, cases]) }, { results: ['build/v.xml'] })).line;
+      expect(await junitOf([[title]])).toContain('by a test with a passed result 1 (DS-1)');
+      expect(await junitOf([[title], [file, 'failure']])).toContain('with a failed or skipped result 1 (DS-1)');
+    });
+
+    it('takes the failure of a file for the one of the test that failed there, when one did, and not for a skipped one', async () => {
+      const file = 'test/a.test.ts';
+      const test = "// @verifies DS-1\ndescribe('a', () => {});\n\n// @verifies DS-2\ndescribe('b', () => {});\n\n// @verifies DS-3\ndescribe('c', () => {});\n";
+      const of = async (cases: [string, Status][]) => (await judged([['DS-1', 'ts'], ['DS-2', 'ts'], ['DS-3', 'ts']], { [file]: test, 'build/v.json': vitestStatus('failed', file, cases) })).line;
+      expect(await of([['a > x', 'passed'], ['b > x', 'failed'], ['c > x', 'passed']])).toContain('by a test with a passed result 2 (DS-1, DS-3)');
+      expect(await of([['a > x', 'passed'], ['b > x', 'skipped'], ['c > x', 'passed']])).toContain('with a failed or skipped result 3 (DS-1, DS-2, DS-3)');
+    });
+
+    it('does not pass the tests of a Go package that failed outside them (TestMain)', async () => {
+      const tests = { 'test/a_test.go': 'package a\n\n// @verifies DS-1\nfunc TestA(t *testing.T) {}\n', 'test/b/b_test.go': 'package b\n\n// @verifies DS-2\nfunc TestB(t *testing.T) {}\n' };
+      const events = (action: string, a: string) =>
+        [['m/test', 'TestA', a], ['m/test', undefined, action], ['m/test/b', 'TestB', 'pass'], ['m/test/b', undefined, 'pass']]
+          .map(([pkg, test, Action]) => JSON.stringify({ Action, Package: `example.com/${pkg}`, ...(test === undefined ? {} : { Test: test }) }))
+          .join('\n');
+      const of = async (text: string) => (await judged([['DS-1', 'go'], ['DS-2', 'go']], { ...tests, 'build/g.json': text })).line;
+      expect(await of(events('pass', 'pass'))).toContain('by a test with a passed result 2 (DS-1, DS-2)');
+      const failed = await of(events('fail', 'pass'));
+      expect(failed).toContain('by a test with a passed result 1 (DS-2)');
+      expect(failed).toContain('with a failed or skipped result 1 (DS-1)');
+      // a package without test files is skipped, which is no failure
+      expect(await of(events('skip', 'pass'))).toContain('by a test with a passed result 2 (DS-1, DS-2)');
+    });
+
+    it('counts the failure of a test itself in each language, when none of its children failed (languageNames)', async () => {
+      const test = { 'test/a_test.go': 'package a\n\n// @verifies DS-1, DS-2\nfunc TestEmit(t *testing.T) {}\n' };
+      const options = { fragments: { targets: ['ts', 'go'] }, coverage: { languageNames: { ts: 'ts', go: 'go' } } };
+      const of = async (cases: [string, 'pass' | 'fail' | 'skip'][]) => (await judged([['DS-1', 'ts'], ['DS-2', 'go']], { ...test, 'build/g.json': goEvents('example.com/m/test', cases) }, options)).line;
+      expect(await of([['TestEmit/ts', 'pass'], ['TestEmit/go', 'pass'], ['TestEmit', 'pass']])).toContain('by a test with a passed result 2 (DS-1, DS-2)');
+      expect(await of([['TestEmit/ts', 'pass'], ['TestEmit/go', 'pass'], ['TestEmit', 'fail']])).toContain('with a failed or skipped result 2 (DS-1, DS-2)');
+      // the failure of a child is the one of its language
+      const child = await of([['TestEmit/ts', 'pass'], ['TestEmit/go', 'fail'], ['TestEmit', 'fail']]);
+      expect(child).toContain('by a test with a passed result 1 (DS-1)');
+      expect(child).toContain('with a failed or skipped result 1 (DS-2)');
+      // a skipped child does not fail its parent
+      expect(await of([['TestEmit/ts', 'pass'], ['TestEmit/go', 'skip'], ['TestEmit', 'fail']])).toContain('with a failed or skipped result 2 (DS-1, DS-2)');
+    });
+
+    it('counts an item verified by a record as failed when a test that names it failed', async () => {
+      const recorded = { acceptanceCriteria: [{ id: 'DS-1-01', description: 'd', verificationMethod: 'review', evidence: ['src/items.ts'] }] };
+      const of = async (status: Status) =>
+        (await judged([['DS-1', 'ts', recorded]], { 'test/a.test.ts': "// @verifies DS-1\ndescribe('x', () => {});\n", 'build/v.json': vitest('test/a.test.ts', [['x > t', status]]) })).line;
+      expect(await of('passed')).toContain('by a test with a passed result 1 (DS-1)');
+      const failed = await of('failed');
+      expect(failed).toContain('otherwise with a record 0');
+      expect(failed).toContain('with a failed or skipped result 1 (DS-1)');
+    });
+
+    it('tells the tests of one name in two classes of a Python file apart, with the file attribute too', async () => {
+      const classes = { 'test/test_a.py': 'class TestA:\n    # @verifies DS-1\n    def test_x(self):\n        pass\n\n\nclass TestB:\n    # @verifies DS-2\n    def test_x(self):\n        pass\n' };
+      for (const file of ['test/test_a.py', undefined]) {
+        const report = xml(['pytest', [['test_x']], 'test.test_a.TestA', file], ['pytest', [['test_x', 'failure']], 'test.test_a.TestB', file]);
+        const { text, line } = await judged([['DS-1', 'python'], ['DS-2', 'python']], { ...classes, 'build/p.xml': report });
+        expect(text).not.toContain('ties to 2 tests');
+        expect(line).toContain('by a test with a passed result 1 (DS-1)');
+        expect(line).toContain('with a failed or skipped result 1 (DS-2)');
+      }
+    });
+
+    it('reads the test file in the classname and the suite of JUnit (Vitest, bats)', async () => {
+      const describes = (id: string) => `// @verifies ${id}\ndescribe('add', () => {});\n`;
+      const two = { 'test/a.test.ts': describes('DS-1'), 'test/p/b.test.ts': describes('DS-2') };
+      const vitestOf = async (...suites: Parameters<typeof xml>) => await judged([['DS-1', 'ts'], ['DS-2', 'ts']], { ...two, 'build/v.xml': xml(...suites) });
+      const both = await vitestOf(['test/a.test.ts', [['add > x']]], ['test/p/b.test.ts', [['add > x', 'failure']]]);
+      expect(both.text).not.toContain('ties to 2 tests');
+      expect(both.line).toContain('by a test with a passed result 1 (DS-1)');
+      // written from the folder of a package
+      expect((await vitestOf(['b.test.ts', [['add > x']]])).line).toContain('by a test with a passed result 1 (DS-2)');
+      // a file that is no test file of the globs: before the change, its result was one of a test of the same name
+      expect((await vitestOf(['e2e/c.test.ts', [['add > x']]])).line).toContain('by a test with a passed result 0');
+
+      const helps = (id: string) => `# @verifies ${id}\n@test "prints help" {\n  true\n}\n`;
+      const bats = await judged([['DS-1', 'shell'], ['DS-2', 'shell']], { 'test/a.bats': helps('DS-1'), 'test/b.bats': helps('DS-2'), 'build/b.xml': xml(['a.bats', [['prints help']]], ['b.bats', [['prints help', 'failure']]]) });
+      expect(bats.text).not.toContain('ties to 2 tests');
+      expect(bats.line).toContain('by a test with a passed result 1 (DS-1)');
+      expect(bats.line).toContain('with a failed or skipped result 1 (DS-2)');
+    });
+
+    it.each([
+      ['a loop', 'for (const x of [1]) it(`t${x}`, () => {});', 'for (const x of [1]) it(`t${x}`, () => {}); (line 4)'],
+      ['a title that is no string', 'it(title, () => {});', 'title (line 4)'],
+      ['a call without @verifies', 'suite(1);', 'suite(1); (line 4)'],
+    ])('fails for a .each whose title is values only, beside tests whose titles are not known: %s', async (_, other, place) => {
+      const file = 'test/a.test.ts';
+      const test = `// @verifies DS-1\nit.each([])('$name', () => {});\n\n${other}\n`;
+      // the .each ran no case: before the change, the result of the other test was its
+      const { text, line } = await judged([['DS-1', 'ts']], { [file]: test, 'build/v.json': vitest(file, [['t1', 'passed']]) });
+      expect(text).toContain(`The results of the test "$name" cannot be told from those of other tests of the file whose titles are not known: ${place}; `);
+      expect(text).toContain('(test/a.test.ts:2)');
+      expect(line).toContain('with a test and no result 1 (DS-1)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('fails for a call of shared tests beside a .each whose title is values only, and for the .each', async () => {
+      const file = 'test/a.test.ts';
+      const test = "import { suite } from './s.js';\n\n// @verifies DS-1\nsuite(1);\n\n// @verifies DS-2\ndescribe.each([])('%s', () => {});\n";
+      const { text, line } = await judged([['DS-1', 'ts'], ['DS-2', 'ts']], { [file]: test, 'build/v.json': vitest(file, [['store > x', 'passed']]) });
+      expect(text).toContain('The results of the call "suite" cannot be told from those of other tests of the file whose titles are not known: %s (line 7); ');
+      expect(text).toContain('The results of the test "%s" cannot be told from those of other tests of the file whose titles are not known: suite (line 4); ');
+      expect(line).toContain('with a test and no result 2 (DS-1, DS-2)');
+    });
+
+    it('negative control: ties the results to such a .each when no other test of the file can be meant, or when its title has a text', async () => {
+      const file = 'test/a.test.ts';
+      const of = async (test: string, cases: [string, Status][]) => {
+        const { text, line } = await judged([['DS-1', 'ts']], { [file]: test, 'build/v.json': vitest(file, cases) });
+        expect(text).not.toContain('cannot be told');
+        return line;
+      };
+      const values = "// @verifies DS-1\ndescribe.each(['a'])('%s', () => {});\n";
+      const passed = 'by a test with a passed result 1 (DS-1)';
+      expect(await of(values, [['a > x', 'passed']])).toContain(passed);
+      // tests of their own titles, hooks and a helper that is not called are no other owners
+      expect(await of(`beforeEach(() => {});\nfunction later() { it(title, () => {}); }\n\n${values}\ndescribe('store', () => {});\n`, [['a > x', 'passed'], ['store > y', 'failed']])).toContain(passed);
+      expect(await of("// @verifies DS-1\nit.each([1])('adds %i', () => {});\n\nfor (const x of [1]) it(`t${x}`, () => {});\n", [['adds 1', 'passed'], ['t1', 'failed']])).toContain(passed);
+      // without @verifies, it covers nothing that could be wrong
+      expect(await of(`// @verifies DS-1\nit('own', () => {});\n\nit.each([1])('%i', () => {});\nfor (const x of [1]) it(\`t\${x}\`, () => {});\n`, [['own', 'passed'], ['1', 'passed']])).toContain(passed);
+    });
+
+    describe('a failed or skipped result that ties to no test, beside tests with @verifies whose titles are no strings', () => {
+      const file = 'test/a.test.ts';
+      const OWN = "// @verifies DS-1\nit('own', () => {});\n";
+      const UNTITLED = "\n// @verifies DS-1\nit(title, () => {});\n\n// @verifies DS-1\ndescribe(`the ${name}`, () => {});\n";
+      const settings: [string, object][] = [['in the mode markers', { coverage: { mode: 'markers' } }], ['in the mode results', {}]];
+      const failuresOf = async (test: string, reports: Record<string, string>, options: object = {}) => {
+        const { text } = await judged([['DS-1', 'ts']], { [file]: test, ...reports }, { fragments: { sources: ['src/**'] }, ...options });
+        return { exit: process.exitCode, lines: text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim()) };
+      };
+      const failure = (title: string, report = 'build/v.json') =>
+        `✗ The failed or skipped result "${title}" (${report}) ties to no test, and may be of a test whose title is not known: title (test/a.test.ts:5), \`the \${name}\` (test/a.test.ts:8); write the title of each as a string`;
+
+      it.each(settings)('fails for it, once for each outermost title, %s (before the change, it was in a count only)', async (_, options) => {
+        for (const status of ['failed', 'skipped'] as const) {
+          const results: [string, Status][] = [['own', 'passed'], ['foo', status], ['the store > a', status], ['the store > b', status]];
+          expect(await failuresOf(OWN + UNTITLED, { 'build/v.json': vitest(file, results) }, options)).toEqual({ exit: 1, lines: [failure('foo'), failure('the store > a')] });
+        }
+        // a report without the file of the result: the files of its entry
+        const report = junit([{ name: 'own' }, { name: 'foo', status: 'failure' }, { name: 'bar', status: 'skipped' }]);
+        expect(await failuresOf(OWN + UNTITLED, { 'build/v.xml': report }, { ...options, results: [{ file: 'build/v.xml', tests: ['test/**'] }] })).toEqual({
+          exit: 1,
+          lines: [failure('s > foo', 'build/v.xml'), failure('s > bar', 'build/v.xml')],
+        });
+      });
+
+      it('negative control: only counts a passed one, one in a file without such a test, and one beside a test without @verifies', async () => {
+        const passes = { exit: undefined, lines: [] };
+        expect(await failuresOf(OWN + UNTITLED, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'passed']]) })).toEqual(passes);
+        expect(await failuresOf(OWN, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'failed']]) })).toEqual(passes);
+        const other = vitestFiles([[file, [['own', 'passed']]], ['test/other.test.ts', [['foo', 'failed']]]]);
+        expect(await failuresOf(OWN + UNTITLED, { 'build/v.json': other })).toEqual(passes);
+        // a test without @verifies is an error of its own, and no owner of the failure
+        const unnamed = await failuresOf(`${OWN}\nit(title, () => {});\n`, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'failed']]) });
+        expect(unnamed.lines).toEqual(['✗ The test "title" has no @verifies (test/a.test.ts:4)']);
+        // the title of a class is its name, to which the result ties
+        const named = await failuresOf(`${OWN}\n// @verifies DS-1\ndescribe(Store, () => {});\n`, { 'build/v.json': vitest(file, [['own', 'passed'], ['Store > x', 'failed']]) });
+        expect(named.lines).toEqual(['✗ The test "Store" failed or was skipped: it verifies DS-1 (test/a.test.ts:5)']);
+      });
+
+      it('does not say it again beside a call or a .each whose results cannot be told from those of the test', async () => {
+        for (const test of ["import { suite } from './s.js';\n// @verifies DS-1\nsuite(1);\n", "// @verifies DS-1\nit.each([])('%s', () => {});\n"]) {
+          const { lines } = await failuresOf(`${test}\n// @verifies DS-1\nit(title, () => {});\n`, { 'build/v.json': vitest(file, [['foo', 'failed']]) }, { coverage: { mode: 'markers' } });
+          expect(lines.filter((line) => line.includes('cannot be told from'))).toHaveLength(1);
+          expect(lines.filter((line) => line.includes('ties to no test'))).toEqual([]);
+        }
+        // a .each without @verifies is no such error: the failure is said
+        const { lines } = await failuresOf("// @verifies DS-1\nit(title, () => {});\n\nit.each([])('%s', () => {});\n", { 'build/v.json': vitest(file, [['foo', 'failed']]) }, { coverage: { mode: 'markers' } });
+        expect(lines.filter((line) => line.includes('ties to no test'))).toHaveLength(1);
+      });
+    });
+
+    describe('the file and the titles that a suite of JUnit names', () => {
+      const ADD = (id: string) => `// @verifies ${id}\ndescribe('add', () => {});\n`;
+      const two: [string, string][] = [['DS-1', 'ts'], ['DS-2', 'ts']];
+
+      it('looks for the file among the tests of the entry: a run of a folder with a file of the same path at the root', async () => {
+        const files = { 'test/a.test.ts': ADD('DS-1'), 'p/test/a.test.ts': ADD('DS-2'), 'build/p.xml': xml(['test/a.test.ts', [['add > s']]]) };
+        const options = { fragments: { sources: ['src/**'], tests: ['test/**', 'p/test/**'] }, results: [{ file: 'build/p.xml', tests: ['p/**'] }] };
+        // before the change, the file of the root, which did not run, passed
+        const { line } = await judged(two, files, options);
+        expect(line).toContain('by a test with a passed result 1 (DS-2)');
+        expect(line).toContain('with a test and no result 1 (DS-1)');
+        // as in the version before the suites were read: an entry without tests takes the file of that very path
+        expect((await judged(two, files, { ...options, results: ['build/p.xml'] })).line).toContain('by a test with a passed result 1 (DS-1)');
+      });
+
+      it('tells the same path in two folders apart by the tests of two entries', async () => {
+        const files = {
+          'p/test/a.test.ts': ADD('DS-1'),
+          'q/test/a.test.ts': ADD('DS-2'),
+          'build/p.xml': xml(['test/a.test.ts', [['add > s']]]),
+          'build/q.xml': xml(['test/a.test.ts', [['add > s', 'failure']]]),
+        };
+        const { text, line } = await judged(two, files, { fragments: { sources: ['src/**'], tests: ['p/test/**', 'q/test/**'] }, results: [{ file: 'build/p.xml', tests: ['p/**'] }, { file: 'build/q.xml', tests: ['q/**'] }] });
+        expect(text).not.toContain('ties to 2 tests');
+        expect(line).toContain('by a test with a passed result 1 (DS-1)');
+        expect(line).toContain('with a failed or skipped result 1 (DS-2)');
+      });
+
+      it('takes a suite for a title when it is not the classname, though it looks like a file (jest-junit, node:test)', async () => {
+        const test = { 'test/a.test.ts': "// @verifies DS-1\ndescribe('parser.ts', () => {});\n" };
+        const passed = 'by a test with a passed result 1 (DS-1)';
+        const of = async (report: string) => (await judged([['DS-1', 'ts']], { ...test, 'build/j.xml': report })).line;
+        // before the change, the result tied to none
+        expect(await of(xml(['parser.ts', [['parser.ts adds']], 'parser.ts adds']))).toContain(passed);
+        expect(await of(xml(['parser.ts', [['adds']], 'test', 'test/a.test.ts']))).toContain(passed);
+        // node:test writes the suite for the classname too, beside the file
+        expect(await of(xml(['parser.ts', [['adds']], 'parser.ts', 'test/a.test.ts']))).toContain(passed);
+        // Vitest: the suite is the file, with the attribute or without it, and no title of a .each
+        const each = { 'test/a.test.ts': "// @verifies DS-1\ndescribe.each(['x'])('%s', () => {});\n\n// @verifies DS-2\ndescribe('add', () => {});\n" };
+        for (const file of [undefined, 'test/a.test.ts']) {
+          const { line } = await judged(two, { ...each, 'build/j.xml': xml(['test/a.test.ts', [['add > s']], undefined, file]) });
+          expect(line).toContain('by a test with a passed result 1 (DS-2)');
+        }
+      });
+    });
+
+    it('takes no failure of another runner for one of a test whose title is not known, when the test has its own results', async () => {
+      const files = {
+        'test/a.test.ts': '// @verifies DS-1\ndescribe(Foo, () => {});\n',
+        'build/v.json': vitest('test/a.test.ts', [['Foo > x', 'passed']]),
+        'build/a.xml': xml(['pytest', [['test_z', 'skipped']], 'tests.test_z']),
+      };
+      // the file of pytest is read first: the results of all files are tied before
+      const { text, line } = await judged([['DS-1', 'ts']], files, { fragments: { sources: ['src/**'] } });
+      expect(text).not.toContain('ties to no test');
+      expect(line).toContain('by a test with a passed result 1 (DS-1)');
+      expect(process.exitCode).toBeUndefined();
+      // negative control: without a result of its own, the failure may be of it
+      expect((await judged([['DS-1', 'ts']], { ...files, 'build/v.json': vitest('test/a.test.ts', []) }, { fragments: { sources: ['src/**'] } })).text).toContain('may be of a test whose title is not known: Foo (test/a.test.ts:2)');
+    });
+
+    it('compares a title of many values with a long name in no time', async () => {
+      const test = { 'test/a.test.ts': "// @verifies DS-1\nit.each([])('f(%s, %s, %s, %s, %s, %s) returns', () => {});\n" };
+      const values = (count: number) => Array.from({ length: count }, (_, i) => i).join(', ');
+      const names: [string, Status][] = [[`f([ ${values(2000)} ]) fails`, 'failed'], [`f(${values(6)}) returns`, 'passed']];
+      const started = performance.now();
+      const { line } = await judged([['DS-1', 'ts']], { ...test, 'build/v.json': vitest('test/a.test.ts', names), 'build/v.xml': xml(['test/a.test.ts', names.map(([name]) => [name])]) });
+      expect(line).toContain('by a test with a passed result 1 (DS-1)');
+      // 150 values took 6 seconds before the change
+      expect(performance.now() - started).toBeLessThan(5_000);
+    });
+  });
+  describe('17. a test with a failed or skipped result fails the check, once', () => {
+    const REVIEWED = { description: 'd', verificationMethod: 'review', evidence: ['src/items.ts'] };
+    const TESTED = { description: 'd', verificationMethod: 'test' };
+    const SETTINGS: [string, Record<string, unknown>][] = [['without coverage', {}], ['in the mode markers', { coverage: { mode: 'markers', criteria: 'count' } }], ['in the mode results', { coverage: { mode: 'results', criteria: 'count' } }]];
+    /** What a test names: each item has another test that passed in the same language, and an implementation */
+    const NAMED: [string, string, Record<string, object[]>][] = [
+      ['a design item with a criterion verified by test', 'DS-1', { 'design.yaml': [{ ...design('DS-1', ['ts'], ['FR-001']), acceptanceCriteria: [{ ...TESTED, id: 'DS-1-01' }] }] }],
+      ['a design item without a criterion', 'DS-1', { 'design.yaml': [{ ...design('DS-1', ['ts'], ['FR-001']), acceptanceCriteria: [] }] }],
+      ['a design item verified otherwise', 'DS-1', { 'design.yaml': [{ ...design('DS-1', ['ts'], ['FR-001']), acceptanceCriteria: [{ ...REVIEWED, id: 'DS-1-01' }] }] }],
+      ['a design item that reaches no requirement', 'DS-1', { 'design.yaml': [{ ...design('DS-1', ['ts'], [], 'record'), acceptanceCriteria: [] }] }],
+      ['an acceptance criterion', 'DS-1-01', { 'design.yaml': [{ ...design('DS-1', ['ts'], ['FR-001']), acceptanceCriteria: [{ ...TESTED, id: 'DS-1-01' }] }] }],
+      ['a decision', 'DS-1-1', { 'design.yaml': [{ ...design('DS-1', ['ts'], ['FR-001']), acceptanceCriteria: [] }], 'decision.yaml': [decision('DS-1-1', 'DS-1', ['ts'])] }],
+      ['a requirement', 'FR-001', { 'design.yaml': [{ ...design('DS-1', ['ts'], ['FR-001']), acceptanceCriteria: [] }] }],
+    ];
+    const failuresOf = async (named: string, instances: Record<string, object[]>, settings: Record<string, unknown>, status: Status) => {
+      output.length = 0;
+      process.exitCode = undefined;
+      const all = ['DS-1', 'DS-1-01', 'DS-1-1', 'FR-001'].filter((id) => JSON.stringify({ 'fr.yaml': 'FR-001', ...instances }).includes(`"${id}"`));
+      project({
+        ssot: { fragments: [{ sources: ['src/**'], tests: ['test/**'] }], vendored: undefined, results: ['build/v.json'], ...settings },
+        instances: { 'fr.yaml': [{ id: 'FR-001' }], ...instances },
+        sources: {
+          '.gitignore': 'node_modules\nbuild\n',
+          'src/items.ts': `// @implements ${all.filter((id) => id !== 'DS-1-01').join(', ')}\nexport const item = 1;\n`,
+          'test/a.test.ts': `// @verifies ${all.join(', ')}\nit('all', () => {});\n\n// @verifies ${named}\ndescribe('one', () => {});\n`,
+        },
+      });
+      write('build/v.json', vitest('test/a.test.ts', [['all', 'passed'], ['one > x', 'passed'], ['one > y', status]]));
+      const text = await check();
+      return { exit: process.exitCode, lines: text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim()) };
+    };
+
+    for (const [setting, settings] of SETTINGS) {
+      it.each(NAMED)(`${setting}: %s`, async (_, named, instances) => {
+        for (const status of ['failed', 'skipped'] as const) {
+          expect(await failuresOf(named, instances, settings, status)).toEqual({ exit: 1, lines: [`✗ The test "one" failed or was skipped: it verifies ${named} (test/a.test.ts:5)`] });
+        }
+        // negative control: the same tests, passed
+        expect(await failuresOf(named, instances, settings, 'passed')).toEqual({ exit: undefined, lines: [] });
+      });
+    }
+
+    it('fails for a language of the item that the annotation does not name, and not for one that the item does not apply to', async () => {
+      const run = async (status: Status, language: string, instances: [string, string[]][] = [['DS-1', ['ts', 'go']]]) => {
+        output.length = 0;
+        process.exitCode = undefined;
+        project({
+          ssot: {
+            fragments: [{ sources: ['src/**', 'lib/**'] }, { tests: ['test/**'], targets: ['ts', 'go'] }],
+            vendored: undefined,
+            ...results(['build/v.json'], { criteria: 'count', languageNames: { ts: 'ts', go: 'go', rust: 'rust' } }),
+          },
+          instances: { 'fr.yaml': [{ id: 'FR-001' }], 'design.yaml': instances.map(([id, languages]) => ({ ...design(id, languages, ['FR-001']), acceptanceCriteria: [] })) },
+          sources: {
+            '.gitignore': 'node_modules\nbuild\n',
+            'src/items.ts': '// @implements DS-1\nexport const item = 1;\n',
+            'lib/items.go': 'package lib\n\n// @implements DS-1\nfunc Item() {}\n',
+            'test/a.test.ts': "// @verifies(ts) DS-1\ndescribe('emit', () => {});\n\n// @verifies(go) DS-1\nit('other', () => {});\n",
+          },
+        });
+        write('build/v.json', vitest('test/a.test.ts', [['emit > ts', 'passed'], [`emit > ${language}`, status], ['other', 'passed']]));
+        const text = await check();
+        return { exit: process.exitCode, lines: text.split('\n').filter((line) => line.includes('✗')).map((line) => line.trim()), text };
+      };
+      for (const status of ['failed', 'skipped'] as const) {
+        const { exit, lines } = await run(status, 'go');
+        // before the change, the check passed and said nothing of it
+        expect({ exit, lines }).toEqual({ exit: 1, lines: ['✗ The test "emit" failed or was skipped in go: it verifies DS-1 (test/a.test.ts:2)'] });
+      }
+      // the annotation tells the language that a success counts for: the one of go is the other test's
+      expect((await run('passed', 'go')).text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(await run('failed', 'rust')).toMatchObject({ exit: undefined, lines: [] });
+      expect(await run('failed', 'go', [['DS-1', ['ts']]])).toMatchObject({ exit: undefined, lines: [] });
+    });
+
+    it('takes a failure of a language for one of the items of that language only, when the results are told apart by it', async () => {
+      const one = async (language: string, cases: [string, 'pass' | 'fail' | 'skip'][], names: object | null = { ts: 'ts', go: 'go' }) => {
+        output.length = 0;
+        process.exitCode = undefined;
+        project({
+          ssot: { fragments: [{ sources: ['src/**', 'lib/**'], tests: ['test/**'], targets: ['ts', 'go'] }], vendored: undefined, results: ['build/g.json'], coverage: { mode: 'markers', criteria: 'count', ...(names === null ? {} : { languageNames: names }) } },
+          instances: { 'fr.yaml': [{ id: 'FR-001' }], 'design.yaml': [{ ...design('DS-1', [language], ['FR-001']), acceptanceCriteria: [] }] },
+          sources: {
+            '.gitignore': 'node_modules\nbuild\n',
+            'go.mod': 'module example.com/m\n\ngo 1.22\n',
+            'src/items.ts': '// @implements DS-1\nexport const item = 1;\n',
+            'lib/items.go': 'package lib\n\n// @implements DS-1\nfunc Item() {}\n',
+            // the generator is tested once for each language
+            'test/a_test.go': 'package a\n\n// @verifies DS-1\nfunc TestEmit(t *testing.T) {}\n',
+          },
+        });
+        write('build/g.json', goEvents('example.com/m/test', cases));
+        return (await check()).split('\n').filter((line) => line.includes('✗')).map((line) => line.trim());
+      };
+      const cases: [string, 'pass' | 'fail' | 'skip'][] = [['TestEmit/ts', 'pass'], ['TestEmit/go', 'skip'], ['TestEmit', 'pass']];
+      expect(await one('ts', cases)).toEqual([]);
+      expect(await one('go', cases)).toEqual(['✗ The test "TestEmit" failed or was skipped in go: it verifies DS-1 (test/a_test.go:4)']);
+      // not told apart, the skip is one of the test
+      expect(await one('ts', cases, null)).toEqual(['✗ The test "TestEmit" failed or was skipped: it verifies DS-1 (test/a_test.go:4)']);
+    });
+  });
+  describe('16. the ratios of the requirements', () => {
+    const CRITERION = { description: 'd', verificationMethod: 'inspection' };
+    /** `count` requirements, of which the first `implemented` have code, the first `tested` a test, and the last `inspected` are verified by inspection */
+    const ratios = async (count: number, implemented: number, tested: number, inspected = 0, ssot: Record<string, unknown> = {}) => {
+      output.length = 0;
+      const ids = Array.from({ length: count }, (_, i) => `R-${i + 1}`);
+      const list = (tag: string, of: string[], after: string) => (of.length === 0 ? 'export {};\n' : `// @${tag} ${of.join(', ')}\n${after}\n`);
+      project({
+        ssot,
+        instances: { 'fr.yaml': ids.map((id, i) => ({ id, ...(i < count - inspected ? {} : { acceptanceCriteria: [{ ...CRITERION, id: `${id}-01` }] }) })) },
+        sources: {
+          '.gitignore': 'node_modules\n',
+          'go/add.go': 'package add\n\n// @implements EXT-1\nfunc A() {}\n',
+          'go/add_test.go': 'package add\n\n// @verifies EXT-1\nfunc TestA(t *testing.T) {}\n',
+          'vendor/lib.js': 'export const lib = 1;\n',
+          'src/a.ts': list('implements', ids.slice(0, implemented), 'export const a = 1;'),
+          'test/a.test.ts': list('verifies', ids.slice(0, tested), "it('a', () => {});"),
+        },
+      });
+      return /^ *(Of all .*)$/m.exec(await check())?.[1];
+    };
+
+    it('gives the number and the ratio of all requirements that have code, and that have a test (before the change, the numbers only)', async () => {
+      expect(await ratios(3, 2, 1)).toBe('Of all 3 requirements, with code: 2 (66.6%); with a test: 1 (33.3%); verified otherwise than by a test (not counted as with a test): 0');
+      expect(await ratios(4, 4, 4)).toContain('with code: 4 (100%); with a test: 4 (100%)');
+      // without fragments, by the annotations of the sources
+      output.length = 0;
+      project({ rest: ANNOTATIONS });
+      write('speckeeper.config.yaml', stringify({ ssot: { root: '.' }, ...ANNOTATIONS }));
+      expect(await check()).toContain('Of all 1 requirements, with code: 0 (0%); with a test: 1 (100%)');
+    });
+
+    it('does not count a requirement verified otherwise than by a test as one with a test, and says their number', async () => {
+      // R-3 and R-4 are verified by inspection; a test names R-1 to R-3
+      expect(await ratios(4, 4, 2, 2)).toContain('with a test: 2 (50%); verified otherwise than by a test (not counted as with a test): 2');
+      // a test that names it is a test of it
+      expect(await ratios(4, 4, 3, 2)).toContain('with a test: 3 (75%); verified otherwise than by a test (not counted as with a test): 1');
+    });
+
+    it('never rounds up to all, or down to none, and divides nothing by no requirement', async () => {
+      expect(await ratios(1000, 999, 1000)).toContain('with code: 999 (99.9%); with a test: 1000 (100%)');
+      expect(await ratios(3000, 2999, 1)).toContain('with code: 2999 (99.9%); with a test: 1 (<0.1%)');
+      expect(await ratios(2, 0, 0)).toContain('with code: 0 (0%); with a test: 0 (0%)');
+      output.length = 0;
+      project({ instances: { 'external.yaml': INSTANCES['external.yaml']! } });
+      expect(await check()).toContain('Of all 0 requirements, with code: 0 (no ratio); with a test: 0 (no ratio); verified otherwise than by a test (not counted as with a test): 0');
+    });
+  });
   describe('4. without coverage', () => {
-    it('reports none of the findings of the coverage and none of its lines', async () => {
+    it('reports none of the findings of the coverage and none of its lines, and ties the results for the requirements only', async () => {
+      // in the coverage, DS-1 has no implementation in go, and DS-1-01 no result in ts
       project({ ssot: { results: RESULTS }, sources: { ...SOURCES, 'go/add.go': SOURCES['go/add.go']!.replace('@implements DS-1', '@implements DS-1-1') } });
-      write('build/vitest.json', vitest('test/add.test.ts', [['orders', 'skipped']]));
+      write('build/vitest.json', vitest('test/other.test.ts', [['orders', 'skipped']]));
       write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
       const text = await check();
       expect(text).not.toContain('Coverage');
-      expect(text).not.toContain('Test results:');
+      expect(text).toContain('Test results: 2 files, 2 results, tied to a test 1, tied to none 1');
       expect(text).not.toContain('✗');
       expect(process.exitCode).toBeUndefined();
     });

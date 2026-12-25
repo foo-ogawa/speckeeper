@@ -24,6 +24,7 @@ import { registerModelDefinitions } from './model-registry.js';
 // ============================================================================
 
 /** A single match found by a source scanner */
+// @implements CHECK-1016, EXTENSIBILITY-006
 export interface SourceMatch {
   /** Matched spec ID */
   specId: string;
@@ -37,6 +38,7 @@ export interface SourceMatch {
  * Sink a scanner uses to report a diagnostic about the file it is scanning.
  * The scan orchestrator supplies the source type and file path.
  */
+// @implements CHECK-1015
 export type ScanReporter = (diagnostic: { severity: 'error' | 'warning'; message: string }) => void;
 
 /**
@@ -44,6 +46,7 @@ export type ScanReporter = (diagnostic: { severity: 'error' | 'warning'; message
  * Built-in scanners exist for 'openapi', 'ddl', and 'annotation'.
  * Users can provide custom scanners for additional file types.
  */
+// @implements CHECK-1016, EXTENSIBILITY-006
 export interface SourceScanner {
   /**
    * Search for spec IDs in a parsed document or raw content.
@@ -63,9 +66,11 @@ export interface SourceScanner {
  * These belong in speckeeper.config.ts: a mermaid flowchart is a scaffold-only
  * artifact and carries no runtime configuration.
  */
+// @implements MODEL-201
 export type ExternalSsotPaths = string[];
 
 /** Source configuration for global scan */
+// @implements MODEL-201, CHECK-1016
 export interface SourceConfig {
   /** Source type identifier. Built-in: 'openapi', 'ddl', 'annotation' */
   type: string;
@@ -84,6 +89,7 @@ export interface SourceConfig {
 /**
  * speckeeper configuration type
  */
+// @implements COMMON-104, MODEL-201
 export interface SpeckeeperConfigInput {
   /** Project name */
   projectName?: string;
@@ -118,6 +124,7 @@ export interface SpeckeeperConfigInput {
 /**
  * Resolved speckeeper configuration
  */
+// @implements USABILITY-002
 export interface ResolvedSpeckeeperConfig extends SpeckeeperConfigInput {
   designDir: string;
   docsDir: string;
@@ -144,6 +151,7 @@ export interface ResolvedSpeckeeperConfig extends SpeckeeperConfigInput {
  * });
  * ```
  */
+// @implements COMMON-104, USABILITY-002
 export function defineConfig(input: SpeckeeperConfigInput): ResolvedSpeckeeperConfig {
   const resolved: ResolvedSpeckeeperConfig = {
     ...input,
@@ -167,6 +175,7 @@ export function defineConfig(input: SpeckeeperConfigInput): ResolvedSpeckeeperCo
 /**
  * Model definition input type
  */
+// @implements COMMON-104
 export interface ModelDefinitionInput<T extends z.ZodTypeAny> {
   /** Unique identifier for the model (kebab-case recommended) */
   id: string;
@@ -232,6 +241,7 @@ export interface ModelDefinitionInput<T extends z.ZodTypeAny> {
  * });
  * ```
  */
+// @implements COMMON-104
 export function defineModel<T extends z.ZodTypeAny>(
   input: ModelDefinitionInput<T>
 ): ModelDefinition<T> {
@@ -259,6 +269,7 @@ export function defineModel<T extends z.ZodTypeAny>(
 /**
  * Helper to create Markdown exporter
  */
+// @implements BUILD-300
 export function createMarkdownExporter<T>(
   config: {
     outputDir: string;
@@ -278,6 +289,7 @@ export function createMarkdownExporter<T>(
 /**
  * Helper to create Mermaid diagram exporter
  */
+// @implements BUILD-300
 export function createMermaidExporter<T>(
   config: {
     diagramType: MermaidExporter<T>['diagramType'];
@@ -297,6 +309,7 @@ export function createMermaidExporter<T>(
 /**
  * Helper to create lint rule
  */
+// @implements LINT-402
 export function createLintRule<T>(
   config: {
     id: string;

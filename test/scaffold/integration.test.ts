@@ -19,6 +19,7 @@ function loadFlowchart() {
   return parseMarkdownFlowchart(markdown)!;
 }
 
+// @verifies COMMON-106-01, COMMON-106-03, COMMON-106-05, CHECK-605-01, IMPACT-702-05
 describe('scaffold integration with app-skelton README.md', () => {
   const flowchart = loadFlowchart();
 
@@ -207,6 +208,7 @@ describe('scaffold integration with app-skelton README.md', () => {
   });
 });
 
+// @verifies COMMON-113, TESTABILITY-014-02
 describe('scaffold on the command line', () => {
   const repoRoot = join(__dirname, '..', '..');
 

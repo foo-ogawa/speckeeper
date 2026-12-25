@@ -7,8 +7,9 @@
  * at indentation 0 with the deeper lines that follow them, and the methods of an outermost class are the `def`s at the indentation of its body.
  */
 import { isDigit, isNamePart, isNameStart, leadingComments, pushStatement, sourceComment, type LeadingPiece } from './common.js';
-import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
+import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
+// @implements FRAG-7
 interface Token {
   kind: 'name' | 'string' | 'number' | 'op';
   text: string;
@@ -20,6 +21,7 @@ interface Token {
   formatted: boolean;
 }
 
+// @implements FRAG-7
 interface CodeLine {
   type: 'code';
   tokens: Token[];
@@ -28,6 +30,7 @@ interface CodeLine {
   indent: number;
 }
 
+// @implements FRAG-7
 interface CommentLine {
   type: 'comment';
   line: number;
@@ -36,19 +39,25 @@ interface CommentLine {
   raw: string;
 }
 
+// @implements FRAG-7
 interface BlankLine {
   type: 'blank';
   line: number;
 }
 
+// @implements FRAG-7
 type Item = CodeLine | CommentLine | BlankLine;
 
 /** The string prefixes, in lower case */
+// @implements FRAG-7
 const STRING_PREFIXES = new Set(['r', 'u', 'b', 'br', 'rb', 'f', 'fr', 'rf', 't', 'tr', 'rt']);
 
+// @implements FRAG-7
 const OPERATORS_3 = new Set(['**=', '//=', '>>=', '<<=', '...']);
+// @implements FRAG-7
 const OPERATORS_2 = new Set(['==', '!=', '<=', '>=', ':=', '->', '+=', '-=', '*=', '/=', '%=', '@=', '&=', '|=', '^=', '**', '//', '<<', '>>']);
 
+// @implements FRAG-7
 const KEYWORDS = new Set([
   'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except',
   'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try',
@@ -56,13 +65,16 @@ const KEYWORDS = new Set([
 ]);
 
 /** The first words of a compound statement, whose body may follow on the same line after `:` (and so may hold a `;` of its own) */
+// @implements FRAG-7
 const COMPOUND = new Set(['if', 'elif', 'else', 'while', 'for', 'try', 'except', 'finally', 'with', 'def', 'class', 'async', 'match', 'case']);
 
 /** The clauses that go on a compound statement at its own indentation */
+// @implements FRAG-7
 const CLAUSES = new Set(['elif', 'else', 'except', 'finally']);
 
 
 /** The logical lines, comment lines and blank lines of a Python source, in order */
+// @implements FRAG-7
 function lex(source: string): Item[] {
   const items: Item[] = [];
   const length = source.length;
@@ -293,10 +305,13 @@ function lex(source: string): Item[] {
   return items;
 }
 
+// @implements FRAG-7
 const first = (code: CodeLine): string | undefined => code.tokens[0]?.text;
+// @implements FRAG-7
 const isDecorator = (code: CodeLine): boolean => first(code) === '@';
 
 /** The name of the `def` or `class` that a logical line starts, or undefined */
+// @implements FRAG-7
 function definition(code: CodeLine): { keyword: 'def' | 'class'; name: string } | undefined {
   const tokens = code.tokens;
   const at = tokens[0]?.text === 'async' && tokens[1]?.text === 'def' ? 1 : 0;
@@ -307,6 +322,7 @@ function definition(code: CodeLine): { keyword: 'def' | 'class'; name: string } 
 }
 
 /** True when the tokens of an assignment's target are names, possibly unpacked (`a, *b`, `(a, b)`, `[a, b]`): no attribute, subscript or call */
+// @implements FRAG-7
 function isNameTarget(tokens: Token[]): boolean {
   let names = 0;
   for (let i = 0; i < tokens.length; i++) {
@@ -324,12 +340,14 @@ function isNameTarget(tokens: Token[]): boolean {
   return names > 0;
 }
 
+// @implements FRAG-7
 const targetText = (tokens: Token[]): string => tokens.map((token) => token.text).join('').replace(/,/g, ', ');
 
 /**
  * What a simple statement (one between `;`s) is: no fragment (an import, a docstring), a declaration (an assignment to names, an
  * annotated assignment to a name, a `type` alias) with its name, or a statement.
  */
+// @implements FRAG-7
 function simpleRole(tokens: Token[]): { role: 'none' } | { role: 'declaration'; name: string } | { role: 'statement' } {
   const head = tokens[0];
   if (!head) return { role: 'none' };
@@ -354,6 +372,7 @@ function simpleRole(tokens: Token[]): { role: 'none' } | { role: 'declaration'; 
 }
 
 /** The simple statements of a logical line that is not a compound statement, split at `;` */
+// @implements FRAG-7
 function simpleStatements(code: CodeLine): Token[][] {
   const head = first(code);
   if (head !== undefined && COMPOUND.has(head)) return [code.tokens];
@@ -369,10 +388,12 @@ function simpleStatements(code: CodeLine): Token[][] {
   return statements.filter((statement) => statement.length > 0);
 }
 
+// @implements FRAG-7
 export const pythonScanner: FragmentScanner = {
   language: 'python',
-  scan(content: string, options: { test: boolean }): Fragment[] {
+  scan(content: string, options: ScanOptions): Fragment[] {
     const items = lex(content);
+    options.comments?.push(...items.flatMap((item) => (item.type === 'comment' ? sourceComment(item.raw, undefined, item.line, item.line, false) : [])));
     const codes: CodeLine[] = [];
     /** The index of each logical line in `items` */
     const positions = new Map<CodeLine, number>();

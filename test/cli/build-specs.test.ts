@@ -120,6 +120,7 @@ function collectFiles(dir: string): string[] {
 // Tests
 // ============================================================================
 
+// @verifies BUILD-300-02, BUILD-302-01, BUILD-302-02, EXPORT-800-01
 describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifacts to specs/', () => {
   let tempDir: string;
 

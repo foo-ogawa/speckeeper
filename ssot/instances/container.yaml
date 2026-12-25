@@ -26,6 +26,15 @@ implementsDesignItems:
   - TYPE-8
   - TYPE-9
   - TYPE-11
+  - TYPE-12
+  - COMMON-112
+  - COMMON-113
+  - CONFIG-4
+  - LINT-403
+  - LINT-404
+  - IMPACT-704
+  - IMPACT-705
+  - SSOT-1301
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -51,6 +60,9 @@ layerId: LAYER-003
 implementsDesignItems:
   - COMMON-104
   - COMMON-100
+  - COMMON-101
+  - COMMON-102
+  - COMMON-114
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -129,6 +141,12 @@ implementsDesignItems:
   - EXPORT-800
   - DOCS-1
   - DOCS-2
+  - DOCS-7
+  - DOCS-9
+  - DOCS-10
+  - DOCS-6
+  - DOCS-11
+  - DOCS-12
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -162,6 +180,8 @@ implementsDesignItems:
   - COMMON-102
   - LINT-401
   - LINT-402
+  - LINT-405
+  - BUILD-303
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -192,6 +212,9 @@ implementsDesignItems:
   - CHECK-600
   - CHECK-603
   - CHECK-605
+  - CHECK-606
+  - CHECK-607
+  - CHECK-608
   - MODEL-200
   - CHECK-601
   - CHECK-604
@@ -215,6 +238,9 @@ implementsDesignItems:
   - TRACE-17
   - TRACE-18
   - TRACE-19
+  - TRACE-20
+  - TRACE-21
+  - TRACE-22
   - FRAG-1
   - FRAG-2
   - FRAG-3
@@ -235,6 +261,9 @@ implementsDesignItems:
   - COVER-8
   - COVER-9
   - COVER-10
+  - COVER-11
+  - COVER-12
+  - COVER-13
   - VALUE-1
   - VALUE-2
   - DOCS-3
@@ -270,6 +299,10 @@ layerId: LAYER-004
 implementsDesignItems:
   - COMMON-101
   - MODEL-201
+  - CONFIG-1
+  - CONFIG-2
+  - CONFIG-3
+  - BUILD-304
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -294,6 +327,10 @@ boundaryId: BND-002
 layerId: LAYER-002
 implementsDesignItems:
   - COMMON-106
+  - COMMON-108
+  - COMMON-109
+  - COMMON-110
+  - COMMON-111
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -372,6 +409,9 @@ implementsDesignItems:
   - LLM-1102
   - LLM-1103
   - LLM-1211
+  - LLM-1105
+  - LLM-1106
+  - LLM-1107
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

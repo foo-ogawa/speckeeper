@@ -562,9 +562,13 @@
     {
       "run": "build --config missing.ts",
       "exit": 1,
-      "stdout": [],
+      "stdout": [
+        "speckeeper build",
+        "",
+        ""
+      ],
       "stderr": [
-        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
         ""
       ]
     }

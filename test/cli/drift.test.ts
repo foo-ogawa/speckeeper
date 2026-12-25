@@ -76,6 +76,7 @@ function mockDisk(exporterOutput: string): void {
     String(path).endsWith('index.json') ? REFERENCE_GRAPH_JSON : exporterOutput) as never);
 }
 
+// @verifies DRIFT-500-01, DRIFT-500-02, DRIFT-500-03
 describe('DRIFT-500: driftCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 

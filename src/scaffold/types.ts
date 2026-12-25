@@ -3,9 +3,11 @@
  */
 
 /** Arrow direction in mermaid */
+// @implements COMMON-108
 export type ArrowDirection = 'forward' | 'bidirectional';
 
 /** Parsed mermaid node */
+// @implements COMMON-108
 export interface MermaidNode {
   /** Node ID (e.g. 'SR', 'FR', 'API') */
   id: string;
@@ -18,6 +20,7 @@ export interface MermaidNode {
 }
 
 /** Parsed mermaid edge */
+// @implements COMMON-108
 export interface MermaidEdge {
   /** Source node ID */
   sourceId: string;
@@ -30,6 +33,7 @@ export interface MermaidEdge {
 }
 
 /** Parsed classDef */
+// @implements COMMON-108
 export interface MermaidClassDef {
   /** Class name (e.g. 'speckeeper') */
   name: string;
@@ -38,6 +42,7 @@ export interface MermaidClassDef {
 }
 
 /** Class assignment (class NODE1,NODE2 className) */
+// @implements COMMON-108
 export interface MermaidClassAssignment {
   /** Node IDs */
   nodeIds: string[];
@@ -46,6 +51,7 @@ export interface MermaidClassAssignment {
 }
 
 /** Subgraph info */
+// @implements COMMON-108, COMMON-110
 export interface SubgraphInfo {
   /** Subgraph ID */
   id: string;
@@ -56,6 +62,7 @@ export interface SubgraphInfo {
 }
 
 /** Result of parsing a mermaid flowchart block */
+// @implements COMMON-108
 export interface ParsedFlowchart {
   /** Flowchart direction (TB, LR, etc.) */
   direction: string;
@@ -72,6 +79,7 @@ export interface ParsedFlowchart {
 }
 
 /** Edge label category determining what speckeeper generates */
+// @implements COMMON-109
 export type EdgeCategory =
   | 'lint'       // A: speckeeper lint (reference integrity)
   | 'check'      // B: speckeeper check (external SSOT)
@@ -80,6 +88,7 @@ export type EdgeCategory =
   | 'external';  // E: outside speckeeper scope
 
 /** Edge vocabulary entry */
+// @implements COMMON-109
 export interface EdgeVocabularyEntry {
   /** Canonical label */
   label: string;
@@ -94,6 +103,7 @@ export interface EdgeVocabularyEntry {
 }
 
 /** Normalized edge with resolved vocabulary */
+// @implements COMMON-109
 export interface ResolvedEdge extends MermaidEdge {
   /** Normalized label (from vocabulary) */
   normalizedLabel: string;
@@ -104,6 +114,7 @@ export interface ResolvedEdge extends MermaidEdge {
 }
 
 /** Validation diagnostic */
+// @implements COMMON-109
 export interface ScaffoldDiagnostic {
   severity: 'error' | 'warning' | 'info';
   message: string;
@@ -111,21 +122,8 @@ export interface ScaffoldDiagnostic {
   context?: string;
 }
 
-/** Scaffold generation context for a speckeeper-managed node */
-export interface NodeGenerationContext {
-  /** Mermaid node */
-  node: MermaidNode;
-  /** Template name resolved from registry */
-  templateName: string;
-  /** Incoming edges (where this node is the target) */
-  incomingEdges: ResolvedEdge[];
-  /** Outgoing edges (where this node is the source) */
-  outgoingEdges: ResolvedEdge[];
-  /** Whether this node is speckeeper-managed */
-  isSpeckeeperManaged: boolean;
-}
-
 /** Generated file output */
+// @implements COMMON-106
 export interface GeneratedFile {
   /** Relative path from output directory */
   relativePath: string;

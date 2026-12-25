@@ -451,6 +451,7 @@ afterAll(() => {
   rmSync(base, { recursive: true, force: true });
 });
 
+// @verifies TESTABILITY-015-02
 it('every command of cli-contract.yaml has cases, and every record file belongs to a command', () => {
   expect(commands.filter(([id]) => !(id in cases))).toEqual([]);
   if (!updating) expect(readdirSync(records).sort()).toEqual(Object.keys(cases).map((id) => `${id}.json`).sort());

@@ -1,5 +1,6 @@
 import { defineConfig } from 'tsup';
 
+// @implements COMPATIBILITY-009, DEPLOYABILITY-010, CHECK-1018, PORTABILITY-002
 export default defineConfig({
   entry: {
     index: 'src/index.ts',

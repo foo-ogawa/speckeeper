@@ -25,6 +25,7 @@ import { SPEC_ID_SOURCE } from './spec-id.js';
 // Scan Result Types
 // ============================================================================
 
+// @implements CHECK-1016
 export interface GlobalScanMatch extends SourceMatch {
   /** Which source config produced this match */
   sourceType: string;
@@ -34,12 +35,14 @@ export interface GlobalScanMatch extends SourceMatch {
   filePath: string;
 }
 
+// @implements CHECK-1016
 export type GlobalScanResult = Map<string, GlobalScanMatch[]>;
 
 // ============================================================================
 // Built-in: OpenAPI Scanner
 // ============================================================================
 
+// @implements CHECK-1005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function resolveRef(doc: any, ref: string): any {
   if (!ref.startsWith('#/')) return undefined;
@@ -52,6 +55,7 @@ export function resolveRef(doc: any, ref: string): any {
   return current;
 }
 
+// @implements CHECK-1005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function maybeResolveRef(doc: any, value: any): any {
   if (value && typeof value === 'object' && typeof value.$ref === 'string') {
@@ -60,8 +64,10 @@ export function maybeResolveRef(doc: any, value: any): any {
   return value;
 }
 
+// @implements CHECK-1002, CHECK-1004
 const HTTP_METHODS = ['get', 'post', 'put', 'delete', 'patch', 'options', 'head'];
 
+// @implements CHECK-1002
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function findSpecIdInOpenAPI(doc: any, specId: string): { pathKey: string; operation?: any; method?: string } | null {
   const paths = doc.paths;
@@ -103,6 +109,8 @@ function findSpecIdInOpenAPI(doc: any, specId: string): { pathKey: string; opera
   return null;
 }
 
+/** The scanner of the source type `openapi`: finds the specs in a parsed OpenAPI document. */
+// @implements CHECK-1002
 export const openapiScanner: SourceScanner = {
   findSpecIds(content: unknown, specIds: string[], filePath: string): SourceMatch[] {
     const doc = content;
@@ -127,11 +135,13 @@ export const openapiScanner: SourceScanner = {
 // Built-in: DDL Scanner
 // ============================================================================
 
+// @implements CHECK-1009
 interface TableDefinition {
   name: string;
   columns: Array<{ name: string; type: string }>;
 }
 
+// @implements CHECK-1010
 function stripSchemaPrefix(name: string): string {
   const dotIndex = name.lastIndexOf('.');
   return dotIndex >= 0 ? name.substring(dotIndex + 1) : name;
@@ -142,6 +152,7 @@ function stripSchemaPrefix(name: string): string {
  * Returns null when the parser rejects the content, an array otherwise
  * (an empty array means the content parsed but declared no tables).
  */
+// @implements CHECK-1009
 function parseDDLWithParser(content: string): TableDefinition[] | null {
   const parser = new nodeSqlParser.Parser();
   const tables: TableDefinition[] = [];
@@ -187,6 +198,7 @@ function parseDDLWithParser(content: string): TableDefinition[] | null {
   }
 }
 
+// @implements CHECK-1015
 function parseDDLWithRegex(content: string): TableDefinition[] {
   const tables: TableDefinition[] = [];
   const tableRegex = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:(?:[`"']?\w+[`"']?\s*\.\s*)?)[`"']?(\w+)[`"']?\s*\(([\s\S]*?)\);/gi;
@@ -215,6 +227,8 @@ function parseDDLWithRegex(content: string): TableDefinition[] {
   return tables;
 }
 
+/** The scanner of the source type `ddl`: finds the specs as the tables of a DDL file. */
+// @implements CHECK-1010, CHECK-1015
 export const ddlScanner: SourceScanner = {
   findSpecIds(content: unknown, specIds: string[], filePath: string, report?: ScanReporter): SourceMatch[] {
     if (typeof content !== 'string') return [];
@@ -252,20 +266,24 @@ export const ddlScanner: SourceScanner = {
 // Built-in: Annotation Scanner
 // ============================================================================
 
+// @implements CHECK-606
 function extractSpecIds(captured: string): string[] {
   return captured.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
 }
 
 /** An annotation and the list of IDs it names */
+// @implements CHECK-606
 const ANNOTATION_SOURCE = `@(?:verifies|implements|traces)\\s+(${SPEC_ID_SOURCE}(?:[,\\s]+${SPEC_ID_SOURCE})*)`;
 
 /** IDs with the form `FR-101` or `FR-101-01` */
+// @implements TRACE-22
 const NUMBERED_ID = /^[A-Z][A-Z0-9]*(-\d+)+$/;
 
 /**
  * The numbered IDs that annotations name and `known` does not hold. The first word of a list and a word after a comma are IDs; a word after
- * a space is one only when its prefix is that of a known ID (`@verifies FR-101 UTF-8` names FR-101).
+ * a space is one only when its prefix is that of a known ID (the list `FR-101 UTF-8` names FR-101).
  */
+// @implements TRACE-22
 export function findUnknownAnnotationIds(content: string, known: Set<string>, filePath: string): { id: string; location: string }[] {
   const prefixOf = (id: string): string => id.slice(0, id.indexOf('-'));
   const prefixes = new Set([...known].filter((id) => NUMBERED_ID.test(id)).map(prefixOf));
@@ -286,6 +304,8 @@ export function findUnknownAnnotationIds(content: string, known: Set<string>, fi
   return unknown;
 }
 
+/** The scanner of the source type `annotation`: finds the specs that the annotations of a file name. */
+// @implements CHECK-606
 export const annotationScanner: SourceScanner = {
   findSpecIds(content: unknown, specIds: string[], filePath: string): SourceMatch[] {
     if (typeof content !== 'string') return [];
@@ -322,6 +342,7 @@ export const annotationScanner: SourceScanner = {
 /**
  * Create an annotation scanner with custom content patterns.
  */
+// @implements CHECK-606
 export function createAnnotationScanner(contentPatterns: RegExp[]): SourceScanner {
   return {
     findSpecIds(content: unknown, specIds: string[], filePath: string): SourceMatch[] {
@@ -359,12 +380,14 @@ export function createAnnotationScanner(contentPatterns: RegExp[]): SourceScanne
 // Scanner Registry
 // ============================================================================
 
+// @implements CHECK-1016, EXTENSIBILITY-006
 const BUILT_IN_SCANNERS: Record<string, SourceScanner> = {
   openapi: openapiScanner,
   ddl: ddlScanner,
   annotation: annotationScanner,
 };
 
+// @implements CHECK-1016, EXTENSIBILITY-006
 function getScannerForSource(source: SourceConfig): SourceScanner | null {
   if (source.scanner) return source.scanner;
   if (source.type === 'annotation' && source.contentPatterns && source.contentPatterns.length > 0) {
@@ -381,6 +404,7 @@ function getScannerForSource(source: SourceConfig): SourceScanner | null {
  * Read a source file and turn it into the content its scanner expects.
  * Throws when the file cannot yield a usable document; the caller reports it.
  */
+// @implements CHECK-1001, CHECK-1008
 function loadFileContent(filePath: string, sourceType: string): unknown {
   const content = readFileSync(filePath, 'utf-8');
 
@@ -402,6 +426,7 @@ function loadFileContent(filePath: string, sourceType: string): unknown {
 // ============================================================================
 
 /** A problem found while scanning a source, carrying its own severity. */
+// @implements CHECK-1007, CHECK-1008
 export interface ScanDiagnostic {
   severity: 'error' | 'warning';
   message: string;
@@ -409,6 +434,7 @@ export interface ScanDiagnostic {
   filePath?: string;
 }
 
+// @implements CHECK-1016
 export interface GlobalScanOutput {
   matches: GlobalScanResult;
   diagnostics: ScanDiagnostic[];
@@ -420,6 +446,7 @@ export interface GlobalScanOutput {
  * (e.g. entity "user" vs DDL table "users"), the check command
  * builds this map so the scanner searches for the correct key.
  */
+// @implements CHECK-608
 export type LookupKeyMap = Map<string, Record<string, string>>;
 
 /**
@@ -432,6 +459,7 @@ export type LookupKeyMap = Map<string, Record<string, string>>;
  * @param lookupKeyMap - Optional per-spec, per-source-type key overrides
  * @param onContent - Receives the content of each file that was loaded
  */
+// @implements CHECK-1000, CHECK-1007, CHECK-1014, CHECK-1016, CHECK-608
 export function runGlobalScan(
   sources: SourceConfig[],
   specIds: string[],
@@ -556,6 +584,7 @@ export function runGlobalScan(
  * Run deep validation for a spec against its matched sources.
  * Uses the model's deepValidation config to perform Level 2/3 checks.
  */
+// @implements CHECK-600, CHECK-601, CHECK-1000
 export function runDeepValidation(
   specId: string,
   matches: GlobalScanMatch[],
@@ -622,6 +651,7 @@ export function runDeepValidation(
  * A constraint with no matched object to read is reported as a failure — a
  * guardrail that could not be evaluated has not been satisfied.
  */
+// @implements CHECK-601
 function validateConstraints(
   specId: string,
   match: GlobalScanMatch,
@@ -659,6 +689,7 @@ function validateConstraints(
  * against the operation the mapping names by path and method. Returns false when
  * there is no operation to evaluate it against.
  */
+// @implements CHECK-1004, CHECK-1005
 function validateOpenAPIMatch(
   specId: string,
   mapping: OpenAPIValidationMapping,
@@ -686,6 +717,7 @@ function validateOpenAPIMatch(
   return true;
 }
 
+// @implements CHECK-1004, CHECK-1006
 function methodMismatch(specId: string, expected: string, found: string[]): CheckResult['warnings'][number] {
   return {
     message: `Method mismatch for "${specId}": expected ${expected.toUpperCase()}, found ${found.join(', ').toUpperCase()}`,
@@ -693,6 +725,7 @@ function methodMismatch(specId: string, expected: string, found: string[]): Chec
   };
 }
 
+// @implements CHECK-1005, CHECK-1006
 function validateOpenAPIDeep(
   specId: string,
   mapping: OpenAPIValidationMapping,
@@ -769,6 +802,7 @@ function validateOpenAPIDeep(
   }
 }
 
+// @implements CHECK-1011, CHECK-1012, CHECK-1013
 function validateDDLDeep(
   specId: string,
   mapping: DDLValidationMapping,

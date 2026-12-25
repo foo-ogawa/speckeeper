@@ -72,7 +72,7 @@ jobs:
         run: |
           npm run ssot:check
           npm run docs
-          git diff --exit-code -- docs/ ssot/ specs/
+          git diff --exit-code -- README.md docs/ ssot/ specs/
           if grep -rn '⚠️' docs/; then
             echo "::error::generated documentation contains an unresolved embed marker"
             exit 1

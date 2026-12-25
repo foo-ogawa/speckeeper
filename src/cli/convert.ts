@@ -9,11 +9,13 @@ import { resolve, basename, dirname, join } from 'node:path';
 import { stringify as stringifyYaml } from 'yaml';
 import type { SpecModule } from '../core/model.js';
 
+// @implements CONVERSION-1104
 export interface ConvertOptions {
   output?: string;
   dryRun?: boolean;
 }
 
+// @implements CONVERSION-1104
 export async function runConvert(file: string, options: ConvertOptions = {}): Promise<void> {
   const filePath = resolve(file);
 

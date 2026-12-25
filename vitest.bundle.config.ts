@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 
+// @implements DEPLOYABILITY-011, TESTABILITY-015
 export default defineConfig({
   test: {
     globalSetup: ["test/support/global-setup.ts"],

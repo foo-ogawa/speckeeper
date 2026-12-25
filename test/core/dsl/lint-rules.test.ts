@@ -10,6 +10,7 @@ interface TestSpec {
   children: { childId: string }[];
 }
 
+// @verifies COMMON-107-01, LINT-402-02
 describe('LINT-402: requireField', () => {
   const rule = requireField<TestSpec>('description');
 
@@ -35,6 +36,7 @@ describe('LINT-402: requireField', () => {
   });
 });
 
+// @verifies COMMON-107-01
 describe('arrayMinLength', () => {
   const rule = arrayMinLength<TestSpec>('items', 1);
 
@@ -52,6 +54,7 @@ describe('arrayMinLength', () => {
   });
 });
 
+// @verifies COMMON-101-02, COMMON-107-01, LINT-401-02
 describe('COMMON-101, LINT-401: idFormat', () => {
   const rule = idFormat<TestSpec>('FR');
 
@@ -76,6 +79,7 @@ describe('COMMON-101, LINT-401: idFormat', () => {
   });
 });
 
+// @verifies COMMON-107-01
 describe('childIdFormat', () => {
   const rule = childIdFormat<TestSpec>('children', 'childId');
 
@@ -95,6 +99,7 @@ describe('childIdFormat', () => {
   });
 });
 
+// @verifies COMMON-107-06, LINT-400-02
 describe('COMMON-107, LINT-400, FR-SCF-014: core factory + custom lint rule coexistence', () => {
   const factoryRules: LintRule<TestSpec>[] = [
     requireField<TestSpec>('description', 'error'),

@@ -7,6 +7,7 @@
 import chalk from 'chalk';
 import { loadConfig, type LoadedConfig } from '../utils/config-loader.js';
 import { runGlobalScan } from '../core/global-scanner.js';
+import { checkSsotInventory, takesInventory, type SsotInventory } from '../core/ssot-inventory.js';
 import { loadSsotSpecs, withSsotSpecs, type SsotSpecs } from '../core/ssot-specs.js';
 import {
   buildReferenceGraph,
@@ -19,6 +20,7 @@ import {
 // Types
 // ============================================================================
 
+// @implements IMPACT-700
 export interface ImpactCommandOptions {
   config?: string;
   depth?: string;
@@ -26,6 +28,7 @@ export interface ImpactCommandOptions {
   format?: string;
 }
 
+// @implements IMPACT-700
 export interface ImpactNode {
   id: string;
   type: string;
@@ -33,11 +36,12 @@ export interface ImpactNode {
   impactType: 'direct' | 'indirect';
 }
 
+// @implements IMPACT-700, IMPACT-705
 export interface ImpactResult {
   target: string;
   targetType: string;
   impactedNodes: ImpactNode[];
-  /** Where annotations name the target and the impacted elements (projects with `ssot`) */
+  /** Where annotations, and the lines of the roles of files, name the target and the impacted elements (projects with `ssot`) */
   locations?: { id: string; relation: string; location: string }[];
 }
 
@@ -45,6 +49,7 @@ export interface ImpactResult {
 // Impact Command
 // ============================================================================
 
+// @implements IMPACT-700, IMPACT-705
 export async function impactCommand(targetId: string, options: ImpactCommandOptions): Promise<void> {
   console.error(chalk.blue('speckeeper impact'));
   console.error('');
@@ -80,7 +85,13 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
     console.error(chalk.blue('  Analyzing impact...'));
     const result = analyzeImpact(graph, targetId, target.model, maxDepth, direction);
     
-    if (ssot !== undefined) result.locations = locationsOf([targetId, ...result.impactedNodes.map((n) => n.id)], config, ssot);
+    if (ssot !== undefined) {
+      const ids = [targetId, ...result.impactedNodes.map((n) => n.id)];
+      const scanned = locationsOf(ids, config, ssot);
+      result.locations = takesInventory(config.ssot!)
+        ? withFragments(ids, scanned, ssot, await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile))
+        : scanned;
+    }
     outputImpactResults(result, options);
     
   } catch (error) {
@@ -93,6 +104,7 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
 // Impact Analysis
 // ============================================================================
 
+// @implements IMPACT-700
 function analyzeImpact(
   graph: ReferenceGraph,
   targetId: string,
@@ -116,6 +128,7 @@ function analyzeImpact(
 }
 
 /** The annotation matches of the IDs; a match on an acceptance criterion counts for its requirement */
+// @implements IMPACT-705
 function locationsOf(ids: string[], config: LoadedConfig, ssot: SsotSpecs): NonNullable<ImpactResult['locations']> {
   const wanted = new Map<string, string>(ids.map((id) => [id, id]));
   for (const requirement of ssot.requirements) {
@@ -127,10 +140,47 @@ function locationsOf(ids: string[], config: LoadedConfig, ssot: SsotSpecs): NonN
   );
 }
 
+/**
+ * The places of the fragments of the inventory that are tied to the IDs — the first line of each block of code and of each test, and the files of
+ * `files` and `generated` — before the `scanned` matches of the sources. A test of an acceptance criterion is one of the item that holds it. A
+ * match of the sources in a file where a fragment has the same ID and relation is that annotation read a second time, so it is left out.
+ */
+// @implements IMPACT-705
+function withFragments(
+  ids: string[],
+  scanned: NonNullable<ImpactResult['locations']>,
+  ssot: SsotSpecs,
+  inventory: SsotInventory,
+): NonNullable<ImpactResult['locations']> {
+  const { scanned: sources, wholeFiles, generated } = inventory;
+  // Without a file that was read, the list says nothing about the code: the errors say why
+  if (sources.length + wholeFiles.length + generated.length === 0) for (const { message } of inventory.issues) console.error(chalk.yellow(`  ${message}`));
+
+  const found: { id: string; relation: string; path: string; line: number }[] = [];
+  const add = (names: string[], relation: string, path: string, line: number): void => {
+    for (const id of new Set(names.map((name) => ssot.criteria.get(name) ?? name))) found.push({ id, relation, path, line });
+  };
+  for (const { path, test, fragments } of sources) {
+    for (const fragment of fragments) {
+      if (fragment.kind === 'test') add(fragment.verifies, 'verifiedBy', path, fragment.line);
+      else if (!test) add(fragment.implements, 'implements', path, fragment.line);
+    }
+  }
+  for (const file of wholeFiles) add(file.implements, 'implements', file.path, 1);
+  for (const file of generated) add(file.items, 'implements', file.path, 1);
+
+  const read = new Set(found.map(({ id, relation, path }) => `${id} ${relation} ${path}`));
+  return [
+    ...ids.flatMap((id) => found.filter((place) => place.id === id).map(({ relation, path, line }) => ({ id, relation, location: `${path}:${line}` }))),
+    ...scanned.filter(({ id, relation, location }) => !read.has(`${id} ${relation} ${location.replace(/:[^:]*$/, '')}`)),
+  ];
+}
+
 // ============================================================================
 // Output
 // ============================================================================
 
+// @implements IMPACT-700
 function outputImpactResults(result: ImpactResult, options: ImpactCommandOptions): void {
   console.error('');
   

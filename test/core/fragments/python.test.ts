@@ -26,6 +26,7 @@ const shape = ({ kind, name, line, endLine }: Fragment) => ({ kind, name, line, 
 const shapes = (content: string, test = false) => pythonScanner.scan(content, { test }).map(shape);
 const comments = (content: string, test = false) => pythonScanner.scan(content, { test }).map(({ name, leadingComments }) => ({ name, leadingComments }));
 
+// @verifies FRAG-7-01
 describe('declarations', () => {
   it('returns each outermost def, async def and class once, with a nested def as part of the outer one', () => {
     const content = source(
@@ -83,6 +84,7 @@ describe('declarations', () => {
   });
 });
 
+// @verifies FRAG-7-01
 describe('methods', () => {
   it('returns the defs of an outermost class as Class.method with the class attributes in the class fragment', () => {
     const content = source(
@@ -114,6 +116,7 @@ describe('methods', () => {
   });
 });
 
+// @verifies FRAG-7-01
 describe('what is no fragment', () => {
   it('returns nothing for imports, docstrings, comments, blank lines and the #! line', () => {
     const content = source(
@@ -133,6 +136,7 @@ describe('what is no fragment', () => {
   });
 });
 
+// @verifies FRAG-7-01
 describe('statements', () => {
   it('makes one statement of a run of statements without a blank line, and starts a new one after a blank line', () => {
     const content = source('setup()', 'logging.basicConfig()', '', 'if __name__ == "__main__":', '    main()', '', 'else:', '    pass');
@@ -155,6 +159,7 @@ describe('statements', () => {
   });
 });
 
+// @verifies FRAG-7-01
 describe('leading comments', () => {
   it('returns the # comments right before a fragment, also across its decorators, as line comments without the marker', () => {
     const content = source('# @implements A-1', '#   second line  ', '@cached', '# between', '@other', 'def f():', '    pass');
@@ -192,6 +197,7 @@ describe('leading comments', () => {
   });
 });
 
+// @verifies FRAG-7-01
 describe('lexing', () => {
   it('is not misled by def, class, brackets and # inside strings of every kind', () => {
     const content = source(
@@ -236,6 +242,7 @@ describe('lexing', () => {
   });
 });
 
+// @verifies FRAG-7-01
 describe('tests', () => {
   it('returns the outermost def test_* and the def test_* of a class Test* as tests in a test file, and its other fragments as its helpers', () => {
     const content = source(

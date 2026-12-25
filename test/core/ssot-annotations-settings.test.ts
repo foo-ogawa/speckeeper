@@ -14,7 +14,7 @@
  *    speckeeper.config.ts. Criterion: no error for the well-formed settings; the name of the field and the path of the value for each error;
  *    the same errors and the exit code 1 for both configs. A line of each of the five roles of files has the one form `{ files, items }`: without
  *    `items` it fails, and the former `by` of generated and vendored is a field that is not known; `coverage.criteria` takes error or count.
- *  - Question 3: with `fragments`, are the warnings `No implementation names the requirement` and `No test names the requirement` given by
+ *  - Question 3: with `fragments`, are the errors `No implementation names the requirement` and `No test names the requirement` given by
  *    the trace through the design items (requirement ← `satisfiesTargets` of a design item ← `@implements`, a decision through the design
  *    item that it refines)? Source: the trace of the inventory (`reachOfAll`). Method: a project with a requirement implemented through a
  *    design item, one through a decision, and one that no design item satisfies; the same project without `fragments`. Criterion: with
@@ -32,6 +32,7 @@ import { SPEC_ID_SOURCE } from '../../src/core/spec-id.js';
 import { ssotSettingsErrors } from '../../src/core/ssot-specs.js';
 import { repoRoot } from '../support/ssot-project.js';
 
+// @verifies TRACE-3-02
 describe('the list of an annotation', () => {
   beforeAll(() => prepareFragmentScanners(['ts']));
 
@@ -72,6 +73,7 @@ describe('the list of an annotation', () => {
   });
 });
 
+// @verifies CONFIG-1-01, TRACE-10-03
 describe('the form of the settings ssot', () => {
   const WELL_FORMED = {
     root: '.',
@@ -116,6 +118,18 @@ describe('the form of the settings ssot', () => {
       `ssot.${role}[0] has no field "items"`,
     ]);
   });
+
+  it('takes requireRequirementTrace as true, or as not enforced with a reason', () => {
+    expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: false, reason: 'the requirements are being confirmed' } })).toEqual([]);
+    // before the change, false was taken, without a reason
+    expect(ssotSettingsErrors({ requireRequirementTrace: false })).toEqual(["ssot.requireRequirementTrace is false: write true or { enforce: false, reason: '<why>' }"]);
+    expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: false } })).toEqual(['ssot.requireRequirementTrace has no field "reason"']);
+    for (const reason of ['', '  ']) {
+      expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: false, reason } })).toEqual([`ssot.requireRequirementTrace.reason is "${reason}": write a text that is not empty`]);
+    }
+    expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: true, reason: 'r' } })).toEqual(['ssot.requireRequirementTrace.enforce is true: write false']);
+  });
+
   it('names a value of another form, with its path', () => {
     expect(ssotSettingsErrors(true)).toEqual(['ssot is true: write an object']);
     expect(ssotSettingsErrors({ docs: 'README.md' })).toEqual(['ssot.docs is "README.md": write a list']);
@@ -180,6 +194,7 @@ const SOURCES: Record<string, string> = {
 };
 const FRAGMENTS = { root: '.', fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }], files: [{ files: ['deploy/*.yaml'], items: ['DS-2'] }] };
 
+// @verifies TRACE-5-02, TRACE-7-01, CONFIG-1-01, COVER-9-01
 describe('check: the lists, the settings and the requirements through the design items', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -236,8 +251,8 @@ describe('check: the lists, the settings and the requirements through the design
       const text = await check();
       expect(text).toContain('Fragments: ts 2 files (implementation 2, test 2)');
       expect(text).toContain('Annotated fragments: 4, IDs seen: 4, files: 1');
-      expect(text).not.toContain('✗');
-      expect(process.exitCode).toBeUndefined();
+      // only the requirement that nothing implements and tests fails (question 3)
+      expect(text.split('\n').filter((line) => line.includes('✗') && !line.includes('[FR-003]'))).toEqual([]);
     });
 
     it('fails for an unknown ID after a space, which was dropped before', async () => {
@@ -280,32 +295,35 @@ describe('check: the lists, the settings and the requirements through the design
 
     it('passes the well-formed settings in the TypeScript config', async () => {
       project(FRAGMENTS, 'ts');
-      expect(await check()).not.toContain('✗');
-      expect(process.exitCode).toBeUndefined();
+      // only the requirement that nothing implements and tests fails (question 3)
+      const failures = (await check()).split('\n').filter((line) => line.includes('✗'));
+      expect(failures.map((line) => line.trim())).toEqual(['✗ [FR-003] No implementation names the requirement', '✗ [FR-003] No test names the requirement']);
     });
   });
 
   describe('3. the requirements implemented and tested through the design items', () => {
-    it('with fragments, warns for the requirement that no design item satisfies only', async () => {
+    it('with fragments, fails for the requirement that no design item satisfies only (before the change, it warned)', async () => {
       project();
       const text = await check();
       expect(text).toContain('Requirements: 3, implemented: 2, tested: 2');
-      expect(text).toContain('[FR-003] No implementation names the requirement');
-      expect(text).toContain('[FR-003] No test names the requirement');
+      expect(text).toContain('✗ [FR-003] No implementation names the requirement');
+      expect(text).toContain('✗ [FR-003] No test names the requirement');
+      expect(process.exitCode).toBe(1);
       for (const id of ['FR-001', 'FR-002']) {
         expect(text).not.toContain(`[${id}] No implementation names the requirement`);
         expect(text).not.toContain(`[${id}] No test names the requirement`);
       }
     });
 
-    it('without fragments, warns for every requirement that no annotation names, as before', async () => {
+    it('without fragments, fails for every requirement that no annotation names (before the change, it warned)', async () => {
       project({ root: '.' });
       const text = await check();
       expect(text).toContain('Requirements: 3, implemented: 0, tested: 0');
       for (const id of ['FR-001', 'FR-002', 'FR-003']) {
-        expect(text).toContain(`[${id}] No implementation names the requirement`);
-        expect(text).toContain(`[${id}] No test names the requirement`);
+        expect(text).toContain(`✗ [${id}] No implementation names the requirement`);
+        expect(text).toContain(`✗ [${id}] No test names the requirement`);
       }
+      expect(process.exitCode).toBe(1);
     });
   });
 });

@@ -78,6 +78,7 @@ class PlainModel extends Model<typeof ApiSpecSchema> {
 
 const spec: ApiSpec = { id: 'CA-001', name: 'List users', operationId: 'listUsers' };
 
+// @verifies CHECK-603-01, CHECK-603-02, EXTENSIBILITY-006-02
 describe('CHECK-603: externalChecker on the Model class', () => {
   describe('CHECK-603-01: externalChecker is declared in the model definition', () => {
     it('CHECK-603-01 resolves the external source path from the declared checker', () => {
@@ -117,6 +118,7 @@ describe('CHECK-603: externalChecker on the Model class', () => {
   });
 });
 
+// @verifies CHECK-604-02
 describe('CHECK-604: coverageChecker on the Model class', () => {
   describe('CHECK-604-02: coverageChecker is declared in the model definition', () => {
     it('CHECK-604-02 exposes the declared coverage checker with its target model', () => {

@@ -8,6 +8,7 @@ import { register as registerTypeScript } from 'tsx/esm/api';
  * The commands of SSOT Contracts (`ssot <command>`) do not load modules of the project: ssot-contracts reads its files itself, so they run
  * without the loader hooks that would otherwise see every module they load.
  */
+// @implements CONFIG-4
 function registerProjectTypeScript(): void {
   registerTypeScript();
 
@@ -57,6 +58,7 @@ import { resolvedDsl } from '../generated/dsl/index.js';
 import { VERSION } from '../utils/version.js';
 
 /** The handler of a command that may load modules of the project: the loader is registered when the command runs. */
+// @implements CONFIG-4
 function withProjectTypeScript<A extends unknown[], R>(handler: (...args: A) => R): (...args: A) => R {
   return (...args) => {
     registerProjectTypeScript();
@@ -64,6 +66,7 @@ function withProjectTypeScript<A extends unknown[], R>(handler: (...args: A) => 
   };
 }
 
+// @implements TESTABILITY-014, CONFIG-4, LLM-1107, SSOT-1300
 const handlers: CommandHandlers = {
   init: withProjectTypeScript(async (opts) => {
     await runInit(opts);
@@ -132,6 +135,7 @@ const handlers: CommandHandlers = {
   ssotImpact: async (opts) => (await import('../ssot/commands.js')).ssotImpact(opts),
 };
 
+// @implements TESTABILITY-014, COMMON-113
 createProgram(handlers, VERSION, { onUsageError: endInvalidArguments })
   .parse()
   .catch((error: unknown) => {

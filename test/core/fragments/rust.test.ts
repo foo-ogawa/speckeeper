@@ -23,6 +23,7 @@ const scan = (source: string, test = false): Fragment[] => rustScanner.scan(sour
 const units = (source: string, test = false): string[] =>
   scan(source, test).map((f) => `${f.kind} ${f.name} ${f.line}-${f.endLine}`);
 
+// @verifies FRAG-5-01
 describe('rustScanner: outermost items', () => {
   it('returns each outermost item as a declaration, with its whole extent', () => {
     const source = [
@@ -103,6 +104,7 @@ describe('rustScanner: outermost items', () => {
   });
 });
 
+// @verifies FRAG-5-01
 describe('rustScanner: impl and trait', () => {
   it('returns the fn items of an impl as Type.method, and an impl Trait for Type as Type.method too', () => {
     const source = [
@@ -147,6 +149,7 @@ describe('rustScanner: impl and trait', () => {
   });
 });
 
+// @verifies FRAG-5-01
 describe('rustScanner: tests', () => {
   const source = [
     'fn add(a: u8, b: u8) -> u8 { a + b }', // 1
@@ -200,6 +203,7 @@ describe('rustScanner: tests', () => {
   });
 });
 
+// @verifies FRAG-5-01
 describe('rustScanner: strings, characters, lifetimes and comments', () => {
   it('is not misled by braces and fn in raw, byte and C strings, character literals, lifetimes and nested block comments', () => {
     const source = [
@@ -237,6 +241,7 @@ describe('rustScanner: strings, characters, lifetimes and comments', () => {
   });
 });
 
+// @verifies FRAG-5-01
 describe('rustScanner: lifetimes', () => {
   it('tells a lifetime from a character literal, so that quotes of lifetimes in two items are not read as one literal', () => {
     const source = [
@@ -254,6 +259,7 @@ describe('rustScanner: lifetimes', () => {
   });
 });
 
+// @verifies FRAG-5-01
 describe('rustScanner: leading comments', () => {
   it('returns the comments before the attributes and between them, and starts the fragment at its first attribute', () => {
     const source = [

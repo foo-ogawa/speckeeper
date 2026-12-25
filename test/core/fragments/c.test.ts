@@ -81,6 +81,7 @@ int slow_path(void) { return 0; }
 #endif
 `.slice(1);
 
+// @verifies FRAG-10-01
 describe('cScanner: declarations', () => {
   it('returns each outermost declaration named by what it declares, and not the include guard, includes and pragmas', () => {
     expect(units(LIBRARY)).toEqual([
@@ -128,6 +129,7 @@ describe('cScanner: declarations', () => {
   });
 });
 
+// @verifies FRAG-10-01
 describe('cScanner: strings, characters, comments and preprocessor lines', () => {
   it('is not misled by braces in strings, characters, comments and macro bodies', () => {
     const source = [
@@ -187,6 +189,7 @@ describe('cScanner: strings, characters, comments and preprocessor lines', () =>
   });
 });
 
+// @verifies FRAG-10-01
 describe('cScanner: tests', () => {
   const source = [
     '#include "shapes.h"', // 1

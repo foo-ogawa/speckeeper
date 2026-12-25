@@ -24,7 +24,7 @@ export interface Requirement {
   derivedRationale?: string;
   basis: { kind: string; ref?: string; note: string; }[];
   confirmation: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
   category?: string;
   parentId?: string;
   notes?: string;
@@ -43,7 +43,7 @@ export interface DesignItem {
   satisfiesTargets?: string[];
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
-  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
 }
 export interface TestRef {
   id: string;
@@ -426,7 +426,7 @@ export interface FunctionalRequirement {
   derivedRationale?: string;
   basis: { kind: string; ref?: string; note: string; }[];
   confirmation: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
   category?: string;
   parentId?: string;
   notes?: string;
@@ -456,7 +456,7 @@ export interface NonFunctionalRequirement {
   derivedRationale?: string;
   basis: { kind: string; ref?: string; note: string; }[];
   confirmation: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
   category?: string;
   parentId?: string;
   notes?: string;
@@ -486,7 +486,7 @@ export interface Constraint {
   derivedRationale?: string;
   basis: { kind: string; ref?: string; note: string; }[];
   confirmation: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
   category?: string;
   parentId?: string;
   notes?: string;

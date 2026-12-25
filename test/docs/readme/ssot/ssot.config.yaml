@@ -1,0 +1,12 @@
+# #region config
+# ssot.config.yaml
+contracts: [node_modules/speckeeper/ssot/standard]
+instances:
+  - files: [ssot/requirements.yaml]
+    contract: speckeeper.functional-requirement@1.0.0
+    compose: { defaults: true }    # level は種類ごとに決まっているため、省略できる
+  - files: [ssot/design.yaml]
+    contract: speckeeper.design-item@1.0.0
+  - files: [ssot/explanations.yaml]
+    contract: speckeeper.explanation@1.0.0
+# #endregion

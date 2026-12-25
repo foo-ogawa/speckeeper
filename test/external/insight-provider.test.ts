@@ -23,6 +23,7 @@ function createMockModel(id = 'functional-requirement') {
   };
 }
 
+// @verifies IMPACT-700-02, IMPACT-704-01
 describe('IMPACT-700, IMPACT-701: SpeckeeperInsightProvider', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -195,6 +196,7 @@ describe('IMPACT-700, IMPACT-701: SpeckeeperInsightProvider', () => {
   });
 });
 
+// @verifies IMPACT-704-01
 describe('filterInsight', () => {
   it('returns insight unchanged when no filters are provided', () => {
     const insight = {
@@ -208,6 +210,7 @@ describe('filterInsight', () => {
   });
 });
 
+// @verifies IMPACT-704-01
 describe('findRelationLocation', () => {
   let tempDir: string;
 

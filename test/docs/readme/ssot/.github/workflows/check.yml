@@ -1,0 +1,14 @@
+# #region implements
+# .github/workflows/check.yml
+# @implements DS-3
+name: Check
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx vitest run --reporter=json --outputFile=build/results.json
+      - run: npx speckeeper check
+# #endregion

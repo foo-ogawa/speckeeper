@@ -13,6 +13,8 @@
  *    same as the positive example.
  *  - Criterion: the lists are equal; the negative controls are absent or differ.
  */
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadTypeScript, tsScanner } from '../../../src/core/fragments/ts.ts';
 import type { Fragment } from '../../../src/core/fragments/types.ts';
@@ -25,6 +27,7 @@ const scan = (content: string, options: { test?: boolean; path?: string } = {}) 
   tsScanner.scan(content, { test: options.test ?? false, path: options.path });
 const shapes = (content: string, options: { test?: boolean; path?: string } = {}) => scan(content, options).map(shape);
 
+// @verifies FRAG-3-01
 describe('declarations', () => {
   it('returns each outermost declaration once, with the functions inside it as part of it', () => {
     const content = source(
@@ -74,6 +77,7 @@ describe('declarations', () => {
   });
 });
 
+// @verifies FRAG-3-01
 describe('methods', () => {
   it('returns the methods, constructors and accessors of an outermost class as Owner.method, and keeps its fields in the class', () => {
     const content = source(
@@ -112,6 +116,7 @@ describe('methods', () => {
   });
 });
 
+// @verifies FRAG-3-01
 describe('imports and re-exports', () => {
   it('returns no fragment for imports, re-exports and type-only exports, and a statement for an import that only loads a module', () => {
     const content = source(
@@ -138,6 +143,7 @@ describe('imports and re-exports', () => {
   });
 });
 
+// @verifies FRAG-3-01
 describe('statements', () => {
   it('joins outermost statements that follow each other without a blank line or a comment, and splits them at either or at a declaration', () => {
     const content = source(
@@ -161,6 +167,7 @@ describe('statements', () => {
   });
 });
 
+// @verifies FRAG-3-01
 describe('leading comments', () => {
   it('returns the comments right before a fragment, without their markers, and stops at a blank line', () => {
     const content = source(
@@ -206,6 +213,7 @@ describe('leading comments', () => {
   });
 });
 
+// @verifies FRAG-3-01, FRAG-3-03
 describe('test files', () => {
   const content = source(
     "import { describe, it, test, expect, beforeEach } from 'vitest';",
@@ -245,6 +253,42 @@ describe('test files', () => {
     expect(scan(content, { test: true }).find((f) => f.kind === 'test')!.leadingComments).toEqual([{ line: 7, text: '@verifies X', style: 'line' }]);
   });
 
+  it('tells how the titles of the results of a test differ from its name: the texts around the values of .each and .for, or a title that is no string', () => {
+    const titles = (statement: string) => scan(statement, { test: true })[0]!.titles;
+    const placeholders = ['%s', '%d', '%i', '%f', '%j', '%o', '%O', '%c', '%p', '%#', '%$', '%%', '$name', '$a.b', '$0', '$#'];
+    for (const placeholder of placeholders) expect([placeholder, titles(`it.each(cases)('a ${placeholder}: b', () => {});`)]).toEqual([placeholder, ['a ', ': b']]);
+    expect(titles("describe.skipIf(ci).each([1])('%s of %s', () => {});")).toEqual(['', ' of ', '']);
+    expect(titles('describe.each`\n  a\n  ${1}\n`(`table $a`, () => {});')).toEqual(['table ', '']);
+    expect(titles("test.for([1])('for %i', () => {});")).toEqual(['for ', '']);
+    expect(titles("it.each([1])('100% of the cost, $', () => {});")).toEqual(['100% of the cost, $']);
+
+    for (const title of ['Store.name', 'title', '`the ${name}`', "'a' + b"]) {
+      expect(titles(`it(${title}, () => {});`)).toBe('unknown');
+      expect(titles(`it.each([1])(${title}, () => {});`)).toBe('unknown');
+    }
+
+    // negative control: the name is the title of a test that runs once, with or without a % or $ in it
+    for (const statement of ["it('the %s', () => {});", 'describe.skipIf(ci)(`the $name`, () => {});', "it.skip('x', () => {});"]) expect(titles(statement)).toBeUndefined();
+  });
+
+  it('names the statements that may run tests of no known title, each by its line in the run of statements that it is in', () => {
+    const lines = [
+      'beforeEach(() => {});', // 1
+      "vi.mock('./a.js');", // 2
+      'for (const n of [1]) {', // 3
+      '  it(`case ${n}`, () => {});', // 4
+      '}', // 5
+      'suite(make);', // 6
+      'values.length = 0;', // 7
+      "const later = () => describe('later', () => {});", // 8
+      'if (/it/.test(name)) values.push(1);', // 9
+    ];
+    const unknownTests = (test: boolean) => scan(source(...lines), { test }).map((fragment) => fragment.unknownTests);
+    expect(unknownTests(true)).toEqual([[{ line: 3, name: 'for (const n of [1]) {' }, { line: 6, name: 'suite(make);' }], undefined, undefined]);
+    // negative control: a file that is not a test file
+    expect(unknownTests(false)).toEqual([undefined, undefined, undefined]);
+  });
+
   it('reads the same calls in a file that is not a test file as statements, and its helpers as declarations', () => {
     expect(shapes(content)).toEqual([
       { kind: 'declaration', name: 'fixture', line: 3, endLine: 3 },
@@ -255,6 +299,7 @@ describe('test files', () => {
   });
 });
 
+// @verifies FRAG-3-01
 describe('the parse of the file kind', () => {
   it('parses JSX in .tsx and .jsx files, and does not in .ts files', () => {
     const content = source('export const View = () => <a href="/">x</a>;', 'export function after() {}');
@@ -278,6 +323,7 @@ describe('the parse of the file kind', () => {
   });
 });
 
+// @verifies FRAG-3-01
 describe('loading the TypeScript compiler API', () => {
   it('refuses to scan before the API is loaded', async () => {
     vi.resetModules();
@@ -298,4 +344,60 @@ describe('loading the TypeScript compiler API', () => {
       vi.resetModules();
     }
   });
+
+  it('says which TypeScript to install when the installed one has no compiler API (TypeScript 7 exports its version only)', async () => {
+    vi.resetModules();
+    vi.doMock('typescript', () => ({ default: { version: '7.1.2', versionMajorMinor: '7.1' } }));
+    try {
+      const fresh = await import('../../../src/core/fragments/ts.ts');
+      await expect(fresh.loadTypeScript()).rejects.toThrow(/installed typescript \(7\.1\.2\) has no compiler API[\s\S]*npm install --save-dev typescript@6/);
+    } finally {
+      vi.doUnmock('typescript');
+      vi.resetModules();
+    }
+  });
+});
+
+// @verifies FRAG-3-01
+describe('the members of the TypeScript compiler API that the scanner reads with', () => {
+  /** The members of the nodes and of the source file that ts.ts reads: each is in the declarations of TypeScript 5.0.4 */
+  const IN_TYPESCRIPT_5_0 = `
+    BindingElement.name CallExpression.arguments CallExpression.expression ClassDeclaration.modifiers ClassElement.name
+    ClassLikeDeclarationBase.members DeclarationStatement.name ExpressionStatement.expression FunctionDeclaration.body
+    FunctionDeclaration.name Identifier.text ImportDeclaration.importClause LineAndCharacter.line LiteralLikeNode.text
+    MethodDeclaration.body Node.getEnd Node.getStart Node.getText ObjectBindingPattern.elements PropertyAccessExpression.name
+    ReadonlyTextRange.pos ScriptTarget.Latest SourceFile.endOfFileToken SourceFile.getLineAndCharacterOfPosition
+    SourceFile.statements TaggedTemplateExpression.tag TextRange.end TextRange.pos VariableDeclaration.name
+    VariableDeclarationList.declarations VariableStatement.declarationList
+  `;
+
+  // The installed TypeScript is newer than the oldest that a project may have, so the compilation does not tell a member that 5.0 lacks
+  // (`getTokenStart` of the scanner failed there). Before you add a name to the list, look it up in the typescript.d.ts of 5.0.
+  it('are those of the list, which TypeScript 5.0 has', () => {
+    const path = fileURLToPath(new URL('../../../src/core/fragments/ts.ts', import.meta.url));
+    const program = ts.createProgram([path], {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      noEmit: true,
+      types: [],
+    });
+    const checker = program.getTypeChecker();
+    const used = new Set<string>();
+    const add = (symbol: ts.Symbol | undefined): void => {
+      const declaration = symbol?.declarations?.find((found) => /\/typescript\/lib\/typescript\.d\.ts$/.test(found.getSourceFile().fileName));
+      const owner = declaration?.parent;
+      if (owner !== undefined && (ts.isInterfaceDeclaration(owner) || ts.isEnumDeclaration(owner))) used.add(`${owner.name.text}.${symbol!.name}`);
+    };
+    const visit = (node: ts.Node): void => {
+      if (ts.isPropertyAccessExpression(node)) add(checker.getSymbolAtLocation(node.name));
+      // `const { pos } = range`
+      if (ts.isObjectBindingPattern(node)) {
+        for (const { propertyName, name } of node.elements) add(checker.getTypeAtLocation(node).getProperty((propertyName ?? name).getText()));
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(program.getSourceFile(path)!);
+    expect([...used].sort()).toEqual(IN_TYPESCRIPT_5_0.trim().split(/\s+/));
+  }, 60_000);
 });

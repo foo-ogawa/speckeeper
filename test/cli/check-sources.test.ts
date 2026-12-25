@@ -9,6 +9,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { checkCommand } from '../../src/cli/check.js';
+import { verifyTests } from '../../src/core/dsl/index.js';
 
 vi.mock('../../src/utils/config-loader.js');
 
@@ -47,6 +48,7 @@ function createMockModel() {
   };
 }
 
+// @verifies CHECK-602-01, CHECK-602-02
 describe('CHECK-602, CHECK-602-02: check filters the scanned sources by type', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
@@ -118,6 +120,7 @@ describe('CHECK-602, CHECK-602-02: check filters the scanned sources by type', (
   });
 });
 
+// @verifies CHECK-1003-01, CHECK-1010-01, CHECK-1013-01
 describe('CHECK-1003, CHECK-1010, CHECK-1013: check warns about spec IDs absent from a source', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
@@ -197,6 +200,7 @@ describe('CHECK-1003, CHECK-1010, CHECK-1013: check warns about spec IDs absent 
   });
 });
 
+// @verifies CHECK-607-02, CHECK-604-01
 describe('CHECK-604: check --coverage fails when it measures nothing or too little', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
@@ -276,5 +280,76 @@ describe('CHECK-604: check --coverage fails when it measures nothing or too litt
 
     expect(output()).toContain('All coverage checks passed (≥33%)');
     expect(process.exitCode).toBeUndefined();
+  });
+});
+
+// @verifies COMMON-107-04, CHECK-602-01
+describe('COMMON-107-04: check of a model that reads a test result file with verifyTests', () => {
+  let tempDir: string;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    tempDir = mkdtempSync(join(tmpdir(), 'speckeeper-check-'));
+    writeFileSync(join(tempDir, 'a.test.ts'), "it('FR-001 works', () => {});\n");
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    process.exitCode = undefined;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+    rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  /** Runs check with the result file (none for undefined) and a model that warns of a result it cannot read, as the model guide does */
+  async function check(text: string | undefined): Promise<{ exitCode: typeof process.exitCode; output: string }> {
+    if (text !== undefined) writeFileSync(join(tempDir, 'results.json'), text);
+    const model = {
+      ...createMockModel(),
+      getExternalSourcePath: () => 'a.test.ts',
+      check: (spec: { id: string }) => {
+        const { results } = verifyTests({ path: 'a.test.ts', specIds: [spec.id], resultPath: 'results.json', basePath: tempDir });
+        const { found, failed, notFound } = results!;
+        const warnings = !found ? ['Test result file not readable'] : notFound.map(id => `No test result found for ${id}`);
+        const issues = (messages: string[]) => messages.map(message => ({ message, specId: spec.id }));
+        return { success: failed.length === 0, errors: issues(failed.map(id => `Test for ${id} failed`)), warnings: issues(warnings) };
+      },
+    };
+    mockedLoadConfig.mockResolvedValue({
+      rootDir: tempDir, designDir: 'design', docsDir: 'docs', specsDir: 'specs', models: [model],
+      specs: [{ model: { id: model.id, register: model.register }, data: [{ id: 'FR-001' }] }],
+    } as never);
+    await checkCommand(undefined, {});
+    return { exitCode: process.exitCode, output: [...logSpy.mock.calls, ...errorSpy.mock.calls].map(call => call.map(String).join(' ')).join('\n') };
+  }
+
+  const suite = (assertionResults: unknown) => JSON.stringify({ testResults: [{ name: 'a', status: 'passed', assertionResults }] });
+  const UNREADABLE = 'Test result file not readable';
+  const NOT_FOUND = 'No test result found for FR-001';
+
+  // The exit code of each form is that of 0.21.1
+  it.each<[string, string | undefined, 1 | undefined, string]>([
+    ['null', 'null', 1, 'The form of the test result file cannot be read'],
+    ['a null suite', '{"testResults":[null]}', 1, 'The form of the test result file cannot be read'],
+    ['testResults that is an object', '{"testResults":{}}', 1, 'The form of the test result file cannot be read'],
+    ['testResults that is a number', '{"testResults":5}', 1, 'The form of the test result file cannot be read'],
+    ['a null assertion', suite([null]), 1, 'The form of the test result file cannot be read'],
+    ['assertionResults that is an object', suite({}), 1, 'The form of the test result file cannot be read'],
+    ['a failed test', suite([{ fullName: 'FR-001 works', status: 'failed' }]), 1, 'Test for FR-001 failed'],
+    ['testResults that is null', '{"testResults":null}', undefined, NOT_FOUND],
+    ['testResults that is a string', '{"testResults":"x"}', undefined, NOT_FOUND],
+    ['a list', '[]', undefined, NOT_FOUND],
+    ['a file that is not JSON', '{ not json', undefined, UNREADABLE],
+    ['no file', undefined, undefined, UNREADABLE],
+    ['a passed test', suite([{ fullName: 'FR-001 works', status: 'passed' }]), undefined, 'All checks passed'],
+  ])('COMMON-107-04 check for %s ends as in 0.21.1', async (_, text, exitCode, message) => {
+    const result = await check(text);
+
+    expect(result.output).toContain(message);
+    expect(result.exitCode).toBe(exitCode);
+    if (message.startsWith('The form')) expect(result.output).toContain(join(tempDir, 'results.json'));
   });
 });

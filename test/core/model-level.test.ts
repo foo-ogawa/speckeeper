@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { Model, RelationSchema } from '../../src/core/model.js';
-import { runDesignLint, COMMON_LINT_RULES } from '../../src/core/design-lint.js';
+import { runDesignLint } from '../../src/core/design-lint.js';
 import type { ModelLevel, LintRule, Exporter } from '../../src/core/model.js';
 
 // ============================================================================
@@ -76,6 +76,7 @@ class TestNoLevelModel extends Model<typeof TestL0Schema> {
 // Tests
 // ============================================================================
 
+// @verifies COMMON-104-01, COMMON-104-08, COMMON-104-09
 describe('COMMON-104: Model definition - modelLevel', () => {
   describe('COMMON-104-08: modelLevel configuration', () => {
     it('COMMON-104-08: Can set modelLevel to L0 on model class', () => {
@@ -140,7 +141,7 @@ describe('COMMON-104: Model definition - modelLevel', () => {
         },
       ], { models: [l0, l1, l2] });
 
-      const violations = results.filter(result => result.ruleId === COMMON_LINT_RULES.relationLevel);
+      const violations = results.filter(result => result.ruleId === 'relation-level');
       expect(violations.map(violation => violation.message)).toEqual([expect.stringContaining('"L0-001"')]);
     });
 
@@ -152,7 +153,7 @@ describe('COMMON-104: Model definition - modelLevel', () => {
         { model: noLevel, data: [{ id: 'NL-001', name: 'Unlevelled', relations: [{ type: 'implements', target: 'L0-001' }] }] },
       ], { models: [l0, noLevel] });
 
-      expect(results.filter(result => result.ruleId === COMMON_LINT_RULES.relationLevel)).toEqual([]);
+      expect(results.filter(result => result.ruleId === 'relation-level')).toEqual([]);
     });
   });
 });

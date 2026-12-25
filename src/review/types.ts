@@ -11,6 +11,7 @@ import type { TracedFragment } from '../core/ssot-inventory.js';
 import type { ReviewOutputDefinition } from './output.js';
 
 /** The design a check selects from and a context provider reads */
+// @implements REVIEW-1200, REVIEW-1201, REVIEW-1214
 export interface ReviewRegistry {
   /** modelId → specId → spec (the shape coverage checkers receive) */
   models: Record<string, Map<string, unknown>>;
@@ -20,12 +21,13 @@ export interface ReviewRegistry {
   specs: Map<string, unknown>;
   /**
    * The fragments of the sources that name IDs with `@implements` or `@verifies` (the inventory of `ssot`), for the context `ssot-trace`;
-   * empty without the fields of the inventory
+   * absent (as a registry made by hand may leave it) or empty when there are none
    */
-  fragments: TracedFragment[];
+  fragments?: TracedFragment[];
 }
 
 /** One unit a check judges */
+// @implements REVIEW-1200
 export interface ReviewTarget {
   /** Target ID; names the record file, so it must be a safe file name */
   id: string;
@@ -33,7 +35,16 @@ export interface ReviewTarget {
   specIds: string[];
 }
 
+/** A part of a file that a context holds, by a name that is the same while its text changes; the parts of one name are one input */
+// @implements REVIEW-1215
+export interface ContextPart {
+  path: string;
+  name: string;
+  text: string;
+}
+
 /** What a context provider hands to the packet for one target */
+// @implements REVIEW-1201
 export interface ContextResult {
   /** Context text placed in the packet; the same input must give the same body */
   body: string;
@@ -42,24 +53,34 @@ export interface ContextResult {
   /** Paths (relative to the project root) of other files the body was built from */
   files?: string[];
   /**
+   * The parts of files (blocks of code) whose text the body holds. Each is an input of its own in the record, `<path>#<name>` beside the whole
+   * files, so that a stale record names the part that changed. The body holds their text, so they are not hashed into the packet again.
+   */
+  parts?: ContextPart[];
+  /**
    * How the provider reached each input spec from the target's specs, as the
-   * relations it followed. Not hashed; it only explains which relation made a
-   * changed spec part of the context.
+   * relations it followed, and the relations of a part (by `<path>#<name>`). Not
+   * hashed; it only explains which relation made a changed input part of the
+   * context.
    */
   paths?: Record<string, ReferenceGraphEdge[]>;
 }
 
+// @implements REVIEW-1201
 export interface ContextProvider {
   id: string;
   build(target: ReviewTarget, registry: ReviewRegistry): ContextResult | Promise<ContextResult>;
 }
 
 /** Prompt text inline, or read from a file relative to the project root */
+// @implements REVIEW-1200
 export type ReviewPrompt = string | { file: string };
 
+// @implements REVIEW-1203
 export type ReviewModelClass = 'fast' | 'standard' | 'thinking';
 
 /** One point a check reviews: findings carry its code and get its severity */
+// @implements REVIEW-1213
 export interface ReviewRule {
   /** Finding code; the judge may only use declared codes */
   code: string;
@@ -69,6 +90,7 @@ export interface ReviewRule {
   description: string;
 }
 
+// @implements REVIEW-1200
 export interface ReviewCheck {
   /** Check ID; names the record directory */
   id: string;
@@ -81,6 +103,7 @@ export interface ReviewCheck {
   select?: (registry: ReviewRegistry) => ReviewTarget[];
   /** Context provider, or the ID of one (built-in: `relations`, `ssot-trace`). Default `relations` */
   context?: string | ContextProvider;
+  /** What the judge is told to review: the text, or a file relative to the project root */
   prompt: ReviewPrompt;
   /**
    * The points the check reviews. When given, the judge reports findings only
@@ -96,10 +119,13 @@ export interface ReviewCheck {
   verify?: { prompt: ReviewPrompt; modelClass?: ReviewModelClass };
 }
 
+// @implements REVIEW-1203
 export type ReviewAdapterName = 'claude' | 'openai' | 'gemini' | 'mock';
 
+// @implements REVIEW-1209
 export type ReviewGateSeverity = 'error' | 'warning' | 'off';
 
+// @implements REVIEW-1209
 export interface ReviewGateConfig {
   /** Severity of REVIEW-001 (missing or stale record). Default `error` */
   stale?: ReviewGateSeverity;
@@ -114,7 +140,9 @@ export interface ReviewGateConfig {
   judgeChange?: 'ignore' | 'warning' | 'stale';
 }
 
+// @implements REVIEW-1200
 export interface ReviewConfigInput {
+  /** The checks to judge, in addition to the ones that the models declare */
   checks?: ReviewCheck[];
   /** Context providers checks can name by ID */
   contextProviders?: ContextProvider[];
@@ -131,5 +159,6 @@ export interface ReviewConfigInput {
    * Claude Agent SDK selects for Node's own architecture. Relative to the project root.
    */
   claudeExecutable?: string;
+  /** What `lint` reports for missing, stale and open judgments */
   gate?: ReviewGateConfig;
 }

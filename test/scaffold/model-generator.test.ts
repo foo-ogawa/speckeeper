@@ -33,6 +33,7 @@ function makeEdge(
   };
 }
 
+// @verifies COMMON-106-01, COMMON-106-08, CHECK-605-01
 describe('COMMON-106, CHECK-605: generateModelFile', () => {
   it('generates base template for any class with core factory imports', () => {
     const node = makeNode('FR', ['speckeeper', 'requirement']);
@@ -113,6 +114,7 @@ describe('COMMON-106, CHECK-605: generateModelFile', () => {
   });
 });
 
+// @verifies IMPACT-703-02
 describe('IMPACT-703, IMPACT-703-02: scaffold emits checker binding guidance for check edges', () => {
   it('IMPACT-703-02 names the implements target and points at the config binding', () => {
     const fr = makeNode('FR', ['speckeeper', 'requirement']);
@@ -169,6 +171,7 @@ describe('IMPACT-703, IMPACT-703-02: scaffold emits checker binding guidance for
   });
 });
 
+// @verifies COMMON-106-02, COMMON-106-03, CHECK-605-01
 describe('generateAllModelFiles', () => {
   it('deduplicates nodes with the same template class', () => {
     const nodes: MermaidNode[] = [

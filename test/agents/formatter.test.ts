@@ -19,6 +19,7 @@ function makeResult(overrides: Partial<AuditRunResult> = {}): AuditRunResult {
   };
 }
 
+// @verifies LLM-1100-04
 describe("LLM-1100: computeExitCode", () => {
   it("returns 1 for non-success status", () => {
     const result = makeResult({ status: "error", data: null });
@@ -79,6 +80,7 @@ describe("LLM-1100: computeExitCode", () => {
   });
 });
 
+// @verifies LLM-1100-02, LLM-1100-05
 describe("formatResultText", () => {
   it("formats findings with severity icons", () => {
     const result = makeResult({
@@ -125,6 +127,7 @@ describe("formatResultText", () => {
   });
 });
 
+// @verifies LLM-1100-05
 describe("formatResultJson", () => {
   it("returns data JSON on success", () => {
     const result = makeResult();

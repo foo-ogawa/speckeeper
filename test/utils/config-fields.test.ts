@@ -1,69 +1,125 @@
 /**
- * The fields of the top level of the speckeeper config (src/utils/config-loader.ts).
+ * The fields of the speckeeper config that are not known, outside `ssot` (src/utils/config-loader.ts).
  *
  * Test design:
- *  - Question: does a field of the top level of the config that is not known fail, the same way in a YAML, a JSON and a TypeScript config,
- *    while every field that the config declares is still taken? Source: the fields of `SpeckeeperConfig` and of the input of `defineConfig`
- *    (`CONFIG_SHAPE`), checked by the same function as the fields of `ssot` (`settingErrors`). Before the change only the fields of `ssot`
- *    were checked, and a misspelled field of the top level (`covrage`) was dropped in silence.
- *  - Method: configs in a temporary folder with a misspelled field, with each declared field, and the configs of this repository (the example
- *    project of the tests, the project of the CLI baseline and the template of `init`).
- *  - Criterion: the error names the field and the known fields; no error for the declared fields and for the configs of the repository.
+ *  - Question: does a field that is not known, at the top level of the config or inside one of its fields other than `ssot`, leave every
+ *    command of the CLI as it is without the field, in a YAML, a JSON and a TypeScript config? Source: the behaviour of the release 0.21.1,
+ *    which reads such a config and says nothing about the field.
+ *  - Method: two copies of one project (the project of the CLI baseline with the Contracts and the flowchart of its fixtures) that differ only
+ *    in the unknown fields of the config; every command of cli-contract.yaml runs in both, in one order.
+ *  - Criterion: the same exit code, stdout and stderr of each command, and the same files at the end. The config is read in both: `check`
+ *    names the design folder that the config sets, which is not the default.
+ *
+ * The fields of `ssot` that are not known fail: test/core/ssot-annotations-settings.test.ts.
  */
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { stringify } from 'yaml';
-import { loadConfig } from '../../src/utils/config-loader.js';
-import { repoRoot } from '../support/ssot-project.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse, stringify } from 'yaml';
+import { normalize, repoRoot, runCli, temporaryBase, tree, withoutStack } from '../support/baseline.js';
+import { replaceInFile } from '../support/ssot-project.js';
 
-const folder = () => mkdtempSync(join(tmpdir(), 'speckeeper-config-fields-'));
+const fixtures = join(repoRoot, 'test', 'fixtures', 'cli-baseline');
 
-/** Each field that the config declares, with a value of its form */
-const DECLARED = {
-  projectName: 'p',
-  version: '1.0.0',
-  srcDir: 'src',
-  requirementsDir: 'requirements',
-  designDir: 'design',
-  usecasesDir: 'usecases',
-  docsDir: 'docs',
-  specsDir: 'specs',
-  sources: [],
-  lint: {},
-  build: {},
-  models: [],
-  ssot: {},
-  specs: [],
-  review: {},
-  coverage: { threshold: 60 },
+/** Every command of cli-contract.yaml in the order it runs in the project; `init --force` replaces the config, so it is the last */
+const COMMANDS: Record<string, string> = {
+  build: 'build',
+  lint: 'lint',
+  drift: 'drift',
+  check: 'check --coverage',
+  new: 'new requirement --name Audit',
+  impact: 'impact REQ-001',
+  insights: 'insights',
+  scaffold: 'scaffold --source flow.md --output scaffolded',
+  convert: 'convert design/usecases.ts --output usecases.yaml',
+  'audit-requirements': 'audit-requirements --show-prompt',
+  'propose-trace-links': 'propose-trace-links --show-prompt',
+  'explain-impact': 'explain-impact --show-prompt',
+  'propose-acceptance-criteria': 'propose-acceptance-criteria --show-prompt',
+  review: 'review --emit packets',
+  'review.ingest': 'review ingest packets',
+  'review.rebaseline': 'review rebaseline --reason wording',
+  agents: 'agents',
+  'ssot.resolve': 'ssot resolve --contract baseline.item',
+  'ssot.validate': 'ssot validate',
+  'ssot.generate': 'ssot generate',
+  'ssot.impact': 'ssot impact --target baseline.item:ITEM-1',
+  init: 'init --force',
 };
 
+/** What a YAML or JSON config can hold: no models, which are classes */
+const SETTINGS = {
+  projectName: 'baseline',
+  designDir: 'src',
+  sources: [{ type: 'annotation', paths: ['src/**/*.ts'], relation: 'implements' }],
+  coverage: { threshold: 60 },
+  lint: { phaseGate: { currentPhase: 'HLD' } },
+};
+const SETTINGS_WITH_UNKNOWN_FIELDS = {
+  ...SETTINGS,
+  covrage: { threshold: 1 },
+  sources: SETTINGS.sources.map((source) => ({ ...source, pahts: ['tests/**'] })),
+  coverage: { ...SETTINGS.coverage, treshold: 1 },
+  lint: { ...SETTINGS.lint, phaseGat: { currentPhase: 'OPS' } },
+};
+
+/** Writes the config of a format in the project, with or without the unknown fields */
+const CONFIGS: Record<string, (directory: string, unknown: boolean) => void> = {
+  'speckeeper.config.yaml': (directory, unknown) =>
+    writeFileSync(join(directory, 'speckeeper.config.yaml'), stringify(unknown ? SETTINGS_WITH_UNKNOWN_FIELDS : SETTINGS)),
+  'speckeeper.config.json': (directory, unknown) =>
+    writeFileSync(join(directory, 'speckeeper.config.json'), JSON.stringify(unknown ? SETTINGS_WITH_UNKNOWN_FIELDS : SETTINGS)),
+  'speckeeper.config.ts': (directory, unknown) => {
+    const file = 'speckeeper.config.ts';
+    cpSync(join(fixtures, 'app', file), join(directory, file));
+    replaceInFile(directory, file, "projectName: 'baseline',", "projectName: 'baseline',\n  designDir: 'src',");
+    if (!unknown) return;
+    replaceInFile(directory, file, "projectName: 'baseline',", "projectName: 'baseline',\n  covrage: { threshold: 1 },\n  lint: { phaseGat: { currentPhase: 'OPS' } },");
+    replaceInFile(directory, file, "type: 'openapi',", "type: 'openapi', pahts: ['tests/**'],");
+    replaceInFile(directory, file, 'threshold: 60', 'threshold: 60, treshold: 1');
+    replaceInFile(directory, file, "stale: 'warning'", "stale: 'warning', stael: 'error'");
+  },
+};
+
+// @verifies CONFIG-1-01
 describe('the fields of the top level of the config', () => {
-  it.each([
-    ['speckeeper.config.yaml', stringify({ projectName: 'p', covrage: { threshold: 60 } })],
-    ['speckeeper.config.json', JSON.stringify({ projectName: 'p', covrage: { threshold: 60 } })],
-    ['speckeeper.config.ts', "export default { projectName: 'p', covrage: { threshold: 60 } };\n"],
-  ])('fails for a field that is not known in %s', async (file, text) => {
-    const directory = folder();
-    writeFileSync(join(directory, file), text);
-    await expect(loadConfig(undefined, directory)).rejects.toThrow(/config has the field "covrage", which is not known \(the fields: projectName, version, /);
+  let base: string;
+  beforeAll(() => {
+    base = temporaryBase();
+  });
+  afterAll(() => {
+    rmSync(base, { recursive: true, force: true });
   });
 
-  it('negative control: takes every declared field, and the field spelled right', async () => {
-    const directory = folder();
-    writeFileSync(join(directory, 'speckeeper.config.yaml'), stringify(DECLARED));
-    await expect(loadConfig(undefined, directory)).resolves.toMatchObject({ coverage: { threshold: 60 }, srcDir: 'src' });
+  /** The outcome of every command in a new project, and the files that the project holds after them (the config aside) */
+  async function outcome(file: string, unknown: boolean) {
+    // init writes the name of the folder into package.json, so the folder has one name in both
+    const directory = join(base, `${file}-${unknown ? 'unknown' : 'known'}`, 'project');
+    for (const part of ['app', 'ssot', 'scaffold']) cpSync(join(fixtures, part), directory, { recursive: true });
+    rmSync(join(directory, 'speckeeper.config.ts'));
+    CONFIGS[file]!(directory, unknown);
+    mkdirSync(join(directory, 'node_modules'));
+    symlinkSync(repoRoot, join(directory, 'node_modules', 'speckeeper'));
+    symlinkSync(join(repoRoot, 'node_modules', 'zod'), join(directory, 'node_modules', 'zod'));
+
+    const text = (output: string) => withoutStack(normalize(output, [[directory, '<PROJECT>'], [base, '<TMP>']]));
+    const commands: Record<string, { exit: number | null; stdout: string; stderr: string }> = {};
+    for (const [id, line] of Object.entries(COMMANDS)) {
+      const run = await runCli(line.split(' '), { base, cwd: directory, stdin: '{"target":"REQ-001","impactedNodes":[]}' });
+      commands[id] = { exit: run.exit, stdout: text(run.stdout), stderr: text(run.stderr) };
+    }
+    const files = Object.fromEntries([...tree(directory)].filter(([path]) => path !== file).map(([path, content]) => [path, text(content)]));
+    return { commands, files };
+  }
+
+  it('runs every command of cli-contract.yaml', () => {
+    const contract = parse(readFileSync(join(repoRoot, 'cli-contract.yaml'), 'utf8')) as { command_sets: Record<string, { commands: object }> };
+    expect(Object.keys(COMMANDS).sort()).toEqual(Object.values(contract.command_sets).flatMap((set) => Object.keys(set.commands)).sort());
   });
 
-  it.each([
-    ['the example project of the tests', 'test/fixtures/project'],
-    ['the project of the CLI baseline', 'test/fixtures/cli-baseline/app'],
-    ['the template of init', 'templates/init'],
-  ])('loads the config of %s without an error of its fields', async (_name, path) => {
-    const directory = join(repoRoot, path);
-    const config = await loadConfig(join(directory, 'speckeeper.config.ts'), directory);
-    expect(config.configFile).toBe(join(directory, 'speckeeper.config.ts'));
+  it.concurrent.each(Object.keys(CONFIGS))('leaves every command as it is without the unknown fields of %s', { timeout: 180_000 }, async (file) => {
+    const [known, unknown] = await Promise.all([outcome(file, false), outcome(file, true)]);
+    expect(known.commands['check']!.stdout).toContain('Design: src/');
+    expect(unknown).toEqual(known);
   });
 });

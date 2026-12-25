@@ -14,7 +14,8 @@
  *    with one item of each type (passes), and once per rule with one item that breaks it. Criterion: exit code 1 and exactly the violations
  *    (Behavior, or the kind schema / identity / relation, with the Instance) of the broken rule; without the rule the project passes.
  *  - Question: does speckeeper.requirement require basis (with a record of the person who decided it) and confirmation, accept the optional fields
- *    kind (of an acceptance criterion), derived / derivedRationale and the verification method analysis, and reject a value outside an enum?
+ *    kind and evidence (of an acceptance criterion), derived / derivedRationale and the verification method analysis, and reject a value outside an
+ *    enum and an evidence that is no list of texts?
  *    Source: ssot/standard/requirement.contract.yaml and acceptance-criterion.schema.yaml. Method and criterion as above.
  *  - Question: do a requirement, a design item and a decision accept a basis, and reject a basis whose kind is not listed, that has no note, or
  *    whose kind decision or standard has no ref (none may leave ref out)? Source: ssot/standard/basis.schema.yaml, which the three Contracts refer
@@ -118,6 +119,7 @@ function validate(requirements: object[], bindings: Binding[] = []) {
   return { status, errors: report.violations.filter((v) => v.severity === 'error').map((v) => `${v.behavior ?? v.kind}:${v.instance}`) };
 }
 
+// @verifies TYPE-5-01, TYPE-6-01, TYPE-7-01, FR-003-01
 describe('SSOT-1300: the shipped Contracts stand alone', { timeout: 180_000 }, () => {
   it('passes a project that has nothing but the shipped Contracts', () => {
     expect(validate([requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')])).toEqual({ status: 0, errors: [] });
@@ -266,6 +268,7 @@ function traceWith(contract: string, item: { id: string }) {
 
 const sorted = (result: { status: number | null; errors: string[] }) => ({ status: result.status, errors: [...result.errors].sort() });
 
+// @verifies TYPE-2-01, TYPE-3-01, TYPE-4-01, TYPE-8-01, TYPE-9-01, FR-003-01
 describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () => {
   it('passes a project with a use case, design items derived from each source, a decision, an explanation and an external item', () => {
     const { requirements, bindings } = traceProject();
@@ -351,6 +354,7 @@ describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () =
   });
 });
 
+// @verifies TYPE-12-01, TYPE-1, COVER-12-02
 describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }, () => {
   const derived = (kind: string) => ({
     ...requirement('FR-003'),
@@ -380,12 +384,25 @@ describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }
     expect(validate([requirement('FR-001'), guessed])).toEqual({ status: 1, errors: ['schema:FR-004'] });
   });
 
+  it('passes the evidence of an acceptance criterion: paths and IDs', () => {
+    const recorded = { ...requirement('FR-004'), acceptanceCriteria: [{ id: 'FR-004-01', description: 'd', verificationMethod: 'review', evidence: ['docs/review.md', 'FR-001'] }] };
+    expect(validate([requirement('FR-001'), recorded])).toEqual({ status: 0, errors: [] });
+  });
+
+  it.each([['no list', 'docs/review.md'], ['an entry that is no text', [1]], ['an empty entry', ['']]])('negative control: evidence with %s', (_, evidence) => {
+    const recorded = { ...requirement('FR-004'), acceptanceCriteria: [{ id: 'FR-004-01', description: 'd', verificationMethod: 'review', evidence }] };
+    const { status, errors } = validate([requirement('FR-001'), recorded]);
+    expect(status).toBe(1);
+    expect(new Set(errors)).toEqual(new Set(['schema:FR-004']));
+  });
+
   it('negative control: a basis of a requirement whose kind needs a ref and has none', () => {
     const unfounded = { ...requirement('FR-005'), basis: [{ kind: 'decision', note: 'n' }] };
     expect(validate([requirement('FR-001'), unfounded])).toEqual({ status: 1, errors: ['schema:FR-005'] });
   });
 });
 
+// @verifies TYPE-1-01, FR-029-01, FR-029-03
 describe('SSOT-1300: the basis and the confirmation of a requirement', { timeout: 180_000 }, () => {
   it('passes a requirement before its confirmation whose basis holds a decision among other kinds', () => {
     const unconfirmed = {
@@ -410,8 +427,18 @@ describe('SSOT-1300: the basis and the confirmation of a requirement', { timeout
     const changed = JSON.parse(JSON.stringify({ ...requirement('FR-006'), ...change })) as object;
     expect(validate([requirement('FR-001'), changed])).toEqual({ status: 1, errors: [error] });
   });
+
+  it('fails for a design item in the file of the requirements', () => {
+    const misplaced = designItem('PARSE-1', ['FR-001']);
+    const { status, errors } = validate([requirement('FR-001'), misplaced]);
+    expect(status).toBe(1);
+    expect(errors).toContain('schema:PARSE-1');
+    // the same item in the file of the design items passes
+    expect(validate([requirement('FR-001')], [{ contract: 'design-item', specs: [misplaced] }])).toEqual({ status: 0, errors: [] });
+  });
 });
 
+// @verifies TYPE-8-01
 describe('SSOT-1300: an explanation describes every kind of item that it may name', { timeout: 300_000 }, () => {
   it.each([
     ['a requirement', 'FR-001'],
@@ -447,6 +474,7 @@ describe('SSOT-1300: an explanation describes every kind of item that it may nam
   });
 });
 
+// @verifies TYPE-12-01
 describe('SSOT-1300: a use case and a term need only their meaningful fields', { timeout: 300_000 }, () => {
   /** A use case with only the fields that it needs: no empty list, and no list of the requirements that satisfy it. */
   const minimalUseCase = {
@@ -504,6 +532,7 @@ describe('SSOT-1300: a use case and a term need only their meaningful fields', {
   });
 });
 
+// @verifies LINT-401-06
 describe('SSOT-1300: a requirement that an item of the trace names is no orphan', { timeout: 180_000 }, () => {
   const orphans = (requirements: object[], bindings: Binding[]) =>
     validateProject(requirements, term, bindings)
@@ -531,6 +560,7 @@ describe('SSOT-1300: a requirement that an item of the trace names is no orphan'
   });
 });
 
+// @verifies TYPE-11-01
 describe('SSOT-1300: a field that the Contract of an item does not declare', { timeout: 300_000 }, () => {
   it.each([
     ['a requirement', 'fr', { ...requirement('FR-009'), priorty: 'must' }, 'FR-009'],
@@ -596,6 +626,7 @@ async function results(requirements: object[], termSpec: object) {
   return { status, report, ids: specs.ids, requirements: specs.requirements, graph: specs.entries.map((e) => [e.model.id, e.data]) };
 }
 
+// @verifies TYPE-6-02
 describe('SSOT-1300: a relation field with no value may be left out', { timeout: 180_000 }, () => {
   it('gives the same validate, check and impact input as the empty arrays', async () => {
     const specs = [requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')];

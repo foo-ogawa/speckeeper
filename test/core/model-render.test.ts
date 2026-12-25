@@ -74,6 +74,7 @@ const specs: Item[] = [
   { id: 'RR-002', name: 'Second' },
 ];
 
+// @verifies BUILD-301-01, BUILD-301-02, BUILD-301-03, BUILD-301-04, COMMON-104-04, EXTENSIBILITY-004-01, EXTENSIBILITY-004-02
 describe('COMMON-104, BUILD-301, EXTENSIBILITY-004: Model renderers', () => {
   describe('BUILD-301-01: renderers are declared on the Model class', () => {
     it('BUILD-301-01 exposes every renderer declared in the subclass', () => {

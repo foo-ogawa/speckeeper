@@ -3,7 +3,7 @@
  * as lint reports them.
  */
 import { describe, it, expect } from 'vitest';
-import { runDesignLint, COMMON_LINT_RULES } from '../../src/core/design-lint.js';
+import { runDesignLint } from '../../src/core/design-lint.js';
 import { RELATION_TYPES, type ModelLevel, type RelationType } from '../../src/core/relation.js';
 
 const LEVELS: ModelLevel[] = ['L0', 'L1', 'L2', 'L3'];
@@ -20,12 +20,13 @@ async function messages(ruleId: string, specs: Parameters<typeof runDesignLint>[
 
 /** The level violation of one relation from A-001 to X-001, or nothing */
 async function levelProblem(source: string, type: RelationType, target: string): Promise<string[]> {
-  return messages(COMMON_LINT_RULES.relationLevel, [
+  return messages('relation-level', [
     entry(source, { id: 'A-001', relations: [{ type, target: 'X-001' }] }),
     entry(target, { id: 'X-001' }),
   ]);
 }
 
+// @verifies IMPACT-701-04, IMPACT-701-05
 describe('IMPACT-701: relation level constraints', () => {
   describe('IMPACT-701-04: constraints are defined per relation type', () => {
     it('IMPACT-701-04 applies a different target-level constraint to each relation type', async () => {
@@ -76,7 +77,7 @@ describe('IMPACT-701: relation level constraints', () => {
 
     it('IMPACT-701-05 reports a self reference regardless of level', async () => {
       for (const model of ['L1', 'unlevelled']) {
-        expect(await messages(COMMON_LINT_RULES.relationLevel, [entry(model, { id: 'A-001', relations: [{ type: 'relatedTo', target: 'A-001' }] })])).toEqual([
+        expect(await messages('relation-level', [entry(model, { id: 'A-001', relations: [{ type: 'relatedTo', target: 'A-001' }] })])).toEqual([
           `Relation 'relatedTo' of "A-001" to "A-001": Self-reference is not allowed: A-001 → A-001`,
         ]);
       }
@@ -88,7 +89,7 @@ describe('IMPACT-701: relation level constraints', () => {
     });
 
     it('IMPACT-701-05 judges an ID declared by several models at the level of the last of them by model ID', async () => {
-      const results = await messages(COMMON_LINT_RULES.relationLevel, [
+      const results = await messages('relation-level', [
         entry('L3', { id: 'A-001' }),
         entry('L1', { id: 'A-001', relations: [{ type: 'includes', target: 'X-001' }] }),
         entry('L3', { id: 'X-001' }),
@@ -99,11 +100,12 @@ describe('IMPACT-701: relation level constraints', () => {
   });
 });
 
+// @verifies LINT-401-04
 describe('LINT-401: circular references', () => {
   /** The cycles through dependsOn relations, each pair being one relation */
   function cycles(...relations: Array<[source: string, target: string]>): Promise<string[]> {
     const ids = [...new Set(relations.flat())];
-    return messages(COMMON_LINT_RULES.relationCycle, [
+    return messages('relation-cycle', [
       entry('L1', ...ids.map(id => ({ id, relations: relations.filter(([source]) => source === id).map(([, target]) => ({ type: 'dependsOn' as const, target })) }))),
     ]);
   }
@@ -140,11 +142,12 @@ describe('LINT-401: circular references', () => {
   });
 });
 
+// @verifies COMMON-101-03
 describe('COMMON-101-03: references are checked against the declared IDs', () => {
   it('COMMON-101-03 reports a target that no element declares', async () => {
     const specs = [entry('L1', { id: 'constructor', relations: [{ type: 'uses', target: 'toString' }] })];
 
-    expect(await messages(COMMON_LINT_RULES.refExists, specs)).toEqual([
+    expect(await messages('ref-exists', specs)).toEqual([
       `Relation 'uses' of "constructor" targets "toString", which is not declared by any model`,
     ]);
   });

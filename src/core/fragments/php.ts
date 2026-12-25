@@ -7,11 +7,13 @@
  * their `;`, at the `}` of a block statement, and at `?>`; a braced `namespace` or `declare` holds outermost statements.
  */
 import { isDigit, isNamePart, isNameStart, leadingComments, lineBreaks, pushStatement, sourceComment, type LeadingPiece, type SourceComment } from './common.js';
-import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
+import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 /** The opening of a doc comment (PHPDoc): `/**` and a white space */
+// @implements FRAG-8
 const DOC_COMMENT = /^\/\*\*\s/;
 
+// @implements FRAG-8
 interface Token {
   kind: 'name' | 'variable' | 'string' | 'number' | 'op' | 'html' | 'open' | 'close' | 'comment';
   text: string;
@@ -26,9 +28,11 @@ interface Token {
 }
 
 /** The opening line of a heredoc or nowdoc: `<<<`, its label (quoted or not) and the line break */
+// @implements FRAG-8
 const HEREDOC_HEAD = /<<<[ \t]*(["']?)([A-Za-z_\u0080-\uffff][A-Za-z0-9_\u0080-\uffff]*)\1\r?\n/y;
 
 /** The tokens of a PHP file, in order */
+// @implements FRAG-8
 function lex(source: string): Token[] {
   const tokens: Token[] = [];
   const length = source.length;
@@ -275,23 +279,31 @@ function lex(source: string): Token[] {
 }
 
 /** The modifiers that may precede a declaration or a member */
+// @implements FRAG-8
 const MODIFIERS = new Set(['abstract', 'final', 'readonly', 'public', 'protected', 'private', 'static', 'var']);
 
 /** The statements that end at the `}` of their block (and may also end at a `;`) */
+// @implements FRAG-8
 const BLOCK_STATEMENTS = new Set(['if', 'elseif', 'else', 'while', 'for', 'foreach', 'switch', 'try', 'catch', 'finally', 'namespace', 'declare', 'use', '{']);
 
 /** The clauses that go on an `if` or a `try` after its `;` or `}` */
+// @implements FRAG-8
 const CLAUSES = new Set(['else', 'elseif', 'catch', 'finally']);
 
 /** The statements whose `(…)` may be followed by `:` and a body up to their `end…;` */
+// @implements FRAG-8
 const ALTERNATIVE_OPENERS = new Set(['if', 'while', 'for', 'foreach', 'switch', 'declare']);
+// @implements FRAG-8
 const ALTERNATIVE_CLOSERS = new Set(['endif', 'endwhile', 'endfor', 'endforeach', 'endswitch', 'enddeclare']);
 
 /** The statements that are no fragment */
+// @implements FRAG-8
 const NO_FRAGMENT = new Set(['namespace', 'use', 'declare', 'require', 'require_once', 'include', 'include_once']);
 
+// @implements FRAG-8
 const CLASS_LIKE = new Set(['class', 'interface', 'trait', 'enum']);
 
+// @implements FRAG-8
 interface Statement {
   /** The index of its first token (an attribute, a modifier or its keyword) */
   start: number;
@@ -301,10 +313,12 @@ interface Statement {
   end: number;
 }
 
+// @implements FRAG-8
 export const phpScanner: FragmentScanner = {
   language: 'php',
-  scan(content: string, options: { test: boolean }): Fragment[] {
+  scan(content: string, options: ScanOptions): Fragment[] {
     const all = lex(content);
+    options.comments?.push(...all.flatMap((token) => token.comment ?? []));
     const code = all.filter((token) => token.kind !== 'comment');
     /** The index of each token of code in `all` */
     const positions = new Map<Token, number>();

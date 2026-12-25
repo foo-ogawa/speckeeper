@@ -102,6 +102,7 @@ const coversRequirements = () =>
 
 const annotationSource = (path: string) => ({ type: 'annotation', paths: [path], relation: 'verifiedBy' });
 
+// @verifies CHECK-607-02, CHECK-604-04
 describe('CHECK-604: the coverage threshold is compared with the unrounded percentage', () => {
   it('CHECK-604-01 fails a threshold of 100 when 1 of 250 targets is uncovered', async () => {
     const specs = requirements(250);
@@ -130,6 +131,7 @@ describe('CHECK-604: the coverage threshold is compared with the unrounded perce
   });
 });
 
+// @verifies CHECK-607-02
 describe('CHECK-604: the target model of relationCoverage', () => {
   const checking = (targetModel: string) =>
     new TestModel('tc', { coverageChecker: relationCoverage<Spec>({ targetModel, description: 'c' }) });
@@ -156,6 +158,7 @@ describe('CHECK-604: the target model of relationCoverage', () => {
   });
 });
 
+// @verifies CHECK-607-02
 describe('CHECK-604: transitive coverage without sources', () => {
   it('CHECK-604-01 computes it and fails below the threshold', async () => {
     useConfig([[new TestModel('req'), requirements(1)]], {
@@ -170,6 +173,7 @@ describe('CHECK-604: transitive coverage without sources', () => {
   });
 });
 
+// @verifies LINT-404-01, CHECK-602-01
 describe('LINT-400, CHECK-602: a project whose registered models have no spec', () => {
   const notice = 'No spec is loaded for any of the registered models';
 
@@ -212,6 +216,7 @@ describe('LINT-400, CHECK-602: a project whose registered models have no spec', 
   });
 });
 
+// @verifies COMMON-104-02, LINT-405
 describe('COMMON-104, COMMON-104-02: lint validates the specs TypeScript declares against the model schema', () => {
   const run: string[] = [];
   const recording = () => new TestModel('req', {
@@ -259,6 +264,7 @@ describe('COMMON-104, COMMON-104-02: lint validates the specs TypeScript declare
   });
 });
 
+// @verifies CHECK-608-01, CHECK-1000
 describe('CHECK-602: specs that share a lookup key', () => {
   it('CHECK-602-01 finds every one of them in the source', async () => {
     file('db.sql', 'CREATE TABLE users (id INT);\n');
@@ -281,6 +287,7 @@ describe('CHECK-602: specs that share a lookup key', () => {
   });
 });
 
+// @verifies CHECK-1000, CHECK-1004-02, CHECK-1005-01, CHECK-1005-02
 describe('CHECK-1004, CHECK-1005: deep validation of an OpenAPI match that carries no operation', () => {
   const api = `openapi: 3.0.0
 info: { title: t, version: '1' }

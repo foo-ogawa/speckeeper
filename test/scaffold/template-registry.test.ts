@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { resolveModelTemplate, inferLevelFromSubgraph } from '../../src/scaffold/template-registry.js';
 
+// @verifies COMMON-106-04, COMMON-106-06, COMMON-106-07, COMMON-106-09, COMMON-110-01
 describe('resolveModelTemplate', () => {
   describe('COMMON-106: always uses base template (FR-SCF-028)', () => {
     it('resolves any class to base template with correct name derivation', () => {
@@ -105,6 +106,7 @@ describe('resolveModelTemplate', () => {
   });
 });
 
+// @verifies COMMON-110-01
 describe('inferLevelFromSubgraph', () => {
   it('returns L0 for undefined', () => {
     expect(inferLevelFromSubgraph(undefined)).toBe('L0');

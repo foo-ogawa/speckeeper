@@ -1,0 +1,7 @@
+# #region explanation
+# ssot/explanations.yaml
+id: TX-1
+title: 合計の使い方
+text: 明細の金額の一覧を渡すと、その和が返ります。
+describesTargets: [DS-1]
+# #endregion

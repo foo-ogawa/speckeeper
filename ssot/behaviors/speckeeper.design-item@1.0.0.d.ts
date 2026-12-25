@@ -26,7 +26,7 @@ export interface DesignItem {
   satisfiesTargets?: string[];
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
-  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
 }
 export declare class DesignItem {
   private constructor();

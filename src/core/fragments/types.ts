@@ -1,7 +1,11 @@
+import type { SourceComment } from './common.js';
+
 /** The languages whose sources are read fragment by fragment. `ts` covers TypeScript and JavaScript (.ts .tsx .mts .cts .js .jsx .mjs .cjs). */
+// @implements FRAG-1
 export type FragmentLanguage = 'ts' | 'go' | 'rust' | 'shell' | 'python' | 'php' | 'swift' | 'c';
 
 /** A comment that immediately precedes a fragment (blank lines end the run; attributes, decorators and annotations between the comment and the fragment do not). */
+// @implements FRAG-2
 export interface LeadingComment {
   /** 1-based line of the comment */
   line: number;
@@ -11,6 +15,7 @@ export interface LeadingComment {
   style: 'line' | 'doc' | 'block';
 }
 
+// @implements FRAG-2
 export interface Fragment {
   /** 1-based first line of the fragment: its first attribute or decorator line if it has one (not the comment) */
   line: number;
@@ -18,18 +23,47 @@ export interface Fragment {
   endLine: number;
   /** declaration: an outermost declaration; method: a member of a class, struct, impl, trait, protocol or extension; statement: a run of outermost statements; test: a test */
   kind: 'declaration' | 'method' | 'statement' | 'test';
-  /** The declared name; a method is `Owner.method`; a statement is `<statement>`; a test is its function name or, for a TS call such as it('…'), its title */
+  /**
+   * The declared name; a method is `Owner.method`; a statement is `<statement>`; a test is its function name or, for a TS call such as it('…'), its
+   * title, or, for a call of shared tests, its first argument when it is a string and else the function that it calls (`<call>` when it has no name)
+   */
   name: string;
   leadingComments: LeadingComment[];
+  /**
+   * What the titles of the results of a test are, when they are not `name`: the texts around the values that a title of `.each` takes
+   * (`['adds ', ' to ', '']` of `adds %i to $b`); `unknown`, for a title that is no string (a variable, a template with values); `shared`,
+   * for a call of a function that holds the tests (`sharedSuite(make)`), whose titles are in that function. A file of any language that is one
+   * test has `shared` too: all the results of the file are its results
+   */
+  titles?: readonly string[] | 'unknown' | 'shared';
+  /**
+   * The statements of a run of a TS test file that may run tests whose titles are not known: one that holds a call of a test (a loop, a
+   * condition), or a call of a function that may hold tests (no hook, and none of `vi` or `jest`), each with its line and its first line of text
+   */
+  unknownTests?: { line: number; name: string }[];
 }
 
+// @implements FRAG-2
 export interface FragmentScanner {
   language: FragmentLanguage;
   /**
    * The fragments of one file. `test` is true when a tests glob selected the file: its test units are `test`, and its other fragments (the helpers
    * of its tests) are read as in any file. A scanner whose language marks tests itself
    * (Rust `#[test]` and `#[cfg(test)]`) also tells them apart by the marks in a file of no tests glob. `path` is the path of the file, for a scanner whose parse
-   * depends on it (TypeScript: JSX or not).
+   * depends on it (TypeScript: JSX or not). `verifies` tells whether the comments before a fragment hold `@verifies`, for a scanner that takes an
+   * annotated call as a test (TypeScript: a call of shared tests); the reader of the annotations gives it.
    */
-  scan(content: string, options: { test: boolean; path?: string }): Fragment[];
+  scan(content: string, options: ScanOptions): Fragment[];
+}
+
+// @implements FRAG-2
+export interface ScanOptions {
+  test: boolean;
+  path?: string;
+  /**
+   * Takes the comments of the source as the scanner reads them, in order: for the annotations at the head of a test file. The TypeScript
+   * scanner reads those before the first fragment only.
+   */
+  comments?: SourceComment[];
+  verifies?: (comments: readonly LeadingComment[]) => boolean;
 }

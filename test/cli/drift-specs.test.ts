@@ -79,6 +79,7 @@ function config() {
 // Tests
 // ============================================================================
 
+// @verifies DRIFT-500-01, DRIFT-500-04
 describe('DRIFT-500: drift covers docs/, specs/ and the aggregated reference graph', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;

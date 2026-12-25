@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { buildExplainImpactContext } from "../../src/agents/context-builder.js";
 
+// @verifies LLM-1102-01
 describe("LLM-1102: buildExplainImpactContext", () => {
   it("wraps stdin JSON in context", () => {
     const json = JSON.stringify({

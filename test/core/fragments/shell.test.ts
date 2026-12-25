@@ -24,6 +24,7 @@ const source = (...lines: string[]): string => lines.join('\n');
 const shape = ({ kind, name, line, endLine }: Fragment) => ({ kind, name, line, endLine });
 const shapes = (content: string, test = false) => shellScanner.scan(content, { test }).map(shape);
 
+// @verifies FRAG-6-01
 describe('declarations and statements', () => {
   it('returns each outermost function definition, in every form, as a declaration', () => {
     const content = source(
@@ -88,6 +89,7 @@ describe('declarations and statements', () => {
   });
 });
 
+// @verifies FRAG-6-01
 describe('nested syntax', () => {
   it('skips here-documents, including their delimiter line, whatever they contain', () => {
     const content = source(
@@ -146,6 +148,7 @@ describe('nested syntax', () => {
   });
 });
 
+// @verifies FRAG-6-01
 describe('leading comments', () => {
   it('returns the run of # comments right before a fragment, without the #! line, a far comment or a comment that trails code', () => {
     const content = source(
@@ -170,6 +173,7 @@ describe('leading comments', () => {
   });
 });
 
+// @verifies FRAG-6-01
 describe('tests', () => {
   it('returns the bats @test blocks of a bats file as tests, named by their titles, and its other fragments as its helpers', () => {
     const content = source(

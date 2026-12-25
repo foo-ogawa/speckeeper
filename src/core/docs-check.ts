@@ -12,6 +12,7 @@
  */
 
 /** The delimiters of the comments that hold the markers: embedoc's `comment_style` of the target (`html` for Markdown) */
+// @implements DOCS-5
 export interface MarkerCommentStyle {
   start: string;
   /** `''` for a line comment, whose marker runs to the end of the line */
@@ -19,6 +20,7 @@ export interface MarkerCommentStyle {
 }
 
 /** The comment styles that embedoc defines (DEFAULT_COMMENT_STYLES of its parser), by the names that `comment_style` of a target takes */
+// @implements DOCS-5
 export const EMBEDOC_COMMENT_STYLES: Readonly<Record<string, MarkerCommentStyle>> = {
   html: { start: '<!--', end: '-->' },
   block: { start: '/*', end: '*/' },
@@ -27,8 +29,10 @@ export const EMBEDOC_COMMENT_STYLES: Readonly<Record<string, MarkerCommentStyle>
   sql: { start: '--', end: '' },
 };
 
+// @implements DOCS-5
 export const HTML_COMMENT_STYLE: MarkerCommentStyle = EMBEDOC_COMMENT_STYLES.html!;
 
+// @implements DOCS-3
 export interface OutsideText {
   /** 1-based line */
   line: number;
@@ -37,11 +41,13 @@ export interface OutsideText {
 }
 
 /** The length of the front matter at the head of `content` (a YAML block from a line `---` to the next), 0 when it has none */
+// @implements DOCS-4, DOCS-5
 export function frontMatterLength(content: string): number {
   return /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(content)?.[0].length ?? 0;
 }
 
 /** A marker block: its range `[start, end)`, from the first character of the start marker to the last of the end marker, and its embed */
+// @implements DOCS-5
 export interface EmbedBlock {
   start: number;
   end: number;
@@ -51,12 +57,8 @@ export interface EmbedBlock {
   attributes: Record<string, string>;
 }
 
-/** The lines of `content` with text that no marker block holds, in order */
-export function textOutsideEmbeds(content: string, style: MarkerCommentStyle = HTML_COMMENT_STYLE): OutsideText[] {
-  return readEmbeds(content, style).outside;
-}
-
 /** The marker blocks of `content` and the lines with text that no marker block holds, each in order */
+// @implements DOCS-3, DOCS-5
 export function readEmbeds(content: string, style: MarkerCommentStyle = HTML_COMMENT_STYLE): { blocks: EmbedBlock[]; outside: OutsideText[] } {
   const bodyStart = frontMatterLength(content);
   const fences = codeFenceRanges(content, bodyStart);
@@ -97,6 +99,7 @@ export function readEmbeds(content: string, style: MarkerCommentStyle = HTML_COM
  * three spaces, opens a block that a line of the same character, at least as long and with nothing else, closes; a block that is not
  * closed runs to the end.
  */
+// @implements DOCS-5
 function codeFenceRanges(content: string, from: number): [number, number][] {
   const ranges: [number, number][] = [];
   let open: { char: string; length: number; start: number } | null = null;
@@ -121,6 +124,7 @@ function codeFenceRanges(content: string, from: number): [number, number][] {
 }
 
 /** The marker blocks after `from` */
+// @implements DOCS-5
 function markerBlocks(content: string, from: number, style: MarkerCommentStyle, fences: [number, number][]): EmbedBlock[] {
   const start = escapeRegExp(style.start);
   const end = escapeRegExp(style.end);
@@ -165,12 +169,14 @@ function markerBlocks(content: string, from: number, style: MarkerCommentStyle, 
 }
 
 /** The attributes of a start marker: each `name="value"` or `name='value'` (parseAttributes of embedoc's parser) */
+// @implements DOCS-5
 function parseAttributes(text: string): Record<string, string> {
   const attributes: Record<string, string> = {};
   for (const match of text.matchAll(/(\w+)=["']([^"']*)["']/g)) attributes[match[1]!] = match[2]!;
   return attributes;
 }
 
+// @implements DOCS-5
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

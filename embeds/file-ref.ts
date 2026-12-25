@@ -7,6 +7,7 @@
 import { defineEmbed } from 'embedoc';
 import { languageOf, readProjectFile } from '../src/embedoc/files.js';
 
+// @implements DOCS-10
 export const codeSnippet = defineEmbed({
   async render(ctx) {
     const filePath = ctx.params['file'];
@@ -40,4 +41,5 @@ export const codeSnippet = defineEmbed({
   },
 });
 
+// @implements DOCS-10
 console.log('File reference embed loaded');

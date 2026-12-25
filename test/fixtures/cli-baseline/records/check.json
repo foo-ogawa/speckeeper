@@ -327,9 +327,13 @@
     {
       "run": "check --config missing.ts",
       "exit": 1,
-      "stdout": [],
+      "stdout": [
+        "speckeeper check",
+        "",
+        ""
+      ],
       "stderr": [
-        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
         ""
       ]
     }
@@ -337,7 +341,7 @@
   "requirements of ssot.config.yaml": [
     {
       "run": "check",
-      "exit": 0,
+      "exit": 1,
       "stdout": [
         "speckeeper check",
         "",
@@ -354,12 +358,13 @@
         "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
         "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
         "  ⚠ [TBL-001] orders: columns are reviewed by hand",
-        "  ⚠ [FR-101] No test names the requirement",
-        "  ⚠ [FR-102] No implementation names the requirement",
-        "  ⚠ [FR-102] No test names the requirement",
+        "  ✗ [FR-101] No test names the requirement",
+        "  ✗ [FR-102] No implementation names the requirement",
+        "  ✗ [FR-102] No test names the requirement",
         "",
-        "  Summary: 0 errors, 12 warnings",
+        "  Summary: 3 errors, 9 warnings",
         "  Requirements: 2, implemented: 1, tested: 0, discrepancies: 3 (unknown IDs 0, not implemented 1, not tested 2, failing 0; a requirement can count twice)",
+        "  Of all 2 requirements, with code: 1 (50%); with a test: 0 (0%); verified otherwise than by a test (not counted as with a test): 0",
         ""
       ],
       "stderr": []
@@ -383,12 +388,13 @@
         "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
         "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
         "  ⚠ [TBL-001] orders: columns are reviewed by hand",
-        "  ⚠ [FR-101] No test names the requirement",
-        "  ⚠ [FR-102] No implementation names the requirement",
-        "  ⚠ [FR-102] No test names the requirement",
+        "  ✗ [FR-101] No test names the requirement",
+        "  ✗ [FR-102] No implementation names the requirement",
+        "  ✗ [FR-102] No test names the requirement",
         "",
-        "  Summary: 0 errors, 12 warnings",
+        "  Summary: 3 errors, 9 warnings",
         "  Requirements: 2, implemented: 1, tested: 0, discrepancies: 3 (unknown IDs 0, not implemented 1, not tested 2, failing 0; a requirement can count twice)",
+        "  Of all 2 requirements, with code: 1 (50%); with a test: 0 (0%); verified otherwise than by a test (not counted as with a test): 0",
         "",
         "  Coverage checks...",
         "",

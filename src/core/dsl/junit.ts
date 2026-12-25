@@ -26,6 +26,8 @@ export function readJUnit(xml: string): TestCaseResult[] {
       cases.push(current);
     } else if (current && ['failure', 'error', 'skipped'].includes(name)) {
       current.passed = false;
+      if (name === 'skipped') current.skipped = true;
+      else delete current.skipped;
     }
   });
   parser.on('closetag', tag => {

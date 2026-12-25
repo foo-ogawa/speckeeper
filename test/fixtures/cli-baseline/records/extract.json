@@ -28,7 +28,7 @@
       "exit": 2,
       "stdout": [],
       "stderr": [
-        "error: argument 'commands' or option '-a, --all' is required",
+        "{\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"}",
         ""
       ]
     }
@@ -116,7 +116,6 @@
         "              },",
         "              \"file\": {",
         "                \"mode\": \"read\",",
-        "                \"exists\": true,",
         "                \"encoding\": \"utf-8\"",
         "              }",
         "            },",
@@ -445,7 +444,7 @@
     {
       "run": "extract review",
       "exit": 0,
-      "stdout": "sha256:26b9385fca1cd4e75edd77d50e405f704bd61760abc1d53a68245d3fb366039b (661 lines)",
+      "stdout": "sha256:2daeced00c9b7f059dae78b01bed7083f6a9e496ee5874b2a881a9701ca78b8d (658 lines)",
       "stderr": []
     }
   ],
@@ -723,7 +722,7 @@
     {
       "run": "extract --all",
       "exit": 0,
-      "stdout": "sha256:60be16bc1f0066dd47c17ed1a091d262a3b68daa7a7c1b4104133975017199da (2001 lines)",
+      "stdout": "sha256:3edda5dd55ce6f7ff34d13f1afb3af56509f4717eb6e7c8491e9171423e5345c (1989 lines)",
       "stderr": []
     }
   ],
@@ -731,7 +730,7 @@
     {
       "run": "extract --all --no-include-meta",
       "exit": 0,
-      "stdout": "sha256:accc62bc0d08715562910cee64c1d6643c5cd080ace5264cb20b52b1391eaf5e (1973 lines)",
+      "stdout": "sha256:79af9e74d4b28567dec7dd501a0ed16d341206d89f17dce5fae4365811cb06a7 (1961 lines)",
       "stderr": []
     }
   ],
@@ -739,7 +738,7 @@
     {
       "run": "extract --all --format json",
       "exit": 0,
-      "stdout": "sha256:61ef73bd47c3cd3c8eaab774d826f3eaaf000698c00b2b7e146af7ee340c1da8 (2604 lines)",
+      "stdout": "sha256:e4e16e3edc64eb04ea226c0544ab4dc2591afea8dcd4f828ce79dd4a3366c3ac (2592 lines)",
       "stderr": []
     }
   ]

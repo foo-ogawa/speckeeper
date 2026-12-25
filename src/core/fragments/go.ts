@@ -8,25 +8,33 @@
  * import that only runs its package (`import _ "x"`, or a group that contains one), which is a statement.
  */
 import { leadingComments, lineIndex, pushStatement, sourceComment, type LeadingPiece } from './common.js';
-import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
+import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
+// @implements FRAG-4
 const KEYWORDS = new Set([
   'break', 'case', 'chan', 'const', 'continue', 'default', 'defer', 'else', 'fallthrough', 'for', 'func', 'go', 'goto', 'if', 'import',
   'interface', 'map', 'package', 'range', 'return', 'select', 'struct', 'switch', 'type', 'var',
 ]);
+// @implements FRAG-4
 const ENDING_KEYWORDS = new Set(['break', 'continue', 'fallthrough', 'return']);
 /** go test runs these (the next character is not a lower-case letter); TestMain is the test binary's entry point, not a test. */
+// @implements FRAG-4
 const TEST_NAME = /^(?:Test|Benchmark|Fuzz|Example)(?!\p{Ll})/u;
+// @implements FRAG-4
 const IDENT = /[\p{L}_][\p{L}\p{N}_]*/uy;
+// @implements FRAG-4
 const WHOLE_IDENT = /^[\p{L}_][\p{L}\p{N}_]*$/u;
+// @implements FRAG-4
 const NUMBER = /\.?[0-9](?:[eEpP][+-]|[0-9a-zA-Z_.])*/y;
 
+// @implements FRAG-4
 interface Token {
   text: string;
   /** the depth of the level the token is in (a bracket is in the level it opens or closes) */
   depth: number;
 }
 
+// @implements FRAG-4
 interface Item {
   line: number;
   leadingComments: LeadingComment[];
@@ -37,6 +45,7 @@ interface Item {
 }
 
 /** The names of one spec list: the identifiers at the start of each spec (`a, b` of `a, b = 1, 2`). */
+// @implements FRAG-4
 function specNames(tokens: Token[], depth: number, from: number): string[] {
   const names: string[] = [];
   let atStart = true;
@@ -61,6 +70,7 @@ function specNames(tokens: Token[], depth: number, from: number): string[] {
   return names;
 }
 
+// @implements FRAG-4
 function funcName(tokens: Token[]): string {
   let k = 1;
   let receiver = '';
@@ -74,7 +84,8 @@ function funcName(tokens: Token[]): string {
   return receiver ? `${receiver}.${name}` : name;
 }
 
-function scanGo(src: string, test: boolean): Fragment[] {
+// @implements FRAG-4
+function scanGo(src: string, { test, comments }: ScanOptions): Fragment[] {
   const lineOf = lineIndex(src);
   const out: Fragment[] = [];
   const n = src.length;
@@ -147,7 +158,9 @@ function scanGo(src: string, test: boolean): Fragment[] {
 
   const comment = (start: number, end: number): void => {
     const line = lineOf(start);
-    pieces.push({ comment: sourceComment(src.slice(start, end), undefined, line, lineOf(end - 1), line === lastTokenLine) });
+    const read = sourceComment(src.slice(start, end), undefined, line, lineOf(end - 1), line === lastTokenLine);
+    comments?.push(read);
+    pieces.push({ comment: read });
   };
 
   while (i < n) {
@@ -223,7 +236,8 @@ function scanGo(src: string, test: boolean): Fragment[] {
   return out;
 }
 
+// @implements FRAG-4
 export const goScanner: FragmentScanner = {
   language: 'go',
-  scan: (content, options) => scanGo(content, options.test),
+  scan: scanGo,
 };

@@ -5,6 +5,7 @@ import type { LoadedConfig } from '../utils/config-loader.js';
 import type { ReviewRegistry } from './types.js';
 
 /** The registry checks select from and context providers read, built from config.specs (and the fragments, when the SSOT gives them) */
+// @implements REVIEW-1200, REVIEW-1201
 export function buildReviewRegistry(specEntries: SpecEntry[] | undefined, fragments: TracedFragment[] = []): ReviewRegistry {
   const content = specEntries?.map(entry => ({ ...entry, data: entry.data.map(withoutSourceFile) }));
   const models = buildRegistryFromConfig(content);
@@ -19,6 +20,7 @@ export function buildReviewRegistry(specEntries: SpecEntry[] | undefined, fragme
  * The registry of a project: config.specs, and with `ssot` the SSOT Instances (as `impact` reads them) and the fragments of the inventory of
  * the sources, which the context `ssot-trace` reads.
  */
+// @implements REVIEW-1214
 export async function loadReviewRegistry(config: LoadedConfig): Promise<ReviewRegistry> {
   if (config.ssot === undefined) return buildReviewRegistry(config.specs);
   const ssot = await loadSsotSpecs(config.rootDir, config.ssot);
@@ -30,6 +32,7 @@ export async function loadReviewRegistry(config: LoadedConfig): Promise<ReviewRe
  * The spec without the file the loader read it from, so a spec judges and
  * hashes the same wherever the checkout is.
  */
+// @implements RELIABILITY-017
 function withoutSourceFile(spec: unknown): unknown {
   if (typeof spec !== 'object' || spec === null || !('_sourceFile' in spec)) return spec;
   return Object.fromEntries(Object.entries(spec).filter(([key]) => key !== '_sourceFile'));

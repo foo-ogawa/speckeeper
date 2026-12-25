@@ -1,14 +1,23 @@
 # speckeeper
 
+<!--@embedoc:ssot_text id="README-101"-->
 [![npm version](https://badge.fury.io/js/speckeeper.svg)](https://www.npmjs.com/package/speckeeper)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.5.0-brightgreen)](https://nodejs.org)
+<!--@embedoc:end-->
 
-**TypeScript-first specification validation framework** — validate design consistency and external SSOT integrity with full traceability, and validate, generate, resolve and trace the impact of [SSOT Contracts](https://www.npmjs.com/package/ssot-contracts) (Contracts, Instances and `ssot.config.yaml`) read at run time.
+<!--@embedoc:ssot_text id="README-102"-->
+**TypeScript-first specification validation framework.** speckeeper
+
+- validates the consistency of a design and its integrity with external SSOTs, with full traceability
+- validates, generates, resolves and traces the impact of [SSOT Contracts](https://www.npmjs.com/package/ssot-contracts) (Contracts, Instances and `ssot.config.yaml`), read at run time
+- ties each fragment of the code, the tests and the documents to the requirements written in that SSOT
+<!--@embedoc:end-->
 
 ## Why speckeeper?
 
-Requirements and design documents often drift from implementation. **speckeeper** treats specifications as **code** — type-safe, version-controlled, and continuously validated against your actual artifacts (tests, OpenAPI, DDL, IaC).
+<!--@embedoc:ssot_text id="README-103"-->
+Requirements and design documents often drift from the implementation. **speckeeper** treats specifications as **code**: type-safe, version-controlled, and continuously validated against your actual artifacts (tests, OpenAPI, DDL, annotated code).
 
 ```
 speckeeper.config.ts (sources)
@@ -27,34 +36,43 @@ design/*.ts
     ├─► speckeeper check    → External SSOT validation (global scan + deep validation)
     └─► speckeeper impact   → Change impact analysis with traceability
 ```
+<!--@embedoc:end-->
 
 ## Features
 
-- **TypeScript as SSOT** — Define requirements, architecture, and design in type-safe TypeScript
-- **Design validation** — Lint rules for ID uniqueness, reference integrity, circular dependencies, and phase gates
-- **External SSOT validation** — Global scan across OpenAPI, DDL, annotations; optional deep validation per model
-- **Traceability** — Track relationships across model levels (L0-L3) with impact analysis
-- **Scaffold from Mermaid** — Generate `_models/` skeletons from a mermaid flowchart with class-based artifact resolution
-- **Custom models** — Extend with domain-specific models (Runbooks, Policies, etc.)
-- **Agent-native** — Domain-specific semantic reasoning is encapsulated inside the toolchain itself. Higher-level agents do not need to know every design quality heuristic — they invoke speckeeper and consume structured findings
-- **CI-ready** — Built-in lint, drift detection, and coverage checks
-- **SSOT Contracts engine** — `speckeeper ssot validate`, `generate`, `resolve`, `impact` and the `speckeeper/ssot` library read the Contracts and Instances of `ssot.config.yaml` at run time, with the options, exit codes and JSON output of the `ssot-contracts` commands of the same name
+<!--@embedoc:ssot_text id="README-104"-->
+- **TypeScript as SSOT**: define requirements, architecture and design in type-safe TypeScript
+- **YAML as SSOT**: or write them as YAML Instances of the Contracts that the package ships, and tie each declaration, test and document to them
+- **Design validation**: lint rules for ID uniqueness, reference integrity, circular dependencies and phase gates
+- **External SSOT validation**: one global scan across OpenAPI, DDL and annotations, with optional deep validation per model
+- **Traceability**: relationships across model levels (L0-L3), with impact analysis
+- **Scaffold from Mermaid**: `_models/` skeletons from a Mermaid flowchart, with class-based artifact resolution
+- **Custom models**: domain-specific models (Runbooks, Policies, etc.)
+- **Agent-native**: domain-specific semantic reasoning is inside the toolchain. Higher-level agents do not need to know every design quality heuristic: they invoke speckeeper and consume structured findings
+- **CI-ready**: built-in lint, drift detection and coverage checks
+- **SSOT Contracts engine**: `speckeeper ssot validate`, `generate`, `resolve`, `impact` and the `speckeeper/ssot` library read `ssot.config.yaml` at run time, with the options, exit codes and JSON output of the `ssot-contracts` commands of the same name
+<!--@embedoc:end-->
 
 ## Installation
 
+<!--@embedoc:ssot_text id="README-105"-->
 ```bash
 npm install speckeeper
 
 # Verify installation
 npx speckeeper --help
 ```
+<!--@embedoc:end-->
 
 ## Quick Start
 
 ### 1. Define your metamodel as a Mermaid flowchart
 
-Create a Markdown file (e.g. `requirements.md`) containing a mermaid flowchart that describes the relationships between your specification entities:
+<!--@embedoc:ssot_text id="README-111"-->
+Create a Markdown file (e.g. `requirements.md`) with a Mermaid flowchart of the relationships between your specification entities:
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/quick-start/requirements.md" region="flowchart" fence="none"-->
 ```mermaid
 flowchart TB
   subgraph L0[Business]
@@ -84,36 +102,72 @@ flowchart TB
   class DDL sqlschema
   class UT test
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-112"-->
 Key concepts:
-- `class ... speckeeper` marks nodes as managed by speckeeper
-- Additional `class` lines assign **artifact classes** (determines model name/file and node grouping)
-- External node classes (`openapi`, `sqlschema`, `test`) describe the artifact type
-- `subgraph` determines model level (L0–L3)
-- `implements`/`verifiedBy` edges define the relationship semantics
+
+- `class ... speckeeper` marks the nodes that speckeeper manages.
+- The other `class` lines assign **artifact classes**: the class gives the name of the model and its file, and nodes of one class share a model.
+- The classes of external nodes (`openapi`, `sqlschema`, `test`) describe the type of the artifact.
+- `subgraph` gives the model level (L0–L3).
+- `implements` and `verifiedBy` edges define the relationship semantics.
+<!--@embedoc:end-->
 
 ### 2. Scaffold models
 
+<!--@embedoc:test_example file="test/docs/readme/quick-start/commands.sh" region="scaffold"-->
 ```bash
 npx speckeeper scaffold --source requirements.md
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-113"-->
 This generates:
-- `design/_models/` — Model classes with base schema and lint rules
-- `design/*.ts` — Spec data files using `defineSpecs()`
-- `design/index.ts` — Entry point via `mergeSpecs()`
+
+- `design/_models/`: model classes with a base schema and lint rules
+- `design/*.ts`: spec data files that use `defineSpecs()`
+- `design/index.ts`: the entry point, which joins the spec files with `mergeSpecs()`
 
 See [Scaffold Mermaid Specification](./docs/scaffold-mermaid-spec.md) for the full input format.
+<!--@embedoc:end-->
 
 ### 3. Fill in your specifications
 
-Edit spec data files in `design/` to add your actual specification data. Each file uses `defineSpecs()` to pair Model instances with data:
+<!--@embedoc:ssot_text id="README-114"-->
+The generated schemas have `id`, `name`, `description` and `relations`. Add the fields of your specifications to the schema of the model:
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/quick-start/design/_models/requirement.ts" region="schema"-->
 ```typescript
-// design/requirements.ts
+// design/_models/requirement.ts
+export const RequirementSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1),
+  description: z.string(),
+  // Fields added to the generated schema
+  type: z.enum(['functional', 'non-functional']),
+  priority: z.enum(['must', 'should', 'could']),
+  acceptanceCriteria: z.array(z.object({
+    id: z.string(),
+    description: z.string(),
+    verificationMethod: z.enum(['test', 'review', 'demo', 'inspection']),
+  })),
+  relations: z.array(RelationSchema).optional(),
+});
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-115"-->
+Write the specifications in the spec data files of `design/`. Each file pairs the instance of a model with its data by `defineSpecs()`:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/quick-start/design/requirement.ts" region="specs"-->
+```typescript
+// design/requirement.ts
 import { defineSpecs } from 'speckeeper';
 import type { Requirement } from './_models/requirement';
-import { FunctionalRequirementModel } from './_models/requirement';
+import { RequirementModel } from './_models/requirement';
 
 const requirements: Requirement[] = [
   {
@@ -126,137 +180,150 @@ const requirements: Requirement[] = [
       { id: 'FR-001-01', description: 'Valid credentials grant access', verificationMethod: 'test' },
       { id: 'FR-001-02', description: 'Invalid credentials show error', verificationMethod: 'test' },
     ],
+    relations: [{ type: 'refines', target: 'UC-001' }],
   },
 ];
 
 export default defineSpecs(
-  [FunctionalRequirementModel.instance, requirements],
+  [RequirementModel.instance, requirements],
 );
 ```
+<!--@embedoc:end-->
 
-`design/index.ts` aggregates all spec files, and `speckeeper.config.ts` imports the result — no manual wiring needed beyond adding your spec file to `design/index.ts`.
+<!--@embedoc:test_example file="test/docs/readme/quick-start/design/usecase.ts" region="specs"-->
+```typescript
+// design/usecase.ts
+import { defineSpecs } from 'speckeeper';
+import type { Usecase } from './_models/usecase';
+import { UsecaseModel } from './_models/usecase';
+
+const usecases: Usecase[] = [
+  { id: 'UC-001', name: 'Sign in', description: 'A user signs in to the service' },
+];
+
+export default defineSpecs(
+  [UsecaseModel.instance, usecases],
+);
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-116"-->
+Write `speckeeper.config.ts`, which imports the design and names the sources that hold the spec IDs. `scaffold` does not write this file.
+
+`design/index.ts` already joins the generated spec files. Add only the spec files that you create yourself to it.
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/quick-start/speckeeper.config.ts" region="config"-->
+```typescript
+// speckeeper.config.ts
+import { defineConfig } from 'speckeeper';
+import design from './design/index';
+
+export default defineConfig({
+  models: design.models,
+  specs: design.specs,
+  sources: [
+    { type: 'annotation', paths: ['tests/**/*.test.ts'], relation: 'verifiedBy' },
+  ],
+  coverage: { transitiveRelations: ['refines'] },
+});
+```
+<!--@embedoc:end-->
 
 ### 4. Run validation
 
+<!--@embedoc:test_example file="test/docs/readme/quick-start/commands.sh" region="validate"-->
 ```bash
 # Validate design integrity
 npx speckeeper lint
 
-# Check test coverage against requirements
+# Check the specs against the sources, with the coverage
 npx speckeeper check --coverage
 
 # Analyze change impact
 npx speckeeper impact FR-001
+```
+<!--@embedoc:end-->
 
-# LLM-powered quality audit (optional — requires @aaac/runtime + API key)
+<!--@embedoc:ssot_text id="README-117"-->
+An LLM can also audit the quality of the requirements (optional; needs `@aaac/runtime` and an API key):
+
+```bash
 npm install --save-dev @aaac/runtime
 npx speckeeper audit-requirements --adapter openai
 ```
 
-> **Alternative**: `npx speckeeper init` creates a minimal project with generic starter templates. Use this if you prefer to build models from scratch. See [Model Definition Guide](./docs/model-guide.md) for details.
+> **Alternative**: `npx speckeeper init` creates a minimal project with generic starter templates. Use it to build the models from scratch. See [Model Definition Guide](./docs/model-guide.md) for details.
+<!--@embedoc:end-->
 
 ## CLI Commands
 
+<!--@embedoc:ssot_text id="README-201"-->
 > **Full CLI reference:** [docs/cli-reference.md](./docs/cli-reference.md) | **Machine-readable contract:** [cli-contract.yaml](./cli-contract.yaml)
+<!--@embedoc:end-->
 
 ### Deterministic Commands
 
+<!--@embedoc:command_table ids="CMD-INIT,CMD-BUILD,CMD-LINT,CMD-CHECK,CMD-DRIFT,CMD-IMPACT,CMD-INSIGHTS,CMD-NEW,CMD-SCAFFOLD,CMD-CONVERT"-->
 | Command | Description |
-|---------|-------------|
-| `speckeeper init` | Initialize a new project with starter templates |
-| `speckeeper build` | Generate `docs/` and `specs/` from TypeScript models |
-| `speckeeper lint` | Validate design integrity (ID uniqueness, references, phase gates) |
-| `speckeeper check` | Verify consistency with external SSOT |
-| `speckeeper check --coverage` | Verify test coverage for requirements |
-| `speckeeper drift` | Detect manual edits to generated `docs/` files |
-| `speckeeper impact <id>` | Analyze change impact for a specific element |
+| --- | --- |
+| `speckeeper init` | Initialize a new speckeeper project with starter templates |
+| `speckeeper build` | Generate human-readable (docs/) and machine-readable (specs/) artifacts from TS models |
+| `speckeeper lint` | Validate TS model consistency and integrity |
+| `speckeeper check [type]` | Check consistency with external SSOT (OpenAPI/DDL/IaC) |
+| `speckeeper drift` | Detect differences between generated docs/specs/ and committed files |
+| `speckeeper impact <id>` | Analyze the change impact scope of a specified ID |
+| `speckeeper insights` | Export spec relation edges as ExternalInsight JSON |
 | `speckeeper new <type>` | Create a new element with auto-generated ID |
-| `speckeeper scaffold` | Generate `_models/` from a Mermaid flowchart |
-| `speckeeper convert <file>` | Convert a TS spec data file to YAML format (fails when the output file already exists) |
+| `speckeeper scaffold` | Generate _models/ from a mermaid flowchart definition |
+| `speckeeper convert <file>` | Convert a TS spec data file to YAML format |
+<!--@embedoc:end-->
 
-The config file is searched from the current directory upwards, and the relative paths of the project — `designDir`, `docsDir`, `specsDir`, the `paths` and `exclude` of `sources`, the source paths of `externalChecker`, `review.dir`, `review.claudeExecutable` and the prompt files — are relative to the folder of the file found, so a command run in a subdirectory gives the same result. With `--config`, and without a config file, they are relative to the current directory. Paths given on the command line (`--output`, `--emit`) are always relative to the current directory, and code of your own that reads files (for example `verifyTests` without `basePath`) resolves them against the current directory.
+<!--@embedoc:ssot_text id="README-202"-->
+- `check --coverage` also verifies the coverage of the specs (see [Transitive coverage](#transitive-coverage)).
+- `convert` fails when the output file already exists.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="DOC-201"-->
+The relative paths of the config are resolved against the folder of the project: the folder of the config file found by searching from the current directory upwards, or the current directory with `--config` and without a config file. Paths given on the command line stay relative to the current directory.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-203"-->
+- These paths are relative paths of the config: `designDir`, `docsDir`, `specsDir`, the `paths` and `exclude` of `sources`, `ssot.root` and the globs of `ssot`, the source paths of `externalChecker`, `review.dir`, `review.claudeExecutable` and the prompt files. So a command gives the same result in every subdirectory.
+- The paths of the command line are `--output` and `--emit`, for example.
+- Code of your own that reads files (for example `verifyTests` without `basePath`) resolves its paths against the current directory.
+- A folder is searched for `speckeeper.config.yaml`, `.yml`, `.json`, `.ts` and `.js`, in this order, and the first one found is used.
+<!--@embedoc:end-->
 
 ### LLM-Powered Commands
 
+<!--@embedoc:command_table ids="CMD-AUDIT-REQ,CMD-PROPOSE-TRACE,CMD-EXPLAIN-IMPACT,CMD-PROPOSE-AC,CMD-REVIEW,CMD-REVIEW-INGEST,CMD-REVIEW-REBASELINE"-->
 | Command | Description |
-|---------|-------------|
-| `speckeeper audit-requirements` | Semantic requirement quality audit via LLM |
-| `speckeeper propose-trace-links` | Propose candidate traceability links with confidence scores |
-| `speckeeper explain-impact` | Explain impact analysis output in human-readable form (accepts JSON from `impact` via stdin) |
-| `speckeeper propose-acceptance-criteria` | Propose testable acceptance criteria in Given/When/Then format |
-| `speckeeper review` | Judge declared review checks per spec (or per target) and record the judgments; see [Per-Spec LLM Review](#per-spec-llm-review) |
+| --- | --- |
+| `speckeeper audit-requirements` | Semantic requirement quality audit via LLM (verifiability, ambiguity, granularity, terminology, design-mixing) |
+| `speckeeper propose-trace-links` | Propose candidate traceability links between specs with confidence scores and rationale |
+| `speckeeper explain-impact` | Translate impact analysis JSON (from stdin) into human-readable explanation for PM/executive audiences |
+| `speckeeper propose-acceptance-criteria [specIds]` | Propose testable acceptance criteria in Given/When/Then format for specified specs |
+| `speckeeper review` | Judge the declared review checks per target with an LLM and record the judgments; only targets whose record is missing or stale are judged |
+| `speckeeper review ingest <dir>` | Record externally produced review results whose packet hash is current |
+| `speckeeper review rebaseline` | Accept stale records as current without calling the LLM, keeping their findings and recording the reason |
+<!--@embedoc:end-->
 
-`audit-requirements`, `propose-acceptance-criteria` and `explain-impact` have their whole input in the prompt and run without tools. `propose-trace-links` reads the external artifacts with `Read`, `Glob` and `Grep`.
+<!--@embedoc:ssot_text id="README-204"-->
+- The LLM commands do not replace the deterministic gates. They are a semantic review on top of `lint`, `check` and `impact`.
+- `audit-requirements` and `explain-impact` change no file and no state.
+- The `propose-*` commands write proposals. Review them before use.
+- `audit-requirements`, `propose-acceptance-criteria` and `explain-impact` have their whole input in the prompt and run without tools. `propose-trace-links` reads the external artifacts with `Read`, `Glob` and `Grep`.
+- `explain-impact` takes the JSON of `impact` from stdin.
+- `review` keeps a record of each judgment: see [Per-Spec LLM Review](#per-spec-llm-review).
+<!--@embedoc:end-->
 
-### Utility Commands
+<!--@embedoc:ssot_text id="README-205"-->
+**Common LLM options:**
 
-| Command | Description |
-|---------|-------------|
-| `speckeeper extract [--all] [commands...]` | Extract embedded CLI contract specification (YAML/JSON) |
-| `speckeeper agents [--format json\|yaml]` | Output resolved agent-contracts DSL |
-
-### SSOT Contracts Commands
-
-The `ssot` commands read the Contracts and Instances of `ssot.config.yaml` under `--root` (default: the current directory) at run time. They take the options, exit codes and JSON output of the [`ssot-contracts`](https://www.npmjs.com/package/ssot-contracts) commands of the same name: a command line of `ssot-contracts <command>` runs as `speckeeper ssot <command>`.
-
-| Command | Description |
-|---------|-------------|
-| `speckeeper ssot validate` | Validate every Instance against its resolved Schema and all invariants (exit 1 on a violation of severity error, or with `--strict` of severity warning) |
-| `speckeeper ssot generate` | Run the Renderer Contracts and write the generated files (`--check` reports drift with exit 1) |
-| `speckeeper ssot resolve` | Print the resolved Contract (`--contract`) or the composed documents of an Instance file (`--instance`) |
-| `speckeeper ssot impact` | List the Instances affected by a change of `--target <contract id>:<instance id>`, following Relations in reverse |
-
-The same engine is a library:
-
-```js
-import { directorySource, loadInstances, validate } from 'speckeeper/ssot';
-
-const report = await validate(directorySource('.'), {});
-```
-
-`speckeeper/ssot` exports `validate`, `checkValue`, `generate`, `helperOperations`, `loadInstances`, `resolveInstance`, `impact`, `originOf`, the sources `directorySource` and `memorySource`, `ResolveError` and their types. A source made by another copy of `ssot-contracts` does not work with them: make the sources with `speckeeper/ssot`.
-
-### YAML の要件を `check` と `impact` で照らす
-
-`ssot.config.yaml` の要件を、コードと試験の注釈（`@implements`・`@verifies`）および試験の結果と照らします。設定は `speckeeper.config.yaml` に書きます。
-
-```yaml
-ssot:
-  root: .                      # ssot.config.yaml のあるフォルダ
-  results: [build/junit/*.xml] # 省略可。JUnit XML、または Vitest・Jest の JSON
-sources:
-  - { type: annotation, paths: ['src/**/*.ts'], relation: implements }
-  - { type: annotation, paths: ['test/**/*.ts'], relation: verifiedBy }
-```
-
-`ssot.config.yaml` では、同梱の Contract を `contracts: [node_modules/speckeeper/ssot/standard]` で参照します。`check` は、実装や試験に結ばれない要件を警告にし、存在しない ID の注釈、失敗した試験、読めない結果ファイルを失敗にします。`impact <ID>` は、影響する要件と注釈の位置を出力します。
-
-注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
-
-### 多言語の試験の照合
-
-検査コードを他の言語で生成するには、`ssot.config.yaml` のあるフォルダで `ssot-contracts` を直接使います。例えば Python 向けには `npx ssot-contracts compile-behaviors --lang python --out generated` を実行します。
-生成には `typescript` を開発依存に入れます。Go 向けには gofmt、生成した Rust のコードには `regex = "1.5.5"` の依存も必要です。
-
-`speckeeper/dsl` の `verifyTests` は Go・Python・PHP・Rust の試験ファイルで `@verifies FR-001` などの注釈を元の ID で照合します。試験結果は `resultPath` に JUnit XML を指定します。従来の TypeScript の題名と Vitest・Jest の JSON も引き続き使えます。
-
-| 試験 | JUnit XML の出力例 |
-|---|---|
-| Go | `gotestsum --junitfile results.xml -- ./...` |
-| Rust | `cargo nextest run`。設定の `profile.default.junit.path` に出力先を指定 |
-| Python | `pytest --junitxml=results.xml` |
-| PHP | `phpunit --log-junit results.xml` |
-
-試験関数名は `Test_FR_001` または `test_fr_001` のように、ID の英数字以外を1文字ずつ `_` に置き換えます。大文字・小文字は区別しません。複数の試験には `test_fr_001__rejects_empty` のように `__` の後に説明を追加できます。`test_fr_001_01` は `FR-001-01` に対応します。モジュール名、副試験名、引数、データセット名を除き、対応する全件が成功した場合だけ合格です。`FR-001` と `FR_001` のように変換後の名前が同じになる ID はどちらも `notFound` です。
-
-**Common LLM Options:**
-
-All LLM commands support these additional options:
-- `--log-file <path>` / `-l`: Write structured progress log to a file for debugging and monitoring
-
-LLM-powered commands are read-only by default. `audit-requirements` and `explain-impact` do not modify files or state. `propose-*` commands produce proposals; generated output should be reviewed before use. LLM commands do not replace deterministic gates — they are an additional semantic review layer on top of `lint`, `check`, and `impact`.
-
-All LLM commands require `@aaac/runtime` (optional peer dependency) and an adapter key, and support `--show-prompt` to inspect the prompt without calling the LLM.
+- The LLM commands need `@aaac/runtime` (an optional peer dependency) and the key of the adapter.
+- `--show-prompt` prints the prompt without calling the LLM.
+- `--log-file <path>` / `-l` writes a structured progress log to a file (not in `review`).
 
 ```bash
 # Audit requirement quality
@@ -267,22 +334,737 @@ npx speckeeper propose-trace-links --adapter claude
 
 # Explain impact analysis for a PR comment
 npx speckeeper impact FR-001 --format json | npx speckeeper explain-impact --adapter openai
+```
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/quick-start/commands.sh" region="prompt"-->
+```bash
 # Inspect the prompt without calling the LLM
 npx speckeeper audit-requirements --show-prompt
 ```
+<!--@embedoc:end-->
+
+### Utility Commands
+
+<!--@embedoc:command_table ids="CMD-EXTRACT,CMD-AGENTS"-->
+| Command | Description |
+| --- | --- |
+| `speckeeper extract [commands]` | Extract the contract specification for this CLI tool |
+| `speckeeper agents` | Output the full resolved agent DSL as structured data |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-206"-->
+- `extract` prints the CLI contract (YAML or JSON) of the commands that you name, or of all commands with `--all`.
+- `agents` prints the agent definitions with `--format json` or `--format yaml`.
+<!--@embedoc:end-->
+
+### SSOT Contracts Commands
+
+<!--@embedoc:ssot_text id="README-211"-->
+The `ssot` commands read the Contracts and Instances of `ssot.config.yaml` under `--root` (default: the current directory) at run time. They take the options, exit codes and JSON output of the [`ssot-contracts`](https://www.npmjs.com/package/ssot-contracts) commands of the same name: a command line of `ssot-contracts <command>` runs as `speckeeper ssot <command>`.
+<!--@embedoc:end-->
+
+<!--@embedoc:command_table ids="CMD-SSOT-VALIDATE,CMD-SSOT-GENERATE,CMD-SSOT-RESOLVE,CMD-SSOT-IMPACT"-->
+| Command | Description |
+| --- | --- |
+| `speckeeper ssot validate` | Validate every Instance of ssot.config.yaml against its resolved Schema and all invariants |
+| `speckeeper ssot generate` | Run the Renderer Contracts of ssot.config.yaml and write the generated files |
+| `speckeeper ssot resolve` | Print the resolved Contract of one SSOT Contract, or the composed documents of one Instance file, as JSON |
+| `speckeeper ssot impact` | List the Instances affected by a change of one Instance, following Relations in reverse |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-212"-->
+- `ssot validate` exits 1 on a violation of severity error, and with `--strict` also of severity warning.
+- `ssot generate --check` reports drift with exit 1 and writes nothing.
+- `ssot resolve` takes `--contract` for the resolved Contract, or `--instance` for the composed documents of an Instance file.
+- `ssot impact` takes `--target <contract id>:<instance id>`.
+
+The same engine is a library:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/library/validate.mjs" region="validate"-->
+```javascript
+import { directorySource, validate } from 'speckeeper/ssot';
+
+const report = await validate(directorySource('.'), {});
+if (!report.valid) console.log(report.violations);
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-213"-->
+`speckeeper/ssot` exports these functions and classes, and their types. A source made by another copy of `ssot-contracts` does not work with them: make the sources with `speckeeper/ssot`.
+<!--@embedoc:end-->
+
+<!--@embedoc:module_exports file="src/ssot/index.ts"-->
+| Export | Description |
+| --- | --- |
+| `checkValue` | The check of one value against the Contract `options.contract` (`<id>` or `<id>@<version>`) of `source`, with the value that it judged: the check of a module that `compileBehaviors` writes with `validators` (`checkValue`, docs/api.md), with the Behaviors of the Contract loaded as `validate` loads them (`runtime.behaviors`, else generated now). |
+| `directorySource` | The files below the directory `root` of the disk. |
+| `generate` | Runs the bindings of `generate` in `ssot.config.yaml` (docs/render.md) and writes the output files, or with `check` reports the drift, or with `content` reports the drift as `check` does and returns the generated content of each file. |
+| `helperOperations` | The function that runs the operations that the `helpers` of the Renderer Contracts `renderers` declare, for a Render Runtime that the caller creates (`createRenderRuntime({ operations })` of `ssot-contracts/render`): the Contracts of `source` are resolved and the Behaviors of the operations are loaded now (`prepareOperations`). `generate` does the same for the Renderer Contracts of its bindings. |
+| `impact` | The Instances that reference `target` directly or transitively, following the Relations in reverse (spec-draft 6.2). |
+| `loadInstances` | The Instances bound by the configuration of `source` (`ssot.config.yaml`, or the configuration the source holds), composed. |
+| `memorySource` | The files given as values. |
+| `originOf` | Where the value at `pointer` of the composed document of an Instance was written, when that is not the same position of the Instance file: the origin of the longest prefix of `pointer` that the Instance has, or `undefined` when that origin is that prefix in `location` itself (an Instance that is not composed always gives `undefined`). |
+| `ResolveError` | An input error or resolution error. |
+| `resolveInstance` | The documents of the Instance file `options.instance` (a path relative to the root directory, selected by a binding; either spelling for a source whose root is the root of the file system) after composition, and the files they were composed from. |
+| `validate` | Validates every Instance bound by the configuration of `source` against the resolved Schema of its Contract (spec-draft 3, 5.4), and checks that each has an ID that is unique within its family of Contracts (the Contracts that share a root ancestor). |
+<!--@embedoc:end-->
+
+### YAML の要件を `check` と `impact` で照らす
+
+<!--@embedoc:ssot_text id="README-301"-->
+`ssot.config.yaml` の要件を、コードと試験の注釈（`@implements`・`@verifies`）および試験の結果と照らします。同梱の Contract は `node_modules/speckeeper/ssot/standard` にあります。
+
+**1. `ssot.config.yaml` に、Instance のファイルと Contract を書きます。**
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/ssot.config.yaml" region="config"-->
+```yaml
+# ssot.config.yaml
+contracts: [node_modules/speckeeper/ssot/standard]
+instances:
+  - files: [ssot/requirements.yaml]
+    contract: speckeeper.functional-requirement@1.0.0
+    compose: { defaults: true }    # level は種類ごとに決まっているため、省略できる
+  - files: [ssot/design.yaml]
+    contract: speckeeper.design-item@1.0.0
+  - files: [ssot/explanations.yaml]
+    contract: speckeeper.explanation@1.0.0
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-302"-->
+**2. 要件を YAML で書きます。**
+
+- 要件（機能要件・非機能要件・制約）は、決めた人の記録（`kind: decision`）を `basis` に 1 件以上持ちます。
+- `confirmation` は確認の状態です。決める人が文を見た後に `confirmed` にします。
+- 宣言のない欄は誤りです。値のない関係の欄（`dependsOnTargets` など）は省けます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/ssot/requirements.yaml" region="requirement"-->
+```yaml
+# ssot/requirements.yaml
+id: FR-001
+name: 注文の合計を計算する
+description: 注文の明細から、合計の金額を計算できる。
+type: functional
+priority: must
+confirmation: confirmed            # unconfirmed（確認前）か confirmed（確認済み）
+basis:
+  - kind: decision                 # 決めた人の記録。1 件以上が必要
+    ref: "打ち合わせ 2026-04-01"
+    note: 合計の計算を作る旨の決定
+acceptanceCriteria:
+  - { id: FR-001-01, description: 明細の金額の和が合計になる。, verificationMethod: test }
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-303"-->
+**3. `speckeeper.config.yaml` に `ssot` と、注釈を読む `sources` を書きます。**
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/requirements.config.yaml" region="config"-->
+```yaml
+# speckeeper.config.yaml
+ssot:
+  root: .                          # ssot.config.yaml のあるフォルダ
+  results: [build/results.json]    # 省略可。JUnit XML、Vitest・Jest の JSON、go test -json
+sources:
+  - { type: annotation, paths: ['src/**/*.ts'], relation: implements }
+  - { type: annotation, paths: ['test/**/*.ts'], relation: verifiedBy }
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-304"-->
+`check` の結果は次のとおりです。
+
+- 存在しない ID の注釈、2 件の項目が持つ ID、見つからないか読めない結果ファイルは、失敗になります。
+- 実装のない要件、試験のない要件、試験が失敗か skip の要件は、失敗になります。`results` を書いた場合は、試験の結果のない要件も失敗になります。
+- 受け入れ条件がすべて試験以外の要件には、試験も結果も求めません（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)）。
+- `coverage` を書いた場合、同じ不足はカバレッジの失敗として 1 回だけ出します。
+
+要約には、全部の要件のうち、コードのある要件と試験のある要件の件数と割合を出します。端数は切り捨てるので、100% は全部そろった時だけです。試験以外で確かめる要件は、試験のある要件に数えず、件数を別に出します。
+
+この設定では、コードと試験の注釈に、要件か受け入れ条件の ID を直接書きます（`// @implements FR-001`）。設計を通して要件に結ぶには、`fragments` を書きます。
+
+試験の結果は、試験の題名か関数の名前にある ID で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
+
+`impact <ID>` は、影響する要件と注釈の位置を出力します。
+
+注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
+<!--@embedoc:end-->
+
+### コードと試験を断片ごとに設計へ結ぶ
+
+<!--@embedoc:ssot_text id="README-311"-->
+`ssot.fragments` を書くと、`check` はソースを宣言・メソッド・試験の単位（断片）で読み、すべての断片が設計か要件に結ばれていることを求めます。結び方は次の向きです。
+
+```
+コードの断片 ──@implements──► 設計 ──satisfiesTargets──► 要件
+試験の断片   ──@verifies────► 設計・要件・受け入れ条件
+```
+
+設計は、要件とは別の種類（`speckeeper.design-item`）の Instance です。`appliesTo.languages` に、約束を実現する言語（`ts`・`go`・`rust`・`shell`・`python`・`php`・`swift`・`c`）か、`file`（宣言のないファイル）・`doc`（文書）を書きます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/ssot/design.yaml" region="design"-->
+```yaml
+# ssot/design.yaml
+id: DS-1
+title: 合計を計算する関数
+statement: total は、明細の金額の一覧を受け取り、その和を返す。
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [ts] }
+```
+<!--@embedoc:end-->
+
+#### 注釈の書き方
+
+<!--@embedoc:ssot_text id="README-312"-->
+注釈は、断片のすぐ前の行のコメント（`//`・`#`）に書きます。空行を挟むと、断片に結ばれません。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/src/orders.ts" region="implements"-->
+```typescript
+// src/orders.ts
+
+/** 明細の金額の和 */
+// @implements DS-1
+export function total(prices: number[]): number {
+  return prices.reduce((sum, price) => sum + price, 0);
+}
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-313"-->
+JSDoc・PHPDoc・`///`・docstring と、`/* */` のコメントの中の注釈は読みません。書くと失敗になります。JSDoc がある場合は、その次の行のコメントに書きます。次の書き方は**誤り**です。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/misplaced.ts" region="misplaced"-->
+```typescript
+/**
+ * 明細の金額の和
+ * @implements DS-1
+ */
+export function total(prices: number[]): number {
+  return prices.reduce((sum, price) => sum + price, 0);
+}
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-314"-->
+試験では、一番外の `describe`・`it`・`test`（ほかの言語では試験の関数）の前に `@verifies` を書きます。試験ファイルの言語と、確かめるコードの言語が違う場合は、`@verifies(go)` のように言語を括弧に書きます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/test/orders.test-source.ts" region="verifies"-->
+```typescript
+// test/orders.test.ts
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { total } from '../src/orders';
+
+// @verifies DS-1, FR-001-01
+describe('FR-001 合計の計算', () => {
+  it('明細の金額の和を返す', () => {
+    expect(total([100, 250])).toBe(350);
+  });
+});
+
+// Go のコードを確かめる TypeScript の試験は、言語を括弧に書く
+// @verifies(go) DS-2, FR-001-01
+it('Go の関数がある', () => {
+  expect(readFileSync('src/orders.go', 'utf-8')).toContain('func Total(prices []int) int');
+});
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-315"-->
+| 規則 | 内容 |
+|---|---|
+| ID の一覧 | 空白かカンマで区切ります（`@implements DS-1, DS-2`）。ID でない語があると失敗になります。 |
+| `@implements` が指す対象 | 設計・細かい決め（`speckeeper.decision`）・要件 |
+| `@verifies` が指す対象 | 上の 3 つと、要件・設計の受け入れ条件（`FR-001-01`） |
+| `(言語)` | `@verifies` だけに、空白を入れずに書きます。 |
+| 注釈の要らない断片 | import と再 export、試験ファイルの中の補助の関数（同じファイルの試験の ID に結ばれます） |
+| 共有の試験の呼び出し | 試験を持つ関数の呼び出し（`suite(make)`）は、前の行に `@verifies` を書くと試験に数えます。 |
+
+宣言のないファイル（CI の workflow・Dockerfile など）は、頭のコメントに `# @implements` を書くか、設定の `files` の行の `items` で結びます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/.github/workflows/check.yml" region="implements"-->
+```yaml
+# .github/workflows/check.yml
+# @implements DS-3
+name: Check
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx vitest run --reporter=json --outputFile=build/results.json
+      - run: npx speckeeper check
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-316"-->
+文書（`doc`）は、1 行のコメントで結びます。差し込みの印（`ssot_text`）の `id` も、その文書が実現する ID に数えます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/docs/guide.md" region="implements"-->
+```markdown
+<!-- @implements DS-4 -->
+```
+<!--@embedoc:end-->
+
+#### `ssot` の設定
+
+<!--@embedoc:ssot_text id="README-321"-->
+すべての検査を使う例です。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/speckeeper.config.yaml" region="config"-->
+```yaml
+# speckeeper.config.yaml
+ssot:
+  results:
+    - { file: build/results.json, tests: ['test/**/*.test.ts'] }
+  fragments:                       # 宣言・メソッド・試験の単位で読むソース
+    - sources: ['src/**', 'embeds/**']
+      tests: ['test/**/*.test.ts']
+  files:                           # 宣言のないファイル（YAML・Dockerfile・CI の workflow など）
+    - { files: ['.github/workflows/*.yml'], items: [DS-3] }
+    - { files: ['embedoc.config.yaml'], items: [DS-4] }
+  docs: ['docs/**/*.md']           # 本文を embedoc の差し込みだけで書く文書
+  values: true
+  coverage:
+    mode: results                  # markers: 注釈で数える / results: 成功した結果で数える
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-322"-->
+`ssot` の欄は次のとおりです。欄の説明は、型のコメントから生成しています。
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="CONFIG-1"-->
+speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄の中の知らない欄と、違う形の値を、欄の名前（`ssot.fragments[0].source` のような道筋）を挙げて失敗にする。`ssot` の外の知らない欄は無視する。
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="SsotSettings"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `root` | `string` | The folder of ssot.config.yaml, relative to the folder of the speckeeper config (default: that folder) |
+| `results` | `(string \| TestResultFiles)[]` | Test result files (JUnit XML, the JSON of Vitest and Jest, or the output of `go test -json`): paths or globs relative to the folder of the speckeeper config. An entry may also name the globs of the test files that its result file covers (`{ file, tests }`); its `file` is read as a path or glob of the string form. |
+| `fragments` | `FragmentGlobs[]` | The sources read fragment by fragment (the language of a file by its extension, or without one by its `#!` line). With this field every file that git tracks, of source code (also of a language that is not read) or of a kind without declarations, has to be in a glob of `fragments`, `files`, `generated`, `vendored`, `testSupport` or `testData` (the files of the SSOT itself aside). |
+| `files` | `ItemFileGlobs[]` | Files without declarations counted as one fragment each (not files of a fragment language) |
+| `generated` | `ItemFileGlobs[]` | Generated files: each has the mark of a generated file (`generated` and `do not edit` on one of its first 10 lines), is an output of `generate` of ssot.config.yaml, or is listed with its sha256 in the registry of the output of `ssot-contracts compile-behaviors` |
+| `vendored` | `ItemFileGlobs[]` | Files taken from outside |
+| `testSupport` | `ItemFileGlobs[]` | Test files of the test tools (a benchmark tool, a test of the environment): their tests are read fragment by fragment and need `@verifies` as the tests of `fragments` do; what is no test unit (a function or a preparation of the tools) belongs to the IDs of the line. A file that the globs of `tests` select too is a file of `testSupport` |
+| `testData` | `ItemFileGlobs[]` | Files that the tests read (the expected outputs), which cannot hold an annotation at their heads |
+| `requireRequirementTrace` | `true \| { enforce: false; reason: string }` | An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the decision that it names, or the design item that the decision refines) satisfies a requirement. A fragment that reaches a design item that satisfies no requirement fails, and so does a file of `files` whose items reach none (an external item, an explanation), a test whose `@verifies` reach none, a file of `testSupport` with helpers and a generated file whose items reach none, and a line of `vendored` or `testData` whose items reach none (once for all its files; an external item reaches none, so its line names a requirement or a design item too), also without this field (`true` says the same). `{ enforce: false, reason }` only counts them: the first line of the summary then gives the reason and their number. |
+| `values` | `boolean` | The values of the design items and decisions (their field `values`): two values of one `subject` and `property` whose `language` and `dialect` overlap (a field left out is every language or dialect) are the same value, and the name of an error (`property: error`) is written in the text of a fragment whose `@implements` names the item |
+| `docs` | `string[]` | Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside its marker blocks that is not a heading, blank or an implementation mark (`<!-- |
+| `requireUsecase` | `boolean` | Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets` |
+| `coverage` | `CoverageSettings` | The coverage by language: each design item, decision and requirement has, in each language it applies to, an implementation fragment and a test, and each acceptance criterion verified by test has a test. Without it, the coverage is not counted. |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-324"-->
+**`fragments` の 1 行の欄（`FragmentGlobs`）**
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="FragmentGlobs"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `sources` | `string[]` | The files whose fragments are implementations: each fragment names what it implements with `@implements <ID>` |
+| `tests` | `string[]` | The test files: each test names what it verifies with `@verifies <ID>` (Rust tells its tests by `#[test]` and `#[cfg(test)]`) |
+| `targets` | `FragmentLanguage[]` | The languages that the fragments of these globs count for (a project that generates the code of other languages); kept for the coverage |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-325"-->
+**`files`・`generated`・`vendored`・`testSupport`・`testData` の 1 行の欄（`ItemFileGlobs`）**
+
+`files` にファイルの glob を、`items` にそのファイルが属する項目の ID を書きます。
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="ItemFileGlobs"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `files` (required) | `string[]` | The globs of the files of the line, relative to the folder of the speckeeper config |
+| `items` (required) | `string[]` | The IDs of the Instances (at least one) |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-326"-->
+**`results` の、試験ファイルを名指す形の欄（`TestResultFiles`）**
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="TestResultFiles"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `file` (required) | `string` | The result file: a path or glob relative to the folder of the speckeeper config |
+| `tests` (required) | `string[]` | Globs of the test files whose results the file holds |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-327"-->
+**`coverage` の欄（`CoverageSettings`）**
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="CoverageSettings"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `mode` (required) | `'markers' \| 'results'` | `markers`: a test counts by its `@verifies`; `results`: only by its results in the files of `results`, each of which passed |
+| `languageNames` | `Partial<Record<FragmentLanguage, string \| string[]>>` | The name, or the names, of each language in the names of the child tests of a test that runs once for each language (a test of a glob of `fragments` with `targets`): such a child counts for the language one of whose names is a run of the words of its name (`{ ts: ['ts', 'typescript-typed'], go: 'go', rust: ['cargo build'] }`; `ts` is not a word of `tsx`) |
+| `criteria` | `'error' \| 'count'` | The coverage of the acceptance criteria verified by test, which is a check apart from the coverage of the items: `error` (the default) fails a criterion without a test in a language of its item; `count` only counts them. With either, the line of each kind of item counts the items that are covered and still have criteria without a test. |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-323"-->
+glob の役は、次のように決まります。
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="TRACE-11"-->
+ssot の fragments の欄が在る時、git で管理している file のうち、ソースコード（断片の言語の file と、断片の言語でない言語の file。拡張子か、拡張子の無い file の `#!` の行で決まる。FRAG-1）と、宣言の単位の無い種類の file（YAML・plist・Dockerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。断片の言語でない言語の file には、それを決めた拡張子か処理系の名前と、files・vendored などの役に入れる事を示す。データの定義・雛形・見た目の file（.sql・.hbs・.css・.html・.prisma・.tf）や Makefile など、ソースコードと決まらない物は挙げない（要件に結ぶ時は、files などの glob に入れる）。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="TRACE-13"-->
+ssot の generated の glob の file は、その行の items の ID に結んで断片の検査から外す。外すのは、頭の 10 行に `generated` と `do not edit` が同じ行に在る file（大文字・小文字を区別しない）、ssot.config.yaml の generate の出力、ssot-contracts compile-behaviors の registry が sha256 とともに挙げる file に限り、どれでもない file と、registry の sha256 と内容が合わない file を check の失敗にする。
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="TRACE-21"-->
+ssot の役の glob のうち、2 つの役が選ぶ file（sources と tests の両方が選ぶ file は tests、tests と testSupport の両方が選ぶ file は testSupport とし、この失敗に数えない）、git で管理する file を 1 つも選ばない glob、その一覧から 1 つも file を外さない `!` の glob を check の失敗にする。`!` の glob は、file をその一覧の役からだけ外す。断片と試験が 1 件も無い場合も失敗にする。
+<!--@embedoc:end-->
+
+#### カバレッジの数え方
+
+<!--@embedoc:ssot_text id="README-331"-->
+`ssot.coverage` を書くと、項目ごと・言語ごとに、実装と試験があるかを数えます。欠けた項目は `check` の失敗になります。
+
+| 数える対象 | 満たす条件 |
+|---|---|
+| 設計・細かい決め | `appliesTo` の言語ごとに、`@implements` で指す断片と、`@verifies` で指す試験がある |
+| 要件 | その要件を満たす設計の言語ごとに、実装と試験がある。満たす設計も実装もない要件は失敗になる |
+| 受け入れ条件（`verificationMethod: test`） | 項目の言語ごとに、その ID を指す試験がある。`criteria: count` にすると、数えるだけで失敗にしない |
+| 受け入れ条件がすべて試験以外の項目 | 実装だけを求め、試験は求めない（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)） |
+| `file` と `doc` | 実装（役 `files` のファイル、`docs` の文書）だけを求め、試験は求めない |
+
+試験の数え方は `mode` で選びます。
+
+- `markers`: `@verifies` の付いた試験を数えます。試験の結果は見ません。
+- `results`: `results` のファイルに結果があり、すべてが成功した試験だけを数えます。skip だけの試験と、結果のない試験は数えません。
+
+1 つの受け入れ条件を、言語ごとの別々の試験で満たせます。受け入れ条件の試験は、その項目の試験にも数えます。DB の種類（`dialects`）ごとには数えません。
+<!--@embedoc:end-->
+
+#### 試験以外で確かめる受け入れ条件
+
+<!--@embedoc:ssot_text id="README-332"-->
+受け入れ条件の `verificationMethod` がすべて `review`・`demo`・`inspection`・`analysis` のどれかである項目には、試験を求めません。実装は求めます。
+
+- `evidence`（省略可）に、確かめた記録を書きます。書けるのは、リポジトリのファイルのパスと、SSOT のほかの項目の ID です。
+- git で管理していないパス、どこにもない ID、その項目自身とその受け入れ条件の ID を書くと、失敗になります。
+- 記録がないことは、失敗にしません。記録のある項目と、まだない項目を、件数と ID で要約に出します。
+- `verificationMethod` のない条件が 1 つでもある項目と、受け入れ条件のない項目には、試験を求めます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot-coverage/ssot/design.yaml" region="evidence"-->
+```yaml
+# ssot/design.yaml
+id: DS-3
+title: 金額の表示の色
+statement: 金額の表示の色は、背景との差が読み取れる。
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [ts] }
+acceptanceCriteria:
+  - id: DS-3-01
+    description: 画面で、金額の文字と背景の差が読み取れる。
+    verificationMethod: inspection        # test・review・demo・inspection・analysis
+    evidence: [docs/inspection-color.md]  # 省略可。確かめた記録のファイルか、SSOT のほかの項目の ID
+```
+<!--@embedoc:end-->
+
+#### カバレッジの要約の見方
+
+<!--@embedoc:ssot_text id="README-333"-->
+`check` の要約は、項目を次のどれか 1 つに数えます。上の例を含むプロジェクトの、要約の一部です。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/outputs.md" region="verification" fence="none"-->
+```bash
+$ npx speckeeper check
+
+  Coverage mode: results (a test counts when its results all passed)
+  Coverage of design items: ts 1/2 (verified without a test: DS-3), go 1/1, rust 1/1
+  Verification of design items: by a test with a passed result 2 (DS-1, DS-2), otherwise with a record 1 (DS-3); not yet: with a failed or skipped result 0, with a test and no result 0, without a test 0, without a record 0
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-334"-->
+| 要約の語 | 意味 |
+|---|---|
+| `by a test with a passed result` | 成功した結果のある試験で確かめた（`mode: markers` では `by a test`） |
+| `otherwise with a record` | 試験以外で確かめ、すべての受け入れ条件に記録がある |
+| `with a failed or skipped result` | 結果に、失敗か skip がある（`mode: results` だけ） |
+| `with a test and no result` | `@verifies` の試験はあるが、結ばれた結果がない（`mode: results` だけ） |
+| `without a test` | 試験がない |
+| `without a record` | 試験以外で確かめる項目で、記録がない |
+<!--@embedoc:end-->
+
+#### 試験の結果の結び方
+
+<!--@embedoc:ssot_text id="README-335"-->
+`fragments` と `results` を書くと、結果を試験のファイルと、一番外の試験の名前で試験に結びます。要件ごとの結果（結果がない・失敗か skip）は、どの `mode` でも、`coverage` を書かない場合も、この結び方で決まります。カバレッジに数えるのは `mode: results` だけです。
+
+`@verifies` の付いた試験の結果に失敗か skip が 1 件でもあると、`check` は失敗します。別の試験の成功、記録、`mode`、要件への到達にはよりません。結果を言語ごとに分けた試験では、項目の掛かる言語すべてを見ます（`@verifies(ts)` の試験でも、項目が Go にも掛かれば、Go の失敗で失敗します）。同じ試験の失敗は、試験の名前と ID を挙げて 1 回だけ出します。
+
+試験のファイルは、結果の `file` か、JUnit XML の `testsuite` の名前（`classname` と同じ場合だけ。Vitest・bats）で決めます。名前のファイルは、`results` の `tests` の glob の中から探します。どちらもない場合は、その glob のファイルすべてから探します。
+
+結ばれない結果は、失敗にせず件数だけを出します。長い題名と短い題名の両方に合う結果は、長い方に結びます。同じ長さの 2 つの試験に合う場合は、どちらの結果かが決まらないので失敗になります。
+
+試験の外の失敗（`afterAll` の例外、Go の `TestMain` など）でファイルかパッケージだけが失敗した場合は、その中の試験をどれも成功に数えません。題名が決まらない試験は、次のように結びます。
+
+- **`it.each`・`it.for`**: 題名の値の部分（`%i`・`$name` など）をどの文字列とも見て、合う結果をすべて結びます。
+- **共有の試験の呼び出し**（試験を持つ関数の呼び出し）: 同じファイルの結果のうち、ほかの試験に結ばれない物をすべて結びます。結果には、試験のファイルのパスが必要です。
+- 1 件でも失敗か skip があると、その試験は成功に数えません。
+- 共有の試験の呼び出しと、題名が値だけの `it.each`（`'%s'` など）は、同じファイルに、題名が文字列でない試験やループの中の試験があると、どちらの結果かが決まらないので失敗になります。題名に固定の文字を入れるか、ファイルを分けます。
+- `it(title, …)` のように題名が文字列でない試験は、結果を結べません。`@verifies` の付いたこの形の試験があるファイルで、どの試験にも結ばれない失敗か skip があると、`check` は失敗します。題名は文字列で書きます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot-coverage/test/total.test-source.ts" region="results"-->
+```typescript
+// test/total.test.ts
+import { expect, it } from 'vitest';
+import { total } from '../src/total';
+import { totalSuite } from './total-suite';
+
+// 試験を持つ関数の呼び出し: このファイルの結果のうち、ほかの試験に結ばれない物が結ばれる
+// @verifies DS-2
+totalSuite(total);
+
+// it.each: 値の部分がどの文字列でも、題名の合う結果がすべて結ばれる
+// @verifies FR-001-01
+it.each([
+  { prices: [100], sum: 100 },
+  { prices: [100, 250], sum: 350 },
+])('$prices の合計は $sum', ({ prices, sum }) => {
+  expect(total(prices)).toBe(sum);
+});
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-336"-->
+試験の関数のないスクリプトは、ファイルの頭のコメントに `@verifies` を書くと、ファイル全体を 1 つの試験に数えます。
+
+- JUnit XML の `testcase` の `file` 属性がこのファイルのパスである結果を、すべて結びます。
+- 1 つのスクリプトで複数の言語を確かめる場合は、glob の `targets` に言語を並べます。
+- `languageNames` に、結果の名前の中の言語の名前を書くと、結果を言語ごとに分けます。Rust の失敗は、Go の失敗に数えません。書かないと、1 件の失敗がすべての言語の失敗になります。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot-coverage/scripts/check-total.sh" region="script"-->
+```bash
+#!/bin/sh
+# scripts/check-total.sh
+# @verifies DS-1, FR-001-01
+
+# 結果の名前に言語の名前を、file 属性にこのファイルのパスを書く
+result() {
+  if grep -q "$3" "$2"; then failure=''; else failure='<failure/>'; fi
+  echo "<testcase name=\"$1 total\" file=\"scripts/check-total.sh\">$failure</testcase>"
+}
+
+mkdir -p build
+{
+  echo '<testsuites><testsuite name="total">'
+  result go src/total.go 'func Total('
+  result rust src/total.rs 'fn total('
+  echo '</testsuite></testsuites>'
+} > build/script.xml
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-337"-->
+上の 2 つの例を使う設定です。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot-coverage/speckeeper.config.yaml" region="config"-->
+```yaml
+# speckeeper.config.yaml
+ssot:
+  results:
+    - { file: build/vitest.json, tests: ['test/**/*.test.ts'] }
+    - { file: build/script.xml, tests: ['scripts/*.sh'] }
+  fragments:
+    - sources: ['src/**']
+      tests: ['test/**/*.test.ts']
+    - tests: ['scripts/*.sh']      # 1 つのスクリプトが、Go と Rust を確かめる
+      targets: [go, rust]
+  testSupport:
+    - { files: ['test/total-suite.ts'], items: [DS-2] }
+  coverage:
+    mode: results
+    languageNames: { go: go, rust: rust }  # 結果の名前の中の、言語の名前
+```
+<!--@embedoc:end-->
+
+#### 要件に届かないコードと試験
+
+<!--@embedoc:ssot_text id="README-338"-->
+コードと試験は、設計などを通して要件に届く必要があります。届かない物は、既定で失敗になります。
+
+| 対象 | 届いていると見る条件 |
+|---|---|
+| `sources` の断片 | `@implements` が指す設計（細かい決めでは、その元の設計）が要件を満たす |
+| `files` のファイル | 行の `items` か、頭の `@implements` が指す項目が要件に届く |
+| 試験 | `@verifies` が指す項目（受け入れ条件では、それを持つ項目）が要件に届く |
+| `testSupport` の補助と `generated` のファイル | 行の `items` のどれかが要件に届く |
+| `vendored` と `testData` の行 | 行の `items` のどれかが要件に届く。中のファイルごとには求めず、失敗も行ごとに 1 件 |
+
+外部から取り込んだ物（`speckeeper.external`）は要件への関係を持ちません。`vendored` の行には、その ID に加えて、使う目的の要件か設計の ID を並べます。
+
+設計を要件に結び終えるまで失敗にしない場合だけ、理由を書いて緩めます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot-coverage/relaxed.config.yaml" region="relaxed"-->
+```yaml
+# speckeeper.config.yaml
+ssot:
+  requireRequirementTrace:
+    enforce: false
+    reason: 既存のコードの設計を要件に結び直している途中（2026-06 まで）
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-339"-->
+- 緩めている間は、届かない物の件数と内訳、理由が、要約の最初の行に毎回出ます。
+- 理由のない設定と、`requireRequirementTrace: false` は、設定の誤りになります。
+<!--@embedoc:end-->
+
+#### 文書に SSOT の文と試験の例を差し込む（embedoc）
+
+<!--@embedoc:ssot_text id="README-341"-->
+`speckeeper/embedoc` は、人が読む文書に SSOT の文と試験の例を差し込む [embedoc](https://www.npmjs.com/package/embedoc) の部品です。この README も、見出しを除く全文を embedoc で差し込んでいます。
+
+部品を embedoc の一覧に加えます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/embedoc.config.yaml" region="config"-->
+```yaml
+# embedoc.config.yaml
+version: "1.0"
+targets:
+  - pattern: "./docs/**/*.md"
+    comment_style: html
+renderers_dir: ./embeds
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/embeds/index.ts" region="renderers"-->
+```typescript
+// embeds/index.ts
+import { ssotText, testExample } from 'speckeeper/embedoc';
+
+// @implements DS-4
+export const embeds = {
+  ssot_text: ssotText,
+  test_example: testExample,
+};
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-342"-->
+文書に印を書き、`npx embedoc build` を実行すると、印の間に内容が入ります。
+
+<pre>
+&lt;!--@embedoc:ssot_text id="TX-1"--&gt;
+&lt;!--@embedoc:end--&gt;
+
+&lt;!--@embedoc:test_example file="test/orders.test.ts" region="verifies"--&gt;
+&lt;!--@embedoc:end--&gt;
+</pre>
+
+| 部品 | 属性 | 差し込む内容 |
+|---|---|---|
+| `ssot_text` | `id`、`field`（省略可）、`root`（省略可） | Instance の欄の文。`field` を省くと、説明は `text`、ほかの項目は `statement` |
+| `test_example` | `file`、`region`、`fence`（省略可） | ファイルの `// #region <名前>` から `// #endregion` までの行（`#` のコメントの言語では `# #region <名前>`）。言語の付いた code block にする。`fence="none"` にすると、行をそのまま入れる |
+
+- ない ID・欄・ファイル・region を指す印は、build の失敗になります。
+- 設定の `docs` に文書の glob を書くと、`check` は、印の外に見出し以外の文がある文書を失敗にします。
+- 印の中身が古いことは `check` では分かりません。CI で `embedoc build` を実行し、差分がないことを確かめてください。
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-343"-->
+文書の説明の文は、説明（`speckeeper.explanation`）の Instance に書き、`describesTargets` で説明する要件・設計・用語などに結びます。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot/ssot/explanations.yaml" region="explanation"-->
+```yaml
+# ssot/explanations.yaml
+id: TX-1
+title: 合計の使い方
+text: 明細の金額の一覧を渡すと、その和が返ります。
+describesTargets: [DS-1]
+```
+<!--@embedoc:end-->
+
+#### 0.21 からの移行で気を付ける点
+
+<!--@embedoc:ssot_text id="README-351"-->
+- **注釈の書き方は、`ssot.fragments` を書くまで変わりません。** `sources` の注釈は、今までどおり JSDoc の中でも読みます。`fragments` を書いた後は、JSDoc の中の注釈を行のコメントに移してください。
+- **`check --coverage` の数字が下がることがあります。** 推移的な網羅率は、モデルにある ID だけを数えるようになりました。
+- **`handlebars` は依存に入りません。** 使っているプロジェクトは、自分の依存に加えてください。
+- **`RELATION_CONSTRAINTS` は読むための表です。** 書き替えても、`validateRelationLevel` の判定は変わりません。
+
+すべての変更は [CHANGELOG](https://github.com/foo-ogawa/speckeeper/blob/main/CHANGELOG.md) にあります。
+<!--@embedoc:end-->
+
+### 多言語の試験の照合
+
+<!--@embedoc:ssot_text id="README-361"-->
+検査コードを他の言語で生成するには、`ssot.config.yaml` のあるフォルダで `ssot-contracts` を直接使います。例えば Python 向けには `npx ssot-contracts compile-behaviors --lang python --out generated` を実行します。
+生成には `typescript` を開発依存に入れます。Go 向けには gofmt、生成した Rust のコードには `regex = "1.5.5"` の依存も必要です。
+
+`speckeeper/dsl` の `verifyTests` は Go・Python・PHP・Rust の試験ファイルで `@verifies FR-001` などの注釈を元の ID で照合します。TypeScript の題名も照合します。試験の結果は、`resultPath` に JUnit XML、Vitest・Jest の JSON、`go test -json` の出力のどれかを指定します。
+
+| 試験 | 結果ファイルの出力例 |
+|---|---|
+| Go | `gotestsum --junitfile results.xml -- ./...`、または `go test -json ./... > results.json` |
+| Rust | `cargo nextest run`。設定の `profile.default.junit.path` に出力先を指定 |
+| Python | `pytest --junitxml=results.xml` |
+| PHP | `phpunit --log-junit results.xml` |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-362"-->
+JUnit XML と `go test -json` の結果は、試験の関数の名前か、試験の題名で ID に結びます。対応する全件が成功した場合だけ合格です。
+
+モジュール名、副試験名（`TestX/…`）、引数（`test_x[…]`）、データセット名（`with data set …`）は除いて照合します。空白を含む題名の中の `[…]` と `/` は、題名の一部として読みます。
+
+- **題名**（node:test・bats など）: 題名の中の ID をそのまま照合します（`FR-001 stores the order`）。ID の境の規則は、Vitest・Jest の題名と同じです（[Built-in scanners](#built-in-scanners)）。
+  - `FR-002 adds [FR-001]` は、空白を含むので、`FR-001` と `FR-002` の両方に結びます。
+  - `login[FR-001]` は、空白がなく引数と見分けられないので、結びません。
+- **関数の名前**: ID の英数字以外を 1 文字ずつ `_` に置き換えます（`Test_FR_001`・`test_fr_001`）。大文字・小文字は区別しません。`test_fr_001_01` は `FR-001-01` です。
+- 1 つの ID に複数の試験の関数を書く場合は、`__` の後に説明を加えます（`test_fr_001__rejects_empty`）。
+- `FR-001` と `FR_001` のように、変換後の名前が同じになる ID は、どちらも `notFound` です。
+<!--@embedoc:end-->
 
 ## Per-Spec LLM Review
 
-`speckeeper review` judges each target of a declared check with an LLM and records the judgment in `review/<check>/<target>.yaml`. `speckeeper lint` then gates on the records without calling the LLM, so the usual setup is: judge locally, commit the records, and let CI check them.
+<!--@embedoc:ssot_text id="README-401"-->
+`speckeeper review` judges each target of a declared check with an LLM and records the judgment in `review/<check>/<target>.yaml`. `speckeeper lint` then gates on the records without calling the LLM. So the usual setup is: judge locally, commit the records, and let CI check them.
+<!--@embedoc:end-->
 
 ### Declaring checks
 
-A check lives in the config (`review.checks`, with `select()`) or on a model next to its `lintRules` (`reviewChecks`, one target per spec by default):
+<!--@embedoc:ssot_text id="README-402"-->
+A check is declared in the config (`review.checks`, with `select()`) or on a model next to its `lintRules` (`reviewChecks`, one target per spec by default):
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/review/speckeeper.config.ts" region="config"-->
 ```typescript
+// speckeeper.config.ts
 import { z } from 'zod';
 import { defineConfig, defineReviewOutput, relationsContext } from 'speckeeper';
+import design from './design';
 
 export default defineConfig({
   models: design.models,
@@ -290,7 +1072,7 @@ export default defineConfig({
   review: {
     adapter: 'claude',
     allowApiKey: false,            // refuse to run on a billed API key (exit 13)
-    timeoutSeconds: 600,           // upper limit of one judge call (default 600)
+    timeoutSeconds: 600,           // upper limit of one judge call (the default)
     contextProviders: [relationsContext({ depth: 2, relationTypes: ['satisfies', 'refines'] })],
     checks: [{
       id: 'req-verifiability',
@@ -300,7 +1082,7 @@ export default defineConfig({
         { code: 'AC-VAGUE', severity: 'warning', description: 'A criterion without a number or a decision rule' },
         { code: 'AC-NO-ERROR', severity: 'error', description: 'No criterion for the error or boundary case' },
       ],
-      prompt: { file: 'review/prompts/verifiability.md' },
+      prompt: { file: 'prompts/verifiability.md' },
       output: defineReviewOutput({ findingExtra: { reason: z.string() } }),
       modelClass: 'standard',
     }],
@@ -308,98 +1090,204 @@ export default defineConfig({
   },
 });
 ```
+<!--@embedoc:end-->
 
-| Field | Meaning |
-|-------|---------|
-| `select(registry)` | Targets (`{ id, specIds }`); a model's check defaults to one target per spec |
-| `context` | A context provider or its ID; the default `relations` lists the target's specs and the specs reachable over relations, found the way `impact` finds them |
-| `rules` | The points the check reviews: `{ code, severity, description }`. The codes are the project's own. With rules, the judge may only report declared codes (any other is sent back once, then fails the target) and each finding is recorded with its rule's severity, so the blocking gate does not depend on the judge |
-| `prompt` | Instructions, inline or `{ file }` (relative to the project root). With `rules`, it carries what the rules share; without them, it is where the points are described and the judge chooses code and severity |
-| `output` | Fields added to the common finding shape with `defineReviewOutput` (`code`, `severity`, `message`, `subject`, `location`, `evidence`, `suggestion` are fixed) |
-| `modelClass` | `fast`, `standard` (default) or `thinking`, resolved by `@aaac/runtime` |
-| `verify` | `{ prompt }`: re-check each finding in a separate call; false positives are kept with `status: false_positive` |
+<!--@embedoc:ssot_text id="README-403"-->
+The fields of a check (`ReviewCheck`), of a rule (`ReviewRule`), of `review` (`ReviewConfigInput`) and of the gate (`ReviewGateConfig`):
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/review/types.ts" type="ReviewCheck"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` (required) | `string` | Check ID; names the record directory |
+| `description` (required) | `string` | What the check judges |
+| `select` | `(registry: ReviewRegistry) => ReviewTarget[]` | The targets to judge. Required for a check declared in the config; a check declared on a model defaults to one target per spec of that model. |
+| `context` | `string \| ContextProvider` | Context provider, or the ID of one (built-in: `relations`, `ssot-trace`). Default `relations` |
+| `prompt` (required) | `ReviewPrompt` | What the judge is told to review: the text, or a file relative to the project root |
+| `rules` | `ReviewRule[]` | The points the check reviews. When given, the judge reports findings only under these codes and each finding's severity is its rule's. When omitted, the judge chooses the code and the severity. |
+| `output` | `ReviewOutputDefinition` | Output shape; the common finding shape when omitted |
+| `modelClass` | `ReviewModelClass` | Default `standard` |
+| `verify` | `{ prompt: ReviewPrompt; modelClass?: ReviewModelClass }` | Re-check each finding in a separate call |
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/review/types.ts" type="ReviewRule"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `code` (required) | `string` | Finding code; the judge may only use declared codes |
+| `severity` (required) | `'error' \| 'warning' \| 'info'` | Severity every finding of this rule is recorded with (the judge does not choose it) |
+| `description` (required) | `string` | What the rule reports |
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/review/types.ts" type="ReviewConfigInput"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `checks` | `ReviewCheck[]` | The checks to judge, in addition to the ones that the models declare |
+| `contextProviders` | `ContextProvider[]` | Context providers checks can name by ID |
+| `dir` | `string` | Record directory, relative to the project root. Default `review` |
+| `adapter` | `ReviewAdapterName` | Default `claude` |
+| `allowApiKey` | `boolean` | When false, refuse to judge with an API key (exit 13). Default true |
+| `timeoutSeconds` | `number` | Upper limit of one judge call in seconds, including its one correction. Default 600 |
+| `claudeExecutable` | `string` | Claude Code executable the claude adapter runs, instead of the one the Claude Agent SDK selects for Node's own architecture. Relative to the project root. |
+| `gate` | `ReviewGateConfig` | What `lint` reports for missing, stale and open judgments |
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/review/types.ts" type="ReviewGateConfig"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `stale` | `ReviewGateSeverity` | Severity of REVIEW-001 (missing or stale record). Default `error` |
+| `openFindings` | `ReviewGateSeverity` | Severity of REVIEW-002 (open blocking finding). Default `error` |
+| `blocking` | `Array<'error' \| 'warning' \| 'info'>` | Finding severities REVIEW-002 counts. Default `['error']` |
+| `judgeChange` | `'ignore' \| 'warning' \| 'stale'` | What a record judged by a different adapter or model means. `ignore` (default): nothing; `warning`: REVIEW-004; `stale`: the record is stale. |
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-404"-->
+- `context`: the default `relations` gives the target's specs and the specs reachable over relations, found the way `impact` finds them. `ssot-trace` gives an SSOT Instance with the text of the fragments and tests that name it, so a change of that code makes the record stale.
+- `rules`: the codes are the project's own. With rules, the judge may report only declared codes. Another code is sent back once and then fails the target. Each finding is recorded with the severity of its rule, so the gate does not depend on the judge.
+- `prompt`: the text itself, or `{ file }` relative to the root of the project. With `rules`, it carries what the rules share. Without them, it describes the points, and the judge chooses the code and the severity.
+- `output`: `defineReviewOutput` adds fields to the common finding shape. `code`, `severity`, `message`, `subject`, `location`, `evidence` and `suggestion` are fixed.
+- `modelClass`: `fast`, `standard` or `thinking`. `@aaac/runtime` resolves the class to a model.
+- `verify`: a false positive is kept with `status: false_positive`.
+<!--@embedoc:end-->
 
 ### Running
 
+<!--@embedoc:test_example file="test/docs/readme/review/commands.sh" region="run"-->
 ```bash
-npx speckeeper review --dry-run          # what would be judged, why, and the estimated tokens
-npx speckeeper review                    # judge missing and stale targets
+npx speckeeper review --dry-run                       # what would be judged, why, and the estimated tokens
+npx speckeeper review                                 # judge missing and stale targets
 npx speckeeper review --check req-verifiability --target REQ-012 --force
-npx speckeeper review --show-packet --target REQ-012   # the exact input, no LLM call
-npx speckeeper review --emit packets     # hand packets to someone else …
-npx speckeeper review ingest packets     # … and record their results
+npx speckeeper review --show-packet --target REQ-012  # the exact input, no LLM call
+npx speckeeper review --emit packets                  # hand packets to someone else ...
+npx speckeeper review ingest packets                  # ... and record their results
 npx speckeeper review rebaseline --reason "fixed a typo in the prompt"
-npx speckeeper review --prune            # remove records of checks or targets that are gone (other files are kept)
+npx speckeeper review --prune                         # remove records of checks or targets that are gone
 ```
+<!--@embedoc:end-->
 
-Each packet (role, check prompt, context, output schema) is hashed. A target is judged again only when its packet hash changed — a prompt, a spec in its context, or a file the context read — or, with `gate.judgeChange: stale`, when the configured model changed. `--dry-run` names the changed inputs and the relation path to a changed spec. `rebaseline` accepts a change that cannot affect the verdict without judging again, and records the reason, the changed inputs and the git HEAD in the record.
+<!--@embedoc:ssot_text id="README-405"-->
+- Each packet (role, check prompt, context, output schema) is hashed. A target is judged again only when the hash of its packet changed (a prompt, a spec in its context, or a file that the context read), or, with `gate.judgeChange: stale`, when the configured model changed.
+- `--dry-run` names the changed inputs and the relation path to a changed spec.
+- `rebaseline` accepts a change that cannot affect the verdict without judging again. It records the reason, the changed inputs and the git HEAD in the record.
+- `--prune` removes records only. Other files of the folder are kept.
+<!--@embedoc:end-->
 
-Before calling the LLM, `review` checks the credentials: `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN` (API key), `CLAUDE_CODE_OAUTH_TOKEN`, or the logged-in Claude Code. Without any (for example in CI) the run is skipped with exit 0; `--require-judge` makes that exit 14. It then makes one short call to the judge before judging any target: rejected credentials, such as an expired login, are handled the same way (exit 0, or 14 with `--require-judge`) and the message says how to log in again (run `claude` and enter `/login`, or set `CLAUDE_CODE_OAUTH_TOKEN`); a judge that does not answer stops the run with exit 12. The judge gets no tools and an empty working directory, and each call has a time limit (`review.timeoutSeconds`, default 600): a judge that does not answer in time is stopped together with its process, the run ends with exit 12, and the records already written are kept.
+<!--@embedoc:ssot_text id="README-406"-->
+Before it calls the LLM, `review` checks the credentials:
 
-**Where the judge runs.** The `claude` adapter runs Claude Code through the Claude Agent SDK, which picks the Claude Code build for the CPU architecture Node.js runs as. On an Apple silicon Mac, an x64 Node.js (for example an Intel Homebrew Node) makes it pick the x64 build, which hangs at start under Rosetta. `review` stops before judging in that case and says so; use an arm64 Node.js and install the dependencies again with it, or set `review.claudeExecutable` to a Claude Code executable to run instead (relative to the project root). `--dry-run`, `--show-packet` and `--emit` do not call the judge and are not affected. A finding that names an unknown spec or field, or quotes text that is not in the context, is sent back once for correction and otherwise fails the target.
+- The `claude` adapter takes `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` (API key), `CLAUDE_CODE_OAUTH_TOKEN`, or the logged-in Claude Code (not in CI).
+- Without credentials the run is skipped with exit 0. With `--require-judge` it exits 14.
+- It then makes one short call to the judge. Rejected credentials, such as an expired login, are handled the same way (exit 0, or 14), and the message says how to log in again (run `claude` and enter `/login`, or set `CLAUDE_CODE_OAUTH_TOKEN`).
+- A judge that does not answer stops the run with exit 12.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-407"-->
+- The judge gets no tools and an empty working directory.
+- Each call has a time limit (`review.timeoutSeconds`). A judge that does not answer in time is stopped together with its process, the run ends with exit 12, and the records already written are kept.
+- A finding that names an unknown spec or field, or quotes text that is not in the context, is sent back once for correction and otherwise fails the target.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-408"-->
+**Where the judge runs.** The `claude` adapter runs Claude Code through the Claude Agent SDK, which picks the Claude Code build for the CPU architecture that Node.js runs as.
+
+- On an Apple silicon Mac, an x64 Node.js (for example of an Intel Homebrew) makes it pick the x64 build, which hangs at start under Rosetta. `review` stops before judging in that case and says so.
+- Use an arm64 Node.js and install the dependencies again with it, or set `review.claudeExecutable` to a Claude Code executable.
+- `--dry-run`, `--show-packet` and `--emit` do not call the judge and are not affected.
+<!--@embedoc:end-->
 
 ### Records and the lint gate
 
-Records are written with a fixed key order, so changes show as small diffs. A finding's `status` is `open`, `false_positive` or `dismissed` (with a `statusNote`); a status set by a person carries over to a new judgment when the finding's fingerprint (check, target, code, subject or quote, evidence) matches exactly one finding.
+<!--@embedoc:ssot_text id="README-409"-->
+- Records are written with a fixed key order, so changes show as small diffs.
+- The `status` of a finding is `open`, `false_positive` or `dismissed` (with a `statusNote`).
+- A status set by a person carries over to a new judgment when the fingerprint of the finding (check, target, code, subject or quote, evidence) matches exactly one finding.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-410"-->
+`lint` reports these codes:
 
 | Code | Reported when | Default |
 |------|---------------|---------|
 | `REVIEW-001` | A target has no record, or its record is stale | error (`gate.stale`) |
 | `REVIEW-002` | A record has an `open` finding of a blocking severity (`gate.blocking`) | error (`gate.openFindings`) |
-| `REVIEW-003` | A record's check or target no longer exists | warning |
+| `REVIEW-003` | The check or target of a record no longer exists | warning |
 | `REVIEW-004` | A record was judged by another model (`gate.judgeChange: warning`) | warning |
 
-`review` exits 0 whether or not there are findings; `lint` decides. Exit codes: 1 configuration error or a target whose output stayed invalid, 11 `@aaac/runtime` missing, 12 adapter error (records already written are kept), 13 API key refused, 14 judge required but unavailable.
+`review` exits 0 whether or not there are findings: `lint` decides. The exit codes of `review`:
+<!--@embedoc:end-->
+
+<!--@embedoc:command_exit_codes id="CMD-REVIEW"-->
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Review completed, or skipped because no LLM credentials are available |
+| 1 | Configuration error, or a target whose output stayed invalid after one correction |
+| 11 | Runtime dependency missing (@aaac/runtime) |
+| 12 | LLM provider or adapter error, including usage limits; records already written are kept |
+| 13 | An API key would be used while review.allowApiKey is false |
+| 14 | --require-judge was given and no LLM credentials are available |
+<!--@embedoc:end-->
 
 ## Validation Features
 
 ### Design Integrity (lint)
 
+<!--@embedoc:test_example file="test/docs/readme/outputs.md" region="lint" fence="none"-->
 ```bash
 $ npx speckeeper lint
 
 speckeeper lint
 
   Design: design/
-  Loaded: 17 files
+
+  Loaded: 3 models
 
   Running lint checks...
 
   ✓ No issues found
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-501"-->
 Checks include:
-- **ID uniqueness** — No duplicate IDs within model types
-- **ID conventions** — Enforce naming patterns (e.g., `FR-001`, `COMP-AUTH`)
-- **Reference integrity** — All referenced IDs must exist
-- **Relation level constraints** — Each relation type allows only some model levels for its source and target (see [Relation Types](#relation-types))
-- **Circular dependency detection** — No cycle through one-way relations (`relatedTo` and `traces` link both ways and are not followed)
-- **Phase gates** — Ensure TBD items are resolved by target phase
-- **Custom lint rules** — Define model-specific validation
-- **Schema validation** — A spec written in TypeScript that violates its model's `schema` is an error (rule `schema`) and is not passed to the model's `lintRules`. The data the rules see is what you declared, not the parsed result, so a schema that converts values rejects a spec that already holds the converted value. Specs loaded from YAML / JSON are validated when they are loaded.
 
-When models are registered but none of them has a spec, `lint` and `check` say so on stderr; the result does not change.
+- **ID uniqueness**: no duplicate IDs within a model type
+- **ID conventions**: naming patterns (e.g. `FR-001`, `COMP-AUTH`), by the rule `idFormat`
+- **Reference integrity**: every referenced ID exists
+- **Relation level constraints**: each relation type allows only some model levels for its source and target (see [Relation Types](#relation-types))
+- **Circular dependency detection**: no cycle through one-way relations (`relatedTo` and `traces` link both ways and are not followed)
+- **Phase gates**: TBD items are resolved by the target phase
+- **Custom lint rules**: the validation that a model defines
+- **Schema validation**: a spec written in TypeScript that violates the `schema` of its model is an error (rule `schema`) and is not passed to the `lintRules` of the model. The rules see the data as you declared it, not the parsed result, so a schema that converts values rejects a spec that already holds the converted value. Specs of YAML / JSON files are validated when they are loaded.
+<!--@embedoc:end-->
 
 ### External SSOT Validation (check)
 
-Validate your specifications against actual implementation artifacts. speckeeper performs a **global source scan** across all configured sources, then optionally runs **deep validation** using model-specific rules.
+<!--@embedoc:ssot_text id="README-511"-->
+`check` validates your specifications against the implementation artifacts. It makes one **global source scan** across all configured sources, then optionally runs **deep validation** with rules of the models.
 
-The check flow has three levels:
+1. **Existence check** (automatic): is the spec ID found in a configured source?
+2. **Structural check** (by `deepValidation`): does the structure of the matched object match (e.g. HTTP method, table columns)?
+3. **Type check** (by `deepValidation`): do the types match (e.g. parameter types, column types)?
+<!--@embedoc:end-->
 
-1. **Existence check** (automatic) — Is the spec ID found in any configured source?
-2. **Structural check** (via `deepValidation`) — Does the matched object's structure match? (e.g. HTTP method, table columns)
-3. **Type check** (via `deepValidation`) — Do types match? (e.g. parameter types, column types)
+<!--@embedoc:ssot_text id="DOC-602"-->
+Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them.
+<!--@embedoc:end-->
 
 #### Source configuration
 
-Define global scan sources in `speckeeper.config.ts`:
+<!--@embedoc:ssot_text id="README-512"-->
+Define the sources of the global scan in `speckeeper.config.ts`:
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/validation/speckeeper.config.ts" region="config"-->
 ```typescript
 // speckeeper.config.ts
 import { defineConfig } from 'speckeeper';
+import design from './design/index';
 
 export default defineConfig({
-  // ...
+  models: design.models,
+  specs: design.specs,
   sources: [
     {
       type: 'openapi',
@@ -413,7 +1301,7 @@ export default defineConfig({
     },
     {
       type: 'annotation',
-      paths: ['test/**/*.test.ts', 'tests/**/*.test.ts'],
+      paths: ['tests/**/*.test.ts'],
       relation: 'verifiedBy',
     },
     {
@@ -425,217 +1313,331 @@ export default defineConfig({
   ],
 });
 ```
+<!--@embedoc:end-->
 
-Each source defines:
-- **`type`** — Built-in (`'openapi'`, `'ddl'`, `'annotation'`) or custom with a `scanner` plugin
-- **`paths`** — Glob patterns for files to scan
-- **`relation`** — Whether matches represent `'implements'` or `'verifiedBy'`
+<!--@embedoc:ssot_text id="README-513"-->
+The fields of a source (`SourceConfig`):
+<!--@embedoc:end-->
+
+<!--@embedoc:type_fields file="src/core/config-api.ts" type="SourceConfig"-->
+| Field | Type | Description |
+| --- | --- | --- |
+| `type` (required) | `string` | Source type identifier. Built-in: 'openapi', 'ddl', 'annotation' |
+| `paths` (required) | `ExternalSsotPaths` | External SSOT file paths to scan |
+| `exclude` | `string[]` | Exclusion patterns |
+| `relation` (required) | `'implements' \| 'verifiedBy'` | Relation type: how matches relate to specs |
+| `contentPatterns` | `RegExp[]` | Content search patterns (for annotation type) |
+| `scanner` | `SourceScanner` | Custom scanner plugin (required when type is not a built-in) |
+<!--@embedoc:end-->
 
 #### Built-in scanners
 
+<!--@embedoc:ssot_text id="README-514"-->
 | Scanner | Finds spec IDs via | Deep validation |
 |---------|-------------------|-----------------|
 | `openapi` | operationId, path segment, schema name, `x-spec-id` | HTTP method, parameter names/types, response property names/types |
-| `ddl` | Table name (case-insensitive, schema-prefix stripped) | Column names, column types (containment-based, see below) |
+| `ddl` | Table name (case-insensitive, schema prefix stripped) | Column names, column types (containment-based, see below) |
 | `annotation` | `@verifies`, `@implements`, `@traces` annotations | — |
 
-Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`). Multiple IDs can be comma- or space-separated. An ID is read whole: letters, digits, `_` and `-`, joined by `.` into one ID, so `@verifies FR-1.2` names `FR-1.2` and not `FR-1`; a period that ends a sentence is not part of the ID. A word with a `.` that is not a spec ID (such as `a.ts`) ends the list, unless the source has its own `contentPatterns`.
+Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`), and commas or spaces separate the IDs.
 
-The test verification of `speckeeper/dsl` (`verifyTests`, `parseTestResults`) does not take a longer ID for a shorter one either. In a `describe` / `it` / `test` title (and in a test name of a result file), an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it: `FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`. In the name of a result file, `auth-FR-001.test.ts` and `FR-001-login.test.ts` name `FR-001`, `FR-0010` and `FR-001-01` do not.
+**Exception**: the check of the fragments (`ssot.fragments`) reads only a line comment (`//`, `#`) directly before the declaration or the test. An annotation in a JSDoc or `/* */` comment there fails the check (see [注釈の書き方](#注釈の書き方)).
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="DOC-602-2"-->
+An annotation names whole IDs: letters, digits, `_` and `-`, joined by `.` into one ID (`FR-1.2` is not `FR-1`); a period that ends a sentence is not part of the ID. A word with a `.` that is not a spec ID ends the list of the built-in annotation patterns.
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/validation/tests/unit/auth.test-source.ts" region="verifies"-->
 ```typescript
 // tests/unit/auth.test.ts
-// @verifies FR-001, FR-001-01
-describe('User Authentication', () => { ... });
-```
+import { describe, expect, it } from 'vitest';
+import { AuthHandler } from '../../src/auth/handler';
 
+// @verifies FR-001, FR-001-01
+describe('User Authentication', () => {
+  it('grants access with valid credentials', () => {
+    expect(new AuthHandler().signIn('user@example.com', 'secret')).toBe(true);
+  });
+});
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/validation/src/auth/handler.ts" region="implements"-->
 ```typescript
 // src/auth/handler.ts
 // @implements FR-001
-export class AuthHandler { ... }
+export class AuthHandler {
+  signIn(email: string, password: string): boolean {
+    return email !== '' && password !== '';
+  }
+}
 ```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-522"-->
+The test verification of `speckeeper/dsl` (`verifyTests`, `parseTestResults`) finds an ID in these names:
+
+- the title of a test (`describe`, `it`, `test`, and a title in a result file) and the name of a result file, by the rule below
+- the name of a test function in JUnit XML and in the output of `go test -json`, with `_` in place of `-` (see [多言語の試験の照合](#多言語の試験の照合))
+
+In JUnit XML and in the output of `go test -json`, the module name, the name of a subtest (`TestX/…`), the arguments (`test_x[…]`) and the name of a data set (`with data set …`) are left out before the ID is read. In a title with a space, `[…]` and `/` are part of the title.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="DOC-107"-->
+The spec ID reference check and the test result parsing do not take a longer ID for a shorter one. In a test title, an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it (`FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`). In the name of a result file, `-` and `.` also join the ID to the words around it (`auth-FR-001.test.ts`, `FR-001-login.test.ts`), so only a letter or digit that touches it, or `-` or `.` followed by a digit after it, makes it another ID.
+<!--@embedoc:end-->
 
 #### Deep validation (optional)
 
-Models can define `deepValidation` to enable Level 2/3 structural checks on matched source objects:
+<!--@embedoc:ssot_text id="README-515"-->
+A model can define `deepValidation` to check the structure and the types of the matched source objects. Without it, `check` still checks the existence of every spec ID in all configured sources.
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/validation/design/_models/entity.ts" region="deep-validation"-->
 ```typescript
-class EntityModel extends Model<typeof EntitySchema> {
-  // ... schema, lintRules, etc.
-
-  protected deepValidation: DeepValidationConfig<Entity> = {
-    ddl: {
-      mapper: (spec) => ({
-        tableName: spec.tableName,
-        columns: spec.columns.map(c => ({ name: c.name, type: c.type })),
-        checkTypes: true,
-      }),
-    },
-    openapi: {
-      mapper: (spec) => ({
-        path: spec.apiPath,
-        method: spec.httpMethod,
-        responseProperties: spec.fields.map(f => ({ name: f.name, type: f.type })),
-      }),
-    },
-  };
-}
+// design/_models/entity.ts, in class EntityModel extends Model<typeof EntitySchema>
+protected deepValidation: DeepValidationConfig<Entity> = {
+  ddl: {
+    mapper: (spec) => ({
+      tableName: spec.tableName,
+      columns: spec.columns.map((c) => ({ name: c.name, type: c.type })),
+      checkTypes: true,
+    }),
+  },
+  openapi: {
+    mapper: (spec) => ({
+      path: spec.apiPath,
+      method: spec.httpMethod,
+      responseProperties: spec.fields.map((f) => ({ name: f.name, type: f.type })),
+    }),
+  },
+};
 ```
+<!--@embedoc:end-->
 
-An `openapi` match on an operation (`operationId`, `x-spec-id` on the operation) is validated against that operation. A match that carries no operation (schema name, path segment, `x-spec-id` elsewhere) is validated against the operation the mapper names with `path` and `method`; if the path exists with other methods only, that is a "Method mismatch" warning. When none of a spec's OpenAPI matches offers an operation to validate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` validates nothing.
+<!--@embedoc:ssot_text id="README-516"-->
+An `openapi` match on an operation (`operationId`, `x-spec-id` on the operation) is validated against that operation.
+<!--@embedoc:end-->
 
-Column, parameter and property types (`isTypeContainedBy`) are compared by containment: the type of the source must hold every value of the type the spec gives. `SMALLINT` ⊂ `INT` ⊂ `BIGINT`, `FLOAT` ⊂ `DOUBLE`, `CHAR` ⊂ `VARCHAR` ⊂ `TEXT`. Where both give a length, the one of the source must not be shorter for the same type name and between the string types; between different integer types the number in parentheses is not compared. `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec (0 when omitted).
+<!--@embedoc:ssot_text id="DOC-1004"-->
+A match on a schema name, a path segment or an `x-spec-id` outside an operation carries no operation. Deep validation then evaluates the operation the mapper names with `path` and `method`; if the path has other methods only, that is a method mismatch warning. When none of a spec's OpenAPI matches offers an operation to evaluate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` evaluates nothing.
+<!--@embedoc:end-->
 
-Without `deepValidation`, speckeeper still performs existence checks for all spec IDs across all configured sources.
+<!--@embedoc:ssot_text id="README-517"-->
+Column, parameter and property types are compared by containment (`isTypeContainedBy` of `speckeeper/dsl`): `SMALLINT` ⊂ `INT` ⊂ `BIGINT`, `FLOAT` ⊂ `DOUBLE`, `CHAR` ⊂ `VARCHAR` ⊂ `TEXT`. Between different integer types the number in parentheses is not compared.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="DOC-1012"-->
+The type of the DDL must hold every value of the type the spec gives. Where both give a length, the DDL must not be shorter for the same type name, and `CHAR`, `VARCHAR` and `TEXT` compare the lengths across the type names too. `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec, an omitted scale being 0.
+<!--@embedoc:end-->
 
 #### Lookup keys (when spec ID differs from external identifier)
 
-By default, the global scanner searches for each spec's `id` in external sources. When the external identifier differs — for example, entity ID `"user"` vs DDL table name `"users"` — define `lookupKeys` on the model to map per source type:
+<!--@embedoc:ssot_text id="README-518"-->
+By default, the scan searches for the `id` of each spec. When the external identifier differs (for example, the entity `"user"` and the DDL table `"users"`), define `lookupKeys` on the model per source type:
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/validation/design/_models/entity.ts" region="lookup-keys"-->
 ```typescript
-class EntityModel extends Model<typeof EntitySchema> {
-  readonly id = 'entity';
-  readonly name = 'Entity';
-  readonly idPrefix = 'ENT';
-  readonly schema = EntitySchema;
-
-  protected lookupKeys: LookupKeyConfig<Entity> = {
-    ddl: (spec) => spec.tableName,
-    openapi: (spec) => spec.schemaName ?? spec.id,
-  };
-}
+// design/_models/entity.ts, in class EntityModel extends Model<typeof EntitySchema>
+protected lookupKeys: LookupKeyConfig<Entity> = {
+  ddl: (spec) => spec.tableName,
+  openapi: (spec) => spec.schemaName ?? spec.id,
+};
 ```
+<!--@embedoc:end-->
 
-With this configuration, when scanning DDL sources the scanner searches for `spec.tableName` instead of `spec.id`. If a match is found, the result is mapped back to the original spec ID for reporting and deep validation. Specs may share a lookup key; a match on it counts for each of them.
-
-`lookupKeys` is optional per source type — any source type not listed falls back to `spec.id`.
+<!--@embedoc:ssot_text id="README-519"-->
+- The scan of the DDL sources then searches for `spec.tableName` instead of `spec.id`. A match is mapped back to the spec ID for the report and the deep validation.
+- A source type that `lookupKeys` does not list falls back to `spec.id`.
+<!--@embedoc:end-->
 
 #### Custom scanners
 
-For file formats not covered by the built-in scanners, provide a custom `SourceScanner` plugin:
+<!--@embedoc:ssot_text id="README-520"-->
+For file formats that the built-in scanners do not cover, give a source a `SourceScanner`. Its `findSpecIds` returns the matches, each with `specId`, `location` and an optional `context`, which the deep validation reads.
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/validation/custom-scanner.config.ts" region="config"-->
 ```typescript
 // speckeeper.config.ts
 import { defineConfig } from 'speckeeper';
 import type { SourceScanner } from 'speckeeper';
+import design from './design/index';
 
+// A spec ID is the name of a message
 const protoScanner: SourceScanner = {
   findSpecIds(content, specIds, filePath) {
-    // Parse protobuf content, find spec IDs in service/message names
-    // Return SourceMatch[] with specId, location, and optional context
-    return [];
+    const messages = [...String(content).matchAll(/^message\s+(\w+)/gm)].map((match) => match[1]);
+    return specIds
+      .filter((id) => messages.includes(id))
+      .map((specId) => ({ specId, location: `${filePath}:${specId}` }));
   },
 };
 
 export default defineConfig({
+  models: design.models,
+  specs: design.specs,
   sources: [
     { type: 'proto', paths: ['proto/**/*.proto'], relation: 'implements', scanner: protoScanner },
-    // ... other sources
   ],
 });
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-521"-->
+The output of `check` for the sources of [Source configuration](#source-configuration) (an entity, a requirement and a use case that no source names):
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/outputs.md" region="check" fence="none"-->
 ```bash
-$ npx speckeeper check --verbose
+$ npx speckeeper check
 
 speckeeper check
 
   Design: design/
   Type:   all
 
-  ✓ All checks passed
+
+  ⚠ [UC-001] Spec ID "UC-001" not found in any configured source
+
+  Summary: 0 errors, 1 warnings
 ```
+<!--@embedoc:end-->
 
 #### Transitive coverage
 
-Narrative-level specs (e.g. UseCases) rarely have direct `@verifies UC-001` annotations in code. Instead, they are verified indirectly through a chain: UseCase is satisfied by Requirements, and those Requirements are verified by tests.
+<!--@embedoc:ssot_text id="README-531"-->
+Narrative-level specs (e.g. use cases) rarely have an annotation such as `@verifies UC-001` in code. They are verified through a chain: requirements satisfy the use case, and tests verify those requirements. `coverage.transitiveRelations` counts such specs:
+<!--@embedoc:end-->
 
-Configure `coverage.transitiveRelations` to enable automatic transitive coverage:
-
+<!--@embedoc:test_example file="test/docs/readme/validation/coverage.config.ts" region="coverage"-->
 ```typescript
-// speckeeper.config.ts
-export default defineConfig({
-  sources: [/* ... */],
-  coverage: {
-    transitiveRelations: ['satisfies'],
-    threshold: 80, // default; check --coverage exits 1 below it
-  },
-});
+// speckeeper.config.ts, in defineConfig({ ... })
+coverage: {
+  transitiveRelations: ['satisfies'],
+  threshold: 80, // the default; check --coverage exits 1 below it
+},
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-532"-->
 When `speckeeper check --coverage` runs:
 
-1. The global scan determines which specs are **directly covered** (found in external sources)
-2. For each transitive relation type, the framework walks the relation graph
-3. A spec is **transitively covered** if ALL specs that relate to it via a transitive relation are themselves covered (directly or transitively)
+1. The global scan gives the specs that are **directly covered** (found in external sources). Without `sources`, no spec is directly covered.
+2. For each transitive relation type, the relation graph is walked.
+3. A spec is **transitively covered** when ALL specs that relate to it by a transitive relation are covered (directly or transitively).
 
-No per-model code is needed. Coverage is computed purely from relation data and config; without
-`sources` no spec is directly covered.
-The check exits 1 when the transitive coverage, or any per-model coverage checker, is below
-`coverage.threshold`, and when `check <type>` names a source type that no configured source has
-(it would otherwise measure nothing and pass). The built-in rates (transitive coverage and
-`relationCoverage`) are compared with the threshold unrounded and shown cut off to a whole percent,
-so 249 of 250 is below a threshold of 100 and reads as 99%. The `targetModel` of `relationCoverage`
-must be a registered model or a model of the specs; a registered model without specs counts as 100%.
+No code per model is needed. Chains of several levels are supported: with `transitiveRelations: ['satisfies', 'verifies']`, if TEST-001 verifies FR-001 and FR-001 satisfies UC-001, then UC-001 is covered when TEST-001 is directly matched.
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="DOC-604-2"-->
+**Pass and fail**
+
+`check --coverage` fails when the rate of a coverage checker or the transitive coverage is below `coverage.threshold`. The built-in rates (`relationCoverage` and transitive coverage) are compared unrounded and shown cut off to a whole percent. The `targetModel` of `relationCoverage` must be a registered model or a model of the specs; a registered model without specs counts as 100%. Transitive coverage is computed with or without `sources`.
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-533"-->
+- 249 of 250 is below a threshold of 100 and reads as 99%.
+- `check <type>` exits 1 when no configured source has the type, because it would measure nothing and pass.
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/outputs.md" region="coverage" fence="none"-->
 ```bash
 $ npx speckeeper check --coverage
 
+speckeeper check
+
+  Design: design/
+  Type:   all
+
+
+  ✓ All checks passed
+
+  Coverage checks...
+
   Transitive coverage (via satisfies)
   ─────────────────────────────────────
-  Total:     12
-  Covered:   11  (8 direct + 3 transitive)
-  Uncovered: 1
-  Coverage:  92%
-```
+  Total:     3
+  Covered:   3  (2 direct + 1 transitive)
+  Uncovered: 0
+  Coverage:  100%
 
-Multi-level chains are supported. For example, with `transitiveRelations: ['satisfies', 'verifies']`, if TEST-001 verifies FR-001, and FR-001 satisfies UC-001, then UC-001 is transitively covered when TEST-001 is directly matched.
+  ─────────────────────────────────────
+  ✓ All coverage checks passed (≥80%)
+```
+<!--@embedoc:end-->
 
 ## Model Levels & Traceability
 
-speckeeper organizes models by abstraction level:
+<!--@embedoc:ssot_text id="DOC-701"-->
+**Model Level Definition**
 
-| Level | Focus | Examples |
-|-------|-------|----------|
-| **L0** | Business + Domain (Why) | UseCase, Actor, Term |
-| **L1** | Requirements (What) | Requirement, Constraint |
-| **L2** | Design (How) | Component, Entity, Layer |
-| **L3** | Implementation (Build) | Screen, APIRef, TableRef |
+Models are classified into the following levels by abstraction (L0 is most abstract):
 
-Relations between models enable **impact analysis**:
+| Level | Perspective | Model Examples | Description |
+|-------|-------------|----------------|-------------|
+| L0 (Business+Domain) | Why / Problem space | UseCase, Actor, Term, Goal | Outcomes/values to achieve, business flows, terminology, business rules |
+| L1 (Requirements) | What | Requirement, Constraint | Functional/non-functional requirements, constraints, acceptance criteria |
+| L2 (Design) | How (Policy) | Component, Entity, ProcessFlow | Architecture, structure, domain model, policies |
+| L3 (Detailed Design/Implementation) | How to build | Screen, APIRef, TableRef, IaCRef | Concrete screen/API/DB definitions, external SSOT references |
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-602"-->
+Relations between models enable **impact analysis**. The output for the requirement of the Quick Start:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/outputs.md" region="impact" fence="none"-->
 ```bash
 $ npx speckeeper impact FR-001
 
-FR-001 (Requirement)
-├── implements: COMP-AUTH (Component)
-├── satisfies: UC-001 (UseCase)
-└── verifiedBy: TEST-001 (TestRef)
+speckeeper impact
+
+  Target:    FR-001
+  Depth:     3
+  Direction: both
+
+  Analyzing impact...
+
+  Direct impact (1):
+    → UC-001 (usecase)
+
+  Total: 1 impacted elements
 ```
+<!--@embedoc:end-->
 
 ### Relation Types
 
-| Relation | Levels lint allows (source → target) | Description |
-|----------|--------------------------------------|-------------|
-| `implements` | more concrete → L1 | Design or implementation implements a requirement |
-| `satisfies` | same or more concrete → L0, L1 | Satisfies a use case or requirement |
-| `refines` | more concrete → L0, L1 | Refines a more abstract element (not one of the same level) |
-| `verifies` | any → L0, L1 | Test verifies a requirement or use case |
-| `verifiedBy` | any → L2, L3 | Spec is verified by test code |
-| `dependsOn` | same or more concrete → any | Dependency, including between elements of the same level |
-| `uses` | any → any | Runtime reference |
-| `includes` | same level | A whole contains its part |
-| `traces` | any → any | Tracking link, both ways |
-| `relatedTo` | any → any | Association, both ways |
+<!--@embedoc:ssot_text id="DOC-701-3"-->
+**Relation Types and Level Constraints**
 
-The levels are the `modelLevel` of the models (L0 business, L1 requirements, L2 design, L3 detailed design and implementation); a relation that touches a model without a level is not checked.
+| Type | Source(A) | Target(B) | Level Constraint | Description |
+|------|-----------|-----------|------------------|-------------|
+| `implements` | L2,L3 | L1 | A.level > B.level | Design/implementation implements requirements |
+| `satisfies` | L1,L2,L3 | L0,L1 | A.level >= B.level | Design satisfies business/requirements |
+| `refines` | L1,L2,L3 | L0,L1 | A.level > B.level | Requirements refine business, design refines requirements |
+| `verifies` | any | L0,L1 | - | Tests verify business/requirements |
+| `verifiedBy` | any | L2,L3 | - | Spec is verified by test code |
+| `dependsOn` | any | any | A.level >= B.level | Same level or concrete→abstract |
+| `uses` | any | any | - | Runtime reference (no level constraint) |
+| `includes` | any | any | same level | Inclusion within same level |
+| `traces` | any | any | - | Bidirectional tracking (no level constraint) |
+| `relatedTo` | any | any | - | General relation (no level constraint) |
+<!--@embedoc:end-->
 
-See [IMPACT-701 in the framework specification](./docs/framework_requirements_spec.md#impact-701-inter-model-relations) for the level model and the cycle rules.
+<!--@embedoc:ssot_text id="README-603"-->
+- The levels are the `modelLevel` of the models. A relation that touches a model without a level is not checked.
+- See [IMPACT-701 in the framework specification](./docs/framework_requirements_spec.md#impact-701-inter-model-relations) for the level model and the cycle rules.
+<!--@embedoc:end-->
 
 ## Customizing Models
 
-Scaffolded models provide a base schema (id, name, description, relations). You can customize them or add new domain-specific models using core factory functions from `speckeeper/dsl`:
+<!--@embedoc:ssot_text id="README-611"-->
+Scaffolded models provide a base schema (id, name, description, relations). Customize them, or add domain-specific models with the factory functions of `speckeeper/dsl`:
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/runbook/runbook.ts" region="model"-->
 ```typescript
 import { z } from 'zod';
 import { Model, RelationSchema } from 'speckeeper';
@@ -650,13 +1652,13 @@ const RunbookSchema = z.object({
   steps: z.array(z.object({
     action: z.string(),
     verification: z.string().optional(),
-  })).min(1),
+  })),
   relations: z.array(RelationSchema).optional(),
 });
 
 type Runbook = z.input<typeof RunbookSchema>;
 
-class RunbookModel extends Model<typeof RunbookSchema> {
+export class RunbookModel extends Model<typeof RunbookSchema> {
   readonly id = 'runbook';
   readonly name = 'Runbook';
   readonly idPrefix = 'RB';
@@ -672,11 +1674,45 @@ class RunbookModel extends Model<typeof RunbookSchema> {
   protected exporters: Exporter<Runbook>[] = [];
 }
 ```
+<!--@embedoc:end-->
 
-Core DSL factories (`speckeeper/dsl`) include `requireField`, `arrayMinLength`, `idFormat`, `childIdFormat`, `markdownExporter`, `relationCoverage`, and `baseSpecSchema`. Global scanner utilities (`openapiScanner`, `ddlScanner`, `annotationScanner`, `createAnnotationScanner`) are also re-exported for advanced use.
+<!--@embedoc:ssot_text id="README-612"-->
+`speckeeper/dsl` exports:
+<!--@embedoc:end-->
+
+<!--@embedoc:module_exports file="src/core/dsl/index.ts"-->
+| Export | Description |
+| --- | --- |
+| `baseSpecSchema` | The fields that every spec has (`id`, `name`, `description`, `relations`), for a model to extend with its own fields. |
+| `externalRefSourceSchema` | Where an external SSOT target lives. |
+| `externalRefSchema` | Fields every external SSOT reference shares. |
+| `apiRefSchema` | Reference to an OpenAPI operation |
+| `tableRefSchema` | Reference to a table in a DDL or Prisma schema |
+| `iacRefSchema` | Reference to a resource in a CloudFormation or Terraform template |
+| `batchRefSchema` | Reference to a batch definition (Step Functions, EventBridge, ...) |
+| `requireField` | Require a string field to be non-empty. |
+| `arrayMinLength` | Require an array field to have at least `min` elements. |
+| `idFormat` | Require the `id` field to match a prefix-based format. |
+| `childIdFormat` | Require child element IDs to follow parent ID (e.g. `FR-001-01`). |
+| `markdownExporter` | Create a markdown exporter from declarative configuration. |
+| `relationCoverage` | A coverage checker that counts the specs of another model that the relations of the specs of this model name. |
+| `verifyTests` | Verify a spec against its test code. |
+| `findTestFiles` | Test file search: expand the declared path or glob. |
+| `parseTestResults` | Test result parsing: read the framework's report (`readTestReport`) and classify each spec ID. |
+| `isTypeContainedBy` | Returns true if ddlType can hold all values representable by specType. |
+| `ImplementsRelationSchema` | A relation to an external artifact that implements the spec: its target, the type of the target and the path of its source. |
+| `VerifiedByRelationSchema` | A relation to test code that verifies the spec: its target, the path of the test and the test framework. |
+| `runGlobalScan` | Run global scan across all configured sources. |
+| `runDeepValidation` | Run deep validation for a spec against its matched sources. |
+| `openapiScanner` | The scanner of the source type `openapi`: finds the specs in a parsed OpenAPI document. |
+| `ddlScanner` | The scanner of the source type `ddl`: finds the specs as the tables of a DDL file. |
+| `annotationScanner` | The scanner of the source type `annotation`: finds the specs that the annotations of a file name. |
+| `createAnnotationScanner` | Create an annotation scanner with custom content patterns. |
+<!--@embedoc:end-->
 
 ## CI Integration
 
+<!--@embedoc:test_example file="test/docs/readme/ci/design.yml" region="workflow"-->
 ```yaml
 name: Design Validation
 on:
@@ -690,7 +1726,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - run: npm ci
       - run: npx speckeeper lint --strict
       - run: npx speckeeper check
@@ -700,79 +1736,106 @@ jobs:
       #   env:
       #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
+<!--@embedoc:end-->
 
 ## Agent-Native Toolchain
 
-speckeeper is designed for development workflows where AI agents are first-class participants in design review, traceability analysis, and quality assurance. It encapsulates domain-specific semantic reasoning inside the toolchain itself, returning structured results that humans, CI systems, and AI agents consume in the same way.
+<!--@embedoc:ssot_text id="README-701"-->
+speckeeper is made for development workflows in which AI agents take part in design review, traceability analysis and quality assurance. The domain-specific semantic reasoning is inside the toolchain, which returns structured results. Humans, CI systems and AI agents consume them in the same way.
+<!--@embedoc:end-->
 
 ### Deterministic checks first
 
-Anything that can be validated mechanically is validated deterministically: ID uniqueness, reference integrity, circular dependency detection, phase gate enforcement, external SSOT conformance, drift detection, and impact analysis via relation graph traversal.
+<!--@embedoc:ssot_text id="README-702"-->
+What a machine can validate is validated deterministically: ID uniqueness, reference integrity, circular dependencies, phase gates, conformance to external SSOTs, drift, and impact analysis over the relation graph.
+<!--@embedoc:end-->
 
 ### Semantic audit inside the toolchain
 
-Domain-specific reasoning that is difficult to express as static rules is handled by LLM-based commands:
+<!--@embedoc:ssot_text id="README-703"-->
+LLM-based commands handle the reasoning that is difficult to express as static rules:
+<!--@embedoc:end-->
 
-- **`audit-requirements`** — Requirement verifiability, ambiguity, granularity, terminology consistency, and design-mixing detection
-- **`propose-trace-links`** — Identify candidate traceability links between specs and implementation artifacts with confidence scores and rationale
-- **`explain-impact`** — Translate machine-readable impact analysis output into human-readable explanations for PM and executive stakeholders
-- **`propose-acceptance-criteria`** — Generate testable acceptance criteria in Given/When/Then or verification format
+<!--@embedoc:command_table ids="CMD-AUDIT-REQ,CMD-PROPOSE-TRACE,CMD-EXPLAIN-IMPACT,CMD-PROPOSE-AC"-->
+| Command | Description |
+| --- | --- |
+| `speckeeper audit-requirements` | Semantic requirement quality audit via LLM (verifiability, ambiguity, granularity, terminology, design-mixing) |
+| `speckeeper propose-trace-links` | Propose candidate traceability links between specs with confidence scores and rationale |
+| `speckeeper explain-impact` | Translate impact analysis JSON (from stdin) into human-readable explanation for PM/executive audiences |
+| `speckeeper propose-acceptance-criteria [specIds]` | Propose testable acceptance criteria in Given/When/Then format for specified specs |
+<!--@embedoc:end-->
 
 ### Structured findings
 
-LLM output is not free-form text. Results conform to typed schemas such as `RequirementAuditResult`, `TraceLinkResult`, `ImpactExplainResult`, and `AcceptanceCriteriaResult`. Audit-style results are compatible with the common `AgentAuditResult` / `AgentFinding` shape so that higher-level workflow agents can aggregate findings across toolchains.
+<!--@embedoc:ssot_text id="README-704"-->
+LLM output is not free-form text. The results conform to typed schemas: `RequirementAuditResult`, `TraceLinkResult`, `ImpactExplainResult` and `AcceptanceCriteriaResult`. The results of an audit have the common `AgentAuditResult` / `AgentFinding` shape, so that higher-level workflow agents can aggregate findings across toolchains.
+<!--@embedoc:end-->
 
 ### Tool-owned domain knowledge
 
-speckeeper owns the rules and reasoning for design specification quality. Instead of embedding design review heuristics into a top-level agent prompt, domain expertise is encapsulated inside the tool. Higher-level agents only need to invoke the command and interpret the structured output.
+<!--@embedoc:ssot_text id="README-705"-->
+speckeeper owns the rules and the reasoning for the quality of design specifications. A top-level agent prompt needs no design review heuristics: the agent invokes the command and interprets the structured output.
+<!--@embedoc:end-->
 
 ### Agent-readable interface
 
-Tool capabilities are described in machine-readable form via [cli-contract.yaml](cli-contract.yaml): artifacts read/written, side effects, risk levels, confirmation requirements, and output schemas.
+<!--@embedoc:ssot_text id="README-706"-->
+[cli-contract.yaml](cli-contract.yaml) describes the capabilities in machine-readable form: artifacts read and written, side effects, risk levels, confirmation requirements and output schemas.
+<!--@embedoc:end-->
 
 ### LLM Adapter Configuration
 
-| Adapter | Default Model | Environment Variable |
+<!--@embedoc:ssot_text id="README-707"-->
+| Adapter | Default model | Environment variable |
 |---------|---------------|---------------------|
 | `openai` | runtime default | `OPENAI_API_KEY` |
 | `gemini` | runtime default | `GEMINI_API_KEY` |
 | `claude` | runtime default | `ANTHROPIC_API_KEY` |
 | `mock` | — | — |
 
-Default models are defined by `@aaac/runtime` and may change between releases. Use `--model` to pin a specific model, or `AGENT_RUNTIME_MODEL_<CLASS>` (for example `AGENT_RUNTIME_MODEL_STANDARD`) to pin the model a model class resolves to.
+`@aaac/runtime` defines the default models, which may change between releases. Use `--model` to pin a model, or `AGENT_RUNTIME_MODEL_<CLASS>` (for example `AGENT_RUNTIME_MODEL_STANDARD`) to pin the model that a model class resolves to.
 
 ```bash
 # Install the runtime dependency to enable LLM features
 npm install --save-dev @aaac/runtime
 ```
+<!--@embedoc:end-->
 
 ## Technology Stack
 
+<!--@embedoc:ssot_text id="README-801"-->
 | Component | Technology |
 |-----------|-----------|
 | Language | TypeScript (Node.js) |
 | Schema validation | [Zod](https://github.com/colinhacks/zod) |
-| LLM integration | [@aaac/runtime](https://www.npmjs.com/package/@aaac/runtime) (optional peer dep) |
-| Agent DSL | [agent-contracts](https://www.npmjs.com/package/agent-contracts) — agent/task/workflow definitions |
-| CLI contract | [cli-contracts](https://www.npmjs.com/package/cli-contracts) — machine-readable interface spec |
+| SSOT engine | [ssot-contracts](https://www.npmjs.com/package/ssot-contracts): Contracts, Instances and Renderer Contracts |
+| LLM integration | [@aaac/runtime](https://www.npmjs.com/package/@aaac/runtime) (optional peer dependency) |
+| Agent DSL | [agent-contracts](https://www.npmjs.com/package/agent-contracts): agent, task and workflow definitions |
+| CLI contract | [cli-contracts](https://www.npmjs.com/package/cli-contracts): machine-readable interface specification |
 | Package manager | npm |
+<!--@embedoc:end-->
 
 ## Documentation
 
-- **[Model Definition Guide](./docs/model-guide.md)** — Start here for model customization and API reference
-- [Framework Requirements Specification](./docs/framework_requirements_spec.md) — Detailed feature specifications
-- [Model Entity Catalog](./docs/model_entity_catalog.md) — Model hierarchy and relation types
-- [docs/cli-reference.md](./docs/cli-reference.md) — Generated CLI reference (commands, options, exit codes, AI agent policies)
-- [cli-contract.yaml](./cli-contract.yaml) — Machine-readable CLI contract ([CLI Contracts](https://www.npmjs.com/package/cli-contracts) format)
-- [dsl/](./dsl/) — Agent DSL definitions (agent, tasks, workflows, handoff types, guardrails)
+<!--@embedoc:ssot_text id="README-802"-->
+- **[Model Definition Guide](./docs/model-guide.md)**: start here for model customization and the API reference
+- [Framework Requirements Specification](./docs/framework_requirements_spec.md): detailed feature specifications
+- [Model Entity Catalog](./docs/model_entity_catalog.md): model hierarchy and relation types
+- [docs/cli-reference.md](./docs/cli-reference.md): generated CLI reference (commands, options, exit codes, AI agent policies)
+- [cli-contract.yaml](./cli-contract.yaml): machine-readable CLI contract ([CLI Contracts](https://www.npmjs.com/package/cli-contracts) format)
+- [dsl/](https://github.com/foo-ogawa/speckeeper/tree/main/dsl): agent DSL definitions (agent, tasks, workflows, handoff types, guardrails)
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-803"-->
 ## Compatibility
 
-- Node.js >= 22.5.0 (the version `ssot-contracts` requires; Node.js 22.0 to 22.4 are not supported from speckeeper 0.20.0)
-- TypeScript >= 5.0
+- Node.js >= 22.5.0 (the version that `ssot-contracts` requires; Node.js 22.0 to 22.4 are not supported from speckeeper 0.20.0)
+- TypeScript >= 5.0 (an optional peer dependency). `ssot.fragments` reads TypeScript and JavaScript files with the compiler API of TypeScript 5.x or 6.x. TypeScript 7 has no such API: with it, `ssot.fragments` cannot read these files, and `ssot validate` and `ssot generate` cannot generate the Behaviors at run time.
+<!--@embedoc:end-->
 
 ## Contributing
 
+<!--@embedoc:ssot_text id="README-804"-->
 ```bash
 # Install dependencies
 npm install
@@ -787,6 +1850,11 @@ npm run lint
 npm run ci
 ```
 
+Do not edit the text of this README: write it in `ssot/instances/`, and run `npm run docs`.
+<!--@embedoc:end-->
+
 ## License
 
+<!--@embedoc:ssot_text id="README-805"-->
 MIT
+<!--@embedoc:end-->

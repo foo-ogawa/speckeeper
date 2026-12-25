@@ -54,6 +54,7 @@ function createMockConfig(
   };
 }
 
+// @verifies BUILD-300-01, BUILD-301-05, EXPORT-800-01
 describe('BUILD-300, BUILD-301: buildCommand', () => {
 
   beforeEach(() => {

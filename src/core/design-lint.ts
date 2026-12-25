@@ -14,7 +14,7 @@
 import { buildReferenceGraph, type LintResult, type SpecEntry } from './model.js';
 import type { ModelLevel } from './relation.js';
 import type { ReviewSetup } from '../review/checks.js';
-import { REVIEW_LINT_RULES, runReviewGate } from '../review/gate.js';
+import { runReviewGate } from '../review/gate.js';
 import { buildReviewRegistry } from '../review/registry.js';
 import type { ReviewRegistry } from '../review/types.js';
 import {
@@ -25,24 +25,7 @@ import {
   type Phase,
 } from '../types/common.js';
 
-/** Rule IDs of the common lint items */
-export const COMMON_LINT_RULES = {
-  /** Every element has an ID no other element uses */
-  idUnique: 'id-unique',
-  /** Every relation target resolves to a declared element */
-  refExists: 'ref-exists',
-  /** Every relation joins levels its type allows */
-  relationLevel: 'relation-level',
-  /** No cycle runs through one-way relations */
-  relationCycle: 'relation-cycle',
-  /** Every element takes part in at least one relation */
-  orphan: 'orphan',
-  /** No TBD is left unresolved once its deadline phase is reached */
-  phaseTbd: 'phase-tbd',
-  /** Review records: missing or stale, open blocking findings, orphaned records, judge changes */
-  ...REVIEW_LINT_RULES,
-} as const;
-
+// @implements LINT-401, REVIEW-1209
 export interface DesignLintOptions {
   /**
    * Phase the gate runs against. Without one there is no deadline to compare
@@ -58,6 +41,7 @@ export interface DesignLintOptions {
 }
 
 /** The slot field the phase gate reads off a spec */
+// @implements COMMON-102
 interface SlotBearingSpec {
   id: string;
   concretizationSlots?: ConcretizationSlot[];
@@ -68,6 +52,7 @@ interface SlotBearingSpec {
  * Throws on an unknown name so a misspelled phase fails instead of running a
  * gate that can never match.
  */
+// @implements COMMON-102
 export function parsePhase(value: string, origin: string): Phase {
   const parsed = PhaseSchema.safeParse(value);
   if (!parsed.success) {
@@ -84,6 +69,7 @@ export function parsePhase(value: string, origin: string): Phase {
  * Async because the review gate builds each target's packet, and a context
  * provider may be async.
  */
+// @implements LINT-401, REVIEW-1209
 export async function runDesignLint(
   specs: SpecEntry[] | undefined,
   options: DesignLintOptions = {},
@@ -95,6 +81,7 @@ export async function runDesignLint(
 }
 
 /** Run the invariants of speckeeper.spec-set over the reference graph of the design */
+// @implements LINT-401
 async function runSpecSetChecks(
   specs: SpecEntry[] | undefined,
   { phase, models = [] }: DesignLintOptions,
@@ -150,6 +137,7 @@ async function runSpecSetChecks(
  * The concretization slots of every spec, as the phase gate reads them: whether
  * a slot holds a TBD is read only for a slot the gate has reached.
  */
+// @implements COMMON-102
 function concretizationSlots(specs: SpecEntry[] | undefined, gate: number) {
   return (specs ?? []).flatMap(entry => entry.data.flatMap(spec => {
     const { id, concretizationSlots: slots } = spec as SlotBearingSpec;

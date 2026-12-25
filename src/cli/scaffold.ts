@@ -12,8 +12,10 @@ import { resolveEdges } from '../scaffold/edge-vocabulary.js';
 import { generateAllModelFiles, generateModelsIndex } from '../scaffold/model-generator.js';
 import type { GeneratedFile, MermaidNode, ScaffoldDiagnostic } from '../scaffold/types.js';
 
+// @implements COMMON-106
 const SPECKEEPER_CLASS = 'speckeeper';
 
+// @implements COMMON-106, COMMON-111
 export interface ScaffoldCommandOptions {
   source: string;
   output?: string;
@@ -22,6 +24,7 @@ export interface ScaffoldCommandOptions {
   format?: string;
 }
 
+// @implements COMMON-106, COMMON-108, COMMON-111
 export async function scaffoldCommand(options: ScaffoldCommandOptions): Promise<void> {
   const specFormat = options.format === 'yaml' ? 'yaml' : 'ts';
 
@@ -29,6 +32,12 @@ export async function scaffoldCommand(options: ScaffoldCommandOptions): Promise<
   console.log('');
 
   const sourcePath = resolve(options.source);
+  if (!existsSync(sourcePath)) {
+    console.error(chalk.red(`  Error: Source file not found: ${sourcePath}`));
+    process.exitCode = 1;
+    return;
+  }
+
   const markdown = readFileSync(sourcePath, 'utf-8');
 
   const flowchart = parseMarkdownFlowchart(markdown);
@@ -117,6 +126,7 @@ export async function scaffoldCommand(options: ScaffoldCommandOptions): Promise<
   console.log(chalk.cyan(`  Done: ${created} created, ${skipped} skipped`));
 }
 
+// @implements COMMON-109
 function printDiagnostics(diagnostics: ScaffoldDiagnostic[]): void {
   if (diagnostics.length === 0) return;
 

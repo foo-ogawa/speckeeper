@@ -14,6 +14,7 @@ import { basename, extname, join, posix, resolve } from 'node:path';
 import { globMatcher } from '../utils/glob.js';
 import {
   annotationsIn,
+  codeOf,
   detectLanguage,
   fragmentScanners,
   hasGeneratedMark,
@@ -24,23 +25,22 @@ import {
   type Annotation,
   type FragmentLanguage,
 } from './fragments/index.js';
-import {
-  DECISION_CONTRACT,
-  DESIGN_CONTRACT,
-  idsOf,
-  projectPath,
-  REQUIREMENT_CONTRACTS,
-  ssotRootOf,
-  type SsotConfigFields,
-  type SsotIssue,
-  type SsotSettings,
-  type SsotSpecs,
-} from './ssot-specs.js';
+import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
+import type { SsotConfigFields, SsotIssue, SsotSettings, SsotSpecs } from './ssot-specs.js';
 
+// @implements TRACE-11
 type SsotEngine = typeof import('ssot-contracts');
 
+// @implements TRACE-15
 export interface SsotInventory {
   issues: SsotIssue[];
+  /**
+   * The numbers of what reaches no requirement, by its role: the helpers of a file of testSupport and a generated file count as one each, and
+   * so does a line of vendored or testData with all its files
+   */
+  unreached: Record<TracedRole, number>;
+  /** The files that git tracks (`trackedFiles`), absent when they cannot be listed: for the coverage, which lists them no second time */
+  tracked?: ReadonlySet<string>;
   /** The IDs that the annotations name and no Instance has, with their places (`<file>:<line>`) */
   unknown: { id: string; location: string }[];
   /** The lines of the counts, for the summary of `check` */
@@ -56,6 +56,11 @@ export interface SsotInventory {
   wholeFiles: WholeFile[];
 }
 
+/** The roles that have to reach a requirement (`requireRequirementTrace`): each but `docs` */
+// @implements TRACE-10
+export type TracedRole = Exclude<Role, 'docs'>;
+
+// @implements TRACE-15
 export interface ScannedSource {
   path: string;
   /** The language of the file */
@@ -69,13 +74,15 @@ export interface ScannedSource {
   content: string;
 }
 
+// @implements TRACE-12
 export interface WholeFile {
   path: string;
   implements: string[];
   content: string;
 }
 
-/** A fragment of a source, or a whole file of `files`, that names IDs with `@implements` or `@verifies`, with its text */
+/** A fragment of a source, or a whole file of `files`, that names IDs with an annotation (`implements` or `verifies`), with its text */
+// @implements REVIEW-1214, VALUE-2
 export interface TracedFragment {
   path: string;
   /** 1-based first and last lines of the text */
@@ -89,6 +96,7 @@ export interface TracedFragment {
 }
 
 /** The fragments of the inventory that name an ID, each with its lines (a whole file with all of its lines), in the order of the inventory */
+// @implements REVIEW-1214, VALUE-2
 export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
   const fragments: TracedFragment[] = [];
   for (const source of inventory.scanned) {
@@ -106,6 +114,7 @@ export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
   return fragments;
 }
 
+// @implements TRACE-13, COVER-6
 export interface GeneratedSource {
   path: string;
   /** The IDs of the `items` of the lines that select the file */
@@ -115,14 +124,17 @@ export interface GeneratedSource {
 }
 
 /** The settings ask for the inventory: one of its fields is there */
+// @implements TRACE-11
 export function takesInventory(settings: SsotSettings): boolean {
   return [settings.fragments, settings.files, settings.generated, settings.vendored, settings.testSupport, settings.testData].some((field) => field !== undefined);
 }
 
 /** The role of a file by a list of globs; `docs` is the list of the documents of `ssot-rules.ts`, which gives a file no role in the inventory */
+// @implements TRACE-21
 type Role = 'sources' | 'tests' | 'files' | 'generated' | 'vendored' | 'testSupport' | 'testData' | 'docs';
 
 /** A line of a role of files (`ItemFileGlobs`), with what its globs selected */
+// @implements TRACE-14
 interface ItemLine {
   role: ItemRole;
   index: number;
@@ -131,11 +143,15 @@ interface ItemLine {
   fragments: number;
 }
 
+// @implements TRACE-14
 type ItemRole = 'files' | 'generated' | 'vendored' | 'testSupport' | 'testData';
+// @implements TRACE-14
 const ITEM_ROLES: readonly ItemRole[] = ['files', 'generated', 'vendored', 'testSupport', 'testData'];
 /** The IDs of the `items` of some lines, each once */
+// @implements TRACE-14
 const itemsOf = (lines: ItemLine[]): string[] => [...new Set(lines.flatMap((line) => line.items))];
 
+// @implements TRACE-21
 interface RoleGlob {
   role: Role;
   pattern: string;
@@ -148,6 +164,7 @@ interface RoleGlob {
   selected: number;
 }
 
+// @implements TRACE-15
 interface LanguageCount {
   files: number;
   implementations: number;
@@ -157,18 +174,22 @@ interface LanguageCount {
 }
 
 /**
- * Where the `@implements` of an implementation fragment reaches, from the nearest: a requirement (the requirement that it names, or the design
+ * Where the annotation `implements` of an implementation fragment reaches, from the nearest: a requirement (the requirement that it names, or the design
  * item that it names, or the decision that it names or the design item that the decision refines, satisfies a requirement; whatever the design
  * item is derived from), a design item that satisfies no requirement (by what the design item is derived from), or no design item (no ID, or
  * IDs of no requirement, design item or decision).
  */
+// @implements TRACE-10, TRACE-15
 export type Reach = { kind: 'requirement'; requirements: string[] } | { kind: 'design'; derivedFrom: string } | { kind: 'none' };
 
 /** The values of `derivedFrom` of a design item that satisfies no requirement, in the order of the summary */
+// @implements TRACE-15
 const DESIGN_ORIGINS = ['record', 'standard', 'implementation'] as const;
+// @implements TRACE-15
 const ORIGIN_LABELS: Record<string, string> = { requirement: 'a requirement', record: 'a record', standard: 'a standard', implementation: 'the implementation' };
 
-/** Where one ID of `@implements` reaches */
+/** Where one ID of the annotation `implements` reaches */
+// @implements TRACE-10, TRACE-15
 function reachOf(specs: SsotSpecs, id: string): Reach {
   const named = specs.items.get(id);
   if (REQUIREMENT_CONTRACTS.has(named?.contract ?? '')) return { kind: 'requirement', requirements: [id] };
@@ -181,7 +202,8 @@ function reachOf(specs: SsotSpecs, id: string): Reach {
   return { kind: 'design', derivedFrom: design.derivedFrom[0] ?? '' };
 }
 
-/** Where a fragment reaches by all the IDs of its `@implements`: the nearest of them, with the requirements of all that reach one */
+/** Where a fragment reaches by all the IDs of its annotation `implements`: the nearest of them, with the requirements of all that reach one */
+// @implements TRACE-10, TRACE-15
 export function reachOfAll(specs: SsotSpecs, ids: string[]): Reach {
   const reaches = ids.map((id) => reachOf(specs, id));
   const requirements = [...new Set(reaches.flatMap((reach) => (reach.kind === 'requirement' ? reach.requirements : [])))];
@@ -192,33 +214,40 @@ export function reachOfAll(specs: SsotSpecs, ids: string[]): Reach {
 }
 
 /** The kinds of files without declarations: by the extension, by the name (`Dockerfile`, `Dockerfile.<x>`) or by the folder of the CI workflows */
+// @implements TRACE-11
 const WHOLE_FILE_EXTENSIONS = new Set(['.yaml', '.yml', '.plist']);
 
+// @implements TRACE-11
 function isWholeFileKind(path: string): boolean {
   const name = basename(path);
   return WHOLE_FILE_EXTENSIONS.has(extname(path)) || name === 'Dockerfile' || name.startsWith('Dockerfile.') || path.startsWith('.github/workflows/');
 }
 
 /** The file modes of `git ls-files --stage` that are no file of the repository: a submodule and a symbolic link */
+// @implements TRACE-11
 const NOT_FILES = new Set(['160000', '120000']);
 
 /**
  * The registry of the output of `ssot-contracts compile-behaviors` (its file name by the language of the output): a generated file that lists,
  * one line each, `<comment> ssot-contracts sha256 <hex> <dir>/<file>` for the files of its folder; the comment is `#` in Python, `//` elsewhere.
  */
+// @implements TRACE-13
 const REGISTRY_FILES: ReadonlyMap<string, string> = new Map([
   ['contracts.go', '//'],
   ['mod.rs', '//'],
   ['__init__.py', '#'],
   ['autoload.php', '//'],
 ]);
+// @implements TRACE-13
 const REGISTRY_RECORD = /^([a-f0-9]{64}) (\S+)$/;
 
 /** A placeholder of an output path of `generate` (`{id}`, `{<name>}`); its value may hold `/` */
+// @implements TRACE-13
 const OUTPUT_PLACEHOLDER = /\{[^{}]*\}/g;
 
+// @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21
 export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string): Promise<SsotInventory> {
-  const inventory: SsotInventory = { issues: [], unknown: [], summary: [], scanned: [], generated: [], wholeFiles: [] };
+  const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [] };
   const error = (message: string, specId?: string): void => void inventory.issues.push({ severity: 'error', message, ...(specId ? { specId } : {}) });
   const ssotRoot = ssotRootOf(rootDir, settings);
 
@@ -228,6 +257,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     return inventory;
   }
   const trackedSet = new Set(tracked);
+  inventory.tracked = trackedSet;
   const contents = new Map<string, string | undefined>();
   const read = (path: string): string | undefined => {
     if (!contents.has(path)) {
@@ -267,18 +297,32 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
 
   // Where each implementation fragment reaches: the design item that its @implements names, or the decision it names and the design item that it refines
   const reached = { requirement: [] as string[], unconfirmed: [] as string[], design: new Map<string, string[]>(), none: [] as string[] };
-  const trace = (path: string, line: number, name: string, ids: string[]): void => {
+  const enforced = typeof settings.requireRequirementTrace !== 'object';
+  // What belongs to items or verifies them, but implements none: it has to reach a requirement too. `named` are the IDs that are no error of
+  // their own (an unknown ID, an item of a kind that the annotation may not name); an acceptance criterion reaches what its item reaches
+  const reaches = (role: Exclude<TracedRole, 'sources' | 'files'>, ids: string[], named: (id: string) => boolean, what: string, at: string): void => {
+    if (reachOfAll(specs, ids.map((id) => (specs.items.has(id) ? id : (specs.criteria.get(id) ?? id)))).kind === 'requirement') return;
+    inventory.unreached[role]++;
+    if (enforced && ids.some(named)) error(`${what} items that reach no requirement (${ids.join(', ')})${at}`);
+  };
+  const isVerifiable = (id: string): boolean => {
+    const contract = specs.items.get(specs.criteria.get(id) ?? id)?.contract ?? '';
+    return contract === DESIGN_CONTRACT || contract === DECISION_CONTRACT || REQUIREMENT_CONTRACTS.has(contract);
+  };
+  const trace = (role: 'sources' | 'files', path: string, line: number, name: string, ids: string[]): Reach['kind'] => {
     const reach = reachOfAll(specs, ids);
+    if (reach.kind !== 'requirement') inventory.unreached[role]++;
     const entry = `${path}:${line} ${name}`;
     if (reach.kind === 'requirement') {
       reached.requirement.push(entry);
       if (reach.requirements.every((id) => specs.items.get(id)?.confirmation === 'unconfirmed')) reached.unconfirmed.push(entry);
     } else if (reach.kind === 'design') {
       reached.design.set(reach.derivedFrom, [...(reached.design.get(reach.derivedFrom) ?? []), entry]);
-      if (settings.requireRequirementTrace) {
+      if (enforced) {
         error(`"${name}" reaches a design item that satisfies no requirement (derived from ${ORIGIN_LABELS[reach.derivedFrom] ?? reach.derivedFrom}) (${path}:${line})`);
       }
     } else reached.none.push(entry);
+    return reach.kind;
   };
 
   const lists = roleGlobLists(settings);
@@ -335,6 +379,8 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     const given = new Set(hits.map((glob) => glob.role));
     // A file of the globs of both sources and tests is a test (`**/*_test.go` of tests over `**/*.go` of sources)
     if (given.has('sources') && given.has('tests')) given.delete('sources');
+    // A file of the globs of both tests and testSupport is of testSupport: a line names some files of a wider glob of tests and the IDs of their helpers
+    if (given.has('tests') && given.has('testSupport')) given.delete('tests');
     const roles = [...given];
     if (roles.length > 1) {
       error(`The file is in the globs of ${roles.join(' and ')}, which give it different roles (${path}:1)`);
@@ -343,8 +389,10 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     const role = roles[0];
     if (role === undefined) {
       if (settings.fragments === undefined) continue;
-      if ((isWholeFileKind(path) || languageOf(path, read) !== undefined) && !(await isBound(path))) {
-        error(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData (${path}:1)`);
+      const code = isWholeFileKind(path) ? undefined : codeOf(path, () => read(path) ?? '');
+      if ((isWholeFileKind(path) || code !== undefined) && !(await isBound(path))) {
+        const unread = code !== undefined && 'unread' in code ? `; ${code.unread} is of no fragment language: put it in files, vendored or another role of files` : '';
+        error(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData${unread} (${path}:1)`);
       }
       continue;
     }
@@ -365,7 +413,8 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     if (role === 'sources' || role === 'tests' || role === 'testSupport') {
       if (language === undefined) error(`The file of ${role} is of no fragment language (${path}:1)`);
       else {
-        const targets = [...new Set(hits.filter((glob) => glob.role === role).flatMap((glob) => glob.targets ?? []))];
+        // the targets of the globs of tests hold for a test file of testSupport too
+        const targets = [...new Set(hits.filter((glob) => (glob.role === 'sources') === (role === 'sources')).flatMap((glob) => glob.targets ?? []))];
         fragmentFiles.push({ path, role, content, language, ...(targets.length > 0 ? { targets } : {}), lines: fileLines });
       }
     } else if (role === 'files') {
@@ -376,18 +425,24 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
         continue;
       }
       // the IDs of its line, and those that the comments at its head name
-      const head = headAnnotations(content, 'implements');
+      const head = headAnnotations(content);
       for (const { line, annotation: [, ids, invalid] } of head) {
         annotations(path, line, 'implements', ids);
         if (invalid.length > 0) notIds(path, line, 'implements', invalid);
       }
       const ids = [...new Set([...items, ...head.flatMap(({ annotation: [, ids] }) => ids)])];
       inventory.wholeFiles.push({ path, implements: ids, content });
-      trace(path, head[0]?.line ?? 1, '<file>', ids);
+      const line = head[0]?.line ?? 1;
+      // its line names items that an Instance has, and none is a design item, a decision or a requirement (an external item, an explanation); an
+      // ID that no Instance has is an error of the line
+      if (trace('files', path, line, '<file>', ids) === 'none' && enforced && ids.some((id) => instanceIds.has(id))) {
+        error(`"<file>" belongs to items that reach no requirement (${ids.join(', ')}) (${path}:${line})`);
+      }
     } else {
       generatedFiles++;
       oneFragment();
       inventory.generated.push({ path, items, ...(language === undefined ? {} : { language }) });
+      reaches('generated', items, (id) => instanceIds.has(id), 'The generated file belongs to', ` (${path}:1)`);
       const registered = registeredHash(path, trackedSet, registries, read);
       const hash = registered === undefined ? undefined : createHash('sha256').update(content).digest('hex');
       if (registered !== undefined && registered !== hash) {
@@ -405,16 +460,36 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   let annotated = 0;
   for (const { path, role, content, targets, lines: fileLines } of fragmentFiles) {
     const scanned = scanFile(path, content, { test: role !== 'sources' })!;
-    // A shell test file without `test_` functions and `@test` blocks is one test
-    if (role !== 'sources' && scanned.language === 'shell' && !scanned.fragments.some((fragment) => fragment.kind === 'test')) {
-      // named by the @verifies of the comments at its head
-      const head = headAnnotations(content, 'verifies');
-      for (const { line, annotation: [, ids, invalid] } of head) {
-        annotations(path, line, 'verifies', ids);
-        if (invalid.length > 0) notIds(path, line, 'verifies', invalid);
+    // The annotations of the comments before the fragments; those of the head of a test file are among them when they are right before the first
+    const leading = new Set<number>();
+    for (const comment of scanned.fragments.flatMap((fragment) => fragment.leadingComments)) {
+      if (comment.style !== 'line') continue;
+      leading.add(comment.line);
+      for (const [tag, ids] of annotationsIn(comment)) annotations(path, comment.line, tag, ids);
+    }
+    const head = scanned.headComments.flatMap((comment) =>
+      annotationsIn(comment).flatMap((annotation) => (annotation[0] === 'verifies' ? [{ line: comment.line, annotation }] : [])),
+    );
+    for (const { line, annotation: [, ids, invalid] } of head) {
+      if (leading.has(line)) continue;
+      annotations(path, line, 'verifies', ids);
+      if (invalid.length > 0) notIds(path, line, 'verifies', invalid);
+    }
+    const units = scanned.fragments.filter((fragment) => fragment.kind === 'test');
+    if (units.length > 0) {
+      const named = new Set(units.flatMap((unit) => unit.leadingComments.map((comment) => comment.line)));
+      for (const line of new Set(head.map((entry) => entry.line))) {
+        if (!named.has(line)) error(`@verifies at the head of a test file is of the whole file only when the file has no test: write it right before a test (${path}:${line})`);
       }
+    } else if (role !== 'sources' && (head.length > 0 || scanned.language === 'shell')) {
+      // A test file without a test unit that names at its head what it verifies is one test: its statements are the test, and its declarations the
+      // helpers. A shell test file is one test in any case, as it often has no functions, and fails without the annotation
       const endLine = content.replace(/\r?\n$/, '').split('\n').length;
-      scanned.fragments = [{ line: 1, endLine, kind: 'test', name: '<file>', leadingComments: [], ...idsOfAnnotations(head.map(({ annotation }) => annotation)) }];
+      const ids = idsOfAnnotations(head.map(({ annotation }) => annotation));
+      scanned.fragments = [
+        { line: 1, endLine, kind: 'test', name: head.length > 0 ? path : '<file>', leadingComments: [], titles: 'shared', ...ids },
+        ...scanned.fragments.filter((fragment) => fragment.kind !== 'statement'),
+      ];
     }
     for (const line of fileLines) line.fragments += scanned.fragments.length;
     const testFile = role !== 'sources';
@@ -426,16 +501,16 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     // lines; they need no annotation of their own
     const owners =
       role === 'testSupport' ? itemsOf(fileLines) : [...new Set(scanned.fragments.flatMap((fragment) => (fragment.kind === 'test' ? fragment.verifies : [])))];
+    if (role === 'testSupport' && scanned.fragments.some((fragment) => fragment.kind !== 'test')) {
+      reaches('testSupport', owners, (id) => instanceIds.has(id), 'The helpers of the file of testSupport belong to', ` (${path}:1)`);
+    }
     for (const fragment of scanned.fragments) {
       const test = fragment.kind === 'test';
       if (fragment.implements.length + fragment.verifies.length > 0) annotated++;
-      for (const comment of fragment.leadingComments) {
-        if (comment.style !== 'line') continue;
-        for (const [tag, ids] of annotationsIn(comment)) annotations(path, comment.line, tag, ids);
-      }
       if (test) {
         count.tests++;
         if (fragment.verifies.length === 0) error(`The test "${fragment.name}" has no @verifies (${path}:${fragment.line})`);
+        reaches('tests', fragment.verifies, isVerifiable, `The test "${fragment.name}" verifies`, ` (${path}:${fragment.line})`);
       } else if (testFile) {
         count.helpers++;
         if (owners.length === 0) error(`The helper "${fragment.name}" of the tests belongs to no ID: no test of its file has @verifies (${path}:${fragment.line})`);
@@ -443,13 +518,18 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       } else {
         count.implementations++;
         if (fragment.implements.length === 0) error(`The ${fragment.kind} "${fragment.name}" has no @implements (${path}:${fragment.line})`);
-        trace(path, fragment.line, fragment.name, fragment.implements);
+        trace('sources', path, fragment.line, fragment.name, fragment.implements);
       }
     }
     for (const misplaced of scanned.misplacedAnnotations) {
       error(`@${misplaced.tag} in a ${misplaced.style} comment is not read: write it in a line comment (${path}:${misplaced.line})`);
     }
     for (const invalid of scanned.invalidAnnotations) notIds(path, invalid.line, invalid.tag, invalid.words);
+  }
+
+  // The files that are not the code of the project (taken from outside, read by the tests) are asked for nothing each: their line has to reach one
+  for (const { role, index, items, files } of lines) {
+    if (files > 0 && (role === 'vendored' || role === 'testData')) reaches(role, items, (id) => instanceIds.has(id), `The line ${role}[${index}] names`, '');
   }
 
   for (const glob of globs) {
@@ -518,6 +598,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
  * it and no pattern of `!` does. A file taken out has no role by the list, so it has to be in another role. `exclusions` match the files that
  * they take out. `line` is the line of a role of files that the list is of.
  */
+// @implements TRACE-21
 function globList(
   role: Role,
   patterns: string[],
@@ -535,6 +616,7 @@ function globList(
 }
 
 /** The lists of globs of the roles of the settings */
+// @implements TRACE-21
 function roleGlobLists(settings: SsotSettings): { globs: RoleGlob[]; exclusions: RoleGlob[]; line?: ItemLine }[] {
   return [
     ...(settings.fragments ?? []).flatMap((entry) => [
@@ -548,12 +630,14 @@ function roleGlobLists(settings: SsotSettings): { globs: RoleGlob[]; exclusions:
 }
 
 /** The test whether a path is in one of the lists of `generated`, by the rules of the inventory (the patterns of `!` included) */
+// @implements DOCS-4
 export function generatedMatcher(settings: SsotSettings): (path: string) => boolean {
   const globs = (settings.generated ?? []).flatMap((entry) => globList('generated', entry.files).globs);
   return (path) => globs.some((glob) => glob.matches(path));
 }
 
 /** The test whether a path is in the list of `docs`, by the rules of the inventory (the patterns of `!` included) */
+// @implements DOCS-3, DOCS-4
 export function docsMatcher(settings: SsotSettings): (path: string) => boolean {
   const { globs } = globList('docs', settings.docs ?? []);
   return (path) => globs.some((glob) => glob.matches(path));
@@ -565,9 +649,12 @@ export function docsMatcher(settings: SsotSettings): (path: string) => boolean {
  * `node_modules`, `dist` and `build`. A schema file that a Contract refers to with `$ref` (`<name>.schema.yaml`, `.yml` too) is a part of the
  * Contracts there.
  */
+// @implements TRACE-11
 const CONTRACT_FILE = /(^|\.)contract\.ya?ml$|\.schema\.ya?ml$/;
+// @implements TRACE-11
 const SKIPPED_CONTRACT_FOLDERS = new Set(['node_modules', 'dist', 'build']);
 
+// @implements TRACE-11
 function isContractFile(folder: string, path: string): boolean {
   const inside = folder === '' ? path : path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : undefined;
   if (inside === undefined) return false;
@@ -577,6 +664,7 @@ function isContractFile(folder: string, path: string): boolean {
 }
 
 /** The files that git tracks, relative to `rootDir` (submodules and symbolic links aside), or the message of the failure */
+// @implements TRACE-11
 export function trackedFiles(rootDir: string): string[] | string {
   let listing: string;
   try {
@@ -594,20 +682,13 @@ export function trackedFiles(rootDir: string): string[] | string {
   return [...files];
 }
 
-/** The language of a file: by its extension, and by its `#!` line only when it has none (then it is read) */
-function languageOf(path: string, read: (path: string) => string | undefined): FragmentLanguage | undefined {
-  if (extname(path) !== '') return detectLanguage(path, '');
-  const content = read(path);
-  return content === undefined ? undefined : detectLanguage(path, content);
-}
-
 /**
- * The annotations of `tag` in the comments at the head of a file that is one fragment (a file without declarations, a shell test file
- * without test functions): the lines before its first line of content, each blank, a `#` comment (the `#!` line too) or a one-line `<!-- -->`
- * comment; the XML declaration and the document type (`<?xml`, `<!DOCTYPE`) come before the comments of an XML file (a plist), so they are
- * passed over.
+ * The annotation `implements` in the comments at the head of a file of no fragment language, which is one fragment: the lines before its first line of
+ * content, each blank, a `#` comment (the `#!` line too) or a one-line `<!-- -->` comment; the XML declaration and the document type
+ * (`<?xml`, `<!DOCTYPE`) come before the comments of an XML file (a plist), so they are passed over.
  */
-function headAnnotations(content: string, wanted: 'implements' | 'verifies'): { line: number; annotation: Annotation }[] {
+// @implements TRACE-12
+function headAnnotations(content: string): { line: number; annotation: Annotation }[] {
   const found: { line: number; annotation: Annotation }[] = [];
   let start = 0;
   for (let line = 1; start <= content.length; line++) {
@@ -616,17 +697,18 @@ function headAnnotations(content: string, wanted: 'implements' | 'verifies'): { 
     start = end < 0 ? content.length + 1 : end + 1;
     let comment: string;
     if (text === '' || text.startsWith('<?xml') || text.startsWith('<!DOCTYPE')) continue;
-    if (text.startsWith('#')) comment = text.slice(1);
+    else if (text.startsWith('#')) comment = text.slice(1);
     else if (text.startsWith('<!--') && text.endsWith('-->')) comment = text.slice(4, -3);
     else break;
     for (const annotation of annotationsIn({ line, text: comment, style: 'line' })) {
-      if (annotation[0] === wanted) found.push({ line, annotation });
+      if (annotation[0] === 'implements') found.push({ line, annotation });
     }
   }
   return found;
 }
 
 /** The test whether a path is an output of `generate` of ssot.config.yaml: the output paths, a placeholder matching any value */
+// @implements TRACE-13
 function generateOutputs(rootDir: string, ssotRoot: string, config: SsotConfigFields): (path: string) => boolean {
   const outputs = (config.generate ?? []).map((binding) => {
     const full = projectPath(rootDir, resolve(ssotRoot, binding.output.replace(OUTPUT_PLACEHOLDER, '\0')));
@@ -639,6 +721,7 @@ function generateOutputs(rootDir: string, ssotRoot: string, config: SsotConfigFi
  * The sha256 that the registry of ssot-contracts lists for `path`, if one does: the registry is in the folder above the folder of the file
  * (the records are `<dir>/<file>`), and is itself a tracked, generated file.
  */
+// @implements TRACE-13
 function registeredHash(
   path: string,
   tracked: Set<string>,

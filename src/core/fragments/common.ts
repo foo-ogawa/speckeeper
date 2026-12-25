@@ -6,6 +6,7 @@
 import type { Fragment, LeadingComment } from './types.js';
 
 /** A comment of the source, with what decides whether it leads a fragment */
+// @implements FRAG-2
 export interface SourceComment extends LeadingComment {
   /** 1-based last line */
   endLine: number;
@@ -17,12 +18,14 @@ export interface SourceComment extends LeadingComment {
 }
 
 /** A part of the run before a fragment: a comment, or code that belongs to the fragment (an attribute) and does not end the run */
+// @implements FRAG-2
 export type LeadingPiece = { comment: SourceComment } | { line: number; endLine: number };
 
 /**
  * The comment `raw` (from its opening `//`, `/*` or `#` to its end) with its lines. `doc` matches the openings that make a comment of the
  * language a doc comment (each three characters long: `///`, `//!`, `/**`, `/*!`); the other comments are `block` (`/*`) or `line`.
  */
+// @implements FRAG-2
 export function sourceComment(raw: string, doc: RegExp | undefined, line: number, endLine: number, trailing: boolean): SourceComment {
   const isDoc = doc?.test(raw) ?? false;
   const block = raw.startsWith('/*');
@@ -39,6 +42,7 @@ export function sourceComment(raw: string, doc: RegExp | undefined, line: number
  * The text of a comment without its markers: `markerLength` characters at the start, and for a block comment the closing `*\/` and a
  * leading `*` on each line.
  */
+// @implements FRAG-2
 function commentText(raw: string, markerLength: number, block: boolean): string {
   if (!block) return raw.slice(markerLength).trim();
   const body = raw.slice(markerLength, raw.length >= markerLength + 2 && raw.endsWith('*/') ? -2 : undefined);
@@ -50,6 +54,7 @@ function commentText(raw: string, markerLength: number, block: boolean): string 
  * (in source order). A blank line ends the run, and so does a comment that trails the code before the pieces; the code pieces (attributes,
  * decorators) do not, and a comment that trails one of them belongs to it: it is not a leading comment and does not end the run.
  */
+// @implements FRAG-2
 export function leadingComments(pieces: readonly LeadingPiece[], line: number): LeadingComment[] {
   const comments: LeadingComment[] = [];
   let top = line;
@@ -67,6 +72,7 @@ export function leadingComments(pieces: readonly LeadingPiece[], line: number): 
 }
 
 /** True when the trailing comment `pieces[k]` trails a code piece: the last code piece before it ends on the line where it begins */
+// @implements FRAG-2
 function trailsCodePiece(pieces: readonly LeadingPiece[], k: number): boolean {
   const { line } = (pieces[k] as { comment: SourceComment }).comment;
   for (let j = k - 1; j >= 0; j--) {
@@ -77,6 +83,7 @@ function trailsCodePiece(pieces: readonly LeadingPiece[], k: number): boolean {
 }
 
 /** The tokens of a lexer that keeps the comments apart, with the matching brackets */
+// @implements FRAG-2
 export interface Lexed<T extends { line: number; endLine: number }> {
   tokens: T[];
   /** The index of the matching bracket of each `(` `[` `{` `)` `]` `}`, -1 for the other tokens */
@@ -90,6 +97,7 @@ export interface Lexed<T extends { line: number; endLine: number }> {
  * The comments that lead the item whose first token is `first` and whose code begins at the token `code`: the comments before `first` and
  * between the attributes `attributes` (the first and last token of each, in order) that lie between `first` and `code`.
  */
+// @implements FRAG-2
 export function tokenLeadingComments<T extends { line: number; endLine: number }>(
   lexed: Lexed<T>,
   first: number,
@@ -112,6 +120,7 @@ export function tokenLeadingComments<T extends { line: number; endLine: number }
  * Add the statement fragment `statement`: it joins the statement fragment before it (which then ends where it ends) when `run` says that
  * no other item lies between them, it has no leading comment, and no blank line lies between them.
  */
+// @implements FRAG-2
 export function pushStatement(fragments: Fragment[], statement: Fragment, run: boolean): void {
   const previous = fragments[fragments.length - 1];
   if (run && previous?.kind === 'statement' && statement.leadingComments.length === 0 && statement.line <= previous.endLine + 1) {
@@ -125,6 +134,7 @@ export function pushStatement(fragments: Fragment[], statement: Fragment, run: b
  * 1-based line of an offset, over the line starts collected once. A reader asks in source order, so the answer moves forward from the
  * previous one; an earlier offset is found by a binary search.
  */
+// @implements FRAG-2
 export function lineIndex(src: string): (offset: number) => number {
   const starts = [0];
   for (let i = 0; i < src.length; i++) if (src.charCodeAt(i) === 10) starts.push(i + 1);
@@ -146,19 +156,23 @@ export function lineIndex(src: string): (offset: number) => number {
 }
 
 /** The number of line breaks in `src` from `from` to `to` */
+// @implements FRAG-2
 export function lineBreaks(src: string, from: number, to: number): number {
   let count = 0;
   for (let k = from; k < to; k++) if (src.charCodeAt(k) === 10) count++;
   return count;
 }
 
+// @implements FRAG-2
 export const OPENING_BRACKETS = '([{';
+// @implements FRAG-2
 export const CLOSING_BRACKETS = ')]}';
 
 /**
  * The index of the matching bracket of each bracket token (`isPunct` tells the tokens whose text is punctuation), -1 for the other tokens.
  * A close without its open (a branch of a conditional that opens what another branch closes) is left unmatched.
  */
+// @implements FRAG-2
 export function matchBrackets<T extends { text: string }>(tokens: readonly T[], isPunct: (token: T) => boolean): Int32Array {
   const match = new Int32Array(tokens.length).fill(-1);
   const stack: number[] = [];
@@ -176,13 +190,17 @@ export function matchBrackets<T extends { text: string }>(tokens: readonly T[], 
 }
 
 /** The surrounding quotes of a quoted name or title removed (`'x'`, `"x"`); other text as it is */
+// @implements FRAG-2
 export function unquote(text: string): string {
   return text.replace(/^(['"])(.*)\1$/s, '$2');
 }
 
 /** The first character of a name (by its UTF-16 code): an ASCII letter, `_`, or any character beyond ASCII */
+// @implements FRAG-2
 export const isNameStart = (code: number): boolean => (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95 || code >= 128;
 /** A character of a name after the first: also a digit */
+// @implements FRAG-2
 export const isNamePart = (code: number): boolean => isNameStart(code) || isDigit(code);
 /** An ASCII digit (a code beyond the source, NaN, is none) */
+// @implements FRAG-2
 export const isDigit = (code: number): boolean => code >= 48 && code <= 57;

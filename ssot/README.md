@@ -15,7 +15,6 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 | `ssot/generated/` | Sections written by `generate`; the `ssot_output` embed (`embeds/ssot-output.ts`) places them into `docs/` | generated |
 | `docs/design/`, `docs/directory-entries.md`, `specs/` | Written by `generate` | generated |
 | `ssot.config.yaml` | Binds the Instance files to their Contracts and lists the files `generate` writes | hand |
-| `ssot/parity.md` | The record of the checks of `speckeeper lint`, `check` and `check --coverage` that the Contracts took over | hand |
 
 ## Commands
 

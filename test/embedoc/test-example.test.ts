@@ -47,6 +47,7 @@ describe('orders', () => {
 });
 `;
 
+// @verifies DOCS-7
 describe('test_example writes the lines of a region', () => {
   it('writes the region without its markers and the common indentation, in a code block of the language of the file', async () => {
     const path = file('orders.test.ts', ORDERS_TEST);
@@ -81,6 +82,7 @@ describe('test_example writes the lines of a region', () => {
   });
 });
 
+// @verifies DOCS-7
 describe('test_example fails the build of embedoc', () => {
   it.each([
     ['a region that does not exist', 'orders.test.ts', ORDERS_TEST, { region: 'advanced' }, 'the region does not exist'],

@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// @implements DOCS-7, DOCS-10
 const LANGUAGES: Record<string, string> = {
   '.ts': 'typescript', '.tsx': 'typescript', '.mts': 'typescript', '.cts': 'typescript',
   '.js': 'javascript', '.jsx': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
@@ -16,6 +17,7 @@ const LANGUAGES: Record<string, string> = {
 };
 
 /** The language name of a code block of the file, by its extension; `''` for an extension that has none */
+// @implements DOCS-7, DOCS-10
 export function languageOf(file: string): string {
   return LANGUAGES[path.extname(file).toLowerCase()] ?? '';
 }
@@ -24,6 +26,7 @@ export function languageOf(file: string): string {
  * The content of the file `file` that the marker of the embed `embed` in the document `document` names. Throws when the parameter is
  * missing or the file does not exist, which fails the build of embedoc.
  */
+// @implements DOCS-7, DOCS-10
 export function readProjectFile(embed: string, document: string, file: string | undefined): string {
   if (!file) {
     throw new Error(`${embed} in ${document}: the \`file\` parameter is required`);

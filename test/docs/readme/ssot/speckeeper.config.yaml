@@ -1,0 +1,16 @@
+# #region config
+# speckeeper.config.yaml
+ssot:
+  results:
+    - { file: build/results.json, tests: ['test/**/*.test.ts'] }
+  fragments:                       # 宣言・メソッド・試験の単位で読むソース
+    - sources: ['src/**', 'embeds/**']
+      tests: ['test/**/*.test.ts']
+  files:                           # 宣言のないファイル（YAML・Dockerfile・CI の workflow など）
+    - { files: ['.github/workflows/*.yml'], items: [DS-3] }
+    - { files: ['embedoc.config.yaml'], items: [DS-4] }
+  docs: ['docs/**/*.md']           # 本文を embedoc の差し込みだけで書く文書
+  values: true
+  coverage:
+    mode: results                  # markers: 注釈で数える / results: 成功した結果で数える
+# #endregion

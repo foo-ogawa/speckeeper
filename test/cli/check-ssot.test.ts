@@ -46,6 +46,7 @@ const SOURCES: Record<string, string> = {
 const report = (cases: string) => `<testsuites><testsuite name="s">${cases}</testsuite></testsuites>`;
 const PASSING = report(['FR_101 a', 'FR_102_01__b', 'test_FR_103', 'FR_104', 'FR_105'].map((n) => `<testcase name="${n}"/>`).join(''));
 
+// @verifies TRACE-22-01, IMPACT-705-01, FR-002-01, FR-007-01
 describe('CHECK-602: check and impact with the requirements of ssot.config.yaml', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -126,8 +127,39 @@ describe('CHECK-602: check and impact with the requirements of ssot.config.yaml'
     write('test/e.rs', '// @verifies FR-999, SHA-256 is text\n');
     const text = await check();
     expect(text).toContain('Annotation names the unknown ID "FR-999" (test/e.rs:1)');
-    expect(text).toContain('[FR-105] No test names the requirement');
+    expect(text).toContain('✗ [FR-105] No test names the requirement');
     expect(process.exitCode).toBe(1);
+  });
+
+  it('fails a requirement without a test, one without an implementation, and one without a test result, each for itself (before the change, each was a warning)', async () => {
+    const failures = async () => {
+      output.length = 0;
+      process.exitCode = undefined;
+      const text = await check();
+      expect(process.exitCode).toBe(1);
+      return text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim());
+    };
+    project({});
+    requirements();
+    write('test/e.rs', '// nothing\n');
+    expect(await failures()).toEqual(['✗ [FR-105] No test names the requirement']);
+    project({});
+    write('src/a.ts', '// nothing\n');
+    expect(await failures()).toEqual(['✗ [FR-101] No implementation names the requirement']);
+    project({ results: ['build/*.xml'] });
+    write('build/junit.xml', PASSING.replace(/<testcase name="[^"]*102_01__b"\/>/, ''));
+    expect(await failures()).toEqual(['✗ [FR-102] No test result names the requirement']);
+  });
+
+  it('asks a requirement whose criteria are all verified otherwise than by a test for no test, without fragments too', async () => {
+    project({});
+    requirements();
+    write('test/e.rs', '// nothing\n');
+    const inspected = { ...requirement('FR-105'), acceptanceCriteria: [{ id: 'FR-105-01', description: 'd', verificationMethod: 'inspection' }] };
+    write('fr.yaml', [...IDS.filter((id) => id !== 'FR-105').map((id) => requirement(id)), inspected].map((item) => stringify(item)).join('---\n'));
+    const text = await check();
+    expect(text).not.toContain('✗');
+    expect(process.exitCode).toBeUndefined();
   });
 
   it('impact lists the requirements that depend on the target and where annotations name them', async () => {

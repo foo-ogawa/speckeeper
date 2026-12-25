@@ -4,4 +4,5 @@
  */
 import packageJson from '../../package.json' with { type: 'json' };
 
+// @implements DEPLOYABILITY-012
 export const VERSION: string = packageJson.version;

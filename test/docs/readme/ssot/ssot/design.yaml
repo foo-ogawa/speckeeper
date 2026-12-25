@@ -1,0 +1,32 @@
+# #region design
+# ssot/design.yaml
+id: DS-1
+title: 合計を計算する関数
+statement: total は、明細の金額の一覧を受け取り、その和を返す。
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [ts] }
+# #endregion
+---
+id: DS-2
+title: 合計を計算する Go の関数
+statement: Total は、明細の金額の一覧を受け取り、その和を返す。
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [go] }
+---
+id: DS-3
+title: 変更ごとに検査を実行する
+statement: 変更の提案ごとに、CI で検査を実行する。
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [file] }
+---
+id: DS-4
+title: 合計の使い方を文書に書く
+statement: 合計の計算の使い方を、利用者向けの文書に書く。
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [doc] }
+values:
+  - { subject: total, property: default, value: 0 }

@@ -37,6 +37,7 @@ function configWith(constraints: ExternalConstraint<TableSpec>[]): DeepValidatio
 
 const piiSpec: TableSpec = { id: 'TBL-CUSTOMERS', classification: 'pii' };
 
+// @verifies CHECK-600-03
 describe('CHECK-600, CHECK-600-03: constraint check against the external SSOT', () => {
   it('CHECK-600-03 passes when the guardrail declared for the source is satisfied', () => {
     const result = runDeepValidation(
@@ -77,6 +78,7 @@ describe('CHECK-600, CHECK-600-03: constraint check against the external SSOT', 
   });
 });
 
+// @verifies CHECK-601-03
 describe('CHECK-601, CHECK-601-03: constraints are one of the three consistency categories', () => {
   it('CHECK-601-03 reports every declared constraint that the external object violates', () => {
     const columnLimit: ExternalConstraint<TableSpec> = {

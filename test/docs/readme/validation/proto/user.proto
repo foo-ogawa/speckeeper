@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+// The ID of the entity is the name of its message.
+message user {
+  int64 id = 1;
+  string email = 2;
+}

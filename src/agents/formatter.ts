@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import type { AgentTaskResult, AuditRunResult, AuditOptions } from "./types.js";
 
+// @implements LLM-1100
 export function computeExitCode(result: AuditRunResult, options: AuditOptions): number {
   if (result.status !== "success" || !result.data) return 1;
 
@@ -15,6 +16,7 @@ export function computeExitCode(result: AuditRunResult, options: AuditOptions): 
   return hasBlocking ? 10 : 0;
 }
 
+// @implements LLM-1100, LLM-1102
 export function formatResultText(result: AuditRunResult): string {
   if (result.status !== "success" || !result.data) {
     return result.errorMessage ?? `Task failed with status: ${result.status}`;
@@ -64,6 +66,7 @@ export function formatResultText(result: AuditRunResult): string {
   return lines.join("\n");
 }
 
+// @implements LLM-1100
 export function formatResultJson(result: AuditRunResult): string {
   if (!result.data) {
     return JSON.stringify({ error: result.errorMessage, status: result.status }, null, 2);
@@ -71,6 +74,7 @@ export function formatResultJson(result: AuditRunResult): string {
   return JSON.stringify(result.data, null, 2);
 }
 
+// @implements LLM-1100
 export function formatResultYaml(result: AuditRunResult): string {
   if (!result.data) {
     return `error: ${JSON.stringify(result.errorMessage)}\nstatus: ${result.status}`;
@@ -79,12 +83,14 @@ export function formatResultYaml(result: AuditRunResult): string {
 }
 
 /** The report in a --report-format: json, yaml or text */
+// @implements LLM-1100
 export function formatResult(result: AuditRunResult, format: string): string {
   if (format === "json") return formatResultJson(result);
   if (format === "yaml") return formatResultYaml(result);
   return formatResultText(result);
 }
 
+// @implements LLM-1100
 export async function writeOutput(content: string, outputPath?: string): Promise<void> {
   if (outputPath) {
     await writeFile(outputPath, content + "\n", "utf-8");
@@ -93,6 +99,7 @@ export async function writeOutput(content: string, outputPath?: string): Promise
   }
 }
 
+// @implements LLM-1100
 function severityIcon(severity: NonNullable<AgentTaskResult["findings"]>[number]["severity"]): string {
   switch (severity) {
     case "critical": return "✖";
@@ -102,11 +109,13 @@ function severityIcon(severity: NonNullable<AgentTaskResult["findings"]>[number]
   }
 }
 
+// @implements LLM-1100
 function indent(text: string, spaces = 2): string {
   const pad = " ".repeat(spaces);
   return text.split("\n").map((l) => pad + l).join("\n");
 }
 
+// @implements LLM-1100
 function toSimpleYaml(obj: unknown, depth = 0): string {
   const pad = "  ".repeat(depth);
   if (obj === null || obj === undefined) return `${pad}null`;

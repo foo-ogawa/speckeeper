@@ -33,6 +33,7 @@ const statement = (line: number, endLine = line, leading: Fragment['leadingComme
   line, endLine, kind: 'statement', name: '<statement>', leadingComments: leading,
 });
 
+// @verifies FRAG-2-01
 describe('sourceComment', () => {
   it('removes the markers and takes the style from the doc openings of the language', () => {
     const texts = ['// a', '/// b', '/** c\n * d\n */', '/* e */', '# f'].map((raw) => sourceComment(raw, DOC, 1, 1, false));
@@ -51,6 +52,7 @@ describe('sourceComment', () => {
   });
 });
 
+// @verifies FRAG-2-01
 describe('leadingComments', () => {
   it('takes the comments right before the fragment across the code between them, and ends at a blank line or a trailing comment', () => {
     expect(leadingComments([comment(1, 'a'), comment(2, 'b'), { line: 3, endLine: 3 }, comment(4, 'c')], 5).map((c) => c.text)).toEqual(['a', 'b', 'c']);
@@ -70,6 +72,7 @@ type Scanner = { scan(content: string, options: { test: boolean }): Fragment[] }
 /** The leading comments of each fragment, by name */
 const leadsOf = (scanner: Scanner, content: string) => scanner.scan(content, { test: false }).map((f) => [f.name, f.leadingComments.map((c) => c.text)]);
 
+// @verifies FRAG-2-01
 describe('the leading comments of every reader with attributes', () => {
   /** language, reader, the line before the code (`<?php`), the attribute, the declaration, the comment marker */
   const readers = async (): Promise<[string, Scanner, string, string, string, string][]> => {
@@ -105,6 +108,7 @@ describe('the leading comments of every reader with attributes', () => {
   });
 });
 
+// @verifies FRAG-2-01
 describe('pushStatement', () => {
   it('joins a statement to the one before it only when the run goes on, it has no leading comment and no blank line lies between', () => {
     const joined = [statement(1)];
@@ -155,6 +159,7 @@ describe('pushStatement', () => {
   });
 });
 
+// @verifies FRAG-2-01
 describe('lineIndex', () => {
   it('returns the 1-based line of an offset asked in order and out of order', () => {
     const lineOf = lineIndex('a\nbc\n\nd');
@@ -162,6 +167,7 @@ describe('lineIndex', () => {
   });
 });
 
+// @verifies FRAG-2-01
 describe('matchBrackets', () => {
   it('matches each bracket with its pair and leaves a close without its open, and a bracket that is not punctuation, unmatched', () => {
     const tokens = ['(', '[', ']', ')', '}', '{'].map((text) => ({ text, punct: true })).concat([{ text: '(', punct: false }]);

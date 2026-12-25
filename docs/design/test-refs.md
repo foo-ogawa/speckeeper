@@ -2,26 +2,26 @@
 
 | ID | Description | Framework | Requirements Count |
 |----|-------------|-----------|-------------------|
-| TEST-003 | Config file loading utility verification test | vitest | 1 |
+| TEST-003 | Config file loading utility verification test | vitest | 3 |
 | TEST-004 | File writing utility verification test | vitest | 1 |
 | TEST-018 | Model level configuration feature verification test | vitest | 1 |
 | TEST-019 | Project initialization feature verification test | vitest | 1 |
-| TEST-020 | Lint command verification test | vitest | 3 |
-| TEST-021 | Check command verification test | vitest | 4 |
+| TEST-020 | Lint command verification test | vitest | 4 |
+| TEST-021 | Check command verification test | vitest | 5 |
 | TEST-022 | Build command verification test | vitest | 2 |
 | TEST-023 | Impact command verification test | vitest | 1 |
 | TEST-024 | Drift command verification test | vitest | 1 |
 | TEST-025 | New command verification test | vitest | 1 |
 | TEST-026 | Scaffold integration verification test (mermaid parsing, class-based generation) | vitest | 1 |
-| TEST-027 | Global scanner and coverage checker verification test (OpenAPI, SQL DDL, relation coverage) | vitest | 15 |
+| TEST-027 | Global scanner and coverage checker verification test (OpenAPI, SQL DDL, relation coverage) | vitest | 17 |
 | TEST-028 | Core lint rule factory verification test | vitest | 5 |
 | TEST-029 | Core markdown exporter factory verification test | vitest | 1 |
 | TEST-030 | Core schema and edge-type relation schema verification test | vitest | 3 |
 | TEST-031 | YAML/JSON spec loader verification test | vitest | 3 |
 | TEST-032 | CLI config loading verification test | vitest | 4 |
-| TEST-033 | Insight provider verification test (spec relations to external edges) | vitest | 2 |
-| TEST-034 | Edge vocabulary verification test (verifiedBy / verifies categories) | vitest | 1 |
-| TEST-035 | Scaffold template registry verification test (base template resolution) | vitest | 1 |
+| TEST-033 | Insight provider verification test (spec relations to external edges) | vitest | 3 |
+| TEST-034 | Edge vocabulary verification test (verifiedBy / verifies categories) | vitest | 2 |
+| TEST-035 | Scaffold template registry verification test (base template resolution) | vitest | 2 |
 | TEST-036 | Scaffold model generator verification test (no checker generation) | vitest | 3 |
 | TEST-037 | Audit report formatting verification test | vitest | 1 |
 | TEST-038 | Impact explanation context builder verification test | vitest | 1 |
@@ -41,7 +41,7 @@
 | TEST-074 | External SSOT path configuration test | vitest | 1 |
 | TEST-060 | Model-integrated external SSOT check verification test (declared checkers and source path resolution) | vitest | 2 |
 | TEST-061 | CLI test traceability verification test (command coverage, TestRef linkage, definition consistency) | vitest | 3 |
-| TEST-062 | Repository invariant verification test (retired checker locations, TypeScript settings, suite wiring) | vitest | 5 |
+| TEST-062 | Repository invariant verification test (retired checker locations, TypeScript settings, suite wiring) | vitest | 6 |
 | TEST-063 | Insights command verification test (ExternalInsight JSON export) | vitest | 2 |
 | TEST-064 | Drift verification test over the machine-readable artifacts (specs/) | vitest | 1 |
 | TEST-080 | LLM-backed command verification test (prompt construction, --show-prompt, report format, proposed link schema) | vitest | 5 |
@@ -52,12 +52,12 @@
 | TEST-085 | Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches) | vitest | 6 |
 | TEST-086 | Check and impact with requirements written as SSOT Instances | vitest | 1 |
 | TEST-087 | Contracts of requirements and terms that the package ships | vitest | 1 |
-| TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 9 |
-| TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 14 |
-| TEST-090 | The languages of the files, the IDs of the fragments and the mark of a generated file | vitest | 4 |
-| TEST-091 | The lists of the annotations, the settings ssot and the requirements through the design items | vitest | 4 |
+| TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 11 |
+| TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 15 |
+| TEST-090 | The languages of the files, the IDs of the fragments and the mark of a generated file | vitest | 5 |
+| TEST-091 | The lists of the annotations, the settings ssot and the requirements through the design items | vitest | 6 |
 | TEST-092 | check: the coverage by language and the ties of the test results | vitest | 9 |
-| TEST-093 | check: values, documents and use cases of the SSOT | vitest | 5 |
+| TEST-093 | check: values, documents and use cases of the SSOT | vitest | 6 |
 | TEST-094 | The text outside the embedoc marker blocks | vitest | 1 |
 | TEST-095 | The embed ssot_text of embedoc | vitest | 2 |
 | TEST-096 | review: the context ssot-trace | vitest | 2 |
@@ -70,11 +70,28 @@
 | TEST-103 | The fragments of PHP | vitest | 1 |
 | TEST-104 | The fragments of Swift | vitest | 1 |
 | TEST-105 | The fragments of C | vitest | 1 |
-| TEST-106 | The 0.22.0 checks added after the first record: the helpers of the tests, @implements of a requirement, the acceptance criteria apart, the implementation marks of md, the closed schemas and the fields of the config | vitest | 2 |
-| TEST-107 | The acceptance criteria apart from the items | vitest | 1 |
+| TEST-106 | The 0.22.0 checks added after the first record: the helpers of the tests, @implements of a requirement, the acceptance criteria apart, the implementation marks of md, the closed schemas and the fields of the config | vitest | 3 |
+| TEST-107 | The acceptance criteria apart from the items | vitest | 6 |
 | TEST-108 | The implementation marks of md | vitest | 1 |
 | TEST-109 | A field that the Contract of an item does not declare | vitest | 1 |
-| TEST-110 | The fields of the top level of the config | vitest | 1 |
+| TEST-110 | The fields of the config that are not known, outside ssot | vitest | 1 |
+| TEST-111 | The annotation source of the global scan | vitest | 1 |
+| TEST-112 | The flowchart that scaffold reads | vitest | 1 |
+| TEST-113 | The form of the spec data that scaffold writes | vitest | 1 |
+| TEST-114 | The bundle of the CLI in a folder without the optional packages | vitest | 2 |
+| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 1 |
+| TEST-116 | The records of the violations and the generated files of the design of speckeeper | vitest | 1 |
+| TEST-117 | The examples of the README | vitest | 1 |
+| TEST-118 | The embed test_example | vitest | 1 |
+| TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 2 |
+| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 3 |
+| TEST-121 | The update of the lockfiles for npm audit | vitest | 1 |
+| TEST-122 | The expansion of a path pattern | vitest | 1 |
+| TEST-123 | The shared vocabulary of the package entry | vitest | 1 |
+| TEST-124 | The embeds that write a file into a document | vitest | 2 |
+| TEST-125 | The embeds of the API and of the commands | vitest | 2 |
+| TEST-126 | The names that the entries of the package keep, and the results of the relation functions | vitest | 1 |
+| TEST-127 | The file and the line of a spec in the output of lint and check | vitest | 1 |
 
 ---
 
@@ -89,12 +106,16 @@
 ### Verified Requirements
 
 - USABILITY-002
+- CONFIG-2
+- CONFIG-3
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | USABILITY-002-01 | `default config|no config file` | Default config test |
+| CONFIG-2-01 | `the folder the paths of a config are relative to` | - |
+| CONFIG-3-01 | `loadConfig rejects a config that exists but cannot be loaded` | - |
 
 ---
 
@@ -137,6 +158,7 @@
 | COMMON-104-08 | `COMMON-104-08.*modelLevel configuration` | modelLevel setting test |
 | COMMON-104-08 | `COMMON-104-08 reports a relation whose target level the modelLevel of the models does not allow` | The modelLevel of the models drives lint's relation level check |
 | COMMON-104-09 | `COMMON-104-09.*level.*property` | level property retrieval test |
+| COMMON-104-01 | `COMMON-104-08: Can set modelLevel to L0 on model class` | - |
 
 ---
 
@@ -185,6 +207,7 @@
 - LINT-400
 - LINT-401
 - LINT-402
+- TRANSPARENCY-007
 
 ### Implemented Command
 
@@ -200,6 +223,9 @@
 | LINT-401-03 | `LINT-401-03.*exits.*code 1.*error message` | Ref-exists error triggers exit and output |
 | LINT-402-01 | `LINT-402-01.*lintAll.*outputs warning` | Warnings output without exit |
 | LINT-402-03 | `LINT-402-03.*rule ID, message, and target ID` | Lint output carries the rule ID, message, and target ID |
+| LINT-403-01 | `lint --format github writes one workflow command a finding` | - |
+| TRANSPARENCY-007-02 | `TRANSPARENCY-007-02 lint names the file and the line of a spec that a YAML file holds` | - |
+| TRANSPARENCY-007-03 | `TRANSPARENCY-007-03 lint names the field of a spec written in TypeScript, which has no file` | - |
 
 ---
 
@@ -216,6 +242,7 @@
 - CHECK-602
 - CHECK-603
 - CHECK-604
+- TRANSPARENCY-007
 
 ### Implemented Command
 
@@ -232,6 +259,7 @@
 | CHECK-603-04 | `CHECK-602-01.*check runs external SSOT consistency check for all models` | Models carrying an externalChecker are detected and run |
 | CHECK-604-01 | `runs coverage checks when --coverage option is specified` | --coverage runs the coverage verification |
 | CHECK-604-03 | `runs coverage checks when --coverage option is specified` | Models carrying a coverageChecker are detected and run |
+| TRANSPARENCY-007-03 | `TRANSPARENCY-007-03 check prints the field that the message does not name, and the file of the spec` | - |
 
 ---
 
@@ -282,6 +310,8 @@
 | IMPACT-700-01 | `IMPACT-700-01.*target info.*analysis phase` | Reaches analysis phase for valid ID |
 | IMPACT-700-03 | `IMPACT-700-03.*depth value.*--depth` | Outputs depth from --depth option |
 | IMPACT-700-04 | `IMPACT-700-04.*impacted specs, components, and documents` | Output lists the impacted specs with their model type and depth |
+| IMPACT-701-03 | `IMPACT-701-03 follows relations in both directions by default` | - |
+| FR-018-01 | `FR-018-01 lists the code and the tests of a requirement` | - |
 
 ---
 
@@ -329,7 +359,8 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| COMMON-104-01 | `COMMON-104-01.*model types the config registers` | Element types are the models the config registers |
+| COMMON-104-06 | `COMMON-104-01.*model types the config registers` | Element types are the models the config registers |
+| COMMON-112-01 | `the ID follows the model prefix and the existing elements` | - |
 
 ---
 
@@ -382,6 +413,8 @@
 - CHECK-1013
 - CHECK-1015
 - CHECK-1016
+- CHECK-607
+- CHECK-608
 
 ### Test Case Patterns
 
@@ -394,7 +427,7 @@
 | CHECK-601-02 | `warns on narrower type` | Type category of the consistency check |
 | CHECK-604-04 | `computes coverage from relations` | Coverage rate calculation |
 | CHECK-604-05 | `computes coverage from relations` | Uncovered items are listed |
-| CHECK-1001-01 | `scans OpenAPI source and returns matches` | YAML OpenAPI file is parsed |
+| CHECK-1001-01 | `finds spec ID via operationId` | YAML OpenAPI file is parsed |
 | CHECK-1001-02 | `parses JSON format OpenAPI file` | JSON OpenAPI file is parsed |
 | CHECK-1002-01 | `finds spec ID via operationId` | Spec ID resolved through operationId |
 | CHECK-1002-02 | `finds spec ID via path segment` | Spec ID resolved through a path segment |
@@ -417,6 +450,8 @@
 | CHECK-1015-01 | `falls back to regex parsing when node-sql-parser rejects the file` | Regex fallback runs when the SQL parser fails |
 | CHECK-1016-01 | `scans OpenAPI source and returns matches` | OpenAPI checker runs file, parse, verify |
 | CHECK-1016-02 | `scans DDL source and returns matches` | SQL checker runs file, parse, verify |
+| CHECK-607-01 | `transitively covers target when all sources are covered` | - |
+| CHECK-608-01 | `matches DDL table via lookup key instead of spec ID` | - |
 
 ---
 
@@ -440,7 +475,10 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | COMMON-101-02 | `supports custom pattern` | ID convention is enforced by a configurable pattern |
-| COMMON-107-01 | `combines factory and custom rules in one array` | Core provides the generic lint rule factories |
+| COMMON-107-01 | `returns true when field is empty string` | - |
+| COMMON-107-01 | `returns true when array is empty` | - |
+| COMMON-107-01 | `returns false for valid ID FR-001` | - |
+| COMMON-107-01 | `returns true when a child does not follow parent ID` | Core provides the generic lint rule factories |
 | COMMON-107-06 | `only custom rule triggers on spec that passes factory rules` | Custom rules coexist with the core factories |
 | LINT-400-02 | `factory and custom rules detect violations independently` | Model-specific custom lint rules execute |
 | LINT-401-02 | `returns true for invalid ID FR-1` | ID convention violation is detected |
@@ -538,6 +576,9 @@
 | EXTENSIBILITY-004-03 | `loads the project scaffolded by init` | Models registered in the config become command targets |
 | EXTENSIBILITY-005-01 | `loads the project scaffolded by init, whose config imports the design modules` | TypeScript DSL input is loaded |
 | COMPATIBILITY-009-01 | `applies a config written with defineConfig imported from the package entry` | Package entry is consumed through an import statement |
+| CONFIG-2-01 | `a command run in a folder below the config file` | - |
+| CONFIG-3-01 | `fails without a success line when the config has a syntax error` | - |
+| LINT-403-01 | `writes the whole -f json report into a pipe when lint fails` | - |
 
 ---
 
@@ -552,13 +593,14 @@
 
 - IMPACT-700
 - IMPACT-701
+- IMPACT-704
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | IMPACT-700-02 | `converts spec relations to ExternalEdge with spec_relation evidence` | Relations between models are tracked as associations |
-| IMPACT-701-03 | `filters edges by changedFiles` | Relations feed the impact analysis graph |
+| IMPACT-704-01 | `filters edges by changedFiles` | Relations feed the impact analysis graph |
 
 ---
 
@@ -572,6 +614,7 @@
 ### Verified Requirements
 
 - IMPACT-702
+- COMMON-109
 
 ### Test Case Patterns
 
@@ -582,6 +625,7 @@
 | IMPACT-702-02 | `IMPACT-702-02 resolves verifies from test code to implementation code` | verifies carries the test to implementation direction |
 | IMPACT-702-04 | `IMPACT-702-04 resolves both an implements and a verifiedBy edge of one source node` | One source node carries both edges and each is resolved on its own |
 | IMPACT-702-05 | `contains verifies as external category` | verifies is traceability only, not a checker target |
+| COMMON-109-01 | `falls back to relatedTo for unknown label on speckeeper edge` | - |
 
 ---
 
@@ -595,6 +639,7 @@
 ### Verified Requirements
 
 - COMMON-106
+- COMMON-110
 
 ### Test Case Patterns
 
@@ -604,6 +649,7 @@
 | COMMON-106-06 | `resolves unknown class to base template` | No fixed node ID to template mapping remains |
 | COMMON-106-07 | `resolves logical-entity class to base with correct names` | Level, name and filename are derived, not registered |
 | COMMON-106-09 | `resolves any class to base template with correct name derivation` | Only the base template remains |
+| COMMON-110-01 | `subgraph level inference` | - |
 
 ---
 
@@ -825,6 +871,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | CHECK-602-02 | `CHECK-602-02 scans only the OpenAPI source when the type is openapi` | The type argument narrows the scanned sources to that type |
+| CHECK-607-02 | `check --coverage fails when it measures nothing or too little` | - |
 
 ---
 
@@ -1060,6 +1107,7 @@
 - TESTABILITY-015
 - PORTABILITY-002
 - PORTABILITY-003
+- TESTABILITY-018
 
 ### Test Case Patterns
 
@@ -1092,6 +1140,12 @@
 ### Implemented Command
 
 - CMD-INSIGHTS
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| IMPACT-704-01 | `outputs ExternalInsight JSON to stdout` | - |
 
 ---
 
@@ -1145,6 +1199,8 @@
 | LLM-1211-01 | `LLM-1211-01 --log-file reaches the runtime from the command line` | The progress log option reaches the runtime |
 | LLM-1103-01 | `LLM-1103-01 narrows the prompt to the specs named on the command line` | Only the named specs reach the prompt |
 | LLM-1103-03 | `LLM-1103-03 propose-acceptance-criteria --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
+| LLM-1105-01 | `the LLM commands end a configuration error with the exit 2 the contract declares` | - |
+| LLM-1106-01 | `a task whose input is all in its prompt gets no tool` | - |
 
 ---
 
@@ -1203,7 +1259,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | REVIEW-1210-01 | `REVIEW-1210-01 writes and reads an absolute --emit directory where it points, not under the project` | writes and reads an absolute --emit directory where it points, not under the project |
-| REVIEW-1210-01 | `REVIEW-1210-01 reads a relative ingest directory from the project root, as --emit writes it` | reads a relative ingest directory from the project root, as --emit writes it |
+| REVIEW-1210-01 | `REVIEW-1210-01 reads a relative ingest directory from the working directory, as --emit writes it` | reads a relative ingest directory from the working directory, as --emit writes it |
 | REVIEW-1203-04 | `REVIEW-1203-04 records the cached input too, and --dry-run estimates from the whole usage` | records the cached input too, and --dry-run estimates from the whole usage |
 | REVIEW-1206-02 | `REVIEW-1206-02 estimates a check without records from the text, counting a non-ASCII character as a token, and says so` | estimates a check without records from the text, counting a non-ASCII character as a token, and says so |
 | REVIEW-1204-04 | `REVIEW-1204-04 finds an expired login before judging, says how to log in again, and skips` | finds an expired login before judging, says how to log in again, and skips |
@@ -1260,7 +1316,6 @@
 | REVIEW-1209-02 | `REVIEW-1209-02 lets the gate severities be error, warning or off` | lets the gate severities be error, warning or off |
 | REVIEW-1209-03 | `REVIEW-1209-03 warns on records whose check or target is gone, and review --prune removes them` | warns on records whose check or target is gone, and review --prune removes them |
 | REVIEW-1209-04 | `REVIEW-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn` | judgeChange ignore, warning and stale treat a record judged by another model in turn |
-| REVIEW-1209-01 | `REVIEW-1209-01 lists the review rule IDs among the common lint items` | lists the review rule IDs among the common lint items |
 | REVIEW-1210-01 | `REVIEW-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current` | records a result for the current packet and rejects one whose packet hash is no longer current |
 | REVIEW-1212-01 | `REVIEW-1212-01 replaces the hashes, keeps the findings, and records the change without a personal identity` | replaces the hashes, keeps the findings, and records the change without a personal identity |
 | REVIEW-1212-02 | `REVIEW-1212-02 needs --reason and leaves targets without a record alone` | needs --reason and leaves targets without a record alone |
@@ -1284,6 +1339,7 @@
 |------------------------|---------|-------------|
 | TESTABILITY-014-02 | `TESTABILITY-014-02 .* rejects a value it does not declare with the input-error exit` | Every value the contract restricts is rejected outside its declaration |
 | TESTABILITY-014-02 | `TESTABILITY-014-02 .* ends with (exit 1|the input-error exit 2)` | The CLI ends an undeclared value with the contract's input-error exit |
+| COMMON-113-01 | `options the contract does not declare` | - |
 
 ---
 
@@ -1328,12 +1384,13 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | COMMON-104-02 | `COMMON-104-02 reports a violation as an error` | lint validates TypeScript specs against the model schema |
-| LINT-400-01 | `LINT-400-01 lint says so on stderr` | lint notes registered models without any spec |
+| LINT-404-01 | `LINT-400-01 lint says so on stderr` | lint notes registered models without any spec |
 | CHECK-602-01 | `CHECK-602-01 check still scans the sources` | check scans the sources without any spec |
-| CHECK-604-01 | `CHECK-604-01 fails a threshold of 100` | The coverage threshold is compared with the unrounded rate |
+| CHECK-607-02 | `CHECK-604-01 fails a threshold of 100` | The coverage threshold is compared with the unrounded rate |
 | CHECK-1004-02 | `CHECK-1004-02 warns when the path has another method only` | Method mismatch of a match without an operation |
 | CHECK-1005-01 | `CHECK-1005-01 does nothing for a mapping with no method` | A mapping that opts into no check evaluates nothing |
 | CHECK-1005-02 | `CHECK-1005-02 validates the operation the mapping names` | Response property check of a match without an operation |
+| CHECK-608-01 | `specs that share a lookup key` | - |
 
 ---
 
@@ -1347,6 +1404,14 @@
 ### Verified Requirements
 
 - CHECK-602
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-22-01 | `ties the requirements to the annotations of five languages and to a JUnit report` | - |
+| IMPACT-705-01 | `impact lists the requirements that depend on the target and where annotations name them` | - |
+| FR-002-01 | `impact lists the requirements that depend on the target and where annotations name them` | - |
 
 ---
 
@@ -1382,6 +1447,8 @@
 - TYPE-7
 - TYPE-8
 - TYPE-9
+- TYPE-12
+- COVER-12
 
 ### Test Case Patterns
 
@@ -1397,6 +1464,12 @@
 | TYPE-7-01 | `a note whose target is not in the` | - |
 | TYPE-8-01 | `an explanation describes every kind of item that it may name` | - |
 | TYPE-9-01 | `a design item without appliesTo` | - |
+| TYPE-12-01 | `a use case and a term need only their meaningful fields` | - |
+| COVER-12-02 | `passes the evidence of an acceptance criterion: paths and IDs` | - |
+| FR-003-01 | `a note whose target is not in the` | - |
+| FR-003-01 | `a design item that satisfies an ID that no Instance has` | - |
+| FR-029-01 | `a requirement whose basis holds no decision` | - |
+| FR-029-03 | `fails for a design item in the file of the requirements` | - |
 
 ---
 
@@ -1424,6 +1497,7 @@
 - TRACE-14
 - TRACE-15
 - TRACE-16
+- TRACE-21
 
 ### Test Case Patterns
 
@@ -1438,6 +1512,7 @@
 | TRACE-9-01 | `fails for a test without @verifies` | - |
 | TRACE-9-02 | `a shell test file without test functions is one test` | - |
 | TRACE-10-01 | `fails the fragments that reach no requirement with requireRequirementTrace` | - |
+| TRACE-10-02 | `fails them by default, and only counts them with a reason` | - |
 | TRACE-11-01 | `outside every glob, and passes over others` | - |
 | TRACE-11-02 | `passes over the Contract files and the schema files` | - |
 | TRACE-12-01 | `fails for files on a file of a fragment language` | - |
@@ -1446,6 +1521,16 @@
 | TRACE-15-01 | `passes, and counts the fragments by language and by trace` | - |
 | TRACE-15-02 | `counts apart the fragments whose requirements are all unconfirmed` | - |
 | TRACE-16-01 | `counts no requirement in a state when each is confirmed, decided and satisfied` | - |
+| TRACE-21-01 | `fails for a file that globs of two roles select` | - |
+| FR-001-01 | `passes for @verifies of a design item, a decision, a requirement and acceptance criteria of both` | - |
+| FR-001-01 | `fails for @verifies of %s, an item of %s` | - |
+| FR-001-02 | `fails for an ID of two Instances of different Contracts` | - |
+| FR-007-01 | `passes for @implements of a requirement, and counts the fragment as reaching it` | - |
+| FR-008-01 | `fails once for an unknown ID` | - |
+| FR-011-01 | `fails the fragments that reach no requirement with requireRequirementTrace` | - |
+| FR-011-02 | `counts a design item derived from a record or the implementation that satisfies a requirement as reaching a requirement` | - |
+| FR-012-01 | `passes for @implements of a requirement, and counts the fragment as reaching it` | - |
+| FR-017-01 | `fails for a test without @verifies` | - |
 
 ---
 
@@ -1463,6 +1548,7 @@
 - TRACE-13
 - FRAG-1
 - COVER-7
+- FRAG-3
 
 ### Test Case Patterns
 
@@ -1472,6 +1558,7 @@
 | TRACE-13-02 | `the mark of a generated file` | - |
 | FRAG-1-01 | `the language of a file` | - |
 | COVER-7-01 | `the language of @verifies` | - |
+| FRAG-3-02 | `the calls of shared tests in a TypeScript test file` | - |
 
 ---
 
@@ -1488,7 +1575,9 @@
 - TRACE-3
 - TRACE-5
 - TRACE-7
+- TRACE-10
 - COVER-9
+- CONFIG-1
 
 ### Test Case Patterns
 
@@ -1497,7 +1586,9 @@
 | TRACE-3-02 | `the list of an annotation` | - |
 | TRACE-5-02 | `fails for an unknown ID after a space` | - |
 | TRACE-7-01 | `fails for a word that is no ID` | - |
+| TRACE-10-03 | `takes requireRequirementTrace as true, or as not enforced with a reason` | - |
 | COVER-9-01 | `the requirements implemented and tested through the design items` | - |
+| CONFIG-1-01 | `the form of the settings ssot` | - |
 
 ---
 
@@ -1534,6 +1625,10 @@
 | COVER-6-01 | `targets, generated files and languageNames` | - |
 | COVER-7-01 | `fails a mark whose parentheses name no language` | - |
 | COVER-8-01 | `fails a kind whose binding is there and selects no Instance` | - |
+| FR-009-01 | `fails a requirement that no design item satisfies` | - |
+| FR-009-02 | `gives the number and the ratio of all requirements that have code, and that have a test` | - |
+| FR-009-03 | `negative control: fails the requirement in the language of its fragment without a test there` | - |
+| NFR-002-01 | `fails for a name that ties to two fragments of the file of the result` | - |
 
 ---
 
@@ -1552,6 +1647,7 @@
 - DOCS-3
 - DOCS-4
 - DOCS-5
+- TRACE-20
 
 ### Test Case Patterns
 
@@ -1562,6 +1658,8 @@
 | DOCS-3-01 | `fails for a line outside the marker blocks` | - |
 | DOCS-4-01 | `takes the documents of a pattern of ! out of the check` | - |
 | DOCS-5-01 | `fails for an unknown comment style of embedoc` | - |
+| TRACE-20-01 | `fails for a requirement that names no use case in satisfiesTargets` | - |
+| FR-005-05 | `takes the documents of a pattern of ! out of the check` | - |
 
 ---
 
@@ -1604,6 +1702,7 @@
 |------------------------|---------|-------------|
 | DOCS-1-01 | `ssot_text writes a text field of an Instance` | - |
 | DOCS-2-01 | `ssot_text fails the build of embedoc` | - |
+| FR-005-02 | `embedoc build writes the changed text of an item into the document that names it` | - |
 
 ---
 
@@ -1626,6 +1725,7 @@
 |------------------------|---------|-------------|
 | REVIEW-1214-01 | `holds the item, its fragment and its test` | - |
 | REVIEW-1215-01 | `takes the record as stale after a change of the text of the fragment of the item` | - |
+| FR-016-02 | `names the block of code or test that changed and the requirement that its item satisfies` | - |
 
 ---
 
@@ -1666,6 +1766,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | FRAG-3-01 | `returns the outermost describe, it and test calls as tests` | - |
+| FRAG-3-03 | `tells how the titles of the results of a test differ from its name` | - |
 
 ---
 
@@ -1821,6 +1922,7 @@
 
 - TRACE-18
 - TRACE-19
+- TRACE-9
 
 ### Test Case Patterns
 
@@ -1828,6 +1930,8 @@
 |------------------------|---------|-------------|
 | TRACE-18-01 | `the helpers of a test file belong to the IDs that its tests verify` | - |
 | TRACE-19-01 | `passes for @implements of a requirement, and counts the fragment as reaching it` | - |
+| TRACE-18-02 | `the files of testSupport that the globs of tests select too` | - |
+| TRACE-9-03 | `a test file of any language without a test unit is one test, by the annotation at its head` | - |
 
 ---
 
@@ -1842,12 +1946,27 @@
 ### Verified Requirements
 
 - COVER-10
+- COVER-11
+- COVER-12
+- COVER-13
+- COVER-5
+- COVER-9
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
+| COVER-9-02 | `the results of each requirement, by the tests that they tie to` | - |
 | COVER-10-01 | `the acceptance criteria, a check apart from the items` | - |
+| COVER-5-02 | `a call of tests that another file holds, with @verifies` | - |
+| COVER-5-03 | `the results of a test of .each` | - |
+| COVER-13-01 | `the ratios of the requirements` | - |
+| COVER-5-06 | `a test with a failed or skipped result fails the check, once` | - |
+| COVER-5-07 | `a failed or skipped result that ties to no test, beside tests with @verifies whose titles are no strings` | - |
+| COVER-5-05 | `results that would pass, or fail, a test that they are not of` | - |
+| COVER-5-04 | `a test file without a test unit, one test by the annotation at its head` | - |
+| COVER-11-01 | `does not ask for a test of a design item whose only acceptance criterion is verified by` | - |
+| COVER-12-01 | `counts apart the items verified by a test, otherwise with a record, and not yet` | - |
 
 ---
 
@@ -1891,7 +2010,7 @@
 
 ---
 
-## TEST-110: The fields of the top level of the config
+## TEST-110: The fields of the config that are not known, outside ssot
 
 ### Test Source
 
@@ -1907,6 +2026,326 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| CONFIG-1-01 | `the fields of the top level of the config` | - |
+| CONFIG-1-01 | `leaves every command as it is without the unknown fields of` | - |
+
+---
+
+## TEST-111: The annotation source of the global scan
+
+### Test Source
+
+- **Path**: `test/unit/annotation-checker.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- CHECK-606
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| CHECK-606-01 | `detects annotations in different comment styles` | - |
+
+---
+
+## TEST-112: The flowchart that scaffold reads
+
+### Test Source
+
+- **Path**: `test/scaffold/mermaid-parser.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- COMMON-108
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| COMMON-108-01 | `assigns labels from later occurrences when first has none` | - |
+
+---
+
+## TEST-113: The form of the spec data that scaffold writes
+
+### Test Source
+
+- **Path**: `test/scaffold/yaml-format.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- COMMON-111
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| COMMON-111-01 | `generates YAML spec files and loadYamlDir index` | - |
+
+---
+
+## TEST-114: The bundle of the CLI in a folder without the optional packages
+
+### Test Source
+
+- **Path**: `test/bundle/isolation.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DEPLOYABILITY-011
+- LLM-1211
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| DEPLOYABILITY-011-01 | `starts without @aaac/runtime installed` | - |
+| LLM-1211-02 | `LLM-1211-02 an LLM command exits 11` | - |
+
+---
+
+## TEST-115: The design of speckeeper checked by ssot-contracts
+
+### Test Source
+
+- **Path**: `test/ssot/ssot-contracts.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- SSOT-1301
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| SSOT-1301-01 | `the design of this repository passes` | - |
+
+---
+
+## TEST-116: The records of the violations and the generated files of the design of speckeeper
+
+### Test Source
+
+- **Path**: `test/ssot/ssot-baseline.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- SSOT-1301
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| SSOT-1301-02 | `baseline of the self-check` | - |
+
+---
+
+## TEST-117: The examples of the README
+
+### Test Source
+
+- **Path**: `test/docs/readme.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-7
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FR-005-01 | `passes the check of the fragments, the documents, the values and the coverage` | - |
+| DOCS-7-01 | `the examples of the SSOT of the README` | - |
+
+---
+
+## TEST-118: The embed test_example
+
+### Test Source
+
+- **Path**: `test/embedoc/test-example.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-7
+
+---
+
+## TEST-119: The records of the review as the fingerprints of the requirements, their code and their tests
+
+### Test Source
+
+- **Path**: `test/review/fingerprints.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- REVIEW-1215
+- REVIEW-1212
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FR-014-01 | `fails after a change of %s of a requirement, until the record is updated` | - |
+| FR-014-02 | `passes while nothing changed: the fingerprints are the same each time` | - |
+| FR-015-01 | `fails after a change of %s of a requirement, until the record is updated` | - |
+| FR-016-03 | `fails after a change of %s of a requirement, until the record is updated` | - |
+| FR-017-02 | `fails after a change of %s of a requirement, until the record is updated` | - |
+| CR-002-01 | `leaves the files of the requirements as they are` | - |
+| CR-002-02 | `names the side that changed, after a change of %s only` | - |
+
+---
+
+## TEST-120: The npm package, and the checks and the templates generated from the contracts
+
+### Test Source
+
+- **Path**: `test/design/package.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DEPLOYABILITY-010
+- CHECK-1018
+- BUILD-303
+
+---
+
+## TEST-121: The update of the lockfiles for npm audit
+
+### Test Source
+
+- **Path**: `test/design/audit-remediation.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DEPLOYABILITY-013
+
+---
+
+## TEST-122: The expansion of a path pattern
+
+### Test Source
+
+- **Path**: `test/utils/glob.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- PORTABILITY-004
+
+---
+
+## TEST-123: The shared vocabulary of the package entry
+
+### Test Source
+
+- **Path**: `test/core/vocabulary.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- COMMON-114
+
+---
+
+## TEST-124: The embeds that write a file into a document
+
+### Test Source
+
+- **Path**: `test/embedoc/file-embeds.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-9
+- DOCS-10
+
+---
+
+## TEST-125: The embeds of the API and of the commands
+
+### Test Source
+
+- **Path**: `test/docs/embeds.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-6
+- DOCS-11
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| DOCS-6-01 | `the API of a module from its types and comments` | - |
+| DOCS-11-01 | `the commands from their specifications` | - |
+
+---
+
+## TEST-126: The names that the entries of the package keep, and the results of the relation functions
+
+### Test Source
+
+- **Path**: `test/core/public-names.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- COMPATIBILITY-010
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| COMPATIBILITY-010-01 | `COMPATIBILITY-010-01: the names that 0.21.1 exported` | - |
+| COMPATIBILITY-010-02 | `COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS` | - |
+
+---
+
+## TEST-127: The file and the line of a spec in the output of lint and check
+
+### Test Source
+
+- **Path**: `test/cli/spec-files.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRANSPARENCY-007
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRANSPARENCY-007-02 | `TRANSPARENCY-007-02 finds every spec of a large file without reading its lines again for each` | - |
 
 ---

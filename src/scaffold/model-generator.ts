@@ -14,6 +14,7 @@ import { resolveModelTemplate } from './template-registry.js';
 import { createRenderersSync } from './generated/renderers.js';
 import { isCheckEdge } from './edge-vocabulary.js';
 
+// @implements COMMON-106, BUILD-303
 const renderers = createRenderersSync();
 
 // ---------------------------------------------------------------------------
@@ -26,6 +27,7 @@ const renderers = createRenderersSync();
  * `implements` and `verifiedBy` are the check-category labels, so they are the
  * edges that tell the author which external SSOT to bind a checker against.
  */
+// @implements IMPACT-703
 function collectCheckerBindings(
   outgoingEdges: ResolvedEdge[],
   allNodes?: Map<string, MermaidNode>,
@@ -45,6 +47,7 @@ function collectCheckerBindings(
 /**
  * Generate _models/*.ts file for a single speckeeper-managed node.
  */
+// @implements COMMON-106, CHECK-605
 export function generateModelFile(
   node: MermaidNode,
   _incomingEdges: ResolvedEdge[],
@@ -72,6 +75,7 @@ export function generateModelFile(
 /**
  * Generate a spec data file that exports a SpecModule via defineSpecs().
  */
+// @implements COMMON-111
 export function generateSpecDataFile(
   node: MermaidNode,
   format: 'ts' | 'yaml' = 'ts',
@@ -92,6 +96,7 @@ export function generateSpecDataFile(
   };
 }
 
+// @implements COMMON-111
 function toCamelCase(pascalCase: string): string {
   return pascalCase.charAt(0).toLowerCase() + pascalCase.slice(1);
 }
@@ -99,6 +104,7 @@ function toCamelCase(pascalCase: string): string {
 /**
  * Generate design/index.ts that merges all spec data files.
  */
+// @implements COMMON-111
 export function generateDesignIndex(
   speckeeperNodes: MermaidNode[],
   format: 'ts' | 'yaml' = 'ts',
@@ -131,6 +137,7 @@ export function generateDesignIndex(
 /**
  * Generate _models/index.ts, which re-exports the class of each model file and provides an allModels array.
  */
+// @implements COMMON-106
 export function generateModelsIndex(files: GeneratedFile[]): GeneratedFile {
   const models = files
     .flatMap(file => file.className === undefined
@@ -150,6 +157,7 @@ export function generateModelsIndex(files: GeneratedFile[]): GeneratedFile {
  * Multiple nodes with the same artifact class are de-duplicated
  * into a single model file (e.g. FR, SR, NFR with class 'requirement').
  */
+// @implements COMMON-106, CHECK-605
 export function generateAllModelFiles(
   speckeeperNodes: MermaidNode[],
   resolvedEdges: ResolvedEdge[],

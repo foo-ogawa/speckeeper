@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
+// @implements TESTABILITY-015
 export default defineConfig({
   test: {
     globals: true,

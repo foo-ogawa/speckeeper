@@ -12,10 +12,12 @@
  * file are its helpers.
  */
 import { leadingComments, lineIndex, pushStatement, sourceComment, unquote, type LeadingPiece } from './common.js';
-import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
+import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
+// @implements FRAG-6
 type TokenType = 'word' | 'op' | 'redirect' | 'newline' | 'comment' | 'end';
 
+// @implements FRAG-6
 interface Token {
   type: TokenType;
   text: string;
@@ -26,10 +28,12 @@ interface Token {
   plain: boolean;
 }
 
+// @implements FRAG-6
 type Frame =
   | { type: 'if' | 'do' | 'brace' | 'paren' | 'test' }
   | { type: 'case'; phase: 'word' | 'pattern' | 'body' };
 
+// @implements FRAG-6
 interface Item {
   line: number;
   last: number;
@@ -40,15 +44,22 @@ interface Item {
   leadingComments: LeadingComment[];
 }
 
+// @implements FRAG-6
 const META = new Set([' ', '\t', '\n', ';', '&', '|', '<', '>', '(', ')']);
+// @implements FRAG-6
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/;
+// @implements FRAG-6
 const ARRAY_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=$/;
+// @implements FRAG-6
 const OPERATORS = [';;&', ';;', ';&', ';', '&&', '&', '||', '|&', '|', '(', ')'];
+// @implements FRAG-6
 const REDIRECTIONS = ['<<<', '<<-', '<<', '<&', '<>', '<', '&>>', '&>', '>>', '>&', '>|', '>'];
 /** words after which a command begins */
+// @implements FRAG-6
 const LIST_STARTERS = new Set(['then', 'else', 'elif', 'while', 'until', '!', 'time']);
 
-function scanShell(src: string, test: boolean): Fragment[] {
+// @implements FRAG-6
+function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
   const lineOf = lineIndex(src);
   const n = src.length;
   let i = 0;
@@ -296,7 +307,9 @@ function scanShell(src: string, test: boolean): Fragment[] {
       if (tok.type === 'comment') {
         const line = lineOf(tok.start);
         if (outermost && !(line === 1 && tok.text.startsWith('#!'))) {
-          pieces.push({ comment: sourceComment(tok.text, undefined, line, line, line === lastCodeLine) });
+          const comment = sourceComment(tok.text, undefined, line, line, line === lastCodeLine);
+          comments?.push(comment);
+          pieces.push({ comment });
         }
         continue;
       }
@@ -448,7 +461,8 @@ function scanShell(src: string, test: boolean): Fragment[] {
   return bats ? out : out.map((f) => (f.kind === 'declaration' && f.name.startsWith('test_') ? { ...f, kind: 'test' as const } : f));
 }
 
+// @implements FRAG-6
 export const shellScanner: FragmentScanner = {
   language: 'shell',
-  scan: (content, options) => scanShell(content, options.test),
+  scan: scanShell,
 };

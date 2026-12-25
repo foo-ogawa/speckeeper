@@ -11,16 +11,22 @@
 import {
   OPENING_BRACKETS, isDigit, isNamePart, isNameStart, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, type Lexed, type SourceComment,
 } from './common.js';
-import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
+import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 /** The openings of a doc comment: `/**` (Doxygen), but not the empty `/**\/` */
+// @implements FRAG-10
 const DOC_COMMENT = /^\/\*\*(?!\/)/;
 
+// @implements FRAG-10
 const IDENT = 0;
+// @implements FRAG-10
 const LITERAL = 1;
+// @implements FRAG-10
 const PUNCT = 2;
+// @implements FRAG-10
 const DIRECTIVE = 3;
 
+// @implements FRAG-10
 interface Token {
   type: typeof IDENT | typeof LITERAL | typeof PUNCT | typeof DIRECTIVE;
   /** The identifier, the punctuation character, the literal's source, or a directive's text without its comments and continuations */
@@ -30,14 +36,17 @@ interface Token {
 }
 
 /** A C name also takes `$` (an extension of the common compilers) */
+// @implements FRAG-10
 function isIdentStart(code: number): boolean {
   return isNameStart(code) || code === 36;
 }
 
+// @implements FRAG-10
 function isIdentPart(code: number): boolean {
   return isNamePart(code) || code === 36;
 }
 
+// @implements FRAG-10
 function lex(s: string): Lexed<Token> {
   const tokens: Token[] = [];
   const comments: SourceComment[] = [];
@@ -180,6 +189,7 @@ function lex(s: string): Lexed<Token> {
 }
 
 /** Words that are not the names of declarations */
+// @implements FRAG-10
 const KEYWORDS = new Set([
   'auto', 'char', 'const', 'double', 'enum', 'extern', 'float', 'inline', 'int', 'long', 'register', 'restrict', 'short', 'signed', 'static',
   'struct', 'typedef', 'union', 'unsigned', 'void', 'volatile', '_Bool', '_Complex', '_Imaginary', '_Atomic', '_Noreturn', '_Thread_local',
@@ -189,19 +199,23 @@ const KEYWORDS = new Set([
 ]);
 
 /** Words whose parenthesized argument is not a declarator */
+// @implements FRAG-10
 const GROUP_KEYWORDS = new Set([
   '__attribute__', '__declspec', '__asm__', '__asm', 'asm', '_Alignas', 'alignas', 'typeof', '__typeof__', '__typeof', 'typeof_unqual', '_Atomic',
 ]);
 
+// @implements FRAG-10
 const AGGREGATES = new Set(['struct', 'union', 'enum']);
 
 /** A directive's name (`define`, `include` …), the identifier that follows it (the macro of `#define` and `#ifndef`), and the rest */
+// @implements FRAG-10
 function directiveParts(text: string): { name: string; macro: string | undefined; rest: string } {
   const m = /^([A-Za-z_]\w*)?\s*([A-Za-z_]\w*)?([\s\S]*)$/.exec(text)!;
   return { name: m[1] ?? '', macro: m[2], rest: m[3]!.trim() };
 }
 
 /** The macro that an include guard tests: `#ifndef X`, or `#if !defined X` / `#if !defined(X)` */
+// @implements FRAG-10
 function guardedMacro(text: string): string | undefined {
   const { name, macro, rest } = directiveParts(text);
   if (name === 'ifndef') return rest === '' ? macro : undefined;
@@ -209,10 +223,12 @@ function guardedMacro(text: string): string | undefined {
   return undefined;
 }
 
+// @implements FRAG-10
 export const cScanner: FragmentScanner = {
   language: 'c',
-  scan(content: string, options: { test: boolean }): Fragment[] {
+  scan(content: string, options: ScanOptions): Fragment[] {
     const lexed = lex(content);
+    options.comments?.push(...lexed.comments);
     const { tokens, match } = lexed;
     const fragments: Fragment[] = [];
     const isPunct = (k: number, text: string): boolean => tokens[k]?.type === PUNCT && tokens[k]!.text === text;

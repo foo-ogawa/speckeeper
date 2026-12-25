@@ -20,6 +20,7 @@ import type {
 /**
  * Global model registry
  */
+// @implements COMMON-104
 const globalRegistry: MetaModelRegistry = {
   definitions: new Map(),
   instances: new Map(),
@@ -32,6 +33,7 @@ const globalRegistry: MetaModelRegistry = {
 /**
  * Register model definition
  */
+// @implements COMMON-104
 export function registerModelDefinition<T extends z.ZodTypeAny>(
   definition: ModelDefinition<T>
 ): void {
@@ -51,6 +53,7 @@ export function registerModelDefinition<T extends z.ZodTypeAny>(
 /**
  * Register multiple model definitions at once
  */
+// @implements COMMON-104
 export function registerModelDefinitions(definitions: ModelDefinition[]): void {
   for (const def of definitions) {
     registerModelDefinition(def);
@@ -60,6 +63,7 @@ export function registerModelDefinitions(definitions: ModelDefinition[]): void {
 /**
  * Get model definition
  */
+// @implements COMMON-104
 export function getModelDefinition(modelId: string): ModelDefinition | undefined {
   return globalRegistry.definitions.get(modelId);
 }
@@ -67,6 +71,7 @@ export function getModelDefinition(modelId: string): ModelDefinition | undefined
 /**
  * Get all model definitions
  */
+// @implements COMMON-104
 export function getAllModelDefinitions(): ModelDefinition[] {
   return Array.from(globalRegistry.definitions.values());
 }
@@ -78,6 +83,7 @@ export function getAllModelDefinitions(): ModelDefinition[] {
 /**
  * Register model instance
  */
+// @implements COMMON-101, COMMON-104
 export function registerModelInstance<T extends { id: string }>(
   modelId: string,
   instance: T
@@ -107,6 +113,7 @@ export function registerModelInstance<T extends { id: string }>(
 /**
  * Get model instance
  */
+// @implements COMMON-101, COMMON-104
 export function getModelInstance<T = unknown>(
   modelId: string,
   instanceId: string
@@ -118,6 +125,7 @@ export function getModelInstance<T = unknown>(
 /**
  * Get all instances of a model
  */
+// @implements COMMON-101, COMMON-104
 export function getAllModelInstances<T = unknown>(modelId: string): T[] {
   const instances = globalRegistry.instances.get(modelId);
   if (!instances) return [];
@@ -127,6 +135,7 @@ export function getAllModelInstances<T = unknown>(modelId: string): T[] {
 /**
  * Get all instances of all models (flattened)
  */
+// @implements COMMON-101, COMMON-104
 export function getAllInstances(): Array<{ modelId: string; instance: unknown }> {
   const result: Array<{ modelId: string; instance: unknown }> = [];
   
@@ -146,6 +155,7 @@ export function getAllInstances(): Array<{ modelId: string; instance: unknown }>
 /**
  * Get global registry
  */
+// @implements COMMON-104
 export function getGlobalModelRegistry(): MetaModelRegistry {
   return globalRegistry;
 }
@@ -153,6 +163,7 @@ export function getGlobalModelRegistry(): MetaModelRegistry {
 /**
  * Reset registry (for testing)
  */
+// @implements COMMON-104
 export function resetModelRegistry(): void {
   globalRegistry.definitions.clear();
   globalRegistry.instances.clear();
@@ -161,6 +172,7 @@ export function resetModelRegistry(): void {
 /**
  * Reset instances only (keep definitions)
  */
+// @implements COMMON-101, COMMON-104
 export function resetModelInstances(): void {
   for (const instances of globalRegistry.instances.values()) {
     instances.clear();
@@ -174,6 +186,7 @@ export function resetModelInstances(): void {
 /**
  * Execute lint for specific model
  */
+// @implements LINT-402
 export function lintModel<T extends { id: string }>(
   modelId: string,
   instance: T,
@@ -197,6 +210,7 @@ export function lintModel<T extends { id: string }>(
 /**
  * Execute lint for all models
  */
+// @implements LINT-402
 export function lintAllModels(context: LintContext): Array<{
   modelId: string;
   instanceId: string;
@@ -239,6 +253,7 @@ export function lintAllModels(context: LintContext): Array<{
 /**
  * Execute Markdown export
  */
+// @implements BUILD-300
 export function exportMarkdown(
   modelId: string,
   context: ExportContext
@@ -278,6 +293,7 @@ export function exportMarkdown(
 /**
  * Execute Mermaid diagram export
  */
+// @implements BUILD-300
 export function exportMermaid(
   modelId: string,
   context: ExportContext
@@ -306,6 +322,7 @@ export function exportMermaid(
 /**
  * Execute export for all models
  */
+// @implements BUILD-300
 export function exportAllModels(context: ExportContext): Array<{ path: string; content: string }> {
   const files: Array<{ path: string; content: string }> = [];
   
@@ -324,6 +341,7 @@ export function exportAllModels(context: ExportContext): Array<{ path: string; c
 /**
  * Execute external SSOT check
  */
+// @implements CHECK-603
 export function checkExternalSsot<T extends { id: string }>(
   modelId: string,
   externalSource: unknown,
@@ -354,12 +372,63 @@ export function checkExternalSsot<T extends { id: string }>(
 }
 
 // ============================================================================
+// Reference Resolution
+// ============================================================================
+
+/**
+ * Resolve reference
+ */
+// @implements COMPATIBILITY-010, COMMON-101
+export function resolveReference(
+  modelId: string,
+  instanceId: string,
+  field: string
+): unknown | undefined {
+  const refDef = getModelDefinition(modelId)?.references?.find(r => r.field === field);
+  const refValue = getModelInstance<Record<string, unknown>>(modelId, instanceId)?.[field];
+  if (!refDef || !refValue) return undefined;
+  
+  if (refDef.isArray && Array.isArray(refValue)) {
+    return refValue.map(id => getModelInstance(refDef.targetModel, id as string));
+  }
+  
+  return getModelInstance(refDef.targetModel, refValue as string);
+}
+
+/**
+ * Check reference integrity: the `references` of the registered model
+ * definitions, which `speckeeper lint` does not read (it checks the relations)
+ */
+// @implements COMPATIBILITY-010, COMMON-101
+export function checkReferenceIntegrity(): Array<{
+  modelId: string;
+  instanceId: string;
+  field: string;
+  targetModel: string;
+  missingIds: string[];
+}> {
+  const { definitions, instances } = globalRegistry;
+  
+  return [...definitions].flatMap(([modelId, { references = [] }]) =>
+    [...(instances.get(modelId) ?? [])].flatMap(([instanceId, instance]) =>
+      references.flatMap(({ field, targetModel, required, isArray }) => {
+        const refValue = (instance as Record<string, unknown>)[field];
+        const ids = !refValue ? [] : isArray && Array.isArray(refValue) ? refValue : [refValue];
+        const missingIds = !refValue && required
+          ? ['(required but not provided)']
+          : ids.filter(id => !instances.get(targetModel)?.has(id));
+        return missingIds.length > 0 ? [{ modelId, instanceId, field, targetModel, missingIds }] : [];
+      })));
+}
+
+// ============================================================================
 // Statistics
 // ============================================================================
 
 /**
  * Get registry statistics
  */
+// @implements COMMON-104
 export function getModelRegistryStats(): {
   definitionCount: number;
   instanceCounts: Record<string, number>;

@@ -30,6 +30,7 @@ import type {
 } from './types.js';
 
 /** A declared check, ready to build packets */
+// @implements REVIEW-1200
 export interface ResolvedCheck extends PacketSource {
   check: ReviewCheck;
   /** The model that declares the check, when it is declared on a model */
@@ -39,6 +40,7 @@ export interface ResolvedCheck extends PacketSource {
 }
 
 /** The review section with its defaults applied and its checks resolved */
+// @implements REVIEW-1200
 export interface ReviewSetup {
   config: ReviewConfigInput;
   rootDir: string;
@@ -49,22 +51,26 @@ export interface ReviewSetup {
 }
 
 /** A model as far as review needs it */
+// @implements REVIEW-1200
 export interface ReviewModel {
   id: string;
   getReviewChecks(): ReviewCheck[];
 }
 
+// @implements REVIEW-1200
 export class ReviewConfigError extends Error {
   readonly exitCode = 1;
 }
 
 /** IDs name directories and files, so they are limited to a safe file-name alphabet */
+// @implements REVIEW-1200
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /**
  * Resolve the review section and every check declared in it or on a model.
  * Returns null when nothing declares a check and there is no review section.
  */
+// @implements REVIEW-1200
 export function resolveReviewSetup(
   config: ReviewConfigInput | undefined,
   models: ReviewModel[],
@@ -145,6 +151,7 @@ export function resolveReviewSetup(
   };
 }
 
+// @implements REVIEW-1213
 const ReviewRuleSchema = z.object({
   code: z.string().min(1),
   severity: z.enum(['error', 'warning', 'info']),
@@ -152,6 +159,7 @@ const ReviewRuleSchema = z.object({
 }).strict();
 
 /** A check's rules: at least one, each well formed, no code twice */
+// @implements REVIEW-1213
 function validateRules(rules: ReviewRule[], where: string): ReviewRule[] {
   const parsed = z.array(ReviewRuleSchema).min(1).safeParse(rules);
   if (!parsed.success) throw new ReviewConfigError(`${where}: invalid rules: ${z.prettifyError(parsed.error)}`);
@@ -164,6 +172,7 @@ function validateRules(rules: ReviewRule[], where: string): ReviewRule[] {
 }
 
 /** The targets a check judges, validated against the design */
+// @implements REVIEW-1200
 function selectTargets(check: ResolvedCheck, registry: ReviewRegistry): ReviewTarget[] {
   const targets = check.check.select
     ? check.check.select(registry)
@@ -182,6 +191,7 @@ function selectTargets(check: ResolvedCheck, registry: ReviewRegistry): ReviewTa
   return targets;
 }
 
+// @implements REVIEW-1206, REVIEW-1209
 export type TargetState = 'missing' | 'stale' | 'fresh';
 
 /**
@@ -189,6 +199,7 @@ export type TargetState = 'missing' | 'stale' | 'fresh';
  * packet hash differs, and also when its judge differs under
  * `judgeChange: stale`. This is the only place staleness is decided.
  */
+// @implements REVIEW-1206, REVIEW-1209
 export function assessRecord(
   record: JudgmentRecord | undefined,
   packetHash: string,
@@ -201,10 +212,12 @@ export function assessRecord(
   return { state: judgeChanged && judgeChange === 'stale' ? 'stale' : 'fresh', judgeChanged };
 }
 
+// @implements REVIEW-1206, REVIEW-1209
 function sameJudge(a: JudgeSignature, b: JudgeSignature): boolean {
   return a.adapter === b.adapter && a.model === b.model && a.verifyModel === b.verifyModel;
 }
 
+// @implements REVIEW-1206, REVIEW-1209
 export interface PlannedTarget {
   check: ResolvedCheck;
   target: ReviewTarget;
@@ -219,17 +232,20 @@ export interface PlannedTarget {
 }
 
 /** A record whose check is no longer declared or whose target is no longer selected */
+// @implements REVIEW-1209
 export interface OrphanRecord {
   check: string;
   target: string;
   path: string;
 }
 
+// @implements REVIEW-1206, REVIEW-1209
 export interface ReviewPlan {
   targets: PlannedTarget[];
   orphans: OrphanRecord[];
 }
 
+// @implements REVIEW-1206, REVIEW-1209
 export async function planReview(
   setup: ReviewSetup,
   registry: ReviewRegistry,
@@ -261,14 +277,16 @@ export async function planReview(
 }
 
 /** One input whose hash differs between a record and the current packet */
+// @implements REVIEW-1206, REVIEW-1208
 export interface ChangedInput {
-  /** `prompt`, `verifyPrompt`, `schema`, `spec:<id>` or `file:<path>` */
+  /** `prompt`, `verifyPrompt`, `schema`, `spec:<id>`, `file:<path>` or, for a part of a file, `file:<path>#<name>` */
   input: string;
   from: string | null;
   to: string | null;
 }
 
 /** The inputs that changed since a record was judged, to explain why it is stale */
+// @implements REVIEW-1206, REVIEW-1208
 export function changedInputs(record: JudgmentRecord, packet: Packet): ChangedInput[] {
   const before = flattenInputHashes(record.inputHashes);
   const after = flattenInputHashes(packet.inputHashes);
@@ -278,6 +296,7 @@ export function changedInputs(record: JudgmentRecord, packet: Packet): ChangedIn
     .map(key => ({ input: key, from: before[key] ?? null, to: after[key] ?? null }));
 }
 
+// @implements REVIEW-1206, REVIEW-1208
 function flattenInputHashes(hashes: JudgmentRecord['inputHashes']): Record<string, string> {
   const flat: Record<string, string> = { prompt: hashes.prompt, schema: hashes.schema };
   if (hashes.verifyPrompt) flat.verifyPrompt = hashes.verifyPrompt;
@@ -290,24 +309,29 @@ function flattenInputHashes(hashes: JudgmentRecord['inputHashes']): Record<strin
 /**
  * Why a record is stale for a packet, one entry per reason: the inputs whose
  * hash changed (with the relations that brought a changed spec into the
- * context, when `withPaths`), or else what changed besides the inputs.
+ * context, when `withPaths`, and always with the relations of a part of a file, which tie a block of code to its requirement), or else what
+ * changed besides the inputs.
  */
+// @implements REVIEW-1206, REVIEW-1208
 export function staleReasons(record: JudgmentRecord, packet: Packet, withPaths = false): string[] {
   if (record.packetHash === packet.hash) return ['the judge changed'];
   const changed = changedInputs(record, packet);
   if (changed.length === 0) return ['the packet changed (its layout, not an input)'];
   return changed.map(c => {
     const verb = c.from === null ? 'added' : c.to === null ? 'removed' : 'changed';
-    const path = withPaths && c.input.startsWith('spec:') ? packet.paths[c.input.slice('spec:'.length)] : undefined;
+    const [, kind, name] = /^(spec|file):(.*)$/s.exec(c.input) ?? [];
+    const path = kind === 'file' || (kind === 'spec' && withPaths) ? packet.paths[name!] : undefined;
     return `${c.input} ${verb}${path && path.length > 0 ? ` (${describePath(path)})` : ''}`;
   });
 }
 
+// @implements REVIEW-1206, REVIEW-1208
 function describePath(path: ReferenceGraphEdge[]): string {
   return path.map(e => `${e.from} -${e.type}-> ${e.to}`).join(', ');
 }
 
 /** Targets in the order a run judges them: missing records first, then stale ones, each by target ID */
+// @implements REVIEW-1206
 export function runOrder(targets: PlannedTarget[]): PlannedTarget[] {
   const rank = { missing: 0, stale: 1, fresh: 2 } as const;
   return [...targets].sort((a, b) =>

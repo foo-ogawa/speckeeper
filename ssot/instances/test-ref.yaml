@@ -7,10 +7,16 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - USABILITY-002
+  - CONFIG-2
+  - CONFIG-3
 testCasePatterns:
   - acceptanceCriteriaId: USABILITY-002-01
     pattern: default config|no config file
     description: Default config test
+  - acceptanceCriteriaId: CONFIG-2-01
+    pattern: "the folder the paths of a config are relative to"
+  - acceptanceCriteriaId: CONFIG-3-01
+    pattern: "loadConfig rejects a config that exists but cannot be loaded"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -67,6 +73,8 @@ testCasePatterns:
   - acceptanceCriteriaId: COMMON-104-09
     pattern: COMMON-104-09.*level.*property
     description: level property retrieval test
+  - acceptanceCriteriaId: COMMON-104-01
+    pattern: "COMMON-104-08: Can set modelLevel to L0 on model class"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -146,6 +154,7 @@ verifiesRequirements:
   - LINT-400
   - LINT-401
   - LINT-402
+  - TRANSPARENCY-007
 implementsCommand: CMD-LINT
 testCasePatterns:
   - acceptanceCriteriaId: LINT-402-01
@@ -166,6 +175,12 @@ testCasePatterns:
   - acceptanceCriteriaId: LINT-402-03
     pattern: LINT-402-03.*rule ID, message, and target ID
     description: Lint output carries the rule ID, message, and target ID
+  - acceptanceCriteriaId: LINT-403-01
+    pattern: "lint --format github writes one workflow command a finding"
+  - acceptanceCriteriaId: TRANSPARENCY-007-02
+    pattern: TRANSPARENCY-007-02 lint names the file and the line of a spec that a YAML file holds
+  - acceptanceCriteriaId: TRANSPARENCY-007-03
+    pattern: TRANSPARENCY-007-03 lint names the field of a spec written in TypeScript, which has no file
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -193,6 +208,7 @@ verifiesRequirements:
   - CHECK-602
   - CHECK-603
   - CHECK-604
+  - TRANSPARENCY-007
 implementsCommand: CMD-CHECK
 testCasePatterns:
   - acceptanceCriteriaId: COMMON-104-05
@@ -216,6 +232,8 @@ testCasePatterns:
   - acceptanceCriteriaId: CHECK-604-03
     pattern: runs coverage checks when --coverage option is specified
     description: Models carrying a coverageChecker are detected and run
+  - acceptanceCriteriaId: TRANSPARENCY-007-03
+    pattern: TRANSPARENCY-007-03 check prints the field that the message does not name, and the file of the spec
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -284,6 +302,10 @@ testCasePatterns:
   - acceptanceCriteriaId: IMPACT-700-04
     pattern: IMPACT-700-04.*impacted specs, components, and documents
     description: Output lists the impacted specs with their model type and depth
+  - acceptanceCriteriaId: IMPACT-701-03
+    pattern: "IMPACT-701-03 follows relations in both directions by default"
+  - acceptanceCriteriaId: FR-018-01
+    pattern: FR-018-01 lists the code and the tests of a requirement
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -345,9 +367,11 @@ verifiesRequirements:
   - COMMON-104
 implementsCommand: CMD-NEW
 testCasePatterns:
-  - acceptanceCriteriaId: COMMON-104-01
+  - acceptanceCriteriaId: COMMON-104-06
     pattern: COMMON-104-01.*model types the config registers
     description: Element types are the models the config registers
+  - acceptanceCriteriaId: COMMON-112-01
+    pattern: "the ID follows the model prefix and the existing elements"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -421,6 +445,8 @@ verifiesRequirements:
   - CHECK-1013
   - CHECK-1015
   - CHECK-1016
+  - CHECK-607
+  - CHECK-608
 testCasePatterns:
   - acceptanceCriteriaId: COMMON-107-05
     pattern: computes coverage from relations
@@ -444,7 +470,7 @@ testCasePatterns:
     pattern: computes coverage from relations
     description: Uncovered items are listed
   - acceptanceCriteriaId: CHECK-1001-01
-    pattern: scans OpenAPI source and returns matches
+    pattern: finds spec ID via operationId
     description: YAML OpenAPI file is parsed
   - acceptanceCriteriaId: CHECK-1001-02
     pattern: parses JSON format OpenAPI file
@@ -512,6 +538,10 @@ testCasePatterns:
   - acceptanceCriteriaId: CHECK-1016-02
     pattern: scans DDL source and returns matches
     description: SQL checker runs file, parse, verify
+  - acceptanceCriteriaId: CHECK-607-01
+    pattern: "transitively covers target when all sources are covered"
+  - acceptanceCriteriaId: CHECK-608-01
+    pattern: "matches DDL table via lookup key instead of spec ID"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -541,7 +571,13 @@ testCasePatterns:
     pattern: supports custom pattern
     description: ID convention is enforced by a configurable pattern
   - acceptanceCriteriaId: COMMON-107-01
-    pattern: combines factory and custom rules in one array
+    pattern: returns true when field is empty string
+  - acceptanceCriteriaId: COMMON-107-01
+    pattern: returns true when array is empty
+  - acceptanceCriteriaId: COMMON-107-01
+    pattern: returns false for valid ID FR-001
+  - acceptanceCriteriaId: COMMON-107-01
+    pattern: returns true when a child does not follow parent ID
     description: Core provides the generic lint rule factories
   - acceptanceCriteriaId: COMMON-107-06
     pattern: only custom rule triggers on spec that passes factory rules
@@ -688,6 +724,12 @@ testCasePatterns:
   - acceptanceCriteriaId: COMPATIBILITY-009-01
     pattern: applies a config written with defineConfig imported from the package entry
     description: Package entry is consumed through an import statement
+  - acceptanceCriteriaId: CONFIG-2-01
+    pattern: "a command run in a folder below the config file"
+  - acceptanceCriteriaId: CONFIG-3-01
+    pattern: "fails without a success line when the config has a syntax error"
+  - acceptanceCriteriaId: LINT-403-01
+    pattern: "writes the whole -f json report into a pipe when lint fails"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -709,13 +751,15 @@ source:
 verifiesRequirements:
   - IMPACT-700
   - IMPACT-701
+  - IMPACT-704
 testCasePatterns:
   - acceptanceCriteriaId: IMPACT-700-02
     pattern: converts spec relations to ExternalEdge with spec_relation evidence
     description: Relations between models are tracked as associations
-  - acceptanceCriteriaId: IMPACT-701-03
+  - acceptanceCriteriaId: IMPACT-704-01
     pattern: filters edges by changedFiles
     description: Relations feed the impact analysis graph
+
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -736,6 +780,7 @@ source:
   framework: vitest
 verifiesRequirements:
   - IMPACT-702
+  - COMMON-109
 testCasePatterns:
   - acceptanceCriteriaId: IMPACT-702-01
     pattern: contains verifiedBy as check category
@@ -752,6 +797,8 @@ testCasePatterns:
   - acceptanceCriteriaId: IMPACT-702-05
     pattern: contains verifies as external category
     description: verifies is traceability only, not a checker target
+  - acceptanceCriteriaId: COMMON-109-01
+    pattern: "falls back to relatedTo for unknown label on speckeeper edge"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -772,6 +819,7 @@ source:
   framework: vitest
 verifiesRequirements:
   - COMMON-106
+  - COMMON-110
 testCasePatterns:
   - acceptanceCriteriaId: COMMON-106-04
     pattern: uses base when no classes provided
@@ -785,6 +833,8 @@ testCasePatterns:
   - acceptanceCriteriaId: COMMON-106-09
     pattern: resolves any class to base template with correct name derivation
     description: Only the base template remains
+  - acceptanceCriteriaId: COMMON-110-01
+    pattern: "subgraph level inference"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1095,6 +1145,8 @@ testCasePatterns:
   - acceptanceCriteriaId: CHECK-602-02
     pattern: CHECK-602-02 scans only the OpenAPI source when the type is openapi
     description: The type argument narrows the scanned sources to that type
+  - acceptanceCriteriaId: CHECK-607-02
+    pattern: "check --coverage fails when it measures nothing or too little"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1446,6 +1498,7 @@ verifiesRequirements:
   - TESTABILITY-015
   - PORTABILITY-002
   - PORTABILITY-003
+  - TESTABILITY-018
 testCasePatterns:
   - acceptanceCriteriaId: CHECK-605-04
     pattern: CHECK-605-04 no speckeeper source file references the retired checker directory
@@ -1507,7 +1560,9 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes: []
-testCasePatterns: []
+testCasePatterns:
+  - acceptanceCriteriaId: IMPACT-704-01
+    pattern: "outputs ExternalInsight JSON to stdout"
 ---
 id: TEST-064
 level: L3
@@ -1582,6 +1637,10 @@ testCasePatterns:
   - acceptanceCriteriaId: LLM-1103-03
     pattern: LLM-1103-03 propose-acceptance-criteria --show-prompt prints the prompt and calls no LLM
     description: show-prompt returns the prompt and reaches no runtime
+  - acceptanceCriteriaId: LLM-1105-01
+    pattern: "the LLM commands end a configuration error with the exit 2 the contract declares"
+  - acceptanceCriteriaId: LLM-1106-01
+    pattern: "a task whose input is all in its prompt gets no tool"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1652,8 +1711,8 @@ testCasePatterns:
     pattern: REVIEW-1210-01 writes and reads an absolute --emit directory where it points, not under the project
     description: writes and reads an absolute --emit directory where it points, not under the project
   - acceptanceCriteriaId: REVIEW-1210-01
-    pattern: REVIEW-1210-01 reads a relative ingest directory from the project root, as --emit writes it
-    description: reads a relative ingest directory from the project root, as --emit writes it
+    pattern: REVIEW-1210-01 reads a relative ingest directory from the working directory, as --emit writes it
+    description: reads a relative ingest directory from the working directory, as --emit writes it
   - acceptanceCriteriaId: REVIEW-1203-04
     pattern: REVIEW-1203-04 records the cached input too, and --dry-run estimates from the whole usage
     description: records the cached input too, and --dry-run estimates from the whole usage
@@ -1822,9 +1881,6 @@ testCasePatterns:
   - acceptanceCriteriaId: REVIEW-1209-04
     pattern: REVIEW-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn
     description: judgeChange ignore, warning and stale treat a record judged by another model in turn
-  - acceptanceCriteriaId: REVIEW-1209-01
-    pattern: REVIEW-1209-01 lists the review rule IDs among the common lint items
-    description: lists the review rule IDs among the common lint items
   - acceptanceCriteriaId: REVIEW-1210-01
     pattern: REVIEW-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current
     description: records a result for the current packet and rejects one whose packet hash is no longer current
@@ -1861,6 +1917,8 @@ testCasePatterns:
   - acceptanceCriteriaId: TESTABILITY-014-02
     pattern: TESTABILITY-014-02 .* ends with (exit 1|the input-error exit 2)
     description: The CLI ends an undeclared value with the contract's input-error exit
+  - acceptanceCriteriaId: COMMON-113-01
+    pattern: "options the contract does not declare"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1917,13 +1975,13 @@ testCasePatterns:
   - acceptanceCriteriaId: COMMON-104-02
     pattern: COMMON-104-02 reports a violation as an error
     description: lint validates TypeScript specs against the model schema
-  - acceptanceCriteriaId: LINT-400-01
+  - acceptanceCriteriaId: LINT-404-01
     pattern: LINT-400-01 lint says so on stderr
     description: lint notes registered models without any spec
   - acceptanceCriteriaId: CHECK-602-01
     pattern: CHECK-602-01 check still scans the sources
     description: check scans the sources without any spec
-  - acceptanceCriteriaId: CHECK-604-01
+  - acceptanceCriteriaId: CHECK-607-02
     pattern: CHECK-604-01 fails a threshold of 100
     description: The coverage threshold is compared with the unrounded rate
   - acceptanceCriteriaId: CHECK-1004-02
@@ -1935,6 +1993,8 @@ testCasePatterns:
   - acceptanceCriteriaId: CHECK-1005-02
     pattern: CHECK-1005-02 validates the operation the mapping names
     description: Response property check of a match without an operation
+  - acceptanceCriteriaId: CHECK-608-01
+    pattern: "specs that share a lookup key"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1955,7 +2015,13 @@ source:
   framework: vitest
 verifiesRequirements:
   - CHECK-602
-testCasePatterns: []
+testCasePatterns:
+  - acceptanceCriteriaId: TRACE-22-01
+    pattern: "ties the requirements to the annotations of five languages and to a JUnit report"
+  - acceptanceCriteriaId: IMPACT-705-01
+    pattern: "impact lists the requirements that depend on the target and where annotations name them"
+  - acceptanceCriteriaId: FR-002-01
+    pattern: "impact lists the requirements that depend on the target and where annotations name them"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -2006,6 +2072,8 @@ verifiesRequirements:
   - TYPE-7
   - TYPE-8
   - TYPE-9
+  - TYPE-12
+  - COVER-12
 testCasePatterns:
   - acceptanceCriteriaId: TYPE-1-01
     pattern: "the basis and the confirmation of a requirement"
@@ -2027,6 +2095,18 @@ testCasePatterns:
     pattern: "an explanation describes every kind of item that it may name"
   - acceptanceCriteriaId: TYPE-9-01
     pattern: "a design item without appliesTo"
+  - acceptanceCriteriaId: TYPE-12-01
+    pattern: "a use case and a term need only their meaningful fields"
+  - acceptanceCriteriaId: COVER-12-02
+    pattern: "passes the evidence of an acceptance criterion: paths and IDs"
+  - acceptanceCriteriaId: FR-003-01
+    pattern: "a note whose target is not in the"
+  - acceptanceCriteriaId: FR-003-01
+    pattern: "a design item that satisfies an ID that no Instance has"
+  - acceptanceCriteriaId: FR-029-01
+    pattern: "a requirement whose basis holds no decision"
+  - acceptanceCriteriaId: FR-029-03
+    pattern: "fails for a design item in the file of the requirements"
 ---
 id: TEST-089
 level: L3
@@ -2050,6 +2130,7 @@ verifiesRequirements:
   - TRACE-14
   - TRACE-15
   - TRACE-16
+  - TRACE-21
 testCasePatterns:
   - acceptanceCriteriaId: TRACE-1-01
     pattern: "passes, and counts the fragments by language and by trace and the requirements by state"
@@ -2069,6 +2150,8 @@ testCasePatterns:
     pattern: "a shell test file without test functions is one test"
   - acceptanceCriteriaId: TRACE-10-01
     pattern: "fails the fragments that reach no requirement with requireRequirementTrace"
+  - acceptanceCriteriaId: TRACE-10-02
+    pattern: "fails them by default, and only counts them with a reason"
   - acceptanceCriteriaId: TRACE-11-01
     pattern: "outside every glob, and passes over others"
   - acceptanceCriteriaId: TRACE-11-02
@@ -2085,6 +2168,26 @@ testCasePatterns:
     pattern: "counts apart the fragments whose requirements are all unconfirmed"
   - acceptanceCriteriaId: TRACE-16-01
     pattern: "counts no requirement in a state when each is confirmed, decided and satisfied"
+  - acceptanceCriteriaId: TRACE-21-01
+    pattern: "fails for a file that globs of two roles select"
+  - acceptanceCriteriaId: FR-001-01
+    pattern: "passes for @verifies of a design item, a decision, a requirement and acceptance criteria of both"
+  - acceptanceCriteriaId: FR-001-01
+    pattern: "fails for @verifies of %s, an item of %s"
+  - acceptanceCriteriaId: FR-001-02
+    pattern: "fails for an ID of two Instances of different Contracts"
+  - acceptanceCriteriaId: FR-007-01
+    pattern: "passes for @implements of a requirement, and counts the fragment as reaching it"
+  - acceptanceCriteriaId: FR-008-01
+    pattern: "fails once for an unknown ID"
+  - acceptanceCriteriaId: FR-011-01
+    pattern: "fails the fragments that reach no requirement with requireRequirementTrace"
+  - acceptanceCriteriaId: FR-011-02
+    pattern: "counts a design item derived from a record or the implementation that satisfies a requirement as reaching a requirement"
+  - acceptanceCriteriaId: FR-012-01
+    pattern: "passes for @implements of a requirement, and counts the fragment as reaching it"
+  - acceptanceCriteriaId: FR-017-01
+    pattern: "fails for a test without @verifies"
 ---
 id: TEST-090
 level: L3
@@ -2098,6 +2201,7 @@ verifiesRequirements:
   - TRACE-13
   - FRAG-1
   - COVER-7
+  - FRAG-3
 testCasePatterns:
   - acceptanceCriteriaId: TRACE-3-01
     pattern: "the IDs of the fragments"
@@ -2107,6 +2211,8 @@ testCasePatterns:
     pattern: "the language of a file"
   - acceptanceCriteriaId: COVER-7-01
     pattern: "the language of @verifies"
+  - acceptanceCriteriaId: FRAG-3-02
+    pattern: "the calls of shared tests in a TypeScript test file"
 ---
 id: TEST-091
 level: L3
@@ -2119,7 +2225,9 @@ verifiesRequirements:
   - TRACE-3
   - TRACE-5
   - TRACE-7
+  - TRACE-10
   - COVER-9
+  - CONFIG-1
 testCasePatterns:
   - acceptanceCriteriaId: TRACE-3-02
     pattern: "the list of an annotation"
@@ -2127,8 +2235,12 @@ testCasePatterns:
     pattern: "fails for an unknown ID after a space"
   - acceptanceCriteriaId: TRACE-7-01
     pattern: "fails for a word that is no ID"
+  - acceptanceCriteriaId: TRACE-10-03
+    pattern: "takes requireRequirementTrace as true, or as not enforced with a reason"
   - acceptanceCriteriaId: COVER-9-01
     pattern: "the requirements implemented and tested through the design items"
+  - acceptanceCriteriaId: CONFIG-1-01
+    pattern: "the form of the settings ssot"
 ---
 id: TEST-092
 level: L3
@@ -2166,6 +2278,14 @@ testCasePatterns:
     pattern: "fails a mark whose parentheses name no language"
   - acceptanceCriteriaId: COVER-8-01
     pattern: "fails a kind whose binding is there and selects no Instance"
+  - acceptanceCriteriaId: FR-009-01
+    pattern: "fails a requirement that no design item satisfies"
+  - acceptanceCriteriaId: FR-009-02
+    pattern: "gives the number and the ratio of all requirements that have code, and that have a test"
+  - acceptanceCriteriaId: FR-009-03
+    pattern: "negative control: fails the requirement in the language of its fragment without a test there"
+  - acceptanceCriteriaId: NFR-002-01
+    pattern: "fails for a name that ties to two fragments of the file of the result"
 ---
 id: TEST-093
 level: L3
@@ -2180,6 +2300,7 @@ verifiesRequirements:
   - DOCS-3
   - DOCS-4
   - DOCS-5
+  - TRACE-20
 testCasePatterns:
   - acceptanceCriteriaId: VALUE-1-01
     pattern: "fails for two values of one subject and property that differ where they overlap"
@@ -2191,6 +2312,10 @@ testCasePatterns:
     pattern: "takes the documents of a pattern of ! out of the check"
   - acceptanceCriteriaId: DOCS-5-01
     pattern: "fails for an unknown comment style of embedoc"
+  - acceptanceCriteriaId: TRACE-20-01
+    pattern: "fails for a requirement that names no use case in satisfiesTargets"
+  - acceptanceCriteriaId: FR-005-05
+    pattern: "takes the documents of a pattern of ! out of the check"
 ---
 id: TEST-094
 level: L3
@@ -2220,6 +2345,8 @@ testCasePatterns:
     pattern: "ssot_text writes a text field of an Instance"
   - acceptanceCriteriaId: DOCS-2-01
     pattern: "ssot_text fails the build of embedoc"
+  - acceptanceCriteriaId: FR-005-02
+    pattern: "embedoc build writes the changed text of an item into the document that names it"
 ---
 id: TEST-096
 level: L3
@@ -2236,6 +2363,8 @@ testCasePatterns:
     pattern: "holds the item, its fragment and its test"
   - acceptanceCriteriaId: REVIEW-1215-01
     pattern: "takes the record as stale after a change of the text of the fragment of the item"
+  - acceptanceCriteriaId: FR-016-02
+    pattern: "names the block of code or test that changed and the requirement that its item satisfies"
 ---
 id: TEST-097
 level: L3
@@ -2262,6 +2391,8 @@ verifiesRequirements:
 testCasePatterns:
   - acceptanceCriteriaId: FRAG-3-01
     pattern: "returns the outermost describe, it and test calls as tests"
+  - acceptanceCriteriaId: FRAG-3-03
+    pattern: "tells how the titles of the results of a test differ from its name"
 ---
 id: TEST-099
 level: L3
@@ -2364,11 +2495,16 @@ source:
 verifiesRequirements:
   - TRACE-18
   - TRACE-19
+  - TRACE-9
 testCasePatterns:
   - acceptanceCriteriaId: TRACE-18-01
     pattern: "the helpers of a test file belong to the IDs that its tests verify"
   - acceptanceCriteriaId: TRACE-19-01
     pattern: "passes for @implements of a requirement, and counts the fragment as reaching it"
+  - acceptanceCriteriaId: TRACE-18-02
+    pattern: "the files of testSupport that the globs of tests select too"
+  - acceptanceCriteriaId: TRACE-9-03
+    pattern: "a test file of any language without a test unit is one test, by the annotation at its head"
 ---
 id: TEST-107
 level: L3
@@ -2379,9 +2515,34 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - COVER-10
+  - COVER-11
+  - COVER-12
+  - COVER-13
+  - COVER-5
+  - COVER-9
 testCasePatterns:
+  - acceptanceCriteriaId: COVER-9-02
+    pattern: "the results of each requirement, by the tests that they tie to"
   - acceptanceCriteriaId: COVER-10-01
     pattern: "the acceptance criteria, a check apart from the items"
+  - acceptanceCriteriaId: COVER-5-02
+    pattern: "a call of tests that another file holds, with @verifies"
+  - acceptanceCriteriaId: COVER-5-03
+    pattern: "the results of a test of .each"
+  - acceptanceCriteriaId: COVER-13-01
+    pattern: "the ratios of the requirements"
+  - acceptanceCriteriaId: COVER-5-06
+    pattern: "a test with a failed or skipped result fails the check, once"
+  - acceptanceCriteriaId: COVER-5-07
+    pattern: "a failed or skipped result that ties to no test, beside tests with @verifies whose titles are no strings"
+  - acceptanceCriteriaId: COVER-5-05
+    pattern: "results that would pass, or fail, a test that they are not of"
+  - acceptanceCriteriaId: COVER-5-04
+    pattern: "a test file without a test unit, one test by the annotation at its head"
+  - acceptanceCriteriaId: COVER-11-01
+    pattern: "does not ask for a test of a design item whose only acceptance criterion is verified by"
+  - acceptanceCriteriaId: COVER-12-01
+    pattern: "counts apart the items verified by a test, otherwise with a record, and not yet"
 ---
 id: TEST-108
 level: L3
@@ -2411,7 +2572,7 @@ testCasePatterns:
 ---
 id: TEST-110
 level: L3
-description: "The fields of the top level of the config"
+description: "The fields of the config that are not known, outside ssot"
 source:
   path: test/utils/config-fields.test.ts
   framework: vitest
@@ -2420,4 +2581,239 @@ verifiesRequirements:
   - CONFIG-1
 testCasePatterns:
   - acceptanceCriteriaId: CONFIG-1-01
-    pattern: "the fields of the top level of the config"
+    pattern: "leaves every command as it is without the unknown fields of"
+---
+id: TEST-111
+level: L3
+description: "The annotation source of the global scan"
+source:
+  path: test/unit/annotation-checker.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - CHECK-606
+testCasePatterns:
+  - acceptanceCriteriaId: CHECK-606-01
+    pattern: "detects annotations in different comment styles"
+---
+id: TEST-112
+level: L3
+description: "The flowchart that scaffold reads"
+source:
+  path: test/scaffold/mermaid-parser.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - COMMON-108
+testCasePatterns:
+  - acceptanceCriteriaId: COMMON-108-01
+    pattern: "assigns labels from later occurrences when first has none"
+---
+id: TEST-113
+level: L3
+description: "The form of the spec data that scaffold writes"
+source:
+  path: test/scaffold/yaml-format.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - COMMON-111
+testCasePatterns:
+  - acceptanceCriteriaId: COMMON-111-01
+    pattern: "generates YAML spec files and loadYamlDir index"
+---
+id: TEST-114
+level: L3
+description: "The bundle of the CLI in a folder without the optional packages"
+source:
+  path: test/bundle/isolation.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DEPLOYABILITY-011
+  - LLM-1211
+testCasePatterns:
+  - acceptanceCriteriaId: DEPLOYABILITY-011-01
+    pattern: "starts without @aaac/runtime installed"
+  - acceptanceCriteriaId: LLM-1211-02
+    pattern: "LLM-1211-02 an LLM command exits 11"
+---
+id: TEST-115
+level: L3
+description: "The design of speckeeper checked by ssot-contracts"
+source:
+  path: test/ssot/ssot-contracts.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - SSOT-1301
+testCasePatterns:
+  - acceptanceCriteriaId: SSOT-1301-01
+    pattern: "the design of this repository passes"
+---
+id: TEST-116
+level: L3
+description: "The records of the violations and the generated files of the design of speckeeper"
+source:
+  path: test/ssot/ssot-baseline.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - SSOT-1301
+testCasePatterns:
+  - acceptanceCriteriaId: SSOT-1301-02
+    pattern: "baseline of the self-check"
+---
+id: TEST-117
+level: L3
+description: "The examples of the README"
+source:
+  path: test/docs/readme.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DOCS-7
+testCasePatterns:
+  - acceptanceCriteriaId: FR-005-01
+    pattern: "passes the check of the fragments, the documents, the values and the coverage"
+  - acceptanceCriteriaId: DOCS-7-01
+    pattern: "the examples of the SSOT of the README"
+---
+id: TEST-118
+level: L3
+description: "The embed test_example"
+source:
+  path: test/embedoc/test-example.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DOCS-7
+testCasePatterns: []
+---
+id: TEST-119
+level: L3
+description: "The records of the review as the fingerprints of the requirements, their code and their tests"
+source:
+  path: test/review/fingerprints.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - REVIEW-1215
+  - REVIEW-1212
+testCasePatterns:
+  - acceptanceCriteriaId: FR-014-01
+    pattern: "fails after a change of %s of a requirement, until the record is updated"
+  - acceptanceCriteriaId: FR-014-02
+    pattern: "passes while nothing changed: the fingerprints are the same each time"
+  - acceptanceCriteriaId: FR-015-01
+    pattern: "fails after a change of %s of a requirement, until the record is updated"
+  - acceptanceCriteriaId: FR-016-03
+    pattern: "fails after a change of %s of a requirement, until the record is updated"
+  - acceptanceCriteriaId: FR-017-02
+    pattern: "fails after a change of %s of a requirement, until the record is updated"
+  - acceptanceCriteriaId: CR-002-01
+    pattern: "leaves the files of the requirements as they are"
+  - acceptanceCriteriaId: CR-002-02
+    pattern: "names the side that changed, after a change of %s only"
+---
+id: TEST-120
+level: L3
+description: "The npm package, and the checks and the templates generated from the contracts"
+source:
+  path: test/design/package.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DEPLOYABILITY-010
+  - CHECK-1018
+  - BUILD-303
+testCasePatterns: []
+---
+id: TEST-121
+level: L3
+description: "The update of the lockfiles for npm audit"
+source:
+  path: test/design/audit-remediation.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DEPLOYABILITY-013
+testCasePatterns: []
+---
+id: TEST-122
+level: L3
+description: "The expansion of a path pattern"
+source:
+  path: test/utils/glob.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - PORTABILITY-004
+testCasePatterns: []
+---
+id: TEST-123
+level: L3
+description: "The shared vocabulary of the package entry"
+source:
+  path: test/core/vocabulary.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - COMMON-114
+testCasePatterns: []
+---
+id: TEST-124
+level: L3
+description: "The embeds that write a file into a document"
+source:
+  path: test/embedoc/file-embeds.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DOCS-9
+  - DOCS-10
+testCasePatterns: []
+---
+id: TEST-125
+level: L3
+description: "The embeds of the API and of the commands"
+source:
+  path: test/docs/embeds.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DOCS-6
+  - DOCS-11
+testCasePatterns:
+  - acceptanceCriteriaId: DOCS-6-01
+    pattern: "the API of a module from its types and comments"
+  - acceptanceCriteriaId: DOCS-11-01
+    pattern: "the commands from their specifications"
+---
+id: TEST-126
+level: L3
+description: "The names that the entries of the package keep, and the results of the relation functions"
+source:
+  path: test/core/public-names.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - COMPATIBILITY-010
+testCasePatterns:
+  - acceptanceCriteriaId: COMPATIBILITY-010-01
+    pattern: "COMPATIBILITY-010-01: the names that 0.21.1 exported"
+  - acceptanceCriteriaId: COMPATIBILITY-010-02
+    pattern: "COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS"
+---
+id: TEST-127
+level: L3
+description: "The file and the line of a spec in the output of lint and check"
+source:
+  path: test/cli/spec-files.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - TRANSPARENCY-007
+testCasePatterns:
+  - acceptanceCriteriaId: TRANSPARENCY-007-02
+    pattern: TRANSPARENCY-007-02 finds every spec of a large file without reading its lines again for each

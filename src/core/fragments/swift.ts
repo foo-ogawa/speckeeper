@@ -16,13 +16,16 @@
  * such a class in the file), named `Class.testName`, and the functions with a `@Test` attribute; the other fragments are its helpers.
  */
 import { leadingComments, lineIndex, pushStatement, sourceComment, type LeadingPiece } from './common.js';
-import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
+import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 /** The openings of a doc comment: `///` (not `////`) and `/**` (not the empty `/**\/`) */
+// @implements FRAG-9
 const DOC_COMMENT = /^\/\/\/(?!\/)|^\/\*\*(?!\/)/;
 
+// @implements FRAG-9
 type TokenType = 'ident' | 'attribute' | 'number' | 'string' | 'op' | 'punct';
 
+// @implements FRAG-9
 interface Token {
   type: TokenType;
   text: string;
@@ -36,6 +39,7 @@ interface Token {
   spaceAfter: boolean;
 }
 
+// @implements FRAG-9
 interface Item {
   line: number;
   last: number;
@@ -52,6 +56,7 @@ interface Item {
   complete: boolean;
 }
 
+// @implements FRAG-9
 interface Container {
   /** the depth of the tokens directly inside */
   depth: number;
@@ -62,6 +67,7 @@ interface Container {
   extension: boolean;
 }
 
+// @implements FRAG-9
 interface Candidate {
   fragment: Fragment;
   /** the function's own name */
@@ -70,28 +76,40 @@ interface Candidate {
   testAttribute: boolean;
 }
 
+// @implements FRAG-9
 const MODIFIERS = new Set([
   'public', 'private', 'fileprivate', 'internal', 'open', 'package', 'final', 'static', 'override', 'required', 'convenience',
   'mutating', 'nonmutating', 'lazy', 'weak', 'unowned', 'dynamic', 'optional', 'indirect', 'nonisolated', 'isolated', 'prefix',
   'postfix', 'infix', 'distributed', 'consuming', 'borrowing',
 ]);
+// @implements FRAG-9
 const DECLARATION_KEYWORDS = new Set([
   'func', 'class', 'struct', 'enum', 'protocol', 'extension', 'actor', 'let', 'var', 'typealias', 'associatedtype', 'import', 'init',
   'deinit', 'subscript', 'case', 'macro', 'operator', 'precedencegroup',
 ]);
+// @implements FRAG-9
 const TYPE_KEYWORDS = new Set(['class', 'struct', 'enum', 'protocol', 'extension', 'actor']);
+// @implements FRAG-9
 const METHOD_KEYWORDS = new Set(['func', 'init', 'deinit', 'subscript']);
 /** declarations whose header goes on until their body */
+// @implements FRAG-9
 const BODY_KEYWORDS = new Set([...TYPE_KEYWORDS, ...METHOD_KEYWORDS, 'precedencegroup']);
+// @implements FRAG-9
 const OUTERMOST_DECLARATIONS = new Set([...TYPE_KEYWORDS, 'func', 'let', 'var', 'typealias', 'macro', 'operator', 'precedencegroup']);
 /** words at the start of a line that continue the previous line */
+// @implements FRAG-9
 const CONTINUING_WORDS = new Set(['where', 'else', 'catch']);
+// @implements FRAG-9
 const IDENT = /[\p{L}_$][\p{L}\p{N}_$]*/uy;
+// @implements FRAG-9
 const NUMBER = /[0-9](?:[eEpP][+-]|[0-9a-zA-Z_.])*/y;
+// @implements FRAG-9
 const OPERATOR_CHARS = '/=-+!*%<>&|^~?.';
+// @implements FRAG-9
 const DIRECTIVE = /#(?:if|elseif|else|endif)\b/y;
 
 /** The keyword of a header and the index after it: attributes, modifiers and their `( … )` come before it */
+// @implements FRAG-9
 function headerKeyword(header: Token[], depth: number): { keyword: string; at: number } | undefined {
   for (let k = 0; k < header.length; k++) {
     const t = header[k];
@@ -108,6 +126,7 @@ function headerKeyword(header: Token[], depth: number): { keyword: string; at: n
   return undefined;
 }
 
+// @implements FRAG-9
 function declaredName(keyword: string, header: Token[], at: number, depth: number): string {
   if (keyword === 'init' || keyword === 'deinit' || keyword === 'subscript') return keyword;
   const next = header[at];
@@ -127,7 +146,8 @@ function declaredName(keyword: string, header: Token[], at: number, depth: numbe
   return next.text;
 }
 
-function scanSwift(src: string, test: boolean): Fragment[] {
+// @implements FRAG-9
+function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
   const lineOf = lineIndex(src);
   const n = src.length;
   const top: Container = { depth: 0, owner: '', item: null, xctest: false, extension: false };
@@ -392,14 +412,18 @@ function scanSwift(src: string, test: boolean): Fragment[] {
       const e = src.indexOf('\n', i);
       const end = e < 0 ? n : e;
       const line = lineOf(i);
-      pieces.push({ comment: sourceComment(src.slice(i, end), DOC_COMMENT, line, line, line === lastCodeLine) });
+      const comment = sourceComment(src.slice(i, end), DOC_COMMENT, line, line, line === lastCodeLine);
+      comments?.push(comment);
+      pieces.push({ comment });
       i = end;
       continue;
     }
     if (c === '/' && src[i + 1] === '*') {
       const end = skipBlockComment(i);
       const line = lineOf(i);
-      pieces.push({ comment: sourceComment(src.slice(i, end), DOC_COMMENT, line, lineOf(end - 1), line === lastCodeLine) });
+      const comment = sourceComment(src.slice(i, end), DOC_COMMENT, line, lineOf(end - 1), line === lastCodeLine);
+      comments?.push(comment);
+      pieces.push({ comment });
       i = end;
       continue;
     }
@@ -502,7 +526,8 @@ function scanSwift(src: string, test: boolean): Fragment[] {
   return fragments.sort((a, b) => a.line - b.line);
 }
 
+// @implements FRAG-9
 export const swiftScanner: FragmentScanner = {
   language: 'swift',
-  scan: (content, options) => scanSwift(content, options.test),
+  scan: scanSwift,
 };

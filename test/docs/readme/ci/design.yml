@@ -1,0 +1,23 @@
+# #region workflow
+name: Design Validation
+on:
+  pull_request:
+    paths: ['design/**', 'speckeeper.config.ts']
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx speckeeper lint --strict
+      - run: npx speckeeper check
+      - run: npx speckeeper drift --fail-on-drift
+      # Optional: LLM semantic audit (requires API key)
+      # - run: npx speckeeper audit-requirements --adapter openai --report-format json --fail-on error
+      #   env:
+      #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+# #endregion

@@ -10,6 +10,7 @@ import {
 } from "../agents/index.js";
 import type { AuditConfig, AuditOptions } from "../agents/index.js";
 
+// @implements LLM-1100
 export interface CommandAuditRequirementsOptions {
   config?: string;
   adapter?: string;
@@ -21,6 +22,7 @@ export interface CommandAuditRequirementsOptions {
   logFile?: string;
 }
 
+// @implements LLM-1100
 export async function commandAuditRequirements(
   opts: CommandAuditRequirementsOptions,
 ): Promise<void | string> {

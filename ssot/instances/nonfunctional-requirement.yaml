@@ -35,3 +35,5 @@ acceptanceCriteria:
   - id: NFR-002-01
     description: 検査を対話の入力なしに実行でき、失敗が 1 件でも在れば失敗の結果を、無ければ成功の結果を、機械で読める形で返す。
     verificationMethod: test
+satisfiesTargets:
+  - UC-010

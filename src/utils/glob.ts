@@ -26,6 +26,7 @@
 import { lstatSync, readdirSync, statSync } from 'node:fs';
 import { isAbsolute, posix, resolve } from 'node:path';
 
+// @implements PORTABILITY-004
 export interface GlobOptions {
   /** Directory relative patterns are expanded against (default: `process.cwd()`). */
   cwd?: string;
@@ -41,6 +42,7 @@ export interface GlobOptions {
 }
 
 /** Expands `pattern` into the matching paths, sorted. */
+// @implements PORTABILITY-004
 export function globSync(pattern: string, options: GlobOptions = {}): string[] {
   const cwd = resolve(options.cwd ?? process.cwd());
   const ignore = (options.ignore ?? []).flatMap(expandBraces).map(compileIgnore);
@@ -61,6 +63,7 @@ export function globSync(pattern: string, options: GlobOptions = {}): string[] {
  * already known (the files that git tracks), which is then not walked on disk. An absolute pattern and one that asks for a directory (a
  * trailing `/`) match no file path.
  */
+// @implements PORTABILITY-004
 export function globMatcher(pattern: string): (path: string) => boolean {
   const compiled = expandBraces(pattern).map(splitPattern).filter((split) => split.root === '' && !split.dirOnly && split.segments.length > 0);
   return (path) => {
@@ -73,13 +76,16 @@ export function globMatcher(pattern: string): (path: string) => boolean {
 // Pattern parsing
 // ---------------------------------------------------------------------------
 
+// @implements PORTABILITY-004
 const NOCASE = process.platform === 'darwin' || process.platform === 'win32';
 
+// @implements PORTABILITY-004
 function unsupported(pattern: string, what: string): never {
   throw new Error(`Unsupported glob syntax in "${pattern}": ${what}`);
 }
 
 /** `{a,b}` alternatives, expanded left to right; a brace with no top-level comma is literal. */
+// @implements PORTABILITY-004
 function expandBraces(pattern: string): string[] {
   if (pattern.includes('\\')) unsupported(pattern, '"\\" escapes');
   if (/[@!+?*]\(/.test(pattern)) unsupported(pattern, 'extended glob');
@@ -114,6 +120,7 @@ function expandBraces(pattern: string): string[] {
   return [pattern];
 }
 
+// @implements PORTABILITY-004
 interface SplitPattern {
   /** '' for a relative pattern, otherwise the absolute root ('/' or a drive root) */
   root: string;
@@ -121,6 +128,7 @@ interface SplitPattern {
   dirOnly: boolean;
 }
 
+// @implements PORTABILITY-004
 function splitPattern(pattern: string): SplitPattern {
   const absolute = isAbsolute(pattern);
   const parts = pattern.split('/');
@@ -137,11 +145,14 @@ function splitPattern(pattern: string): SplitPattern {
   return { root, segments: collapsed, dirOnly };
 }
 
+// @implements PORTABILITY-004
 const MAGIC = /[*?[]/;
 
+// @implements PORTABILITY-004
 const segmentCache = new Map<string, RegExp>();
 
 /** Whether `name` matches the single pattern segment `segment` (not `**`). */
+// @implements PORTABILITY-004
 function matchSegment(name: string, segment: string, dot: boolean): boolean {
   if (!MAGIC.test(segment)) return NOCASE ? name.toLowerCase() === segment.toLowerCase() : name === segment;
   if (name === '.' || name === '..') return false;
@@ -154,6 +165,7 @@ function matchSegment(name: string, segment: string, dot: boolean): boolean {
   return re.test(name);
 }
 
+// @implements PORTABILITY-004
 function segmentSource(segment: string): string {
   let out = '';
   for (let i = 0; i < segment.length; i++) {
@@ -181,6 +193,7 @@ function segmentSource(segment: string): string {
 }
 
 /** Whether the `/`-separated `path` segments match the pattern `segments` (with `**`). */
+// @implements PORTABILITY-004
 function matchPath(segments: string[], path: string[], dot: boolean): boolean {
   const memo = new Map<string, boolean>();
   const go = (s: number, p: number): boolean => {
@@ -207,6 +220,7 @@ function matchPath(segments: string[], path: string[], dot: boolean): boolean {
 // Ignore
 // ---------------------------------------------------------------------------
 
+// @implements PORTABILITY-004
 interface CompiledIgnore {
   absolute: boolean;
   segments: string[];
@@ -214,6 +228,7 @@ interface CompiledIgnore {
   children: boolean;
 }
 
+// @implements PORTABILITY-004
 function compileIgnore(pattern: string): CompiledIgnore {
   const { root, segments } = splitPattern(pattern);
   const rootSegments = root === '' || root === '/' ? [] : [root.replace(/\/$/, '')];
@@ -228,26 +243,31 @@ function compileIgnore(pattern: string): CompiledIgnore {
 // Walking
 // ---------------------------------------------------------------------------
 
+// @implements PORTABILITY-004
 function toPosix(p: string): string {
   return p.replace(/\\/g, '/');
 }
 
+// @implements PORTABILITY-004
 function joinPath(prefix: string, name: string): string {
   if (prefix === '') return name;
   return prefix.endsWith('/') ? prefix + name : `${prefix}/${name}`;
 }
 
+// @implements PORTABILITY-004
 interface Entry {
   name: string;
   isDir: boolean;
   isLink: boolean;
 }
 
+// @implements PORTABILITY-004
 class Walker {
   private readonly cwdPosix: string;
   /** Number of leading literal segments: the part of the pattern that names a fixed path. */
   private readonly prefixLength: number;
 
+  // @implements PORTABILITY-004
   constructor(
     private readonly segments: string[],
     private readonly dirOnly: boolean,
@@ -262,6 +282,7 @@ class Walker {
   }
 
   /** Positions `**` lets the path also stand at: a `**` may match no directory. */
+  // @implements PORTABILITY-004
   private close(positions: Iterable<number>): number[] {
     const closed = new Set<number>();
     for (let i of positions) {
@@ -272,6 +293,7 @@ class Walker {
   }
 
   /** Expands the pattern from its root (`output` is '' for a relative pattern). */
+  // @implements PORTABILITY-004
   start(root: string, output: string): void {
     if (this.close([0]).includes(this.segments.length)) {
       this.add(output === '' ? '.' : output);
@@ -279,6 +301,7 @@ class Walker {
     this.walk(root, output, [0]);
   }
 
+  // @implements PORTABILITY-004
   private add(output: string): void {
     const absolute = posix.resolve(this.cwdPosix, output);
     this.found.add(this.absoluteResults ? absolute : posix.relative(this.cwdPosix, absolute) || '.');
@@ -288,6 +311,7 @@ class Walker {
    * `dir` is the directory on disk, `output` the path it is reported as, and
    * `positions` the pattern segments that path stands before.
    */
+  // @implements PORTABILITY-004
   private walk(dir: string, output: string, positions: number[]): void {
     const end = this.segments.length;
     const pending = this.close(positions).filter(p => p < end);
@@ -344,6 +368,7 @@ class Walker {
     }
   }
 
+  // @implements PORTABILITY-004
   private listEntries(dir: string): Entry[] {
     let dirents;
     try {
@@ -358,6 +383,7 @@ class Walker {
     }));
   }
 
+  // @implements PORTABILITY-004
   private literalEntries(dir: string, pending: number[]): Entry[] {
     const entries: Entry[] = [];
     for (const name of new Set(pending.map(p => this.segments[p]))) {
@@ -378,6 +404,7 @@ class Walker {
   }
 }
 
+// @implements PORTABILITY-004
 function isDirectory(path: string): boolean {
   try {
     return statSync(path).isDirectory();

@@ -28,6 +28,7 @@ const shapes = (content: string, test = false) => phpScanner.scan(content, { tes
 const comments = (content: string, test = false) => phpScanner.scan(content, { test }).map(({ name, leadingComments }) => ({ name, leadingComments }));
 const statement = (line: number, endLine = line) => ({ kind: 'statement', name: '<statement>', line, endLine });
 
+// @verifies FRAG-8-01
 describe('declarations', () => {
   it('returns each outermost function, class, interface, trait, enum and const once, with closures and nested functions inside them', () => {
     const content = source(
@@ -63,6 +64,7 @@ describe('declarations', () => {
   });
 });
 
+// @verifies FRAG-8-01
 describe('methods', () => {
   it('returns the methods of classes, interfaces, traits and enums as Owner.method, with properties and constants in the owner', () => {
     const content = source(
@@ -96,6 +98,7 @@ describe('methods', () => {
   });
 });
 
+// @verifies FRAG-8-01
 describe('what is no fragment', () => {
   it('returns nothing for <?php, namespace, use, declare, require and include, and reads a braced namespace as outermost', () => {
     const content = source(
@@ -117,6 +120,7 @@ describe('what is no fragment', () => {
   });
 });
 
+// @verifies FRAG-8-01
 describe('statements', () => {
   it('makes one statement of a run of statements without a blank line, with the clauses of an if and a try', () => {
     const content = source(
@@ -160,6 +164,7 @@ describe('statements', () => {
   });
 });
 
+// @verifies FRAG-8-01
 describe('leading comments', () => {
   it('returns the comments right before a fragment, also across its attributes, with their styles and without their markers', () => {
     const content = source(
@@ -199,6 +204,7 @@ describe('leading comments', () => {
   });
 });
 
+// @verifies FRAG-8-01
 describe('lexing', () => {
   it('is not misled by function, braces and comment markers inside strings, heredocs and nowdocs', () => {
     const content = source(
@@ -224,6 +230,7 @@ describe('lexing', () => {
   });
 });
 
+// @verifies FRAG-8-01
 describe('?> and HTML', () => {
   it('ends a statement at ?>, returns HTML as a statement and reads the PHP code after the next <?php', () => {
     const content = source(
@@ -247,6 +254,7 @@ describe('?> and HTML', () => {
   });
 });
 
+// @verifies FRAG-8-01
 describe('tests', () => {
   it('returns the test methods of a class that extends a TestCase as tests in a test file, and its other fragments as its helpers', () => {
     const content = source(

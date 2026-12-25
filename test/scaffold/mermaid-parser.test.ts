@@ -59,6 +59,7 @@ ${SAMPLE_MERMAID}
 ## エッジ定義（誰が何をするか）
 `;
 
+// @verifies COMMON-108-01
 describe('extractMermaidBlocks', () => {
   it('extracts mermaid blocks from markdown', () => {
     const blocks = extractMermaidBlocks(SAMPLE_MARKDOWN);
@@ -72,6 +73,7 @@ describe('extractMermaidBlocks', () => {
   });
 });
 
+// @verifies COMMON-108-01
 describe('parseFlowchart', () => {
   const result = parseFlowchart(SAMPLE_MERMAID);
 
@@ -193,6 +195,7 @@ describe('parseFlowchart', () => {
   });
 });
 
+// @verifies COMMON-108-01
 describe('parseMarkdownFlowchart', () => {
   it('parses flowchart from markdown', () => {
     const result = parseMarkdownFlowchart(SAMPLE_MARKDOWN);

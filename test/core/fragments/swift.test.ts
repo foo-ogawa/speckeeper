@@ -24,6 +24,7 @@ const source = (...lines: string[]): string => lines.join('\n');
 const shape = ({ kind, name, line, endLine }: Fragment) => ({ kind, name, line, endLine });
 const shapes = (content: string, test = false) => swiftScanner.scan(content, { test }).map(shape);
 
+// @verifies FRAG-9-01
 describe('declarations and statements', () => {
   it('returns each outermost declaration once and nothing for imports', () => {
     const content = source(
@@ -106,6 +107,7 @@ describe('declarations and statements', () => {
   });
 });
 
+// @verifies FRAG-9-01
 describe('methods', () => {
   it('returns the func, init, deinit and subscript of types and extensions as Owner.name, and not their properties or cases', () => {
     const content = source(
@@ -183,6 +185,7 @@ describe('methods', () => {
   });
 });
 
+// @verifies FRAG-9-01
 describe('strings and comments', () => {
   it('is not misled by func and braces inside multi-line, raw and interpolated strings and nested block comments', () => {
     const content = source(
@@ -206,6 +209,7 @@ describe('strings and comments', () => {
   });
 });
 
+// @verifies FRAG-9-01
 describe('leading comments', () => {
   it('returns the run of comments right before a fragment and its attributes, with the doc and line styles', () => {
     const content = source(
@@ -242,6 +246,7 @@ describe('leading comments', () => {
   });
 });
 
+// @verifies FRAG-9-01
 describe('tests', () => {
   const content = source(
     'import XCTest',

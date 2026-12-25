@@ -105,13 +105,14 @@ All models extend the `Model` base class from `src/core/model.ts`.
 
 ### Type Definitions
 
-<!--@embedoc:code_snippet file="src/core/model.ts" start="24" end="83" lang="typescript" title="src/core/model.ts (Type Definitions)" no_source="true"-->
+<!--@embedoc:code_snippet file="src/core/model.ts" start="24" end="88" lang="typescript" title="src/core/model.ts (Type Definitions)" no_source="true"-->
 **src/core/model.ts (Type Definitions)**
 
 ```typescript
 /**
  * Lint rule definition
  */
+// @implements LINT-402
 export interface LintRule<T> {
   id: string;
   severity: 'error' | 'warning' | 'info';
@@ -122,6 +123,7 @@ export interface LintRule<T> {
 /**
  * Lint result
  */
+// @implements LINT-402
 export interface LintResult {
   ruleId: string;
   severity: 'error' | 'warning' | 'info';
@@ -132,6 +134,7 @@ export interface LintResult {
 /**
  * Exporter definition
  */
+// @implements BUILD-300
 export interface Exporter<T> {
   format: 'markdown' | 'json' | 'mermaid';
   single?: (spec: T) => string;
@@ -148,6 +151,7 @@ export interface Exporter<T> {
 /**
  * External checker definition
  */
+// @implements CHECK-603
 export interface ExternalChecker<T> {
   targetType: string; // 'openapi' | 'ddl' | 'cli' etc.
   sourcePath: (spec: T) => string;
@@ -157,6 +161,7 @@ export interface ExternalChecker<T> {
 /**
  * Check result
  */
+// @implements CHECK-603
 export interface CheckResult {
   success: boolean;
   errors: { message: string; field?: string; specId?: string }[];
@@ -174,7 +179,7 @@ export interface CheckResult {
 
 ### Model Class
 
-<!--@embedoc:code_snippet file="src/core/model.ts" start="250" end="297" lang="typescript" title="src/core/model.ts (Model Class Properties)" no_source="true"-->
+<!--@embedoc:code_snippet file="src/core/model.ts" start="267" end="315" lang="typescript" title="src/core/model.ts (Model Class Properties)" no_source="true"-->
 **src/core/model.ts (Model Class Properties)**
 
 ```typescript
@@ -197,6 +202,7 @@ export interface CheckResult {
   readonly externalSsotType?: string;
   
   /** Spec instance type */
+  // @implements COMMON-104, EXTENSIBILITY-004
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   protected get specType(): z.infer<TSchema> { return undefined as any; }
   

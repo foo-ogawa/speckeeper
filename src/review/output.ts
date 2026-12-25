@@ -9,8 +9,10 @@
 import { z } from 'zod';
 import type { ReviewRule } from './types.js';
 
+// @implements REVIEW-1205
 const SEVERITIES = ['error', 'warning', 'info'] as const;
 
+// @implements REVIEW-1205
 export const ReviewFindingSchema = z.object({
   /** Finding code; the project decides the vocabulary */
   code: z.string().min(1),
@@ -30,13 +32,17 @@ export const ReviewFindingSchema = z.object({
   suggestion: z.string().optional(),
 });
 
+// @implements REVIEW-1205
 export type ReviewFinding = z.infer<typeof ReviewFindingSchema>;
 
 /** The finding fields speckeeper owns; anything else on a finding comes from the check's output definition */
+// @implements REVIEW-1205
 export const COMMON_FINDING_FIELDS: readonly string[] = Object.keys(ReviewFindingSchema.shape);
+// @implements REVIEW-1205
 const COMMON_OUTPUT_FIELDS = ['findings'];
 
 /** Fields a project adds to the common output, made with `defineReviewOutput` */
+// @implements REVIEW-1205
 export interface ReviewOutputDefinition {
   readonly kind: 'review-output';
   /** Fields added to each finding */
@@ -56,6 +62,7 @@ export interface ReviewOutputDefinition {
  * });
  * ```
  */
+// @implements REVIEW-1205
 export function defineReviewOutput(input: {
   findingExtra?: z.ZodRawShape;
   extra?: z.ZodRawShape;
@@ -75,20 +82,24 @@ export function defineReviewOutput(input: {
   return { kind: 'review-output', findingExtra, extra };
 }
 
+// @implements REVIEW-1205
 const COMMON_OUTPUT: ReviewOutputDefinition = defineReviewOutput({});
 
 /** What decides the shape of a check's output */
+// @implements REVIEW-1205, REVIEW-1213
 export interface ReviewOutputShape {
   output?: ReviewOutputDefinition;
   rules?: readonly ReviewRule[];
 }
 
 /** A finding as a judge answers it: without a severity when the check declares rules */
+// @implements REVIEW-1205, REVIEW-1213
 export type ReviewAnswerFinding = Omit<ReviewFinding, 'severity'> & {
   severity?: ReviewFinding['severity'];
 } & Record<string, unknown>;
 
 /** A judge's answer: the common findings plus the fields the check adds */
+// @implements REVIEW-1205
 export type ReviewOutput = { findings: ReviewAnswerFinding[] } & Record<string, unknown>;
 
 /**
@@ -96,6 +107,7 @@ export type ReviewOutput = { findings: ReviewAnswerFinding[] } & Record<string, 
  * packet. With rules, a finding's code is one of the declared codes and the
  * judge gives no severity (the rule fixes it).
  */
+// @implements REVIEW-1205, REVIEW-1213
 export function buildOutputSchema(shape: ReviewOutputShape = {}): z.ZodType<ReviewOutput> {
   const definition = shape.output ?? COMMON_OUTPUT;
   const codes = shape.rules?.map(rule => rule.code);
@@ -109,11 +121,13 @@ export function buildOutputSchema(shape: ReviewOutputShape = {}): z.ZodType<Revi
 }
 
 /** JSON Schema of a check's output, as shown in the packet and hashed into it */
+// @implements REVIEW-1205
 export function outputJsonSchema(shape?: ReviewOutputShape): unknown {
   return z.toJSONSchema(buildOutputSchema(shape));
 }
 
 /** Everything a judge's answer is checked against beyond its shape */
+// @implements REVIEW-1205
 export interface JudgeOutputScope {
   /** Every spec in the design, by ID */
   specs: Map<string, unknown>;
@@ -127,6 +141,7 @@ export interface JudgeOutputScope {
  * packet's context. A violation is a schema mismatch, so the judge gets the
  * same one correction as for a malformed answer.
  */
+// @implements REVIEW-1205, REVIEW-1213
 export function buildJudgeSchema(shape: ReviewOutputShape, scope: JudgeOutputScope) {
   const context = normalizeWhitespace(scope.contextBody);
   return buildOutputSchema(shape).superRefine((output, ctx) => {
@@ -154,11 +169,13 @@ export function buildJudgeSchema(shape: ReviewOutputShape, scope: JudgeOutputSco
 }
 
 /** Collapse runs of whitespace so a quote matches across line breaks and indentation */
+// @implements REVIEW-1205
 export function normalizeWhitespace(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
 /** Why a subject does not name an existing spec or field, or null when it does */
+// @implements REVIEW-1205
 function checkSubject(subject: string, specs: Map<string, unknown>): string | null {
   const hash = subject.indexOf('#');
   const id = hash === -1 ? subject : subject.slice(0, hash);
@@ -179,6 +196,7 @@ function checkSubject(subject: string, specs: Map<string, unknown>): string | nu
   return null;
 }
 
+// @implements REVIEW-1205
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

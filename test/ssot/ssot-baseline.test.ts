@@ -155,6 +155,7 @@ afterAll(() => {
   rmSync(base, { recursive: true, force: true });
 });
 
+// @verifies SSOT-1301-02
 describe.concurrent('baseline of the self-check', { timeout: 120_000 }, () => {
   for (const name of Object.keys(injections)) {
     it(`validate: ${name}`, async ({ expect }) => {
@@ -177,6 +178,7 @@ describe.concurrent('baseline of the self-check', { timeout: 120_000 }, () => {
   });
 });
 
+// @verifies SSOT-1301-02
 it('has no record without a case', () => {
   if (!updating) expect(record.names()).toEqual(cases);
 });

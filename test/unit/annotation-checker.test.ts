@@ -22,6 +22,7 @@ afterEach(() => {
   rmSync(tempDir, { recursive: true, force: true });
 });
 
+// @verifies CHECK-606-01
 describe('annotationScanner', () => {
   it('detects basic @verifies annotation', () => {
     const content = '// @verifies FR-001\nfunction foo() {}';
@@ -92,6 +93,7 @@ describe('annotationScanner', () => {
   });
 });
 
+// @verifies CHECK-606-01
 describe('createAnnotationScanner', () => {
   it('uses custom content patterns', () => {
     const scanner = createAnnotationScanner([/CUSTOM:([\w-]+)/g]);
@@ -111,6 +113,7 @@ describe('createAnnotationScanner', () => {
   });
 });
 
+// @verifies CHECK-606-01
 describe('runGlobalScan with annotation source', () => {
   it('scans annotation files and returns matches', () => {
     writeFileSync(join(tempDir, 'handler.ts'), '// @verifies FR-001\nfunction foo() {}');
@@ -165,6 +168,7 @@ describe('runGlobalScan with annotation source', () => {
   });
 });
 
+// @verifies CHECK-606-01
 describe('annotationScanner: the whole ID is read', () => {
   const found = (content: string) =>
     annotationScanner.findSpecIds(content, ['FR-1', 'FR-10', 'FR-1.2'], 'a.ts').map(m => m.specId);
@@ -186,6 +190,7 @@ describe('annotationScanner: the whole ID is read', () => {
   });
 });
 
+// @verifies CHECK-606-01
 describe('annotationScanner: a dotted word that is not a spec ID ends the list', () => {
   const found = (content: string) =>
     annotationScanner.findSpecIds(content, ['FR-1', 'FR-10', 'FR-1.2'], 'a.ts').map(m => m.specId);

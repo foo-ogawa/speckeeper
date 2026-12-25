@@ -1360,9 +1360,13 @@
     {
       "run": "scaffold --source missing.md",
       "exit": 1,
-      "stdout": [],
+      "stdout": [
+        "speckeeper scaffold",
+        "",
+        ""
+      ],
       "stderr": [
-        "error: option '-s, --source <path>' argument is invalid. It must name a file that exists.",
+        "  Error: Source file not found: <PROJECT>/missing.md",
         ""
       ]
     }

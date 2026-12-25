@@ -3,7 +3,7 @@
  * the phase gate, run over a whole design.
  */
 import { describe, it, expect } from 'vitest';
-import { runDesignLint, parsePhase, COMMON_LINT_RULES } from '../../src/core/design-lint.js';
+import { runDesignLint, parsePhase } from '../../src/core/design-lint.js';
 import type { SpecEntry } from '../../src/core/model.js';
 import { PhaseSchema, getPhaseIndex, isSlotUnresolved } from '../../src/types/common.js';
 import { defineModel } from '../../src/core/config-api.js';
@@ -17,6 +17,7 @@ function issuesOf(results: ReturnType<typeof runDesignLint>, ruleId: string) {
   return results.filter(r => r.ruleId === ruleId);
 }
 
+// @verifies COMMON-101-01, LINT-401-01
 describe('COMMON-101, COMMON-101-01: every model element has a unique id', () => {
   it('COMMON-101-01 reports an id that more than one element declares', async () => {
     const results = await runDesignLint([
@@ -24,7 +25,7 @@ describe('COMMON-101, COMMON-101-01: every model element has a unique id', () =>
       entry('usecase', [{ id: 'FR-001' }]),
     ]);
 
-    const duplicates = issuesOf(results, COMMON_LINT_RULES.idUnique);
+    const duplicates = issuesOf(results, 'id-unique');
     expect(duplicates).toHaveLength(1);
     expect(duplicates[0].severity).toBe('error');
     expect(duplicates[0].specId).toBe('FR-001');
@@ -37,7 +38,7 @@ describe('COMMON-101, COMMON-101-01: every model element has a unique id', () =>
       entry('requirement', [{ id: 'FR-001' }, { id: 'FR-001' }, { id: 'FR-002' }]),
     ]);
 
-    const duplicates = issuesOf(results, COMMON_LINT_RULES.idUnique);
+    const duplicates = issuesOf(results, 'id-unique');
     expect(duplicates).toHaveLength(1);
     expect(duplicates[0].specId).toBe('FR-001');
   });
@@ -48,10 +49,11 @@ describe('COMMON-101, COMMON-101-01: every model element has a unique id', () =>
       entry('usecase', [{ id: 'UC-001' }]),
     ]);
 
-    expect(issuesOf(results, COMMON_LINT_RULES.idUnique)).toEqual([]);
+    expect(issuesOf(results, 'id-unique')).toEqual([]);
   });
 });
 
+// @verifies COMMON-101-03, LINT-401-03
 describe('COMMON-101-03: references are expressed by ID and checked for integrity', () => {
   it('COMMON-101-03 reports a relation whose target no model declares', async () => {
     const results = await runDesignLint([
@@ -61,7 +63,7 @@ describe('COMMON-101-03: references are expressed by ID and checked for integrit
       entry('usecase', [{ id: 'UC-001' }]),
     ]);
 
-    const dangling = issuesOf(results, COMMON_LINT_RULES.refExists);
+    const dangling = issuesOf(results, 'ref-exists');
     expect(dangling).toHaveLength(1);
     expect(dangling[0].severity).toBe('error');
     expect(dangling[0].specId).toBe('FR-001');
@@ -76,10 +78,11 @@ describe('COMMON-101-03: references are expressed by ID and checked for integrit
       entry('usecase', [{ id: 'UC-001', relations: [{ type: 'relatedTo', target: 'FR-001' }] }]),
     ]);
 
-    expect(issuesOf(results, COMMON_LINT_RULES.refExists)).toEqual([]);
+    expect(issuesOf(results, 'ref-exists')).toEqual([]);
   });
 });
 
+// @verifies COMMON-101-04
 describe('COMMON-101-04: an id change surfaces every location that still references it', () => {
   it('COMMON-101-04 names every reference location left behind by an id change', async () => {
     const before: SpecEntry[] = [
@@ -90,7 +93,7 @@ describe('COMMON-101-04: an id change surfaces every location that still referen
         { id: 'FR-003', relations: [{ type: 'satisfies', target: 'UC-001' }] },
       ]),
     ];
-    expect(issuesOf(await runDesignLint(before), COMMON_LINT_RULES.refExists)).toEqual([]);
+    expect(issuesOf(await runDesignLint(before), 'ref-exists')).toEqual([]);
 
     // UC-001 is renamed; the three requirements still point at the old id.
     const after: SpecEntry[] = [
@@ -98,7 +101,7 @@ describe('COMMON-101-04: an id change surfaces every location that still referen
       ...before.slice(1),
     ];
 
-    const dangling = issuesOf(await runDesignLint(after), COMMON_LINT_RULES.refExists);
+    const dangling = issuesOf(await runDesignLint(after), 'ref-exists');
     expect(dangling.map(d => d.specId).sort()).toEqual(['FR-001', 'FR-002', 'FR-003']);
     for (const issue of dangling) {
       expect(issue.message).toContain('UC-001');
@@ -106,6 +109,7 @@ describe('COMMON-101-04: an id change surfaces every location that still referen
   });
 });
 
+// @verifies LINT-401-06
 describe('LINT-401, LINT-401-06: orphan elements are detected', () => {
   it('LINT-401-06 detects an element that takes part in no relation', async () => {
     const results = await runDesignLint([
@@ -116,7 +120,7 @@ describe('LINT-401, LINT-401-06: orphan elements are detected', () => {
       ]),
     ]);
 
-    const orphans = issuesOf(results, COMMON_LINT_RULES.orphan);
+    const orphans = issuesOf(results, 'orphan');
     expect(orphans.map(o => o.specId)).toEqual(['ENT-LONELY']);
     expect(orphans[0].message).toContain('entity');
   });
@@ -127,7 +131,7 @@ describe('LINT-401, LINT-401-06: orphan elements are detected', () => {
       entry('usecase', [{ id: 'UC-001' }]),
     ]);
 
-    expect(issuesOf(results, COMMON_LINT_RULES.orphan)).toEqual([]);
+    expect(issuesOf(results, 'orphan')).toEqual([]);
   });
 
   it('LINT-401-06 does not excuse an element whose only relation is dangling', async () => {
@@ -135,11 +139,12 @@ describe('LINT-401, LINT-401-06: orphan elements are detected', () => {
       entry('requirement', [{ id: 'FR-001', relations: [{ type: 'satisfies', target: 'UC-404' }] }]),
     ]);
 
-    expect(issuesOf(results, COMMON_LINT_RULES.orphan)).toEqual([]);
-    expect(issuesOf(results, COMMON_LINT_RULES.refExists)).toHaveLength(1);
+    expect(issuesOf(results, 'orphan')).toEqual([]);
+    expect(issuesOf(results, 'ref-exists')).toHaveLength(1);
   });
 });
 
+// @verifies COMMON-102-01
 describe('COMMON-102, COMMON-102-01: phase is handled as REQ | HLD | LLD | OPS', () => {
   it('COMMON-102-01 accepts REQ, HLD, LLD and OPS and orders them', () => {
     for (const phase of ['REQ', 'HLD', 'LLD', 'OPS']) {
@@ -157,6 +162,7 @@ describe('COMMON-102, COMMON-102-01: phase is handled as REQ | HLD | LLD | OPS',
   });
 });
 
+// @verifies COMMON-102-02
 describe('COMMON-102-02: phase is set in the model definition and the phase gate is verified', () => {
   it('COMMON-102-02 keeps the phase set on a model definition and verifies the gate against it', async () => {
     const model = defineModel({
@@ -178,8 +184,8 @@ describe('COMMON-102-02: phase is set in the model definition and the phase gate
       ]),
     ];
 
-    expect(issuesOf(await runDesignLint(specs, { phase: 'REQ' }), COMMON_LINT_RULES.phaseTbd)).toEqual([]);
-    expect(issuesOf(await runDesignLint(specs, { phase: 'HLD' }), COMMON_LINT_RULES.phaseTbd)).toHaveLength(1);
+    expect(issuesOf(await runDesignLint(specs, { phase: 'REQ' }), 'phase-tbd')).toEqual([]);
+    expect(issuesOf(await runDesignLint(specs, { phase: 'HLD' }), 'phase-tbd')).toHaveLength(1);
   });
 
   it('COMMON-102-02 reports no phase verdict when no gate phase is given', async () => {
@@ -189,10 +195,11 @@ describe('COMMON-102-02: phase is set in the model definition and the phase gate
       ]),
     ];
 
-    expect(issuesOf(await runDesignLint(specs), COMMON_LINT_RULES.phaseTbd)).toEqual([]);
+    expect(issuesOf(await runDesignLint(specs), 'phase-tbd')).toEqual([]);
   });
 });
 
+// @verifies COMMON-102-03
 describe('COMMON-102-03: TBD is allowed or prohibited according to the phase', () => {
   const specs = [
     entry('requirement', [
@@ -204,18 +211,18 @@ describe('COMMON-102-03: TBD is allowed or prohibited according to the phase', (
   ];
 
   it('COMMON-102-03 allows a TBD while the gate is before its deadline phase', async () => {
-    expect(issuesOf(await runDesignLint(specs, { phase: 'REQ' }), COMMON_LINT_RULES.phaseTbd)).toEqual([]);
-    expect(issuesOf(await runDesignLint(specs, { phase: 'HLD' }), COMMON_LINT_RULES.phaseTbd)).toEqual([]);
+    expect(issuesOf(await runDesignLint(specs, { phase: 'REQ' }), 'phase-tbd')).toEqual([]);
+    expect(issuesOf(await runDesignLint(specs, { phase: 'HLD' }), 'phase-tbd')).toEqual([]);
   });
 
   it('COMMON-102-03 prohibits a TBD once the gate reaches its deadline phase', async () => {
-    const atDeadline = issuesOf(await runDesignLint(specs, { phase: 'LLD' }), COMMON_LINT_RULES.phaseTbd);
+    const atDeadline = issuesOf(await runDesignLint(specs, { phase: 'LLD' }), 'phase-tbd');
     expect(atDeadline).toHaveLength(1);
     expect(atDeadline[0].severity).toBe('error');
     expect(atDeadline[0].specId).toBe('FR-001');
     expect(atDeadline[0].message).toContain('retryLimit');
 
-    expect(issuesOf(await runDesignLint(specs, { phase: 'OPS' }), COMMON_LINT_RULES.phaseTbd)).toHaveLength(1);
+    expect(issuesOf(await runDesignLint(specs, { phase: 'OPS' }), 'phase-tbd')).toHaveLength(1);
   });
 
   it('COMMON-102-03 treats a blank or literal TBD value as an unresolved slot', () => {
@@ -227,6 +234,7 @@ describe('COMMON-102-03: TBD is allowed or prohibited according to the phase', (
   });
 });
 
+// @verifies LINT-401-05
 describe('LINT-401-05: no TBD remains at the specified phase', () => {
   it('LINT-401-05 reports every slot left unresolved at the specified phase', async () => {
     const specs = [
@@ -247,7 +255,7 @@ describe('LINT-401-05: no TBD remains at the specified phase', () => {
       ]),
     ];
 
-    const issues = issuesOf(await runDesignLint(specs, { phase: 'HLD' }), COMMON_LINT_RULES.phaseTbd);
+    const issues = issuesOf(await runDesignLint(specs, { phase: 'HLD' }), 'phase-tbd');
     const reported = issues.map(i => `${i.specId}:${i.message.split(' leaves ')[1]?.split(' ')[0]}`).sort();
     expect(reported).toEqual(['FR-001:retries', 'FR-001:timeout', 'FR-002:cacheTtl']);
   });
@@ -265,7 +273,7 @@ describe('LINT-401-05: no TBD remains at the specified phase', () => {
       ]),
     ];
 
-    expect(issuesOf(await runDesignLint(specs, { phase: 'OPS' }), COMMON_LINT_RULES.phaseTbd)).toEqual([]);
+    expect(issuesOf(await runDesignLint(specs, { phase: 'OPS' }), 'phase-tbd')).toEqual([]);
   });
 });
 
@@ -277,6 +285,7 @@ const levelled = [
   { id: 'screen', level: 'L3' as const },
 ];
 
+// @verifies IMPACT-701-05
 describe('IMPACT-701, IMPACT-701-05: lint detects level violations', () => {
   it('IMPACT-701-05 reports a relation whose source is not more concrete than its target, as the type requires', async () => {
     const results = await runDesignLint([
@@ -285,7 +294,7 @@ describe('IMPACT-701, IMPACT-701-05: lint detects level violations', () => {
       entry('screen', [{ id: 'SCR-001', relations: [{ type: 'refines', target: 'UC-001' }] }]),
     ], { models: levelled });
 
-    const violations = issuesOf(results, COMMON_LINT_RULES.relationLevel);
+    const violations = issuesOf(results, 'relation-level');
     expect(violations.map(v => v.specId)).toEqual(['FR-001']);
     expect(violations[0].severity).toBe('error');
     expect(violations[0].message).toContain('FR-002');
@@ -297,7 +306,7 @@ describe('IMPACT-701, IMPACT-701-05: lint detects level violations', () => {
       entry('screen', [{ id: 'SCR-001' }]),
     ], { models: levelled });
 
-    const violations = issuesOf(results, COMMON_LINT_RULES.relationLevel);
+    const violations = issuesOf(results, 'relation-level');
     expect(violations.map(v => v.specId)).toEqual(['COMP-001']);
     expect(violations[0].message).toContain('L1');
   });
@@ -313,10 +322,11 @@ describe('IMPACT-701, IMPACT-701-05: lint detects level violations', () => {
       entry('glossary', [{ id: 'TERM-001', relations: [{ type: 'refines', target: 'COMP-001' }] }]),
     ], { models: levelled });
 
-    expect(issuesOf(results, COMMON_LINT_RULES.relationLevel)).toEqual([]);
+    expect(issuesOf(results, 'relation-level')).toEqual([]);
   });
 });
 
+// @verifies LINT-401-04, IMPACT-701-05
 describe('LINT-401-04: lint verifies no circular references exist', () => {
   it('LINT-401-04 reports a cycle through one-way relations and names its path', async () => {
     const results = await runDesignLint([
@@ -327,7 +337,7 @@ describe('LINT-401-04: lint verifies no circular references exist', () => {
       ]),
     ], { models: levelled });
 
-    const cycles = issuesOf(results, COMMON_LINT_RULES.relationCycle);
+    const cycles = issuesOf(results, 'relation-cycle');
     expect(cycles).toHaveLength(1);
     expect(cycles[0].severity).toBe('error');
     expect(cycles[0].message).toContain('COMP-001 → COMP-002 → COMP-003 → COMP-001');
@@ -341,7 +351,7 @@ describe('LINT-401-04: lint verifies no circular references exist', () => {
       ]),
     ], { models: levelled });
 
-    expect(issuesOf(results, COMMON_LINT_RULES.relationCycle)).toEqual([]);
+    expect(issuesOf(results, 'relation-cycle')).toEqual([]);
   });
 
   it('LINT-401-04 reports only real cycles when another element leads into one', async () => {
@@ -353,7 +363,7 @@ describe('LINT-401-04: lint verifies no circular references exist', () => {
       ]),
     ], { models: levelled });
 
-    const cycles = issuesOf(results, COMMON_LINT_RULES.relationCycle).map(c => c.message);
+    const cycles = issuesOf(results, 'relation-cycle').map(c => c.message);
     expect(cycles).toHaveLength(1);
     expect(cycles[0]).toContain('COMP-001 → COMP-002 → COMP-001');
     expect(cycles.join('\n')).not.toContain('COMP-003');

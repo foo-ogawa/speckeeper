@@ -10,8 +10,8 @@
         "",
         "Options:",
         "  -c, --config <path>     Path to config file.",
-        "  --check <id>            Judge only these checks (repeatable).",
-        "  --target <id>           Judge only these targets (repeatable).",
+        "  --check <id...>         Judge only these checks (repeatable).",
+        "  --target <id...>        Judge only these targets (repeatable).",
         "  --adapter <name>        SDK adapter to use for LLM execution (default from",
         "                          review.adapter, else claude).",
         "  --model <name>          LLM model override.",
@@ -704,7 +704,7 @@
       "exit": 1,
       "stdout": [],
       "stderr": [
-        "error: option '-c, --config <path>' argument is invalid. It must name a file that exists.",
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
         ""
       ]
     }

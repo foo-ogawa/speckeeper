@@ -11,16 +11,19 @@ import { parse as parseYaml } from 'yaml';
 import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, buildRegistryFromConfig, type SpecEntry, type CoverageResult } from '../core/model.js';
 import { runGlobalScan, runDeepValidation, findUnknownAnnotationIds, type LookupKeyMap } from '../core/global-scanner.js';
-import { loadSsotSpecs, idsOf, checkSsotSpecs } from '../core/ssot-specs.js';
+import { idsOf } from '../core/ssot-names.js';
+import { loadSsotSpecs, checkSsotSpecs } from '../core/ssot-specs.js';
 import { checkSsotInventory, takesInventory } from '../core/ssot-inventory.js';
 import { coveragePercentOf } from '../core/dsl/checkers.js';
 import type { SourceConfig } from '../core/config-api.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
+import { formatLocations, specLocator } from './spec-files.js';
 
 // ============================================================================
 // Types
 // ============================================================================
 
+// @implements CHECK-602
 export interface CheckCommandOptions {
   config?: string;
   /** Warnings fail the run as errors do */
@@ -29,6 +32,7 @@ export interface CheckCommandOptions {
   coverage?: boolean;
 }
 
+// @implements CHECK-602
 export interface CheckIssue {
   severity: 'error' | 'warning';
   message: string;
@@ -36,6 +40,7 @@ export interface CheckIssue {
   field?: string;
 }
 
+// @implements CHECK-602
 export interface CheckResult {
   type: string;
   success: boolean;
@@ -46,6 +51,7 @@ export interface CheckResult {
 // Check Command
 // ============================================================================
 
+// @implements CHECK-602, CHECK-604, CHECK-607, CHECK-608, CHECK-1003, TRACE-1, TRACE-17, TRACE-22
 export async function checkCommand(
   type: string | undefined,
   options: CheckCommandOptions
@@ -224,7 +230,7 @@ export async function checkCommand(
       results.push({ type: 'ssot', success: !ssotResult.issues.some((issue) => issue.severity === 'error'), issues: ssotResult.issues });
     }
 
-    outputCheckResults(results);
+    outputCheckResults(results, specLocator(specs, config.rootDir));
     if (ssotResult !== undefined) console.log(chalk.gray(`  ${ssotResult.summary}`));
 
     if (options.coverage) {
@@ -323,6 +329,7 @@ export async function checkCommand(
 // Transitive Coverage
 // ============================================================================
 
+// @implements CHECK-607
 export interface TransitiveCoverageResult {
   coveredSet: Set<string>;
   directCount: number;
@@ -334,6 +341,7 @@ export interface TransitiveCoverageResult {
  * A spec is transitively covered if ALL specs that relate to it
  * (via a transitive relation type) are themselves covered.
  */
+// @implements CHECK-607
 export function computeTransitiveCoverage(
   directlyCovered: Set<string>,
   allSpecs: Array<{ id: string; relations?: Array<{ type: string; target: string }> }>,
@@ -379,6 +387,7 @@ export function computeTransitiveCoverage(
 // Legacy per-model checker (used when sources not configured)
 // ============================================================================
 
+// @implements CHECK-603, CHECK-1017
 function loadExternalData(filePath: string): unknown {
   const content = readFileSync(filePath, 'utf-8');
 
@@ -393,6 +402,7 @@ function loadExternalData(filePath: string): unknown {
   return content;
 }
 
+// @implements CHECK-603, CHECK-1017
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function runLegacyChecks(models: any[], specs: SpecEntry[] | undefined, rootDir: string, results: CheckResult[]): void {
   for (const model of models) {
@@ -434,7 +444,9 @@ function runLegacyChecks(models: any[], specs: SpecEntry[] | undefined, rootDir:
   }
 }
 
-function outputCheckResults(results: CheckResult[]): void {
+/** An error also states the file of its spec, and the field when its message does not name it */
+// @implements CHECK-602, TRANSPARENCY-007
+function outputCheckResults(results: CheckResult[], locate: ReturnType<typeof specLocator>): void {
   console.log('');
   
   if (results.length === 0) {
@@ -455,6 +467,10 @@ function outputCheckResults(results: CheckResult[]): void {
       
       const prefix = issue.specId ? `[${issue.specId}] ` : '';
       console.log(color(`  ${icon} ${prefix}${issue.message}`));
+      if (issue.severity !== 'error') continue;
+      if (issue.field && !issue.message.includes(issue.field)) console.log(chalk.gray(`    Field: ${issue.field}`));
+      const locations = locate(issue.specId);
+      if (locations.length > 0) console.log(chalk.gray(`    File: ${formatLocations(locations)}`));
     }
   }
   
@@ -466,6 +482,7 @@ function outputCheckResults(results: CheckResult[]): void {
 // Coverage Check
 // ============================================================================
 
+// @implements CHECK-604
 interface CoverageCheckResult {
   modelId: string;
   modelName: string;
@@ -474,6 +491,7 @@ interface CoverageCheckResult {
   result: CoverageResult;
 }
 
+// @implements CHECK-604
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function runAllCoverageChecks(models: any[], specs: SpecEntry[] | undefined): CoverageCheckResult[] {
   const results: CoverageCheckResult[] = [];
@@ -505,10 +523,12 @@ function runAllCoverageChecks(models: any[], specs: SpecEntry[] | undefined): Co
 }
 
 /** A coverage rate as shown: cut off, so that a rate below 100 never reads as 100 */
+// @implements CHECK-607
 function displayPercent(percent: number): string {
   return `${Math.floor(percent)}%`;
 }
 
+// @implements CHECK-604
 function outputAllCoverageResults(checks: CoverageCheckResult[]): void {
   for (const check of checks) {
     console.log('');

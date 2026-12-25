@@ -19,17 +19,20 @@ import type {
  * (docs/scaffold-mermaid-spec.md §2.1). Every line that names a node reads
  * its ID with this, so an ID that does not fit is never a node.
  */
+// @implements COMMON-108
 const NODE_ID = '[A-Za-z_]\\w*';
 
 /**
  * Class name: a node ID that may also contain `-` (`acceptance-test`). The
  * artifact class names the model and its file, so it is held to a name.
  */
+// @implements COMMON-108
 const CLASS_NAME = '[A-Za-z_][\\w-]*';
 
 /**
  * Extract mermaid code blocks from Markdown content
  */
+// @implements COMMON-108
 export function extractMermaidBlocks(markdown: string): string[] {
   const blocks: string[] = [];
   const regex = /```mermaid\s*\n([\s\S]*?)```/g;
@@ -43,6 +46,7 @@ export function extractMermaidBlocks(markdown: string): string[] {
 /**
  * Parse a mermaid flowchart block into structured data
  */
+// @implements COMMON-108
 export function parseFlowchart(mermaidSource: string): ParsedFlowchart {
   const lines = mermaidSource.split('\n');
   const nodes = new Map<string, MermaidNode>();
@@ -151,6 +155,7 @@ export function parseFlowchart(mermaidSource: string): ParsedFlowchart {
 /**
  * Parse Markdown and return the first flowchart found
  */
+// @implements COMMON-108
 export function parseMarkdownFlowchart(markdown: string): ParsedFlowchart | null {
   const blocks = extractMermaidBlocks(markdown);
   for (const block of blocks) {
@@ -166,6 +171,7 @@ export function parseMarkdownFlowchart(markdown: string): ParsedFlowchart | null
 // Internal helpers
 // ---------------------------------------------------------------------------
 
+// @implements COMMON-108
 function ensureNode(nodes: Map<string, MermaidNode>, id: string, label?: string): void {
   const existing = nodes.get(id);
   if (existing) {
@@ -178,14 +184,18 @@ function ensureNode(nodes: Map<string, MermaidNode>, id: string, label?: string)
 }
 
 /** Node with optional label: ID[Label text] or ID */
+// @implements COMMON-108
 const NODE_PATTERN = new RegExp(`(${NODE_ID})(?:\\[([^\\]]*)\\])?`);
 
 /** `class ID1,ID2 className` */
+// @implements COMMON-108
 const CLASS_ASSIGN_PATTERN = new RegExp(`^class\\s+(${NODE_ID}(?:,${NODE_ID})*)\\s+(${CLASS_NAME})(?=\\s|$)`);
 
 /** `ID[Label]` on a line of its own */
+// @implements COMMON-108
 const STANDALONE_NODE_PATTERN = new RegExp(`^(${NODE_ID})\\[([^\\]]*)\\]\\s*$`);
 
+// @implements COMMON-108
 interface ParsedEdgeResult {
   sourceId: string;
   sourceLabel: string | undefined;
@@ -206,6 +216,7 @@ interface ParsedEdgeResult {
  *   -->|label|                 forward with label
  *   <-->|label|                bidirectional with label
  */
+// @implements COMMON-108
 function tryParseEdgeLine(line: string): ParsedEdgeResult[] | null {
   // Arrow patterns, ordered longest-first to avoid partial matches
   const arrowPatterns = [
@@ -270,6 +281,7 @@ function tryParseEdgeLine(line: string): ParsedEdgeResult[] | null {
   }];
 }
 
+// @implements COMMON-108
 function tryParseStandaloneNode(line: string): { id: string; label: string | undefined } | null {
   const m = line.match(STANDALONE_NODE_PATTERN);
   if (m) {

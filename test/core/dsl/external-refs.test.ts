@@ -9,7 +9,7 @@ import {
   batchRefSchema,
   externalRefSchema,
 } from '../../../src/core/dsl/external-refs.js';
-import { runDesignLint, COMMON_LINT_RULES } from '../../../src/core/design-lint.js';
+import { runDesignLint } from '../../../src/core/design-lint.js';
 import { inferModelIdFromSpecId } from '../../../src/core/relation.js';
 import type { SpecEntry } from '../../../src/core/model.js';
 
@@ -29,6 +29,7 @@ function minimalRef(id: string) {
   };
 }
 
+// @verifies MODEL-200-01
 describe('MODEL-200, MODEL-200-01: basic interfaces for APIRef / TableRef / IaCRef / BatchRef', () => {
   for (const ref of REFS) {
     it(`MODEL-200-01 provides a ${ref.name} interface that targets its external SSOT`, () => {
@@ -46,6 +47,7 @@ describe('MODEL-200, MODEL-200-01: basic interfaces for APIRef / TableRef / IaCR
   });
 });
 
+// @verifies MODEL-200-02
 describe('MODEL-200-02: file path and identifier of the referenced target', () => {
   it('MODEL-200-02 carries the file path and the identifier of the referenced target', () => {
     const parsed = apiRefSchema.parse({
@@ -78,6 +80,7 @@ describe('MODEL-200-02: file path and identifier of the referenced target', () =
   });
 });
 
+// @verifies MODEL-200-03
 describe('MODEL-200-03: association with related components and entities', () => {
   const withAssociations = {
     ...minimalRef('API-ORDERS-GET'),
@@ -101,18 +104,19 @@ describe('MODEL-200-03: association with related components and entities', () =>
       { model: { id: 'entity', register: () => {} }, data: [{ id: 'ENT-ORDER' }] },
     ];
     expect(
-      (await runDesignLint(declared)).filter(r => r.ruleId === COMMON_LINT_RULES.refExists),
+      (await runDesignLint(declared)).filter(r => r.ruleId === 'ref-exists'),
     ).toEqual([]);
 
     const missingEntity = declared.slice(0, 2);
     const dangling = (await runDesignLint(missingEntity)).filter(
-      r => r.ruleId === COMMON_LINT_RULES.refExists,
+      r => r.ruleId === 'ref-exists',
     );
     expect(dangling).toHaveLength(1);
     expect(dangling[0].message).toContain('ENT-ORDER');
   });
 });
 
+// @verifies MODEL-200-01
 describe('external reference base', () => {
   it('shares id, name, description and relations across every reference kind', () => {
     const parsed = externalRefSchema.parse(minimalRef('API-ORDERS-GET'));
