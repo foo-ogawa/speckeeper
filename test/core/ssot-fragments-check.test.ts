@@ -1,5 +1,5 @@
 /**
- * `speckeeper check` with the inventory of the sources (`fragments`, `files`, `generated`, `vendored` of `ssot`).
+ * `speckeeper check` with the inventory of the sources (`fragments`, `files`, `generated`, `vendored`, `testSupport`, `testData` of `ssot`).
  *
  * Test design:
  *  - Question 1: is every fragment of the sources tied to the SSOT? Source: the units of the fragments (a fragment without `@implements`, a
@@ -8,12 +8,27 @@
  *    repository in a temporary folder with short TypeScript, Go and YAML files and an SSOT of requirements, design items, a decision, an
  *    explanation and an external item; the well-formed project passes, and each rule is broken once. Criterion: the exit code 1 and the error
  *    with its file and line for the broken rule, none for the well-formed project.
- *  - Question 1b: do the roles `testSupport` (tests that verify nothing of the SSOT) and `testData` (files that the tests read) hold their
- *    files without annotations, and list and count them? Source: the roles of the settings, which ask a test of testSupport for no `@verifies`
- *    and a file of testData for no annotation; a file of no role is still outside every glob, a file of two roles still fails, and a pattern
- *    of `!` takes a file out of the role. Method: a test without `@verifies` and a YAML file without an annotation in the well-formed project.
- *    Criterion: no error and the lines of the counts and the lists with the roles; the error of a file outside every glob without them (and
- *    for the file taken out by `!`); the error of two roles for a file that sources also selects.
+ *  - Question 1b: does every line of the roles of files (`files`, `generated`, `vendored`, `testSupport`, `testData`) tie its files to the
+ *    SSOT items of its `items`, and does a test of testSupport name what it verifies as every test does? Source: the decision that no role
+ *    is left out of the trace: each line names at least one ID of an Instance (one form `{ files, items }` for the five roles, without the
+ *    former `by`), every fragment of a file that it selects belongs to its IDs, the tests of testSupport need `@verifies` and its helpers
+ *    belong to the line; the ties are by annotations and by lines only. Method: the well-formed project with a line of each role; each role
+ *    once with a line without items, with empty items and with an unknown ID; a test of testSupport without `@verifies` (which passed before
+ *    the change). Criterion: the line of the counts of each line with its IDs and its files and fragments; the error of the broken line and the
+ *    exit code 1; the error of a file outside every glob without the roles (and for the file taken out by `!`); the error of two roles for a
+ *    file that sources also selects.
+ *  - Question 1d: are the helpers and preparations of a test file (its fragments that are no test unit) fragments that belong to the IDs that
+ *    the tests of the same file verify, the same in TypeScript, Go and Rust (tests/ too), with no annotation of their own, and do they fail
+ *    when no test of the file names an ID? Source: the units of the fragments of a test file (the helpers of its tests are counted and tied to the IDs of
+ *    its file, also in the context of a review; a file of sources still asks each item outside `#[cfg(test)]` for `@implements`). Method: a
+ *    test file of each language with a constant, a function (and a struct in Rust) and a test that names DS-1; the same file with a test
+ *    that names nothing; a Rust file of sources with a helper outside `#[cfg(test)]`. Criterion: the count of the helpers of the language and
+ *    their IDs in the fragments of the trace (before the change the Rust helpers failed with "has no @implements" and the others were no
+ *    fragments); the error of each helper of the file without IDs; the error of the helper of the source.
+ *  - Question 6b: does an ID that two Instances hold fail whenever the settings ssot are there (without fragments too), and does
+ *    `@implements` of a requirement pass and reach it? Source: the requirement that two items of one ID fail the check, and the rule
+ *    that a fragment may implement a requirement directly. Method: the two Instances of one ID with `vendored` only and with no field of the
+ *    inventory (before the change they passed), and without `ssot` (not read); `@implements FR-003` (it failed before the change).
  *  - Question 1c: is a file of the SSOT taken out of the inventory only when ssot.config.yaml makes it one, so that an Instance file that no
  *    binding selects is neither read nor passed over? Source: the files taken out are only the files that the globs of the bindings of instances
  *    select, ssot.config.yaml, the speckeeper config, the Contract and schema files of the folders of contracts and the renderer files of
@@ -22,7 +37,7 @@
  *  - Question 2: does each ID that a fragment or a setting names exist in the SSOT and have a kind that the annotation may name? Source: the trace
  *    runs from the code to a design item to a requirement: `@implements` names a design item or a decision only (never a requirement, an
  *    explanation, an external item or an acceptance criterion); `@verifies` names a design item, a decision, a requirement or an acceptance
- *    criterion of a requirement or a design item; `by` names an Instance. Method and criterion as above; an unknown ID is reported once even
+ *    criterion of a requirement or a design item; `items` of a line names Instances. Method and criterion as above; an unknown ID is reported once even
  *    when an annotation source scans the same file.
  *  - Question 3: are the counts by language and by trace in the summary, and does a kind that was configured and seen 0 times fail? Source: the
  *    implementation fragments are counted in three groups with their lists: reaching a requirement (the design item that `@implements` names,
@@ -51,6 +66,8 @@ import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { stringify } from 'yaml';
 import { checkCommand } from '../../src/cli/check.js';
+import { checkSsotInventory, tracedFragments } from '../../src/core/ssot-inventory.js';
+import { loadSsotSpecs, type SsotSettings } from '../../src/core/ssot-specs.js';
 import { repoRoot } from '../support/ssot-project.js';
 
 const TYPES = ['implements', 'satisfies', 'refines', 'verifies', 'verifiedBy', 'dependsOn', 'uses', 'includes', 'traces', 'relatedTo'];
@@ -129,9 +146,9 @@ const SOURCES: Record<string, string> = {
 
 const INVENTORY = {
   fragments: [{ sources: ['src/**/*.ts', 'src/b.go'], tests: ['test/**/*.test.ts'] }, { tests: ['src/**/*_test.go'] }],
-  files: [{ files: ['deploy/*.yaml'] }],
-  generated: [{ files: ['gen/**'], by: 'DS-1' }],
-  vendored: [{ files: ['vendor/**'], by: 'EXT-1' }],
+  files: [{ files: ['deploy/*.yaml'], items: ['DS-2'] }],
+  generated: [{ files: ['gen/**'], items: ['DS-1'] }],
+  vendored: [{ files: ['vendor/**'], items: ['EXT-1'] }],
 };
 const inventory = (change: Partial<typeof INVENTORY> & Record<string, unknown> = {}) => structuredClone({ ...INVENTORY, ...change });
 
@@ -267,19 +284,21 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(process.exitCode).toBeUndefined();
     });
 
-    it('fails for files on a file of a fragment language and for a whole file without @implements', async () => {
-      project({ ssot: inventory({ files: [{ files: ['deploy/*.yaml', 'deploy/*.sh'] }] }) });
+    it('fails for files on a file of a fragment language, and ties a whole file without @implements at its head to the items of its line', async () => {
+      project({ ssot: inventory({ files: [{ files: ['deploy/*.yaml', 'deploy/*.sh'], items: ['DS-2'] }] }) });
       write('deploy/run.sh', '#!/bin/sh\n# @implements DS-2\necho run\n');
       write('deploy/db.yaml', '# The database.\nname: db\n# @implements DS-2\n');
       const text = await check();
       expect(text).toContain('files takes a file without declarations, and this file is of the language shell: put it in fragments (deploy/run.sh:1)');
-      expect(text).toContain('The file has no @implements in the comments at its head (deploy/db.yaml:1)');
+      // before the lines named their items, a whole file without @implements at its head failed
+      expect(text).not.toContain('The file has no @implements in the comments at its head');
+      expect(text).toContain('reaching a design item derived from a record:\n    deploy/app.yaml:2 <file>\n    deploy/db.yaml:1 <file>');
       expect(text).not.toContain('(deploy/app.yaml:1)');
       expect(process.exitCode).toBe(1);
     });
 
     it('reads the head comments of a plist after its XML declaration', async () => {
-      project({ ssot: inventory({ files: [{ files: ['deploy/*'] }] }) });
+      project({ ssot: inventory({ files: [{ files: ['deploy/*'], items: ['DS-2'] }] }) });
       write('deploy/app.plist', '<?xml version="1.0"?>\n<!DOCTYPE plist>\n<!-- @implements DS-2 -->\n<plist/>\n');
       const text = await check();
       expect(text).not.toContain('✗');
@@ -397,7 +416,7 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       it('takes a file out of sources, so that generated alone holds it', async () => {
         const settings = inventory();
         settings.fragments[0]!.sources = ['src/**/*.ts', '!src/gen.ts', 'src/b.go'];
-        settings.generated = [{ files: ['gen/**', 'src/gen.ts'], by: 'DS-1' }];
+        settings.generated = [{ files: ['gen/**', 'src/gen.ts'], items: ['DS-1'] }];
         project({ ssot: settings });
         write('src/gen.ts', GENERATED_TS);
         const text = await check();
@@ -408,7 +427,7 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
 
       it('fails without the pattern of !, as the file is in sources and generated', async () => {
         const settings = inventory();
-        settings.generated = [{ files: ['gen/**', 'src/gen.ts'], by: 'DS-1' }];
+        settings.generated = [{ files: ['gen/**', 'src/gen.ts'], items: ['DS-1'] }];
         project({ ssot: settings });
         write('src/gen.ts', GENERATED_TS);
         expect(await check()).toContain('The file is in the globs of sources and generated, which give it different roles (src/gen.ts:1)');
@@ -504,27 +523,81 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
     });
   });
 
-  describe('1b. the files of testSupport and testData', () => {
-    /** A test of the environment, which verifies no requirement and no design item */
-    const SUPPORT_TEST = ["import { it } from 'vitest';", '', "it('measures the sum', () => {});", ''].join('\n');
+  describe('1b. the lines of the roles of files name their items, and the tests of testSupport name what they verify', () => {
+    /** A test of the environment with a helper of the tools: the test names what it verifies, the helper belongs to the IDs of the line */
+    const SUPPORT_TEST = [
+      "import { it } from 'vitest';", // 1
+      '', // 2
+      'function measure(): number {', // 3
+      '  return 1;', // 4
+      '}', // 5
+      '', // 6
+      '// @verifies DS-1', // 7
+      "it('measures the sum', () => void measure());", // 8
+      '',
+    ].join('\n');
     const DATA = 'total: 3\n';
-    const ROLES = { testSupport: [{ files: ['bench/**'] }], testData: [{ files: ['test/data/**'] }] };
+    const ROLES = { testSupport: [{ files: ['bench/**'], items: ['DS-1'] }], testData: [{ files: ['test/data/**'], items: ['DS-1'] }] };
     const writeFiles = () => {
       write('bench/sum.test.ts', SUPPORT_TEST);
       write('test/data/expected.yaml', DATA);
     };
 
-    it('reads the tests of testSupport without @verifies and the files of testData without an annotation, and lists them with their counts', async () => {
+    it('passes, and counts the files and fragments of each line with its IDs', async () => {
       project({ ssot: inventory(ROLES) });
       writeFiles();
       const text = await check();
-      expect(text).toContain('Test support: 1 file, 1 test');
-      expect(text).toContain('  bench/sum.test.ts:3 measures the sum');
-      expect(text).toContain('Test data: 1 file');
-      expect(text).toContain('  test/data/expected.yaml');
+      expect(text).toContain(
+        [
+          'Lines of the roles of files: 5',
+          '    files[0] DS-2: 1 file, 1 fragment',
+          '    generated[0] DS-1: 1 file, 1 fragment',
+          '    vendored[0] EXT-1: 1 file, 1 fragment',
+          '    testSupport[0] DS-1: 1 file, 2 fragments',
+          '    testData[0] DS-1: 1 file, 1 fragment',
+        ].join('\n'),
+      );
+      // the test of testSupport is a test of the fragments, and its helper belongs to the item of its line
+      expect(text).toContain('Fragments: ts 3 files (implementation 3, test 2, helper 1)');
       expect(text).not.toContain('has no @verifies');
       expect(text).not.toContain('✗');
       expect(process.exitCode).toBeUndefined();
+    });
+
+    it('fails for a test of testSupport without @verifies, as for any other test (before the change it passed without one)', async () => {
+      project({ ssot: inventory(ROLES) });
+      writeFiles();
+      write('bench/sum.test.ts', SUPPORT_TEST.replace('// @verifies DS-1\n', ''));
+      expect(await check()).toContain('The test "measures the sum" has no @verifies (bench/sum.test.ts:7)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it.each(['files', 'generated', 'vendored', 'testSupport', 'testData'] as const)('fails for a line of %s without items, and for one whose items are empty', async (role) => {
+      const changed = inventory(ROLES) as Record<string, { files: string[]; items?: string[] }[]>;
+      const { items: _items, ...line } = changed[role]![0]!;
+      changed[role] = [line];
+      project({ ssot: changed });
+      writeFiles();
+      expect(await check()).toContain(`ssot.${role}[0] has no field "items"`);
+      expect(process.exitCode).toBe(1);
+
+      output.length = 0;
+      process.exitCode = undefined;
+      changed[role] = [{ ...line, items: [] }];
+      settings(changed);
+      git('add', '-A');
+      await checkCommand(undefined, {});
+      expect(output.join('\n')).toContain(`${role}[0] names no ID in items: name the SSOT items that its files belong to`);
+      expect(process.exitCode).toBe(1);
+    });
+
+    it.each(['files', 'generated', 'vendored', 'testSupport', 'testData'] as const)('fails for a line of %s that names an ID that no Instance has', async (role) => {
+      const changed = inventory(ROLES) as Record<string, { files: string[]; items: string[] }[]>;
+      changed[role] = [{ ...changed[role]![0]!, items: ['DS-404'] }];
+      project({ ssot: changed });
+      writeFiles();
+      expect(await check()).toContain(`${role}[0] names the ID "DS-404" in items, which no Instance has`);
+      expect(process.exitCode).toBe(1);
     });
 
     it('negative control: the same files without the roles are outside every glob', async () => {
@@ -537,17 +610,16 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
     });
 
     it('takes a file out of the role with a pattern of !, so that it is outside every glob', async () => {
-      project({ ssot: inventory({ ...ROLES, testData: [{ files: ['test/data/**', '!test/data/expected.yaml'] }] }) });
+      project({ ssot: inventory({ ...ROLES, testData: [{ files: ['test/data/**', '!test/data/expected.yaml'], items: ['DS-1'] }] }) });
       writeFiles();
       write('test/data/other.yaml', DATA);
       const text = await check();
       expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (test/data/expected.yaml:1)');
-      expect(text).toContain('  test/data/other.yaml');
+      expect(text).toContain('    testData[0] DS-1: 1 file, 1 fragment');
       expect(process.exitCode).toBe(1);
     });
-
     it('fails for a file that sources and testSupport or testData select', async () => {
-      const settings = inventory({ ...ROLES, testData: [{ files: ['test/data/**', 'src/a.ts'] }] });
+      const settings = inventory({ ...ROLES, testData: [{ files: ['test/data/**', 'src/a.ts'], items: ['DS-1'] }] });
       settings.fragments[0]!.sources = ['src/**/*.ts', 'src/b.go', 'bench/**'];
       project({ ssot: settings });
       writeFiles();
@@ -558,6 +630,80 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
     });
   });
 
+
+  describe('1d. the helpers of a test file belong to the IDs that its tests verify, the same in each language', () => {
+    /** A test file of each language: a helper, a preparation and a test that names DS-1 */
+    const TEST_FILES: Record<string, { path: string; content: (verifies: string) => string; helpers: number; language: string }> = {
+      ts: {
+        path: 'test/helper.test.ts',
+        content: (verifies) =>
+          ["import { it } from 'vitest';", '', 'const LIMIT = 3;', 'function sum(a: number): number { return a + LIMIT; }', '', verifies, "it('sums', () => void sum(1));", ''].join('\n'),
+        helpers: 2,
+        language: 'ts',
+      },
+      go: {
+        path: 'src/helper_test.go',
+        content: (verifies) =>
+          ['package b', '', 'import "testing"', '', 'const limit = 3', '', 'func sum(a int) int { return a + limit }', '', verifies, 'func TestSum(t *testing.T) { _ = sum(1) }', ''].join('\n'),
+        helpers: 2,
+        language: 'go',
+      },
+      rust: {
+        path: 'rust/tests/add.rs',
+        content: (verifies) =>
+          ['const LIMIT: u32 = 3;', '', 'struct Case { a: u32 }', '', 'fn sum(case: &Case) -> u32 { case.a + LIMIT }', '', verifies, '#[test]', 'fn sums() { assert_eq!(sum(&Case { a: 1 }), 4); }', ''].join('\n'),
+        helpers: 3,
+        language: 'rust',
+      },
+    };
+    const withTests = () => {
+      const settings = inventory();
+      settings.fragments.push({ tests: ['test/helper.test.ts', 'rust/tests/**/*.rs'] });
+      settings.fragments[1]!.tests!.push('src/helper_test.go');
+      return settings;
+    };
+
+    it.each(Object.keys(TEST_FILES))('ties the helpers of a %s test file to the IDs of its tests, without an annotation of their own', async (key) => {
+      const file = TEST_FILES[key]!;
+      project({ ssot: withTests() });
+      for (const other of Object.values(TEST_FILES)) write(other.path, other.content('// @verifies DS-1'));
+      const text = await check();
+      // before the change, the helpers of a Rust test file failed with "has no @implements", and in the other languages they were no fragments
+      expect(text).not.toContain('has no @implements');
+      expect(text).toMatch(new RegExp(`${file.language} \\d+ files? \\(implementation \\d+, test \\d+, helper ${file.helpers}\\)`));
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+
+      // the helpers are in the fragments of the trace (the context of a review) under the IDs of the tests of their file
+      const config = { root: '.', ...withTests() } as SsotSettings;
+      const specs = await loadSsotSpecs(directory, config);
+      const traced = tracedFragments(await checkSsotInventory(specs, directory, config)).filter((fragment) => fragment.path === file.path);
+      expect(traced).toHaveLength(file.helpers + 1);
+      for (const fragment of traced) expect(fragment.verifies).toEqual(['DS-1']);
+    });
+
+    it.each(Object.keys(TEST_FILES))('fails for the helpers of a %s test file whose tests name no ID', async (key) => {
+      const file = TEST_FILES[key]!;
+      project({ ssot: withTests() });
+      for (const other of Object.values(TEST_FILES)) write(other.path, other.content(other === file ? '' : '// @verifies DS-1'));
+      const text = await check();
+      expect(text).toContain(`has no @verifies (${file.path}:`);
+      expect(text.split(`of the tests belongs to no ID: no test of its file has @verifies (${file.path}:`).length - 1).toBe(file.helpers);
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('negative control: a helper of a file of sources still needs @implements outside #[cfg(test)]', async () => {
+      const settings = withTests();
+      settings.fragments.push({ sources: ['rust/src/**/*.rs'] });
+      project({ ssot: settings });
+      for (const other of Object.values(TEST_FILES)) write(other.path, other.content('// @verifies DS-1'));
+      write('rust/src/lib.rs', ['// @implements DS-1', 'pub fn add(a: u32, b: u32) -> u32 { a + b }', '', 'fn helper() -> u32 { 1 }', '', '#[cfg(test)]', 'mod tests {', '    fn setup() -> u32 { 2 }', '}', ''].join('\n'));
+      const text = await check();
+      expect(text).toContain('The declaration "helper" has no @implements (rust/src/lib.rs:4)');
+      expect(text).not.toContain('tests::setup');
+      expect(process.exitCode).toBe(1);
+    });
+  });
   describe('2. IDs that the SSOT does not have, and IDs of a kind that the annotation may not name', () => {
     it('fails once for an unknown ID, also when an annotation source scans the same file', async () => {
       project();
@@ -576,8 +722,6 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
     });
 
     it.each([
-      ['FR-002', 'an item of speckeeper.functional-requirement'],
-      ['FR-003', 'an item of speckeeper.functional-requirement'],
       ['DOC-1', 'an item of speckeeper.explanation'],
       ['EXT-1', 'an item of speckeeper.external'],
       ['DS-1-01', 'an acceptance criterion'],
@@ -585,8 +729,18 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       project();
       write('src/a.ts', SOURCES['src/a.ts']!.replace('// @implements DS-1', `// @implements ${id}`));
       const text = await check();
-      expect(text).toContain(`@implements names "${id}", ${kind}: name a design item or a decision (src/a.ts:3)`);
+      expect(text).toContain(`@implements names "${id}", ${kind}: name a design item, a decision or a requirement (src/a.ts:3)`);
       expect(process.exitCode).toBe(1);
+    });
+
+    it('passes for @implements of a requirement, and counts the fragment as reaching it (before the change it failed)', async () => {
+      project();
+      write('src/a.ts', SOURCES['src/a.ts']!.replace('// @implements DS-2', '// @implements FR-003'));
+      const text = await check();
+      expect(text).not.toContain('@implements names "FR-003"');
+      expect(text).toContain('reaching a requirement:\n    src/a.ts:4 add\n    src/a.ts:9 LIMIT\n    src/b.go:5 Limit');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
     });
 
     it('passes for @verifies of a design item, a decision, a requirement and acceptance criteria of both', async () => {
@@ -606,14 +760,6 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(await check()).toContain(
         `@verifies names "${id}", an item of ${contract}: name a design item, a decision, a requirement or an acceptance criterion (test/a.test.ts:3)`,
       );
-      expect(process.exitCode).toBe(1);
-    });
-
-    it('fails for by of generated and vendored that names no Instance', async () => {
-      project({ ssot: inventory({ generated: [{ files: ['gen/**'], by: 'DS-404' }], vendored: [{ files: ['vendor/**'], by: 'EXT-404' }] }) });
-      const text = await check();
-      expect(text).toContain('generated names the ID "DS-404" in by, which no Instance has');
-      expect(text).toContain('vendored names the ID "EXT-404" in by, which no Instance has');
       expect(process.exitCode).toBe(1);
     });
   });
@@ -734,10 +880,19 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(process.exitCode).toBe(1);
     });
 
-    it('is not checked without fragments', async () => {
-      project({ ssot: { vendored: INVENTORY.vendored }, instances: { ...INSTANCES, 'decision.yaml': [decision('DS-1-1', 'DS-1'), decision('FR-002', 'DS-1')] } });
+    it.each([
+      ['without fragments', { vendored: INVENTORY.vendored }],
+      ['with no field of the inventory', {}],
+    ])('fails for an ID of two Instances %s, as the settings ssot are there (before the change it was checked with fragments only)', async (_name, ssot) => {
+      project({ ssot, instances: { ...INSTANCES, 'decision.yaml': [decision('DS-1-1', 'DS-1'), decision('FR-002', 'DS-1')] } });
+      expect(await check()).toContain('The ID "FR-002" is held by 2 items: speckeeper.functional-requirement in fr.yaml[1]; speckeeper.decision in decision.yaml[1]');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('negative control: does not read the SSOT without the settings ssot', async () => {
+      project({ instances: { ...INSTANCES, 'decision.yaml': [decision('DS-1-1', 'DS-1'), decision('FR-002', 'DS-1')] } });
+      write('speckeeper.config.yaml', stringify({ projectName: 'p' }));
       expect(await check()).not.toContain('is held by');
-      expect(process.exitCode).toBeUndefined();
     });
   });
 });

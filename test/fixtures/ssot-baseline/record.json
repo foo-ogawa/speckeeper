@@ -4,6 +4,312 @@
     "valid": true,
     "violations": [
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-001",
+        "file": "ssot/instances/functional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-002",
+        "file": "ssot/instances/functional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-003",
+        "file": "ssot/instances/functional-requirement.yaml[2]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-005",
+        "file": "ssot/instances/functional-requirement.yaml[3]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-007",
+        "file": "ssot/instances/functional-requirement.yaml[4]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-008",
+        "file": "ssot/instances/functional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-009",
+        "file": "ssot/instances/functional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-011",
+        "file": "ssot/instances/functional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-012",
+        "file": "ssot/instances/functional-requirement.yaml[8]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-016",
+        "file": "ssot/instances/functional-requirement.yaml[11]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-017",
+        "file": "ssot/instances/functional-requirement.yaml[12]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-023",
+        "file": "ssot/instances/functional-requirement.yaml[18]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-027",
+        "file": "ssot/instances/functional-requirement.yaml[20]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-029",
+        "file": "ssot/instances/functional-requirement.yaml[21]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-001",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-002",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-002",
+        "file": "ssot/instances/constraint.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-003",
+        "file": "ssot/instances/constraint.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.usecase@1.0.0",
         "instance": "UC-001",
         "file": "ssot/instances/usecase.yaml[0]",
@@ -1273,13 +1579,436 @@
         "reason": "TestRef should have test case patterns for specific requirement verification"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'FRAG-1' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-7' not mentioned in test file(s), Requirement 'COVER-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-17' not mentioned in test file(s), Requirement 'COVER-1' not mentioned in test file(s), Requirement 'COVER-2' not mentioned in test file(s), Requirement 'COVER-3' not mentioned in test file(s), Requirement 'COVER-4' not mentioned in test file(s), Requirement 'COVER-5' not mentioned in test file(s), Requirement 'COVER-6' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Requirement 'COVER-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-1' not mentioned in test file(s), Requirement 'DOCS-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'REVIEW-1214' not mentioned in test file(s), Requirement 'REVIEW-1215' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-18' not mentioned in test file(s), Requirement 'TRACE-19' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'COVER-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-11' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'CONFIG-1' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.design@1.0.0",
+        "instance": "design",
+        "file": "ssot/models/design.yaml",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testsCoverAcceptanceCriteria",
+        "reason": "acceptance criteria that no test case pattern names: FR-001-01, FR-001-02, FR-002-01, FR-003-01, FR-003-02, FR-005-01, FR-005-02, FR-005-03, FR-005-04, FR-005-05, FR-007-01, FR-008-01, FR-009-01, FR-009-02, FR-009-03, FR-011-01, FR-011-02, FR-012-01, FR-012-02, FR-014-01, FR-014-02, FR-015-01, FR-016-01, FR-016-02, FR-016-03, FR-017-01, FR-017-02, FR-018-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-029-01, FR-029-02, FR-029-03, NFR-002-01, CR-002-01, CR-002-02"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104"
+        "reason": "no Container implements the design items: CONVERSION-1104, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, CONFIG-1"
       }
     ]
   },
@@ -1317,6 +2046,312 @@
         "reason": "no Instance of 'speckeeper.element' has the ID 'NOPE-001'"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-001",
+        "file": "ssot/instances/functional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-002",
+        "file": "ssot/instances/functional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-003",
+        "file": "ssot/instances/functional-requirement.yaml[2]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-005",
+        "file": "ssot/instances/functional-requirement.yaml[3]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-007",
+        "file": "ssot/instances/functional-requirement.yaml[4]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-008",
+        "file": "ssot/instances/functional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-009",
+        "file": "ssot/instances/functional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-011",
+        "file": "ssot/instances/functional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-012",
+        "file": "ssot/instances/functional-requirement.yaml[8]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-016",
+        "file": "ssot/instances/functional-requirement.yaml[11]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-017",
+        "file": "ssot/instances/functional-requirement.yaml[12]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-023",
+        "file": "ssot/instances/functional-requirement.yaml[18]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-027",
+        "file": "ssot/instances/functional-requirement.yaml[20]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-029",
+        "file": "ssot/instances/functional-requirement.yaml[21]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-001",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-002",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-002",
+        "file": "ssot/instances/constraint.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-003",
+        "file": "ssot/instances/constraint.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.usecase@1.0.0",
         "instance": "UC-001",
         "file": "ssot/instances/usecase.yaml[0]",
@@ -2586,13 +3621,436 @@
         "reason": "TestRef should have test case patterns for specific requirement verification"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'FRAG-1' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-7' not mentioned in test file(s), Requirement 'COVER-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-17' not mentioned in test file(s), Requirement 'COVER-1' not mentioned in test file(s), Requirement 'COVER-2' not mentioned in test file(s), Requirement 'COVER-3' not mentioned in test file(s), Requirement 'COVER-4' not mentioned in test file(s), Requirement 'COVER-5' not mentioned in test file(s), Requirement 'COVER-6' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Requirement 'COVER-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-1' not mentioned in test file(s), Requirement 'DOCS-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'REVIEW-1214' not mentioned in test file(s), Requirement 'REVIEW-1215' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-18' not mentioned in test file(s), Requirement 'TRACE-19' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'COVER-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-11' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'CONFIG-1' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.design@1.0.0",
+        "instance": "design",
+        "file": "ssot/models/design.yaml",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testsCoverAcceptanceCriteria",
+        "reason": "acceptance criteria that no test case pattern names: FR-001-01, FR-001-02, FR-002-01, FR-003-01, FR-003-02, FR-005-01, FR-005-02, FR-005-03, FR-005-04, FR-005-05, FR-007-01, FR-008-01, FR-009-01, FR-009-02, FR-009-03, FR-011-01, FR-011-02, FR-012-01, FR-012-02, FR-014-01, FR-014-02, FR-015-01, FR-016-01, FR-016-02, FR-016-03, FR-017-01, FR-017-02, FR-018-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-029-01, FR-029-02, FR-029-03, NFR-002-01, CR-002-01, CR-002-02"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104"
+        "reason": "no Container implements the design items: CONVERSION-1104, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, CONFIG-1"
       }
     ]
   },
@@ -2612,7 +4070,7 @@
       },
       {
         "contract": "speckeeper.design-item@1.0.0",
-        "file": "ssot/instances/design-item.yaml[88]",
+        "file": "ssot/instances/design-item.yaml[155]",
         "instance": "COMMON-9001",
         "kind": "schema",
         "keyword": "required",
@@ -2792,7 +4250,7 @@
         "kind": "relation",
         "severity": "error",
         "relation": "designItems",
-        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[88] violates its Schema"
+        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[155] violates its Schema"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -2829,6 +4287,312 @@
         "severity": "error",
         "relation": "directoryEntries",
         "reason": "the referenced Instance 'DIR-001' in ssot/instances/directory-entry.yaml[0] violates its Schema"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-001",
+        "file": "ssot/instances/functional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-002",
+        "file": "ssot/instances/functional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-003",
+        "file": "ssot/instances/functional-requirement.yaml[2]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-005",
+        "file": "ssot/instances/functional-requirement.yaml[3]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-007",
+        "file": "ssot/instances/functional-requirement.yaml[4]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-008",
+        "file": "ssot/instances/functional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-009",
+        "file": "ssot/instances/functional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-011",
+        "file": "ssot/instances/functional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-012",
+        "file": "ssot/instances/functional-requirement.yaml[8]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-016",
+        "file": "ssot/instances/functional-requirement.yaml[11]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-017",
+        "file": "ssot/instances/functional-requirement.yaml[12]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-023",
+        "file": "ssot/instances/functional-requirement.yaml[18]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-027",
+        "file": "ssot/instances/functional-requirement.yaml[20]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-029",
+        "file": "ssot/instances/functional-requirement.yaml[21]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-001",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-002",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-002",
+        "file": "ssot/instances/constraint.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-003",
+        "file": "ssot/instances/constraint.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
       },
       {
         "contract": "speckeeper.usecase@1.0.0",
@@ -4071,6 +5835,420 @@
         "severity": "info",
         "behavior": "testHasPatterns",
         "reason": "TestRef should have test case patterns for specific requirement verification"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'FRAG-1' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-7' not mentioned in test file(s), Requirement 'COVER-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-17' not mentioned in test file(s), Requirement 'COVER-1' not mentioned in test file(s), Requirement 'COVER-2' not mentioned in test file(s), Requirement 'COVER-3' not mentioned in test file(s), Requirement 'COVER-4' not mentioned in test file(s), Requirement 'COVER-5' not mentioned in test file(s), Requirement 'COVER-6' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Requirement 'COVER-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-1' not mentioned in test file(s), Requirement 'DOCS-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'REVIEW-1214' not mentioned in test file(s), Requirement 'REVIEW-1215' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-18' not mentioned in test file(s), Requirement 'TRACE-19' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'COVER-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-11' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'CONFIG-1' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       }
     ]
   },
@@ -4078,6 +6256,312 @@
     "exit": 1,
     "valid": false,
     "violations": [
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-001",
+        "file": "ssot/instances/functional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-002",
+        "file": "ssot/instances/functional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-003",
+        "file": "ssot/instances/functional-requirement.yaml[2]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-005",
+        "file": "ssot/instances/functional-requirement.yaml[3]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-007",
+        "file": "ssot/instances/functional-requirement.yaml[4]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-008",
+        "file": "ssot/instances/functional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-009",
+        "file": "ssot/instances/functional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-011",
+        "file": "ssot/instances/functional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-012",
+        "file": "ssot/instances/functional-requirement.yaml[8]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-016",
+        "file": "ssot/instances/functional-requirement.yaml[11]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-017",
+        "file": "ssot/instances/functional-requirement.yaml[12]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-023",
+        "file": "ssot/instances/functional-requirement.yaml[18]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-027",
+        "file": "ssot/instances/functional-requirement.yaml[20]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-029",
+        "file": "ssot/instances/functional-requirement.yaml[21]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-001",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-002",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-002",
+        "file": "ssot/instances/constraint.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-003",
+        "file": "ssot/instances/constraint.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
       {
         "contract": "speckeeper.design-item@1.0.0",
         "instance": "COMMON-100",
@@ -5574,7 +8058,7 @@
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
-        "instance": "TEST-X",
+        "instance": "TEST-088",
         "file": "ssot/instances/test-ref.yaml[50]",
         "kind": "invariant",
         "severity": "info",
@@ -5583,8 +8067,422 @@
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
-        "instance": "TEST-X",
+        "instance": "TEST-088",
         "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'FRAG-1' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-7' not mentioned in test file(s), Requirement 'COVER-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-17' not mentioned in test file(s), Requirement 'COVER-1' not mentioned in test file(s), Requirement 'COVER-2' not mentioned in test file(s), Requirement 'COVER-3' not mentioned in test file(s), Requirement 'COVER-4' not mentioned in test file(s), Requirement 'COVER-5' not mentioned in test file(s), Requirement 'COVER-6' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Requirement 'COVER-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-1' not mentioned in test file(s), Requirement 'DOCS-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'REVIEW-1214' not mentioned in test file(s), Requirement 'REVIEW-1215' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-18' not mentioned in test file(s), Requirement 'TRACE-19' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'COVER-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-11' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'CONFIG-1' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-X",
+        "file": "ssot/instances/test-ref.yaml[73]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-X",
+        "file": "ssot/instances/test-ref.yaml[73]",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testRefIdFormat",
@@ -5593,7 +8491,7 @@
       {
         "contract": "speckeeper.test-ref@1.0.0",
         "instance": "TEST-X",
-        "file": "ssot/instances/test-ref.yaml[50]",
+        "file": "ssot/instances/test-ref.yaml[73]",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
@@ -5606,7 +8504,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: COMMON-104-08, COMMON-104-09, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
+        "reason": "acceptance criteria that no test case pattern names: FR-001-01, FR-001-02, FR-002-01, FR-003-01, FR-003-02, FR-005-01, FR-005-02, FR-005-03, FR-005-04, FR-005-05, FR-007-01, FR-008-01, FR-009-01, FR-009-02, FR-009-03, FR-011-01, FR-011-02, FR-012-01, FR-012-02, FR-014-01, FR-014-02, FR-015-01, FR-016-01, FR-016-02, FR-016-03, FR-017-01, FR-017-02, FR-018-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-029-01, FR-029-02, FR-029-03, NFR-002-01, CR-002-01, CR-002-02, COMMON-104-08, COMMON-104-09, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -5624,7 +8522,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104"
+        "reason": "no Container implements the design items: CONVERSION-1104, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, CONFIG-1"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -5641,6 +8539,312 @@
     "exit": 1,
     "valid": false,
     "violations": [
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-001",
+        "file": "ssot/instances/functional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-002",
+        "file": "ssot/instances/functional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-003",
+        "file": "ssot/instances/functional-requirement.yaml[2]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-005",
+        "file": "ssot/instances/functional-requirement.yaml[3]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-007",
+        "file": "ssot/instances/functional-requirement.yaml[4]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-008",
+        "file": "ssot/instances/functional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-009",
+        "file": "ssot/instances/functional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-011",
+        "file": "ssot/instances/functional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-012",
+        "file": "ssot/instances/functional-requirement.yaml[8]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-014",
+        "file": "ssot/instances/functional-requirement.yaml[9]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-015",
+        "file": "ssot/instances/functional-requirement.yaml[10]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-016",
+        "file": "ssot/instances/functional-requirement.yaml[11]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-017",
+        "file": "ssot/instances/functional-requirement.yaml[12]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-018",
+        "file": "ssot/instances/functional-requirement.yaml[13]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-019",
+        "file": "ssot/instances/functional-requirement.yaml[14]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-020",
+        "file": "ssot/instances/functional-requirement.yaml[15]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-021",
+        "file": "ssot/instances/functional-requirement.yaml[16]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-022",
+        "file": "ssot/instances/functional-requirement.yaml[17]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-023",
+        "file": "ssot/instances/functional-requirement.yaml[18]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-026",
+        "file": "ssot/instances/functional-requirement.yaml[19]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-027",
+        "file": "ssot/instances/functional-requirement.yaml[20]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-029",
+        "file": "ssot/instances/functional-requirement.yaml[21]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-001",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-002",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-002",
+        "file": "ssot/instances/constraint.yaml[0]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.constraint@1.0.0",
+        "instance": "CR-003",
+        "file": "ssot/instances/constraint.yaml[1]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
       {
         "contract": "speckeeper.design-item@1.0.0",
         "instance": "PERFORMANCE-001",
@@ -6929,13 +10133,427 @@
         "reason": "TestRef should have test case patterns for specific requirement verification"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-088",
+        "file": "ssot/instances/test-ref.yaml[50]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-089",
+        "file": "ssot/instances/test-ref.yaml[51]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-090",
+        "file": "ssot/instances/test-ref.yaml[52]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'FRAG-1' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-091",
+        "file": "ssot/instances/test-ref.yaml[53]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-3' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-7' not mentioned in test file(s), Requirement 'COVER-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-092",
+        "file": "ssot/instances/test-ref.yaml[54]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-17' not mentioned in test file(s), Requirement 'COVER-1' not mentioned in test file(s), Requirement 'COVER-2' not mentioned in test file(s), Requirement 'COVER-3' not mentioned in test file(s), Requirement 'COVER-4' not mentioned in test file(s), Requirement 'COVER-5' not mentioned in test file(s), Requirement 'COVER-6' not mentioned in test file(s), Requirement 'COVER-7' not mentioned in test file(s), Requirement 'COVER-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-093",
+        "file": "ssot/instances/test-ref.yaml[55]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-094",
+        "file": "ssot/instances/test-ref.yaml[56]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-095",
+        "file": "ssot/instances/test-ref.yaml[57]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-1' not mentioned in test file(s), Requirement 'DOCS-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-096",
+        "file": "ssot/instances/test-ref.yaml[58]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'REVIEW-1214' not mentioned in test file(s), Requirement 'REVIEW-1215' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-097",
+        "file": "ssot/instances/test-ref.yaml[59]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-2' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-098",
+        "file": "ssot/instances/test-ref.yaml[60]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-099",
+        "file": "ssot/instances/test-ref.yaml[61]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-100",
+        "file": "ssot/instances/test-ref.yaml[62]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-101",
+        "file": "ssot/instances/test-ref.yaml[63]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-102",
+        "file": "ssot/instances/test-ref.yaml[64]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-103",
+        "file": "ssot/instances/test-ref.yaml[65]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-104",
+        "file": "ssot/instances/test-ref.yaml[66]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-105",
+        "file": "ssot/instances/test-ref.yaml[67]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FRAG-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-106",
+        "file": "ssot/instances/test-ref.yaml[68]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-18' not mentioned in test file(s), Requirement 'TRACE-19' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-107",
+        "file": "ssot/instances/test-ref.yaml[69]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'COVER-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-108",
+        "file": "ssot/instances/test-ref.yaml[70]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'DOCS-8' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-109",
+        "file": "ssot/instances/test-ref.yaml[71]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-11' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-110",
+        "file": "ssot/instances/test-ref.yaml[72]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'CONFIG-1' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: TECHNICAL-001-09"
+        "reason": "acceptance criteria that no test case pattern names: FR-001-01, FR-001-02, FR-002-01, FR-003-01, FR-003-02, FR-005-01, FR-005-02, FR-005-03, FR-005-04, FR-005-05, FR-007-01, FR-008-01, FR-009-01, FR-009-02, FR-009-03, FR-011-01, FR-011-02, FR-012-01, FR-012-02, FR-014-01, FR-014-02, FR-015-01, FR-016-01, FR-016-02, FR-016-03, FR-017-01, FR-017-02, FR-018-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-029-01, FR-029-02, FR-029-03, NFR-002-01, CR-002-01, CR-002-02, TECHNICAL-001-09"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -6944,7 +10562,7 @@
         "kind": "invariant",
         "severity": "error",
         "behavior": "coverageAboveThreshold",
-        "reason": "coverage below the threshold: container → design-item 0% (0/67)"
+        "reason": "coverage below the threshold: container → design-item 0% (0/133)"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -6953,7 +10571,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300"
+        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1"
       }
     ]
   },
@@ -6962,8 +10580,8 @@
     "files": {
       "ssot/generated/usecase-phase-workflow.md": "sha256:a76f84b14f2a9ef4a137255cd653b396b9fa611859c3ff2141bc7be982e997cc (17 lines)",
       "ssot/generated/term-spec-terms.md": "sha256:9aee94e7dfb072b37c1e4f73b96e04d9ad67db54e673ce3f9af55290dc4c928d (11 lines)",
-      "ssot/generated/requirement-spec-chapter.md": "sha256:9421183bce1287b459287a0cb251becb483738659d80138f45b47c720b4302fc (810 lines)",
-      "ssot/generated/requirement-nfr-chapter.md": "sha256:5c26c28bda4e177ff0a1e1b3a696bf3f352b1ed1c048eb2f088cee341be03aa9 (90 lines)",
+      "ssot/generated/requirement-spec-chapter.md": "sha256:0a1377fe534af446e07fe8b6c6e94731a63cb741a2b322331955f7b63a9d109b (810 lines)",
+      "ssot/generated/requirement-nfr-chapter.md": "sha256:b9c06ad8c8d0e540ae275dc6c42ca6459f7464222977e9b6f0d1a5f5c18834eb (90 lines)",
       "ssot/generated/cli-command-ci-list.md": "sha256:fae2be952005b9e2a65138977ebda2f87232f8fe3980555b93069a7b4f8d0371 (6 lines)",
       "ssot/generated/artifact-table.md": "sha256:a4c80fb535c42bdca0982371d85860bb3fdf828c2b22b04c77ae3cd2d1ada33c (7 lines)",
       "ssot/generated/artifact-directory-tree.md": "sha256:291e85de6574c2499a7878bf3c31202e7793f740a66438fb0cebd8f804ed8944 (30 lines)",
@@ -6973,15 +10591,15 @@
       "docs/design/arch-actors.md": "sha256:766cfe10599235087a756c59f03cf877f1c3ce0563f31b8c727cba64ffc6506b (43 lines)",
       "docs/design/artifacts.md": "sha256:f15e406ccfe0ef62a68b932f80c78f5063f6f00193847f963d16107915927de0 (70 lines)",
       "docs/design/cli-commands.md": "sha256:2b7e466e06b5cf2e8185233a3dfc27abf546e2d205203b2bc3f2512a48934903 (894 lines)",
-      "docs/design/design-items.md": "sha256:daf38e78c0bc53621b14b28f71c5969431e2bd8d9040f10d1f3e8662e1fc20d9 (1497 lines)",
+      "docs/design/design-items.md": "sha256:2e16d4320308ae430b5355e9a1df6b18d007b5138ab40a9c1dd842caeaba9fc1 (2389 lines)",
       "docs/design/containers.md": "sha256:aef6757e6e2a790cb9bdbde1bb7e578f544f1fbaae8329ed37d568a3309ec770 (107 lines)",
       "docs/design/entities.md": "sha256:bc93c58ce36bbd698c1466a43a0424b5b8e20bbdbc0c13fa10f1f205b75287c9 (162 lines)",
       "docs/design/external-systems.md": "sha256:2a4b2c28af092ce5f0c29e258b4e4d7b4e8d6ad7f17bdafd00737c4056f8f3aa (43 lines)",
       "docs/design/glossary.md": "sha256:30e8b207913753b7872d4a7ee53fa45c30a5b7c2a697a0c4c53b92fb889d0c4a (242 lines)",
-      "docs/design/test-refs.md": "sha256:848b7c2129d319547623f242e7eb497e87bd1b0f00f1887efc369ac65276c02d (1342 lines)",
+      "docs/design/test-refs.md": "sha256:8b42dcda76b9080138d73b8e50b254426c85723587ebafdc2c78e1a76d03c7d8 (1913 lines)",
       "docs/design/usecases.md": "sha256:e1c45f9611c93cab8200aafb808e512be8d7a1ab604e2af73113b4dc3e87f335 (114 lines)",
       "docs/directory-entries.md": "sha256:8afe2d32675cfdaea814c4d30226ead61b7259840f502c82883cc77efd3f6aff (26 lines)",
-      "specs/index.json": "sha256:d57303460a1125253e305b91298098626fd16b3bc3213062b02f7de3a47e2a17 (2422 lines)",
+      "specs/index.json": "sha256:b618f37d1c4487640a670a93f30b6a2a17a3d240e3f262ccdcf2809489b09fa1 (3506 lines)",
       "specs/schemas/entities/E-001.json": "sha256:5695b57c12e957d2ad37e90d9ad762d4b73ed3a4d1f26f167218971504a0b304 (52 lines)",
       "specs/schemas/entities/E-010.json": "sha256:77f1e4f9c3606c476c0777bda6b41ae77eb1a396af6202ab6926e9d03173c28b (50 lines)",
       "specs/schemas/entities/E-011.json": "sha256:0d9679bf10986ab173b8615b735a6d20cab2350e664073e87aeea4c46175b61b (35 lines)",

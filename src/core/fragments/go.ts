@@ -101,10 +101,8 @@ function scanGo(src: string, test: boolean): Fragment[] {
       name = '<statement>';
     } else if (head === 'func') {
       name = funcName(it.tokens);
-      if (test) {
-        if (it.tokens[1]?.text === '(' || !TEST_NAME.test(name) || name === 'TestMain') return;
-        kind = 'test';
-      }
+      // In a test file the tests are the functions that go test runs; the other fragments are its helpers
+      if (test && it.tokens[1]?.text !== '(' && TEST_NAME.test(name) && name !== 'TestMain') kind = 'test';
     } else if (head === 'type' || head === 'var' || head === 'const') {
       const grouped = it.tokens[1]?.text === '(';
       name = specNames(it.tokens, grouped ? 1 : 0, 1).join(', ');
@@ -112,7 +110,6 @@ function scanGo(src: string, test: boolean): Fragment[] {
       kind = 'statement';
       name = '<statement>';
     }
-    if (test && kind !== 'test') return;
     const fragment: Fragment = { line: it.line, endLine, kind, name, leadingComments: it.leadingComments };
     if (kind === 'statement') pushStatement(out, fragment, true);
     else out.push(fragment);

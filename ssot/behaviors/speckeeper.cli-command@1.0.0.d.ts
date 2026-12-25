@@ -15,7 +15,6 @@ export interface Element {
   tracesTargets?: string[];
   relatedToTargets?: string[];
   relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Verdict {
   valid: boolean;
@@ -34,7 +33,6 @@ export interface DesignItem {
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
   acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Explanation {
   id: string;
@@ -46,7 +44,6 @@ export interface Explanation {
   dependsOnTargets?: string[];
   text: string;
   describesTargets: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface DeclaredCommand {
   options?: { name: string; aliases?: string[]; required?: boolean; schema?: { type?: string; default?: WireValue; enum?: string[]; items?: { enum?: string[]; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
@@ -80,7 +77,6 @@ export interface CliCommand {
   exitCodes: { code: Int; description: string; [key: string]: WireValue; }[];
   ciStep?: { enabled: boolean; order?: Float; description?: string; subCommand?: string; [key: string]: WireValue | undefined; };
   testRef?: { path: string; testSuitePattern?: string; [key: string]: WireValue | undefined; };
-  [key: string]: WireValue | undefined;
 }
 export declare class CliCommand {
   private constructor();

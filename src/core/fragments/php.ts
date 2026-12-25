@@ -483,17 +483,8 @@ export const phpScanner: FragmentScanner = {
 
     const fragments: Fragment[] = [];
 
-    if (options.test) {
-      statements(0, code.length, (statement) => {
-        if (!extendsTestCase(statement)) return;
-        const owner = code[statement.head + 1]!.text;
-        methods(statement, (member, name) => {
-          if (name.startsWith('test') || hasTestAttribute(member.start, member.head)) fragments.push(fragment(member, 'test', `${owner}.${name}`));
-        });
-      });
-      return fragments;
-    }
-
+    // In a test file the tests are the methods of a class that extends a `TestCase` whose names begin with `test` or that have the attribute
+    // `#[Test]`; the other fragments are its helpers
     /** The index of the token of code after the run of statements in the last fragment, while the run may go on */
     let run: number | undefined;
     statements(0, code.length, (statement) => {
@@ -508,7 +499,12 @@ export const phpScanner: FragmentScanner = {
         const name = found ? found.name : constNames(statement);
         fragments.push(fragment(statement, 'declaration', name));
         if (found && CLASS_LIKE.has(found.keyword)) {
-          methods(statement, (member, method) => fragments.push(fragment(member, 'method', `${found.name}.${method}`)));
+          const testCase = options.test && extendsTestCase(statement);
+          const owner = code[statement.head + 1]!.text;
+          methods(statement, (member, method) => {
+            const test = testCase && (method.startsWith('test') || hasTestAttribute(member.start, member.head));
+            fragments.push(test ? fragment(member, 'test', `${owner}.${method}`) : fragment(member, 'method', `${found.name}.${method}`));
+          });
         }
         return;
       }

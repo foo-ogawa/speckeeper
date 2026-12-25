@@ -30,7 +30,6 @@ export interface Requirement {
   notes?: string;
   examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
   seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface DesignItem {
   id: string;
@@ -45,7 +44,6 @@ export interface DesignItem {
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
   acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface TestRef {
   id: string;
@@ -66,7 +64,6 @@ export interface TestRef {
   verifiesRequirements: string[];
   implementsCommand?: string;
   testCasePatterns: { acceptanceCriteriaId: string; pattern: string; description?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Verdict {
   valid: boolean;
@@ -97,7 +94,6 @@ export interface CliCommand {
   exitCodes: { code: Int; description: string; [key: string]: WireValue; }[];
   ciStep?: { enabled: boolean; order?: Float; description?: string; subCommand?: string; [key: string]: WireValue | undefined; };
   testRef?: { path: string; testSuitePattern?: string; [key: string]: WireValue | undefined; };
-  [key: string]: WireValue | undefined;
 }
 export interface DeclaredCommand {
   options?: { name: string; aliases?: string[]; required?: boolean; schema?: { type?: string; default?: WireValue; enum?: string[]; items?: { enum?: string[]; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
@@ -130,7 +126,6 @@ export interface Container {
   relatedRequirements?: string[];
   external: boolean;
   implementsDesignItems?: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface Entity {
   id: string;
@@ -156,7 +151,6 @@ export interface Entity {
   tags?: string[];
   implementsDesignItems?: string[];
   refinesDesignItems?: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface UseCase {
   id: string;
@@ -184,7 +178,6 @@ export interface UseCase {
   mainFlow: { stepNumber: Float; type: string; description: string; actorId?: string; screenId?: string; notes?: string; condition?: string; errorCaseId?: string; includedUseCaseId?: string; extensionPoint?: string; [key: string]: WireValue | undefined; }[];
   alternativeFlows?: { id: string; name: string; branchPoint: Float; condition: string; rejoinsAt?: Float; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
   exceptions?: { id: string; trigger: string; description: string; errorCaseId?: string; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Term {
   id: string;
@@ -215,7 +208,6 @@ export interface Term {
   deprecatedAlternative?: string;
   tags?: string[];
   children?: { term: string; englishTerm?: string; definition: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Explanation {
   id: string;
@@ -227,7 +219,6 @@ export interface Explanation {
   dependsOnTargets?: string[];
   text: string;
   describesTargets: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface Artifact {
   id: string;
@@ -249,7 +240,6 @@ export interface Artifact {
   purpose: string;
   driftTarget: boolean;
   generatedFrom?: string;
-  [key: string]: WireValue | undefined;
 }
 export interface DirectoryEntry {
   id: string;
@@ -270,7 +260,6 @@ export interface DirectoryEntry {
   artifactId?: string;
   filePattern?: string;
   children: { id: string; path: string; description: string; artifactId?: string; filePattern?: string; children?: { id: string; path: string; description: string; artifactId?: string; filePattern?: string; children?: { id: string; path: string; description: string; artifactId?: string; filePattern?: string; [key: string]: WireValue | undefined; }[]; [key: string]: WireValue | undefined; }[]; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Actor {
   id: string;
@@ -289,7 +278,6 @@ export interface Actor {
   name: string;
   description?: string;
   type: string;
-  [key: string]: WireValue | undefined;
 }
 export interface ActorComponent {
   id: string;
@@ -314,7 +302,6 @@ export interface ActorComponent {
   tags?: string[];
   relatedRequirements?: string[];
   external: boolean;
-  [key: string]: WireValue | undefined;
 }
 export interface ExternalSystem {
   id: string;
@@ -339,7 +326,6 @@ export interface ExternalSystem {
   tags?: string[];
   relatedRequirements?: string[];
   external: boolean;
-  [key: string]: WireValue | undefined;
 }
 export interface Element {
   id: string;
@@ -355,7 +341,6 @@ export interface Element {
   tracesTargets?: string[];
   relatedToTargets?: string[];
   relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Boundary {
   id: string;
@@ -376,7 +361,6 @@ export interface Boundary {
   type: string;
   parentBoundaryId?: string;
   allowCrossBoundaryDependencies: boolean;
-  [key: string]: WireValue | undefined;
 }
 export interface Layer {
   id: string;
@@ -396,7 +380,6 @@ export interface Layer {
   description: string;
   order: Int;
   allowedDependencies?: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface ArchRelation {
   id: string;
@@ -419,7 +402,6 @@ export interface ArchRelation {
   technology?: string;
   description?: string;
   async: boolean;
-  [key: string]: WireValue | undefined;
 }
 export interface FunctionalRequirement {
   id: string;
@@ -450,7 +432,6 @@ export interface FunctionalRequirement {
   notes?: string;
   examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
   seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface NonFunctionalRequirement {
   id: string;
@@ -481,7 +462,6 @@ export interface NonFunctionalRequirement {
   notes?: string;
   examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
   seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Constraint {
   id: string;
@@ -512,7 +492,6 @@ export interface Constraint {
   notes?: string;
   examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
   seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Design {
   id: string;

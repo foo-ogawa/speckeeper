@@ -13,7 +13,6 @@ export interface TraceItem {
   values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
   rationale?: string;
   dependsOnTargets?: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface DesignItem {
   id: string;
@@ -28,7 +27,6 @@ export interface DesignItem {
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
   acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export declare class DesignItem {
   private constructor();

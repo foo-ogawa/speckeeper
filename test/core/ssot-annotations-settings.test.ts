@@ -12,7 +12,8 @@
  *    config? Source: the settings `SsotSettings` (`src/core/ssot-specs.ts`); one function checks them (`ssotSettingsErrors`). Method: the
  *    function on well-formed settings and on each kind of error; `check` with the same wrong settings in speckeeper.config.yaml and in
  *    speckeeper.config.ts. Criterion: no error for the well-formed settings; the name of the field and the path of the value for each error;
- *    the same errors and the exit code 1 for both configs.
+ *    the same errors and the exit code 1 for both configs. A line of each of the five roles of files has the one form `{ files, items }`: without
+ *    `items` it fails, and the former `by` of generated and vendored is a field that is not known; `coverage.criteria` takes error or count.
  *  - Question 3: with `fragments`, are the warnings `No implementation names the requirement` and `No test names the requirement` given by
  *    the trace through the design items (requirement ← `satisfiesTargets` of a design item ← `@implements`, a decision through the design
  *    item that it refines)? Source: the trace of the inventory (`reachOfAll`). Method: a project with a requirement implemented through a
@@ -76,14 +77,16 @@ describe('the form of the settings ssot', () => {
     root: '.',
     results: ['build/junit.xml', { file: 'build/vitest.json', tests: ['test/**'] }],
     fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'], targets: ['ts', 'go'] }],
-    files: [{ files: ['deploy/*.yaml'] }],
-    generated: [{ files: ['gen/**'], by: 'DS-1' }],
-    vendored: [{ files: ['vendor/**'], by: 'EXT-1' }],
+    files: [{ files: ['deploy/*.yaml'], items: ['DS-2'] }],
+    generated: [{ files: ['gen/**'], items: ['DS-1'] }],
+    vendored: [{ files: ['vendor/**'], items: ['EXT-1'] }],
+    testSupport: [{ files: ['bench/**'], items: ['DS-1'] }],
+    testData: [{ files: ['test/data/**'], items: ['DS-1'] }],
     requireRequirementTrace: true,
     values: true,
     docs: ['docs/**/*.md'],
     requireUsecase: false,
-    coverage: { mode: 'markers', languageNames: { ts: ['ts', 'typescript-typed'], go: 'go', rust: ['cargo build'] } },
+    coverage: { mode: 'markers', languageNames: { ts: ['ts', 'typescript-typed'], go: 'go', rust: ['cargo build'] }, criteria: 'count' },
   };
 
   it('finds no error in settings of every field', () => {
@@ -103,6 +106,16 @@ describe('the form of the settings ssot', () => {
     ]);
   });
 
+
+  it.each(['files', 'generated', 'vendored', 'testSupport', 'testData'])('asks a line of %s for the IDs of its items, in the one form of the five roles', (role) => {
+    expect(ssotSettingsErrors({ [role]: [{ files: ['x/**'], items: ['DS-1'] }] })).toEqual([]);
+    expect(ssotSettingsErrors({ [role]: [{ files: ['x/**'] }] })).toEqual([`ssot.${role}[0] has no field "items"`]);
+    // negative control: the form `by` of generated and vendored before the change is no second spelling
+    expect(ssotSettingsErrors({ [role]: [{ files: ['x/**'], by: 'DS-1' }] })).toEqual([
+      `ssot.${role}[0] has the field "by", which is not known (the fields: files, items)`,
+      `ssot.${role}[0] has no field "items"`,
+    ]);
+  });
   it('names a value of another form, with its path', () => {
     expect(ssotSettingsErrors(true)).toEqual(['ssot is true: write an object']);
     expect(ssotSettingsErrors({ docs: 'README.md' })).toEqual(['ssot.docs is "README.md": write a list']);
@@ -116,7 +129,8 @@ describe('the form of the settings ssot', () => {
       'ssot.coverage.languageNames.go is ["go",1]: write a string or a list',
     ]);
     expect(ssotSettingsErrors({ requireUsecase: 'yes' })).toEqual(['ssot.requireUsecase is "yes": write true or false']);
-    expect(ssotSettingsErrors({ generated: [{ files: ['gen/**'] }] })).toEqual(['ssot.generated[0] has no field "by"']);
+    expect(ssotSettingsErrors({ generated: [{ files: ['gen/**'] }] })).toEqual(['ssot.generated[0] has no field "items"']);
+    expect(ssotSettingsErrors({ coverage: { mode: 'markers', criteria: 'warn' } })).toEqual(['ssot.coverage.criteria is "warn": write one of error, count']);
     expect(ssotSettingsErrors({ fragments: null })).toEqual(['ssot.fragments is null: write a list']);
   });
 });
@@ -164,7 +178,7 @@ const SOURCES: Record<string, string> = {
   'test/a.test.ts': ["import { it } from 'vitest';", '', '// @verifies DS-1-01', "it('adds', () => {});", '', '// @verifies FR-002-01', "it('orders', () => {});", ''].join('\n'),
   'deploy/app.yaml': '# @implements DS-1\nname: app\n',
 };
-const FRAGMENTS = { root: '.', fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }], files: [{ files: ['deploy/*.yaml'] }] };
+const FRAGMENTS = { root: '.', fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }], files: [{ files: ['deploy/*.yaml'], items: ['DS-2'] }] };
 
 describe('check: the lists, the settings and the requirements through the design items', { timeout: 180_000 }, () => {
   let directory: string;

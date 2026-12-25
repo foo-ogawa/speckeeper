@@ -27,6 +27,17 @@
  *  - Question: is a requirement that only a design item satisfies or only an explanation describes no orphan, while one that nothing names is?
  *    Source: noOrphan of ssot/standard/element.contract.yaml with its relations from the items of the trace. Criterion: noOrphan is reported for
  *    exactly the Instances that nothing names.
+ *  - Question: is a relation written once, in its <type>Targets, with relationNotes only for the relations that have a note, and does a note
+ *    that disagrees with the <type>Targets of its type still fail? Source: relationNotesAgree of ssot/standard/element.contract.yaml (a note's
+ *    type and target are those of a relation; a relation without a note is no error). Method: a requirement that satisfies a use case in
+ *    satisfiesTargets only (it failed before the change), one with a note for one of its relations, and one with a note whose target is not
+ *    in its <type>Targets or whose type is not known. Criterion: exit code 0 for the first two; relationNotesAgree with its reason for the last.
+ *  - Question: does a field that the Contract of an item does not declare fail, while a field that a Contract of the project adds to a shipped
+ *    Contract passes? Source: `additionalProperties: false` of the roots of the shipped Contracts (speckeeper.element, speckeeper.trace-item,
+ *    speckeeper.external), which ssot-contracts merges with the properties of each child. Method: a misspelled field on an item of each
+ *    shipped type (each passed before the change); a project Contract that extends speckeeper.functional-requirement with `owner`.
+ *    Criterion: exactly the schema violation of the misspelled field; no error for the declared field, and the schema violation without the
+ *    Contract of the project.
  */
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -120,38 +131,31 @@ describe('SSOT-1300: the shipped Contracts stand alone', { timeout: 180_000 }, (
     expect(validate([requirement('FR-001', [{ type: 'uses', target: 'FR-001' }])])).toEqual({ status: 1, errors: ['relationLevel:FR-001'] });
   });
 
-  it('negative control: a target without a note, and a note of an unknown type', () => {
-    const noteless = { ...requirement('FR-001'), usesTargets: ['FR-002'] };
+  it('passes a relation written in <type>Targets only, without a note: a requirement that satisfies a use case', () => {
+    const satisfying = { ...requirement('FR-001'), satisfiesTargets: ['UC-001'], relationNotes: undefined };
+    const noteless = JSON.parse(JSON.stringify(satisfying)) as object;
+    // before the change, relationNotesAgree asked for the same relation in relationNotes and failed FR-001
+    expect(validate([noteless, requirement('FR-002', [{ type: 'satisfies', target: 'FR-001' }])], [{ contract: 'usecase', specs: [usecase] }])).toEqual({
+      status: 0,
+      errors: [],
+    });
+  });
+
+  it('passes a note for some of the relations only', () => {
+    const partly = { ...requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), usesTargets: ['FR-002'] };
+    expect(validate([partly, requirement('FR-002')])).toEqual({ status: 0, errors: [] });
+  });
+
+  it('negative control: a note whose target is not in the <type>Targets of its type, and a note of an unknown type', () => {
+    const unlisted = { ...requirement('FR-001'), relationNotes: [{ type: 'uses', target: 'FR-002', description: 'd' }] };
     const unknown = { ...requirement('FR-002'), relationNotes: [{ type: 'owns', target: 'FR-001' }] };
-    expect(validate([noteless, unknown])).toEqual({ status: 1, errors: ['relationNotesAgree:FR-001', 'relationNotesAgree:FR-002'] });
-  });
-});
-
-/** The spec without the fields of the relations that hold nothing. */
-const omitted = (spec: object) =>
-  Object.fromEntries(Object.entries(spec).filter(([key, value]) => !(/Targets$|^relationNotes$/.test(key) && (value as unknown[]).length === 0)));
-
-/** What `validate` reports, and what `check` and `impact` read from the same project. */
-async function results(requirements: object[], termSpec: object) {
-  const { directory, status, report } = validateProject(requirements, termSpec);
-  const specs = await loadSsotSpecs(directory, {});
-  return { status, report, ids: specs.ids, requirements: specs.requirements, graph: specs.entries.map((e) => [e.model.id, e.data]) };
-}
-
-describe('SSOT-1300: a relation field with no value may be left out', { timeout: 180_000 }, () => {
-  it('gives the same validate, check and impact input as the empty arrays', async () => {
-    const specs = [requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')];
-    expect(Object.keys(omitted(specs[1]))).not.toContain('usesTargets');
-    const full = await results(specs, term);
-    expect(full.status).toBe(0);
-    expect(await results(specs.map(omitted), omitted(term))).toEqual(full);
-  });
-
-  it('negative control: the relation that is written is still checked when the others are left out', async () => {
-    const specs = [requirement('FR-001', [{ type: 'uses', target: 'FR-999' }])];
-    const full = await results(specs, term);
-    expect(full.status).toBe(1);
-    expect(await results(specs.map(omitted), omitted(term))).toEqual(full);
+    const { status, report } = validateProject([unlisted, unknown]);
+    expect(status).toBe(1);
+    const reasons = report.violations.filter((v) => v.behavior === 'relationNotesAgree').map((v) => `${v.instance}: ${v.reason}`);
+    expect(reasons).toEqual([
+      'FR-001: the relations of the element disagree: the note of type uses to FR-002 is not in usesTargets',
+      'FR-002: the relations of the element disagree: note of the unknown type owns to FR-001',
+    ]);
   });
 });
 
@@ -163,7 +167,6 @@ const usecase = {
   secondaryActors: [],
   preconditions: [],
   postconditions: [],
-  relatedRequirements: [],
   relatedScreens: [],
   relatedProcessFlows: [],
   mainFlow: [{ stepNumber: 1, type: 'user_action', description: 'The user opens the file.' }],
@@ -525,5 +528,87 @@ describe('SSOT-1300: a requirement that an item of the trace names is no orphan'
       'FR-001',
       'TERM-001',
     ]);
+  });
+});
+
+describe('SSOT-1300: a field that the Contract of an item does not declare', { timeout: 300_000 }, () => {
+  it.each([
+    ['a requirement', 'fr', { ...requirement('FR-009'), priorty: 'must' }, 'FR-009'],
+    ['a term', 'term', { ...term, defintion: 'd' }, 'TERM-001'],
+    ['a use case', 'usecase', { ...usecase, relatedRequirements: [] }, 'UC-001'],
+    ['a design item', 'design-item', designItem('PARSE-9', ['FR-001'], { visiblity: 'external' }), 'PARSE-9'],
+    ['a decision', 'decision', decision('PARSE-1-9', ['PARSE-1'], { rational: 'r' }), 'PARSE-1-9'],
+    ['an explanation', 'explanation', explanation('DOC-9', ['FR-001'], { txt: 't' }), 'DOC-9'],
+    ['an external item', 'external', external('EXT-9', { versions: '2' }), 'EXT-9'],
+  ] as const)('fails for %s with a misspelled field (before the change it passed)', (_name, contract, item, id) => {
+    const { requirements, bindings } = traceProject();
+    const result =
+      contract === 'fr'
+        ? validateProject([...requirements, item], term, bindings)
+        : contract === 'term'
+          ? validateProject(requirements, item, bindings)
+          : validateProject(requirements, term, bindings.map((b) => (b.contract === contract ? { contract, specs: [...b.specs.filter((s) => (s as { id: string }).id !== id), item] } : b)));
+    expect(result.status).toBe(1);
+    expect(result.report.violations.filter((v) => v.kind === 'schema').map((v) => `${v.instance}:${(v as { path?: string }).path}`)).toEqual([
+      `${id}:/${Object.keys(item).find((key) => ['priorty', 'defintion', 'relatedRequirements', 'visiblity', 'rational', 'txt', 'versions'].includes(key))}`,
+    ]);
+  });
+
+  it('negative control: passes a field that a Contract of the project adds to a shipped Contract', () => {
+    const directory = writeProject([{ ...requirement('FR-001'), owner: 'team-a' }], term, []);
+    mkdirSync(join(directory, 'contracts'));
+    writeFileSync(
+      join(directory, 'contracts', 'owned.contract.yaml'),
+      stringify({
+        id: 'example.owned-requirement',
+        version: '1.0.0',
+        typeName: 'OwnedRequirement',
+        extends: 'speckeeper.functional-requirement@1.0.0',
+        schema: { properties: { owner: { type: 'string' } } },
+      }),
+    );
+    writeFileSync(
+      join(directory, 'ssot.config.yaml'),
+      stringify({
+        contracts: ['node_modules/speckeeper/ssot/standard', 'contracts'],
+        instances: [
+          { files: ['fr.yaml'], contract: 'example.owned-requirement@1.0.0' },
+          { files: ['term.yaml'], contract: 'speckeeper.term@1.0.0' },
+        ],
+      }),
+    );
+    const { status, report } = validateReport(directory);
+    expect(report.violations.filter((v) => v.severity === 'error')).toEqual([]);
+    expect(status).toBe(0);
+    // the same field without the Contract of the project fails
+    expect(validate([{ ...requirement('FR-001'), owner: 'team-a' }])).toEqual({ status: 1, errors: ['schema:FR-001'] });
+  });
+});
+
+/** The spec without the fields of the relations that hold nothing. */
+const omitted = (spec: object) =>
+  Object.fromEntries(Object.entries(spec).filter(([key, value]) => !(/Targets$|^relationNotes$/.test(key) && (value as unknown[]).length === 0)));
+
+/** What `validate` reports, and what `check` and `impact` read from the same project. */
+async function results(requirements: object[], termSpec: object) {
+  const { directory, status, report } = validateProject(requirements, termSpec);
+  const specs = await loadSsotSpecs(directory, {});
+  return { status, report, ids: specs.ids, requirements: specs.requirements, graph: specs.entries.map((e) => [e.model.id, e.data]) };
+}
+
+describe('SSOT-1300: a relation field with no value may be left out', { timeout: 180_000 }, () => {
+  it('gives the same validate, check and impact input as the empty arrays', async () => {
+    const specs = [requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')];
+    expect(Object.keys(omitted(specs[1]))).not.toContain('usesTargets');
+    const full = await results(specs, term);
+    expect(full.status).toBe(0);
+    expect(await results(specs.map(omitted), omitted(term))).toEqual(full);
+  });
+
+  it('negative control: the relation that is written is still checked when the others are left out', async () => {
+    const specs = [requirement('FR-001', [{ type: 'uses', target: 'FR-999' }])];
+    const full = await results(specs, term);
+    expect(full.status).toBe(1);
+    expect(await results(specs.map(omitted), omitted(term))).toEqual(full);
   });
 });

@@ -7,7 +7,8 @@
  *    model (outermost items fn, struct, enum, union, trait, impl, const, static, type and `macro_rules!` are declarations; the fn items of
  *    `impl` and `trait` are methods named `Type.method`, `impl Trait for Type` too; the items of `mod x { … }` are named `x::item`; `use`,
  *    `extern crate` and `mod x;` are not fragments; an fn with `#[test]` or `#[….::test]` is a test wherever it is; the items under
- *    `#[cfg(test)]` that are not tests are not returned, whatever the `test` option says), and the comment styles of the model (`///`,
+ *    `#[cfg(test)]` that are not tests are not returned; in a file of a tests glob (the `test` option) only the tests are returned, as in the
+ *    other languages), and the comment styles of the model (`///`,
  *    `//!` and `/** *\/` are doc, `//` is line).
  *  - Method: scan short invented sources and compare the whole list of fragments (kind, name, first and last line) or the comments with
  *    the expected ones. Each rule has a positive case and a negative control: a source that would give a different list if the rule were
@@ -187,8 +188,15 @@ describe('rustScanner: tests', () => {
     expect(units(source)).toEqual(expected);
   });
 
-  it('decides by the marks and not by the test option', () => {
-    expect(units(source, true)).toEqual(expected);
+  it('returns in a file of a tests glob (the test option) the items under #[cfg(test)] too, as the helpers of its tests, as the other languages do', () => {
+    const fragments = units(source, true);
+    expect(fragments.filter((unit) => unit.startsWith('test '))).toEqual(expected.filter((unit) => unit.startsWith('test ')));
+    expect(fragments).toEqual(expect.arrayContaining(expected));
+    expect(fragments.length).toBeGreaterThan(expected.length);
+  });
+
+  it('negative control: the same file outside a tests glob leaves out the items under #[cfg(test)] that are not tests', () => {
+    expect(units(source)).toEqual(expected);
   });
 });
 

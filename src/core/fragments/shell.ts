@@ -8,7 +8,8 @@
  *
  * An outermost function definition (`name() …`, `function name …`) is a declaration; the other outermost commands are statements, and
  * consecutive statements without a blank line between them are one statement. In a test file the tests are the bats blocks
- * (`@test "name" { … }`); in a test file without them, the outermost functions whose names begin with `test_`.
+ * (`@test "name" { … }`); in a test file without them, the outermost functions whose names begin with `test_`. The other fragments of a test
+ * file are its helpers.
  */
 import { leadingComments, lineIndex, pushStatement, sourceComment, unquote, type LeadingPiece } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
@@ -443,7 +444,8 @@ function scanShell(src: string, test: boolean): Fragment[] {
   if (item) finish();
 
   if (!test) return out;
-  return out.filter((f) => (bats ? f.kind === 'test' : f.kind === 'declaration' && f.name.startsWith('test_'))).map((f) => ({ ...f, kind: 'test' as const }));
+  // in a test file the tests are its bats blocks, or else its outermost test_ functions; the other fragments are its helpers
+  return bats ? out : out.map((f) => (f.kind === 'declaration' && f.name.startsWith('test_') ? { ...f, kind: 'test' as const } : f));
 }
 
 export const shellScanner: FragmentScanner = {

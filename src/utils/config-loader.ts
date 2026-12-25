@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import type { Phase } from '../types/common.js';
 import type { SsotSettings } from '../core/ssot-specs.js';
+import type { SpeckeeperConfigInput } from '../core/config-api.js';
+import { settingErrors, type SettingShape } from './setting-shape.js';
 
 // ============================================================================
 // Configuration Types
@@ -84,6 +86,31 @@ export type LoadedConfig = SpeckeeperConfig & {
   configFile?: string;
 };
 
+/**
+ * The fields of the config: each field of `SpeckeeperConfig` and of the input of `defineConfig`. Their forms are checked where they are read
+ * (`ssot` by `ssotSettingsErrors`); here a field that is not known fails (a misspelled field would otherwise be dropped in silence).
+ */
+const CONFIG_SHAPE: SettingShape = {
+  fields: {
+    projectName: 'any',
+    version: 'any',
+    srcDir: 'any',
+    requirementsDir: 'any',
+    designDir: 'any',
+    usecasesDir: 'any',
+    docsDir: 'any',
+    specsDir: 'any',
+    sources: 'any',
+    lint: 'any',
+    build: 'any',
+    models: 'any',
+    ssot: 'any',
+    specs: 'any',
+    review: 'any',
+    coverage: 'any',
+  } satisfies Record<keyof SpeckeeperConfig | keyof SpeckeeperConfigInput, SettingShape>,
+};
+
 // Default configuration
 const defaultConfig: SpeckeeperConfig = {
   srcDir: 'src',
@@ -124,7 +151,8 @@ export function findConfigFile(startDir: string = process.cwd()): string | null 
  * Merge a loaded config document over the defaults
  *
  * A config file that does not yield a plain object carries no settings, so it is
- * rejected instead of collapsing into the defaults.
+ * rejected instead of collapsing into the defaults. A field that is not known
+ * (`CONFIG_SHAPE`) is rejected too.
  */
 function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: string): LoadedConfig {
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -132,6 +160,8 @@ function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: strin
       `Config at ${resolvedPath} must export an object, received ${parsed === null ? 'null' : typeof parsed}`,
     );
   }
+  const errors = settingErrors(parsed, CONFIG_SHAPE, 'config');
+  if (errors.length > 0) throw new Error(`The config is not valid:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
 
   return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>), rootDir, configFile: resolvedPath };
 }

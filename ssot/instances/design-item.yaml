@@ -1,11 +1,10 @@
 id: COMMON-100
 title: Common Requirements (All Models)
 statement: Defines common requirements that apply to all models.
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、全モデルに共通の要求をまとめる見出しの記載が無い）。今のコードを読んだ結果（コードでは確かめられない）。見出しの項目で、コードで確かめる動きを持たない
 appliesTo:
   languages:
     - ts
@@ -20,8 +19,8 @@ statement: All model elements have a unique `id` and provide ID-based reference 
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Features」の節に在る
+    ref: v0.21.1:README.md:355
+    note: 公開版 0.21.1 の README.md:355（「Design Integrity (lint)」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -46,8 +45,8 @@ statement: Set phase (REQ/HLD/LLD/OPS) on models and verify phase gates
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Features」の節に在る
+    ref: v0.21.1:README.md:360
+    note: 公開版 0.21.1 の README.md:360（「Design Integrity (lint)」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -69,8 +68,8 @@ statement: Define and register project-specific models in TypeScript
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Features」の節に在る
+    ref: v0.21.1:README.md:620
+    note: 公開版 0.21.1 の README.md:620（「Customizing Models」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -110,8 +109,8 @@ statement: Initialize a new speckeeper project with starter templates and basic 
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:166
+    note: 公開版 0.21.1 の README.md:166（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -154,8 +153,8 @@ statement: Scaffold generates model files from a common base template based on a
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Features」の節に在る
+    ref: v0.21.1:README.md:37
+    note: 公開版 0.21.1 の README.md:37（「Features」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -197,8 +196,8 @@ statement: speckeeper core provides generic lint rule, exporter, schema, test ch
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:659
+    note: 公開版 0.21.1 の README.md:659（「Customizing Models」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -231,8 +230,8 @@ statement: Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Features」の節に在る
+    ref: v0.21.1:README.md:35
+    note: 公開版 0.21.1 の README.md:35（「Features」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -254,8 +253,8 @@ statement: External SSOT file paths (OpenAPI, DDL, test code, etc.) are configur
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「CLI Commands」の節に在る
+    ref: v0.21.1:README.md:378
+    note: 公開版 0.21.1 の README.md:378（「Source configuration」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -276,8 +275,8 @@ statement: Generate "human-readable artifacts (docs/)" and "machine-readable art
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:167
+    note: 公開版 0.21.1 の README.md:167（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -295,11 +294,10 @@ acceptanceCriteria:
 id: BUILD-301
 title: Rendering Feature for External Programs
 statement: Models provide text rendering functionality callable from external programs
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、外部のプログラムから呼べる文の描画の機能の記載（model-guide.md の renderers はソースの抜粋だけ）が無い）。今のコードを読んだ結果（文のとおりに動く）。src/core/model.ts:472 の render(format, specs, ctx) を外のプログラムが呼べる
 appliesTo:
   languages:
     - ts
@@ -324,11 +322,10 @@ acceptanceCriteria:
 id: BUILD-302
 title: Machine-readable Artifacts (specs/)
 statement: Generate JSON Schema and requirement definitions from concept model entities
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、JSON Schema と要求の定義を生成する事の記載（specs/ を生成する事は README.md:167 に在る）が無い）。今のコードを読んだ結果（文のとおりに動く）。実体の JSON Schema は、ssot.config.yaml の export-entity-schema の binding（実体の Contract の jsonSchema の操作）が specs/schemas/entities/ に書き、試験は test/cli/build-specs.test.ts:140。参照の図は src/core/model.ts:993-998 が specs/index.json に書く
 appliesTo:
   languages:
     - ts
@@ -347,8 +344,8 @@ statement: Provides lint functionality to verify model consistency
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:168
+    note: 公開版 0.21.1 の README.md:168（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -366,8 +363,8 @@ statement: Verify common lint items that apply to all models
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:354
+    note: 公開版 0.21.1 の README.md:354（「Design Integrity (lint)」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -398,8 +395,8 @@ statement: Each model can define lintRules to verify model-specific constraints
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:361
+    note: 公開版 0.21.1 の README.md:361（「Design Integrity (lint)」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -421,8 +418,8 @@ statement: Detect if artifacts (docs/, specs/) have been manually edited
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:171
+    note: 公開版 0.21.1 の README.md:171（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -447,8 +444,8 @@ statement: Verify consistency between TS models (external SSOT references) and e
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:169
+    note: 公開版 0.21.1 の README.md:169（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -466,11 +463,10 @@ acceptanceCriteria:
 id: CHECK-601
 title: Three Categories of Consistency Check
 statement: All external SSOT consistency checks are uniformly composed of existence, type, and constraint categories
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、存在・型・制約の 3 区分の記載（README.md:370 の 3 段は存在・構造・型）が無い）。今のコードを読んだ結果（文のとおりに動く）。src/core/global-scanner.ts の存在の照合（scan）・深い検査（:590-600 の method・型）・制約（:582、:625 validateConstraints）の 3 つで照合する
 appliesTo:
   languages:
     - ts
@@ -491,8 +487,8 @@ statement: Provide CLI command to execute external SSOT consistency check
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:169
+    note: 公開版 0.21.1 の README.md:169（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -517,8 +513,8 @@ statement: Each model can define externalChecker to implement consistency check 
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:docs/scaffold-mermaid-spec.md:240
+    note: 公開版 0.21.1 の docs/scaffold-mermaid-spec.md:240（「7. Checker Binding」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -543,8 +539,8 @@ statement: Use Model class coverageChecker to verify cross-model coverage
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:docs/model-guide.md:251
+    note: 公開版 0.21.1 の docs/model-guide.md:251（「TestRef Model (with Coverage Checker)」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -574,8 +570,8 @@ statement: External SSOT and test verification logic is integrated into _models/
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:docs/scaffold-mermaid-spec.md:229
+    note: 公開版 0.21.1 の docs/scaffold-mermaid-spec.md:229（「7. Checker Binding」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -606,8 +602,8 @@ statement: Analyze and list impact scope when IDs change
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:172
+    note: 公開版 0.21.1 の README.md:172（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -632,8 +628,8 @@ statement: Define relations between models to enable impact scope tracking
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Model Levels & Traceability」の節に在る
+    ref: v0.21.1:README.md:588
+    note: 公開版 0.21.1 の README.md:588（「Model Levels & Traceability」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -661,8 +657,8 @@ statement: Add verifiedBy relation type (spec→test code) and redefine verifies
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Model Levels & Traceability」の節に在る
+    ref: v0.21.1:docs/scaffold-mermaid-spec.md:202
+    note: 公開版 0.21.1 の docs/scaffold-mermaid-spec.md:202（「6.2 Available Labels」の節）に在る。動きは src/scaffold/edge-vocabulary.ts:98-104 と同じ（試験は test/scaffold/edge-vocabulary.test.ts:215）
 appliesTo:
   languages:
     - ts
@@ -689,11 +685,10 @@ dependsOnTargets:
 id: IMPACT-703
 title: Edge Type-Specific Relation Schema
 statement: implements and verifiedBy relations have edge-type-specific schemas (ImplementsRelationSchema, VerifiedByRelationSchema) with additional properties beyond target ID
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、ImplementsRelationSchema・VerifiedByRelationSchema の記載が無い）。今のコードを読んだ結果（文のとおりに動く）。src/core/dsl/relation-schemas.ts:9 ImplementsRelationSchema と :18 VerifiedByRelationSchema が在る
 appliesTo:
   languages:
     - ts
@@ -714,11 +709,10 @@ dependsOnTargets:
 id: EXPORT-800
 title: Artifact Export (optional)
 statement: Output aggregated JSON for machine processing
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、機械処理用にまとめた JSON の出力の記載が無い）。今のコードを読んだ結果（文のとおりに動く）。src/core/model.ts:993-998 の build が参照の図（全モデルの項目と関係）を specs/index.json にまとめて書く
 appliesTo:
   languages:
     - ts
@@ -732,12 +726,15 @@ acceptanceCriteria:
 ---
 id: CHECK-1000
 title: External Checker Implementation
-statement: Implement actual validation logic for externalOpenAPIChecker and externalSqlSchemaChecker, replacing stubs with real file parsing and verification
+statement: "speckeeper check validates the specs against OpenAPI and DDL files through the global scan of the sources declared in speckeeper.config.ts (the openapi and ddl scanners) and the deepValidation of the models, which replaced the per-model checker factories"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:366
+    note: 公開版 0.21.1 の README.md:366（「External SSOT Validation (check)」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -750,12 +747,15 @@ dependsOnTargets:
 ---
 id: CHECK-1001
 title: OpenAPI YAML/JSON Parsing
-statement: externalOpenAPIChecker MUST parse YAML and JSON format OpenAPI files
+statement: "The openapi scanner reads a source file whose name ends with .json as JSON and any other source file as YAML"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:421
+    note: 公開版 0.21.1 の README.md:421（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -771,12 +771,15 @@ dependsOnTargets:
 ---
 id: CHECK-1002
 title: OpenAPI Spec ID Verification
-statement: externalOpenAPIChecker MUST verify spec IDs via operationId, path segments, schema names, and x-spec-id extensions
+statement: "The openapi scanner finds a spec ID by operationId, path segment, schema name and x-spec-id"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:421
+    note: 公開版 0.21.1 の README.md:421（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -798,12 +801,15 @@ dependsOnTargets:
 ---
 id: CHECK-1003
 title: OpenAPI Missing Spec ID Warning
-statement: externalOpenAPIChecker MUST report a warning for each spec ID not found in the OpenAPI document
+statement: "check warns that a spec ID is not found in any configured source for each spec ID that no source holds and that transitive coverage does not cover; the warning alone does not fail the run"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:472
+    note: 公開版 0.21.1 の README.md:472（「Deep validation (optional)」の節）に在る。見つからない ID・表をどう知らせるか（warning か error か）の約束は v0.21.1 の README.md:378〜・551〜 に無く、文を今の動き（src/cli/check.ts:209）に合わせた
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -816,12 +822,15 @@ dependsOnTargets:
 ---
 id: CHECK-1004
 title: OpenAPI Method Check
-statement: externalOpenAPIChecker MAY optionally verify HTTP method exists for matched path (opt-in via config)
+statement: "With the deepValidation of its model, an openapi match is checked for the HTTP method that the mapper names; a path that has other methods only is warned as a method mismatch"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:468
+    note: 公開版 0.21.1 の README.md:468（「Deep validation (optional)」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -837,12 +846,15 @@ dependsOnTargets:
 ---
 id: CHECK-1005
 title: OpenAPI Parameter/Response Check
-statement: externalOpenAPIChecker MAY optionally verify parameter names, response property names and types (opt-in via config)
+statement: "With the deepValidation of its model, an openapi match is checked for the parameter names and the response property names and types that the mapper names; types are compared by containment"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:470
+    note: 公開版 0.21.1 の README.md:470（「Deep validation (optional)」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -861,12 +873,15 @@ dependsOnTargets:
 ---
 id: CHECK-1006
 title: OpenAPI Mismatch Warnings
-statement: externalOpenAPIChecker MUST report warnings for method/parameter/property/type mismatches
+statement: "The deep validation of an openapi match warns for a missing or other HTTP method, a missing parameter, a missing response property and a type that does not contain the type of the spec"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:421
+    note: 公開版 0.21.1 の README.md:421（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -888,12 +903,15 @@ dependsOnTargets:
 ---
 id: CHECK-1007
 title: OpenAPI File Not Found Error
-statement: externalOpenAPIChecker MUST report an error when the OpenAPI file does not exist
+statement: "A pattern of the paths of a source that matches no file is an error of check (Source file not found)"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:414
+    note: 公開版 0.21.1 の README.md:414（「Source configuration」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -906,12 +924,15 @@ dependsOnTargets:
 ---
 id: CHECK-1008
 title: OpenAPI Parse Failure Error
-statement: externalOpenAPIChecker MUST report an error when the OpenAPI file cannot be parsed
+statement: "An openapi source file that cannot be parsed or holds no document is an error of check (Failed to load)"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:421
+    note: 公開版 0.21.1 の README.md:421（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -927,12 +948,15 @@ dependsOnTargets:
 ---
 id: CHECK-1009
 title: SQL DDL Parsing
-statement: externalSqlSchemaChecker MUST parse SQL DDL files and extract table definitions
+statement: "The ddl scanner parses DDL with node-sql-parser and extracts the tables with their columns and column types"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:422
+    note: 公開版 0.21.1 の README.md:422（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -948,12 +972,15 @@ dependsOnTargets:
 ---
 id: CHECK-1010
 title: SQL Table Existence Check
-statement: externalSqlSchemaChecker MUST verify spec-referenced table names exist in parsed DDL
+statement: "The ddl scanner finds a spec ID (or its lookup key) as a table name, case-insensitive and with the schema prefix stripped"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:422
+    note: 公開版 0.21.1 の README.md:422（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -966,12 +993,15 @@ dependsOnTargets:
 ---
 id: CHECK-1011
 title: SQL Column Existence Check
-statement: externalSqlSchemaChecker MUST verify spec-referenced columns exist in DDL table
+statement: "With the deepValidation of its model, a ddl match is checked for the columns that the mapper names; a missing column is warned"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:422
+    note: 公開版 0.21.1 の README.md:422（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -987,12 +1017,15 @@ dependsOnTargets:
 ---
 id: CHECK-1012
 title: SQL Type Consistency Check
-statement: externalSqlSchemaChecker MAY optionally verify column type containment (opt-in via checkTypes)
+statement: "With the deepValidation of its model and checkTypes, a column type is checked by containment"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「External SSOT Validation (check)」の節に在る
+    ref: v0.21.1:README.md:470
+    note: 公開版 0.21.1 の README.md:470（「Deep validation (optional)」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -1011,12 +1044,15 @@ dependsOnTargets:
 ---
 id: CHECK-1013
 title: SQL Checker Warnings
-statement: externalSqlSchemaChecker MUST report warnings for missing table, column, and type mismatches
+statement: "A table that no ddl source holds is warned as a spec ID not found in any configured source; with the deepValidation of its model, a missing column and a column type that does not contain the type of the spec are warned"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:422
+    note: 公開版 0.21.1 の README.md:422（「Built-in scanners」の節）に在る。見つからない ID・表をどう知らせるか（warning か error か）の約束は v0.21.1 の README.md:378〜・551〜 に無く、文を今の動き（src/cli/check.ts:209）に合わせた
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -1035,12 +1071,15 @@ dependsOnTargets:
 ---
 id: CHECK-1014
 title: SQL File Not Found Error
-statement: externalSqlSchemaChecker MUST report an error when the DDL file does not exist
+statement: "A pattern of the paths of a ddl source that matches no file is an error of check (Source file not found), as for every source"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:414
+    note: 公開版 0.21.1 の README.md:414（「Source configuration」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -1053,12 +1092,15 @@ dependsOnTargets:
 ---
 id: CHECK-1015
 title: SQL Parse Failure Graceful Degradation
-statement: externalSqlSchemaChecker MUST handle DDL parse failures gracefully with regex fallback
+statement: "When node-sql-parser rejects a DDL file, the ddl scanner extracts the tables with a regular expression and warns that it fell back"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:422
+    note: 公開版 0.21.1 の README.md:422（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -1074,12 +1116,15 @@ dependsOnTargets:
 ---
 id: CHECK-1016
 title: Checker Pattern Consistency
-statement: "Both checkers follow the testChecker pattern: file existence check → content parsing → spec ID verification"
+statement: "The global scan treats every source the same way: it lists the files of the paths, loads each file and lets the scanner of the source type find the spec IDs"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:412
+    note: 公開版 0.21.1 の README.md:412（「Source configuration」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -1095,12 +1140,11 @@ dependsOnTargets:
 ---
 id: CHECK-1017
 title: Source Path Fallback
-statement: Both checkers use sourcePath from checker config, falling back to hardcoded defaults
-derivedFrom: record
+statement: The source path of a spec is the path that the sourcePath of the externalChecker of its model returns; a model whose specs carry no path returns a fixed path of its own
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、sourcePath が無い時に既定の場所を使う事の記載が無い）。今のコードを読んだ結果（前の文と食い違っていた）。公開の記録（v0.21.1 の README・docs・CHANGELOG・CLI の help）に既定の場所の約束が無いため、文をいまの動きに直した。src/core/model.ts:392-393 が利用者の externalChecker の sourcePath を使い、既定の場所は model が持つ（test/fixtures/project/design/_models/cli-command.ts:32、試験は test/cli/check-external-ssot.test.ts:165）
 appliesTo:
   languages:
     - ts
@@ -1116,30 +1160,32 @@ dependsOnTargets:
 ---
 id: CHECK-1018
 title: Minimal New Dependencies
-statement: Only node-sql-parser added as new runtime dependency (>100K weekly downloads)
-derivedFrom: record
+statement: node-sql-parser, which parses DDL, is a devDependency bundled into the build output, not a runtime dependency
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、新しい実行時の依存を node-sql-parser だけにする事の記載が無い）。今のコードを読んだ結果（前の文と食い違っていた）。公開の記録に約束が無いため、文をいまの動きに直した。node-sql-parser は package.json:130 の devDependencies に在り、bundle に含める（実行時の dependencies〔package.json:94〕に無い）
 appliesTo:
   languages:
     - ts
 acceptanceCriteria:
   - id: CHECK-1018-01
-    description: Only node-sql-parser added as new dependency
+    description: node-sql-parser is in devDependencies and not in dependencies
     verificationMethod: review
 dependsOnTargets:
   - CHECK-1000
 ---
 id: CHECK-1019
 title: Checker Documentation Accuracy
-statement: README and scaffold-mermaid-spec.md accurately describe all three built-in checkers as fully implemented
+statement: "The README describes the sources of the global scan, the built-in scanners and their deep validation, and scaffold-mermaid-spec.md describes the entries under sources that the checker binding comments point to"
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/functional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:417
+    note: 公開版 0.21.1 の README.md:417（「Built-in scanners」の節）に在る
+  - kind: record
+    ref: 65bd885
+    note: 公開版 0.9.0 の commit。モデルごとの checker の工場を消し、sources の global scan と deepValidation に置き換えた
 appliesTo:
   languages:
     - ts
@@ -1159,8 +1205,8 @@ statement: Provide LLM-based semantic quality audit for requirement definitions,
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「LLM-Powered Commands」の節に在る
+    ref: v0.21.1:README.md:183
+    note: 公開版 0.21.1 の README.md:183（「LLM-Powered Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1188,8 +1234,8 @@ statement: Propose candidate traceability links between specs with confidence sc
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「LLM-Powered Commands」の節に在る
+    ref: v0.21.1:README.md:184
+    note: 公開版 0.21.1 の README.md:184（「LLM-Powered Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1211,8 +1257,8 @@ statement: Translate impact analysis JSON output into human-readable explanation
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「LLM-Powered Commands」の節に在る
+    ref: v0.21.1:README.md:185
+    note: 公開版 0.21.1 の README.md:185（「LLM-Powered Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1236,8 +1282,8 @@ statement: Propose testable acceptance criteria in Given/When/Then format for sp
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「LLM-Powered Commands」の節に在る
+    ref: v0.21.1:README.md:186
+    note: 公開版 0.21.1 の README.md:186（「LLM-Powered Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1259,8 +1305,8 @@ statement: Convert TypeScript spec data files to equivalent YAML format, enablin
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Deterministic Commands」の節に在る
+    ref: v0.21.1:README.md:175
+    note: 公開版 0.21.1 の README.md:175（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1287,8 +1333,8 @@ statement: Declare per-target LLM review checks with target selection, context p
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:264
+    note: 公開版 0.21.1 の README.md:264（「Declaring checks」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1310,8 +1356,8 @@ statement: Build the LLM context for one target and report the spec IDs and file
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:298
+    note: 公開版 0.21.1 の README.md:298（「Declaring checks」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1332,8 +1378,8 @@ statement: Hash the packet from check id, prompt, output JSON Schema, context bo
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:318
+    note: 公開版 0.21.1 の README.md:318（「Running」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1356,8 +1402,8 @@ statement: Run each packet through @aaac/runtime runTask with a read-only review
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:320
+    note: 公開版 0.21.1 の README.md:320（「Running」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1392,8 +1438,8 @@ statement: Classify adapter credentials before calling the LLM, skip the run whe
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:320
+    note: 公開版 0.21.1 の README.md:320（「Running」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1420,8 +1466,8 @@ statement: Provide a common finding shape (code, severity, message, subject, loc
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:301
+    note: 公開版 0.21.1 の README.md:301（「Declaring checks」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1444,8 +1490,8 @@ statement: Judge only targets whose record is missing or stale (packet hash chan
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:318
+    note: 公開版 0.21.1 の README.md:318（「Running」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1468,8 +1514,8 @@ statement: Optionally re-check each finding in a separate call and mark false po
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:303
+    note: 公開版 0.21.1 の README.md:303（「Declaring checks」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1486,8 +1532,8 @@ statement: Store one deterministic YAML record per check and target, and carry f
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:326
+    note: 公開版 0.21.1 の README.md:326（「Records and the lint gate」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1516,8 +1562,8 @@ statement: Add REVIEW-001 (missing or stale record), REVIEW-002 (open blocking f
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:330
+    note: 公開版 0.21.1 の README.md:330（「Records and the lint gate」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1543,8 +1589,8 @@ statement: Emit packets for external judging and ingest schema-valid results who
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:312
+    note: 公開版 0.21.1 の README.md:312（「Running」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1558,11 +1604,10 @@ dependsOnTargets:
 id: LLM-1211
 title: Single LLM Runtime
 statement: Run all LLM features through @aaac/runtime and declare it and the Claude Agent SDK as optional peerDependencies
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Technology Stack」の節に在る
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、Claude Agent SDK を任意の peerDependencies とする事の記載（@aaac/runtime は README.md:242 に在る）が無い）。今のコードを読んだ結果（文のとおりに動く）。package.json:106 の peerDependenciesMeta で @aaac/runtime と @anthropic-ai/claude-agent-sdk を任意にしている
 appliesTo:
   languages:
     - ts
@@ -1583,8 +1628,8 @@ statement: Accept stale records as current without calling the LLM, keeping find
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:318
+    note: 公開版 0.21.1 の README.md:318（「Running」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1605,8 +1650,8 @@ statement: Declare the points a review check judges as rules (code, severity, de
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Per-Spec LLM Review」の節に在る
+    ref: v0.21.1:README.md:299
+    note: 公開版 0.21.1 の README.md:299（「Declaring checks」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1633,8 +1678,8 @@ statement: Validate, generate, resolve and trace the impact of SSOT Contracts (C
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Features」の節に在る
+    ref: v0.21.1:README.md:41
+    note: 公開版 0.21.1 の README.md:41（「Features」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1650,11 +1695,10 @@ acceptanceCriteria:
 id: PERFORMANCE-001
 title: Command Execution Time
 statement: lint/build/drift within 1 minute for typical requirement scale (~500 items), check within 2 minutes (depends on file count)
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、命令の実行時間の上限の記載が無い）。今のコードを読んだ結果（コードでは確かめられない）。実行時間はコードを読んでは確かめられない（計測が要る）
 appliesTo:
   languages:
     - ts
@@ -1675,8 +1719,8 @@ statement: Works on Node.js (LTS)
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Compatibility」の節に在る
+    ref: v0.21.1:README.md:754
+    note: 公開版 0.21.1 の README.md:754（「Compatibility」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1691,11 +1735,10 @@ acceptanceCriteria:
 id: PORTABILITY-003
 title: Multi-OS Support
 statement: Avoid OS dependencies and work on Linux/macOS
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、Linux・macOS で動く事の記載が無い）。今のコードを読んだ結果（文のとおりに動く）。OS に依る処理は src/utils/glob.ts:76 の大小文字の扱いと src/review/judge.ts:397 の macOS の判定だけで、Linux・macOS の両方で動く形になっている
 appliesTo:
   languages:
     - ts
@@ -1716,8 +1759,8 @@ statement: Users can define custom models by inheriting from Model base class
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:620
+    note: 公開版 0.21.1 の README.md:620（「Customizing Models」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1738,8 +1781,8 @@ statement: Allow YAML/JSON input to lower participation barriers for non-develop
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:362
+    note: 公開版 0.21.1 の README.md:362（「Design Integrity (lint)」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1760,8 +1803,8 @@ statement: Allow adding lint and check rules via plugin mechanism
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:498
+    note: 公開版 0.21.1 の README.md:498（「Custom scanners」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1778,12 +1821,11 @@ acceptanceCriteria:
 ---
 id: TRANSPARENCY-007
 title: Error Message Clarity
-statement: Output errors showing requirement ID, file, and field name, providing messages that clearly show "why it failed"
-derivedFrom: record
+statement: lint prints each issue with the ID of its spec when it has one, its message and the ID of its rule
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、誤りの文に ID・file・欄の名前を出す事の記載が無い）。今のコードを読んだ結果（前の文と食い違っていた）。公開の記録に約束が無いため、文をいまの動きに直した。src/cli/lint.ts:206-208 は ID（在る時）と文と規則の ID を出す
 appliesTo:
   languages:
     - ts
@@ -1807,8 +1849,8 @@ statement: Type checking passes on TypeScript 5.0+
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Compatibility」の節に在る
+    ref: v0.21.1:README.md:755
+    note: 公開版 0.21.1 の README.md:755（「Compatibility」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1823,11 +1865,10 @@ acceptanceCriteria:
 id: COMPATIBILITY-009
 title: ESM Support
 statement: Provided in ES Modules format
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、ES Modules の形で配る事の記載が無い）。今のコードを読んだ結果（文のとおりに動く）。package.json:5 の type の値が module
 appliesTo:
   languages:
     - ts
@@ -1845,8 +1886,8 @@ statement: Can be distributed as npm package
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:README.md
-    note: README.md の「Installation」の節に在る
+    ref: v0.21.1:README.md:46
+    note: 公開版 0.21.1 の README.md:46（「Installation」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -1861,11 +1902,10 @@ acceptanceCriteria:
 id: TESTABILITY-011
 title: CLI Test Infrastructure
 statement: All CLI commands have comprehensive test coverage with traceability to specifications
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、全部の CLI の命令の試験と仕様への追跡の記載が無い）。今のコードを読んだ結果（文のとおりに動く）。test/cli/ に命令ごとの試験の file が在り、ssot/instances/test-ref.yaml が仕様の ID に結ぶ
 appliesTo:
   languages:
     - ts
@@ -1877,11 +1917,10 @@ acceptanceCriteria:
 id: TESTABILITY-012
 title: CLI Command Test Coverage
 statement: Each CLI command (lint, check, build, impact, drift, new) has a corresponding test file in test/cli/ with requirement ID references
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、CLI の命令ごとの test/cli/ の試験の file の記載が無い）。今のコードを読んだ結果（文のとおりに動く）。test/cli/ に lint・check・build・impact・drift・new の試験の file が在り、要求の ID を含む（test/cli/lint.test.ts に 19 件）
 appliesTo:
   languages:
     - ts
@@ -1899,19 +1938,18 @@ acceptanceCriteria:
 ---
 id: TESTABILITY-013
 title: Test-Specification Traceability
-statement: TestRef definitions in design/test-refs.yaml provide bidirectional traceability between tests and specifications
-derivedFrom: record
+statement: The test references of ssot/instances/test-ref.yaml provide bidirectional traceability between tests and specifications
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、design/test-refs.yaml による試験と仕様の双方向の追跡の記載が無い）。今のコードを読んだ結果（前の文と食い違っていた）。公開の記録に約束が無いため、文をいまの動きに直した。design/test-refs.yaml は無く（v0.21.1 にも無い）、試験の参照は ssot/instances/test-ref.yaml に在る
 appliesTo:
   languages:
     - ts
 rationale: To ensure all acceptance criteria are covered by test cases and maintain spec-test traceability
 acceptanceCriteria:
   - id: TESTABILITY-013-01
-    description: TestRef definitions (TEST-020~025) exist in design/test-refs.yaml for each CLI test file
+    description: TestRef definitions exist in ssot/instances/test-ref.yaml for each CLI test file
     verificationMethod: test
   - id: TESTABILITY-013-02
     description: TestRefs are linked to corresponding command IDs via implementsCommand
@@ -1927,19 +1965,18 @@ dependsOnTargets:
 ---
 id: TESTABILITY-014
 title: CLI Definition-Implementation Consistency
-statement: CLI command definitions in design/cli-commands.yaml match cli-contract.yaml and generated code in src/generated/
-derivedFrom: record
+statement: CLI command definitions in ssot/instances/cli-command.yaml match cli-contract.yaml and generated code in src/generated/
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、CLI の定義と cli-contract.yaml と src/generated/ の一致の記載が無い）。今のコードを読んだ結果（前の文と食い違っていた）。公開の記録に約束が無いため、文をいまの動きに直した。design/cli-commands.yaml は無く（v0.21.1 にも無い）、命令の仕様は ssot/instances/cli-command.yaml に在り、ssot/contracts/design.contract.yaml の implementedCommandsHaveSpecs が cli-contract.yaml と照合する
 appliesTo:
   languages:
     - ts
 rationale: To ensure specification, DSL contract, and generated implementation stay synchronized
 acceptanceCriteria:
   - id: TESTABILITY-014-01
-    description: All command definitions in design/cli-commands.yaml match cli-contract.yaml and generated code (parameters, subcommands, exit codes)
+    description: All command definitions in ssot/instances/cli-command.yaml match cli-contract.yaml and generated code (parameters, subcommands, exit codes)
     verificationMethod: test
   - id: TESTABILITY-014-02
     description: The CLI rejects an option or argument value outside the values cli-contract.yaml declares for it (enum, integer, minimum) before the command runs, and ends with the contract's input-error exit (2 where the command declares it, 1 otherwise)
@@ -1948,11 +1985,10 @@ acceptanceCriteria:
 id: TESTABILITY-015
 title: CLI Backward Compatibility
 statement: Existing public APIs and CLI behavior are not changed by test additions
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、試験の追加で公開の API と CLI の動きを変えない事の記載が無い）。今のコードを読んだ結果（コードでは確かめられない）。試験の追加が公開の API と CLI を変えない事は、コードを読んでは確かめられない
 appliesTo:
   languages:
     - ts
@@ -1968,11 +2004,10 @@ acceptanceCriteria:
 id: RELIABILITY-016
 title: Lint Without Network or LLM Credentials
 statement: lint uses no network access and no LLM credentials, including the review gate
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、lint が網に出ない事の記載（LLM を呼ばない事は README.md:260 に在る）が無い）。今のコードを読んだ結果（文のとおりに動く）。src/review/gate.ts:1-6・:28 で、gate は LLM を呼ばず、judgeChange が ignore 以外の時だけ runtime を読んで判定役の名前を引く
 appliesTo:
   languages:
     - ts
@@ -1985,11 +2020,10 @@ acceptanceCriteria:
 id: RELIABILITY-017
 title: Deterministic Review Packets
 statement: Packets built from the same specs and config hash identically regardless of OS, time, and concurrency
-derivedFrom: record
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/nonfunctional-requirement.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、review の packet が OS・時刻・並行に依らず同じ hash になる事の記載が無い）。今のコードを読んだ結果（文のとおりに動く）。src/review/packet.ts:113-118 で入力を並べ替え、:152-154 の canonicalJson で鍵を並べ替えてから hash する
 appliesTo:
   languages:
     - ts
@@ -2001,12 +2035,11 @@ acceptanceCriteria:
 ---
 id: TECHNICAL-001
 title: Minimize External Dependencies
-statement: Limit external dependencies to stable libraries like Zod, Commander, Chalk
-derivedFrom: record
+statement: Limit the runtime dependencies to stable libraries (saxes, ssot-contracts, tsx, yaml, zod)
+derivedFrom: implementation
 basis:
-  - kind: record
-    ref: 5898187:ssot/instances/constraint.yaml
-    note: 元の要求の file から移した
+  - kind: none
+    note: 公開の文書に根拠は見つからない（公開版 0.21.1 の README.md・CHANGELOG.md・docs/ を、Instance から生成した節を除いて探し、外部の依存を Zod・Commander・Chalk などに限る事の記載が無い）。今のコードを読んだ結果（前の文と食い違っていた）。公開の記録に約束が無いため、文をいまの動きに直した。package.json:94 の dependencies は saxes・ssot-contracts・tsx・yaml・zod で、Commander と Chalk は無い
 appliesTo:
   languages:
     - ts
@@ -2024,8 +2057,8 @@ statement: Basic functionality works without config file
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/constraint.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:README.md:177
+    note: 公開版 0.21.1 の README.md:177（「Deterministic Commands」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -2043,8 +2076,8 @@ statement: speckeeper does not generate implementation code. API contracts and D
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/constraint.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:docs/framework_requirements_spec.md:208
+    note: 公開版 0.21.1 の docs/framework_requirements_spec.md:208（「7.2 Artifact Classification」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -2068,8 +2101,8 @@ statement: Treat API specs, DB definitions, IaC definitions as external SSOT, sp
 derivedFrom: record
 basis:
   - kind: record
-    ref: 5898187:ssot/instances/constraint.yaml
-    note: 元の要求の file から移した
+    ref: v0.21.1:docs/framework_requirements_spec.md:10
+    note: 公開版 0.21.1 の docs/framework_requirements_spec.md:10（「1. Background and Purpose」の節）に在る
 appliesTo:
   languages:
     - ts
@@ -2086,3 +2119,948 @@ acceptanceCriteria:
   - id: SCOPE-004-04
     description: Principle is to fix speckeeper side when consistency check fails
     verificationMethod: review
+---
+id: TYPE-1
+title: 要求の型は決めた人の記録の根拠と確認の状態を必須にする
+statement: 要求の型（機能要件・非機能要件・制約）は basis（根拠の一覧）と confirmation（unconfirmed・confirmed）を必須の欄に持ち、basis に kind が decision（決めた人の記録）の行が 1 件も無い要求を、不変条件 basisHasDecision で ssot-contracts validate の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-029
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-1-01
+    description: test/ssot/standard-contracts.test.ts の「the basis and the confirmation of a requirement」で、decision の行の無い basis・空の basis・record の行だけの basis を持つ要求が basisHasDecision の失敗になり、basis・confirmation の無い要求と列挙に無い confirmation が schema の失敗になり、decision の行を含む確認前の要求が成功する。
+    verificationMethod: test
+---
+id: TYPE-2
+title: 設計は要求と別の型で、出どころと、出どころに応じた結び先を必須にする
+statement: 設計（speckeeper.design-item）は要求とは別の型で、derivedFrom（requirement・record・standard・implementation）・statement・appliesTo を必須の欄に持つ。derivedFrom が requirement の設計は satisfiesTargets に要求を 1 件以上持ち（不変条件 satisfiesWhenFromRequirement）、record の設計は basis に kind が record か decision の行を、standard の設計は kind が standard の行を持つ（不変条件 basisWhenFromRecordOrStandard）。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-029
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-2-01
+    description: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、出どころごとの設計を持つ project が成功し、derivedFrom の無い設計・列挙に無い derivedFrom が schema の失敗に、satisfiesTargets の無い（または空の）requirement の設計が satisfiesWhenFromRequirement の失敗に、対応する basis の無い record・standard の設計が basisWhenFromRecordOrStandard の失敗になる。
+    verificationMethod: test
+---
+id: TYPE-3
+title: 設計と細かい決めの関係は、参照先の型を固定する
+statement: 設計の satisfiesTargets は要求の系統（speckeeper.requirement を継承する型）の Instance だけを、細かい決め（speckeeper.decision）の refinesTargets は設計 1 件だけを参照先にとり、ほかの型の Instance・存在しない ID・2 件以上を指す関係を ssot-contracts validate の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-003
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-3-01
+    description: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、用語・ユースケース・存在しない ID を満たす設計と、要求・細かい決め・説明を詳しくする細かい決めが relation の失敗に、2 件の設計を詳しくする細かい決めが schema の失敗になる。
+    verificationMethod: test
+---
+id: TYPE-4
+title: 設計・細かい決めの依存の輪を失敗にする
+statement: 設計・細かい決め・説明の dependsOnTargets を推移的にたどって自分に戻る項目（自分自身への参照を含む）を、不変条件 dependsOnNoCycle で ssot-contracts validate の失敗にし、存在しない ID への依存を relation の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-003
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-4-01
+    description: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、自分に依存する設計と、互いに依存する 2 件の設計が dependsOnNoCycle の失敗に、存在しない ID に依存する細かい決めが relation の失敗になる。
+    verificationMethod: test
+---
+id: TYPE-5
+title: 要素どうしの関係は、種別が許すレベルと向きに従う
+statement: 要素（要求・ユースケース・用語ほか speckeeper.element を継承する型）どうしの関係（<種別>Targets）が、種別の許す対象のレベルと向きに従わない場合と、自分自身を指す場合を、不変条件 relationLevel で ssot-contracts validate の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-003
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-5-01
+    description: test/ssot/standard-contracts.test.ts の「the shipped Contracts stand alone」で、種別の許さないレベルの用語を includes で指す要求と、自分自身を uses で指す要求が relationLevel の失敗になる。
+    verificationMethod: test
+---
+id: TYPE-6
+title: 要求どうしの関係を、種別ごとの欄で持って読む
+statement: 要素（要求を含む）は、ほかの要素との関係を種別（implements・satisfies・refines・verifies・verifiedBy・dependsOn・uses・includes・traces・relatedTo）ごとの <種別>Targets に書く。relationNotes（種別・対象・説明の注記）は、説明を添えたい関係にだけ書く任意の欄である。値の無い関係の欄は省けて、省いた場合と空の一覧の場合で、validate・check・impact が読む関係は同じになる。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-002
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-6-01
+    description: test/ssot/standard-contracts.test.ts の「the shipped Contracts stand alone」で、要求 FR-001 から要求 FR-002 への satisfies の関係を持つ project が成功する。
+    verificationMethod: test
+  - id: TYPE-6-02
+    description: test/ssot/standard-contracts.test.ts の「a relation field with no value may be left out」で、値の無い関係の欄を省いた project と空の一覧で書いた project の validate の結果・check の ID と要求・impact の関係の図が一致し、書いた関係（存在しない ID への uses）は省いた場合も失敗になる。
+    verificationMethod: test
+---
+id: TYPE-7
+title: 関係の 2 つの形の食い違いを失敗にする
+statement: 要素の relationNotes の行が、その種別の <種別>Targets に無い対象を指す場合と、知らない種別を持つ場合を、不変条件 relationNotesAgree で ssot-contracts validate の失敗にする。注記の無い関係は誤りにしない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-003
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-7-01
+    description: "test/ssot/standard-contracts.test.ts の「negative control: a note whose target is not in the <type>Targets of its type, and a note of an unknown type」で、Targets に無い対象を指す注記と知らない種別の注記が relationNotesAgree の失敗になり、「passes a relation written in <type>Targets only, without a note」で注記の無い関係が成功する。"
+    verificationMethod: test
+---
+id: TYPE-8
+title: 説明は、説明してよい種類の項目だけを説明の対象にとる
+statement: 説明（speckeeper.explanation）は text と describesTargets を持ち、要求・設計・細かい決め・外部の物・ユースケース・用語を説明の対象にとる。説明を説明する場合、存在しない ID を説明する場合（不変条件 describesKnownTargets）と、対象が無い場合（schema）を ssot-contracts validate の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-002
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-8-01
+    description: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」と「an explanation describes every kind of item that it may name」で、要求・設計・細かい決め・外部の物・ユースケース・用語を説明する説明が成功し、説明を説明する説明と存在しない ID を説明する説明が describesKnownTargets の失敗に、対象の無い説明が schema の失敗になる。
+    verificationMethod: test
+---
+id: TYPE-9
+title: 設計と細かい決めは、約束を実現する言語を必須にする
+statement: 設計と細かい決めは appliesTo.languages（約束を実現する言語・file・doc の 1 件以上の一覧）を必須の欄に持ち、appliesTo の無い項目、空の一覧、列挙に無い言語を ssot-contracts validate の失敗にする。言語ごとのカバレッジ（COVER-1）は、この一覧を母数にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-9-01
+    description: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、appliesTo の無い設計、appliesTo.languages が空の設計、列挙に無い言語の設計、appliesTo の無い細かい決めが schema の失敗になり、file・doc・[ts, file] で実現する設計が成功する。
+    verificationMethod: test
+---
+id: TRACE-1
+title: check は speckeeper の設定の ssot から SSOT の Instance を ID 付きで読む
+statement: speckeeper check は、speckeeper の設定（speckeeper.config.yaml・TS・JS）に ssot の欄が在ると、ssot.config.yaml の binding の Instance を読み、各 Instance を ID・型・関係の欄とともに照合に使う。speckeeper.config.yaml と ssot.config.yaml だけ（モデルの定義なし）で動く。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-001
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-1-01
+    description: test/core/ssot-fragments-check.test.ts の「the well-formed project (only speckeeper.config.yaml)」で、speckeeper.config.yaml と ssot.config.yaml だけの project の check が失敗無しで終わり、SSOT の要求の状態（FR-002・FR-003 の ID）を要約に出す。
+    verificationMethod: test
+---
+id: TRACE-2
+title: 2 件の項目が持つ ID を失敗にする
+statement: ssot の欄が在る時、2 件の Instance（型が違っても）が同じ ID を持つ場合と、Instance の ID が受け入れ条件の ID と同じ場合に、check を失敗にし、その ID と、ID を持つ型と file を報告する。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-001
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-2-01
+    description: test/core/ssot-fragments-check.test.ts の「6. IDs that two items hold」で、型の違う 2 件の Instance の同じ ID と、受け入れ条件の ID を持つ Instance が、ID と型と file を挙げた失敗になる。
+    verificationMethod: test
+---
+id: TRACE-3
+title: 断片の直前の行のコメントの @implements と @verifies を ID の一覧として読む
+statement: ソースの断片の直前の行のコメント（`//`・`#`）に書いた `@implements <ID>…` と `@verifies <ID>…` を、空白かカンマで区切った ID の一覧として読み、断片と SSOT の項目の関係にする。一覧は次の注釈か文の終わりの句点で終わる。文書のコメントの中の文書の注釈（JSDoc の `@implements {型}` など）は注釈として読まない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-007
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-3-01
+    description: test/core/fragments/index.test.ts の「the IDs of the fragments」で、断片の直前の行のコメントの ID が読まれ、文書のコメントとブロックのコメントの ID は別に返る。
+    verificationMethod: test
+  - id: TRACE-3-02
+    description: test/core/ssot-annotations-settings.test.ts の「the list of an annotation」で、空白で並べた ID の全部が読まれ、次の注釈と文の終わりの句点で一覧が終わり、文書のコメントの中の文書の注釈は注釈として読まれない。
+    verificationMethod: test
+---
+id: TRACE-4
+title: 読まれない形のコメントに書いた注釈を失敗にする
+statement: 文書のコメント（JSDoc・`///`・docstring・PHPDoc）とブロックのコメントに書いた `@implements`・`@verifies` は ID として読まず、行のコメントに書くよう、check を file と行を挙げて失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-007
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-4-01
+    description: test/core/ssot-fragments-check.test.ts の「fails for an annotation in a JSDoc comment, which is not read as the ID」で、JSDoc の中の注釈が file と行を挙げた失敗になる。
+    verificationMethod: test
+---
+id: TRACE-5
+title: SSOT に無い ID を指す注釈を失敗にする
+statement: 断片の注釈と、file の頭のコメントの注釈が、SSOT の Instance と受け入れ条件のどれも持たない ID を指す場合に、check を失敗にし、その ID と file と行を、ID と場所ごとに 1 回報告する。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-008
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-5-01
+    description: test/core/ssot-fragments-check.test.ts の「2. IDs that the SSOT does not have, and IDs of a kind that the annotation may not name」で、知らない ID が file と行を挙げて 1 回だけ失敗になり、file の頭のコメントの知らない ID も失敗になる。
+    verificationMethod: test
+  - id: TRACE-5-02
+    description: test/core/ssot-annotations-settings.test.ts の「the lists of the annotations」で、空白の後の知らない ID と、ID の後の ID の形の語が、知らない ID の失敗になる。
+    verificationMethod: test
+---
+id: TRACE-6
+title: 試験の @verifies が、試験してよい種類でない項目を指すと失敗にする
+statement: 試験の断片の `@verifies` は設計・細かい決め・要求と、要求と設計の受け入れ条件を指せる。説明・外部の物など、ほかの種類の Instance を指す場合に、check を、その ID と種類と file と行を挙げて失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-008
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-6-01
+    description: test/core/ssot-fragments-check.test.ts の「2. IDs that the SSOT does not have, and IDs of a kind that the annotation may not name」で、設計・細かい決め・要求と両方の受け入れ条件を指す @verifies が成功し、説明と外部の物を指す @verifies が種類を挙げた失敗になる。
+    verificationMethod: test
+---
+id: TRACE-7
+title: 注釈の一覧の、ID として読めない語を失敗にする
+statement: 注釈の一覧に ID として読めない語が在る場合に、check を、その語と file と行を挙げて失敗にする（断片の注釈と、file の頭のコメントの注釈の両方）。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-008
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-7-01
+    description: test/core/ssot-annotations-settings.test.ts の「fails for a word that is no ID, in a fragment and in the head of a whole file」で、断片の注釈と file の頭の注釈の ID でない語が、語と file と行を挙げた失敗になる。
+    verificationMethod: test
+---
+id: TRACE-8
+title: 実装の断片のうち @implements の無い物を失敗にする
+statement: ssot の fragments の sources の glob の file の、実装の断片（宣言・メソッド・文）のうち `@implements` の無い物を、check で、断片の種類と名前と file と行を挙げて失敗にし、要約の「設計に届かない物」に数える。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-8-01
+    description: test/core/ssot-fragments-check.test.ts の「fails for a declaration without @implements, and lists it as reaching no design item」で、@implements の無い宣言が file と行を挙げた失敗になり、reaching no design item の一覧に出る。
+    verificationMethod: test
+---
+id: TRACE-9
+title: 試験の断片のうち @verifies の無い物を失敗にする
+statement: ssot の fragments の tests と testSupport の glob の file の試験の断片（試験の関数・describe・it・test など）のうち `@verifies` の無い物を、check で、試験の名前と file と行を挙げて失敗にする。試験の関数も bats の塊も無いシェルの試験の file は、file 全体を 1 つの試験とし、頭のコメントの `@verifies` で結ぶ。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-017
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-9-01
+    description: test/core/ssot-fragments-check.test.ts の「fails for a test without @verifies」と「fails for a Go test without @verifies」で、@verifies の無い TS と Go の試験が file と行を挙げた失敗になる。
+    verificationMethod: test
+  - id: TRACE-9-02
+    description: test/core/ssot-fragments-check.test.ts の「a shell test file without test functions is one test」で、試験の関数の無いシェルの試験の file が頭の @verifies で 1 つの試験に数えられ、@verifies の無い場合に失敗になる。
+    verificationMethod: test
+---
+id: TRACE-10
+title: requireRequirementTrace で、要求に届かない実装の断片を失敗にする
+statement: ssot の requireRequirementTrace が true の時、実装の断片の `@implements` が指す設計（または細かい決めと、それが詳しくする設計）がどの要求も満たさない場合に、check を、断片の名前と file と行と、設計の derivedFrom を挙げて失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-10-01
+    description: test/core/ssot-fragments-check.test.ts の「fails the fragments that reach no requirement with requireRequirementTrace」と「fails a design item derived from a standard that satisfies no requirement with requireRequirementTrace, and counts it by its origin」で、要求を満たさない設計に届く断片が失敗になる。
+    verificationMethod: test
+---
+id: TRACE-11
+title: どの役の glob にも入らない、git で管理している file を失敗にする
+statement: ssot の fragments の欄が在る時、git で管理している file のうち、断片の言語の file（拡張子か `#!` の行で決まる）と宣言の単位の無い種類の file（YAML・plist・Dockerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-11-01
+    description: test/core/ssot-fragments-check.test.ts の「fails for tracked files of a fragment language or without declarations outside every glob, and passes over others」で、glob の外の断片の言語の file と宣言の単位の無い file が失敗になり、ほかの file は失敗にならない。
+    verificationMethod: test
+  - id: TRACE-11-02
+    description: test/core/ssot-fragments-check.test.ts の「the files of the SSOT itself」で、contracts の folder の Contract と schema の file と generate の renderer の file が対象から外れ、それ以外の file と、どの binding も選ばない Instance の file は失敗になる。
+    verificationMethod: test
+---
+id: TRACE-12
+title: 宣言の単位の無い file は、頭のコメントの @implements で結ぶ
+statement: ssot の files の glob の file（宣言の単位の無い file）は file 全体を 1 つの断片とし、その glob の行の items の ID と、頭のコメント（plist では XML の宣言と文書型の後）の `@implements` が指す ID に結ぶ。断片の言語の file を files に入れた場合を check の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-12-01
+    description: test/core/ssot-fragments-check.test.ts の「fails for files on a file of a fragment language, and ties a whole file without @implements at its head to the items of its line」と「reads the head comments of a plist after its XML declaration」で、断片の言語の file が失敗になり、頭に @implements の無い file が行の items に結ばれ、plist の頭のコメントが読まれる。
+    verificationMethod: test
+---
+id: TRACE-13
+title: 生成物として断片の検査から外す file は、生成物である事を確かめる
+statement: ssot の generated の glob の file は、その行の items の ID に結んで断片の検査から外す。外すのは、頭の 10 行に `generated` と `do not edit` が同じ行に在る file（大文字・小文字を区別しない）、ssot.config.yaml の generate の出力、ssot-contracts compile-behaviors の registry が sha256 とともに挙げる file に限り、どれでもない file と、registry の sha256 と内容が合わない file を check の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-13-01
+    description: test/core/ssot-fragments-check.test.ts の「fails for a generated file without the mark that is no output of ssot-contracts」「takes an output of generate of ssot.config.yaml as generated」「takes a file that the registry of compile-behaviors lists with its sha256, and fails when the sha256 differs」で、印も出力でもない file と sha256 の合わない file が失敗になり、generate の出力と registry の file は生成物として受け付けられる。
+    verificationMethod: test
+  - id: TRACE-13-02
+    description: test/core/fragments/index.test.ts の「the mark of a generated file」で、頭の 10 行の 1 行に generated と do not edit が在る file だけが生成物の印を持つと判定される。
+    verificationMethod: test
+---
+id: TRACE-14
+title: 設定の by が指す ID は SSOT の Instance に在る
+statement: ssot の files・generated・vendored・testSupport・testData の各行は `{ files, items }` の形で、items に 1 件以上の ID を持つ。items の無い行と空の行、どの Instance も持たない ID を items に書いた行を、check で役と行の番号と ID を挙げて失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-14-01
+    description: test/core/ssot-fragments-check.test.ts の「fails for a line of %s without items, and for one whose items are empty」と「fails for a line of %s that names an ID that no Instance has」で、5 つの役の各行が失敗になる。
+    verificationMethod: test
+---
+id: TRACE-15
+title: 実装の断片を、届く先ごとに、断片 1 つずつ file と行で一覧にする
+statement: check の要約で、実装の断片を、要求に届く物（確認前の要求だけに届く物を別に数える）・要求を満たさない設計に届く物（設計の derivedFrom ごと）・設計に届かない物の 3 つに分けて数え、各群の断片を 1 つずつ `<file>:<行> <名前>` で一覧にする。1 つの file の 2 つの断片は別々に挙がる。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-15-01
+    description: test/core/ssot-fragments-check.test.ts の「passes, and counts the fragments by language and by trace and the requirements by state」で、src/a.ts の 3 つの断片（add・LIMIT・MODE）がそれぞれの届く先の群に別々の行で挙がる。
+    verificationMethod: test
+  - id: TRACE-15-02
+    description: test/core/ssot-fragments-check.test.ts の「3. counts」で、record・implementation の設計で要求を満たす物に届く断片が要求に届く物に、確認前の要求だけに届く断片が別の数に、要求を満たさない requirement の設計に届く断片が要求に届かない物に数えられる。
+    verificationMethod: test
+---
+id: TRACE-16
+title: 要求を、確認・根拠・設計の有無の状態ごとに数える
+statement: check の要約で、要求を、確認前（unconfirmed）の物・kind が decision の根拠の無い物・設計に満たされる物・どの設計にも満たされない物に分けて数え、確認前・根拠の無い物・設計の無い物は ID を挙げる。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-029
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-16-01
+    description: test/core/ssot-fragments-check.test.ts の「passes, and counts the fragments by language and by trace and the requirements by state」と「counts no requirement in a state when each is confirmed, decided and satisfied」で、Requirement states の行が状態ごとの数と ID を出す。
+    verificationMethod: test
+---
+id: TRACE-17
+title: SSOT の照合の結果は、終了コードで成否を返す
+statement: check の SSOT の照合（断片の一覧・カバレッジ・値・md）で error が 1 件でも在れば終了コードを 1 にし、無ければ 0 のままにする。照合は対話の入力を求めない。
+derivedFrom: requirement
+satisfiesTargets:
+  - NFR-002
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-17-01
+    description: test/core/ssot-coverage.test.ts で、結果の名前が 2 つの断片に結ぶ project の check の終了コードが 1 になり、整った project の check（markers と results の両方）の終了コードが設定されない（0）。
+    verificationMethod: test
+---
+id: FRAG-1
+title: file の言語を、拡張子と `#!` の行で決める
+statement: ソースの file の言語（ts・go・rust・shell・python・php・swift・c）を拡張子で決め、拡張子の無い file だけ、1 行目の `#!` の行の処理系（`/usr/bin/env -S` の形を含む）で決める。言語の無い拡張子の file は、`#!` の行が在っても言語を持たない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-1-01
+    description: test/core/fragments/index.test.ts の「the scanners of the languages」と「the language of a file」の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-2
+title: ソースを宣言・メソッド・文・試験の断片に分け、直前のコメントを断片に付ける
+statement: ソースの file を、一番外の宣言（declaration）・型の中のメソッド（method）・一番外の、読み込んだ時に動く文の連続（statement。空行かコメントで区切る）・試験の単位（test）の断片に分け、各断片に開始と終了の行と名前を付ける。import・再 export・package の宣言は断片にしない。断片の直前のコメント（空行で途切れる。属性・デコレータを挟んでよい）を、その断片のコメントとして付ける。試験の file では、試験の単位を test とし、ほかの断片も返す（試験の補助。TRACE-18）。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-2-01
+    description: test/core/fragments/common.test.ts の試験が成功する（直前のコメントの集め方と、属性と宣言の間のコメント・行末のコメントの扱いが全部の言語で同じになる）。
+    verificationMethod: test
+---
+id: FRAG-3
+title: TypeScript と JavaScript の断片を、TypeScript の compiler API で読む
+statement: ts の file（.ts・.tsx・.mts・.cts・.js・.jsx・.mjs・.cjs）を TypeScript の compiler API で読み、一番外の文とクラスのメンバーを断片にする。読み込むだけで動く import は statement に数える。試験の file では一番外の describe・it・test（.each・.skip・.only などの連鎖を含む）の呼び出しを、最初の引数の文字列を名前とする test にする。typescript が無い時は分かる誤りにする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-3-01
+    description: test/core/fragments/ts.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-4
+title: Go の断片を読む
+statement: Go の file の一番外の func（レシーバ付きは `Type.Method` の名前）・type・var・const（組は 1 断片）を declaration にし、`import _` を含む import を statement にする。文字列・rune・raw 文字列・コメントの中の語と括弧に惑わされない。`_test.go` では TestX・BenchmarkX・FuzzX・ExampleX だけを test にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-4-01
+    description: test/core/fragments/go.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-5
+title: Rust の断片を読む
+statement: Rust の file の一番外の fn・struct・enum・union・trait・impl・const・static・type・macro_rules! を declaration に、impl と trait の中の fn を method（`Type.method`）にし、中身のある mod の中の項目を `x::item` の名前で一番外と同じに数える。use・extern crate・`mod x;` は断片にしない。`#[test]`（`…::test` を含む）の付いた fn は file の場所に依らず test にし、`#[cfg(test)]` の中の試験でない項目は返さない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-5-01
+    description: test/core/fragments/rust.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-6
+title: シェルの断片を読む
+statement: シェルの file を bash の文法で読み、一番外の関数の定義（`name() {`・`function name`）を declaration に、ほかの一番外の文を statement にする。ヒアドキュメント・引用符・`$( … )`・case・if などの入れ子を正しく飛ばす。試験の file では bats の `@test` の塊を、bats でない file では一番外の `test_*` の関数を test にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-6-01
+    description: test/core/fragments/shell.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-7
+title: Python の断片を読む
+statement: Python の file の一番外の def・async def・class（デコレータを含む）と代入（左辺を名前とする）を declaration に、class の中の def を method にし、`if __name__ == '__main__':` などを statement にする。import は断片にしない。三重引用符の文字列を正しく飛ばす。試験の file では一番外の `def test_*` と `class Test*` の中の `def test_*`（`Class.method`）を test にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-7-01
+    description: test/core/fragments/python.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-8
+title: PHP の断片を読む
+statement: PHP の file の一番外の function・class・interface・trait・enum・const を declaration に、メソッドを method にする。`<?php`・namespace・use・declare・require/include の系統は断片にしない。ヒアドキュメント・nowdoc を飛ばす。試験の file では TestCase を継承するクラスの、名前が test で始まるか `#[Test]` の属性を持つメソッドを test にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-8-01
+    description: test/core/fragments/php.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-9
+title: Swift の断片を読む
+statement: Swift の file の一番外の func・class・struct・enum・protocol・extension・actor・let・var・typealias を declaration に、型と extension の中の func・init・subscript を method にする。試験の file では XCTestCase を継承するクラスの `func test*` と、`@Test` の付いた関数を test にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-9-01
+    description: test/core/fragments/swift.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: FRAG-10
+title: C の断片を読む
+statement: C の file（.c・.h）の一番外の関数の定義と宣言・struct・union・enum・typedef・大域の変数・`#define` のマクロを declaration にし、`#if`・`#ifdef` の中の項目を外と同じに数える。`#include`・`#pragma`・include の防ぎは断片にしない。試験の file では一番外の、名前が `test_` で始まる関数を test にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FRAG-10-01
+    description: test/core/fragments/c.test.ts の試験が成功する。
+    verificationMethod: test
+---
+id: COVER-1
+title: 設計と細かい決めは、掛かる言語ごとに実装の断片と試験を持つ
+statement: ssot の coverage の欄が在る時、各設計と各細かい決めについて、appliesTo の言語ごとに実装が在るかを数える（断片の言語では、その ID を `@implements` で指す断片。file では files の file、doc では docs の md）。断片の言語では、その ID かその受け入れ条件を `@verifies` で指す試験も求める。欠けた言語を、check で項目の ID と言語と欠けた物を挙げて失敗にする。細かい決めの実装は、それが詳しくする設計の実装に数えない。試験の file の補助は、実装に数えない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-1-01
+    description: test/core/ssot-coverage.test.ts の「fails a design item without an implementation in one language; the implementation of its decision does not count for it」と「fails a decision without an implementation」で、実装の無い言語の設計と、実装の無い細かい決めが失敗になる。
+    verificationMethod: test
+---
+id: COVER-2
+title: 要求は、それを満たす設計を通して、言語ごとに実装と試験を持つ
+statement: ssot の coverage の欄が在る時、各要求は、それを満たす derivedFrom が requirement の設計（とそれを詳しくする細かい決め）の言語ごとに、それらの実装の断片と、要求またはそれらを指す試験を持つ。要求を満たす設計が無い要求と、欠けた言語の在る要求を、check で要求の ID を挙げて失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-2-01
+    description: "test/core/ssot-coverage.test.ts の「fails a requirement that no design item satisfies, and an acceptance criterion without a test」と「negative control: fails a design item and its requirement whose go test names neither them nor their criteria」で、設計に満たされない要求と、試験の無い言語の要求が失敗になる。"
+    verificationMethod: test
+---
+id: COVER-3
+title: 試験で確かめる受け入れ条件は、試験を持つ
+statement: ssot の coverage の欄が在る時、要求と設計の受け入れ条件のうち verificationMethod が test の物は、その ID を `@verifies` で指す試験（results の形では、結果が全部成功した試験）を持つ。受け入れ条件の試験は、その項目の試験にも数える。受け入れ条件を指す試験が、受け入れ条件の掛かる言語の全部を覆わない場合と、試験の無い受け入れ条件を、coverage の criteria が error（既定）の時に check の失敗にする（COVER-10）。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-3-01
+    description: test/core/ssot-coverage.test.ts の「5. the acceptance criteria by language and the language of a test」で、5 言語の受け入れ条件が 3 言語と 2 言語の試験で満たされ、1 言語の試験の失敗と 1 言語の試験の欠けで満たされない。
+    verificationMethod: test
+---
+id: COVER-4
+title: results の形では、結果が全部成功した試験だけを数える
+statement: coverage の mode が results の時、試験は、results の結果の file の中に結ばれた結果が 1 件以上在り、全部が成功した時だけ数える。失敗した結果・失敗した子の試験・skip だけの結果・結果の無い試験は数えず、results の結果の file が無い場合と、知らない mode を check の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-4-01
+    description: test/core/ssot-coverage.test.ts の「fails a test whose result failed, and a test whose subtest failed」「fails a test that was only skipped, and a test without results」「fails the mode results without a result file」「fails a mode that is not known」で、各場合が失敗になる。
+    verificationMethod: test
+---
+id: COVER-5
+title: 試験の結果を、試験の断片に結ぶ
+statement: results の結果の file（vitest・jest の JSON、JUnit XML、go test -json）の各結果を、file（無ければ entry の tests の glob の file）と、一番外の試験の名前（入れ子の suite の名前・子の試験の名前を含む）・Go の package・Rust の module のパス・Python の module で、試験の断片に結ぶ。結ばれない結果は失敗にせず数え、1 つの名前が 2 つの断片に結ぶ場合を check の失敗にする。結果の file は 1 回だけ読む。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-5-01
+    description: test/core/ssot-coverage.test.ts の「1. the ties of the test results to the test fragments」の試験が成功する（vitest の file・go test -json の package・JUnit の entry の tests・Rust の module のパス・Python の module・入れ子の suite で結び、2 つの断片に結ぶ名前を失敗にする）。
+    verificationMethod: test
+---
+id: COVER-6
+title: 他の言語のコードを生成する glob の断片と生成物を、生成先の言語に数える
+statement: fragments の glob の targets に挙げた言語ごとに、その glob の断片を数え、generated の file を、その行の items の ID の、その file の言語の実装に数える。coverage の languageNames が在る時、言語ごとに 1 回ずつ動く試験の子の試験は、名前の語の並びが言語の名前（1 つか一覧）の 1 つに当たる言語に数え、動いていない言語・子が失敗した言語を成功にしない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-6-01
+    description: test/core/ssot-coverage.test.ts の「3. targets, generated files and languageNames」の試験が成功する。
+    verificationMethod: test
+---
+id: COVER-7
+title: 試験の @verifies の括弧の言語で、試験を数える言語を指定する
+statement: 試験のうち `@verifies(<言語>) <ID>` の形の物は、その ID について、file の言語でなく括弧の言語に数える。1 つの ID の 2 つの印の言語は合わせる。括弧が言語を指さない場合と、空白の後・`@implements` の後の括弧は、ID でない語として失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-7-01
+    description: test/core/fragments/index.test.ts の「the language of @verifies」と、test/core/ssot-coverage.test.ts の「counts a test of a TypeScript file marked @verifies(go) for Go」「counts it for the language of the mark and not for the language of its file」「fails a mark whose parentheses name no language」の試験が成功する。
+    verificationMethod: test
+---
+id: COVER-8
+title: カバレッジの数を、言語ごとに、満たした数と全体の数と未達の ID で出す
+statement: check の要約の 1 行目にカバレッジの mode を書き、設計・細かい決め・要求のそれぞれを言語ごとに `<満たした数>/<全体の数>` と未達の ID で、試験で確かめる受け入れ条件を同じ形で出し、DB（dialects）ごとには数えない事を 1 行で書く。binding の在る種類が Instance を 1 件も選ばない場合を失敗にし、binding の無い種類は `none (no instances)` と出す。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-8-01
+    description: "test/core/ssot-coverage.test.ts の「passes the well-formed project in the mode markers, the mode the first line of the summary」「passes a kind that no binding of ssot.config.yaml binds, as none (no instances)」「negative control: fails a kind whose binding is there and selects no Instance」で、要約の 1 行目が mode、binding の無い種類が none、binding が在って何も選ばない種類が失敗になる。"
+    verificationMethod: test
+---
+id: COVER-9
+title: 要求の実装と試験を、要求を満たす設計を通して数える
+statement: ssot の fragments の欄が在る時、check の要求の要約（実装の在る要求・試験の在る要求の数）は、要求を直に指す注釈に加え、要求を満たす設計と細かい決めを `@implements`・`@verifies` で指す断片を、その要求の実装・試験に数え、どの設計にも満たされない要求だけを、実装・試験の無い要求として warning にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-9-01
+    description: test/core/ssot-annotations-settings.test.ts の「3. the requirements implemented and tested through the design items」で、fragments の在る設定ではどの設計にも満たされない要求だけが warning になり、fragments の無い設定では従来どおり注釈の無い要求の全部が warning になる。
+    verificationMethod: test
+---
+id: VALUE-1
+title: 同じ対象の同じ性質に、重なる範囲で違う値を書いた 2 件を失敗にする
+statement: ssot の values が true の時、設計と細かい決めの values のうち、subject と property が同じで、language と dialect が重なる（省いた欄は全部の言語・DB と重なる）2 件の value が違う場合に、check を、両方の ID と file と範囲を挙げて失敗にする。見た value が 0 件の場合も失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-003
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: VALUE-1-01
+    description: test/core/ssot-values-docs.test.ts の「1. values」で、重なる範囲で一致する値が成功し、重なる範囲で違う値が両方の ID と file を挙げた失敗になり、言語か DB が別の値は失敗にならず、値が 0 件の場合が失敗になり、values の無い設定では比べない。
+    verificationMethod: test
+---
+id: VALUE-2
+title: 設計に書いたエラーの名前を、その設計を実装する断片に求める
+statement: ssot の values が true の時、設計と細かい決めの values の property が error の value（エラーの名前）が、その項目を `@implements` で指す断片の本文のどれにも書かれていない場合に、check を、エラーの名前と項目の ID を挙げて失敗にする。名前は書いたとおりの文字列で探し、意味は読まない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-008
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: VALUE-2-01
+    description: test/core/ssot-values-docs.test.ts の「fails for the name of an error that no fragment naming the item holds」と「fails for the name of an error that only a fragment of another item holds」で、項目を実装する断片に無いエラーの名前が失敗になる。
+    verificationMethod: test
+---
+id: DOCS-1
+title: embedoc の部品 ssot_text で、SSOT の項目の文を md に差し込む
+statement: embedoc の部品 ssot_text は、`<!--@embedoc:ssot_text id="<ID>" field="<欄>"-->` の印に、root（既定は作業の folder）の SSOT の、その ID の Instance の欄の文を書く。field を省くと、説明は text を、ほかの項目は statement を書く。1 回の build で、1 つの root の Instance は 1 回だけ読む。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: DOCS-1-01
+    description: test/embedoc/ssot-text.test.ts の「ssot_text writes a text field of an Instance」と「does not depend on embedoc at run time」の試験が成功する。
+    verificationMethod: test
+---
+id: DOCS-2
+title: ssot_text の印が SSOT と合わない場合は embedoc の build を失敗にする
+statement: ssot_text の印に id が無い場合、その ID の Instance が無い場合、指定した欄が無いか文字列でない場合に、印の在る md を挙げて embedoc の build を失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: DOCS-2-01
+    description: test/embedoc/ssot-text.test.ts の「ssot_text fails the build of embedoc」の試験が成功する。
+    verificationMethod: test
+---
+id: DOCS-3
+title: embedoc の差し込みの印の外の文を失敗にする
+statement: ssot の docs の glob の md で、embedoc の差し込みの印の塊の外に在る、見出しでも空行でも印でも実装の印（DOCS-8）でもない行を、check で md と行と文を挙げて失敗にする。docs の glob がどの md も選ばない場合も失敗にする。
+derivedFrom: requirement
+basis:
+  - kind: none
+    note: 根拠の指示（2026-12-25 23:54、2026-12-26 00:32）は、人が読む md を SSOT からの差し込みで書く所までで、印の外の文を失敗にする事はその手段であり、指示に無い
+satisfiesTargets:
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: DOCS-3-01
+    description: test/core/ssot-values-docs.test.ts の「2. documents」で、見出し・空行・印の塊だけの md が成功し、印の外の行が md と行を挙げた失敗になり、md を選ばない glob が失敗になり、docs の無い設定では md を読まない。
+    verificationMethod: test
+---
+id: DOCS-4
+title: 機械が読む md と生成物の md を、印の外の文の検査から外す
+statement: docs の検査は、`!` で始まる glob が選ぶ md と、generated の glob の md を読まず、md の頭の front matter を印の外の文に数えない（CRLF の改行を含む）。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: DOCS-4-01
+    description: test/core/ssot-values-docs.test.ts の「takes the documents of a pattern of ! out of the check, and reads them without the pattern」「does not read a generated document, and reads the same document when generated does not hold it」「passes over the front matter of a document with CRLF line endings, and fails for the line after it」の試験が成功する。
+    verificationMethod: test
+---
+id: DOCS-5
+title: 差し込みの印は、embedoc と同じ規則で読む
+statement: 印の塊は embedoc の読み方と同じ規則で読む。front matter の後の印だけを読み、code block の中の印は印にせず、終わりの印の無い始まりの印は塊を始めず、塊は入れ子にしない（始まりの後の最初の終わりの印で閉じる）。印のコメントの形は embedoc.config.yaml の、md に当たる最初の target の comment_style（既定は html）で決め、知らない comment_style を失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: DOCS-5-01
+    description: test/core/docs-check.test.ts の試験と、test/core/ssot-values-docs.test.ts の「reads the markers in the comment style of the target of embedoc.config.yaml」「fails for an unknown comment style of embedoc.config.yaml」の試験が成功する。
+    verificationMethod: test
+---
+id: REVIEW-1214
+title: review の文脈 ssot-trace は、項目と、それに結ばれた断片と試験の本文を渡す
+statement: speckeeper review の文脈 ssot-trace は、対象の各項目（SSOT の Instance）を YAML で、その ID を `@implements` で指す断片と、その ID かその受け入れ条件を `@verifies` で指す試験を、file と行の範囲と本文とともに渡し、ほかの項目の断片は渡さない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-016
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: REVIEW-1214-01
+    description: test/review/ssot-trace-context.test.ts の「holds the item, its fragment and its test with their files, lines and texts, and not the fragment of another item」と「reads the registry of the specs of the config without ssot, with no fragment」の試験が成功する。
+    verificationMethod: test
+---
+id: REVIEW-1215
+title: ssot-trace の review の記録は、項目・断片・試験の本文が変わると古くなる
+statement: ssot-trace の文脈は断片と試験の本文を packet に含めるので、review の記録は、対象の項目、それを実装する断片、それを確かめる試験の本文のどれかが変わると、review の gate（REVIEW-001）で古い記録として失敗になり、項目が変わった時はその項目を変わった入力として挙げる。ほかの項目の断片だけが変わった場合は古くならない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-016
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: REVIEW-1215-01
+    description: test/review/ssot-trace-context.test.ts の「takes the record as fresh while nothing changed, and while only a fragment of another item changed」「takes the record as stale after a change of the text of the fragment of the item」「takes the record as stale after a change of the text of the test of the item」「takes the record as stale after a change of the item, naming the item as the changed input」の試験が成功する。
+    verificationMethod: test
+---
+id: SCOPE-005
+title: DO-178C・LOBSTER と同じ水準の追跡と検証は、規格への適合を表さない
+statement: NFR-001 の DO-178C・LOBSTER と同じ水準の追跡と検証は、CR-003 の制約の下で行い、規格への適合を表さない。speckeeper で出来るのは、追跡と網羅の確認と、その記録までとする。
+derivedFrom: requirement
+satisfiesTargets:
+  - NFR-001
+  - CR-003
+appliesTo:
+  languages:
+    - ts
+rationale: 提案（確認前）
+---
+id: REVIEW-1216
+title: 不一致の解消に要る見直しの記録を、要求の変更とコードの変更で別にする
+statement: 要求とコードの不一致の解消に要る見直しの記録は、要求の変更による物とコードの変更による物で別にする。コードの側の変更による不一致は、要求の文の更新では解消されない。
+derivedFrom: requirement
+satisfiesTargets:
+  - CR-002
+appliesTo:
+  languages:
+    - ts
+rationale: 提案（確認前）
+---
+id: TYPE-10
+title: 互いに排他と宣言した項目が同時に有効である事を失敗にする
+statement: 互いに排他と宣言した項目が同時に有効である事を、SSOT の中の形で決まる矛盾として検出し、検査を失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-003
+appliesTo:
+  languages:
+    - ts
+rationale: 提案（確認前）
+---
+id: VALUE-3
+title: ソースコードと SSOT の矛盾に、項目の値・エラーの名前とコードの食い違いを含める
+statement: ソースコードと SSOT の矛盾には、項目に書いた値とエラーの名前が、その項目に結ばれたコードと食い違う事を含める。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-008
+appliesTo:
+  languages:
+    - ts
+rationale: 提案（確認前）
+---
+id: ROLE-1
+title: 役割をエージェントに割り当てる仕組みは、役割ごとの依頼の形と結果の受け渡しの形を持つ
+statement: 役割をエージェントに割り当てて動かすための仕組みは、役割ごとの依頼の形と、結果の受け渡しの形を持つ。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-023
+appliesTo:
+  languages:
+    - ts
+rationale: 提案（確認前）
+---
+id: DOCS-6
+title: API の説明を、型情報とコメントから機械的に生成して差し込む
+statement: 人が読む文書（README を含む）の API の説明は、ソースの型情報とコメントから機械的に生成し、embedoc の差し込みで文書に書く。手で書いた API の説明を文書に置かない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-027
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+rationale: 提案（依頼者の返事待ち）
+---
+id: DOCS-7
+title: 文書の例のコードを、試験の file の区間から差し込む
+statement: 人が読む文書（README を含む）の例のコードは、試験の file の `#region <名前>` から `#endregion` までの区間を、embedoc の部品 test_example（`src/embedoc/index.ts` の testExample）で差し込んで書く。区間の行は共通の字下げを除き、file の言語の code block にする。区間が無い・閉じない・2 回宣言された場合と、参照する file が無い場合は、embedoc の build を失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-027
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+rationale: 提案（依頼者の返事待ち）
+---
+id: TRACE-18
+title: 試験の file の補助は、同じ file の試験が確かめる ID に結ぶ
+statement: 試験の file（fragments の tests と testSupport の glob の file）の、試験の単位でない断片（試験の補助）は、その file の試験が `@verifies` で指す ID（testSupport の file では、その行の items の ID）に結び、補助自身の注釈を要らない。tests の file で、`@verifies` を持つ試験が 1 つも無い file の補助を、check で補助の名前と file と行を挙げて失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-017
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-18-01
+    description: test/core/ssot-fragments-check.test.ts の「1d. the helpers of a test file belong to the IDs that its tests verify, the same in each language」で、各言語の試験の file の補助が試験の ID に結ばれ、ID を指す試験の無い file の補助が失敗になる。
+    verificationMethod: test
+---
+id: TRACE-19
+title: 実装の断片の @implements は、設計・細かい決め・要求を指せる
+statement: 実装の断片の `@implements` は、設計・細かい決め・要求を指せる。要求を直に指す断片は、その要求に届く物として数える。説明・外部の物・受け入れ条件など、ほかの種類を指す場合を、check でその ID と種類と file と行を挙げて失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-007
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-19-01
+    description: test/core/ssot-fragments-check.test.ts の「passes for @implements of a requirement, and counts the fragment as reaching it (before the change it failed)」で、要求を指す @implements が成功し、要求に届く断片に数えられる。
+    verificationMethod: test
+---
+id: TYPE-11
+title: 型が宣言していない欄を失敗にする
+statement: 要素（要求・ユースケース・用語ほか）・設計・細かい決め・説明・外部の物の型は、schema に宣言の無い欄を ssot-contracts validate の失敗にする（additionalProperties が false。利用者の Contract が子の型で足した欄は宣言に入る）。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-003
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TYPE-11-01
+    description: test/ssot/standard-contracts.test.ts の「a field that the Contract of an item does not declare」で、要求・用語・ユースケース・設計・細かい決め・説明・外部の物の綴りを誤った欄が失敗になり、利用者の Contract が足した欄は成功する。
+    verificationMethod: test
+---
+id: COVER-10
+title: 受け入れ条件の網羅を、失敗にするか数えるだけにするかを設定で選ぶ
+statement: coverage の criteria が error（既定）の時は、試験の無い受け入れ条件を check の失敗にし、count の時は数えるだけにする。どちらでも、種類ごとの行に、網羅されていて試験の無い受け入れ条件を持つ項目を、ID を挙げて数える。count は項目の網羅の失敗を消さない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-009
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: COVER-10-01
+    description: test/core/ssot-coverage.test.ts の「8. the acceptance criteria, a check apart from the items」で、既定では試験の無い受け入れ条件が失敗になり、criteria が count の時は数えるだけになり、count でも項目の失敗は残る。
+    verificationMethod: test
+---
+id: DOCS-8
+title: md の実装の印を、その md が実装する ID として読む
+statement: ssot の docs の md の、差し込みの印の塊の外に在る、`@implements` と ID だけを持つ 1 つのコメントの行（実装の印。`<!-- @implements <ID> -->`）を、その md が実装する ID として読み、ssot_text の印の id とともに、言語 doc のカバレッジの実装に数える。実装の印は印の外の文に数えず、SSOT に無い ID を指す実装の印は check の失敗にする。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-005
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: DOCS-8-01
+    description: test/core/ssot-values-docs.test.ts の「does not count an implementation mark (<!-- @implements <ID> -->) as text, the same line that the coverage of doc reads」と「fails for an implementation mark that names an ID that the SSOT does not have, as for any annotation」の試験が成功する。
+    verificationMethod: test
+---
+id: CONFIG-1
+title: 設定の知らない欄を、読む時に失敗にする
+statement: speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の上の段の知らない欄と、ssot の欄の知らない欄・違う形の値を、設定を読む時に、欄の道筋を挙げて失敗にする。
+derivedFrom: implementation
+basis:
+  - kind: none
+    note: 結べる要求が無い。依頼者の発言と公開の記録（v0.21.1 の README・docs・CHANGELOG・CLI の help）に、この動きの約束は見つからない
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: CONFIG-1-01
+    description: test/utils/config-fields.test.ts の「the fields of the top level of the config」と、test/core/ssot-annotations-settings.test.ts の「the form of the settings ssot」の試験が成功する。
+    verificationMethod: test

@@ -170,25 +170,19 @@ behaviors:
       }
   coverageAboveThreshold:
     kind: invariant
-    description: 網羅率（カバレッジ）が閾値以上である。speckeeper の check --coverage は、いずれかの網羅の検査の割合が閾値（coverage.threshold。既定 80）を下回ると終了コード 1 にする。閾値は Instance の coverageThreshold が持つ。項目ごとの未カバーは各 Contract の warning の不変条件が報告する。コンテナの網羅の対象は、areas の群が functional の領域の設計である。ユースケースの網羅（機能要件の satisfiesTargets）は、機能要件の Instance が 1 件以上ある時だけ数え、0 件の時は 100 とする（設計はユースケースを満たさず、要求の層が無い時は数える対象が無いため。ユースケースごとの未カバーは usecase の satisfiedByFunctionalRequirement が warning で報告する）。
+    description: 網羅率（カバレッジ）が閾値以上である。speckeeper の check --coverage は、いずれかの網羅の検査の割合が閾値（coverage.threshold。既定 80）を下回ると終了コード 1 にする。閾値は Instance の coverageThreshold が持つ。項目ごとの未カバーは各 Contract の warning の不変条件が報告する。コンテナの網羅の対象は、areas の群が functional の領域の設計である。ユースケースの網羅（機能要件の satisfiesTargets）は閾値の判定に含めない（要求は依頼者が指示した物だけで、要求をユースケースに結ぶかはリポごとに決めるため。ユースケースごとの未カバーは usecase の satisfiedByFunctionalRequirement が warning で報告する）。
     source: |
-      @behavior static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], designItems: DesignItem[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
+      @behavior static coverageAboveThreshold(self: Self, designItems: DesignItem[], containers: Container[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
         // The rate is Math.round(covered / total * 100), and 100 when there is nothing to cover.
         const implemented: string[] = containers.reduce((all, c) => [...all, ...(c.implementsDesignItems ?? [])], [] as string[]);
-        const satisfied: string[] = functionalRequirements.reduce((all, r) => [...all, ...(r.satisfiesTargets ?? [])], [] as string[]);
         const functionalAreas: string[] = self.areas.filter((a) => a.group === "functional").map((a) => a.id);
         const designIds: string[] = designItems.map((d) => d.id).filter((id) => functionalAreas.some((area) => id.startsWith(area + "-"))).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
-        const useCases: string[] = usecases.map((u) => u.id).filter((id) => id.startsWith("UC-")).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
         const covered: string[] = testRefs.reduce((all, t) => [...all, ...t.testCasePatterns.map((p) => p.acceptanceCriteriaId)], [] as string[]);
         const criteria: { id: string; verificationMethod: string }[] = [...requirements.reduce((all, r) => [...all, ...r.acceptanceCriteria.map((c) => ({ id: c.id, verificationMethod: c.verificationMethod ?? "" }))], [] as { id: string; verificationMethod: string }[]), ...designItems.reduce((all, d) => [...all, ...(d.acceptanceCriteria ?? []).map((c) => ({ id: c.id, verificationMethod: c.verificationMethod ?? "" }))], [] as { id: string; verificationMethod: string }[])];
         const testable: string[] = criteria.filter((c) => c.verificationMethod === "test").map((c) => c.id);
         const total1: Int = designIds.length;
         const covered1: Int = designIds.filter((id) => implemented.includes(id)).length;
         const percent1: Int = total1 !== 0 ? Math.round(covered1 / total1 * 100.0) : 100;
-        const total2: Int = functionalRequirements.length > 0 ? useCases.length : 0;
-        const covered2: Int = useCases.filter((id) => satisfied.includes(id)).length;
-        // The use cases are covered by the functional requirements (a design item satisfies requirements, not use cases): without a functional requirement there is no layer to measure: nothing is counted, and the rate is 100 (the use cases are still reported one by one by satisfiedByFunctionalRequirement).
-        const percent2: Int = total2 !== 0 ? Math.round(covered2 / total2 * 100.0) : 100;
         const total3: Int = entities.length;
         const covered3: Int = entities.filter((e) => (e.tracesTargets ?? []).some((t) => t.startsWith("ART-"))).length;
         const percent3: Int = total3 !== 0 ? Math.round(covered3 / total3 * 100.0) : 100;
@@ -197,7 +191,6 @@ behaviors:
         const percent4: Int = total4 !== 0 ? Math.round(covered4 / total4 * 100.0) : 100;
         const below: string[] = [
           ...(percent1 < self.coverageThreshold ? ["container → design-item " + `${percent1 as Int}` + "% (" + `${covered1 as Int}` + "/" + `${total1 as Int}` + ")"] : []),
-          ...(percent2 < self.coverageThreshold ? ["functional-requirement → usecase " + `${percent2 as Int}` + "% (" + `${covered2 as Int}` + "/" + `${total2 as Int}` + ")"] : []),
           ...(percent3 < self.coverageThreshold ? ["entity → artifact " + `${percent3 as Int}` + "% (" + `${covered3 as Int}` + "/" + `${total3 as Int}` + ")"] : []),
           ...(percent4 < self.coverageThreshold ? ["test-ref → acceptance criterion " + `${percent4 as Int}` + "% (" + `${covered4 as Int}` + "/" + `${total4 as Int}` + ")"] : []),
         ];

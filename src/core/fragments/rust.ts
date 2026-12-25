@@ -5,8 +5,9 @@
  * Outermost items (fn, struct, enum, union, trait, impl, const, static, type, `macro_rules!` and the other macro calls in item position) are
  * declarations; the fn items of an `impl` or a `trait` are methods named `Type.method` (`impl Trait for Type` too). The items of a module with
  * a body count as outermost items named `module::item`, and so do the items of an `extern` block. `use`, `extern crate` and `mod x;` are not
- * fragments. Code and tests share files, so the marks decide and not the `test` option: an fn with `#[test]` (or a `…::test` attribute such as
- * `#[tokio::test]`) is a test wherever it is, and the items under `#[cfg(test)]` that are not tests are not returned. The attributes of an item
+ * fragments. Code and tests share files, so the marks tell them apart: an fn with `#[test]` (or a `…::test` attribute such as
+ * `#[tokio::test]`) is a test wherever it is, and the items under `#[cfg(test)]` that are not tests are not returned; in a file of a tests glob
+ * (the `test` option) they are returned too, as the helpers of its tests, as in the other languages. The attributes of an item
  * are in its fragment, and the comments before them, or between them, lead it.
  */
 import { OPENING_BRACKETS, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, type Lexed, type SourceComment } from './common.js';
@@ -220,7 +221,7 @@ interface Scope {
 
 export const rustScanner: FragmentScanner = {
   language: 'rust',
-  scan(content: string): Fragment[] {
+  scan(content: string, options: { test: boolean }): Fragment[] {
     const lexed = lex(content);
     const { tokens, match } = lexed;
     const fragments: Fragment[] = [];
@@ -353,7 +354,8 @@ export const rustScanner: FragmentScanner = {
           i = groupEnd(i + 1) + 1;
         }
         const code = i;
-        const testOnly = scope.testOnly || cfgTest;
+        // under #[cfg(test)] only the tests are fragments, but in a file of a tests glob every item is (its helpers)
+        const testOnly = !options.test && (scope.testOnly || cfgTest);
         const emit = (kind: Fragment['kind'], name: string, end: number): void => {
           fragments.push({ line: tokens[first]!.line, endLine: tokens[end]!.endLine, kind, name, leadingComments: tokenLeadingComments(lexed, first, attributes, code) });
         };

@@ -19,6 +19,6 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:ec322fca34ae29a70579c469f9542d73a4e6ee0163d48da3b0ba03f9f3140ca4";
+export const digest = "sha256:a45151ca55e8571cb625a6ce0e85598c628aa6b4319cb133827c746bf9d6df4b";
 export const className = "Decision";
-export const methods = [{"method":"hasBody","behavior":"hasBody","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.decision","version":"1.0.0","digest":"sha256:d620491c8444db4c8b97367704630de64e760cfd67c73d812d9709c58e0260de"},"relations":[],"path":"ssot/standard/decision.contract.yaml#/behaviors/hasBody"},{"method":"dependsOnNoCycle","behavior":"dependsOnNoCycle","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.trace-item","version":"1.0.0","digest":"sha256:da8b50bee8249e1bb88f5472bbc1031e62a724e30a51ba0733d933dd7934d568"},"relations":["dependsOnClosure"],"path":"ssot/standard/trace-item.contract.yaml#/behaviors/dependsOnNoCycle"}];
+export const methods = [{"method":"hasBody","behavior":"hasBody","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.decision","version":"1.0.0","digest":"sha256:d620491c8444db4c8b97367704630de64e760cfd67c73d812d9709c58e0260de"},"relations":[],"path":"ssot/standard/decision.contract.yaml#/behaviors/hasBody"},{"method":"dependsOnNoCycle","behavior":"dependsOnNoCycle","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.trace-item","version":"1.0.0","digest":"sha256:7fe1e4d9530364db9bf841aa4b56e235034b75d82395249cc2752cda7a2e3ba3"},"relations":["dependsOnClosure"],"path":"ssot/standard/trace-item.contract.yaml#/behaviors/dependsOnNoCycle"}];

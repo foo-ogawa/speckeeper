@@ -55,7 +55,7 @@ Allow adding lint and check rules via plugin mechanism
 
 **TRANSPARENCY-007: Error Message Clarity**
 
-Output errors showing requirement ID, file, and field name, providing messages that clearly show "why it failed"
+lint prints each issue with the ID of its spec when it has one, its message and the ID of its rule
 
 - Errors include requirement ID/specification ID
 - Errors include file path and line number (when possible)

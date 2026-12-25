@@ -1,0 +1,37 @@
+id: NFR-001
+level: L1
+name: DO-178C と LOBSTER と同じ水準の追跡と検証ができる
+description: DO-178C が求める要求・コード・試験の追跡と検証の独立性、および LOBSTER が提供する要求・コード・試験の追跡と網羅の報告と、同じ水準の検証が speckeeper でできる。規格の認証は求めない。
+type: non-functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:12"
+    note: DO-178C・LOBSTER と同じ水準の検証を求める旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 追跡・署名・フィンガープリントの方針をおおむね受け入れた旨の返答
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:20"
+    note: 規格の認証のような物は要らない旨の返答
+acceptanceCriteria:
+  - id: NFR-001-01
+    description: DO-178C の追跡と検証の独立性の項目、および LOBSTER の追跡と網羅の機能の各項目に対し、speckeeper の対応する要求の ID を並べた対照の表を作り、対応の無い項目が無い事を確認する。
+    verificationMethod: analysis
+---
+id: NFR-002
+level: L1
+name: 検査は人の判断を介さずに実行でき、成否を機械で判定できる
+description: 本書の検査（紐付け・カバレッジ・矛盾・フィンガープリント・署名）は、人の判断を介さずに実行でき、成否を機械で判定できる結果を返す。
+type: non-functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: フィンガープリントを導入し、機械で検査する旨の指示
+acceptanceCriteria:
+  - id: NFR-002-01
+    description: 検査を対話の入力なしに実行でき、失敗が 1 件でも在れば失敗の結果を、無ければ成功の結果を、機械で読める形で返す。
+    verificationMethod: test

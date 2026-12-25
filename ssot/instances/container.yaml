@@ -16,6 +16,16 @@ implementsDesignItems:
   - COMMON-105
   - CHECK-602
   - SSOT-1300
+  - TYPE-1
+  - TYPE-2
+  - TYPE-3
+  - TYPE-4
+  - TYPE-5
+  - TYPE-6
+  - TYPE-7
+  - TYPE-8
+  - TYPE-9
+  - TYPE-11
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -117,6 +127,8 @@ implementsDesignItems:
   - BUILD-301
   - BUILD-302
   - EXPORT-800
+  - DOCS-1
+  - DOCS-2
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -184,6 +196,51 @@ implementsDesignItems:
   - CHECK-601
   - CHECK-604
   - CHECK-1019
+  - TRACE-1
+  - TRACE-2
+  - TRACE-3
+  - TRACE-4
+  - TRACE-5
+  - TRACE-6
+  - TRACE-7
+  - TRACE-8
+  - TRACE-9
+  - TRACE-10
+  - TRACE-11
+  - TRACE-12
+  - TRACE-13
+  - TRACE-14
+  - TRACE-15
+  - TRACE-16
+  - TRACE-17
+  - TRACE-18
+  - TRACE-19
+  - FRAG-1
+  - FRAG-2
+  - FRAG-3
+  - FRAG-4
+  - FRAG-5
+  - FRAG-6
+  - FRAG-7
+  - FRAG-8
+  - FRAG-9
+  - FRAG-10
+  - COVER-1
+  - COVER-2
+  - COVER-3
+  - COVER-4
+  - COVER-5
+  - COVER-6
+  - COVER-7
+  - COVER-8
+  - COVER-9
+  - COVER-10
+  - VALUE-1
+  - VALUE-2
+  - DOCS-3
+  - DOCS-4
+  - DOCS-5
+  - DOCS-8
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -277,6 +334,8 @@ implementsDesignItems:
   - REVIEW-1210
   - REVIEW-1212
   - REVIEW-1213
+  - REVIEW-1214
+  - REVIEW-1215
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

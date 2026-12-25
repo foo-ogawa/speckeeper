@@ -17,7 +17,7 @@
  *    decision does not count for its design item) and a test that names it (in the mode results, one whose results all passed); a requirement,
  *    in each language of the design items and decisions that reach it by `satisfiesTargets` (`reachOfAll`, whatever a design item is derived
  *    from), has an implementation fragment of one of them and a test of it or of one of them; an acceptance criterion verified by test has, in
- *    each language of its item, a test that names it. The mode is the first line of the summary; a kind seen 0 times, and the mode results
+ *    each language of its item, a test that names it. The mode is the first line of the summary; a kind that is bound and seen 0 times, and the mode results
  *    without a result file, fail. Method: the well-formed project passes in both modes; each rule is broken once; a requirement satisfied by a
  *    design item derived from a record. Criterion: the exit code 1, the error of the item with what it lacks, and the line of the kind with
  *    the counts and the unmet IDs.
@@ -44,6 +44,19 @@
  *    the design item still asks for its test; their counts are on a line of their own with the number of counts without a test. Method: a
  *    workflow and a Markdown document beside the sources; each is taken away once. Criterion: the line of files and documents, the error
  *    of the language that lacks an implementation, and the error of the acceptance criterion without a test.
+ *  - Question 8: does a test of an acceptance criterion count as a test of the item that holds it, does a kind that no binding of
+ *    ssot.config.yaml binds pass as none, and is the coverage of the acceptance criteria a check apart that `criteria: count` only counts?
+ *    Source: the requests of the users of the check (a test names the criterion and need not name its item again; a project without
+ *    decisions; the criteria counted apart from the items), with the default `criteria: error` as before. Method: the well-formed project
+ *    whose go test names only the criteria (before the change, its item and requirement were not covered in go); the project without the
+ *    binding of decisions (before, "No decision was seen" failed it) and with a binding that selects none; the project whose tests do not
+ *    name DS-1-01, in both settings of `criteria`. Criterion: the lines of the kinds and of the criteria, the line of the covered items that
+ *    still have criteria without a test with their IDs, and the exit code.
+ *  - Question 9: is a requirement that a fragment implements directly (`@implements` of the requirement) counted in the language of the
+ *    fragment, and is a helper of a test file no implementation? Source: the rule that a fragment may implement a requirement directly, and
+ *    the helpers of a test file, which belong to the IDs of its tests. Method: a Go fragment that implements FR-002 with its test, and without
+ *    it; a helper of a test file whose tests name a decision, with the decision implemented nowhere else. Criterion: the line of the
+ *    requirements with go, the error of the language without a test, and the error of the decision without an implementation.
  *
  * The Contracts are written here with their IDs only: the check tells the kinds by the ID of the Contract and reads the fields `appliesTo`,
  * `derivedFrom`, `satisfiesTargets`, `refinesTargets` and `acceptanceCriteria`.
@@ -117,7 +130,7 @@ const SOURCES: Record<string, string> = {
 };
 
 const FRAGMENTS = [{ sources: ['src/**/*.ts', 'go/add.go'], tests: ['test/**/*.test.ts', 'go/*_test.go'] }];
-const VENDORED = [{ files: ['vendor/**'], by: 'EXT-1' }];
+const VENDORED = [{ files: ['vendor/**'], items: ['EXT-1'] }];
 const RESULTS = ['build/vitest.json', 'build/go.json'];
 
 type Status = 'passed' | 'failed' | 'skipped' | 'pending';
@@ -407,12 +420,28 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(process.exitCode).toBe(1);
     });
 
-    it('fails a design item and its requirement without a test in one language; a test of an acceptance criterion does not count for its item', async () => {
+    it('counts a test of an acceptance criterion as a test of its item: the design item and the requirement in go by DS-1-01 and FR-001-01', async () => {
       project({ ssot: markers, sources: { ...SOURCES, 'go/add_test.go': SOURCES['go/add_test.go']!.replace('@verifies DS-1, ', '@verifies ') } });
+      const text = await check();
+      // before the change, the item had to be named beside its criterion: "The design item is not covered in go: no test"
+      expect(text).not.toContain('is not covered in go');
+      expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(text).toContain('Coverage of requirements: ts 1/1, go 1/1');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: fails a design item and its requirement whose go test names neither them nor their criteria', async () => {
+      // the go test names only DS-9, a design item that reaches no requirement
+      project({
+        ssot: markers,
+        instances: { ...INSTANCES, 'design.yaml': [...INSTANCES['design.yaml']!, design('DS-9', ['go'], [], 'record')] },
+        sources: { ...SOURCES, 'go/add_test.go': SOURCES['go/add_test.go']!.replace('@verifies DS-1, FR-001-01, DS-1-01', '@verifies DS-9') },
+      });
       const text = await check();
       expect(text).toContain('The design item is not covered in go: no test');
       expect(text).toContain('The requirement is not covered in go: no test');
-      expect(text).toContain('Coverage of design items: ts 1/1, go 0/1 (unmet: DS-1)');
+      expect(text).toContain('Coverage of design items: ts 1/1, go 0/2 (unmet: DS-1, DS-9)');
       expect(text).toContain('Coverage of requirements: ts 1/1, go 0/1 (unmet: FR-001)');
       expect(process.exitCode).toBe(1);
     });
@@ -452,7 +481,7 @@ describe('check: the coverage by language and the ties of the test results', { t
         sources: { ...SOURCES, 'src/add.ts': `${SOURCES['src/add.ts']}\n// @implements DS-2\nexport const MAX = 3;\n`, 'test/add.test.ts': `${SOURCES['test/add.test.ts']}\n// @verifies DS-2\nit('max', () => {});\n` },
       });
       const text = await check();
-      expect(text).toContain('The requirement applies to no language (no design item or decision satisfies it)');
+      expect(text).toContain('The requirement applies to no language (no design item or decision satisfies it, and no fragment implements it)');
       expect(text).toContain('Coverage of requirements: ts 1/1, go 1/1, without a language 0/1 (unmet: FR-002)');
       // FR-002-01 is of no language, and DS-2-01 has no test; the criterion FR-002-02 is verified by review
       expect(text).toContain('The acceptance criterion verified by test applies to no language (its item applies to none)');
@@ -467,7 +496,9 @@ describe('check: the coverage by language and the ties of the test results', { t
       write('build/vitest.json', vitest('test/add.test.ts', [['add > sums', 'passed'], ['add > nested > deep', 'failed'], ['orders', 'passed']]));
       write('build/go.json', goEvents('example.com/m/go', [['TestAdd/one', 'pass'], ['TestAdd/two', 'fail'], ['TestAdd', 'fail']]));
       const text = await check();
-      expect(text).toContain('Coverage of design items: ts 0/1 (unmet: DS-1), go 0/1 (unmet: DS-1)');
+      // in ts the passing test orders names DS-1-01, the criterion of DS-1, so it is a test of DS-1 too; the failed add counts for none
+      expect(text).toContain('Coverage of design items: ts 1/1, go 0/1 (unmet: DS-1)');
+      expect(text).toContain('The acceptance criterion verified by test is not covered in ts: no passing test');
       // the decision has its own test, which passed
       expect(text).toContain('Coverage of decisions: ts 1/1');
       expect(text).toContain('The acceptance criterion verified by test is not covered in go: no passing test');
@@ -493,20 +524,62 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(process.exitCode).toBe(1);
     });
 
-    it('fails a kind that was seen 0 times', async () => {
+    /** The project without decisions: the sources name no decision */
+    const withoutDecisions = (instances: Record<string, object[]>) =>
       project({
         ssot: markers,
-        instances: { 'fr.yaml': INSTANCES['fr.yaml']!, 'design.yaml': INSTANCES['design.yaml']!, 'external.yaml': INSTANCES['external.yaml']! },
+        instances,
         sources: {
           ...SOURCES,
           'src/add.ts': SOURCES['src/add.ts']!.replace('@implements DS-1-1', '@implements DS-1'),
           'test/add.test.ts': SOURCES['test/add.test.ts']!.replace('@verifies DS-1-1, DS-1-01', '@verifies DS-1-01'),
         },
       });
+
+    it('passes a kind that no binding of ssot.config.yaml binds, as none (no instances)', async () => {
+      withoutDecisions({ 'fr.yaml': INSTANCES['fr.yaml']!, 'design.yaml': INSTANCES['design.yaml']!, 'external.yaml': INSTANCES['external.yaml']! });
+      const text = await check();
+      // before the change, a project without decisions always failed: "No decision was seen for the coverage"
+      expect(text).not.toContain('No decision was seen for the coverage');
+      expect(text).toContain('Coverage of decisions: none (no instances)');
+      expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('passes requirements that no binding binds the same way', async () => {
+      project({
+        ssot: markers,
+        instances: { 'design.yaml': INSTANCES['design.yaml']!, 'decision.yaml': INSTANCES['decision.yaml']!, 'external.yaml': INSTANCES['external.yaml']! },
+        sources: {
+          ...SOURCES,
+          'test/add.test.ts': SOURCES['test/add.test.ts']!.replace('@verifies DS-1, FR-001-01', '@verifies DS-1'),
+          'go/add_test.go': SOURCES['go/add_test.go']!.replace('@verifies DS-1, FR-001-01, DS-1-01', '@verifies DS-1, DS-1-01'),
+        },
+      });
+      const text = await check();
+      expect(text).toContain('Coverage of requirements: none (no instances)');
+      expect(text).not.toContain('No requirement was seen for the coverage');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: fails a kind whose binding is there and selects no Instance', async () => {
+      withoutDecisions({ 'fr.yaml': INSTANCES['fr.yaml']!, 'design.yaml': INSTANCES['design.yaml']!, 'external.yaml': INSTANCES['external.yaml']! });
+      write(
+        'ssot.config.yaml',
+        stringify({
+          contracts: ['node_modules/local'],
+          instances: [
+            ...['fr.yaml', 'design.yaml', 'external.yaml'].map((file) => ({ files: [file], contract: `${CONTRACTS[file]!}@1.0.0` })),
+            { files: ['decision.yaml'], contract: 'speckeeper.decision@1.0.0', select: '/items/*' },
+          ],
+        }),
+      );
+      write('decision.yaml', 'items: []\n');
       const text = await check();
       expect(text).toContain('No decision was seen for the coverage');
       expect(text).toContain('Coverage of decisions: none');
-      expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(text).not.toContain('Coverage of decisions: none (no instances)');
       expect(process.exitCode).toBe(1);
     });
 
@@ -559,7 +632,7 @@ describe('check: the coverage by language and the ties of the test results', { t
 
     it('counts a generated file for the ID of by in its language', async () => {
       project({
-        ssot: { ...markers, generated: [{ files: ['gen/**'], by: 'DS-1' }] },
+        ssot: { ...markers, generated: [{ files: ['gen/**'], items: ['DS-1'] }] },
         sources: { ...SOURCES, 'go/add.go': SOURCES['go/add.go']!.replace('@implements DS-1', '@implements DS-1-1'), 'gen/out.go': '// Code generated by a tool. DO NOT EDIT.\npackage gen\n' },
       });
       const text = await check();
@@ -767,7 +840,7 @@ describe('check: the coverage by language and the ties of the test results', { t
       'docs/guide.md': '# Guide\n\n<!--@embedoc:ssot_text id="DS-D"-->\nThe guide.\n<!--@embedoc:end-->\n',
     };
     const whole = (sources: Record<string, string> = WHOLE_SOURCES) =>
-      project({ ssot: { ...markers, files: [{ files: ['.github/workflows/**'] }], docs: ['docs/**/*.md'] }, instances: WHOLE_INSTANCES, sources });
+      project({ ssot: { ...markers, files: [{ files: ['.github/workflows/**'], items: ['DS-W'] }], docs: ['docs/**/*.md'] }, instances: WHOLE_INSTANCES, sources });
 
     it('covers a design item of file by the head of a workflow and one of doc by an ssot_text marker, without a test', async () => {
       whole();
@@ -817,6 +890,98 @@ describe('check: the coverage by language and the ties of the test results', { t
     });
   });
 
+
+  describe('8. the acceptance criteria, a check apart from the items', () => {
+    /** The well-formed project whose tests no longer name DS-1-01: DS-1 stays covered by its tests that name it */
+    const untestedCriterion = (criteria?: string) =>
+      project({
+        ssot: { coverage: { mode: 'markers', ...(criteria === undefined ? {} : { criteria }) } },
+        sources: {
+          ...SOURCES,
+          'test/add.test.ts': SOURCES['test/add.test.ts']!.replace('@verifies DS-1-1, DS-1-01', '@verifies DS-1-1'),
+          'go/add_test.go': SOURCES['go/add_test.go']!.replace('@verifies DS-1, FR-001-01, DS-1-01', '@verifies DS-1, FR-001-01'),
+        },
+      });
+    const LEFT = 'Coverage of design items, covered with acceptance criteria without a test: items 1 (DS-1), criteria 1 (DS-1-01)';
+
+    it('fails a criterion without a test by default (criteria: error), and counts the covered item that still has it', async () => {
+      untestedCriterion();
+      const text = await check();
+      expect(text).toContain('The acceptance criterion verified by test is not covered in ts: no test');
+      expect(text).toContain('Coverage of acceptance criteria verified by test: 1/2 (unmet: DS-1-01)');
+      expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
+      expect(text).toContain(LEFT);
+      expect(text).toContain('Coverage of requirements, covered with acceptance criteria without a test: items 0, criteria 0');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('only counts the criteria with criteria: count, with the same line of the items', async () => {
+      untestedCriterion('count');
+      const text = await check();
+      expect(text).not.toContain('The acceptance criterion verified by test');
+      expect(text).toContain('Coverage of acceptance criteria verified by test (counted, not failed): 1/2 (unmet: DS-1-01)');
+      expect(text).toContain(LEFT);
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: with every criterion tested, no item is counted as left', async () => {
+      project({ ssot: { coverage: { mode: 'markers', criteria: 'count' } } });
+      const text = await check();
+      expect(text).toContain('Coverage of design items, covered with acceptance criteria without a test: items 0, criteria 0');
+      expect(text).toContain('Coverage of acceptance criteria verified by test (counted, not failed): 2/2');
+    });
+
+    it('negative control: criteria: count does not take away the failure of an item', async () => {
+      project({ ssot: { coverage: { mode: 'markers', criteria: 'count' } }, sources: { ...SOURCES, 'go/add_test.go': SOURCES['go/add_test.go']!.replace('@verifies DS-1, FR-001-01, DS-1-01', '@verifies DS-1-1') } });
+      const text = await check();
+      expect(text).toContain('The design item is not covered in go: no test');
+      expect(process.exitCode).toBe(1);
+    });
+  });
+
+  describe('9. a requirement that a fragment implements directly, and the helpers of the tests', () => {
+    const direct = (sources: Record<string, string>) =>
+      project({ ssot: markers, instances: { ...INSTANCES, 'fr.yaml': [requirement('FR-001'), requirement('FR-002')] }, sources });
+    const DIRECT_SOURCES = {
+      ...SOURCES,
+      'go/add.go': `${SOURCES['go/add.go']}\n// @implements FR-002\nfunc Sub(a, b int) int { return a - b }\n`,
+      'go/add_test.go': `${SOURCES['go/add_test.go']}\n// @verifies FR-002-01\nfunc TestSub(t *testing.T) {}\n`,
+    };
+
+    it('counts a requirement in the language of the fragment that implements it directly (before the change, the @implements failed)', async () => {
+      direct(DIRECT_SOURCES);
+      const text = await check();
+      expect(text).not.toContain('@implements names "FR-002"');
+      expect(text).toContain('Coverage of requirements: ts 1/1, go 2/2');
+      expect(text).toContain('Coverage of acceptance criteria verified by test: 3/3');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: fails the requirement in the language of its fragment without a test there', async () => {
+      direct({ ...DIRECT_SOURCES, 'go/add_test.go': SOURCES['go/add_test.go']! });
+      const text = await check();
+      expect(text).toContain('The requirement is not covered in go: no test');
+      expect(text).toContain('Coverage of requirements: ts 1/1, go 1/2 (unmet: FR-002)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('does not count a helper of a test file as an implementation of the IDs of its tests', async () => {
+      project({
+        ssot: markers,
+        sources: {
+          ...SOURCES,
+          'src/add.ts': SOURCES['src/add.ts']!.replace('// @implements DS-1-1\nexport const ORDER = \'left\';\n', ''),
+          'test/add.test.ts': `const order = 'left';\n${SOURCES['test/add.test.ts']}`,
+        },
+      });
+      const text = await check();
+      // the helper belongs to the IDs of the tests of its file (DS-1, FR-001-01, DS-1-1, DS-1-01) and implements none of them
+      expect(text).toContain('The decision is not covered in ts: no implementation fragment');
+      expect(process.exitCode).toBe(1);
+    });
+  });
   describe('4. without coverage', () => {
     it('reports none of the findings of the coverage and none of its lines', async () => {
       project({ ssot: { results: RESULTS }, sources: { ...SOURCES, 'go/add.go': SOURCES['go/add.go']!.replace('@implements DS-1', '@implements DS-1-1') } });

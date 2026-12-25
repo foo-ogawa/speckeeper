@@ -15,7 +15,6 @@ export interface Element {
   tracesTargets?: string[];
   relatedToTargets?: string[];
   relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Verdict {
   valid: boolean;
@@ -34,7 +33,6 @@ export interface DesignItem {
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
   acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Explanation {
   id: string;
@@ -46,7 +44,6 @@ export interface Explanation {
   dependsOnTargets?: string[];
   text: string;
   describesTargets: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface Constraint {
   id: string;
@@ -77,7 +74,6 @@ export interface Constraint {
   notes?: string;
   examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
   seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
-  [key: string]: WireValue | undefined;
 }
 export declare class Constraint {
   private constructor();

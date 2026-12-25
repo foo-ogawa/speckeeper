@@ -3,7 +3,8 @@
  * - `values`: two values of the design items and decisions for one `subject` and `property` whose `language` and `dialect` overlap differ; or
  *   the name of an error (`property: error`) is written in no fragment whose `@implements` names the item (the text is looked for as written;
  *   its meaning is not read).
- * - `docs`: a line of a Markdown document outside the embedoc marker blocks (`textOutsideEmbeds`), the front matter and the generated
+ * - `docs`: a line of a Markdown document outside the embedoc marker blocks (`textOutsideEmbeds`), the front matter, its implementation marks
+ *   (`<!-- @implements <ID> -->`, which the coverage of `doc` reads; another comment is text) and the generated
  *   documents aside.
  * - `requireUsecase`: a requirement names no use case in its `satisfiesTargets`.
  *
@@ -23,6 +24,7 @@ import {
   type MarkerCommentStyle,
   type OutsideText,
 } from './docs-check.js';
+import { annotationsIn } from './fragments/index.js';
 import { docsMatcher, generatedMatcher, trackedFiles, tracedFragments, type SsotInventory } from './ssot-inventory.js';
 import { REQUIREMENT_CONTRACTS, type SsotIssue, type SsotSettings, type SsotSpecs, type SsotValue } from './ssot-specs.js';
 
@@ -117,7 +119,42 @@ export interface SsotDocument {
   /** The comment style of its markers */
   style: MarkerCommentStyle;
   blocks: EmbedBlock[];
+  /** The lines of text outside the marker blocks, the implementation marks aside */
   outside: OutsideText[];
+  /** The lines outside the marker blocks that are its implementation marks, each with its IDs (`implements` holds them too) */
+  marks: { line: number; ids: string[] }[];
+  /**
+   * The IDs that the document implements: the `id` of each of its `ssot_text` marker blocks, and the IDs of its implementation marks (a line
+   * outside the blocks that is one comment of its comment style holding only `@implements` and IDs: `<!-- @implements DS-1 -->`)
+   */
+  implements: string[];
+}
+
+/** The lines outside the marker blocks of a document, split into its implementation marks (with their IDs) and its text */
+function implementationMarks(blocks: EmbedBlock[], outside: OutsideText[], style: MarkerCommentStyle): Pick<SsotDocument, 'outside' | 'marks' | 'implements'> {
+  const ids = blocks.flatMap((block) => (block.name === 'ssot_text' && block.attributes['id'] !== undefined ? [block.attributes['id']] : []));
+  const text: OutsideText[] = [];
+  const marks: SsotDocument['marks'] = [];
+  for (const entry of outside) {
+    const marked = markedIds(entry, style);
+    if (marked === undefined) text.push(entry);
+    else {
+      marks.push({ line: entry.line, ids: marked });
+      ids.push(...marked);
+    }
+  }
+  return { outside: text, marks, implements: ids };
+}
+
+/** The IDs of a line that is an implementation mark, or undefined for any other line (another comment is text) */
+function markedIds({ line, text }: OutsideText, style: MarkerCommentStyle): string[] | undefined {
+  const comment = text.trim();
+  if (comment.length < style.start.length + style.end.length || !comment.startsWith(style.start) || !comment.endsWith(style.end)) return undefined;
+  const inner = comment.slice(style.start.length, comment.length - style.end.length).trim();
+  if (!inner.startsWith('@implements')) return undefined;
+  const annotations = annotationsIn({ line, text: inner, style: 'line' });
+  const ids = annotations.flatMap(([, list]) => list);
+  return ids.length > 0 && annotations.every(([tag, , invalid]) => tag === 'implements' && invalid.length === 0) ? ids : undefined;
 }
 
 /**
@@ -144,10 +181,11 @@ export function readDocuments(rootDir: string, settings: SsotSettings): { docume
       content = readFileSync(join(rootDir, path), 'utf-8');
     } catch (e) {
       error(`The document cannot be read (${path}:1): ${e instanceof Error ? e.message : String(e)}`);
-      documents.push({ path, style, blocks: [], outside: [] });
+      documents.push({ path, style, blocks: [], outside: [], marks: [], implements: [] });
       continue;
     }
-    documents.push({ path, content, style, ...readEmbeds(content, style) });
+    const { blocks, outside } = readEmbeds(content, style);
+    documents.push({ path, content, style, blocks, ...implementationMarks(blocks, outside, style) });
   }
   return { documents, issues };
 }

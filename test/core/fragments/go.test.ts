@@ -215,8 +215,8 @@ describe('tests', () => {
     'func (s *Suite) TestMethod(t *testing.T) {}',
   );
 
-  it('returns only the functions that go test runs, as tests', () => {
-    expect(shapes(content, true)).toEqual([
+  it('returns the functions that go test runs as tests, and the other fragments of the test file as its helpers', () => {
+    expect(shapes(content, true).filter((f) => f.kind === 'test')).toEqual([
       { kind: 'test', name: 'TestTotal', line: 9, endLine: 9 },
       { kind: 'test', name: 'Test', line: 10, endLine: 10 },
       { kind: 'test', name: 'BenchmarkTotal', line: 12, endLine: 12 },
@@ -224,7 +224,11 @@ describe('tests', () => {
       { kind: 'test', name: 'ExampleTotal', line: 14, endLine: 14 },
       { kind: 'test', name: 'Example_second', line: 15, endLine: 15 },
     ]);
-    expect(goScanner.scan(content, { test: true })[0].leadingComments).toEqual([{ line: 8, text: '@verifies X-1', style: 'line' }]);
+    // the helpers are the fragments of the same file outside the tests, read as in any file
+    const tests = shapes(content, true).filter((f) => f.kind === 'test');
+    expect(shapes(content, true).filter((f) => f.kind !== 'test')).toEqual(shapes(content).filter((f) => !tests.some((t) => t.name === f.name && t.line === f.line && t.endLine === f.endLine)));
+    expect(shapes(content, true).map((f) => f.name)).toEqual(expect.arrayContaining(['helper', 'fixture', 'Testing', 'TestMain']));
+    expect(goScanner.scan(content, { test: true }).find((f) => f.kind === 'test')!.leadingComments).toEqual([{ line: 8, text: '@verifies X-1', style: 'line' }]);
   });
 
   it('returns the same functions as declarations when the file is not a test file', () => {

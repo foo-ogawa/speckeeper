@@ -266,14 +266,19 @@ describe('tests', () => {
     '}',
   );
 
-  it('returns only the test methods of XCTestCase classes and their extensions, and the @Test functions', () => {
-    expect(shapes(content, true)).toEqual([
+  it('returns the test methods of XCTestCase classes and their extensions and the @Test functions as tests, and the other fragments as helpers', () => {
+    const fragments = shapes(content, true);
+    const tests = fragments.filter((f) => f.kind === 'test');
+    expect(tests).toEqual([
       { kind: 'test', name: 'CartTests.testAdds', line: 8, endLine: 8 },
       { kind: 'test', name: 'CartTests.testDrops', line: 12, endLine: 12 },
       { kind: 'test', name: 'totals', line: 17, endLine: 17 },
       { kind: 'test', name: 'Suite.inSuite', line: 19, endLine: 19 },
     ]);
-    expect(swiftScanner.scan(content, { test: true })[0].leadingComments).toEqual([{ line: 7, text: '@verifies X-1', style: 'line' }]);
+    // the helpers are the fragments of the same file outside the tests, read as in any file
+    expect(fragments.filter((f) => f.kind !== 'test')).toEqual(shapes(content, false).filter((f) => !tests.some((t) => t.name === f.name && t.line === f.line && t.endLine === f.endLine)));
+    expect(fragments.map((f) => f.name)).toContain('CartTests.makeCart');
+    expect(swiftScanner.scan(content, { test: true }).find((f) => f.kind === 'test')!.leadingComments).toEqual([{ line: 7, text: '@verifies X-1', style: 'line' }]);
   });
 
   it('returns the same functions as declarations and methods when the file is not a test file', () => {

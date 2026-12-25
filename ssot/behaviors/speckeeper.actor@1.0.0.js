@@ -24,48 +24,19 @@ class Pure$Direct {
     static relationNotesAgree(self) {
         const types = ["implements", "satisfies", "refines", "verifies", "verifiedBy", "dependsOn", "uses", "includes", "traces", "relatedTo"];
         const unknown = (self.relationNotes ?? []).filter((n) => !types.includes(n.type)).map((n) => "note of the unknown type " + n.type + " to " + n.target);
-        const implementsNoted = (self.relationNotes ?? []).filter((n) => n.type === "implements").map((n) => n.target);
-        const implementsDiffers = (self.implementsTargets ?? []).length !== implementsNoted.length || (self.implementsTargets ?? []).some((id) => !implementsNoted.includes(id)) || implementsNoted.some((id) => !(self.implementsTargets ?? []).includes(id))
-            ? "implementsTargets [" + (self.implementsTargets ?? []).join(",") + "] and the notes of type implements [" + implementsNoted.join(",") + "] differ"
-            : "";
-        const satisfiesNoted = (self.relationNotes ?? []).filter((n) => n.type === "satisfies").map((n) => n.target);
-        const satisfiesDiffers = (self.satisfiesTargets ?? []).length !== satisfiesNoted.length || (self.satisfiesTargets ?? []).some((id) => !satisfiesNoted.includes(id)) || satisfiesNoted.some((id) => !(self.satisfiesTargets ?? []).includes(id))
-            ? "satisfiesTargets [" + (self.satisfiesTargets ?? []).join(",") + "] and the notes of type satisfies [" + satisfiesNoted.join(",") + "] differ"
-            : "";
-        const refinesNoted = (self.relationNotes ?? []).filter((n) => n.type === "refines").map((n) => n.target);
-        const refinesDiffers = (self.refinesTargets ?? []).length !== refinesNoted.length || (self.refinesTargets ?? []).some((id) => !refinesNoted.includes(id)) || refinesNoted.some((id) => !(self.refinesTargets ?? []).includes(id))
-            ? "refinesTargets [" + (self.refinesTargets ?? []).join(",") + "] and the notes of type refines [" + refinesNoted.join(",") + "] differ"
-            : "";
-        const verifiesNoted = (self.relationNotes ?? []).filter((n) => n.type === "verifies").map((n) => n.target);
-        const verifiesDiffers = (self.verifiesTargets ?? []).length !== verifiesNoted.length || (self.verifiesTargets ?? []).some((id) => !verifiesNoted.includes(id)) || verifiesNoted.some((id) => !(self.verifiesTargets ?? []).includes(id))
-            ? "verifiesTargets [" + (self.verifiesTargets ?? []).join(",") + "] and the notes of type verifies [" + verifiesNoted.join(",") + "] differ"
-            : "";
-        const verifiedByNoted = (self.relationNotes ?? []).filter((n) => n.type === "verifiedBy").map((n) => n.target);
-        const verifiedByDiffers = (self.verifiedByTargets ?? []).length !== verifiedByNoted.length || (self.verifiedByTargets ?? []).some((id) => !verifiedByNoted.includes(id)) || verifiedByNoted.some((id) => !(self.verifiedByTargets ?? []).includes(id))
-            ? "verifiedByTargets [" + (self.verifiedByTargets ?? []).join(",") + "] and the notes of type verifiedBy [" + verifiedByNoted.join(",") + "] differ"
-            : "";
-        const dependsOnNoted = (self.relationNotes ?? []).filter((n) => n.type === "dependsOn").map((n) => n.target);
-        const dependsOnDiffers = (self.dependsOnTargets ?? []).length !== dependsOnNoted.length || (self.dependsOnTargets ?? []).some((id) => !dependsOnNoted.includes(id)) || dependsOnNoted.some((id) => !(self.dependsOnTargets ?? []).includes(id))
-            ? "dependsOnTargets [" + (self.dependsOnTargets ?? []).join(",") + "] and the notes of type dependsOn [" + dependsOnNoted.join(",") + "] differ"
-            : "";
-        const usesNoted = (self.relationNotes ?? []).filter((n) => n.type === "uses").map((n) => n.target);
-        const usesDiffers = (self.usesTargets ?? []).length !== usesNoted.length || (self.usesTargets ?? []).some((id) => !usesNoted.includes(id)) || usesNoted.some((id) => !(self.usesTargets ?? []).includes(id))
-            ? "usesTargets [" + (self.usesTargets ?? []).join(",") + "] and the notes of type uses [" + usesNoted.join(",") + "] differ"
-            : "";
-        const includesNoted = (self.relationNotes ?? []).filter((n) => n.type === "includes").map((n) => n.target);
-        const includesDiffers = (self.includesTargets ?? []).length !== includesNoted.length || (self.includesTargets ?? []).some((id) => !includesNoted.includes(id)) || includesNoted.some((id) => !(self.includesTargets ?? []).includes(id))
-            ? "includesTargets [" + (self.includesTargets ?? []).join(",") + "] and the notes of type includes [" + includesNoted.join(",") + "] differ"
-            : "";
-        const tracesNoted = (self.relationNotes ?? []).filter((n) => n.type === "traces").map((n) => n.target);
-        const tracesDiffers = (self.tracesTargets ?? []).length !== tracesNoted.length || (self.tracesTargets ?? []).some((id) => !tracesNoted.includes(id)) || tracesNoted.some((id) => !(self.tracesTargets ?? []).includes(id))
-            ? "tracesTargets [" + (self.tracesTargets ?? []).join(",") + "] and the notes of type traces [" + tracesNoted.join(",") + "] differ"
-            : "";
-        const relatedToNoted = (self.relationNotes ?? []).filter((n) => n.type === "relatedTo").map((n) => n.target);
-        const relatedToDiffers = (self.relatedToTargets ?? []).length !== relatedToNoted.length || (self.relatedToTargets ?? []).some((id) => !relatedToNoted.includes(id)) || relatedToNoted.some((id) => !(self.relatedToTargets ?? []).includes(id))
-            ? "relatedToTargets [" + (self.relatedToTargets ?? []).join(",") + "] and the notes of type relatedTo [" + relatedToNoted.join(",") + "] differ"
-            : "";
-        const differing = [implementsDiffers, satisfiesDiffers, refinesDiffers, verifiesDiffers, verifiedByDiffers, dependsOnDiffers, usesDiffers, includesDiffers, tracesDiffers, relatedToDiffers].filter((problem) => problem !== "");
-        const problems = [...unknown, ...differing];
+        const unlisted = (self.relationNotes ?? [])
+            .filter((n) => (n.type === "implements" && !(self.implementsTargets ?? []).includes(n.target)) ||
+            (n.type === "satisfies" && !(self.satisfiesTargets ?? []).includes(n.target)) ||
+            (n.type === "refines" && !(self.refinesTargets ?? []).includes(n.target)) ||
+            (n.type === "verifies" && !(self.verifiesTargets ?? []).includes(n.target)) ||
+            (n.type === "verifiedBy" && !(self.verifiedByTargets ?? []).includes(n.target)) ||
+            (n.type === "dependsOn" && !(self.dependsOnTargets ?? []).includes(n.target)) ||
+            (n.type === "uses" && !(self.usesTargets ?? []).includes(n.target)) ||
+            (n.type === "includes" && !(self.includesTargets ?? []).includes(n.target)) ||
+            (n.type === "traces" && !(self.tracesTargets ?? []).includes(n.target)) ||
+            (n.type === "relatedTo" && !(self.relatedToTargets ?? []).includes(n.target)))
+            .map((n) => "the note of type " + n.type + " to " + n.target + " is not in " + n.type + "Targets");
+        const problems = [...unknown, ...unlisted];
         const listed = problems.join(", ");
         return problems.length === 0
             ? { valid: true, reason: "" }
@@ -89,6 +60,6 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:511bdc5376984fa9fc26e6df71ea8cfbe6736026ba1ef0aa70ec0533f1e62ea8";
+export const digest = "sha256:ea7a47deb942289a06597fbb429ef5085655475eac13f9e11510bca071b2342e";
 export const className = "Actor";
-export const methods = [{"method":"relationLevel","behavior":"relationLevel","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:f7e6476a9b149effe79b1dbda0e82d47074eeeb8af189c660c745df28fdb5fba"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets"],"path":"ssot/standard/element.contract.yaml#/behaviors/relationLevel"},{"method":"noOrphan","behavior":"noOrphan","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:f7e6476a9b149effe79b1dbda0e82d47074eeeb8af189c660c745df28fdb5fba"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets","implementsSources","satisfiesSources","refinesSources","verifiesSources","verifiedBySources","dependsOnSources","usesSources","includesSources","tracesSources","relatedToSources","satisfyingDesignItems","describingExplanationsOfRequirements","describingExplanationsOfUseCases","describingExplanationsOfTerms"],"path":"ssot/standard/element.contract.yaml#/behaviors/noOrphan"},{"method":"relationNotesAgree","behavior":"relationNotesAgree","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:f7e6476a9b149effe79b1dbda0e82d47074eeeb8af189c660c745df28fdb5fba"},"relations":[],"path":"ssot/standard/element.contract.yaml#/behaviors/relationNotesAgree"},{"method":"hasDescription","behavior":"hasDescription","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"speckeeper.actor","version":"1.0.0","digest":"sha256:6d928c2d8f42eefb0462b26534764b6d4181957712a58b9f4bced6a58e6ccd45"},"relations":[],"path":"ssot/contracts/actor.contract.yaml#/behaviors/hasDescription"}];
+export const methods = [{"method":"relationLevel","behavior":"relationLevel","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:75e44f9189d44fe66348122d461f9aa04ea5a908cbf0c2aac35cf8ee8c7f797a"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets"],"path":"ssot/standard/element.contract.yaml#/behaviors/relationLevel"},{"method":"noOrphan","behavior":"noOrphan","kind":"invariant","severity":"info","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:75e44f9189d44fe66348122d461f9aa04ea5a908cbf0c2aac35cf8ee8c7f797a"},"relations":["implementsTargets","satisfiesTargets","refinesTargets","verifiesTargets","verifiedByTargets","dependsOnTargets","usesTargets","includesTargets","tracesTargets","relatedToTargets","implementsSources","satisfiesSources","refinesSources","verifiesSources","verifiedBySources","dependsOnSources","usesSources","includesSources","tracesSources","relatedToSources","satisfyingDesignItems","describingExplanationsOfRequirements","describingExplanationsOfUseCases","describingExplanationsOfTerms"],"path":"ssot/standard/element.contract.yaml#/behaviors/noOrphan"},{"method":"relationNotesAgree","behavior":"relationNotesAgree","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.element","version":"1.0.0","digest":"sha256:75e44f9189d44fe66348122d461f9aa04ea5a908cbf0c2aac35cf8ee8c7f797a"},"relations":[],"path":"ssot/standard/element.contract.yaml#/behaviors/relationNotesAgree"},{"method":"hasDescription","behavior":"hasDescription","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"speckeeper.actor","version":"1.0.0","digest":"sha256:6d928c2d8f42eefb0462b26534764b6d4181957712a58b9f4bced6a58e6ccd45"},"relations":[],"path":"ssot/contracts/actor.contract.yaml#/behaviors/hasDescription"}];

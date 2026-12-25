@@ -1,0 +1,470 @@
+id: FR-001
+level: L1
+name: 要求・仕様・説明を YAML の SSOT として保持する
+description: 対象のリポの要求・仕様・説明を、YAML で書いた単一の正本（SSOT）として保持できる。正本の項目は ID で一意に識別できる。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: 仕様・要求・説明の全部を、speckeeper が扱う YAML の SSOT にする旨の指示
+acceptanceCriteria:
+  - id: FR-001-01
+    description: 要求・仕様・説明の各種別の項目を YAML で書き、検査を実行すると、各項目が ID 付きで読み込まれる。
+    verificationMethod: test
+  - id: FR-001-02
+    description: 同じ ID の項目が 2 件以上在る場合、検査は失敗する。
+    verificationMethod: test
+---
+id: FR-002
+level: L1
+name: SSOT の項目同士の関係を定義する
+description: SSOT の項目同士の関係（要求と要求、要求と仕様など）を SSOT の中で定義できる。関係は要求の水準でも張れる。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: SSOT の項目同士の関係を定義する旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 関係を要求の水準で張る旨の指示
+acceptanceCriteria:
+  - id: FR-002-01
+    description: 2 件の要求の間に関係を書き、検査を実行すると、その関係が読み込まれ、関係の両端の ID を取り出せる。
+    verificationMethod: test
+---
+id: FR-003
+level: L1
+name: SSOT の中に矛盾が無い事を確かめる
+description: SSOT の中の矛盾を検査する。形で決まる矛盾（関係の参照先の ID が存在しない事、関係の種類が許さない組み合わせの項目を結んでいる事など）は、機械で検出して検査を失敗にする。要求同士の文の意味の矛盾は、レビューで読んだ結果を要求の水準の関係として SSOT に記録し、矛盾の関係が解消されないまま残っている間は検査を失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: SSOT の中に矛盾が無い事を確認する旨の指示。形で決まる矛盾を機械で判定する事の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 要求同士に矛盾が無い事を、要求の水準の関係で確認する旨の指示。形で決まる矛盾を機械で判定する事の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 要求同士に矛盾が無い事を、要求の水準の関係で確認する旨の指示。文の意味の矛盾を人・エージェントが判定し、関係をその記録に使う事の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: SSOT の中に矛盾が無い事を確認する旨の指示。文の意味の矛盾を記録して検査する事の根拠
+notes: FR-003（形で決まる矛盾の検出）と FR-004（文の意味の矛盾の記録）をまとめた。
+acceptanceCriteria:
+  - id: FR-003-01
+    description: 形で決まる矛盾（存在しない ID を参照する関係など）が在る場合、検査は失敗し、該当する関係と項目の ID を報告する。
+    verificationMethod: test
+  - id: FR-003-02
+    description: 2 件の要求の間に文の意味の矛盾を読んだ結果を関係として記録し、解消の記録が無い状態で検査を実行すると、検査は失敗し、その 2 件を報告する。同じ関係に解消の記録を付けると、その関係による失敗は出なくなる。
+    verificationMethod: test
+---
+id: FR-005
+level: L1
+name: 人が読む md の記述を SSOT から embedoc で参照できる形を提供し、参照で書かれている事を検査する
+description: 人が読む md の文書から SSOT の項目の内容を embedoc で参照できるよう、SSOT の内容を参照できる形で提供する。あわせて、人が読む md の文書のうち SSOT の項目の内容に当たる記述が、embedoc で SSOT を参照して書かれている事を検査し、参照でない手書きの記述や、SSOT の現在の内容と食い違う参照の結果が在れば失敗にする。機械が読む文書は対象にしない。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: 人が読む md の記述を SSOT から embedoc で参照する旨の指示（機械が読む文書は対象外）。参照できる形を提供する事の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: 同じ指示と、speckeeper の検査を強化する旨の指示。参照で書かれている事を検査する事の根拠
+notes: FR-005（embedoc で参照できる形の提供）と FR-006（参照で書かれているかの検査）をまとめた。
+acceptanceCriteria:
+  - id: FR-005-01
+    description: 人が読む md に、SSOT の項目を ID で指定する embedoc の参照を置き、embedoc で生成すると、その項目の内容が md に出力される。
+    verificationMethod: test
+  - id: FR-005-02
+    description: SSOT の項目の内容を変えて embedoc で再生成すると、md の embedoc で参照した部分が変更後の内容になる。
+    verificationMethod: test
+  - id: FR-005-03
+    description: 人が読む md の embedoc で参照した部分の内容が SSOT の現在の内容と異なる場合、検査は失敗し、その md と項目の ID を報告する。
+    verificationMethod: test
+  - id: FR-005-04
+    description: 人が読む md のうち SSOT の項目の内容に当たる記述が、embedoc の参照でなく手書きで書かれている場合、検査は失敗し、その md と位置と項目の ID を報告する。
+    verificationMethod: test
+  - id: FR-005-05
+    description: 機械が読む文書と指定した md は、この検査の対象にならない。
+    verificationMethod: test
+---
+id: FR-007
+level: L1
+name: ソースコードから SSOT の ID を参照して紐付ける
+description: ソースコードの中に SSOT の項目の ID を書く事で、ソースコードと SSOT の項目の関係を張れる。関係はソースコードの側から SSOT の ID を参照する向きで張る。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: ソースコードから SSOT の ID を参照して関係を張る旨の指示
+acceptanceCriteria:
+  - id: FR-007-01
+    description: ソースコードに SSOT の項目の ID を書いて検査を実行すると、そのソースコードの箇所とその項目の関係が読み込まれる。
+    verificationMethod: test
+---
+id: FR-008
+level: L1
+name: ソースコードと SSOT の矛盾を検出する
+description: ソースコードと SSOT の間に矛盾が在れば、検査を失敗にする。矛盾の例は、存在しない ID の参照、参照してよい種別でない項目の参照である。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: ソースと SSOT の間に矛盾が無い事を確認する旨の指示
+acceptanceCriteria:
+  - id: FR-008-01
+    description: ソースコードが存在しない ID を参照している場合、検査は失敗し、その file と位置と ID を報告する。
+    verificationMethod: test
+---
+id: FR-009
+level: L1
+name: 要求ごとに、紐づくコードと試験が在るかのカバレッジを検査する
+description: 全部の要求について、紐づくソースコードと、その要求を検証する試験の両方が在るかを検査し、どちらかが無い要求が在れば失敗にする。カバレッジの割合と、紐づかない要求の一覧を報告する。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: 要求のカバレッジを検査する旨の指示。要求からコードへの網羅の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: 要求のカバレッジを検査する旨の指示。要求から試験への網羅の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 要求・コード・試験の追跡の方針を受け入れた旨の返答
+notes: FR-009（要求からコードへのカバレッジ）と FR-010（要求から試験へのカバレッジ）をまとめた。
+acceptanceCriteria:
+  - id: FR-009-01
+    description: どのソースコードからも参照されない要求が在る場合、検査は失敗し、その要求の ID を報告する。
+    verificationMethod: test
+  - id: FR-009-02
+    description: 検査の結果に、全要求のうちコードが紐づく要求の件数と割合が出る。
+    verificationMethod: test
+  - id: FR-009-03
+    description: どの試験からも紐づかない要求が在る場合、検査は失敗し、その要求の ID を報告する。
+    verificationMethod: test
+---
+id: FR-011
+level: L1
+name: いずれの要求にも紐づかないコードの断片を失敗にする
+description: ソースコードの全部の断片が、少なくとも 1 件の要求に紐づいている事を検査し、どの要求にも紐づかない断片が 1 つでも在れば失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: SSOT に紐づかないコードの断片を許さない旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: ソースコードの全部が、いずれかの要求に紐づく旨の指示。1 件以上の要求に紐づけばよいと読む
+notes: FR-013（各ブロックがちょうど 1 件の要求に属する事の検査）を落とし、1 件以上の要求に紐づけばよいとした。
+acceptanceCriteria:
+  - id: FR-011-01
+    description: どの要求の ID にも紐づかないコードのブロックを足して検査を実行すると、検査は失敗し、そのブロックの file と位置を報告する。
+    verificationMethod: test
+  - id: FR-011-02
+    description: 全部のブロックが 1 件以上の要求に紐づく状態では、この検査は成功する。
+    verificationMethod: test
+---
+id: FR-012
+level: L1
+name: ソースコードを file より細かいブロックの単位で扱う
+description: 紐付けとフィンガープリントの記録の単位を、file 単位でなく、関数などのブロックの単位にできる。ブロックの境界は、必要に応じて構文木の解析で決める。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: file の単位でなくブロックなどの単位で扱い、必要に応じて構文木を解析する旨の指示
+acceptanceCriteria:
+  - id: FR-012-01
+    description: 1 つの file に 2 つのブロックが在り、それぞれ別の要求に紐づく場合、検査は 2 つのブロックを別々の紐付けとして報告する。
+    verificationMethod: test
+  - id: FR-012-02
+    description: 1 つのブロックだけを変更した場合、フィンガープリントの不一致は変更したブロックだけに出る。
+    verificationMethod: test
+---
+id: FR-014
+level: L1
+name: 要求のデータをパケットにしてフィンガープリントを記録する
+description: 要求のデータを 1 件ずつのパケットにし、その内容のフィンガープリントを記録できる。記録の後に要求の内容が変わった事を、フィンガープリントの比較で判定できる。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 要求のデータもパケットにし、フィンガープリントを記録する旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 要求のフィンガープリントを導入する旨の指示
+acceptanceCriteria:
+  - id: FR-014-01
+    description: 要求のフィンガープリントを記録した後、その要求の文を 1 文字変えると、記録したフィンガープリントと現在のフィンガープリントが異なると判定される。
+    verificationMethod: test
+  - id: FR-014-02
+    description: 要求の内容を変えなければ、何度計算しても同じフィンガープリントになる。
+    verificationMethod: test
+---
+id: FR-015
+level: L1
+name: 要求に紐づくコードのブロックをパケットにしてフィンガープリントを記録する
+description: 要求に紐づくソースコードのブロックを、要求ごとのパケットにし、検証済みの時点の内容のフィンガープリントを記録できる。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: コードを要求ごとのパケットにし、フィンガープリントを記録する旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 検証済みのコードのフィンガープリントを導入する旨の指示
+acceptanceCriteria:
+  - id: FR-015-01
+    description: 要求に紐づくブロックのフィンガープリントを記録した後、そのブロックの内容を変えると、記録したフィンガープリントと現在のフィンガープリントが異なると判定される。
+    verificationMethod: test
+---
+id: FR-016
+level: L1
+name: 要求または検証済みコードのフィンガープリントが記録と異なれば失敗にする
+description: 記録した要求のフィンガープリントと検証済みコードのフィンガープリントを、現在の内容のフィンガープリントと機械で照合し、どちらかが異なれば、関係するコードと要求の見直しが記録されるまで検査を失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 要求の文が変わった時に、関係するコードと試験を見直すまで、フィンガープリントで機械的に失敗にする旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 要求と紐づくコードの内容が一致している事を求める旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-25 23:54"
+    note: ソースと SSOT の間に矛盾が無い事を確認する旨の指示。内容の一致をこの要求で扱う
+acceptanceCriteria:
+  - id: FR-016-01
+    description: 要求の文を変えて検査を実行すると、検査は失敗し、その要求と、紐づくコードのブロックを報告する。
+    verificationMethod: test
+  - id: FR-016-02
+    description: 検証済みのコードのブロックを変えて検査を実行すると、検査は失敗し、そのブロックと紐づく要求を報告する。
+    verificationMethod: test
+  - id: FR-016-03
+    description: 見直しの結果として新しいフィンガープリントの記録を更新すると、同じ箇所による失敗は出なくなる。
+    verificationMethod: test
+---
+id: FR-017
+level: L1
+name: 試験のコードも要求に紐づけ、フィンガープリントを記録する
+description: 試験のコードもソースコードとして扱い、ブロックごとに要求に紐づけ、フィンガープリントを記録し、紐づかない試験のブロックとフィンガープリントの不一致を失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: ソースコードの全部を対象とする旨の指示。試験のコードもソースコードに含むと読む
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 関係するコードと試験を見直すまで失敗にする旨の報告への返答
+notes: CR-001（フィンガープリントの対象を製品のコードに限る制約）を落とし、試験のコードも対象とした。
+acceptanceCriteria:
+  - id: FR-017-01
+    description: どの要求にも紐づかない試験のブロックを足して検査を実行すると、検査は失敗する。
+    verificationMethod: test
+  - id: FR-017-02
+    description: 検証済みの試験のブロックを変えて検査を実行すると、検査は失敗する。
+    verificationMethod: test
+---
+id: FR-018
+level: L1
+name: 要求・コード・試験の関係を道具で双方向に辿れる
+description: 要求から紐づくコードと試験を、コードや試験から紐づく要求を、道具の問い合わせで辿れる。HTML の追跡表の出力は必須としない。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 追跡は HTML の表でなく、道具で辿れればよい旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:12"
+    note: DO-178C・LOBSTER と同じ水準の検証を求める旨の指示（双方向の追跡）
+acceptanceCriteria:
+  - id: FR-018-01
+    description: 要求の ID を指定して問い合わせると、紐づくコードのブロックと試験の一覧が出る。
+    verificationMethod: test
+  - id: FR-018-02
+    description: コードの file と位置を指定して問い合わせると、そのブロックが紐づく要求の ID の一覧が出る。
+    verificationMethod: test
+---
+id: FR-019
+level: L1
+name: 作った者と確認した者が別である事を署名で検査する
+description: 成果物の作成者と確認者（監査エージェントを含む）の署名を記録し、両者が同一である場合、または確認者の署名が無い場合に検査を失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 作成者と確認者が別である事を、監査エージェントの署名などで確かめる旨の指示
+acceptanceCriteria:
+  - id: FR-019-01
+    description: 作成者と確認者に同じ署名者を記録して検査を実行すると、検査は失敗し、その記録を報告する。
+    verificationMethod: test
+  - id: FR-019-02
+    description: 確認者の署名が無い検証済みの記録が在る場合、検査は失敗する。
+    verificationMethod: test
+---
+id: FR-020
+level: L1
+name: 検証済みのフィンガープリントの記録に署名し、リポに commit する
+description: 検証済みのフィンガープリント（要求とコードのパケットのフィンガープリント）の記録に署名を付け、リポに commit して保存できる。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 検証済みのフィンガープリントを含めて署名し、commit する旨の指示
+acceptanceCriteria:
+  - id: FR-020-01
+    description: フィンガープリントの記録を作ると、署名付きの記録がリポの中の file として作られ、commit できる。
+    verificationMethod: test
+---
+id: FR-021
+level: L1
+name: 監査エージェントの監査結果を署名付きで commit または PR に記録する
+description: 監査エージェントの監査結果を、監査エージェントの署名付きで、commit または PR のどちらかに記録できる。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 監査エージェントが監査結果に署名し、commit か PR に記録する旨の指示
+acceptanceCriteria:
+  - id: FR-021-01
+    description: 監査結果が、監査エージェントの署名付きで、commit または PR に記録されている。
+    verificationMethod: test
+---
+id: FR-022
+level: L1
+name: 記録した署名を機械で検証する
+description: フィンガープリントの記録と監査結果に付いた署名を機械で検証し、署名が無い、署名が記録の内容と合わない、署名者が分からない場合に検査を失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:18"
+    note: 監査エージェントの署名で作成者と確認者の別を確かめ、機械で検査する旨の指示
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:25"
+    note: 署名して commit し、署名を記録する旨の指示
+acceptanceCriteria:
+  - id: FR-022-01
+    description: 署名の後に記録の内容を書き換えて検査を実行すると、検査は失敗する。
+    verificationMethod: test
+  - id: FR-022-02
+    description: 署名の無いフィンガープリントの記録が在る場合、検査は失敗する。
+    verificationMethod: test
+---
+id: FR-023
+level: L1
+name: 作る・確かめる・監査するなどの役割を、エージェントで分けて組めるようにし、分けた形が守られたかを検査する
+description: 作成・確認・監査などの役割と、各役割を担うエージェントを定義でき、各役割をエージェントに割り当てて動かすための仕組みを提供する。検証済みの記録ごとに、定義した役割の署名がそろっている事を検査し、欠けた役割が在れば失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00 時 20 分台"
+    note: 認証は不要とし、エージェントで組める体制はエージェントで組む仕組みにする旨の指示。体制の定義と、体制が守られた事の検査の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00 時 20 分台"
+    note: 同じ指示。体制を組む手段を提供する事の根拠
+notes: FR-023（役割の定義と遵守の検査）と FR-024（体制を組む仕組みの提供）をまとめた。
+acceptanceCriteria:
+  - id: FR-023-01
+    description: 作成と監査の 2 役割を定義し、監査の役割の署名が無い記録が在る状態で検査を実行すると、検査は失敗し、欠けた役割を報告する。
+    verificationMethod: test
+  - id: FR-023-02
+    description: 提供された仕組みに従い、作成のエージェントと監査のエージェントを別に動かすと、監査のエージェントの署名付きの監査結果が記録される。
+    verificationMethod: demo
+---
+id: FR-026
+level: L1
+name: speckeeper 自身が何を検証するかの要求・仕様を、自身の SSOT に書く
+description: speckeeper が何を検証するかの要求・仕様を、speckeeper 自身の SSOT として保持し、speckeeper 自身の検査の対象にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:32"
+    note: 何を検証するかの要求・仕様を、speckeeper 自身の SSOT にも書く旨の指示
+acceptanceCriteria:
+  - id: FR-026-01
+    description: speckeeper のリポで speckeeper の検査を実行すると、speckeeper の要求・仕様が読み込まれ、検査が成功する。
+    verificationMethod: test
+---
+id: FR-027
+level: L1
+name: speckeeper の README の全文を SSOT から embedoc で参照する
+description: speckeeper の README の全文を、SSOT の項目から embedoc で参照して生成し、手書きの記述を README に置かない。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:32"
+    note: speckeeper の README も SSOT から embedoc で全部を参照する旨の指示。README の全部の記述を対象と読む
+notes: FR-028（README の要求・仕様の部分だけを参照で書く案）を落とし、全文を対象とした。
+acceptanceCriteria:
+  - id: FR-027-01
+    description: README の全部の段落が embedoc の参照で生成されており、embedoc の照合で差分が無い事を確認する。
+    verificationMethod: inspection
+---
+id: FR-029
+level: L1
+name: 依頼者が指示した要求と、導出した設計を、種別と置き場の両方で分ける
+description: 依頼者が指示した要求と、要求や実装から導出した設計を、SSOT の中で別の種別として持ち、かつ別の置き場（別の file または別の領域）に分けて保持する。要求の種別の項目には依頼者の指示を根拠に持つ事を必須にする。根拠に依頼者の指示を持たない項目を要求の種別に置いた場合と、片方の置き場にもう片方の種別の項目が在る場合に、検査を失敗にする。
+type: functional
+priority: must
+confirmation: unconfirmed
+basis:
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:42"
+    note: 指示された要求と、要求や実装から導出した設計を明確に分ける旨の指示。種別と根拠で分ける事の根拠
+  - kind: decision
+    ref: "依頼者の指示 2026-12-26 00:42"
+    note: 同じ指示。置き場で分ける事の根拠
+notes: FR-029（種別での区別）と FR-030（置き場での分離）をまとめた。
+acceptanceCriteria:
+  - id: FR-029-01
+    description: 根拠に依頼者の指示が無い項目を要求の種別で書くと、検査は失敗し、その項目の ID を報告する。
+    verificationMethod: test
+  - id: FR-029-02
+    description: 設計の種別の項目は、要求の種別の項目と区別して一覧できる。
+    verificationMethod: test
+  - id: FR-029-03
+    description: 要求の置き場に設計の種別の項目を書くと、検査は失敗する。
+    verificationMethod: test

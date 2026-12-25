@@ -127,14 +127,15 @@ If a speckeeper-managed node has no artifact class assigned, scaffold derives a 
 
 ### 4.3 External Node Classes
 
-Classes assigned to external (non-speckeeper) nodes determine the checker factory used when `implements` or `verifiedBy` edges point to them.
+Classes on external (non-speckeeper) nodes describe the external artifact in the diagram. scaffold generates no checker from them: which external SSOT `speckeeper check` reads is declared under `sources` in `speckeeper.config.ts` (see [Source configuration](../README.md#source-configuration)).
 
-| External Class | Checker Factory |
-|----------------|-----------------|
-| `openapi` | `externalOpenAPIChecker` |
-| `sqlschema` | `externalSqlSchemaChecker` |
-| `test` | `testChecker` |
-| (no class) | Generic checker stub |
+The one class scaffold reads on an external node is a test class: a node with the class `test`, `unit-test`, `integration-test`, `e2e-test` or any class that contains `test` is a test node for the `verifiedBy` check of §8.
+
+| External Class | Matching entry under `sources` |
+|----------------|--------------------------------|
+| `openapi` | `{ type: 'openapi', paths: [...], relation: 'implements' }` |
+| `sqlschema` | `{ type: 'ddl', paths: [...], relation: 'implements' }` |
+| `test` | `{ type: 'annotation', paths: [...], relation: 'verifiedBy' }` |
 
 ```
 class API openapi
@@ -192,8 +193,8 @@ Edges **between non-managed nodes only** may use any free-form label text.
 
 | Label | Arrow | Description |
 |-------|-------|-------------|
-| `implements` | `-->` | Spec implemented as external artifact. Checker factory selected by the target node's class |
-| `verifiedBy` | `-->` | Spec verified by external test code. Checker factory selected by the target node's class |
+| `implements` | `-->` | Spec implemented as external artifact. `speckeeper check` scans it through a matching entry under `sources` (§7) |
+| `verifiedBy` | `-->` | Spec verified by external test code. `speckeeper check` scans it through a matching entry under `sources` (§7) |
 
 **Category C: External (no checker generated)**
 
@@ -226,18 +227,16 @@ For edges involving speckeeper-managed nodes, labels with modifiers are normaliz
 
 ## 7. Checker Binding
 
-When scaffold detects `implements` or `verifiedBy` edges from speckeeper-managed nodes to external nodes, it emits **checker binding guidance as comments** in the generated model file. No separate `_checkers/` directory is generated.
+When scaffold detects `implements` or `verifiedBy` edges from speckeeper-managed nodes to external nodes, it emits **checker binding guidance as a comment** in the generated model file: the edges of the model, and a reminder to declare a matching entry under `sources` in `speckeeper.config.ts` — its `type`, `paths` and `relation` — so that `speckeeper check` scans that external SSOT for the model's spec IDs. No separate `_checkers/` directory is generated, and no checker code is generated.
 
-The checker factory is selected based on the external node's class (see Section 4.3):
+The check of each source is the global scan of `speckeeper check` (see [External SSOT Validation (check)](../README.md#external-ssot-validation-check)):
 
-| Edge | Target Class | Checker Factory | Validation Levels |
-|------|--------------|-----------------|-------------------|
-| `implements` | `openapi` | `externalOpenAPIChecker` | Existence (operationId, path, schema, x-spec-id), Structural (HTTP method), Type (parameter/response property types) |
-| `implements` | `sqlschema` | `externalSqlSchemaChecker` | Existence (table name), Structural (column names), Type (column type containment) |
-| `verifiedBy` | `test` | `testChecker` | Existence (test file + spec ID reference in describe/it/test blocks) |
-| `implements` / `verifiedBy` | (unknown) | Generic checker stub | N/A |
-
-Users activate the binding by importing the factory from `speckeeper/dsl` and assigning it to the model's `externalChecker` property.
+| Edge | Target | Entry under `sources` | What the check validates |
+|------|--------|-----------------------|--------------------------|
+| `implements` | OpenAPI document | `type: 'openapi'` | Existence (operationId, path segment, schema name, `x-spec-id`); with the model's `deepValidation`, structural (HTTP method) and type (parameter and response property types) |
+| `implements` | DDL | `type: 'ddl'` | Existence (table name); with the model's `deepValidation`, structural (column names) and type (column type containment) |
+| `verifiedBy` | Test code | `type: 'annotation'` | Existence (`@verifies` annotations in the test files) |
+| `implements` / `verifiedBy` | Other artifact | A custom `type` with a `scanner` plugin | What the scanner finds |
 
 ---
 
@@ -251,6 +250,7 @@ At execution time, scaffold validates the mermaid diagram's consistency and emit
 | Arrow direction mismatch | warning | `relatedTo` written with `-->`, or `refines` etc. written with `<-->` |
 | `implements` between speckeeper nodes | warning | `implements` used between speckeeper → speckeeper (recommend `refines` etc.) |
 | `verifiedBy` between speckeeper nodes | warning | `verifiedBy` used between speckeeper → speckeeper (should target external test nodes) |
+| `verifiedBy` target is not a test node | warning | The target of `verifiedBy` has no test class (§4.3), its ID is none of `UT`, `IT`, `DUT`, `E2ET` and does not contain `TEST`, and its label does not contain `test` |
 | No speckeeper-managed node declaration | error | No `class ... speckeeper` line exists |
 
 Edges between non-managed nodes are not validated.
@@ -331,11 +331,11 @@ From this diagram, scaffold generates the following:
 
 **_models/**
 - `term.ts` — TERM (level: L0)
-- `entity.ts` — CDM, LDM (levels: L0, L2)
+- `entity.ts` — CDM, LDM (levels: L0, L2). Contains the checker binding comment for `implements → DDL`
 - `system-requirement.ts` — SR (level: L1)
-- `requirement.ts` — FR, NFR (level: L1). Contains checker binding comments for `implements → openapi` (via UC) and `verifiedBy → test` (UT)
-- `use-case.ts` — UC (level: L1). Contains checker binding comments for `implements → openapi` (API)
-- `acceptance-test.ts` — AT (level: L2). Contains checker binding comments for `verifiedBy → test` (E2ET)
+- `requirement.ts` — FR, NFR (level: L1). Contains the checker binding comment for `verifiedBy → UT (Unit Test)`
+- `use-case.ts` — UC (level: L1). Contains the checker binding comment for `implements → API (API Spec)`
+- `acceptance-test.ts` — AT (level: L2). Contains the checker binding comment for `verifiedBy → E2ET (E2E Test)`
 - `index.ts`
 
 **Spec data files:**

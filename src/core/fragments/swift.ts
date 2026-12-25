@@ -13,7 +13,7 @@
  * declarations; imports are not fragments; the other outermost items are statements, and consecutive statements without a blank line
  * between them are one statement. The func, init, deinit and subscript of a type or extension are methods named `Owner.name` (a nested type
  * gives `Outer.Inner.name`). In a test file the tests are the `func test…` of a class that inherits XCTestCase (and of the extensions of
- * such a class in the file), named `Class.testName`, and the functions with a `@Test` attribute.
+ * such a class in the file), named `Class.testName`, and the functions with a `@Test` attribute; the other fragments are its helpers.
  */
 import { leadingComments, lineIndex, pushStatement, sourceComment, type LeadingPiece } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
@@ -486,15 +486,19 @@ function scanSwift(src: string, test: boolean): Fragment[] {
   }
   while (containers.length > 0) finish(containers.pop()!);
 
-  const fragments = test
-    ? candidates
-        .filter(({ funcName, container, testAttribute }) => {
-          if (testAttribute) return true;
-          const xctest = container.xctest || (container.extension && xctestClasses.has(container.owner));
-          return xctest && funcName.startsWith('test');
-        })
-        .map(({ fragment }) => ({ ...fragment, kind: 'test' as const }))
-    : out;
+  // In a test file the tests are the candidates that are tests; the other fragments are its helpers
+  const tests = new Set(
+    test
+      ? candidates
+          .filter(({ funcName, container, testAttribute }) => {
+            if (testAttribute) return true;
+            const xctest = container.xctest || (container.extension && xctestClasses.has(container.owner));
+            return xctest && funcName.startsWith('test');
+          })
+          .map(({ fragment }) => fragment)
+      : [],
+  );
+  const fragments = tests.size === 0 ? out : out.map((fragment) => (tests.has(fragment) ? { ...fragment, kind: 'test' as const } : fragment));
   return fragments.sort((a, b) => a.line - b.line);
 }
 

@@ -4,6 +4,7 @@
  */
 import { relative, resolve, sep } from 'node:path';
 import { globSync } from '../utils/glob.js';
+import { settingErrors, type SettingShape } from '../utils/setting-shape.js';
 import { readTestReport, summarizeTestReport, type TestReport } from './dsl/test-verification.js';
 import { fragmentScanners } from './fragments/index.js';
 import type { FragmentLanguage } from './fragments/types.js';
@@ -24,18 +25,17 @@ export interface FragmentGlobs {
 }
 
 /**
- * Globs of the files of a role: of `files`, files without declarations (YAML, plist, Dockerfile, CI workflows), each one fragment whose head
- * comments name the IDs (`# @implements <ID>`); of `testSupport` and `testData`, the files of those roles
+ * A line of a role of files (`files`, `generated`, `vendored`, `testSupport`, `testData`): the globs of its files and the IDs of the SSOT
+ * Instances that they belong to. Every fragment of a file that the line selects belongs to its IDs: of `files`, files without declarations
+ * (YAML, plist, Dockerfile, CI workflows), each one fragment, which the head comments may tie to more IDs (`# @implements <ID>`); of
+ * `generated`, the specification or decision that generates the files; of `vendored`, the external item that they were taken from; of
+ * `testSupport`, the item that its test tools serve (its tests name what they verify with `@verifies`, as every test does); of `testData`,
+ * the item whose tests read the files.
  */
-export interface WholeFileGlobs {
+export interface ItemFileGlobs {
   files: string[];
-}
-
-/** Globs of files that are tied, file by file, to the ID of an SSOT Instance */
-export interface BoundFileGlobs {
-  files: string[];
-  /** The ID of the Instance: the specification or decision that generates the files, or the external item that they were taken from */
-  by: string;
+  /** The IDs of the Instances (at least one) */
+  items: string[];
 }
 
 /** A test result file with the test files that it covers */
@@ -71,21 +71,21 @@ export interface SsotSettings {
    */
   fragments?: FragmentGlobs[];
   /** Files without declarations counted as one fragment each (not files of a fragment language) */
-  files?: WholeFileGlobs[];
+  files?: ItemFileGlobs[];
   /**
    * Generated files: each has the mark of a generated file (`generated` and `do not edit` on one of its first 10 lines), is an output of
    * `generate` of ssot.config.yaml, or is listed with its sha256 in the registry of the output of `ssot-contracts compile-behaviors`
    */
-  generated?: BoundFileGlobs[];
-  /** Files taken from outside, tied to the ID of the external item */
-  vendored?: BoundFileGlobs[];
+  generated?: ItemFileGlobs[];
+  /** Files taken from outside */
+  vendored?: ItemFileGlobs[];
   /**
-   * Test files that verify no requirement and no design item (a benchmark tool, a test of the environment): their tests are read fragment
-   * by fragment and counted, and need no `@verifies`
+   * Test files of the test tools (a benchmark tool, a test of the environment): their tests are read fragment by fragment and need `@verifies`
+   * as the tests of `fragments` do; what is no test unit (a function or a preparation of the tools) belongs to the IDs of the line
    */
-  testSupport?: WholeFileGlobs[];
-  /** Files that the tests read (the expected outputs), which cannot hold an annotation at their heads: counted, and need no annotation */
-  testData?: WholeFileGlobs[];
+  testSupport?: ItemFileGlobs[];
+  /** Files that the tests read (the expected outputs), which cannot hold an annotation at their heads */
+  testData?: ItemFileGlobs[];
   /**
    * An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the decision that it names, or the
    * design item that the decision refines) satisfies a requirement. Without it, a fragment that reaches a design item that satisfies no
@@ -122,26 +122,18 @@ export interface CoverageSettings {
    * (`{ ts: ['ts', 'typescript-typed'], go: 'go', rust: ['cargo build'] }`; `ts` is not a word of `tsx`)
    */
   languageNames?: Partial<Record<FragmentLanguage, string | string[]>>;
+  /**
+   * The coverage of the acceptance criteria verified by test, which is a check apart from the coverage of the items: `error` (the default)
+   * fails a criterion without a test in a language of its item; `count` only counts them. With either, the line of each kind of item counts
+   * the items that are covered and still have criteria without a test.
+   */
+  criteria?: 'error' | 'count';
 }
-
-/**
- * The form of a field of the settings, as the speckeeper config (YAML, JSON, TypeScript or JavaScript) holds it: a string, a boolean, a list,
- * one of some strings, one of some forms, or an object of known fields (`fields`, with those it has to have) or of known keys (`keys`, each
- * with the form `value`). A field whose value is `undefined` is not there.
- */
-type SettingShape =
-  | 'string'
-  | 'boolean'
-  | { list: SettingShape }
-  | { in: readonly string[] }
-  | { oneOf: readonly SettingShape[] }
-  | { fields: Readonly<Record<string, SettingShape>>; required?: readonly string[] }
-  | { keys: readonly string[]; value: SettingShape };
 
 const FRAGMENT_LANGUAGES = Object.keys(fragmentScanners);
 const GLOBS: SettingShape = { list: 'string' };
-const FILES: SettingShape = { fields: { files: GLOBS } satisfies Record<keyof WholeFileGlobs, SettingShape>, required: ['files'] };
-const BOUND_FILES: SettingShape ={ fields: { files: GLOBS, by: 'string' } satisfies Record<keyof BoundFileGlobs, SettingShape>, required: ['files', 'by'] };
+/** The one form of a line of the roles of files: its globs and the IDs that its files belong to */
+const ITEM_FILES: SettingShape = { fields: { files: GLOBS, items: GLOBS } satisfies Record<keyof ItemFileGlobs, SettingShape>, required: ['files', 'items'] };
 
 /** The form of `ssot`: each field of `SsotSettings` */
 const SETTINGS_SHAPE: SettingShape = {
@@ -149,18 +141,22 @@ const SETTINGS_SHAPE: SettingShape = {
     root: 'string',
     results: { list: { oneOf: ['string', { fields: { file: 'string', tests: GLOBS } satisfies Record<keyof TestResultFiles, SettingShape>, required: ['file', 'tests'] }] } },
     fragments: { list: { fields: { sources: GLOBS, tests: GLOBS, targets: { list: { in: FRAGMENT_LANGUAGES } } } satisfies Record<keyof FragmentGlobs, SettingShape> } },
-    files: { list: FILES },
-    generated: { list: BOUND_FILES },
-    vendored: { list: BOUND_FILES },
-    testSupport: { list: FILES },
-    testData: { list: FILES },
+    files: { list: ITEM_FILES },
+    generated: { list: ITEM_FILES },
+    vendored: { list: ITEM_FILES },
+    testSupport: { list: ITEM_FILES },
+    testData: { list: ITEM_FILES },
     requireRequirementTrace: 'boolean',
     values: 'boolean',
     docs: GLOBS,
     requireUsecase: 'boolean',
     // the value of `mode` is checked by the coverage (`ssot-coverage.ts`)
     coverage: {
-      fields: { mode: 'string', languageNames: { keys: FRAGMENT_LANGUAGES, value: { oneOf: ['string', { list: 'string' }] } } } satisfies Record<keyof CoverageSettings, SettingShape>,
+      fields: {
+        mode: 'string',
+        languageNames: { keys: FRAGMENT_LANGUAGES, value: { oneOf: ['string', { list: 'string' }] } },
+        criteria: { in: ['error', 'count'] },
+      } satisfies Record<keyof CoverageSettings, SettingShape>,
       required: ['mode'],
     },
   } satisfies Record<keyof SsotSettings, SettingShape>,
@@ -171,35 +167,7 @@ const SETTINGS_SHAPE: SettingShape = {
  * another form than the field takes. The same for every kind of config file, as each is read into the same value.
  */
 export function ssotSettingsErrors(settings: unknown): string[] {
-  return shapeErrors(settings, SETTINGS_SHAPE, 'ssot');
-}
-
-/** The errors of `value` for the form `shape`, at the path `at` */
-function shapeErrors(value: unknown, shape: SettingShape, at: string): string[] {
-  const wrong = [`${at} is ${JSON.stringify(value) ?? String(value)}: write ${shapeLabel(shape)}`];
-  if (shape === 'string' || shape === 'boolean') return typeof value === shape ? [] : wrong;
-  if ('in' in shape) return typeof value === 'string' && shape.in.includes(value) ? [] : wrong;
-  if ('oneOf' in shape) return shape.oneOf.some((form) => shapeErrors(value, form, at).length === 0) ? [] : wrong;
-  if ('list' in shape) return Array.isArray(value) ? value.flatMap((item, index) => shapeErrors(item, shape.list, `${at}[${index}]`)) : wrong;
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return wrong;
-  const fields = 'fields' in shape ? shape.fields : Object.fromEntries(shape.keys.map((key) => [key, shape.value]));
-  const given = value as Record<string, unknown>;
-  return [
-    ...Object.entries(given).flatMap(([name, field]) => {
-      if (!Object.hasOwn(fields, name)) return [`${at} has the field "${name}", which is not known (the fields: ${Object.keys(fields).join(', ')})`];
-      return field === undefined ? [] : shapeErrors(field, fields[name]!, `${at}.${name}`);
-    }),
-    ...('fields' in shape ? (shape.required ?? []) : []).filter((name) => given[name] === undefined).map((name) => `${at} has no field "${name}"`),
-  ];
-}
-
-function shapeLabel(shape: SettingShape): string {
-  if (shape === 'string') return 'a string';
-  if (shape === 'boolean') return 'true or false';
-  if ('list' in shape) return 'a list';
-  if ('in' in shape) return `one of ${shape.in.join(', ')}`;
-  if ('oneOf' in shape) return shape.oneOf.map(shapeLabel).join(' or ');
-  return 'an object';
+  return settingErrors(settings, SETTINGS_SHAPE, 'ssot');
 }
 
 export interface SsotRequirement {
@@ -252,6 +220,16 @@ export interface SsotSpecs {
   criteria: Map<string, string>;
   /** Each ID of `ids` and of the acceptance criteria, with the Instances that hold it (more than one when two Instances share the ID) */
   owners: Map<string, IdOwner[]>;
+  /** The fields of ssot.config.yaml that the check reads besides the Instances, read once with them */
+  config: SsotConfigFields;
+}
+
+/** The fields of ssot.config.yaml that the check reads: the folders of the Contracts, the outputs of generate and the bindings of the Instances */
+export interface SsotConfigFields {
+  contracts?: string[];
+  generate?: { renderer: string; output: string }[];
+  /** The Contract of each binding (`<id>@<version>`) */
+  instances?: { contract?: string }[];
 }
 
 /** An Instance that holds an ID: as its own ID, or as the ID of one of its acceptance criteria */
@@ -301,8 +279,11 @@ export async function loadSsotSpecs(rootDir: string, settings: SsotSettings): Pr
   if (errors.length > 0) throw new Error(`The settings of ssot are not valid:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
   const { directorySource, loadInstances } = await import('ssot-contracts');
   const ssotRoot = ssotRootOf(rootDir, settings);
-  const instances = loadInstances(directorySource(ssotRoot));
-  const specs: SsotSpecs = { ids: [], requirements: [], entries: [], files: [], items: new Map(), criteria: new Map(), owners: new Map() };
+  const source = directorySource(ssotRoot);
+  const instances = loadInstances(source);
+  // the configuration that loadInstances read: a valid one, or it threw
+  const config = (source.readDocuments('ssot.config.yaml')[0] ?? {}) as SsotConfigFields;
+  const specs: SsotSpecs = { ids: [], requirements: [], entries: [], files: [], items: new Map(), criteria: new Map(), owners: new Map(), config };
   const byModel = new Map<string, unknown[]>();
   const files = new Set<string>();
   const own = (id: string, owner: IdOwner): void => void specs.owners.set(id, [...(specs.owners.get(id) ?? []), owner]);
@@ -395,16 +376,27 @@ export function checkSsotSpecs(
   settings: SsotSettings,
   inventory?: SsotInventory,
 ): { issues: SsotIssue[]; summary: string } {
-  const unknown = [...new Map([...scanned, ...(inventory?.unknown ?? [])].map((found) => [`${found.id} ${found.location}`, found])).values()];
+  // the documents of docs, read once for the check of the documents and the coverage; the IDs of their implementation marks are annotations
+  const documents = settings.docs === undefined ? undefined : readDocuments(rootDir, settings);
+  const known = new Set(idsOf(specs));
+  const marked = (documents?.documents ?? []).flatMap(({ path, marks }) =>
+    marks.flatMap(({ line, ids }) => ids.filter((id) => !known.has(id)).map((id) => ({ id, location: `${path}:${line}` }))),
+  );
+  const unknown = [...new Map([...scanned, ...(inventory?.unknown ?? []), ...marked].map((found) => [`${found.id} ${found.location}`, found])).values()];
   const issues: SsotIssue[] = unknown.map(({ id, location }) => ({
     severity: 'error' as const,
     message: `Annotation names the unknown ID "${id}" (${location})`,
     specId: id,
   }));
+  // The IDs that two Instances share, or an Instance and an acceptance criterion: a reference to the ID would name both
+  const ssotRoot = ssotRootOf(rootDir, settings);
+  for (const [id, owners] of specs.owners) {
+    if (owners.length < 2) continue;
+    const held = owners.map((o) => `${o.contract}${o.criterion ? ' (acceptance criterion)' : ''} in ${projectPath(rootDir, resolve(ssotRoot, o.location))}`);
+    issues.push({ severity: 'error', message: `The ID "${id}" is held by ${owners.length} items: ${held.join('; ')}`, specId: id });
+  }
   issues.push(...(inventory?.issues ?? []));
   const resultFiles = readResultFiles(rootDir, settings);
-  // the documents of docs, read once for the check of the documents and the coverage
-  const documents = settings.docs === undefined ? undefined : readDocuments(rootDir, settings);
   issues.push(...(documents?.issues ?? []));
   const coverage = takesCoverage(settings) ? checkSsotCoverage(specs, rootDir, settings, inventory, documents?.documents, resultFiles.files) : undefined;
   issues.push(...(coverage?.issues ?? []));
@@ -464,7 +456,8 @@ function requirementsReached(specs: SsotSpecs, inventory: SsotInventory): { impl
   for (const source of inventory.scanned) {
     for (const fragment of source.fragments) {
       if (fragment.kind !== 'test') {
-        reach(implemented, fragment.implements);
+        // a helper of the tests implements nothing
+        if (!source.test) reach(implemented, fragment.implements);
         continue;
       }
       // an acceptance criterion stands for the Instance that holds it

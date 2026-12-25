@@ -26,8 +26,9 @@ export interface Fragment {
 export interface FragmentScanner {
   language: FragmentLanguage;
   /**
-   * The fragments of one file. `test` is true when a tests glob selected the file. A scanner whose language marks tests itself
-   * (Rust `#[test]` and `#[cfg(test)]`) decides by the marks and not by `test`. `path` is the path of the file, for a scanner whose parse
+   * The fragments of one file. `test` is true when a tests glob selected the file: its test units are `test`, and its other fragments (the helpers
+   * of its tests) are read as in any file. A scanner whose language marks tests itself
+   * (Rust `#[test]` and `#[cfg(test)]`) also tells them apart by the marks in a file of no tests glob. `path` is the path of the file, for a scanner whose parse
    * depends on it (TypeScript: JSX or not).
    */
   scan(content: string, options: { test: boolean; path?: string }): Fragment[];

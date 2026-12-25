@@ -229,16 +229,20 @@ describe('test files', () => {
     'expect(fixture()).toBe(1);',
   );
 
-  it('returns only the outermost describe, it and test calls, chains included, named by their first argument', () => {
+  it('returns the outermost describe, it and test calls as tests, chains included, named by their first argument, and the other fragments as helpers', () => {
     expect(shapes(content, { test: true })).toEqual([
+      { kind: 'declaration', name: 'fixture', line: 3, endLine: 3 },
+      { kind: 'declaration', name: 'helper', line: 4, endLine: 4 },
+      { kind: 'statement', name: '<statement>', line: 5, endLine: 5 },
       { kind: 'test', name: 'store', line: 8, endLine: 10 },
       { kind: 'test', name: 'skipped', line: 11, endLine: 11 },
       { kind: 'test', name: 'each %i', line: 12, endLine: 12 },
       { kind: 'test', name: 'table $a', line: 13, endLine: 16 },
       { kind: 'test', name: 'template', line: 17, endLine: 17 },
       { kind: 'test', name: 'Store.name', line: 18, endLine: 18 },
+      { kind: 'statement', name: '<statement>', line: 19, endLine: 19 },
     ]);
-    expect(scan(content, { test: true })[0]!.leadingComments).toEqual([{ line: 7, text: '@verifies X', style: 'line' }]);
+    expect(scan(content, { test: true }).find((f) => f.kind === 'test')!.leadingComments).toEqual([{ line: 7, text: '@verifies X', style: 'line' }]);
   });
 
   it('reads the same calls in a file that is not a test file as statements, and its helpers as declarations', () => {

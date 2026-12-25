@@ -15,6 +15,14 @@ areas:
   - { id: CONVERSION, group: functional }
   - { id: REVIEW, group: functional }
   - { id: SSOT, group: functional }
+  - { id: TYPE, group: functional }
+  - { id: TRACE, group: functional }
+  - { id: FRAG, group: functional }
+  - { id: COVER, group: functional }
+  - { id: VALUE, group: functional }
+  - { id: DOCS, group: functional }
+  - { id: ROLE, group: functional }
+  - { id: CONFIG, group: functional }
   - { id: PERFORMANCE, group: nonfunctional, chapter: Execution Time }
   - { id: PORTABILITY, group: nonfunctional, chapter: Portability }
   - { id: EXTENSIBILITY, group: nonfunctional, chapter: Modifiability (Extensibility) }

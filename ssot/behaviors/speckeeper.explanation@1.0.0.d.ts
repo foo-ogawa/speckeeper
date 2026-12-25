@@ -13,7 +13,6 @@ export interface TraceItem {
   values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
   rationale?: string;
   dependsOnTargets?: string[];
-  [key: string]: WireValue | undefined;
 }
 export interface Requirement {
   id: string;
@@ -44,7 +43,6 @@ export interface Requirement {
   notes?: string;
   examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
   seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface DesignItem {
   id: string;
@@ -59,7 +57,6 @@ export interface DesignItem {
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
   acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Decision {
   id: string;
@@ -72,7 +69,6 @@ export interface Decision {
   refinesTargets: string[];
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
-  [key: string]: WireValue | undefined;
 }
 export interface External {
   id: string;
@@ -80,7 +76,6 @@ export interface External {
   statement: string;
   source: string;
   version: string;
-  [key: string]: WireValue;
 }
 export interface UseCase {
   id: string;
@@ -108,7 +103,6 @@ export interface UseCase {
   mainFlow: { stepNumber: Float; type: string; description: string; actorId?: string; screenId?: string; notes?: string; condition?: string; errorCaseId?: string; includedUseCaseId?: string; extensionPoint?: string; [key: string]: WireValue | undefined; }[];
   alternativeFlows?: { id: string; name: string; branchPoint: Float; condition: string; rejoinsAt?: Float; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
   exceptions?: { id: string; trigger: string; description: string; errorCaseId?: string; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Term {
   id: string;
@@ -139,7 +133,6 @@ export interface Term {
   deprecatedAlternative?: string;
   tags?: string[];
   children?: { term: string; englishTerm?: string; definition: string; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
 }
 export interface Explanation {
   id: string;
@@ -151,7 +144,6 @@ export interface Explanation {
   dependsOnTargets?: string[];
   text: string;
   describesTargets: string[];
-  [key: string]: WireValue | undefined;
 }
 export declare class Explanation {
   private constructor();

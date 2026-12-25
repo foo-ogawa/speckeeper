@@ -171,7 +171,7 @@ describe('leading comments', () => {
 });
 
 describe('tests', () => {
-  it('returns only the bats @test blocks of a bats file, named by their titles', () => {
+  it('returns the bats @test blocks of a bats file as tests, named by their titles, and its other fragments as its helpers', () => {
     const content = source(
       '#!/usr/bin/env bats',
       'setup() { cd "$BATS_TEST_DIRNAME"; }',
@@ -186,17 +186,22 @@ describe('tests', () => {
       '}',
     );
     expect(shapes(content, true)).toEqual([
+      { kind: 'declaration', name: 'setup', line: 2, endLine: 2 },
+      { kind: 'declaration', name: 'test_helper', line: 3, endLine: 3 },
       { kind: 'test', name: 'adds two numbers', line: 5, endLine: 8 },
       { kind: 'test', name: 'rejects } in input', line: 9, endLine: 11 },
     ]);
-    expect(shellScanner.scan(content, { test: true })[0].leadingComments).toEqual([{ line: 4, text: '@verifies X-1', style: 'line' }]);
+    expect(shellScanner.scan(content, { test: true }).find((f) => f.kind === 'test')!.leadingComments).toEqual([{ line: 4, text: '@verifies X-1', style: 'line' }]);
   });
 
-  it('returns the outermost test_* functions of a test file without @test blocks, and nothing else', () => {
+  it('returns the outermost test_* functions of a test file without @test blocks as tests, and its other fragments as its helpers', () => {
     const content = source('helper() { :; }', 'test_adds() { helper; }', 'function test_rejects { :; }', 'run_all() { test_adds; }', 'run_all');
     expect(shapes(content, true)).toEqual([
+      { kind: 'declaration', name: 'helper', line: 1, endLine: 1 },
       { kind: 'test', name: 'test_adds', line: 2, endLine: 2 },
       { kind: 'test', name: 'test_rejects', line: 3, endLine: 3 },
+      { kind: 'declaration', name: 'run_all', line: 4, endLine: 4 },
+      { kind: 'statement', name: '<statement>', line: 5, endLine: 5 },
     ]);
     // negative control: the same file outside the tests is declarations and a statement
     expect(shapes(content, false).map((f) => f.kind)).toEqual(['declaration', 'declaration', 'declaration', 'declaration', 'statement']);

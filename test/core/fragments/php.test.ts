@@ -248,7 +248,7 @@ describe('?> and HTML', () => {
 });
 
 describe('tests', () => {
-  it('returns only the test methods of a class that extends a TestCase in a test file', () => {
+  it('returns the test methods of a class that extends a TestCase as tests in a test file, and its other fragments as its helpers', () => {
     const content = source(
       '<?php',
       'use PHPUnit\\Framework\\TestCase;',
@@ -264,12 +264,16 @@ describe('tests', () => {
       'class StoreTest extends \\PHPUnit\\Framework\\TestCase { public function testFind() {} }',
       'class Plain { public function testNothing() {} }',
     );
-    expect(shapes(content, true)).toEqual([
+    expect(shapes(content, true).filter((f) => f.kind === 'test')).toEqual([
       { kind: 'test', name: 'CartTest.testTotal', line: 8, endLine: 8 },
       { kind: 'test', name: 'CartTest.addsItems', line: 9, endLine: 10 },
       { kind: 'test', name: 'StoreTest.testFind', line: 12, endLine: 12 },
     ]);
-    expect(comments(content, true)[0]!.leadingComments).toEqual([{ line: 7, text: '@verifies A-1', style: 'line' }]);
+    // the helpers are the fragments of the same file outside the tests, read as in any file
+    const tests = shapes(content, true).filter((f) => f.kind === 'test');
+    expect(shapes(content, true).filter((f) => f.kind !== 'test')).toEqual(shapes(content).filter((f) => !tests.some((t) => t.name === f.name && t.line === f.line && t.endLine === f.endLine)));
+    expect(tests.length).toBeLessThan(shapes(content, true).length);
+    expect(comments(content, true).find((f) => f.name === 'CartTest.testTotal')!.leadingComments).toEqual([{ line: 7, text: '@verifies A-1', style: 'line' }]);
     // negative control: the same file read as a source that is not a test file has no test fragments
     expect(shapes(content).filter((f) => f.kind === 'test')).toEqual([]);
   });

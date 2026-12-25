@@ -8,9 +8,11 @@ authority: |
   本文の欄（hasBody）は子が定めるため、親は抽象で Instance を持たない。
   appliesTo.languages は約束を実現する物の一覧（1 件以上。両方で実現する時は両方を書く。例 [ts, file]）。values の language も同じ値を取る。
   値の意味と列挙は language.schema.yaml の 1 か所で定める（ts・go などはその言語のソース、file は設定の files の役の file、doc は設定の docs の md）。
+  schema に宣言の無い欄は誤りである（additionalProperties: false。子の Contract が足した欄は宣言に入る）。
 schema:
   type: object
   required: [id, title]
+  additionalProperties: false
   properties:
     id: { type: string, minLength: 1 }
     title: { type: string, minLength: 1, pattern: "^[^\\r\\n]+$" }

@@ -69,18 +69,17 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
     const fragments: Fragment[] = [];
     const statements = file.statements;
 
-    if (options.test) {
-      for (const statement of statements) {
-        const title = testTitle(api, file, statement);
-        if (title !== undefined) fragments.push(fragmentOf(statement, statement, 'test', title));
-      }
-      return fragments;
-    }
-
     /** True while the last fragment is a run of statements that the next statement may go on */
     let run = false;
     for (let i = 0; i < statements.length; i++) {
       const statement = statements[i]!;
+      // In a test file an outermost test call is a test; the other fragments are its helpers
+      const title = options.test ? testTitle(api, file, statement) : undefined;
+      if (title !== undefined) {
+        run = false;
+        fragments.push(fragmentOf(statement, statement, 'test', title));
+        continue;
+      }
       const role = roleOf(api, statement);
       if (role === 'none') {
         run = false;

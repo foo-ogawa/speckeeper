@@ -202,9 +202,17 @@ describe('cScanner: tests', () => {
     'int main(void) { test_area(); return helper(); }', // 11
   ].join('\n');
 
-  it('returns only the outermost function definitions whose names begin with test_ in a test file', () => {
-    expect(units(source, true)).toEqual(['test test_area 6-8', 'test test_static 10-10']);
-    expect(scan(source, true)[0]!.leadingComments).toEqual([{ line: 5, text: '@verifies SPEC-1', style: 'line' }]);
+  it('returns the outermost function definitions whose names begin with test_ as tests in a test file, and its other fragments as its helpers', () => {
+    expect(units(source, true)).toEqual([
+      'declaration CHECK 2-2',
+      'declaration fixture_value 3-3',
+      'declaration helper 4-4',
+      'test test_area 6-8',
+      'declaration test_declared_only 9-9',
+      'test test_static 10-10',
+      'declaration main 11-11',
+    ]);
+    expect(scan(source, true).find((f) => f.kind === 'test')!.leadingComments).toEqual([{ line: 5, text: '@verifies SPEC-1', style: 'line' }]);
   });
 
   it('returns the same file as declarations when it is not a test file', () => {

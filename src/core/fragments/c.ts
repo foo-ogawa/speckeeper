@@ -5,7 +5,8 @@
  * Outermost function definitions, function declarations, struct, union and enum declarations, typedefs, global variables and `#define`
  * macros are declarations. `#include`, `#pragma`, the conditional lines and the include guard (`#ifndef X` `#define X` at the top of the
  * file) are not fragments; the items inside `#if` and `#ifdef` count as the items outside, and so do the items inside `extern "C" { … }`.
- * In a test file (`test: true`) the tests are the outermost function definitions whose names begin with `test_`, and nothing else is read.
+ * In a test file (`test: true`) the tests are the outermost function definitions whose names begin with `test_`; the other fragments are its
+ * helpers, read as in any file.
  */
 import {
   OPENING_BRACKETS, isDigit, isNamePart, isNameStart, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, type Lexed, type SourceComment,
@@ -292,7 +293,7 @@ export const cScanner: FragmentScanner = {
       const t = tokens[i]!;
       if (t.type === DIRECTIVE) {
         const { name, macro } = directiveParts(t.text);
-        if (name === 'define' && macro !== undefined && i !== guard && !options.test) {
+        if (name === 'define' && macro !== undefined && i !== guard) {
           fragments.push({ line: t.line, endLine: t.endLine, kind: 'declaration', name: macro, leadingComments: leading(i) });
         }
         i++;
@@ -364,13 +365,9 @@ export const cScanner: FragmentScanner = {
       const name = declarationName(start, body >= 0 ? body : end, aggregate);
       i = end + 1;
       if (end < start) continue;
-      if (options.test) {
-        if (body >= 0 && name.startsWith('test_')) {
-          fragments.push({ line: t.line, endLine: tokens[end]!.endLine, kind: 'test', name, leadingComments: leading(start) });
-        }
-        continue;
-      }
-      fragments.push({ line: t.line, endLine: tokens[end]!.endLine, kind: 'declaration', name, leadingComments: leading(start) });
+      // in a test file the tests are the function definitions named test_*; the other fragments are its helpers
+      const test = options.test && body >= 0 && name.startsWith('test_');
+      fragments.push({ line: t.line, endLine: tokens[end]!.endLine, kind: test ? 'test' : 'declaration', name, leadingComments: leading(start) });
     }
     return fragments;
   },

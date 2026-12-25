@@ -237,7 +237,7 @@ describe('lexing', () => {
 });
 
 describe('tests', () => {
-  it('returns only the outermost def test_* and the def test_* of a class Test* in a test file', () => {
+  it('returns the outermost def test_* and the def test_* of a class Test* as tests in a test file, and its other fragments as its helpers', () => {
     const content = source(
       'import pytest',
       'HELPER = 1',
@@ -255,12 +255,16 @@ describe('tests', () => {
       'class CartTests:',
       '    def test_hidden(self): pass',
     );
-    expect(shapes(content, true)).toEqual([
+    expect(shapes(content, true).filter((f) => f.kind === 'test')).toEqual([
       { kind: 'test', name: 'test_total', line: 6, endLine: 8 },
       { kind: 'test', name: 'test_fetch', line: 9, endLine: 9 },
       { kind: 'test', name: 'TestCart.test_add', line: 13, endLine: 13 },
     ]);
-    expect(comments(content, true)[0]!.leadingComments).toEqual([{ line: 5, text: '@verifies A-1', style: 'line' }]);
+    // the helpers are the fragments of the same file outside the tests, read as in any file
+    const tests = shapes(content, true).filter((f) => f.kind === 'test');
+    expect(shapes(content, true).filter((f) => f.kind !== 'test')).toEqual(shapes(content).filter((f) => !tests.some((t) => t.name === f.name && t.line === f.line && t.endLine === f.endLine)));
+    expect(shapes(content, true).map((f) => f.name)).toEqual(expect.arrayContaining(['HELPER', 'make', 'TestCart', 'TestCart.setup_method']));
+    expect(comments(content, true).find((f) => f.name === 'test_total')!.leadingComments).toEqual([{ line: 5, text: '@verifies A-1', style: 'line' }]);
     // negative control: the same file read as a source that is not a test file has no test fragments
     expect(shapes(content).filter((f) => f.kind === 'test')).toEqual([]);
   });

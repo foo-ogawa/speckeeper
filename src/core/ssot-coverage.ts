@@ -1,11 +1,13 @@
 /**
  * The coverage by language for `check` (`coverage` of `ssot`): each design item, decision and requirement has, in each language it applies to,
- * an implementation fragment and a test (in the mode `results`, a test whose results all passed), and each acceptance criterion whose
- * verification method is `test` has a test in each language of its item (the tests of the languages together). A test counts for the
- * languages of its glob, or for the language that its `@verifies(<language>)` names. In the mode `results`, the results of the files of
- * `results` are first tied to the test fragments. The languages `file` (a file of files, by the `@implements` of its head) and `doc` (a
- * document of docs, by its `ssot_text` markers and its `@implements` comments) ask for an implementation and no test; they are counted on
- * a line of their own.
+ * an implementation fragment and a test (in the mode `results`, a test whose results all passed); a test of an acceptance criterion of an item
+ * is a test of the item. A kind that no binding of ssot.config.yaml binds is counted as none and does not fail. Apart from the items, each
+ * acceptance criterion whose verification method is `test` has a test in each language of its item (the tests of the languages together):
+ * `criteria: error` (the default) fails a criterion without one, `count` only counts them; with either, the items that are covered and still
+ * have such criteria are counted with their IDs. A test counts for the languages of its glob, or for the language that its
+ * `@verifies(<language>)` names. In the mode `results`, the results of the files of `results` are first tied to the test fragments. The
+ * languages `file` (a file of files, by the IDs of its line and the `@implements` of its head) and `doc` (a document of docs, by its
+ * `ssot_text` markers and its implementation marks) ask for an implementation and no test; they are counted on a line of their own.
  *
  * It reads no source, no document and no test result file again (the fragments are the ones of the inventory, the documents and the result
  * files the ones that the check read), and the `go.mod` of each folder of Go tests once. It does not count by database.
@@ -14,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
 import { globMatcher } from '../utils/glob.js';
 import type { TestCaseResult } from './dsl/test-verification.js';
-import { annotationsIn, fragmentScanners, type AnnotatedFragment, type FragmentLanguage } from './fragments/index.js';
+import { fragmentScanners, type AnnotatedFragment, type FragmentLanguage } from './fragments/index.js';
 import { reachOfAll, type SsotInventory } from './ssot-inventory.js';
 import type { SsotDocument } from './ssot-rules.js';
 import {
@@ -25,6 +27,7 @@ import {
   type CoverageSettings,
   type ResultFile,
   type SsotIssue,
+  type SsotItem,
   type SsotSettings,
   type SsotSpecs,
 } from './ssot-specs.js';
@@ -95,6 +98,8 @@ export function checkSsotCoverage(
         units.push({ path: source.path, language: source.language, languages, targeted: source.targets !== undefined, fragment, results: [] });
         continue;
       }
+      // a helper of the tests (a fragment of a test file that is no test) is no implementation
+      if (source.test) continue;
       implementations++;
       for (const id of fragment.implements) for (const language of languages) add(implemented, id, language);
     }
@@ -102,10 +107,10 @@ export function checkSsotCoverage(
   for (const file of inventory?.generated ?? []) {
     if (file.language === undefined) continue;
     implementations++;
-    for (const by of file.by) add(implemented, by, file.language);
+    for (const id of file.items) add(implemented, id, file.language);
   }
-  // `file`: a file of files by the @implements of its head; `doc`: a document of docs by the Instances that its ssot_text markers write and by
-  // the @implements of its comments
+  // `file`: a file of files by the IDs of its line and the @implements of its head; `doc`: a document of docs by the Instances that its
+  // ssot_text markers write and by its implementation marks (`readDocuments`)
   for (const file of inventory?.wholeFiles ?? []) {
     implementations++;
     for (const id of file.implements) add(implemented, id, FILE);
@@ -113,7 +118,7 @@ export function checkSsotCoverage(
   for (const document of documents ?? []) {
     if (document.content === undefined) continue;
     implementations++;
-    for (const id of documentImplements(document)) add(implemented, id, DOC);
+    for (const id of document.implements) add(implemented, id, DOC);
   }
   if (implementations === 0) error('No implementation fragment was seen for the coverage');
   if (units.length === 0) error('No test fragment was seen for the coverage');
@@ -121,16 +126,22 @@ export function checkSsotCoverage(
   if (results) summary.push(tieResults(rootDir, resultFiles, units, error));
 
   // The languages in which each ID has a test, and has a passing one (the same in the mode markers): a test counts for an ID in the languages
-  // that its `@verifies(<language>)` names for the ID, or else in the languages of its glob
+  // that its `@verifies(<language>)` names for the ID, or else in the languages of its glob. A test of an acceptance criterion is a test of
+  // the item that holds the criterion too.
   const runs = languageRuns(coverage.languageNames);
   const verified = new Map<string, Set<string>>();
   const passing = new Map<string, Set<string>>();
   for (const unit of units) {
     const passes = results ? passesIn(unit, runs) : (): boolean => true;
     for (const id of unit.fragment.verifies) {
+      const holder = specs.criteria.get(id);
+      const named = holder === undefined ? [id] : [id, holder];
       for (const language of unit.fragment.verifiedIn.get(id) ?? unit.languages) {
-        add(verified, id, language);
-        if (passes(language)) add(passing, id, language);
+        const passed = passes(language);
+        for (const each of named) {
+          add(verified, each, language);
+          if (passed) add(passing, each, language);
+        }
       }
     }
   }
@@ -156,64 +167,77 @@ export function checkSsotCoverage(
     if (reach.kind !== 'requirement') continue;
     for (const requirement of reach.requirements) reaching.set(requirement, [...(reaching.get(requirement) ?? []), id]);
   }
-  // A requirement applies to the languages of the design items and decisions that reach it, and is covered through them
-  const requirementEntries = requirements.map(([id, item]) => {
+  // A requirement applies to the languages of the design items and decisions that reach it and to the languages of the fragments that implement
+  // it directly (`@implements` of the requirement), and is covered through them
+  const requirementEntries: Entry[] = requirements.map(([id, item]) => {
     const implementing = reaching.get(id) ?? [];
     return {
       id,
       testCriteria: item.testCriteria,
-      languages: [...new Set(implementing.flatMap((reached) => specs.items.get(reached)!.languages))],
-      gaps: (l: string) => itemGaps(implementing, [id, ...implementing], l),
+      languages: [...new Set([...implementing.flatMap((reached) => specs.items.get(reached)!.languages), ...(implemented.get(id) ?? [])])],
+      gaps: (l: string) => itemGaps([id, ...implementing], [id, ...implementing], l),
     };
   });
+  const ownEntry = ([id, item]: [string, SsotItem]): Entry => ({ id, testCriteria: item.testCriteria, languages: item.languages, gaps: (l) => itemGaps([id], [id], l) });
 
-  const kinds: Kind[] = [
-    {
-      label: 'design items',
-      singular: 'design item',
-      entries: designs.map(([id, item]) => ({ id, languages: item.languages, gaps: (l) => itemGaps([id], [id], l) })),
-    },
-    {
-      label: 'decisions',
-      singular: 'decision',
-      entries: decisions.map(([id, item]) => ({ id, languages: item.languages, gaps: (l) => itemGaps([id], [id], l) })),
-    },
-    { label: 'requirements', singular: 'requirement', entries: requirementEntries },
-  ];
-  const lines = kinds.flatMap((kind) => countKind(kind, error));
   // The acceptance criteria verified by test, each in the languages of fragments of its item: in each of them, a test that names it (the
-  // tests of the languages together, not one test in all of them). An item of `file` and `doc` only asks for a test of any language.
-  const criteria = [
-    ...requirementEntries.flatMap(({ testCriteria, languages }) => testCriteria.map((id) => ({ id, languages }))),
-    ...designs.flatMap(([, item]) => item.testCriteria.map((id) => ({ id, languages: item.languages }))),
-  ];
-  const unmetCriteria: string[] = [];
+  // tests of the languages together, not one test in all of them). An item of `file` and `doc` only asks for a test of any language. A check
+  // apart from the coverage of the items: `criteria: count` counts them and fails none.
+  const failsCriteria = (coverage.criteria ?? 'error') === 'error';
+  const criterionError = (message: string, specId: string): void => (failsCriteria ? error(message, specId) : undefined);
+  const criteria = [...requirementEntries, ...designs.map(ownEntry)].flatMap(({ testCriteria, languages }) => testCriteria.map((id) => ({ id, languages })));
+  const unmetCriteria = new Set<string>();
   for (const { id, languages } of criteria) {
-    if (languages.length === 0) error('The acceptance criterion verified by test applies to no language (its item applies to none)', id);
+    if (languages.length === 0) criterionError('The acceptance criterion verified by test applies to no language (its item applies to none)', id);
     const inFragments = languages.filter(isFragmentLanguage);
     const gaps = inFragments.map((language) => ({ language, gaps: testGap([id], language) })).filter((gap) => gap.gaps.length > 0);
-    for (const gap of gaps) error(`The acceptance criterion verified by test is not covered in ${gap.language}: ${gap.gaps.join(', ')}`, id);
+    for (const gap of gaps) criterionError(`The acceptance criterion verified by test is not covered in ${gap.language}: ${gap.gaps.join(', ')}`, id);
     const anyGap = languages.length > 0 && inFragments.length === 0 && !passing.has(id) ? [verified.has(id) ? 'no passing test' : 'no test'] : [];
-    if (anyGap.length > 0) error(`The acceptance criterion verified by test has ${anyGap[0]}`, id);
-    if (languages.length === 0 || gaps.length > 0 || anyGap.length > 0) unmetCriteria.push(id);
+    if (anyGap.length > 0) criterionError(`The acceptance criterion verified by test has ${anyGap[0]}`, id);
+    if (languages.length === 0 || gaps.length > 0 || anyGap.length > 0) unmetCriteria.add(id);
   }
-  if (criteria.length === 0) error('No acceptance criterion verified by test was seen for the coverage');
-  lines.push(`Coverage of acceptance criteria verified by test: ${criteria.length === 0 ? 'none' : count(criteria.length - unmetCriteria.length, criteria.length, unmetCriteria)}`);
+
+  // A kind of which no binding of ssot.config.yaml binds a Contract has no Instance to count; one that is bound and has none fails
+  const boundContracts = new Set((specs.config.instances ?? []).flatMap((binding) => (typeof binding?.contract === 'string' ? [binding.contract.replace(/@[^@]*$/, '')] : [])));
+  const kinds: Kind[] = [
+    { label: 'design items', singular: 'design item', bound: boundContracts.has(DESIGN_CONTRACT), entries: designs.map(ownEntry) },
+    { label: 'decisions', singular: 'decision', bound: boundContracts.has(DECISION_CONTRACT), entries: decisions.map(ownEntry) },
+    { label: 'requirements', singular: 'requirement', bound: [...REQUIREMENT_CONTRACTS].some((contract) => boundContracts.has(contract)), entries: requirementEntries },
+  ];
+  const lines = kinds.flatMap((kind) => countKind(kind, unmetCriteria, error));
+  if (criteria.length === 0 && failsCriteria) error('No acceptance criterion verified by test was seen for the coverage');
+  const unmet = [...unmetCriteria];
+  lines.push(
+    `Coverage of acceptance criteria verified by test${failsCriteria ? '' : ' (counted, not failed)'}: ${criteria.length === 0 ? 'none' : count(criteria.length - unmet.length, criteria.length, unmet)}`,
+  );
 
   summary.push(...lines);
   return { issues, head, summary };
 }
 
+/** An item with the languages it applies to, what it lacks in a language, and its acceptance criteria verified by test */
+interface Entry {
+  id: string;
+  testCriteria: string[];
+  languages: string[];
+  gaps: (language: string) => string[];
+}
+
 interface Kind {
   label: string;
   singular: string;
-  /** Each item with the languages it applies to and what it lacks in a language */
-  entries: { id: string; languages: string[]; gaps: (language: string) => string[] }[];
+  /** A binding of ssot.config.yaml binds a Contract of the kind */
+  bound: boolean;
+  entries: Entry[];
 }
 
-/** The line of one kind: in each language, the items that are covered of the items that apply to it, and the IDs of the others */
-function countKind(kind: Kind, error: (message: string, specId?: string) => void): string[] {
+/**
+ * The lines of one kind: in each language, the items that are covered of the items that apply to it, and the IDs of the others; and the items
+ * that are covered in all their languages and still have acceptance criteria without a test (`unmetCriteria`), with those criteria
+ */
+function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, error: (message: string, specId?: string) => void): string[] {
   if (kind.entries.length === 0) {
+    if (!kind.bound) return [`Coverage of ${kind.label}: none (no instances)`];
     error(`No ${kind.singular} was seen for the coverage`);
     return [`Coverage of ${kind.label}: none`];
   }
@@ -223,20 +247,29 @@ function countKind(kind: Kind, error: (message: string, specId?: string) => void
     if (entry === undefined) byLanguage.set(language, (entry = { total: 0, unmet: [] }));
     return entry;
   };
+  const coveredLeft: string[] = [];
+  const criteriaLeft: string[] = [];
   for (const entry of kind.entries) {
     if (entry.languages.length === 0) {
       tally(NO_LANGUAGE).total++;
       tally(NO_LANGUAGE).unmet.push(entry.id);
-      error(`The ${kind.singular} applies to no language${kind.singular === 'requirement' ? ' (no design item or decision satisfies it)' : ''}`, entry.id);
+      error(`The ${kind.singular} applies to no language${kind.singular === 'requirement' ? ' (no design item or decision satisfies it, and no fragment implements it)' : ''}`, entry.id);
       continue;
     }
+    let covered = true;
     for (const language of entry.languages) {
       const t = tally(language);
       t.total++;
       const gaps = entry.gaps(language);
       if (gaps.length === 0) continue;
+      covered = false;
       t.unmet.push(entry.id);
       error(`The ${kind.singular} is not covered in ${language}: ${gaps.join(', ')}`, entry.id);
+    }
+    const left = entry.testCriteria.filter((id) => unmetCriteria.has(id));
+    if (covered && left.length > 0) {
+      coveredLeft.push(entry.id);
+      criteriaLeft.push(...left);
     }
   }
   const known = [...Object.keys(fragmentScanners), ...WHOLE_LANGUAGES];
@@ -249,29 +282,17 @@ function countKind(kind: Kind, error: (message: string, specId?: string) => void
   const whole = order.filter((language) => WHOLE_LANGUAGES.includes(language));
   const code = order.filter((language) => !WHOLE_LANGUAGES.includes(language));
   const untested = whole.reduce((sum, language) => sum + byLanguage.get(language)!.total, 0);
+  const listed = (ids: string[]): string => (ids.length > 0 ? ` (${ids.join(', ')})` : '');
+  const left = `covered with acceptance criteria without a test: items ${coveredLeft.length}${listed(coveredLeft)}, criteria ${criteriaLeft.length}${listed(criteriaLeft)}`;
   return [
     ...(code.length > 0 ? [`Coverage of ${kind.label}: ${code.map(counted).join(', ')}`] : []),
     ...(whole.length > 0 ? [`Coverage of ${kind.label} in files and documents: ${whole.map(counted).join(', ')} (no test asked for: ${untested})`] : []),
+    `Coverage of ${kind.label}, ${left}`,
   ];
 }
 
 const rank = (known: string[], language: string): number => (language === NO_LANGUAGE ? known.length + 1 : known.includes(language) ? known.indexOf(language) : known.length);
 const count = (met: number, total: number, unmet: string[]): string => `${met}/${total}${unmet.length > 0 ? ` (unmet: ${unmet.join(', ')})` : ''}`;
-
-/**
- * The IDs that a document implements: the `id` of each of its `ssot_text` marker blocks, and the IDs of `@implements` in a line outside
- * them that is one comment of its comment style (`<!-- @implements DS-1 -->`)
- */
-function documentImplements({ blocks, outside, style }: SsotDocument): string[] {
-  const ids = blocks.flatMap((block) => (block.name === 'ssot_text' && block.attributes['id'] !== undefined ? [block.attributes['id']] : []));
-  for (const { line, text } of outside) {
-    const comment = text.trim();
-    if (!comment.startsWith(style.start) || !comment.endsWith(style.end)) continue;
-    const inner = comment.slice(style.start.length, comment.length - style.end.length);
-    for (const [tag, list] of annotationsIn({ line, text: inner, style: 'line' })) if (tag === 'implements') ids.push(...list);
-  }
-  return ids;
-}
 
 function add(map: Map<string, Set<string>>, id: string, language: string): void {
   let set = map.get(id);

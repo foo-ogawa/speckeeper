@@ -452,29 +452,19 @@ export const pythonScanner: FragmentScanner = {
 
     const fragments: Fragment[] = [];
 
-    if (options.test) {
-      statements(0, codes.length, 0, (start, head, end) => {
-        const found = definition(codes[head]!);
-        if (found?.keyword === 'def' && found.name.startsWith('test_')) fragments.push(fragment(start, head, end, 'test', found.name));
-        if (found?.keyword === 'class' && found.name.startsWith('Test')) {
-          methods(head, end, (methodStart, methodHead, methodEnd, name) => {
-            if (name.startsWith('test_')) fragments.push(fragment(methodStart, methodHead, methodEnd, 'test', `${found.name}.${name}`));
-          });
-        }
-      });
-      return fragments;
-    }
-
+    // In a test file the tests are the outermost `def test_*` and the `def test_*` of a `class Test*`; the other fragments are its helpers
     /** True while the last fragment is a run of statements that the next statement may go on */
     let run = false;
     statements(0, codes.length, 0, (start, head, end) => {
       const found = definition(codes[head]!);
       if (found) {
         run = false;
-        fragments.push(fragment(start, head, end, 'declaration', found.name));
+        const test = options.test && found.keyword === 'def' && found.name.startsWith('test_');
+        fragments.push(fragment(start, head, end, test ? 'test' : 'declaration', found.name));
         if (found.keyword === 'class') {
+          const testClass = options.test && found.name.startsWith('Test');
           methods(head, end, (methodStart, methodHead, methodEnd, name) => {
-            fragments.push(fragment(methodStart, methodHead, methodEnd, 'method', `${found.name}.${name}`));
+            fragments.push(fragment(methodStart, methodHead, methodEnd, testClass && name.startsWith('test_') ? 'test' : 'method', `${found.name}.${name}`));
           });
         }
         return;

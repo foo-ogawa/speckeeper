@@ -518,20 +518,20 @@ External SSOT and test verification logic is integrated into _models/ definition
 
 #### CHECK-1000: External Checker Implementation
 
-Implement actual validation logic for externalOpenAPIChecker and externalSqlSchemaChecker, replacing stubs with real file parsing and verification
+speckeeper check validates the specs against OpenAPI and DDL files through the global scan of the sources declared in speckeeper.config.ts (the openapi and ddl scanners) and the deepValidation of the models, which replaced the per-model checker factories
 
 - **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1019) are satisfied [review]
 
 #### CHECK-1001: OpenAPI YAML/JSON Parsing
 
-externalOpenAPIChecker MUST parse YAML and JSON format OpenAPI files
+The openapi scanner reads a source file whose name ends with .json as JSON and any other source file as YAML
 
 - **CHECK-1001-01**: YAML format OpenAPI files are parsed successfully [test]
 - **CHECK-1001-02**: JSON format OpenAPI files are parsed successfully [test]
 
 #### CHECK-1002: OpenAPI Spec ID Verification
 
-externalOpenAPIChecker MUST verify spec IDs via operationId, path segments, schema names, and x-spec-id extensions
+The openapi scanner finds a spec ID by operationId, path segment, schema name and x-spec-id
 
 - **CHECK-1002-01**: Spec ID found via operationId [test]
 - **CHECK-1002-02**: Spec ID found via exact path segment match [test]
@@ -540,13 +540,13 @@ externalOpenAPIChecker MUST verify spec IDs via operationId, path segments, sche
 
 #### CHECK-1003: OpenAPI Missing Spec ID Warning
 
-externalOpenAPIChecker MUST report a warning for each spec ID not found in the OpenAPI document
+check warns that a spec ID is not found in any configured source for each spec ID that no source holds and that transitive coverage does not cover; the warning alone does not fail the run
 
 - **CHECK-1003-01**: Warning reported when spec ID is not found [test]
 
 #### CHECK-1004: OpenAPI Method Check
 
-externalOpenAPIChecker MAY optionally verify HTTP method exists for matched path (opt-in via config)
+With the deepValidation of its model, an openapi match is checked for the HTTP method that the mapper names; a path that has other methods only is warned as a method mismatch
 
 - **CHECK-1004-01**: Method check is opt-in via mapper config [test]
 - **CHECK-1004-02**: Warning reported for method mismatch [test]
@@ -555,7 +555,7 @@ A match on a schema name, a path segment or an `x-spec-id` outside an operation 
 
 #### CHECK-1005: OpenAPI Parameter/Response Check
 
-externalOpenAPIChecker MAY optionally verify parameter names, response property names and types (opt-in via config)
+With the deepValidation of its model, an openapi match is checked for the parameter names and the response property names and types that the mapper names; types are compared by containment
 
 - **CHECK-1005-01**: Parameter check is opt-in via mapper config [test]
 - **CHECK-1005-02**: Response property check is opt-in via mapper config [test]
@@ -563,7 +563,7 @@ externalOpenAPIChecker MAY optionally verify parameter names, response property 
 
 #### CHECK-1006: OpenAPI Mismatch Warnings
 
-externalOpenAPIChecker MUST report warnings for method/parameter/property/type mismatches
+The deep validation of an openapi match warns for a missing or other HTTP method, a missing parameter, a missing response property and a type that does not contain the type of the spec
 
 - **CHECK-1006-01**: Warning for missing/wrong HTTP method [test]
 - **CHECK-1006-02**: Warning for missing request parameter [test]
@@ -572,40 +572,40 @@ externalOpenAPIChecker MUST report warnings for method/parameter/property/type m
 
 #### CHECK-1007: OpenAPI File Not Found Error
 
-externalOpenAPIChecker MUST report an error when the OpenAPI file does not exist
+A pattern of the paths of a source that matches no file is an error of check (Source file not found)
 
 - **CHECK-1007-01**: Error reported with missing file path [test]
 
 #### CHECK-1008: OpenAPI Parse Failure Error
 
-externalOpenAPIChecker MUST report an error when the OpenAPI file cannot be parsed
+An openapi source file that cannot be parsed or holds no document is an error of check (Failed to load)
 
 - **CHECK-1008-01**: Error reported for invalid YAML [test]
 - **CHECK-1008-02**: Error reported for empty file [test]
 
 #### CHECK-1009: SQL DDL Parsing
 
-externalSqlSchemaChecker MUST parse SQL DDL files and extract table definitions
+The ddl scanner parses DDL with node-sql-parser and extracts the tables with their columns and column types
 
 - **CHECK-1009-01**: DDL parsed with node-sql-parser [test]
 - **CHECK-1009-02**: Table names, column names, and column types extracted [test]
 
 #### CHECK-1010: SQL Table Existence Check
 
-externalSqlSchemaChecker MUST verify spec-referenced table names exist in parsed DDL
+The ddl scanner finds a spec ID (or its lookup key) as a table name, case-insensitive and with the schema prefix stripped
 
 - **CHECK-1010-01**: Warning when referenced table is missing [test]
 
 #### CHECK-1011: SQL Column Existence Check
 
-externalSqlSchemaChecker MUST verify spec-referenced columns exist in DDL table
+With the deepValidation of its model, a ddl match is checked for the columns that the mapper names; a missing column is warned
 
 - **CHECK-1011-01**: Warning when referenced column is missing [test]
 - **CHECK-1011-02**: Column check skipped when table is missing [test]
 
 #### CHECK-1012: SQL Type Consistency Check
 
-externalSqlSchemaChecker MAY optionally verify column type containment (opt-in via checkTypes)
+With the deepValidation of its model and checkTypes, a column type is checked by containment
 
 - **CHECK-1012-01**: Type check is opt-in via checkTypes config [test]
 - **CHECK-1012-02**: Wider DDL type accepted (SMALLINT→INT OK) [test]
@@ -615,7 +615,7 @@ The type of the DDL must hold every value of the type the spec gives. Where both
 
 #### CHECK-1013: SQL Checker Warnings
 
-externalSqlSchemaChecker MUST report warnings for missing table, column, and type mismatches
+A table that no ddl source holds is warned as a spec ID not found in any configured source; with the deepValidation of its model, a missing column and a column type that does not contain the type of the spec are warned
 
 - **CHECK-1013-01**: Warning for missing table [test]
 - **CHECK-1013-02**: Warning for missing column [test]
@@ -623,40 +623,40 @@ externalSqlSchemaChecker MUST report warnings for missing table, column, and typ
 
 #### CHECK-1014: SQL File Not Found Error
 
-externalSqlSchemaChecker MUST report an error when the DDL file does not exist
+A pattern of the paths of a ddl source that matches no file is an error of check (Source file not found), as for every source
 
 - **CHECK-1014-01**: Error reported with missing file path [test]
 
 #### CHECK-1015: SQL Parse Failure Graceful Degradation
 
-externalSqlSchemaChecker MUST handle DDL parse failures gracefully with regex fallback
+When node-sql-parser rejects a DDL file, the ddl scanner extracts the tables with a regular expression and warns that it fell back
 
 - **CHECK-1015-01**: Regex fallback used when parser fails [test]
 - **CHECK-1015-02**: Warning emitted for parse fallback [test]
 
 #### CHECK-1016: Checker Pattern Consistency
 
-Both checkers follow the testChecker pattern: file existence check → content parsing → spec ID verification
+The global scan treats every source the same way: it lists the files of the paths, loads each file and lets the scanner of the source type find the spec IDs
 
 - **CHECK-1016-01**: OpenAPI checker follows file→parse→verify pattern [test]
 - **CHECK-1016-02**: SQL checker follows file→parse→verify pattern [test]
 
 #### CHECK-1017: Source Path Fallback
 
-Both checkers use sourcePath from checker config, falling back to hardcoded defaults
+The source path of a spec is the path that the sourcePath of the externalChecker of its model returns; a model whose specs carry no path returns a fixed path of its own
 
 - **CHECK-1017-01**: Config sourcePath used when provided [test]
 - **CHECK-1017-02**: Default path used when no config [test]
 
 #### CHECK-1018: Minimal New Dependencies
 
-Only node-sql-parser added as new runtime dependency (>100K weekly downloads)
+node-sql-parser, which parses DDL, is a devDependency bundled into the build output, not a runtime dependency
 
-- **CHECK-1018-01**: Only node-sql-parser added as new dependency [review]
+- **CHECK-1018-01**: node-sql-parser is in devDependencies and not in dependencies [review]
 
 #### CHECK-1019: Checker Documentation Accuracy
 
-README and scaffold-mermaid-spec.md accurately describe all three built-in checkers as fully implemented
+The README describes the sources of the global scan, the built-in scanners and their deep validation, and scaffold-mermaid-spec.md describes the entries under sources that the checker binding comments point to
 
 - **CHECK-1019-01**: README checker table describes validation levels [review]
 - **CHECK-1019-02**: scaffold-mermaid-spec.md Section 7 describes validation levels [review]

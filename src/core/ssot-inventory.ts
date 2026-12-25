@@ -1,6 +1,8 @@
 /**
  * The inventory of the sources for `check`, by the fields `fragments`, `files`, `generated`, `vendored`, `testSupport` and `testData` of `ssot`: each file that git tracks
  * is in one role, each fragment names the IDs it implements or verifies, and each ID that a fragment or a setting names is one of the SSOT.
+ * A fragment is tied to the SSOT in two ways only: by its annotations, and by the `items` of the line of a role of files that selects its
+ * file (every fragment of the file belongs to them). A test, of `fragments` or of `testSupport`, names what it verifies with `@verifies`.
  *
  * It reads the list of the files once (`git ls-files` in the folder of the speckeeper config) and each file at most once. It does not read the
  * test results and does not count the coverage.
@@ -9,7 +11,6 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename, extname, join, posix, resolve } from 'node:path';
-import { parse as parseYaml } from 'yaml';
 import { globMatcher } from '../utils/glob.js';
 import {
   annotationsIn,
@@ -30,6 +31,7 @@ import {
   projectPath,
   REQUIREMENT_CONTRACTS,
   ssotRootOf,
+  type SsotConfigFields,
   type SsotIssue,
   type SsotSettings,
   type SsotSpecs,
@@ -45,9 +47,12 @@ export interface SsotInventory {
   summary: string[];
   /** The files that were read fragment by fragment, with their fragments: for the coverage (`ssot-coverage.ts`), which reads no source again */
   scanned: ScannedSource[];
-  /** The generated files, with the IDs of `by` and their language: for the coverage */
+  /** The generated files, with the IDs of the `items` of their lines and their language: for the coverage */
   generated: GeneratedSource[];
-  /** The files of `files` (each one fragment), with the IDs of the `@implements` at their heads: for the values (`ssot-rules.ts`) */
+  /**
+   * The files of `files` (each one fragment), with the IDs of the `items` of their lines and of the `@implements` at their heads: for the
+   * coverage and the values (`ssot-rules.ts`)
+   */
   wholeFiles: WholeFile[];
 }
 
@@ -55,6 +60,8 @@ export interface ScannedSource {
   path: string;
   /** The language of the file */
   language: FragmentLanguage;
+  /** A test file (of `tests` or `testSupport`): its fragments that are no test are the helpers of its tests, whose `verifies` are the IDs they belong to */
+  test: boolean;
   /** The `targets` of the globs of `fragments` that select the file, when one has them: the languages that its fragments count for */
   targets?: FragmentLanguage[];
   fragments: AnnotatedFragment[];
@@ -101,7 +108,8 @@ export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
 
 export interface GeneratedSource {
   path: string;
-  by: string[];
+  /** The IDs of the `items` of the lines that select the file */
+  items: string[];
   /** The fragment language of the file, when it is of one */
   language?: FragmentLanguage;
 }
@@ -114,12 +122,26 @@ export function takesInventory(settings: SsotSettings): boolean {
 /** The role of a file by a list of globs; `docs` is the list of the documents of `ssot-rules.ts`, which gives a file no role in the inventory */
 type Role = 'sources' | 'tests' | 'files' | 'generated' | 'vendored' | 'testSupport' | 'testData' | 'docs';
 
+/** A line of a role of files (`ItemFileGlobs`), with what its globs selected */
+interface ItemLine {
+  role: ItemRole;
+  index: number;
+  items: string[];
+  files: number;
+  fragments: number;
+}
+
+type ItemRole = 'files' | 'generated' | 'vendored' | 'testSupport' | 'testData';
+const ITEM_ROLES: readonly ItemRole[] = ['files', 'generated', 'vendored', 'testSupport', 'testData'];
+/** The IDs of the `items` of some lines, each once */
+const itemsOf = (lines: ItemLine[]): string[] => [...new Set(lines.flatMap((line) => line.items))];
+
 interface RoleGlob {
   role: Role;
   pattern: string;
   matches: (path: string) => boolean;
-  /** The ID of `by` (generated and vendored) */
-  by?: string;
+  /** The line of a role of files that the glob is of */
+  line?: ItemLine;
   /** The `targets` of the entry of `fragments` */
   targets?: FragmentLanguage[];
   /** The files that the glob selects; for a pattern of `!`, the files of the other patterns of its list that it takes out */
@@ -130,13 +152,15 @@ interface LanguageCount {
   files: number;
   implementations: number;
   tests: number;
+  /** The fragments of test files that are no test */
+  helpers: number;
 }
 
 /**
- * Where the `@implements` of an implementation fragment reaches, from the nearest: a requirement (the design item that it names, or the
- * decision that it names or the design item that the decision refines, satisfies a requirement; whatever the design item is derived from), a
- * design item that satisfies no requirement (by what the design item is derived from), or no design item (no ID, or IDs of no design item or
- * decision).
+ * Where the `@implements` of an implementation fragment reaches, from the nearest: a requirement (the requirement that it names, or the design
+ * item that it names, or the decision that it names or the design item that the decision refines, satisfies a requirement; whatever the design
+ * item is derived from), a design item that satisfies no requirement (by what the design item is derived from), or no design item (no ID, or
+ * IDs of no requirement, design item or decision).
  */
 export type Reach = { kind: 'requirement'; requirements: string[] } | { kind: 'design'; derivedFrom: string } | { kind: 'none' };
 
@@ -147,6 +171,7 @@ const ORIGIN_LABELS: Record<string, string> = { requirement: 'a requirement', re
 /** Where one ID of `@implements` reaches */
 function reachOf(specs: SsotSpecs, id: string): Reach {
   const named = specs.items.get(id);
+  if (REQUIREMENT_CONTRACTS.has(named?.contract ?? '')) return { kind: 'requirement', requirements: [id] };
   const design = named?.contract === DECISION_CONTRACT ? (named.refinesTargets[0] === undefined ? undefined : specs.items.get(named.refinesTargets[0])) : named;
   if (named?.contract !== DECISION_CONTRACT && named?.contract !== DESIGN_CONTRACT) return { kind: 'none' };
   const items = design?.contract === DESIGN_CONTRACT && design !== named ? [named, design] : [named];
@@ -228,8 +253,8 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
         continue;
       }
       const contract = contractOf(id);
-      if (tag === 'implements' && contract !== DESIGN_CONTRACT && contract !== DECISION_CONTRACT) {
-        error(`@implements names "${id}", ${contract === undefined ? 'an acceptance criterion' : `an item of ${contract}`}: name a design item or a decision (${path}:${line})`, id);
+      if (tag === 'implements' && contract !== DESIGN_CONTRACT && contract !== DECISION_CONTRACT && !REQUIREMENT_CONTRACTS.has(contract ?? '')) {
+        error(`@implements names "${id}", ${contract === undefined ? 'an acceptance criterion' : `an item of ${contract}`}: name a design item, a decision or a requirement (${path}:${line})`, id);
       }
       if (tag === 'verifies' && contract !== undefined && contract !== DESIGN_CONTRACT && contract !== DECISION_CONTRACT && !REQUIREMENT_CONTRACTS.has(contract)) {
         error(`@verifies names "${id}", an item of ${contract}: name a design item, a decision, a requirement or an acceptance criterion (${path}:${line})`, id);
@@ -256,28 +281,21 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     } else reached.none.push(entry);
   };
 
-  // The IDs that two Instances share, or an Instance and an acceptance criterion: an annotation of the ID would name both
-  if (settings.fragments !== undefined) {
-    for (const [id, owners] of specs.owners) {
-      if (owners.length < 2) continue;
-      const held = owners.map((o) => `${o.contract}${o.criterion ? ' (acceptance criterion)' : ''} in ${projectPath(rootDir, resolve(ssotRoot, o.location))}`);
-      error(`The ID "${id}" is held by ${owners.length} items: ${held.join('; ')}`, id);
-    }
-  }
-
-  for (const role of ['generated', 'vendored'] as const) {
-    for (const entry of settings[role] ?? []) {
-      if (!instanceIds.has(entry.by)) error(`${role} names the ID "${entry.by}" in by, which no Instance has`, entry.by);
-    }
-  }
   const lists = roleGlobLists(settings);
   const globs = lists.flatMap((list) => list.globs);
   const exclusions = lists.flatMap((list) => list.exclusions);
+  // Each line of a role of files names at least one ID, and each of its IDs is one of an Instance
+  const lines = lists.flatMap((list) => (list.line === undefined ? [] : [list.line]));
+  for (const line of lines) {
+    const at = `${line.role}[${line.index}]`;
+    if (line.items.length === 0) error(`${at} names no ID in items: name the SSOT items that its files belong to`);
+    for (const id of line.items) if (!instanceIds.has(id)) error(`${at} names the ID "${id}" in items, which no Instance has`, id);
+  }
 
   // The SSOT itself: the files that the bindings of instances select, ssot.config.yaml, the speckeeper config, the Contract and schema files and
   // the files of the renderers of generate
   const configPath = projectPath(rootDir, join(ssotRoot, 'ssot.config.yaml'));
-  const ssotConfig = parseSsotConfig(read(configPath));
+  const ssotConfig = specs.config;
   const ssotFiles = new Set([...specs.files, configPath]);
   if (configFile !== undefined) ssotFiles.add(projectPath(rootDir, configFile));
   for (const binding of ssotConfig.generate ?? []) ssotFiles.add(projectPath(rootDir, resolve(ssotRoot, binding.renderer)));
@@ -304,14 +322,10 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
 
   const outputOf = settings.generated === undefined ? undefined : generateOutputs(rootDir, ssotRoot, ssotConfig);
   const registries = new Map<string, Map<string, string>>();
-  const fragmentFiles: { path: string; role: 'sources' | 'tests' | 'testSupport'; content: string; language: FragmentLanguage; targets?: FragmentLanguage[] }[] = [];
+  const fragmentFiles: { path: string; role: 'sources' | 'tests' | 'testSupport'; content: string; language: FragmentLanguage; targets?: FragmentLanguage[]; lines: ItemLine[] }[] = [];
   let wholeFiles = 0;
   let generatedFiles = 0;
   let vendoredFiles = 0;
-  let supportFiles = 0;
-  /** The tests of testSupport (`<file>:<line> <name>`) and the files of testData */
-  const supportTests: string[] = [];
-  const dataFiles: string[] = [];
 
   for (const path of tracked) {
     if (isSsotFile(path)) continue;
@@ -334,12 +348,15 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       }
       continue;
     }
-    if (role === 'vendored') {
-      vendoredFiles++;
-      continue;
-    }
-    if (role === 'testData') {
-      dataFiles.push(path);
+    // The lines of a role of files that select the file: each counts it, and its fragments belong to their IDs
+    const fileLines = [...new Set(hits.flatMap((glob) => (glob.line === undefined ? [] : [glob.line])))];
+    const items = itemsOf(fileLines);
+    for (const line of fileLines) line.files++;
+    // A file that is not read fragment by fragment is one fragment
+    const oneFragment = (): void => fileLines.forEach((line) => line.fragments++);
+    if (role === 'vendored' || role === 'testData') {
+      if (role === 'vendored') vendoredFiles++;
+      oneFragment();
       continue;
     }
     const content = read(path);
@@ -349,26 +366,28 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       if (language === undefined) error(`The file of ${role} is of no fragment language (${path}:1)`);
       else {
         const targets = [...new Set(hits.filter((glob) => glob.role === role).flatMap((glob) => glob.targets ?? []))];
-        fragmentFiles.push({ path, role, content, language, ...(targets.length > 0 ? { targets } : {}) });
+        fragmentFiles.push({ path, role, content, language, ...(targets.length > 0 ? { targets } : {}), lines: fileLines });
       }
     } else if (role === 'files') {
       wholeFiles++;
+      oneFragment();
       if (language !== undefined) {
         error(`files takes a file without declarations, and this file is of the language ${language}: put it in fragments (${path}:1)`);
         continue;
       }
+      // the IDs of its line, and those that the comments at its head name
       const head = headAnnotations(content, 'implements');
-      if (head.length === 0) error(`The file has no @implements in the comments at its head (${path}:1)`);
       for (const { line, annotation: [, ids, invalid] } of head) {
         annotations(path, line, 'implements', ids);
         if (invalid.length > 0) notIds(path, line, 'implements', invalid);
       }
-      const ids = head.flatMap(({ annotation: [, ids] }) => ids);
+      const ids = [...new Set([...items, ...head.flatMap(({ annotation: [, ids] }) => ids)])];
       inventory.wholeFiles.push({ path, implements: ids, content });
       trace(path, head[0]?.line ?? 1, '<file>', ids);
     } else {
       generatedFiles++;
-      inventory.generated.push({ path, by: [...new Set(hits.map((glob) => glob.by!))], ...(language === undefined ? {} : { language }) });
+      oneFragment();
+      inventory.generated.push({ path, items, ...(language === undefined ? {} : { language }) });
       const registered = registeredHash(path, trackedSet, registries, read);
       const hash = registered === undefined ? undefined : createHash('sha256').update(content).digest('hex');
       if (registered !== undefined && registered !== hash) {
@@ -384,17 +403,10 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   await prepareFragmentScanners(new Set(fragmentFiles.map((file) => file.language)));
   const counts = new Map<FragmentLanguage, LanguageCount>();
   let annotated = 0;
-  for (const { path, role, content, targets } of fragmentFiles) {
+  for (const { path, role, content, targets, lines: fileLines } of fragmentFiles) {
     const scanned = scanFile(path, content, { test: role !== 'sources' })!;
     // A shell test file without `test_` functions and `@test` blocks is one test
-    const wholeShellTest = role !== 'sources' && scanned.language === 'shell' && !scanned.fragments.some((fragment) => fragment.kind === 'test');
-    if (role === 'testSupport') {
-      // A test of testSupport verifies nothing of the SSOT: it is listed, its annotations are not read, and it is no test of the coverage or the review
-      supportFiles++;
-      supportTests.push(...(wholeShellTest ? [{ line: 1, name: '<file>' }] : scanned.fragments).map(({ line, name }) => `${path}:${line} ${name}`));
-      continue;
-    }
-    if (wholeShellTest) {
+    if (role !== 'sources' && scanned.language === 'shell' && !scanned.fragments.some((fragment) => fragment.kind === 'test')) {
       // named by the @verifies of the comments at its head
       const head = headAnnotations(content, 'verifies');
       for (const { line, annotation: [, ids, invalid] } of head) {
@@ -404,21 +416,34 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       const endLine = content.replace(/\r?\n$/, '').split('\n').length;
       scanned.fragments = [{ line: 1, endLine, kind: 'test', name: '<file>', leadingComments: [], ...idsOfAnnotations(head.map(({ annotation }) => annotation)) }];
     }
-    inventory.scanned.push({ path, language: scanned.language, ...(targets === undefined ? {} : { targets }), fragments: scanned.fragments, content });
-    const count = counts.get(scanned.language) ?? { files: 0, implementations: 0, tests: 0 };
+    for (const line of fileLines) line.fragments += scanned.fragments.length;
+    const testFile = role !== 'sources';
+    inventory.scanned.push({ path, language: scanned.language, test: testFile, ...(targets === undefined ? {} : { targets }), fragments: scanned.fragments, content });
+    const count = counts.get(scanned.language) ?? { files: 0, implementations: 0, tests: 0, helpers: 0 };
     counts.set(scanned.language, count);
     count.files++;
+    // The helpers of a test file (its fragments that are no test) belong to the IDs that its tests verify, and of testSupport to the IDs of its
+    // lines; they need no annotation of their own
+    const owners =
+      role === 'testSupport' ? itemsOf(fileLines) : [...new Set(scanned.fragments.flatMap((fragment) => (fragment.kind === 'test' ? fragment.verifies : [])))];
     for (const fragment of scanned.fragments) {
       const test = fragment.kind === 'test';
-      if (test) count.tests++;
-      else count.implementations++;
       if (fragment.implements.length + fragment.verifies.length > 0) annotated++;
-      if (test && fragment.verifies.length === 0) error(`The test "${fragment.name}" has no @verifies (${path}:${fragment.line})`);
-      if (!test && fragment.implements.length === 0) error(`The ${fragment.kind} "${fragment.name}" has no @implements (${path}:${fragment.line})`);
-      if (!test) trace(path, fragment.line, fragment.name, fragment.implements);
       for (const comment of fragment.leadingComments) {
         if (comment.style !== 'line') continue;
         for (const [tag, ids] of annotationsIn(comment)) annotations(path, comment.line, tag, ids);
+      }
+      if (test) {
+        count.tests++;
+        if (fragment.verifies.length === 0) error(`The test "${fragment.name}" has no @verifies (${path}:${fragment.line})`);
+      } else if (testFile) {
+        count.helpers++;
+        if (owners.length === 0) error(`The helper "${fragment.name}" of the tests belongs to no ID: no test of its file has @verifies (${path}:${fragment.line})`);
+        fragment.verifies = [...new Set([...fragment.verifies, ...owners])];
+      } else {
+        count.implementations++;
+        if (fragment.implements.length === 0) error(`The ${fragment.kind} "${fragment.name}" has no @implements (${path}:${fragment.line})`);
+        trace(path, fragment.line, fragment.name, fragment.implements);
       }
     }
     for (const misplaced of scanned.misplacedAnnotations) {
@@ -445,17 +470,19 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   const languages = (Object.keys(fragmentScanners) as FragmentLanguage[]).filter((language) => counts.has(language));
   const perLanguage = languages.map((language) => {
     const count = counts.get(language)!;
-    return `${language} ${count.files} file${count.files === 1 ? '' : 's'} (implementation ${count.implementations}, test ${count.tests})`;
+    return `${language} ${count.files} file${count.files === 1 ? '' : 's'} (implementation ${count.implementations}, test ${count.tests}${count.helpers > 0 ? `, helper ${count.helpers}` : ''})`;
   });
   inventory.summary.push(
     `Fragments: ${perLanguage.length > 0 ? perLanguage.join(', ') : 'none'}`,
     `Annotated fragments: ${annotated}, IDs seen: ${seen.size}, files: ${wholeFiles}, generated: ${generatedFiles}, vendored: ${vendoredFiles}`,
   );
   const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
-  if (settings.testSupport !== undefined) {
-    inventory.summary.push(`Test support: ${plural(supportFiles, 'file')}, ${plural(supportTests.length, 'test')}`, ...supportTests.map((test) => `  ${test}`));
+  if (lines.length > 0) {
+    inventory.summary.push(
+      `Lines of the roles of files: ${lines.length}`,
+      ...lines.map((line) => `  ${line.role}[${line.index}] ${line.items.join(', ') || '(no ID)'}: ${plural(line.files, 'file')}, ${plural(line.fragments, 'fragment')}`),
+    );
   }
-  if (settings.testData !== undefined) inventory.summary.push(`Test data: ${plural(dataFiles.length, 'file')}`, ...dataFiles.map((file) => `  ${file}`));
   const origins = [...DESIGN_ORIGINS, ...[...reached.design.keys()].filter((origin) => !(DESIGN_ORIGINS as readonly string[]).includes(origin))];
   const designCount = [...reached.design.values()].reduce((sum, entries) => sum + entries.length, 0);
   const byOrigin = origins.map((origin) => `${ORIGIN_LABELS[origin] ?? origin} ${reached.design.get(origin)?.length ?? 0}`).join(', ');
@@ -486,44 +513,43 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
 }
 
 /**
- * The globs of one list of a role (`sources` or `tests` of an entry of `fragments`, `files` of an entry of `files`, `generated` or
- * `vendored`). A pattern that begins with `!` takes the files that it matches out of the role of its list: a file is in the list when one of
- * the other patterns matches it and no pattern of `!` does. A file taken out has no role by the list, so it has to be in another role.
- * `exclusions` match the files that they take out.
+ * The globs of one list of a role (`sources` or `tests` of an entry of `fragments`, `files` of a line of a role of files). A pattern that
+ * begins with `!` takes the files that it matches out of the role of its list: a file is in the list when one of the other patterns matches
+ * it and no pattern of `!` does. A file taken out has no role by the list, so it has to be in another role. `exclusions` match the files that
+ * they take out. `line` is the line of a role of files that the list is of.
  */
-function globList(role: Role, patterns: string[], by?: string, targets?: FragmentLanguage[]): { globs: RoleGlob[]; exclusions: RoleGlob[] } {
-  const glob = (pattern: string, matches: (path: string) => boolean): RoleGlob => ({
-    role,
-    pattern,
-    matches,
-    selected: 0,
-    ...(by === undefined ? {} : { by }),
-    ...(targets === undefined ? {} : { targets }),
-  });
+function globList(
+  role: Role,
+  patterns: string[],
+  options: { line?: ItemLine; targets?: FragmentLanguage[] } = {},
+): { globs: RoleGlob[]; exclusions: RoleGlob[]; line?: ItemLine } {
+  const glob = (pattern: string, matches: (path: string) => boolean): RoleGlob => ({ role, pattern, matches, selected: 0, ...options });
   const taken = patterns.filter((pattern) => pattern.startsWith('!')).map((pattern) => ({ pattern, test: globMatcher(pattern.slice(1)) }));
   const given = patterns.filter((pattern) => !pattern.startsWith('!')).map((pattern) => ({ pattern, test: globMatcher(pattern) }));
   const takenOut = (path: string): boolean => taken.some(({ test }) => test(path));
   return {
     globs: given.map(({ pattern, test }) => glob(pattern, (path) => test(path) && !takenOut(path))),
     exclusions: taken.map(({ pattern, test }) => glob(pattern, (path) => test(path) && given.some((g) => g.test(path)))),
+    ...(options.line === undefined ? {} : { line: options.line }),
   };
 }
 
 /** The lists of globs of the roles of the settings */
-function roleGlobLists(settings: SsotSettings): { globs: RoleGlob[]; exclusions: RoleGlob[] }[] {
+function roleGlobLists(settings: SsotSettings): { globs: RoleGlob[]; exclusions: RoleGlob[]; line?: ItemLine }[] {
   return [
     ...(settings.fragments ?? []).flatMap((entry) => [
-      globList('sources', entry.sources ?? [], undefined, entry.targets),
-      globList('tests', entry.tests ?? [], undefined, entry.targets),
+      globList('sources', entry.sources ?? [], entry.targets === undefined ? {} : { targets: entry.targets }),
+      globList('tests', entry.tests ?? [], entry.targets === undefined ? {} : { targets: entry.targets }),
     ]),
-    ...(['files', 'testSupport', 'testData'] as const).flatMap((role) => (settings[role] ?? []).map((entry) => globList(role, entry.files))),
-    ...(['generated', 'vendored'] as const).flatMap((role) => (settings[role] ?? []).map((entry) => globList(role, entry.files, entry.by))),
+    ...ITEM_ROLES.flatMap((role) =>
+      (settings[role] ?? []).map((entry, index) => globList(role, entry.files, { line: { role, index, items: entry.items, files: 0, fragments: 0 } })),
+    ),
   ];
 }
 
 /** The test whether a path is in one of the lists of `generated`, by the rules of the inventory (the patterns of `!` included) */
 export function generatedMatcher(settings: SsotSettings): (path: string) => boolean {
-  const globs = (settings.generated ?? []).flatMap((entry) => globList('generated', entry.files, entry.by).globs);
+  const globs = (settings.generated ?? []).flatMap((entry) => globList('generated', entry.files).globs);
   return (path) => globs.some((glob) => glob.matches(path));
 }
 
@@ -531,16 +557,6 @@ export function generatedMatcher(settings: SsotSettings): (path: string) => bool
 export function docsMatcher(settings: SsotSettings): (path: string) => boolean {
   const { globs } = globList('docs', settings.docs ?? []);
   return (path) => globs.some((glob) => glob.matches(path));
-}
-
-/** The fields of ssot.config.yaml that the inventory reads */
-interface SsotConfigFields {
-  contracts?: string[];
-  generate?: { renderer: string; output: string }[];
-}
-
-function parseSsotConfig(text: string | undefined): SsotConfigFields {
-  return (text === undefined ? undefined : (parseYaml(text) as SsotConfigFields | null)) ?? {};
 }
 
 /**

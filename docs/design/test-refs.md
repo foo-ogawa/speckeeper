@@ -52,6 +52,29 @@
 | TEST-085 | Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches) | vitest | 6 |
 | TEST-086 | Check and impact with requirements written as SSOT Instances | vitest | 1 |
 | TEST-087 | Contracts of requirements and terms that the package ships | vitest | 1 |
+| TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 9 |
+| TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 14 |
+| TEST-090 | The languages of the files, the IDs of the fragments and the mark of a generated file | vitest | 4 |
+| TEST-091 | The lists of the annotations, the settings ssot and the requirements through the design items | vitest | 4 |
+| TEST-092 | check: the coverage by language and the ties of the test results | vitest | 9 |
+| TEST-093 | check: values, documents and use cases of the SSOT | vitest | 5 |
+| TEST-094 | The text outside the embedoc marker blocks | vitest | 1 |
+| TEST-095 | The embed ssot_text of embedoc | vitest | 2 |
+| TEST-096 | review: the context ssot-trace | vitest | 2 |
+| TEST-097 | The reading shared by the scanners of the fragments | vitest | 1 |
+| TEST-098 | The fragments of TypeScript and JavaScript | vitest | 1 |
+| TEST-099 | The fragments of Go | vitest | 1 |
+| TEST-100 | The fragments of Rust | vitest | 1 |
+| TEST-101 | The fragments of shell | vitest | 1 |
+| TEST-102 | The fragments of Python | vitest | 1 |
+| TEST-103 | The fragments of PHP | vitest | 1 |
+| TEST-104 | The fragments of Swift | vitest | 1 |
+| TEST-105 | The fragments of C | vitest | 1 |
+| TEST-106 | The 0.22.0 checks added after the first record: the helpers of the tests, @implements of a requirement, the acceptance criteria apart, the implementation marks of md, the closed schemas and the fields of the config | vitest | 2 |
+| TEST-107 | The acceptance criteria apart from the items | vitest | 1 |
+| TEST-108 | The implementation marks of md | vitest | 1 |
+| TEST-109 | A field that the Contract of an item does not declare | vitest | 1 |
+| TEST-110 | The fields of the top level of the config | vitest | 1 |
 
 ---
 
@@ -1337,5 +1360,553 @@
 ### Verified Requirements
 
 - SSOT-1300
+
+---
+
+## TEST-088: The shipped types of the requirements, the design items, the decisions and the explanations
+
+### Test Source
+
+- **Path**: `test/ssot/standard-contracts.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TYPE-1
+- TYPE-2
+- TYPE-3
+- TYPE-4
+- TYPE-5
+- TYPE-6
+- TYPE-7
+- TYPE-8
+- TYPE-9
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TYPE-1-01 | `the basis and the confirmation of a requirement` | - |
+| TYPE-2-01 | `a design item derived from a requirement without satisfiesTargets` | - |
+| TYPE-3-01 | `a design item that satisfies a term` | - |
+| TYPE-4-01 | `a design item that depends on itself` | - |
+| TYPE-5-01 | `negative control: a relation to a level that its type does not allow` | - |
+| TYPE-6-01 | `passes a project that has nothing but the shipped Contracts` | - |
+| TYPE-6-02 | `a relation field with no value may be left out` | - |
+| TYPE-7-01 | `a note whose target is not in the` | - |
+| TYPE-8-01 | `an explanation describes every kind of item that it may name` | - |
+| TYPE-9-01 | `a design item without appliesTo` | - |
+
+---
+
+## TEST-089: check: the fragments of the sources and the IDs they name
+
+### Test Source
+
+- **Path**: `test/core/ssot-fragments-check.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-1
+- TRACE-2
+- TRACE-4
+- TRACE-5
+- TRACE-6
+- TRACE-8
+- TRACE-9
+- TRACE-10
+- TRACE-11
+- TRACE-12
+- TRACE-13
+- TRACE-14
+- TRACE-15
+- TRACE-16
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-1-01 | `passes, and counts the fragments by language and by trace and the requirements by state` | - |
+| TRACE-2-01 | `IDs that two items hold` | - |
+| TRACE-4-01 | `fails for an annotation in a JSDoc comment` | - |
+| TRACE-5-01 | `fails once for an unknown ID` | - |
+| TRACE-6-01 | `fails for @verifies of` | - |
+| TRACE-8-01 | `fails for a declaration without @implements` | - |
+| TRACE-9-01 | `fails for a test without @verifies` | - |
+| TRACE-9-02 | `a shell test file without test functions is one test` | - |
+| TRACE-10-01 | `fails the fragments that reach no requirement with requireRequirementTrace` | - |
+| TRACE-11-01 | `outside every glob, and passes over others` | - |
+| TRACE-11-02 | `passes over the Contract files and the schema files` | - |
+| TRACE-12-01 | `fails for files on a file of a fragment language` | - |
+| TRACE-13-01 | `fails for a generated file without the mark` | - |
+| TRACE-14-01 | `names an ID that no Instance has` | - |
+| TRACE-15-01 | `passes, and counts the fragments by language and by trace` | - |
+| TRACE-15-02 | `counts apart the fragments whose requirements are all unconfirmed` | - |
+| TRACE-16-01 | `counts no requirement in a state when each is confirmed, decided and satisfied` | - |
+
+---
+
+## TEST-090: The languages of the files, the IDs of the fragments and the mark of a generated file
+
+### Test Source
+
+- **Path**: `test/core/fragments/index.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-3
+- TRACE-13
+- FRAG-1
+- COVER-7
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-3-01 | `the IDs of the fragments` | - |
+| TRACE-13-02 | `the mark of a generated file` | - |
+| FRAG-1-01 | `the language of a file` | - |
+| COVER-7-01 | `the language of @verifies` | - |
+
+---
+
+## TEST-091: The lists of the annotations, the settings ssot and the requirements through the design items
+
+### Test Source
+
+- **Path**: `test/core/ssot-annotations-settings.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-3
+- TRACE-5
+- TRACE-7
+- COVER-9
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-3-02 | `the list of an annotation` | - |
+| TRACE-5-02 | `fails for an unknown ID after a space` | - |
+| TRACE-7-01 | `fails for a word that is no ID` | - |
+| COVER-9-01 | `the requirements implemented and tested through the design items` | - |
+
+---
+
+## TEST-092: check: the coverage by language and the ties of the test results
+
+### Test Source
+
+- **Path**: `test/core/ssot-coverage.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-17
+- COVER-1
+- COVER-2
+- COVER-3
+- COVER-4
+- COVER-5
+- COVER-6
+- COVER-7
+- COVER-8
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-17-01 | `fails for a name that ties to two fragments of the file of the result` | - |
+| COVER-1-01 | `fails a decision without an implementation` | - |
+| COVER-2-01 | `fails a requirement that no design item satisfies` | - |
+| COVER-3-01 | `the acceptance criteria by language and the language of a test` | - |
+| COVER-4-01 | `fails a test that was only skipped` | - |
+| COVER-5-01 | `the ties of the test results to the test fragments` | - |
+| COVER-6-01 | `targets, generated files and languageNames` | - |
+| COVER-7-01 | `fails a mark whose parentheses name no language` | - |
+| COVER-8-01 | `fails a kind whose binding is there and selects no Instance` | - |
+
+---
+
+## TEST-093: check: values, documents and use cases of the SSOT
+
+### Test Source
+
+- **Path**: `test/core/ssot-values-docs.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- VALUE-1
+- VALUE-2
+- DOCS-3
+- DOCS-4
+- DOCS-5
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| VALUE-1-01 | `fails for two values of one subject and property that differ where they overlap` | - |
+| VALUE-2-01 | `fails for the name of an error that no fragment naming the item holds` | - |
+| DOCS-3-01 | `fails for a line outside the marker blocks` | - |
+| DOCS-4-01 | `takes the documents of a pattern of ! out of the check` | - |
+| DOCS-5-01 | `fails for an unknown comment style of embedoc` | - |
+
+---
+
+## TEST-094: The text outside the embedoc marker blocks
+
+### Test Source
+
+- **Path**: `test/core/docs-check.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-5
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| DOCS-5-01 | `the text outside the marker blocks` | - |
+
+---
+
+## TEST-095: The embed ssot_text of embedoc
+
+### Test Source
+
+- **Path**: `test/embedoc/ssot-text.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-1
+- DOCS-2
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| DOCS-1-01 | `ssot_text writes a text field of an Instance` | - |
+| DOCS-2-01 | `ssot_text fails the build of embedoc` | - |
+
+---
+
+## TEST-096: review: the context ssot-trace
+
+### Test Source
+
+- **Path**: `test/review/ssot-trace-context.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- REVIEW-1214
+- REVIEW-1215
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| REVIEW-1214-01 | `holds the item, its fragment and its test` | - |
+| REVIEW-1215-01 | `takes the record as stale after a change of the text of the fragment of the item` | - |
+
+---
+
+## TEST-097: The reading shared by the scanners of the fragments
+
+### Test Source
+
+- **Path**: `test/core/fragments/common.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-2
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-2-01 | `the leading comments of every reader with attributes` | - |
+
+---
+
+## TEST-098: The fragments of TypeScript and JavaScript
+
+### Test Source
+
+- **Path**: `test/core/fragments/ts.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-3
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-3-01 | `returns the outermost describe, it and test calls as tests` | - |
+
+---
+
+## TEST-099: The fragments of Go
+
+### Test Source
+
+- **Path**: `test/core/fragments/go.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-4
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-4-01 | `returns the functions that go test runs as tests` | - |
+
+---
+
+## TEST-100: The fragments of Rust
+
+### Test Source
+
+- **Path**: `test/core/fragments/rust.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-5
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-5-01 | `returns each outermost item as a declaration, with its whole extent` | - |
+
+---
+
+## TEST-101: The fragments of shell
+
+### Test Source
+
+- **Path**: `test/core/fragments/shell.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-6
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-6-01 | `returns each outermost function definition, in every form, as a declaration` | - |
+
+---
+
+## TEST-102: The fragments of Python
+
+### Test Source
+
+- **Path**: `test/core/fragments/python.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-7
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-7-01 | `returns each outermost def, async def and class once` | - |
+
+---
+
+## TEST-103: The fragments of PHP
+
+### Test Source
+
+- **Path**: `test/core/fragments/php.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-8
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-8-01 | `returns each outermost function, class, interface, trait, enum and const once` | - |
+
+---
+
+## TEST-104: The fragments of Swift
+
+### Test Source
+
+- **Path**: `test/core/fragments/swift.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-9
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-9-01 | `returns each outermost declaration once and nothing for imports` | - |
+
+---
+
+## TEST-105: The fragments of C
+
+### Test Source
+
+- **Path**: `test/core/fragments/c.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FRAG-10
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FRAG-10-01 | `returns each outermost declaration named by what it declares` | - |
+
+---
+
+## TEST-106: The 0.22.0 checks added after the first record: the helpers of the tests, @implements of a requirement, the acceptance criteria apart, the implementation marks of md, the closed schemas and the fields of the config
+
+### Test Source
+
+- **Path**: `test/core/ssot-fragments-check.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-18
+- TRACE-19
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-18-01 | `the helpers of a test file belong to the IDs that its tests verify` | - |
+| TRACE-19-01 | `passes for @implements of a requirement, and counts the fragment as reaching it` | - |
+
+---
+
+## TEST-107: The acceptance criteria apart from the items
+
+### Test Source
+
+- **Path**: `test/core/ssot-coverage.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- COVER-10
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| COVER-10-01 | `the acceptance criteria, a check apart from the items` | - |
+
+---
+
+## TEST-108: The implementation marks of md
+
+### Test Source
+
+- **Path**: `test/core/ssot-values-docs.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-8
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| DOCS-8-01 | `does not count an implementation mark` | - |
+
+---
+
+## TEST-109: A field that the Contract of an item does not declare
+
+### Test Source
+
+- **Path**: `test/ssot/standard-contracts.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TYPE-11
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TYPE-11-01 | `a field that the Contract of an item does not declare` | - |
+
+---
+
+## TEST-110: The fields of the top level of the config
+
+### Test Source
+
+- **Path**: `test/utils/config-fields.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- CONFIG-1
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| CONFIG-1-01 | `the fields of the top level of the config` | - |
 
 ---

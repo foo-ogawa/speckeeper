@@ -4,9 +4,11 @@ typeName: External
 authority: |
   外部から取り込んだ物（コード・定義など）。何をどの版で取り込んだかを statement に、元の場所を source に、版を version に持つ。
   取り込んだ file は、検査の設定で、この ID に結ぶ。
+  schema に宣言の無い欄は誤りである（additionalProperties: false。子の Contract が足した欄は宣言に入る）。
 schema:
   type: object
   required: [id, title, statement, source, version]
+  additionalProperties: false
   properties:
     id: { type: string, minLength: 1 }
     title: { type: string, minLength: 1, pattern: "^[^\\r\\n]+$" }
