@@ -46,6 +46,12 @@ export type {
   DDLValidationMapping,
 } from './core/model.js';
 
+// The types of meta-model.ts whose names LintRule and CheckResult above take; the functions of the model registry use them
+export type { LintRule as MetaModelLintRule, CheckResult as MetaModelCheckResult } from './types/meta-model.js';
+
+// The field ssot of the speckeeper config
+export type { SsotSettings } from './core/ssot-specs.js';
+
 // Relation utilities
 export {
   inferModelIdFromSpecId,

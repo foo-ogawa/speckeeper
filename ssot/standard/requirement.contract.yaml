@@ -6,7 +6,7 @@ authority: |
   要件の共通の親。ID の接頭辞が違う 3 つのモデル（機能要件・非機能要件・制約）が継承する。
   ID の形式（reqIdFormat）は接頭辞ごとに子が実装する。親は抽象のため、Instance を持たない。
   basis は根拠の一覧で必須。kind が decision（決めた人の記録）の行を 1 件以上持つ（basisHasDecision）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
-  confirmation は確認の状態（unconfirmed: 確認前、confirmed: 確認済み）。
+  confirmation は確認の状態（unconfirmed: 確認前、confirmed: 確認済み）。unconfirmed から confirmed に替えてよいのは、決める人が文を見た後だけである。
   acceptanceCriteria の 1 件の形は acceptance-criterion.schema.yaml の 1 か所で定める。
 schema:
   required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]

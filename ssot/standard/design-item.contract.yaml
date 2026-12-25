@@ -5,7 +5,7 @@ extends: speckeeper.trace-item@1.0.0
 authority: |
   設計（L2 に相当する約束）。1 件が 1 つの約束を statement に持ち、それが掛かる言語を appliesTo に持つ。
   derivedFrom は約束の出どころ: requirement は要求から導いた物（satisfiesTargets で要求〔speckeeper.requirement の系統〕に 1 件以上結ぶ）、
-  record は公開の文書・issue・決めの記録から書いた物、standard は外の規格と公式の文書から書いた物（どちらも basis が 1 件以上要る）、
+  record は公開の文書・issue・決めの記録から書いた物（basis に kind が record か decision の行が 1 件以上要る）、standard は外の規格と公式の文書から書いた物（basis に kind が standard の行が 1 件以上要る）、
   implementation は今のコードを読んで書いた物。
   visibility: external は、使う人や外の道具から見える物（API・命令の形・終了コード・file の形式・互換の約束）の印。
   basis（根拠）と acceptanceCriteria（受け入れ条件の 1 件）の意味と形は、basis.schema.yaml と acceptance-criterion.schema.yaml の 1 か所で定める。
@@ -44,10 +44,10 @@ behaviors:
       }
   basisWhenFromRecordOrStandard:
     kind: invariant
-    description: derivedFrom が record か standard の時は、basis が 1 件以上ある（子の Contract の schema は if/then を持てないため不変条件で判定する）。
+    description: derivedFrom が record の時は basis に kind が record か decision の行が、standard の時は kind が standard の行が 1 件以上ある（子の Contract の schema は if/then を持てないため不変条件で判定する）。
     source: |
       @behavior static basisWhenFromRecordOrStandard(self: Self): Verdict {
-        return (self.derivedFrom !== "record" && self.derivedFrom !== "standard") || (self.basis ?? []).length > 0
+        return (self.derivedFrom !== "record" || (self.basis ?? []).some((b) => b.kind === "record" || b.kind === "decision")) && (self.derivedFrom !== "standard" || (self.basis ?? []).some((b) => b.kind === "standard"))
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "a design item derived from a record or a standard has no basis" };
+          : { valid: false, reason: "the basis of a design item derived from a record has no record or decision, or of one derived from a standard has no standard" };
       }

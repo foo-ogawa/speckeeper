@@ -230,6 +230,7 @@ const traceProject = (): { requirements: object[]; bindings: Binding[] } => ({
         designItemFrom('LEX-1', 'implementation'),
         designItemFrom('LEX-2', 'record', { basis: [{ kind: 'decision', ref: 'docs/decisions/0002.md', note: 'n' }] }),
         designItemFrom('LEX-3', 'standard', { basis: [{ kind: 'standard', ref: 'https://example.com/lexical', note: 'n' }] }),
+        designItemFrom('LEX-4', 'record', { basis: [{ kind: 'record', ref: 'CHANGELOG.md', note: 'The lexer was described in the notes of a release.' }] }),
       ],
     },
     { contract: 'decision', specs: [decision('PARSE-1-1', ['PARSE-1'], {
@@ -265,6 +266,18 @@ describe('FR-1300: the shipped types of the trace', { timeout: 600_000 }, () => 
     ['a design item derived from a requirement whose satisfiesTargets is empty', 'design-item', designItem('PARSE-9', []), ['satisfiesWhenFromRequirement:PARSE-9']],
     ['a design item derived from a record without basis', 'design-item', designItemFrom('PARSE-9', 'record'), ['basisWhenFromRecordOrStandard:PARSE-9']],
     ['a design item derived from a standard whose basis is empty', 'design-item', designItemFrom('PARSE-9', 'standard', { basis: [] }), ['basisWhenFromRecordOrStandard:PARSE-9']],
+    [
+      'a design item derived from a standard whose basis holds only a record',
+      'design-item',
+      designItemFrom('PARSE-9', 'standard', { basis: [{ kind: 'record', ref: 'CHANGELOG.md', note: 'n' }] }),
+      ['basisWhenFromRecordOrStandard:PARSE-9'],
+    ],
+    [
+      'a design item derived from a record whose basis holds only a standard',
+      'design-item',
+      designItemFrom('PARSE-9', 'record', { basis: [{ kind: 'standard', ref: 'https://example.com/lexical', note: 'n' }] }),
+      ['basisWhenFromRecordOrStandard:PARSE-9'],
+    ],
     ['a visibility that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { visibility: 'internal' }), ['schema:PARSE-9']],
     ['an acceptance criterion of a design item with a kind that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { acceptanceCriteria: [{ id: 'PARSE-9-01', description: 'd', kind: 'edge' }] }), ['schema:PARSE-9']],
     ['a design item that satisfies a term', 'design-item', designItem('PARSE-9', ['TERM-001']), ['relation:PARSE-9']],
@@ -300,6 +313,7 @@ describe('FR-1300: the shipped types of the trace', { timeout: 600_000 }, () => 
     ['a basis without its note', 'design-item', designItem('PARSE-9', ['FR-001'], { basis: [{ kind: 'none' }] }), ['schema:PARSE-9']],
     ['a basis of a decision without its ref', 'design-item', designItem('PARSE-9', ['FR-001'], { basis: [{ kind: 'decision', note: 'n' }] }), ['schema:PARSE-9']],
     ['a basis of a standard without its ref', 'decision', decision('PARSE-1-9', ['PARSE-1'], { basis: [{ kind: 'standard', note: 'n' }] }), ['schema:PARSE-1-9']],
+    ['a basis of a record without its ref', 'decision', decision('PARSE-1-9', ['PARSE-1'], { basis: [{ kind: 'record', note: 'n' }] }), ['schema:PARSE-1-9']],
   ] as const)('negative control: %s', (_name, contract, item, errors) => {
     expect(sorted(traceWith(contract, JSON.parse(JSON.stringify(item)) as { id: string }))).toEqual({ status: 1, errors: [...errors].sort() });
   });
@@ -365,6 +379,7 @@ describe('FR-1300: the basis and the confirmation of a requirement', { timeout: 
   it.each([
     ['a requirement whose basis holds no decision', { basis: [{ kind: 'standard', ref: 'https://example.com/grammar', note: 'n' }] }, 'basisHasDecision:FR-006'],
     ['a requirement whose basis is empty', { basis: [] }, 'basisHasDecision:FR-006'],
+    ['a requirement whose basis holds only a record', { basis: [{ kind: 'record', ref: 'CHANGELOG.md', note: 'n' }] }, 'basisHasDecision:FR-006'],
     ['a requirement without basis', { basis: undefined }, 'schema:FR-006'],
     ['a requirement without confirmation', { confirmation: undefined }, 'schema:FR-006'],
     ['a confirmation that is not listed', { confirmation: 'maybe' }, 'schema:FR-006'],
