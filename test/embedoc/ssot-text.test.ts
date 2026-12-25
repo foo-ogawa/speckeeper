@@ -43,7 +43,7 @@ instances:
   - files: [ssot/explanation.yaml]
     contract: speckeeper.explanation@1.0.0
   - files: [ssot/spec.yaml]
-    contract: speckeeper.spec@1.0.0
+    contract: speckeeper.design-item@1.0.0
 `;
 
 function project(explanation: string, spec: string): string {

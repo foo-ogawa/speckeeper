@@ -1,0 +1,15 @@
+id: speckeeper.external
+version: 1.0.0
+typeName: External
+authority: |
+  外部から取り込んだ物（コード・定義など）。何をどの版で取り込んだかを statement に、元の場所を source に、版を version に持つ。
+  取り込んだ file は、検査の設定で、この ID に結ぶ。
+schema:
+  type: object
+  required: [id, title, statement, source, version]
+  properties:
+    id: { type: string, minLength: 1 }
+    title: { type: string, minLength: 1, pattern: "^[^\\r\\n]+$" }
+    statement: { type: string, minLength: 1 }
+    source: { type: string, minLength: 1 }
+    version: { type: string, minLength: 1 }

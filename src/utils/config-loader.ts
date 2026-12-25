@@ -80,6 +80,8 @@ export interface SpeckeeperConfig {
 export type LoadedConfig = SpeckeeperConfig & {
   /** The folder of the config file when it is found by searching; the working directory otherwise */
   rootDir: string;
+  /** The absolute path of the config file that was loaded; absent when there is none */
+  configFile?: string;
 };
 
 // Default configuration
@@ -131,7 +133,7 @@ function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: strin
     );
   }
 
-  return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>), rootDir };
+  return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>), rootDir, configFile: resolvedPath };
 }
 
 /**

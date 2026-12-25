@@ -1,0 +1,20 @@
+description: >-
+  The basis of an item (the field basis of speckeeper.requirement, speckeeper.design-item and speckeeper.decision): where what the item says comes from.
+  kind decision: a record of the person who decided it (a design decision, an issue and the like).
+  kind standard: an external standard or an official document.
+  kind none: searched and not found; note says where it was searched.
+  ref is the ID, the URL, the issue, the commit or the path of the record; decision and standard need it, none may leave it out.
+type: array
+items:
+  type: object
+  required: [kind, note]
+  properties:
+    kind: { type: string, enum: [decision, standard, none] }
+    ref: { type: string, minLength: 1 }
+    note: { type: string, minLength: 1 }
+  additionalProperties: false
+  if:
+    properties:
+      kind: { enum: [decision, standard] }
+  then:
+    required: [ref]

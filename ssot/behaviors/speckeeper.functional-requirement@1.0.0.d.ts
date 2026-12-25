@@ -40,7 +40,11 @@ export interface FunctionalRequirement {
   type: string;
   priority: string;
   rationale?: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; [key: string]: WireValue | undefined; }[];
+  derived?: boolean;
+  derivedRationale?: string;
+  basis: { kind: string; ref?: string; note: string; }[];
+  confirmation: string;
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
   category?: string;
   parentId?: string;
   notes?: string;
@@ -53,6 +57,7 @@ export declare class FunctionalRequirement {
   static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict;
   static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict;
   static relationNotesAgree(self: Self): Verdict;
+  static basisHasDecision(self: Self): Verdict;
   static acceptanceCriteriaMin1(self: Self): Verdict;
   static acceptanceCriteriaIdFormat(self: Self): Verdict;
 }

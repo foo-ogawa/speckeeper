@@ -5,6 +5,20 @@
  *  - Question: can a project that has only these Contracts (no other Contract, no Leaf) validate its requirements and terms, and do the checks of the
  *    relations still fail it? Source: the package ships ssot/standard and nothing else of ssot/. Method: a project with a copy of ssot/standard under
  *    node_modules passes (exit code 0), and each violation put into it is reported by the Behavior that guards it.
+ *  - Question: do the shipped types of the trace (speckeeper.design-item, speckeeper.decision, speckeeper.explanation, their abstract parent
+ *    speckeeper.trace-item, and speckeeper.external) and the use case accept a well-formed project, and fail each item that breaks a rule of its
+ *    Contract? Source: ssot/standard/{trace-item,design-item,decision,explanation,external,usecase}.contract.yaml: a design item names where it is
+ *    derived from (a design item derived from a requirement satisfies one or more requirements, one derived from a record or a standard has a
+ *    basis) and the languages it applies to, a decision refines exactly one design item, an explanation describes requirements, design items,
+ *    decisions or terms, an external item has its source and version, dependsOnTargets has no cycle. Method: the same standalone project, once
+ *    with one item of each type (passes), and once per rule with one item that breaks it. Criterion: exit code 1 and exactly the violations
+ *    (Behavior, or the kind schema / identity / relation, with the Instance) of the broken rule; without the rule the project passes.
+ *  - Question: does speckeeper.requirement require basis (with a record of the person who decided it) and confirmation, accept the optional fields
+ *    kind (of an acceptance criterion), derived / derivedRationale and the verification method analysis, and reject a value outside an enum?
+ *    Source: ssot/standard/requirement.contract.yaml and acceptance-criterion.schema.yaml. Method and criterion as above.
+ *  - Question: do a requirement, a design item and a decision accept a basis, and reject a basis whose kind is not listed, that has no note, or
+ *    whose kind decision or standard has no ref (none may leave ref out)? Source: ssot/standard/basis.schema.yaml, which the three Contracts refer
+ *    to. Method and criterion as above: the well-formed project holds a basis of each kind.
  */
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +26,7 @@ import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { stringify } from 'yaml';
 import { loadSsotSpecs } from '../../src/core/ssot-specs.ts';
-import { repoRoot, validateReport } from '../support/ssot-project.ts';
+import { repoRoot, ssot, validateReport } from '../support/ssot-project.ts';
 
 type Relation = { type: string; target: string };
 const TYPES = ['implements', 'satisfies', 'refines', 'verifies', 'verifiedBy', 'dependsOn', 'uses', 'includes', 'traces', 'relatedTo'];
@@ -30,6 +44,8 @@ const requirement = (id: string, relations: Relation[] = []) => ({
   type: 'functional',
   priority: 'must',
   rationale: 'r',
+  basis: [{ kind: 'decision', ref: 'docs/decisions/0001.md', note: 'n' }],
+  confirmation: 'confirmed',
   acceptanceCriteria: [{ id: `${id}-01`, description: 'd', verificationMethod: 'test' }],
 });
 const term = {
@@ -44,13 +60,18 @@ const term = {
   deprecated: false,
 };
 
-function validateProject(requirements: object[], termSpec: object = term) {
+/** Instances of one more Contract of the project: the file is named after the Contract. */
+type Binding = { contract: string; specs: object[] };
+
+/** Writes a project that has nothing but a copy of the shipped Contracts under node_modules, and returns its directory. */
+function writeProject(requirements: object[], termSpec: object, bindings: Binding[]): string {
   const directory = mkdtempSync(join(tmpdir(), 'speckeeper-standard-'));
   const shipped = join(directory, 'node_modules', 'speckeeper', 'ssot', 'standard');
   mkdirSync(shipped, { recursive: true });
   cpSync(join(repoRoot, 'ssot', 'standard'), shipped, { recursive: true });
   writeFileSync(join(directory, 'fr.yaml'), requirements.map((r) => stringify(r)).join('---\n'));
   writeFileSync(join(directory, 'term.yaml'), stringify(termSpec));
+  for (const { contract, specs } of bindings) writeFileSync(join(directory, `${contract}.yaml`), specs.map((s) => stringify(s)).join('---\n'));
   writeFileSync(
     join(directory, 'ssot.config.yaml'),
     stringify({
@@ -58,15 +79,22 @@ function validateProject(requirements: object[], termSpec: object = term) {
       instances: [
         { files: ['fr.yaml'], contract: 'speckeeper.functional-requirement@1.0.0' },
         { files: ['term.yaml'], contract: 'speckeeper.term@1.0.0' },
+        ...bindings.map(({ contract }) => ({ files: [`${contract}.yaml`], contract: `speckeeper.${contract}@1.0.0` })),
       ],
     }),
   );
+  return directory;
+}
+
+function validateProject(requirements: object[], termSpec: object = term, bindings: Binding[] = []) {
+  const directory = writeProject(requirements, termSpec, bindings);
   return { directory, ...validateReport(directory) };
 }
 
-function validate(requirements: object[]) {
-  const { status, report } = validateProject(requirements);
-  return { status, errors: report.violations.filter((v) => v.severity === 'error').map((v) => `${v.behavior}:${v.instance}`) };
+/** The violations of severity error, as `<Behavior, or the kind of a violation that no Behavior reports>:<Instance>`. */
+function validate(requirements: object[], bindings: Binding[] = []) {
+  const { status, report } = validateProject(requirements, term, bindings);
+  return { status, errors: report.violations.filter((v) => v.severity === 'error').map((v) => `${v.behavior ?? v.kind}:${v.instance}`) };
 }
 
 describe('FR-1300: the shipped Contracts stand alone', { timeout: 180_000 }, () => {
@@ -114,5 +142,234 @@ describe('FR-1300: a relation field with no value may be left out', { timeout: 1
     const full = await results(specs, term);
     expect(full.status).toBe(1);
     expect(await results(specs.map(omitted), omitted(term))).toEqual(full);
+  });
+});
+
+const usecase = {
+  ...element('UC-001', 'L0'),
+  name: 'Read a file',
+  description: 'A user reads a file.',
+  actor: 'user',
+  secondaryActors: [],
+  preconditions: [],
+  postconditions: [],
+  relatedRequirements: [],
+  relatedScreens: [],
+  relatedProcessFlows: [],
+  mainFlow: [{ stepNumber: 1, type: 'user_action', description: 'The user opens the file.' }],
+  alternativeFlows: [],
+  exceptions: [],
+};
+/** A design item derived from the requirements it satisfies (`extra` may change where it is derived from). */
+const designItem = (id: string, satisfiesTargets: string[], extra: object = {}) => ({
+  id,
+  title: `The parser rule ${id}`,
+  statement: 'parse() rejects an input that is not closed and returns the error.',
+  derivedFrom: 'requirement',
+  appliesTo: { languages: ['ts', 'go'] },
+  satisfiesTargets,
+  ...extra,
+});
+/** A design item written from what is not a requirement: a record, a standard or the code. */
+const designItemFrom = (id: string, derivedFrom: string, extra: object = {}) => {
+  const { satisfiesTargets: _none, ...item } = designItem(id, [], { derivedFrom, ...extra });
+  return item;
+};
+const decision = (id: string, refinesTargets: string[], extra: object = {}) => ({
+  id,
+  title: `The detail ${id}`,
+  statement: 'An input that ends inside a string is not closed.',
+  appliesTo: { languages: ['ts'] },
+  refinesTargets,
+  ...extra,
+});
+const explanation = (id: string, describesTargets: string[], extra: object = {}) => ({
+  id,
+  title: `The note ${id}`,
+  text: 'The parser stops at the first input that is not closed.',
+  describesTargets,
+  ...extra,
+});
+const external = (id: string, extra: object = {}) => ({
+  id,
+  title: 'A vendored table of character classes',
+  statement: 'The table of character classes, copied at version 2.1.0.',
+  source: 'https://example.com/char-table',
+  version: '2.1.0',
+  ...extra,
+});
+
+/** A project with one item of each type of the trace, all of them well formed. */
+const traceProject = (): { requirements: object[]; bindings: Binding[] } => ({
+  requirements: [
+    requirement('FR-001', [{ type: 'satisfies', target: 'UC-001' }]),
+    { ...requirement('FR-002'), basis: [{ kind: 'decision', ref: 'docs/decisions/0001.md', note: 'The parser stops at the first error.' }] },
+  ],
+  bindings: [
+    { contract: 'usecase', specs: [usecase] },
+    {
+      contract: 'design-item',
+      specs: [
+        designItem('PARSE-1', ['FR-001'], {
+          appliesTo: { languages: ['ts', 'go', 'rust', 'shell', 'python', 'php', 'swift', 'c'], dialects: ['sqlite'] },
+          values: [
+            { subject: 'parse', property: 'max', value: 3 },
+            { subject: 'parse', property: 'error', value: 'ParseError', language: 'go' },
+            { subject: 'parse', property: 'default', value: false, dialect: 'sqlite' },
+          ],
+          rationale: 'An input that is not closed cannot be read in part.',
+          dependsOnTargets: ['PARSE-2'],
+          basis: [
+            { kind: 'standard', ref: 'https://example.com/grammar#section-2', note: 'The grammar closes every string.' },
+            { kind: 'none', note: 'No record of the limit of 3 was found in the issues or the design notes.' },
+          ],
+          visibility: 'external',
+          acceptanceCriteria: [{ id: 'PARSE-1-01', description: 'd', verificationMethod: 'analysis', kind: 'robust' }],
+        }),
+        designItem('PARSE-2', ['FR-001', 'FR-002']),
+        designItemFrom('LEX-1', 'implementation'),
+        designItemFrom('LEX-2', 'record', { basis: [{ kind: 'decision', ref: 'docs/decisions/0002.md', note: 'n' }] }),
+        designItemFrom('LEX-3', 'standard', { basis: [{ kind: 'standard', ref: 'https://example.com/lexical', note: 'n' }] }),
+      ],
+    },
+    { contract: 'decision', specs: [decision('PARSE-1-1', ['PARSE-1'], {
+          dependsOnTargets: ['PARSE-2'],
+          basis: [{ kind: 'decision', ref: 'issue 12', note: 'A string that is not closed ends the input.' }],
+        })] },
+    { contract: 'explanation', specs: [explanation('DOC-1', ['FR-001', 'PARSE-1', 'PARSE-1-1', 'TERM-001'])] },
+    { contract: 'external', specs: [external('EXT-1')] },
+  ],
+});
+
+/** The trace project with one more item of a Contract, or with the item of the same ID replaced. */
+function traceWith(contract: string, item: { id: string }) {
+  const { requirements, bindings } = traceProject();
+  const changed = bindings.map((b) =>
+    b.contract !== contract ? b : { contract, specs: [...b.specs.filter((s) => (s as { id: string }).id !== item.id), item] },
+  );
+  return validate(requirements, changed);
+}
+
+const sorted = (result: { status: number | null; errors: string[] }) => ({ status: result.status, errors: [...result.errors].sort() });
+
+describe('FR-1300: the shipped types of the trace', { timeout: 600_000 }, () => {
+  it('passes a project with a use case, design items derived from each source, a decision, an explanation and an external item', () => {
+    const { requirements, bindings } = traceProject();
+    expect(validate(requirements, bindings)).toEqual({ status: 0, errors: [] });
+  });
+
+  it.each([
+    ['a design item without derivedFrom', 'design-item', { ...designItem('PARSE-9', ['FR-001']), derivedFrom: undefined }, ['schema:PARSE-9']],
+    ['a derivedFrom that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { derivedFrom: 'guess' }), ['schema:PARSE-9']],
+    ['a design item derived from a requirement without satisfiesTargets', 'design-item', designItemFrom('PARSE-9', 'requirement'), ['satisfiesWhenFromRequirement:PARSE-9']],
+    ['a design item derived from a requirement whose satisfiesTargets is empty', 'design-item', designItem('PARSE-9', []), ['satisfiesWhenFromRequirement:PARSE-9']],
+    ['a design item derived from a record without basis', 'design-item', designItemFrom('PARSE-9', 'record'), ['basisWhenFromRecordOrStandard:PARSE-9']],
+    ['a design item derived from a standard whose basis is empty', 'design-item', designItemFrom('PARSE-9', 'standard', { basis: [] }), ['basisWhenFromRecordOrStandard:PARSE-9']],
+    ['a visibility that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { visibility: 'internal' }), ['schema:PARSE-9']],
+    ['an acceptance criterion of a design item with a kind that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { acceptanceCriteria: [{ id: 'PARSE-9-01', description: 'd', kind: 'edge' }] }), ['schema:PARSE-9']],
+    ['a design item that satisfies a term', 'design-item', designItem('PARSE-9', ['TERM-001']), ['relation:PARSE-9']],
+    ['a design item that satisfies a use case', 'design-item', designItem('PARSE-9', ['UC-001']), ['relation:PARSE-9']],
+    ['a design item that satisfies an ID that no Instance has', 'design-item', designItem('PARSE-9', ['FR-999']), ['relation:PARSE-9']],
+    ['a design item without appliesTo', 'design-item', { ...designItem('PARSE-9', ['FR-001']), appliesTo: undefined }, ['schema:PARSE-9']],
+    ['a design item whose appliesTo.languages is empty', 'design-item', designItem('PARSE-9', ['FR-001'], { appliesTo: { languages: [] } }), ['schema:PARSE-9']],
+    ['a language that is not one of the eight', 'design-item', designItem('PARSE-9', ['FR-001'], { appliesTo: { languages: ['java'] } }), ['schema:PARSE-9']],
+    ['a value of a property that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { values: [{ subject: 'parse', property: 'limit', value: 3 }] }), ['schema:PARSE-9']],
+    ['a title of two lines', 'design-item', designItem('PARSE-9', ['FR-001'], { title: 'one\ntwo' }), ['schema:PARSE-9']],
+    ['a statement of white space only', 'design-item', designItem('PARSE-9', ['FR-001'], { statement: '   ' }), ['hasBody:PARSE-9']],
+    ['a decision that refines a requirement', 'decision', decision('PARSE-1-9', ['FR-001']), ['relation:PARSE-1-9']],
+    ['a decision that refines a decision', 'decision', decision('PARSE-1-9', ['PARSE-1-1']), ['relation:PARSE-1-9']],
+    ['a decision that refines an explanation', 'decision', decision('PARSE-1-9', ['DOC-1']), ['relation:PARSE-1-9']],
+    ['a decision that refines two design items', 'decision', decision('PARSE-1-9', ['PARSE-1', 'PARSE-2']), ['schema:PARSE-1-9']],
+    ['a decision without appliesTo', 'decision', { ...decision('PARSE-1-9', ['PARSE-1']), appliesTo: undefined }, ['schema:PARSE-1-9']],
+    ['a decision with the ID of a design item', 'decision', decision('PARSE-1', ['PARSE-2']), ['identity:PARSE-1']],
+    ['an explanation that describes an explanation and an external item', 'explanation', explanation('DOC-9', ['DOC-1', 'EXT-1']), ['describesKnownTargets:DOC-9']],
+    ['an explanation that describes an ID that no Instance has', 'explanation', explanation('DOC-9', ['FR-999']), ['describesKnownTargets:DOC-9']],
+    ['an explanation that describes nothing', 'explanation', explanation('DOC-9', []), ['schema:DOC-9']],
+    ['an explanation whose text is white space only', 'explanation', explanation('DOC-9', ['FR-001'], { text: ' ' }), ['hasBody:DOC-9']],
+    ['an external item without its source', 'external', { ...external('EXT-9'), source: undefined }, ['schema:EXT-9']],
+    ['an external item without its version', 'external', { ...external('EXT-9'), version: undefined }, ['schema:EXT-9']],
+    ['a design item that depends on itself', 'design-item', designItem('PARSE-9', ['FR-001'], { dependsOnTargets: ['PARSE-9'] }), ['dependsOnNoCycle:PARSE-9']],
+    [
+      'two design items that depend on each other',
+      'design-item',
+      designItem('PARSE-2', ['FR-001'], { dependsOnTargets: ['PARSE-1'] }),
+      ['dependsOnNoCycle:PARSE-1', 'dependsOnNoCycle:PARSE-2'],
+    ],
+    ['a dependency on an ID that no Instance has', 'decision', decision('PARSE-1-9', ['PARSE-1'], { dependsOnTargets: ['PARSE-99'] }), ['relation:PARSE-1-9']],
+    ['a basis of a kind that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { basis: [{ kind: 'guess', ref: 'r', note: 'n' }] }), ['schema:PARSE-9']],
+    ['a basis without its note', 'design-item', designItem('PARSE-9', ['FR-001'], { basis: [{ kind: 'none' }] }), ['schema:PARSE-9']],
+    ['a basis of a decision without its ref', 'design-item', designItem('PARSE-9', ['FR-001'], { basis: [{ kind: 'decision', note: 'n' }] }), ['schema:PARSE-9']],
+    ['a basis of a standard without its ref', 'decision', decision('PARSE-1-9', ['PARSE-1'], { basis: [{ kind: 'standard', note: 'n' }] }), ['schema:PARSE-1-9']],
+  ] as const)('negative control: %s', (_name, contract, item, errors) => {
+    expect(sorted(traceWith(contract, JSON.parse(JSON.stringify(item)) as { id: string }))).toEqual({ status: 1, errors: [...errors].sort() });
+  });
+
+  it('negative control: an Instance bound to the abstract parent', () => {
+    const { requirements, bindings } = traceProject();
+    const result = ssot(['validate'], writeProject(requirements, term, [...bindings, { contract: 'trace-item', specs: [designItem('PARSE-9', ['FR-001'])] }]));
+    expect(result.status).toBe(2);
+    expect((JSON.parse(result.stderr) as { errors: { code: string; path: string }[] }).errors).toEqual([
+      expect.objectContaining({ code: 'abstract-contract-bound', path: 'ssot.config.yaml#/instances/7/contract' }),
+    ]);
+  });
+});
+
+describe('FR-1300: the optional fields of a requirement', { timeout: 180_000 }, () => {
+  const derived = (kind: string) => ({
+    ...requirement('FR-003'),
+    derived: true,
+    derivedRationale: 'The limit follows from the size of the buffer, not from a use case.',
+    acceptanceCriteria: [
+      { id: 'FR-003-01', description: 'd', verificationMethod: 'test', kind: 'normal' },
+      { id: 'FR-003-02', description: 'd', verificationMethod: 'test', kind },
+    ],
+  });
+
+  it('passes a requirement with the kind of its acceptance criteria and derived, derivedRationale', () => {
+    expect(validate([requirement('FR-001'), derived('robust')])).toEqual({ status: 0, errors: [] });
+  });
+
+  it('negative control: a kind outside normal and robust', () => {
+    expect(validate([requirement('FR-001'), derived('edge')])).toEqual({ status: 1, errors: ['schema:FR-003'] });
+  });
+
+  it('passes an acceptance criterion verified by analysis (a measurement)', () => {
+    const measured = { ...requirement('FR-004'), acceptanceCriteria: [{ id: 'FR-004-01', description: 'd', verificationMethod: 'analysis' }] };
+    expect(validate([requirement('FR-001'), measured])).toEqual({ status: 0, errors: [] });
+  });
+
+  it('negative control: a verification method outside the list', () => {
+    const guessed = { ...requirement('FR-004'), acceptanceCriteria: [{ id: 'FR-004-01', description: 'd', verificationMethod: 'estimate' }] };
+    expect(validate([requirement('FR-001'), guessed])).toEqual({ status: 1, errors: ['schema:FR-004'] });
+  });
+
+  it('negative control: a basis of a requirement whose kind needs a ref and has none', () => {
+    const unfounded = { ...requirement('FR-005'), basis: [{ kind: 'decision', note: 'n' }] };
+    expect(validate([requirement('FR-001'), unfounded])).toEqual({ status: 1, errors: ['schema:FR-005'] });
+  });
+});
+
+describe('FR-1300: the basis and the confirmation of a requirement', { timeout: 180_000 }, () => {
+  it('passes a requirement before its confirmation whose basis holds a decision among other kinds', () => {
+    const unconfirmed = {
+      ...requirement('FR-006'),
+      confirmation: 'unconfirmed',
+      basis: [
+        { kind: 'standard', ref: 'https://example.com/grammar', note: 'n' },
+        { kind: 'decision', ref: 'issue 7', note: 'n' },
+      ],
+    };
+    expect(validate([requirement('FR-001'), unconfirmed])).toEqual({ status: 0, errors: [] });
+  });
+
+  it.each([
+    ['a requirement whose basis holds no decision', { basis: [{ kind: 'standard', ref: 'https://example.com/grammar', note: 'n' }] }, 'basisHasDecision:FR-006'],
+    ['a requirement whose basis is empty', { basis: [] }, 'basisHasDecision:FR-006'],
+    ['a requirement without basis', { basis: undefined }, 'schema:FR-006'],
+    ['a requirement without confirmation', { confirmation: undefined }, 'schema:FR-006'],
+    ['a confirmation that is not listed', { confirmation: 'maybe' }, 'schema:FR-006'],
+  ] as const)('negative control: %s', (_name, change, error) => {
+    const changed = JSON.parse(JSON.stringify({ ...requirement('FR-006'), ...change })) as object;
+    expect(validate([requirement('FR-001'), changed])).toEqual({ status: 1, errors: [error] });
   });
 });

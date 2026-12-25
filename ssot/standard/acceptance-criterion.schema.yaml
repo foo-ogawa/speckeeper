@@ -1,0 +1,11 @@
+description: >-
+  One acceptance criterion (an item of the field acceptanceCriteria of speckeeper.requirement and speckeeper.design-item).
+  verificationMethod is how it is verified (analysis: by measurement); kind tells a criterion of the normal use (normal) from one of a fault or an
+  input outside the normal use (robust).
+type: object
+required: [id, description]
+properties:
+  id: { type: string }
+  description: { type: string }
+  verificationMethod: { type: string, enum: [test, review, demo, inspection, analysis] }
+  kind: { type: string, enum: [normal, robust] }

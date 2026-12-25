@@ -1,0 +1,53 @@
+id: speckeeper.design-item
+version: 1.0.0
+typeName: DesignItem
+extends: speckeeper.trace-item@1.0.0
+authority: |
+  設計（L2 に相当する約束）。1 件が 1 つの約束を statement に持ち、それが掛かる言語を appliesTo に持つ。
+  derivedFrom は約束の出どころ: requirement は要求から導いた物（satisfiesTargets で要求〔speckeeper.requirement の系統〕に 1 件以上結ぶ）、
+  record は公開の文書・issue・決めの記録から書いた物、standard は外の規格と公式の文書から書いた物（どちらも basis が 1 件以上要る）、
+  implementation は今のコードを読んで書いた物。
+  visibility: external は、使う人や外の道具から見える物（API・命令の形・終了コード・file の形式・互換の約束）の印。
+  basis（根拠）と acceptanceCriteria（受け入れ条件の 1 件）の意味と形は、basis.schema.yaml と acceptance-criterion.schema.yaml の 1 か所で定める。
+schema:
+  required: [derivedFrom, statement, appliesTo]
+  properties:
+    derivedFrom: { type: string, enum: [requirement, record, standard, implementation] }
+    satisfiesTargets: { type: array, uniqueItems: true, items: { type: string } }
+    basis: { $ref: basis.schema.yaml }
+    visibility: { type: string, enum: [external] }
+    acceptanceCriteria: { type: array, items: { $ref: acceptance-criterion.schema.yaml } }
+relations:
+  satisfiesTargets:
+    target: speckeeper.requirement
+    via: /satisfiesTargets
+    cardinality: many
+behaviors:
+  hasBody:
+    kind: invariant
+    description: statement が空白だけでない。
+    modifiers: [override]
+    source: |
+      @behavior static hasBody(self: Self): Verdict {
+        return /\S/u.test(self.statement)
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "statement must not be empty" };
+      }
+  satisfiesWhenFromRequirement:
+    kind: invariant
+    description: derivedFrom が requirement の時は、satisfiesTargets が 1 件以上ある（子の Contract の schema は if/then を持てないため不変条件で判定する）。
+    source: |
+      @behavior static satisfiesWhenFromRequirement(self: Self): Verdict {
+        return self.derivedFrom !== "requirement" || (self.satisfiesTargets ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "a design item derived from a requirement satisfies no requirement" };
+      }
+  basisWhenFromRecordOrStandard:
+    kind: invariant
+    description: derivedFrom が record か standard の時は、basis が 1 件以上ある（子の Contract の schema は if/then を持てないため不変条件で判定する）。
+    source: |
+      @behavior static basisWhenFromRecordOrStandard(self: Self): Verdict {
+        return (self.derivedFrom !== "record" && self.derivedFrom !== "standard") || (self.basis ?? []).length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "a design item derived from a record or a standard has no basis" };
+      }

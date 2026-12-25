@@ -5,8 +5,11 @@ extends: speckeeper.element@1.0.0
 authority: |
   要件の共通の親。ID の接頭辞が違う 3 つのモデル（機能要件・非機能要件・制約）が継承する。
   ID の形式（reqIdFormat）は接頭辞ごとに子が実装する。親は抽象のため、Instance を持たない。
+  basis は根拠の一覧で必須。kind が decision（決めた人の記録）の行を 1 件以上持つ（basisHasDecision）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
+  confirmation は確認の状態（unconfirmed: 確認前、confirmed: 確認済み）。
+  acceptanceCriteria の 1 件の形は acceptance-criterion.schema.yaml の 1 か所で定める。
 schema:
-  required: [name, description, type, priority, acceptanceCriteria]
+  required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]
   properties:
     level: { const: L1 }
     name: { type: string, minLength: 1 }
@@ -14,16 +17,11 @@ schema:
     type: { type: string, enum: [functional, non-functional, constraint] }
     priority: { type: string, enum: [must, should, could] }
     rationale: { type: string }
-    acceptanceCriteria:
-      type: array
-      minItems: 1
-      items:
-        type: object
-        required: [id, description]
-        properties:
-          id: { type: string }
-          description: { type: string }
-          verificationMethod: { type: string, enum: [test, review, demo, inspection] }
+    derived: { type: boolean }
+    derivedRationale: { type: string }
+    basis: { $ref: basis.schema.yaml }
+    confirmation: { type: string, enum: [unconfirmed, confirmed] }
+    acceptanceCriteria: { type: array, minItems: 1, items: { $ref: acceptance-criterion.schema.yaml } }
     category: { type: string }
     parentId: { type: string }
     notes: { type: string }
@@ -45,6 +43,15 @@ schema:
           label: { type: string }
           href: { type: string }
 behaviors:
+  basisHasDecision:
+    kind: invariant
+    description: basis に kind が decision（決めた人の記録）の行が 1 件以上ある。
+    source: |
+      @behavior static basisHasDecision(self: Self): Verdict {
+        return self.basis.some((b) => b.kind === "decision")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "basis has no record of the person who decided it (kind decision)" };
+      }
   acceptanceCriteriaMin1:
     kind: invariant
     description: acceptanceCriteria が 1 件以上ある（speckeeper の acceptanceCriteria-min-1）。

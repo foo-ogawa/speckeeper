@@ -56,6 +56,19 @@ export function globSync(pattern: string, options: GlobOptions = {}): string[] {
   return [...found].sort();
 }
 
+/**
+ * The test of a relative, `/`-separated file path against the relative `pattern`, by the rules of `globSync`: for a list of paths that is
+ * already known (the files that git tracks), which is then not walked on disk. An absolute pattern and one that asks for a directory (a
+ * trailing `/`) match no file path.
+ */
+export function globMatcher(pattern: string): (path: string) => boolean {
+  const compiled = expandBraces(pattern).map(splitPattern).filter((split) => split.root === '' && !split.dirOnly && split.segments.length > 0);
+  return (path) => {
+    const parts = path.split('/');
+    return compiled.some((split) => matchPath(split.segments, parts, false));
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Pattern parsing
 // ---------------------------------------------------------------------------

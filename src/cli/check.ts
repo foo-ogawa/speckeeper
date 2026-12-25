@@ -12,6 +12,7 @@ import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, buildRegistryFromConfig, type SpecEntry, type CoverageResult } from '../core/model.js';
 import { runGlobalScan, runDeepValidation, findUnknownAnnotationIds, type LookupKeyMap } from '../core/global-scanner.js';
 import { loadSsotSpecs, idsOf, checkSsotSpecs } from '../core/ssot-specs.js';
+import { checkSsotInventory, takesInventory } from '../core/ssot-inventory.js';
 import { coveragePercentOf } from '../core/dsl/checkers.js';
 import type { SourceConfig } from '../core/config-api.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
@@ -216,7 +217,9 @@ export async function checkCommand(
     // Run per-model externalChecker for models that still define one (legacy support)
     runLegacyChecks(models, specs, config.rootDir, results);
 
-    const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!);
+    // The inventory of the sources (fragments, files, generated, vendored of `ssot`) only when the settings ask for it
+    const inventory = ssot !== undefined && takesInventory(config.ssot!) ? await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile) : undefined;
+    const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!, inventory);
     if (ssotResult !== undefined && ssotResult.issues.length > 0) {
       results.push({ type: 'ssot', success: !ssotResult.issues.some((issue) => issue.severity === 'error'), issues: ssotResult.issues });
     }

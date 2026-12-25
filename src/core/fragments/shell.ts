@@ -1,0 +1,452 @@
+/**
+ * Shell (bash grammar) source fragments.
+ *
+ * One pass over the file with a lexer of shell words (quotes, `$'…'`, `$( … )`, `$(( … ))`, `${ … }`, backquotes, process substitutions,
+ * arrays of assignments, and the bodies of here-documents, which begin after the end of the line) and a reader of the compound commands
+ * (`if … fi`, `do … done`, `case … esac` with its pattern lists, `{ … }`, `( … )`, `[[ … ]]`) that recognises reserved words only where a
+ * command begins. A command substitution is read by the same reader, so a `case` inside `$( … )` does not end it at a pattern's `)`.
+ *
+ * An outermost function definition (`name() …`, `function name …`) is a declaration; the other outermost commands are statements, and
+ * consecutive statements without a blank line between them are one statement. In a test file the tests are the bats blocks
+ * (`@test "name" { … }`); in a test file without them, the outermost functions whose names begin with `test_`.
+ */
+import { leadingComments, lineIndex, pushStatement, sourceComment, unquote, type LeadingPiece } from './common.js';
+import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
+
+type TokenType = 'word' | 'op' | 'redirect' | 'newline' | 'comment' | 'end';
+
+interface Token {
+  type: TokenType;
+  text: string;
+  start: number;
+  /** offset of the last character; for a newline that ends here-documents, the last character of the last delimiter line */
+  last: number;
+  /** a word without quotes, escapes or expansions (only such a word can be a reserved word or a function name) */
+  plain: boolean;
+}
+
+type Frame =
+  | { type: 'if' | 'do' | 'brace' | 'paren' | 'test' }
+  | { type: 'case'; phase: 'word' | 'pattern' | 'body' };
+
+interface Item {
+  line: number;
+  last: number;
+  kind: 'function' | 'test' | 'command';
+  name: string;
+  /** a function header has been read and its body has not begun (newlines may come between) */
+  awaitingBody: boolean;
+  leadingComments: LeadingComment[];
+}
+
+const META = new Set([' ', '\t', '\n', ';', '&', '|', '<', '>', '(', ')']);
+const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/;
+const ARRAY_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=$/;
+const OPERATORS = [';;&', ';;', ';&', ';', '&&', '&', '||', '|&', '|', '(', ')'];
+const REDIRECTIONS = ['<<<', '<<-', '<<', '<&', '<>', '<', '&>>', '&>', '>>', '>&', '>|', '>'];
+/** words after which a command begins */
+const LIST_STARTERS = new Set(['then', 'else', 'elif', 'while', 'until', '!', 'time']);
+
+function scanShell(src: string, test: boolean): Fragment[] {
+  const lineOf = lineIndex(src);
+  const n = src.length;
+  let i = 0;
+  const heredocs: { delimiter: string; stripTabs: boolean }[] = [];
+
+  // ---------------------------------------------------------------- lexer
+
+  const skipSingle = (from: number): number => {
+    const e = src.indexOf("'", from);
+    return e < 0 ? n : e + 1;
+  };
+  const skipAnsi = (from: number): number => {
+    let j = from;
+    while (j < n && src[j] !== "'") j += src[j] === '\\' ? 2 : 1;
+    return j + 1;
+  };
+  const skipBackquote = (from: number): number => {
+    let j = from;
+    while (j < n && src[j] !== '`') j += src[j] === '\\' ? 2 : 1;
+    return j + 1;
+  };
+  /** after `((` or `$((`: to the end of the matching `))` */
+  const skipArithmetic = (from: number): number => {
+    let depth = 2;
+    let j = from;
+    while (j < n && depth > 0) {
+      const c = src[j];
+      if (c === '(') depth++;
+      else if (c === ')') depth--;
+      else if (c === '\\') j++;
+      else if (c === "'") {
+        j = skipSingle(j + 1);
+        continue;
+      } else if (c === '"') {
+        j = skipDouble(j + 1);
+        continue;
+      } else if (c === '$') {
+        j = skipDollar(j);
+        continue;
+      }
+      j++;
+    }
+    return j;
+  };
+  /** after `$(`: the commands to the matching `)` */
+  const skipCommandSubstitution = (from: number): number => {
+    i = from;
+    commands(true);
+    return i;
+  };
+  /** at `$`: the expansion it begins, or the `$` alone */
+  const skipDollar = (at: number): number => {
+    const c = src[at + 1];
+    if (c === "'") return skipAnsi(at + 2);
+    if (c === '"') return skipDouble(at + 2);
+    if (c === '(' && src[at + 2] === '(') return skipArithmetic(at + 3);
+    if (c === '(') return skipCommandSubstitution(at + 2);
+    if (c === '[') {
+      const e = src.indexOf(']', at + 2);
+      return e < 0 ? n : e + 1;
+    }
+    if (c === '{') {
+      let j = at + 2;
+      while (j < n && src[j] !== '}') {
+        const d = src[j];
+        if (d === '\\') j += 2;
+        else if (d === "'") j = skipSingle(j + 1);
+        else if (d === '"') j = skipDouble(j + 1);
+        else if (d === '`') j = skipBackquote(j + 1);
+        else if (d === '$') j = skipDollar(j);
+        else j++;
+      }
+      return j + 1;
+    }
+    return at + 1;
+  };
+  /** after `"`: to the end of the closing `"` */
+  function skipDouble(from: number): number {
+    let j = from;
+    while (j < n && src[j] !== '"') {
+      const c = src[j];
+      if (c === '\\') j += 2;
+      else if (c === '`') j = skipBackquote(j + 1);
+      else if (c === '$') j = skipDollar(j);
+      else j++;
+    }
+    return j + 1;
+  }
+  /** a parenthesised list of words: an array of an assignment, or an extended glob */
+  const skipWordList = (from: number): number => {
+    let j = from;
+    while (j < n && src[j] !== ')') {
+      const c = src[j];
+      if (c === ' ' || c === '\t' || c === '\n' || c === '|') j++;
+      else if (c === '#' && /[\s(]/.test(src[j - 1] ?? ' ')) {
+        const e = src.indexOf('\n', j);
+        j = e < 0 ? n : e;
+      } else j = Math.max(readWord(j).end, j + 1);
+    }
+    return j + 1;
+  };
+  const readWord = (from: number): { end: number; plain: boolean } => {
+    let j = from;
+    let plain = true;
+    if ((src[j] === '<' || src[j] === '>') && src[j + 1] === '(') return { end: skipCommandSubstitution(j + 2), plain: false };
+    while (j < n) {
+      const c = src[j];
+      if (c === '\\') {
+        plain = false;
+        j += 2;
+      } else if (c === "'") {
+        plain = false;
+        j = skipSingle(j + 1);
+      } else if (c === '"') {
+        plain = false;
+        j = skipDouble(j + 1);
+      } else if (c === '`') {
+        plain = false;
+        j = skipBackquote(j + 1);
+      } else if (c === '$') {
+        plain = false;
+        j = skipDollar(j);
+      } else if (c === '(' && ARRAY_ASSIGNMENT.test(src.slice(from, j))) {
+        plain = false;
+        j = skipWordList(j + 1);
+      } else if ((c === '@' || c === '?' || c === '*' || c === '+' || c === '!') && src[j + 1] === '(' && (c !== '!' || j > from)) {
+        plain = false;
+        j = skipWordList(j + 2);
+      } else if (META.has(c)) {
+        break;
+      } else j++;
+    }
+    return { end: Math.min(j, n), plain };
+  };
+  const readHeredocBodies = (): number => {
+    let last = i - 1;
+    for (const { delimiter, stripTabs } of heredocs.splice(0)) {
+      while (i < n) {
+        const e = src.indexOf('\n', i);
+        const end = e < 0 ? n : e;
+        let text = src.slice(i, end);
+        if (stripTabs) text = text.replace(/^\t+/, '');
+        last = end - 1;
+        i = end + 1;
+        if (text === delimiter) break;
+      }
+    }
+    i = Math.min(i, n);
+    return last;
+  };
+  const next = (commandPosition: boolean): Token => {
+    for (;;) {
+      const c = src[i];
+      if (c === ' ' || c === '\t' || c === '\r') i++;
+      else if (c === '\\' && src[i + 1] === '\n') i += 2;
+      else break;
+    }
+    const start = i;
+    if (i >= n) return { type: 'end', text: '', start, last: n - 1, plain: false };
+    const c = src[i];
+    if (c === '\n') {
+      i++;
+      const last = heredocs.length > 0 ? readHeredocBodies() : start;
+      return { type: 'newline', text: '\n', start, last, plain: false };
+    }
+    if (c === '#') {
+      const e = src.indexOf('\n', i);
+      i = e < 0 ? n : e;
+      return { type: 'comment', text: src.slice(start, i), start, last: i - 1, plain: false };
+    }
+    if (commandPosition && c === '(' && src[i + 1] === '(') {
+      i = skipArithmetic(i + 2);
+      return { type: 'word', text: src.slice(start, i), start, last: i - 1, plain: false };
+    }
+    const redirect = REDIRECTIONS.find((r) => src.startsWith(r, i) && !(r.length === 1 && src[i + 1] === '('));
+    if (redirect) {
+      i += redirect.length;
+      while (src[i] === ' ' || src[i] === '\t') i++;
+      const target = readWord(i);
+      if (redirect === '<<' || redirect === '<<-') {
+        heredocs.push({ delimiter: src.slice(i, target.end).replace(/['"\\]/g, ''), stripTabs: redirect === '<<-' });
+      }
+      i = target.end;
+      return { type: 'redirect', text: redirect, start, last: i - 1, plain: false };
+    }
+    const operator = OPERATORS.find((o) => src.startsWith(o, i));
+    if (operator) {
+      i += operator.length;
+      return { type: 'op', text: operator, start, last: i - 1, plain: false };
+    }
+    const word = readWord(i);
+    i = word.end;
+    // a file descriptor before a redirection: `2>&1`
+    if (/^[0-9]+$/.test(src.slice(start, i)) && (src[i] === '<' || src[i] === '>')) {
+      const redirectToken = next(false);
+      return { ...redirectToken, start };
+    }
+    return { type: 'word', text: src.slice(start, i), start, last: i - 1, plain: word.plain };
+  };
+  /** `(` `)` after a word, with blanks around them: the rest of a function header */
+  const takeFunctionParens = (): boolean => {
+    let j = i;
+    while (src[j] === ' ' || src[j] === '\t') j++;
+    if (src[j] !== '(') return false;
+    j++;
+    while (src[j] === ' ' || src[j] === '\t') j++;
+    if (src[j] !== ')') return false;
+    i = j + 1;
+    return true;
+  };
+
+  // ---------------------------------------------------------------- reader
+
+  const out: Fragment[] = [];
+  // assigned inside the closures below, so the declared type is kept for the loop (no narrowing to null)
+  let item = null as Item | null;
+  let pieces: LeadingPiece[] = [];
+  let lastCodeLine = 0;
+  let bats = /^#!.*\bbats\b/.test(src);
+
+  const finish = (): void => {
+    const it = item!;
+    item = null;
+    const endLine = lineOf(it.last);
+    const kind: Fragment['kind'] = it.kind === 'function' ? 'declaration' : it.kind === 'test' && test ? 'test' : 'statement';
+    const fragment: Fragment = { line: it.line, endLine, kind, name: kind === 'statement' ? '<statement>' : it.name, leadingComments: it.leadingComments };
+    if (kind === 'statement') pushStatement(out, fragment, true);
+    else out.push(fragment);
+  };
+
+  /**
+   * Reads commands to the end of the file, or (`substitution`) to the `)` that closes a command substitution. Only the outermost call
+   * (not a substitution, with no open compound command) collects fragments.
+   */
+  function commands(substitution: boolean): void {
+    const stack: Frame[] = [];
+    let commandPosition = true;
+    let continued = false;
+    let afterFor = false;
+    for (;;) {
+      const tok = next(commandPosition || afterFor);
+      afterFor = false;
+      if (tok.type === 'end') return;
+      const outermost = !substitution && stack.length === 0;
+      if (tok.type === 'comment') {
+        const line = lineOf(tok.start);
+        if (outermost && !(line === 1 && tok.text.startsWith('#!'))) {
+          pieces.push({ comment: sourceComment(tok.text, undefined, line, line, line === lastCodeLine) });
+        }
+        continue;
+      }
+      const top = stack[stack.length - 1];
+
+      if (tok.type === 'newline') {
+        if (!substitution && item) {
+          item.last = Math.max(item.last, tok.last);
+          if (outermost && !continued && !item.awaitingBody) finish();
+        }
+        if (top?.type === 'case' && top.phase === 'word') continue;
+        commandPosition = true;
+        continue;
+      }
+
+      // a token of code
+      if (!substitution && !item && stack.length === 0) {
+        const line = lineOf(tok.start);
+        item = { line, last: tok.last, kind: 'command', name: '', awaitingBody: false, leadingComments: leadingComments(pieces, line) };
+        if (tok.type === 'word' && tok.plain && commandPosition) {
+          if (tok.text === 'function') {
+            const name = next(false);
+            takeFunctionParens();
+            Object.assign(item, { kind: 'function', name: name.text, awaitingBody: true, last: i - 1 });
+            commandPosition = true;
+            lastCodeLine = lineOf(i - 1);
+            pieces = [];
+            continue;
+          }
+          if (tok.text === '@test') {
+            const title = next(false);
+            Object.assign(item, { kind: 'test', name: unquote(title.text), awaitingBody: true, last: title.last });
+            bats = true;
+            commandPosition = true;
+            lastCodeLine = lineOf(title.last);
+            pieces = [];
+            continue;
+          }
+          if (takeFunctionParens()) {
+            Object.assign(item, { kind: 'function', name: tok.text, awaitingBody: true, last: i - 1 });
+            commandPosition = true;
+            lastCodeLine = lineOf(i - 1);
+            pieces = [];
+            continue;
+          }
+        }
+      }
+      if (!substitution) {
+        if (item) {
+          item.last = Math.max(item.last, tok.last);
+          if (stack.length === 0) item.awaitingBody = false;
+        }
+        lastCodeLine = lineOf(tok.last);
+        pieces = [];
+      }
+
+      if (tok.type === 'redirect') continue;
+
+      if (tok.type === 'op') {
+        continued = false;
+        const op = tok.text;
+        if (top?.type === 'case' && top.phase === 'pattern') {
+          if (op === ')') {
+            top.phase = 'body';
+            commandPosition = true;
+          }
+          continue;
+        }
+        if (op === '(') {
+          stack.push({ type: 'paren' });
+          commandPosition = true;
+        } else if (op === ')') {
+          if (top?.type === 'paren') stack.pop();
+          else if (substitution && stack.length === 0) return;
+          commandPosition = false;
+        } else if (op === ';;' || op === ';&' || op === ';;&') {
+          if (top?.type === 'case') top.phase = 'pattern';
+          commandPosition = true;
+        } else {
+          if (op === '&&' || op === '||' || op === '|' || op === '|&') continued = true;
+          else if (stack.length === 0 && !substitution && item) finish();
+          commandPosition = top?.type !== 'test';
+        }
+        continue;
+      }
+
+      // a word
+      continued = false;
+      const w = tok.plain ? tok.text : '';
+      if (top?.type === 'test') {
+        if (w === ']]') {
+          stack.pop();
+          commandPosition = false;
+        }
+        continue;
+      }
+      if (top?.type === 'case' && top.phase === 'word') {
+        if (w === 'in') top.phase = 'pattern';
+        continue;
+      }
+      if (top?.type === 'case' && top.phase === 'pattern') {
+        if (w === 'esac') {
+          stack.pop();
+          commandPosition = false;
+        }
+        continue;
+      }
+      if (!commandPosition) continue;
+      if (w === 'if') stack.push({ type: 'if' });
+      else if (w === 'fi') {
+        if (top?.type === 'if') stack.pop();
+        commandPosition = false;
+      } else if (w === 'do') stack.push({ type: 'do' });
+      else if (w === 'done') {
+        if (top?.type === 'do') stack.pop();
+        commandPosition = false;
+      } else if (w === 'case') {
+        stack.push({ type: 'case', phase: 'word' });
+        commandPosition = false;
+      } else if (w === 'esac') {
+        if (top?.type === 'case') stack.pop();
+        commandPosition = false;
+      } else if (w === '{') stack.push({ type: 'brace' });
+      else if (w === '}') {
+        if (top?.type === 'brace') stack.pop();
+        commandPosition = false;
+      } else if (w === '[[') {
+        stack.push({ type: 'test' });
+        commandPosition = false;
+      } else if (w === 'for' || w === 'select') {
+        commandPosition = false;
+        afterFor = true;
+      } else if (w === 'function') {
+        next(false);
+        takeFunctionParens();
+      } else if (LIST_STARTERS.has(w)) {
+        // the next word begins a command
+      } else if (w !== '' && takeFunctionParens()) {
+        // a function defined inside a command: its body follows
+      } else if (!ASSIGNMENT.test(tok.text)) commandPosition = false;
+    }
+  }
+
+  commands(false);
+  if (item) finish();
+
+  if (!test) return out;
+  return out.filter((f) => (bats ? f.kind === 'test' : f.kind === 'declaration' && f.name.startsWith('test_'))).map((f) => ({ ...f, kind: 'test' as const }));
+}
+
+export const shellScanner: FragmentScanner = {
+  language: 'shell',
+  scan: (content, options) => scanShell(content, options.test),
+};

@@ -40,7 +40,11 @@ export interface FunctionalRequirement {
   type: string;
   priority: string;
   rationale?: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; [key: string]: WireValue | undefined; }[];
+  derived?: boolean;
+  derivedRationale?: string;
+  basis: { kind: string; ref?: string; note: string; }[];
+  confirmation: string;
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
   category?: string;
   parentId?: string;
   notes?: string;
