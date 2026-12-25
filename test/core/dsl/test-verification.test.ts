@@ -30,6 +30,7 @@ import {
   findTestFiles,
   parseTestResults,
   readTestReport,
+  summarizeTestReport,
 } from '../../../src/core/dsl/test-verification.js';
 
 let tempDir: string;
@@ -389,6 +390,47 @@ it('COMMON-107-04 gives the ancestorTitles and the title of a test of the JSON o
   }));
 
   expect(readTestReport(path).cases[1]).toEqual({ file: 'test/a.test.ts', name: 'a b t', path: ['a', 'b', 't'], titled: true, passed: true });
+});
+
+// Test design of many IDs:
+//  - Question: does a title name the IDs that stand in it, each within its boundaries, and does the time to read the titles not grow with the
+//    number of IDs? Source: the boundaries of src/core/spec-id.ts; a report of 10,000 results took 4 seconds with 4,000 IDs, each of which was looked
+//    for in each title. Method: titles with IDs that begin with another ID; the same titles read with 40 and with 4,000 IDs. Criterion: the IDs
+//    of each title; the time with 100 times the IDs is no multiple of that order.
+// @verifies COMMON-107-04
+describe('COMMON-107-04: the IDs in the titles, among many IDs', () => {
+  const report = (names: string[], format: 'json' | 'junit' = 'json') => ({ format, cases: names.map((name) => ({ name, path: [name], passed: true })) });
+
+  it('COMMON-107-04 names each ID within its boundaries, and no ID that is a part of a longer one', () => {
+    const ids = ['DS-1', 'DS-1-1', 'DS-1-1-01', 'DS-10', 'DS-1.2', 'DS_1', '要件-1', 'a.b', 'x y'];
+    const cases: [string, string[]][] = [
+      ['DS-1 adds', ['DS-1']],
+      ['(DS-1-1) and DS-1-1-01.', ['DS-1-1', 'DS-1-1-01']],
+      ['DS-1-2, DS-100, ADS-1, xDS-1', []],
+      ['DS-1.2 is not DS-1', ['DS-1', 'DS-1.2']],
+      ['DS-1.3', []],
+      ['DS-1. It ends a sentence', ['DS-1']],
+      ['_DS_1_ DS-10', ['DS-10', 'DS_1']],
+      ['ds-1 in lower case', []],
+      ['要件-1を満たす', ['要件-1']],
+      ['a.b.c and x y', ['a.b', 'x y']],
+    ];
+    for (const [title, found] of cases) expect([title, summarizeTestReport(report([title]), ids).passed.sort()]).toEqual([title, [...found].sort()]);
+  });
+
+  it('COMMON-107-04 reads the titles in a time that does not grow with the number of IDs', () => {
+    const titles = Array.from({ length: 3000 }, (_, i) => `the store keeps the order ${i} of DS-${i % 40} (case ${i})`);
+    const time = (count: number, format: 'json' | 'junit') => {
+      const ids = Array.from({ length: count }, (_, i) => `DS-${i}`);
+      const times = Array.from({ length: 3 }, () => {
+        const started = performance.now();
+        expect(summarizeTestReport(report(titles, format), ids).passed).toHaveLength(40);
+        return performance.now() - started;
+      });
+      return Math.min(...times);
+    };
+    for (const format of ['json', 'junit'] as const) expect(time(4000, format)).toBeLessThan(15 * time(40, format) + 50);
+  });
 });
 
 // Test design of the parts that a runner adds to a name:

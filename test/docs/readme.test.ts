@@ -212,17 +212,17 @@ describe('the examples of the SSOT of the README', { timeout: 120_000 }, () => {
     const folder = ssotProject();
 
     cpSync(join(examples, 'ssot/requirements.config.yaml'), join(folder, 'requirements.config.yaml'));
-    // the annotation of the code names the design item, which only the check of the fragments follows to the requirement
-    const unnamed = run(folder, 'npx speckeeper check --config requirements.config.yaml');
-    expect(unnamed.output).toContain('[FR-001] No implementation names the requirement');
-    expect(unnamed.status).toBe(1);
-
-    const code = join(folder, 'src/orders.ts');
-    writeFileSync(code, readFileSync(code, 'utf-8').replace('// @implements DS-1', '// @implements DS-1, FR-001'));
+    // the annotation of the code names the design item that satisfies the requirement
     const check = run(folder, 'npx speckeeper check --config requirements.config.yaml');
     expect(check.output).toContain('Requirements: 1, implemented: 1, tested: 1');
     expect(check.status).toBe(0);
     expect(run(folder, 'npx speckeeper impact FR-001 --config requirements.config.yaml').output).toContain('FR-001 verifiedBy: test/orders.test.ts:7');
+
+    const code = join(folder, 'src/orders.ts');
+    writeFileSync(code, readFileSync(code, 'utf-8').replace('// @implements DS-1\n', ''));
+    const unnamed = run(folder, 'npx speckeeper check --config requirements.config.yaml');
+    expect(unnamed.output).toContain('[FR-001] No implementation names the requirement');
+    expect(unnamed.status).toBe(1);
   });
 
   it('passes the check of the fragments, the documents, the values and the coverage', () => {

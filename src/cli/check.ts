@@ -232,6 +232,7 @@ export async function checkCommand(
 
     outputCheckResults(results, specLocator(specs, config.rootDir));
     if (ssotResult !== undefined) console.log(chalk.gray(`  ${ssotResult.summary}`));
+    if (options.verbose && inventory !== undefined && inventory.unchecked.length > 0) console.log(chalk.gray(`  Not checked (no known source type):\n${inventory.unchecked.map((path) => `    ${path}`).join('\n')}`));
 
     if (options.coverage) {
       console.log('');

@@ -21,8 +21,10 @@ import {
   idsOfAnnotations,
   prepareFragmentScanners,
   scanFile,
+  UnreadableSyntaxError,
   type AnnotatedFragment,
   type Annotation,
+  type FileFragments,
   type FragmentLanguage,
 } from './fragments/index.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
@@ -39,6 +41,8 @@ export interface SsotInventory {
    * so does a line of vendored or testData with all its files
    */
   unreached: Record<TracedRole, number>;
+  /** The files of no role that nothing tells to be source code (the SSOT itself and the documents of `docs` aside), when `fragments` is set: they fail nothing */
+  unchecked: string[];
   /** The files that git tracks (`trackedFiles`), absent when they cannot be listed: for the coverage, which lists them no second time */
   tracked?: ReadonlySet<string>;
   /** The IDs that the annotations name and no Instance has, with their places (`<file>:<line>`) */
@@ -213,19 +217,23 @@ export function reachOfAll(specs: SsotSpecs, ids: string[]): Reach {
   return { kind: 'design', derivedFrom: DESIGN_ORIGINS.find((origin) => origins.includes(origin)) ?? origins[0]! };
 }
 
-/** The kinds of files without declarations: by the extension, by the name (`Dockerfile`, `Dockerfile.<x>`) or by the folder of the CI workflows */
+/** The kinds of files without declarations: by the extension, by the name (`Dockerfile`, `Dockerfile.<x>`, `Containerfile`) or by the folder of the CI workflows */
 // @implements TRACE-11
-const WHOLE_FILE_EXTENSIONS = new Set(['.yaml', '.yml', '.plist']);
+const WHOLE_FILE_EXTENSIONS = new Set(['.yaml', '.yml', '.plist', '.dockerfile', '.Dockerfile']);
 
 // @implements TRACE-11
 function isWholeFileKind(path: string): boolean {
   const name = basename(path);
-  return WHOLE_FILE_EXTENSIONS.has(extname(path)) || name === 'Dockerfile' || name.startsWith('Dockerfile.') || path.startsWith('.github/workflows/');
+  return WHOLE_FILE_EXTENSIONS.has(extname(path)) || /^(?:Docker|Container)file(?:\.|$)/.test(name) || path.startsWith('.github/workflows/');
 }
 
 /** The file modes of `git ls-files --stage` that are no file of the repository: a submodule and a symbolic link */
 // @implements TRACE-11
 const NOT_FILES = new Set(['160000', '120000']);
+
+/** The mode of an executable file */
+// @implements TRACE-11
+const EXECUTABLE = '100755';
 
 /**
  * The registry of the output of `ssot-contracts compile-behaviors` (its file name by the language of the output): a generated file that lists,
@@ -247,16 +255,16 @@ const OUTPUT_PLACEHOLDER = /\{[^{}]*\}/g;
 
 // @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21
 export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string): Promise<SsotInventory> {
-  const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [] };
+  const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], unchecked: [] };
   const error = (message: string, specId?: string): void => void inventory.issues.push({ severity: 'error', message, ...(specId ? { specId } : {}) });
   const ssotRoot = ssotRootOf(rootDir, settings);
 
-  const tracked = trackedFiles(rootDir);
-  if (typeof tracked === 'string') {
-    error(`The files that git tracks cannot be listed in ${rootDir}: ${tracked}`);
+  const modes = trackedModes(rootDir);
+  if (typeof modes === 'string') {
+    error(`The files that git tracks cannot be listed in ${rootDir}: ${modes}`);
     return inventory;
   }
-  const trackedSet = new Set(tracked);
+  const trackedSet = new Set(modes.keys());
   inventory.tracked = trackedSet;
   const contents = new Map<string, string | undefined>();
   const read = (path: string): string | undefined => {
@@ -364,6 +372,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     }
   };
 
+  const isDocument = docsMatcher(settings);
   const outputOf = settings.generated === undefined ? undefined : generateOutputs(rootDir, ssotRoot, ssotConfig);
   const registries = new Map<string, Map<string, string>>();
   const fragmentFiles: { path: string; role: 'sources' | 'tests' | 'testSupport'; content: string; language: FragmentLanguage; targets?: FragmentLanguage[]; lines: ItemLine[] }[] = [];
@@ -371,7 +380,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   let generatedFiles = 0;
   let vendoredFiles = 0;
 
-  for (const path of tracked) {
+  for (const [path, mode] of modes) {
     if (isSsotFile(path)) continue;
     const hits = globs.filter((glob) => glob.matches(path));
     for (const glob of hits) glob.selected++;
@@ -389,10 +398,17 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     const role = roles[0];
     if (role === undefined) {
       if (settings.fragments === undefined) continue;
-      const code = isWholeFileKind(path) ? undefined : codeOf(path, () => read(path) ?? '');
-      if ((isWholeFileKind(path) || code !== undefined) && !(await isBound(path))) {
-        const unread = code !== undefined && 'unread' in code ? `; ${code.unread} is of no fragment language: put it in files, vendored or another role of files` : '';
-        error(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData${unread} (${path}:1)`);
+      const wholeFile = isWholeFileKind(path);
+      const code = wholeFile ? undefined : codeOf(path, () => read(path) ?? '', mode === EXECUTABLE);
+      const unread = code !== undefined && 'unread' in code ? code.unread : undefined;
+      // `docs` reads its documents, of any kind that is not read here (Markdown, HTML)
+      if (isDocument(path) && !wholeFile && (code === undefined || unread !== undefined)) continue;
+      if (!wholeFile && code === undefined) {
+        // no code by its name: it fails nothing, and is counted, as code of a kind that is not known may be among them
+        inventory.unchecked.push(path);
+      } else if (!(await isBound(path))) {
+        const place = unread === undefined ? '' : `; ${unread} is of no fragment language: put it in files, vendored or another role of files`;
+        error(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData${place} (${path}:1)`);
       }
       continue;
     }
@@ -411,7 +427,11 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     if (content === undefined) continue;
     const language = detectLanguage(path, content);
     if (role === 'sources' || role === 'tests' || role === 'testSupport') {
-      if (language === undefined) error(`The file of ${role} is of no fragment language (${path}:1)`);
+      if (language === undefined && role === 'testSupport') {
+        // a file that is not read is one helper of the tests, of the items of its line
+        oneFragment();
+        reaches('testSupport', items, (id) => instanceIds.has(id), 'The file of testSupport belongs to', ` (${path}:1)`);
+      } else if (language === undefined) error(`The file of ${role} is of no fragment language (${path}:1)`);
       else {
         // the targets of the globs of tests hold for a test file of testSupport too
         const targets = [...new Set(hits.filter((glob) => (glob.role === 'sources') === (role === 'sources')).flatMap((glob) => glob.targets ?? []))];
@@ -459,7 +479,15 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   const counts = new Map<FragmentLanguage, LanguageCount>();
   let annotated = 0;
   for (const { path, role, content, targets, lines: fileLines } of fragmentFiles) {
-    const scanned = scanFile(path, content, { test: role !== 'sources' })!;
+    let scanned: FileFragments;
+    try {
+      scanned = scanFile(path, content, { test: role !== 'sources' })!;
+    } catch (e) {
+      if (!(e instanceof UnreadableSyntaxError)) throw e;
+      // its fragments are not known, so it counts none
+      error(`${e.message} (${path}:${e.line})`);
+      continue;
+    }
     // The annotations of the comments before the fragments; those of the head of a test file are among them when they are right before the first
     const leading = new Set<number>();
     for (const comment of scanned.fragments.flatMap((fragment) => fragment.leadingComments)) {
@@ -557,6 +585,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     `Annotated fragments: ${annotated}, IDs seen: ${seen.size}, files: ${wholeFiles}, generated: ${generatedFiles}, vendored: ${vendoredFiles}`,
   );
   const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
+  if (inventory.unchecked.length > 0) inventory.summary.push(`Not checked (no known source type): ${plural(inventory.unchecked.length, 'file')} — ${kindCounts(inventory.unchecked)}`);
   if (lines.length > 0) {
     inventory.summary.push(
       `Lines of the roles of files: ${lines.length}`,
@@ -590,6 +619,17 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     'The coverage is counted by language, not by database (dialects).',
   );
   return inventory;
+}
+
+/** The number of the files of each extension, or of each name without one: the most first, then by the name (`.json 7, .csv 2, .toml 2, LICENSE 1`) */
+// @implements TRACE-23
+function kindCounts(paths: string[]): string {
+  const counts = new Map<string, number>();
+  for (const path of paths) {
+    const kind = extname(path) || basename(path);
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  }
+  return [...counts].sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1)).map(([kind, count]) => `${kind} ${count}`).join(', ');
 }
 
 /**
@@ -666,20 +706,28 @@ function isContractFile(folder: string, path: string): boolean {
 /** The files that git tracks, relative to `rootDir` (submodules and symbolic links aside), or the message of the failure */
 // @implements TRACE-11
 export function trackedFiles(rootDir: string): string[] | string {
+  const modes = trackedModes(rootDir);
+  return typeof modes === 'string' ? modes : [...modes.keys()];
+}
+
+/** The mode in git of each file of `trackedFiles` (`100644`, `100755` of an executable file) */
+// @implements TRACE-11
+function trackedModes(rootDir: string): Map<string, string> | string {
   let listing: string;
   try {
     listing = execFileSync('git', ['ls-files', '-z', '--stage'], { cwd: rootDir, encoding: 'utf-8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (e) {
     return e instanceof Error ? e.message : String(e);
   }
-  const files = new Set<string>();
+  const modes = new Map<string, string>();
   for (const entry of listing.split('\0')) {
     // `<mode> <object> <stage>\t<path>`
     const tab = entry.indexOf('\t');
-    if (tab < 0 || NOT_FILES.has(entry.slice(0, entry.indexOf(' ')))) continue;
-    files.add(entry.slice(tab + 1));
+    const mode = entry.slice(0, entry.indexOf(' '));
+    if (tab < 0 || NOT_FILES.has(mode)) continue;
+    modes.set(entry.slice(tab + 1), mode);
   }
-  return [...files];
+  return modes;
 }
 
 /**

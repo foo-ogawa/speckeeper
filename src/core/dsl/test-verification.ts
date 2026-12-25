@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { globSync } from '../../utils/glob.js';
 import { annotationScanner } from '../global-scanner.js';
 import { readJUnit } from './junit.js';
-import { specIdInFileNameSource, specIdInTitleSource } from '../spec-id.js';
+import { specIdInTitleSource, specIdsInFileName, specIdsInTitle } from '../spec-id.js';
 
 /** A spec ID paired with the test case name pattern that covers it */
 // @implements COMMON-107
@@ -253,19 +253,15 @@ export function parseTestResults(resultPath: string, specIds: string[]): TestRes
 /** The classification of each spec ID by the results of a report that `readTestReport` read (the naming rules of `parseTestResults`) */
 // @implements COMMON-107
 export function summarizeTestReport(report: TestReport, specIds: string[]): TestResultSummary {
-  const patterns = specIds.map(id => ({
-    id,
-    inFileName: new RegExp(specIdInFileNameSource(id)),
-    inTitle: new RegExp(specIdInTitleSource(id)),
-  }));
+  const inTitle = specIdsInTitle(specIds);
+  const inFileName = specIdsInFileName(specIds);
   const keys = new Map<string, string | null>();
   for (const id of new Set(specIds)) {
     const key = id.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
     keys.set(key, keys.has(key) ? null : id);
   }
-  const inTitle = (name: string) => patterns.filter(p => p.inTitle.test(name)).map(p => p.id);
   const named = (result: TestCaseResult): string[] => {
-    if (result.name === undefined) return patterns.filter(p => p.inFileName.test(result.file ?? '')).map(p => p.id);
+    if (result.name === undefined) return inFileName(result.file ?? '');
     if (report.format === 'json') return inTitle(result.name);
     const { fn, title } = undecorated(result.name);
     // A single underscore belongs to the ID; only a double underscore starts a description.

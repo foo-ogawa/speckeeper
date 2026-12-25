@@ -74,7 +74,8 @@ export interface SsotSettings {
   /**
    * The sources read fragment by fragment (the language of a file by its extension, or without one by its `#!` line). With this field every file that git
    * tracks, of source code (also of a language that is not read) or of a kind without declarations, has to be in a glob of
-   * `fragments`, `files`, `generated`, `vendored`, `testSupport` or `testData` (the files of the SSOT itself aside).
+   * `fragments`, `files`, `generated`, `vendored`, `testSupport` or `testData` (the files of the SSOT itself aside). The other files are counted in
+   * the summary of `check` (`Not checked`).
    */
   fragments?: FragmentGlobs[];
   /** Files without declarations counted as one fragment each (not files of a fragment language) */
@@ -88,7 +89,8 @@ export interface SsotSettings {
   vendored?: ItemFileGlobs[];
   /**
    * Test files of the test tools (a benchmark tool, a test of the environment): their tests are read fragment by fragment and need `@verifies`
-   * as the tests of `fragments` do; what is no test unit (a function or a preparation of the tools) belongs to the IDs of the line.
+   * as the tests of `fragments` do; what is no test unit (a function or a preparation of the tools, or a whole file of a language that is not read)
+   * belongs to the IDs of the line.
    * A file that the globs of `tests` select too is a file of `testSupport`
    */
   testSupport?: ItemFileGlobs[];
@@ -427,7 +429,8 @@ export function checkSsotSpecs(
   issues.push(...(rules?.issues ?? []));
   issues.push(...resultFiles.issues);
   // With fragments, the results that tie to the tests tell the results of a requirement; without them, the IDs in the names of the results do
-  const { passed, failed } = takesRequirementResults(settings) ? requirementResults(specs, tests) : readResults(specs, resultFiles.files);
+  const reaching = reachingItems(specs);
+  const { passed, failed } = takesRequirementResults(settings) ? requirementResults(specs, tests) : readResults(specs, reaching, resultFiles.files);
 
   let implemented = 0;
   let tested = 0;
@@ -437,27 +440,23 @@ export function checkSsotSpecs(
   let notImplemented = 0;
   let notTested = 0;
   let failing = 0;
-  // What the inventory and the documents read implements and tests a requirement through the design items that satisfy it
-  const reached = requirementsReached(specs, inventory, documents?.documents ?? []);
-  const reaching = reachingItems(specs);
+  // What the annotations of the sources, the inventory and the documents name implements and tests a requirement through the design items that satisfy it
+  const reached = requirementsReached(specs, matches, inventory, documents?.documents ?? []);
   // A requirement without an implementation, a test or (with results) a passed result fails. What an error of the coverage says of it is not said again
   const said = coverage?.requirementGaps;
   const saidByResults = (id: string): boolean => settings.coverage?.mode === 'results' && said?.result.has(id) === true;
   for (const requirement of specs.requirements) {
     const { id } = requirement;
-    const ids = [id, ...requirement.criteria];
     const missing = (message: string): void => void issues.push({ severity: 'error', message, specId: id });
-    const relations = new Set(ids.flatMap((each) => matches.get(each) ?? []).map((m) => m.relation));
-    const inCode = relations.has('implements') || reached.inCode.has(id);
-    if (inCode || reached.implemented.has(id)) implemented++;
+    if (reached.implemented.has(id)) implemented++;
     else {
       notImplemented++;
       if (!said?.implementation.has(id)) missing('No implementation names the requirement');
     }
     const languages = (reaching.get(id) ?? []).flatMap((each) => specs.items.get(each)!.languages);
-    const asks = asksForTest(specs.items.get(id)!, inCode ? [] : languages);
-    const hasTest = relations.has('verifiedBy') || reached.tested.has(id);
-    if (verifiedWithoutTest(specs.items.get(id)!.criteria) && !relations.has('verifiedBy') && !reached.testedItself.has(id)) {
+    const asks = asksForTest(specs.items.get(id)!, reached.inCode.has(id) ? [] : languages);
+    const hasTest = reached.tested.has(id);
+    if (verifiedWithoutTest(specs.items.get(id)!.criteria) && !reached.testedItself.has(id)) {
       otherwise++;
       if (hasTest) testedOtherwise++;
     }
@@ -466,11 +465,11 @@ export function checkSsotSpecs(
       notTested++;
       if (!said?.test.has(id)) missing('No test names the requirement');
     }
-    if (ids.some((each) => failed.has(each))) {
+    if (failed.has(id)) {
       failing++;
       // with fragments, the error of the test itself says it (`tieSsotTests`)
       if (!takesRequirementResults(settings)) missing('A test of the requirement failed or was skipped');
-    } else if ((settings.results ?? []).length > 0 && hasTest && asks && !ids.some((each) => passed.has(each)) && !saidByResults(id)) {
+    } else if ((settings.results ?? []).length > 0 && hasTest && asks && !passed.has(id) && !saidByResults(id)) {
       missing('No test result names the requirement');
     }
   }
@@ -512,14 +511,19 @@ function percentage(part: number, all: number): string {
 }
 
 /**
- * The requirements that the inventory and the documents reach (`reachOfAll` of the inventory), by what the coverage counts as an implementation: an
- * implementation fragment, a whole file or a document by the design items and decisions that its annotation `implements` names (a document also by the
+ * The requirements that the annotations of the sources, the inventory and the documents reach (`reachOfAll` of the inventory), by what the coverage
+ * counts as an implementation: a match of a source of the relation `implements`, an implementation fragment, a whole file or a document by the design items and decisions that its annotation `implements` names (a document also by the
  * items that it writes), and a generated file of a language by the items of its line; `inCode` and `testedItself` are those that a fragment or a generated file, and a
- * test, names itself; a test by the requirements that its annotation `verifies` names, with their acceptance
+ * test, names itself; a test (a match of a source of the relation `verifiedBy`, or a test fragment) by the requirements that its annotation `verifies` names, with their acceptance
  * criteria, and by the design items and decisions that it names, with their acceptance criteria.
  */
 // @implements COVER-9
-function requirementsReached(specs: SsotSpecs, inventory: SsotInventory | undefined, documents: SsotDocument[]): Record<'implemented' | 'inCode' | 'tested' | 'testedItself', Set<string>> {
+function requirementsReached(
+  specs: SsotSpecs,
+  matches: GlobalScanResult,
+  inventory: SsotInventory | undefined,
+  documents: SsotDocument[],
+): Record<'implemented' | 'inCode' | 'tested' | 'testedItself', Set<string>> {
   const implemented = new Set<string>();
   const inCode = new Set<string>();
   const tested = new Set<string>();
@@ -533,6 +537,17 @@ function requirementsReached(specs: SsotSpecs, inventory: SsotInventory | undefi
     reach(implemented, ids);
     for (const id of ids) if (isRequirement(id)) inCode.add(id);
   };
+  // an acceptance criterion stands for the Instance that holds it
+  const holder = (id: string): string => specs.criteria.get(id) ?? id;
+  const test = (ids: string[]): void => {
+    const named = ids.map(holder);
+    for (const id of named) if (isRequirement(id)) testedItself.add(id);
+    reach(tested, named);
+  };
+  for (const [id, found] of matches) {
+    if (found.some((match) => match.relation === 'implements')) code([holder(id)]);
+    if (found.some((match) => match.relation === 'verifiedBy')) test([id]);
+  }
   for (const source of inventory?.scanned ?? []) {
     for (const fragment of source.fragments) {
       if (fragment.kind !== 'test') {
@@ -540,10 +555,7 @@ function requirementsReached(specs: SsotSpecs, inventory: SsotInventory | undefi
         if (!source.test) code(fragment.implements);
         continue;
       }
-      // an acceptance criterion stands for the Instance that holds it
-      const named = fragment.verifies.map((id) => specs.criteria.get(id) ?? id);
-      for (const id of named) if (isRequirement(id)) testedItself.add(id);
-      reach(tested, named);
+      test(fragment.verifies);
     }
   }
   for (const file of inventory?.generated ?? []) if (file.language !== undefined) code(file.items);
@@ -579,17 +591,22 @@ function readResultFiles(rootDir: string, settings: SsotSettings): { files: Resu
 }
 
 // @implements TRACE-22
-function readResults(specs: SsotSpecs, files: ResultFile[]): { passed: Set<string>; failed: Set<string> } {
+function readResults(specs: SsotSpecs, reaching: ReadonlyMap<string, string[]>, files: ResultFile[]): { passed: Set<string>; failed: Set<string> } {
   const passed = new Set<string>();
   const failed = new Set<string>();
-  const ids = specs.requirements.flatMap((r) => [r.id, ...r.criteria]);
+  const named = specs.requirements.map(({ id }) => ({
+    id,
+    ids: [id, ...(reaching.get(id) ?? [])].flatMap((each) => [each, ...specs.items.get(each)!.criteria.map((criterion) => criterion.id)]),
+  }));
+  const ids = [...new Set(named.flatMap((requirement) => requirement.ids))];
   for (const { report } of files) {
     if (report === undefined) continue;
     const results = summarizeTestReport(report, ids);
     for (const id of results.passed) passed.add(id);
     for (const id of results.failed) failed.add(id);
   }
-  return { passed, failed };
+  const having = (found: Set<string>): Set<string> => new Set(named.filter((requirement) => requirement.ids.some((id) => found.has(id))).map(({ id }) => id));
+  return { passed: having(passed), failed: having(failed) };
 }
 
 /** The number of what reaches no requirement, and the number in each role */

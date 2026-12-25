@@ -2507,7 +2507,7 @@ acceptanceCriteria:
 ---
 id: TRACE-11
 title: どの役の glob にも入らない、git で管理している file を失敗にする
-statement: ssot の fragments の欄が在る時、git で管理している file のうち、ソースコード（断片の言語の file と、断片の言語でない言語の file。拡張子か、拡張子の無い file の `#!` の行で決まる。FRAG-1）と、宣言の単位の無い種類の file（YAML・plist・Dockerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。断片の言語でない言語の file には、それを決めた拡張子か処理系の名前と、files・vendored などの役に入れる事を示す。データの定義・雛形・見た目の file（.sql・.hbs・.css・.html・.prisma・.tf）や Makefile など、ソースコードと決まらない物は挙げない（要件に結ぶ時は、files などの glob に入れる）。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
+statement: ssot の fragments の欄が在る時、git で管理している file のうち、ソースコード（断片の言語の file と、断片の言語でない言語の file。拡張子・file の名前と、拡張子の無い file の `#!` の行か実行の許可で決まる。FRAG-1）と、宣言の単位の無い種類の file（YAML・plist・Dockerfile・Containerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。断片の言語でない言語の file には、それを決めた物（拡張子・file の名前・処理系の名前・実行の許可）と、files・vendored などの役に入れる事を示す。docs の glob に入る文書（断片の言語の file と、宣言の単位の無い種類の file を除く）は docs の検査が読むので、失敗にしない。ソースコードと分からない file は失敗にせず、要約に数える（TRACE-23）。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
 derivedFrom: requirement
 satisfiesTargets:
   - FR-011
@@ -2516,7 +2516,7 @@ appliesTo:
     - ts
 acceptanceCriteria:
   - id: TRACE-11-01
-    description: test/core/ssot-fragments-check.test.ts の「fails for tracked files of a fragment language or without declarations outside every glob, and passes over others」「fails for a script outside every glob whose interpreter is of no fragment language, and says how to give it a role」「fails for code outside every glob whose extension is of a language that is not read, and passes over data and templates」で、glob の外のソースコードと宣言の単位の無い file が失敗になり、ほかの file は失敗にならない。
+    description: test/core/ssot-fragments-check.test.ts の「fails for tracked files of a fragment language or without declarations outside every glob, and passes over others」「fails for a script outside every glob whose interpreter is of no fragment language, and says how to give it a role」「fails for code outside every glob whose extension or name is of a language that is not read, and passes over documents and values」「takes a document of docs of any kind that is not read as code, and fails for the same kind outside docs」で、glob の外のソースコードと宣言の単位の無い file が失敗になり、ほかの file は失敗にならない。
     verificationMethod: test
   - id: TRACE-11-02
     description: test/core/ssot-fragments-check.test.ts の「the files of the SSOT itself」で、contracts の folder の Contract と schema の file と generate の renderer の file が対象から外れ、それ以外の file と、どの binding も選ばない Instance の file は失敗になる。
@@ -2614,7 +2614,7 @@ acceptanceCriteria:
 ---
 id: FRAG-1
 title: file の言語を、拡張子と `#!` の行で決める
-statement: ソースの file の言語（ts・go・rust・shell・python・php・swift・c）を拡張子で決める。拡張子の無い file だけは、1 行目の `#!` の行の処理系（`/usr/bin/env -S` の形を含む。名前の末尾の版の数字（`python3.12`・`node20`）は除く）で決める。断片の言語でない言語は、決まった拡張子（.rb・.java・.kt・.cpp・.ps1・.vue など）か処理系（ruby・perl・ksh など）でソースコードと分かり、断片には読まない。別の種類の file にも使う拡張子（.mm・.r など）は、ソースコードと見なさない。拡張子の在る file の `#!` の行は読まない（雛形（.sh.hbs など）や文書は、書く file や例の `#!` の行で始まる事が在る）。Rust の属性（`#![…]`）は `#!` の行と見なさない。
+statement: ソースの file の言語（ts・go・rust・shell・python・php・swift・c）を拡張子で決める。拡張子の無い file だけは、1 行目の `#!` の行の処理系（`/usr/bin/env -S` の形を含む。名前の末尾の版の数字（`python3.12`・`node20`）は除く）で決める。断片の言語でないソースコード（ほかの言語・script・画面の部品・データの定義・雛形・見た目・build の規則）は、決まった拡張子（.rb・.java・.ps1・.vue・.sql・.tf・.hbs・.tpl・.css・.html など）・file の名前（Makefile など）・処理系（ruby・perl・ksh など）と、拡張子も `#!` の行も無い file の実行の許可（git の mode）で分かり、中を断片に読まず、file 1 つで数える。文書・値の file（.md・.json・.toml・.csv など）は、ソースコードと見なさない。拡張子の在る file の `#!` の行は読まない（雛形（.sh.hbs など）や文書は、書く file や例の `#!` の行で始まる事が在る）。Rust の属性（`#![…]`）は `#!` の行と見なさない。
 derivedFrom: requirement
 satisfiesTargets:
   - FR-012
@@ -2642,7 +2642,7 @@ acceptanceCriteria:
 ---
 id: FRAG-3
 title: TypeScript と JavaScript の断片を、TypeScript の compiler API で読む
-statement: ts の file（.ts・.tsx・.mts・.cts・.js・.jsx・.mjs・.cjs）を TypeScript の compiler API で読み、一番外の文とクラスのメンバーを断片にする。読み込むだけで動く import は statement に数える。試験の file では一番外の describe・it・test（.each・.skip・.only などの連鎖を含む）の呼び出しを、最初の引数の文字列を名前とする test にする。typescript が無い時と、入っている typescript に読み取りに要る API が無い時（7 系など。版の番号でなく API の有無で決める）は、見つかった版と、5 系か 6 系が要る事を挙げる誤りにする。試験の file で、describe・it・test でない一番外の呼び出しの文も、直前の行のコメントに `@verifies` が在る時は test にする（別の file の関数が試験を持つ形）。名前は、最初の引数が文字列ならその文字列、無ければ呼ぶ関数の名前（名前の無い関数は `<call>`）とする。`@verifies` の無い呼び出しは、試験の補助のままとする。`.each`・`.for` の付いた試験は、題名の中の値の差し込み（`%s` などの書式と `$name`・`$a.b`・`$#`）の前後の文字を、名前と別に持つ。最初の引数が文字列でない試験（変数・値を差し込むテンプレート）は、題名が分からない印を持つ。
+statement: ts の file（.ts・.tsx・.mts・.cts・.js・.jsx・.mjs・.cjs）を TypeScript の compiler API で読み、一番外の文とクラスのメンバーを断片にする。読み込むだけで動く import は statement に数える。試験の file では一番外の describe・it・test（.each・.skip・.only などの連鎖を含む）の呼び出しを、最初の引数の文字列を名前とする test にする。typescript が無い時と、入っている typescript に読み取りに要る API が無い時（7 系など。版の番号でなく API の有無で決める）は、見つかった版と、5 系か 6 系が要る事を挙げる誤りにする。入っている typescript が読めない構文の在る file は、断片を 1 つも数えず、最初の 1 件を、版と file と行を挙げて失敗にする（JavaScript の file と拡張子の無い script では、TypeScript だけの構文と、TypeScript が拒むが断片の切れ目を読み違えない書き方〔8 進数・`\033`・`089`・引数の decorator など〕は、失敗にせず読む）。試験の file で、describe・it・test でない一番外の呼び出しの文も、直前の行のコメントに `@verifies` が在る時は test にする（別の file の関数が試験を持つ形）。名前は、最初の引数が文字列ならその文字列、無ければ呼ぶ関数の名前（名前の無い関数は `<call>`）とする。`@verifies` の無い呼び出しは、試験の補助のままとする。`.each`・`.for` の付いた試験は、題名の中の値の差し込み（`%s` などの書式と `$name`・`$a.b`・`$#`）の前後の文字を、名前と別に持つ。最初の引数が文字列でない試験（変数・値を差し込むテンプレート）は、題名が分からない印を持つ。
 derivedFrom: requirement
 satisfiesTargets:
   - FR-012
@@ -2658,6 +2658,9 @@ acceptanceCriteria:
     verificationMethod: test
   - id: FRAG-3-03
     description: test/core/fragments/ts.test.ts の「tells how the titles of the results of a test differ from its name」で始まる試験が成功する。
+    verificationMethod: test
+  - id: FRAG-3-04
+    description: test/core/ssot-fragments-check.test.ts の「a file with syntax that the installed TypeScript cannot read」の試験が成功する。
     verificationMethod: test
 ---
 id: FRAG-4
@@ -2890,7 +2893,7 @@ acceptanceCriteria:
 ---
 id: COVER-11
 title: 受け入れ条件の全部を試験以外で確かめる項目には、試験を求めない
-statement: 受け入れ条件が 1 つ以上在り、全部の verificationMethod が review・demo・inspection・analysis のどれかである要求・設計・細かい決めには、coverage の markers と results のどちらの mode でも試験を求めず、実装だけを求める。受け入れ条件の無い項目と、verificationMethod が test・無し・一覧に無い値の条件が 1 つでも在る項目には、試験を求める。file・doc だけに掛かり、verificationMethod が test の条件の無い項目にも、試験を求めない。試験を求める項目が 1 つも無い時は、試験の断片が 1 つも無い事を失敗にしない。この判定は 1 か所で行い、項目と受け入れ条件（coverage の criteria）の失敗と集計の全部で使う。
+statement: 受け入れ条件が 1 つ以上在り、全部の verificationMethod が review・demo・inspection・analysis のどれかである要求・設計・細かい決めには、coverage の markers と results のどちらの mode でも試験を求めず、実装だけを求める。受け入れ条件の無い項目と、verificationMethod が test・無し・一覧に無い値の条件が 1 つでも在る項目には、試験を求める。file・doc だけに掛かり、verificationMethod が test の条件の無い項目にも、試験を求めない。試験を求める項目が 1 つも無い時は、試験の断片が 1 つも無い事と、verificationMethod が test の受け入れ条件が 1 つも無い事を失敗にしない。この判定は 1 か所で行い、項目と受け入れ条件（coverage の criteria）の失敗と集計の全部で使う。
 derivedFrom: requirement
 satisfiesTargets:
   - FR-009
@@ -2899,7 +2902,7 @@ appliesTo:
     - ts
 acceptanceCriteria:
   - id: COVER-11-01
-    description: "test/core/ssot-coverage.test.ts の「13. the items verified otherwise than by a test, and the records of their verification」のうち、「does not ask for a test of a design item whose only acceptance criterion is verified by %s」で 4 つの方法の項目が両方の mode で失敗にならず、「still asks for its implementation」と「negative control: asks for a test, as before, of a design item that %s」で実装と、条件の無い項目などの試験が求められ、「takes a requirement and a decision the same way」で要求と細かい決めも同じになり、「asks a project whose design items are all of documents for no test fragment」で文書だけの設計の project が試験の断片の無い事で失敗にならない。"
+    description: "test/core/ssot-coverage.test.ts の「13. the items verified otherwise than by a test, and the records of their verification」のうち、「does not ask for a test of a design item whose only acceptance criterion is verified by %s」で 4 つの方法の項目が両方の mode で失敗にならず、「still asks for its implementation」と「negative control: asks for a test, as before, of a design item that %s」で実装と、条件の無い項目などの試験が求められ、「takes a requirement and a decision the same way」で要求と細かい決めも同じになり、「asks a project whose design items are all of documents for no test fragment」と「asks a project whose items ask for no test for no acceptance criterion verified by test, in the default setting of criteria」で、文書だけの設計の project が、試験の断片と test の受け入れ条件の無い事で失敗にならず、試験を求める項目が在ると失敗になる。"
     verificationMethod: test
 ---
 id: COVER-12
@@ -2935,7 +2938,7 @@ acceptanceCriteria:
 ---
 id: COVER-9
 title: 要求の実装と試験を、要求を満たす設計を通して数える
-statement: ssot の fragments の欄が在る時、check の要求の要約（実装の在る要求・試験の在る要求の数）は、要求を直に指す注釈に加え、要求を満たす設計と細かい決めを `@implements`・`@verifies` で指す断片を、その要求の実装・試験に数える。実装には、カバレッジと同じく、断片のほか files の file・docs の文書・generated の生成物も数える。実装の無い要求と試験の無い要求を、要求の ID を挙げて失敗にする。試験以外で確かめる要求（COVER-11）と、file・doc の設計だけに満たされて試験で確かめる受け入れ条件の無い要求には、試験を求めない。results の欄も在る時は、coverage の mode に依らず、coverage の欄が無い時も、要求の試験の結果（1 件も無い・失敗か skip）を、試験の断片に結んだ結果（COVER-5）で、要求と受け入れ条件、要求を満たす設計と細かい決めを指す試験を通して決め、結果の題名の中の ID は使わない。1 つの題名が 2 つの試験に合う等で、結果がどの試験の物か決まらない事も、mode に依らず失敗にする。試験が在って結果が 1 件も結ばれない要求を失敗にする。失敗か skip の結果は、試験の失敗として挙げる（COVER-5）。coverage の欄が在り、カバレッジの失敗が同じ要求の同じ欠けを挙げている時は、要求の側では挙げない。fragments の無い設定では、題名の中の ID で決める（TRACE-22）。
+statement: ssot の欄が在る時、check の要求の要約（実装の在る要求・試験の在る要求の数）は、fragments の欄の有無に依らず、要求を直に指す注釈に加え、要求を満たす設計と細かい決めを `@implements`・`@verifies` で指す断片と annotation の source の注釈を、その要求の実装・試験に数える。実装には、カバレッジと同じく、断片のほか files の file・docs の文書・generated の生成物も数える。実装の無い要求と試験の無い要求を、要求の ID を挙げて失敗にする。試験以外で確かめる要求（COVER-11）と、file・doc の設計だけに満たされて試験で確かめる受け入れ条件の無い要求には、試験を求めない。results の欄も在る時は、coverage の mode に依らず、coverage の欄が無い時も、要求の試験の結果（1 件も無い・失敗か skip）を、試験の断片に結んだ結果（COVER-5）で、要求と受け入れ条件、要求を満たす設計と細かい決めを指す試験を通して決め、結果の題名の中の ID は使わない。1 つの題名が 2 つの試験に合う等で、結果がどの試験の物か決まらない事も、mode に依らず失敗にする。試験が在って結果が 1 件も結ばれない要求を失敗にする。失敗か skip の結果は、試験の失敗として挙げる（COVER-5）。coverage の欄が在り、カバレッジの失敗が同じ要求の同じ欠けを挙げている時は、要求の側では挙げない。fragments の無い設定では、結果の題名の中の ID で決める（TRACE-22）。
 derivedFrom: requirement
 satisfiesTargets:
   - FR-009
@@ -2947,7 +2950,7 @@ acceptanceCriteria:
     description: test/core/ssot-coverage.test.ts の「14. the results of each requirement, by the tests that they tie to」の試験が成功する。
     verificationMethod: test
   - id: COVER-9-01
-    description: test/core/ssot-annotations-settings.test.ts の「3. the requirements implemented and tested through the design items」で、fragments の在る設定ではどの設計にも満たされない要求だけが失敗になり、fragments の無い設定では注釈の無い要求の全部が失敗になる。
+    description: test/core/ssot-annotations-settings.test.ts の「3. the requirements implemented and tested through the design items」で、fragments の在る設定ではどの設計にも満たされない要求だけが失敗になり、fragments の無い設定では、要求か、要求を満たす設計を指す注釈の無い要求の全部が失敗になる。
     verificationMethod: test
 ---
 id: VALUE-1
@@ -3171,7 +3174,7 @@ rationale: 提案（依頼者の返事待ち）
 ---
 id: TRACE-18
 title: 試験の file の補助は、同じ file の試験が確かめる ID に結ぶ
-statement: 試験の file（fragments の tests と testSupport の glob の file）の、試験の単位でない断片（試験の補助）は、その file の試験が `@verifies` で指す ID（testSupport の file では、その行の items の ID）に結び、補助自身の注釈を要らない。tests の file で、`@verifies` を持つ試験が 1 つも無い file の補助を、check で補助の名前と file と行を挙げて失敗にする。fragments の tests と testSupport の両方の glob に入る file は testSupport の file とし、補助をその行の items の ID に結ぶ。その file の試験には、ほかの試験と同じく `@verifies` を求め、tests の glob の targets をそのまま使う。行の集計（file と断片の数）にも、その file を数える。
+statement: 試験の file（fragments の tests と testSupport の glob の file）の、試験の単位でない断片（試験の補助）は、その file の試験が `@verifies` で指す ID（testSupport の file では、その行の items の ID）に結び、補助自身の注釈を要らない。tests の file で、`@verifies` を持つ試験が 1 つも無い file の補助を、check で補助の名前と file と行を挙げて失敗にする。fragments の tests と testSupport の両方の glob に入る file は testSupport の file とし、補助をその行の items の ID に結ぶ。その file の試験には、ほかの試験と同じく `@verifies` を求め、tests の glob の targets をそのまま使う。行の集計（file と断片の数）にも、その file を数える。testSupport の、断片の言語でない file（.sql など）は、file 全体を 1 つの補助とし、行の items の ID に結ぶ。
 derivedFrom: requirement
 satisfiesTargets:
   - FR-017
@@ -3574,6 +3577,28 @@ acceptanceCriteria:
     description: test/ssot/ssot-baseline.test.ts の試験が成功する。
     verificationMethod: test
 ---
+id: SSOT-1302
+title: この repository の設計の、機械が読む形を specs/ に生成して package に含める
+statement: この repository の要求と設計の機械が読む形（全部の項目と関係の図の specs/index.json と、エンティティごとの JSON Schema の specs/schemas/entities/<ID>.json）を、SSOT の Instance から `ssot generate` で書き、package に含める。`ssot generate --check` は、Instance と合わない file を失敗にする。
+derivedFrom: record
+basis:
+  - kind: record
+    ref: v0.21.1:package.json:41
+    note: 公開版 0.21.1 の package.json:41 の files に specs が在る
+  - kind: record
+    ref: v0.21.1:ssot/README.md:15
+    note: 公開版 0.21.1 の ssot/README.md:15 に、specs/ を generate が書く事が在る。生成との差を失敗にする事は同じ文書の 37 行に在る
+appliesTo:
+  languages:
+    - file
+acceptanceCriteria:
+  - id: SSOT-1302-01
+    description: test/ssot/ssot-contracts.test.ts の「the files ssot-contracts generate writes are up to date」の試験が成功する。
+    verificationMethod: test
+  - id: SSOT-1302-02
+    description: test/design/package.test.ts の「the machine-readable design in the packed package」の試験が成功する。
+    verificationMethod: test
+---
 id: TRACE-20
 title: 要求がユースケースを名指すことを、設定で求める
 statement: ssot の requireUsecase が true の時、satisfiesTargets にユースケースを 1 件も持たない要求を、要求の ID と file を挙げて check の失敗にし、ユースケースを名指す要求の数を要約に出す。要求が 1 件も無い場合も失敗にする。
@@ -3606,7 +3631,7 @@ acceptanceCriteria:
 ---
 id: TRACE-22
 title: fragments の無い設定では、annotation の source と試験の結果で要求を照合する
-statement: ssot の欄が在り fragments の無い時、check は、annotation の source の注釈を要求とその受け入れ条件に結び、実装の在る要求・試験の在る要求を数える。results が在れば、その ID の試験の結果も照らし、失敗か skip の結果、当たる結果の file が無い事、試験が在って結果の無い要求を失敗にする。どの項目も持たない ID の注釈と、実装か試験の無い要求も失敗にする。受け入れ条件の全部を試験以外で確かめる要求には、試験と結果を求めない。ssot の欄が無い時は、注釈の知らない ID を失敗にしない。
+statement: ssot の欄が在り fragments の無い時、check は、annotation の source の注釈を、要求とその受け入れ条件と、要求を満たす設計・細かい決めとその受け入れ条件を通して要求に結び、fragments の在る時と同じ数え方（COVER-9）で、実装の在る要求・試験の在る要求を数える。results が在れば、名前がこれらの ID を挙げる試験の結果も、その要求の結果として照らし、失敗か skip の結果、当たる結果の file が無い事、試験が在って結果の無い要求を失敗にする。どの項目も持たない ID の注釈と、実装か試験の無い要求も失敗にする。受け入れ条件の全部を試験以外で確かめる要求には、試験と結果を求めず、要求自身か受け入れ条件を指す試験だけを、試験の在る要求に数える。ssot の欄が無い時は、注釈の知らない ID を失敗にしない。
 derivedFrom: requirement
 satisfiesTargets:
   - FR-007
@@ -3618,6 +3643,23 @@ appliesTo:
 acceptanceCriteria:
   - id: TRACE-22-01
     description: test/cli/check-ssot.test.ts の check の試験が成功する。
+    verificationMethod: test
+  - id: TRACE-22-02
+    description: test/core/ssot-annotations-settings.test.ts の「without fragments, by the annotations of the sources」で、設計と細かい決めを指す注釈が要求の実装と試験に数えられ、設計が在って注釈の無い要求が失敗になり、試験以外で確かめる要求では要求自身を指す試験だけが数えられ、結果の名前の設計・細かい決めの ID も要求の結果になる。
+    verificationMethod: test
+---
+id: TRACE-23
+title: ソースコードと分からない file を、要約で種類ごとに数える
+statement: ssot の fragments の欄が在る時、git で管理している file のうち、どの役の glob にも docs の glob にも入らず、ソースコードとも（FRAG-1）宣言の単位の無い種類とも分からない物を、check の要約の 1 行に、件数と、拡張子（拡張子の無い file は名前）ごとの件数で出す（多い順、同数は名前の順。例は `Not checked (no known source type)` の後に続く `.json 7, .csv 2, LICENSE 1`）。失敗にはしない。check の --verbose では file の一覧も出す。SSOT 自身の file は数えず、該当の file が無い時は行を出さない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-23-01
+    description: test/core/ssot-fragments-check.test.ts の「the files that nothing tells to be source code」の試験が成功する。
     verificationMethod: test
 ---
 id: TYPE-12

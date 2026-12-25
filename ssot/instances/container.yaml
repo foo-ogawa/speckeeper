@@ -35,6 +35,7 @@ implementsDesignItems:
   - IMPACT-704
   - IMPACT-705
   - SSOT-1301
+  - SSOT-1302
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -241,6 +242,7 @@ implementsDesignItems:
   - TRACE-20
   - TRACE-21
   - TRACE-22
+  - TRACE-23
   - FRAG-1
   - FRAG-2
   - FRAG-3

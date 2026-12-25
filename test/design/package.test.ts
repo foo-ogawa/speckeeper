@@ -10,11 +10,13 @@
  *    generated files fail when a Contract is changed? Source: the design item BUILD-303. Method: `lint` and `scaffold` of the installed package
  *    without the folder `contracts` (`renderers/` is not in the package); scripts/compile-contracts.mjs --check on a copy of its inputs, as
  *    `npm run ssot:check` runs it. Criterion: the finding of `lint` and the written model; the exit code and the file with the difference.
+ *  - Question: does the package hold the machine-readable design? Source: the design item SSOT-1302. Method: the files of specs/ of the packed package.
+ *    Criterion: each file of specs/ of this repository, with the same content.
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { repoRoot } from './design-data.ts';
 
@@ -77,6 +79,17 @@ console.log(JSON.stringify([[...matches.keys()], rest]));
     const [ids, rest] = JSON.parse(output) as [string[], Record<string, unknown>];
     expect(ids).toEqual(['users']);
     expect(JSON.stringify(rest)).not.toContain('schema.sql');
+  });
+});
+
+// @verifies SSOT-1302-02
+describe('the machine-readable design in the packed package', () => {
+  it('is specs/ as this repository holds it: the graph of every item, and the JSON Schema of each entity', () => {
+    const files = readdirSync(join(repoRoot, 'specs'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
+      .map((entry) => relative(repoRoot, join(entry.parentPath, entry.name)));
+    expect(files).toContain('specs/index.json');
+    expect(files.filter((file) => file.startsWith('specs/schemas/entities/')).length).toBeGreaterThan(0);
+    for (const file of files) expect(readFileSync(join(folder, 'node_modules', 'speckeeper', file), 'utf8'), file).toBe(readFileSync(join(repoRoot, file), 'utf8'));
   });
 });
 

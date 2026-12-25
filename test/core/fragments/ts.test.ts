@@ -309,7 +309,7 @@ describe('the parse of the file kind', () => {
     ];
     expect(shapes(content, { path: 'view.tsx' })).toEqual(expected);
     expect(shapes(content, { path: 'view.jsx' })).toEqual(expected);
-    expect(shapes(content, { path: 'view.ts' })).not.toEqual(expected);
+    expect(() => shapes(content, { path: 'view.ts' })).toThrow(/cannot read the syntax of the file/);
   });
 
   it('parses type assertions in .ts files, and does not in .tsx files', () => {
@@ -319,7 +319,40 @@ describe('the parse of the file kind', () => {
       { kind: 'declaration', name: 'after', line: 2, endLine: 2 },
     ];
     expect(shapes(content, { path: 'a.ts' })).toEqual(expected);
-    expect(shapes(content, { path: 'a.tsx' })).not.toEqual(expected);
+    expect(() => shapes(content, { path: 'a.tsx' })).toThrow(/cannot read the syntax of the file/);
+  });
+});
+
+// @verifies FRAG-3-01
+describe('syntax that TypeScript refuses and JavaScript has', () => {
+  // The sloppy scripts of Node.js and the decorators that a build translates; TypeScript 5.0 names an escape of a tagged template (it is valid)
+  it.each([
+    ['an octal escape', "const a = '\\033[31m';"],
+    ['an octal number', 'const a = 0755;'],
+    ['the escape \\8', "const a = '\\8';"],
+    ['a decimal with a zero before it', 'const a = 089;'],
+    ['a decorator of a parameter', 'class a { constructor(@Inject() b) {} }'],
+    ['a decorator of a function', '@log function a() {}'],
+    ['any escape in a tagged template', 'const a = latex`\\unicode \\xerxes \\u{110000}`;'],
+  ])('reads %s in a JavaScript file and in a script without an extension, with the fragment after it', (_, first) => {
+    const content = source(first, 'function after() {}');
+    for (const path of ['a.js', 'a.cjs', 'a.jsx', 'bin/a']) {
+      expect(scan(content, { path }).filter((fragment) => fragment.kind === 'declaration').map(({ name, line }) => [name, line]), path).toEqual([['a', 1], ['after', 2]]);
+    }
+  });
+
+  it.each([
+    ['an octal escape', "const a = '\\033[31m';"],
+    ['an octal number', 'const a = 0755;'],
+    ['a decimal with a zero before it', 'const a = 089;'],
+  ])('negative control: refuses %s in a TypeScript file', (_, content) => {
+    for (const path of ['a.ts', 'a.mts', 'a.cts', 'a.tsx']) expect(() => scan(content, { path }), path).toThrow(/cannot read the syntax of the file/);
+  });
+
+  it('negative control: refuses a JavaScript file whose fragments the parser misreads', () => {
+    for (const content of ['const = 1;', "const o = { @log m() {} };", '<!-- the text of an HTML comment\nvar a = 1;']) {
+      expect(() => scan(content, { path: 'a.js' }), content).toThrow(/cannot read the syntax of the file/);
+    }
   });
 });
 
@@ -360,8 +393,10 @@ describe('loading the TypeScript compiler API', () => {
 
 // @verifies FRAG-3-01
 describe('the members of the TypeScript compiler API that the scanner reads with', () => {
-  /** The members of the nodes and of the source file that ts.ts reads: each is in the declarations of TypeScript 5.0.4 */
+  /** The members of the nodes, the source file and the diagnostics that ts.ts reads: each is in the declarations of TypeScript 5.0.4 */
   const IN_TYPESCRIPT_5_0 = `
+    DiagnosticMessageChain.messageText DiagnosticRelatedInformation.code DiagnosticRelatedInformation.messageText
+    DiagnosticWithLocation.start Program.getSyntacticDiagnostics
     BindingElement.name CallExpression.arguments CallExpression.expression ClassDeclaration.modifiers ClassElement.name
     ClassLikeDeclarationBase.members DeclarationStatement.name ExpressionStatement.expression FunctionDeclaration.body
     FunctionDeclaration.name Identifier.text ImportDeclaration.importClause LineAndCharacter.line LiteralLikeNode.text
@@ -398,6 +433,6 @@ describe('the members of the TypeScript compiler API that the scanner reads with
       ts.forEachChild(node, visit);
     };
     visit(program.getSourceFile(path)!);
-    expect([...used].sort()).toEqual(IN_TYPESCRIPT_5_0.trim().split(/\s+/));
+    expect([...used].sort()).toEqual(IN_TYPESCRIPT_5_0.trim().split(/\s+/).sort());
   }, 60_000);
 });

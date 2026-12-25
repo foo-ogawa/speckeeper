@@ -8,7 +8,7 @@
 import { extname } from 'node:path';
 import type * as TS from 'typescript';
 import { leadingComments, pushStatement, sourceComment, unquote, type LeadingPiece, type SourceComment } from './common.js';
-import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
+import { UnreadableSyntaxError, type Fragment, type FragmentScanner, type LeadingComment, type ScanOptions } from './types.js';
 
 /** The openings of a doc comment: `///` (not `////`), `//!` and `/**` (JSDoc; not the empty `/**\/`) */
 // @implements FRAG-3
@@ -21,13 +21,13 @@ const DOC_COMMENT = /^\/\/(?:\/(?!\/)|!)|^\/\*\*(?!\/)/;
  */
 // @implements FRAG-3
 const API = [
-  'ScriptKind', 'ScriptTarget', 'canHaveDecorators', 'createSourceFile', 'forEachChild', 'getLeadingCommentRanges',
+  'ScriptKind', 'ScriptTarget', 'canHaveDecorators', 'createProgram', 'createSourceFile', 'forEachChild', 'getLeadingCommentRanges',
   'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',
   'isExportAssignment', 'isExportDeclaration', 'isExpressionStatement', 'isFunctionDeclaration', 'isGetAccessorDeclaration',
   'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isInterfaceDeclaration', 'isMethodDeclaration',
   'isModuleDeclaration', 'isNamespaceExportDeclaration', 'isNumericLiteral', 'isOmittedExpression', 'isPropertyAccessExpression',
   'isSetAccessorDeclaration', 'isStringLiteral', 'isStringLiteralLike', 'isTaggedTemplateExpression', 'isTypeAliasDeclaration',
-  'isVariableStatement',
+  'isVariableStatement', 'version',
 ] as const satisfies readonly (keyof typeof TS)[];
 
 // @implements FRAG-3
@@ -35,6 +35,9 @@ type TypeScript = Pick<typeof TS, (typeof API)[number]>;
 
 // @implements FRAG-3
 let ts: TypeScript | undefined;
+/** A program without files: the public API tells the syntax errors of a source file through a program only */
+// @implements FRAG-3
+let program: TS.Program | undefined;
 
 /**
  * Load the TypeScript compiler API that `tsScanner` reads with. A missing `typescript` package, and one without this API (TypeScript 7 exports its
@@ -60,6 +63,7 @@ export async function loadTypeScript(): Promise<void> {
     );
   }
   ts = found as TypeScript;
+  program = ts.createProgram([], { noLib: true, types: [] });
 }
 
 /** Options of `tsScanner.scan`: the path decides how the file is parsed (JSX in .tsx .jsx .js .mjs .cjs, type assertions in .ts .mts .cts) */
@@ -108,6 +112,8 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
     const file = api.createSourceFile(options.path ?? 'file.ts', content, api.ScriptTarget.Latest, false, scriptKind);
 
     const lineOf = (pos: number): number => file.getLineAndCharacterOfPosition(pos).line + 1;
+    // a `#!` script is parsed as TypeScript, and is JavaScript as often
+    refuseUnreadable(api, file, lineOf, SCRIPT_KINDS[extension]?.startsWith('TS') ?? false);
     const fragmentOf = (node: TS.Node, first: TS.Node, kind: Fragment['kind'], name: string): Fragment => ({
       line: lineOf(first.getStart(file)),
       endLine: lineOf(node.getEnd()),
@@ -171,6 +177,27 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
     return fragments;
   },
 };
+
+/**
+ * The codes of the diagnostics of a JavaScript file whose fragments the parser reads right: of what TypeScript refuses and a script of Node.js or
+ * its build takes — an octal number and escape, `\8` and a decimal with a zero before it (1121, 1487, 1488, 1489), a decorator of a parameter or a
+ * function (1206; 1219 in TypeScript 4), any escape in a tagged template (1125, 1198, 1199; not in TypeScript 5.9) — and of TypeScript syntax (8002
+ * to 8038). A code has the same meaning in every version that has it.
+ */
+// @implements FRAG-3
+const READ_IN_JAVASCRIPT = new Set([1121, 1125, 1198, 1199, 1206, 1219, 1487, 1488, 1489]);
+
+/**
+ * Throws for a file with syntax that the installed TypeScript does not know (it may be older than the syntax) or that is wrong: the parser goes on
+ * after it, and the fragments that it finds are not those of the file. `typescript` is true for a file with an extension of TypeScript.
+ */
+// @implements FRAG-3
+function refuseUnreadable(api: TypeScript, file: TS.SourceFile, lineOf: (pos: number) => number, typescript: boolean): void {
+  const error = program!.getSyntacticDiagnostics(file).find(({ code }) => typescript || !(READ_IN_JAVASCRIPT.has(code) || (code >= 8000 && code < 9000)));
+  if (error === undefined) return;
+  const text = typeof error.messageText === 'string' ? error.messageText : error.messageText.messageText;
+  throw new UnreadableSyntaxError(`The installed TypeScript ${api.version} cannot read the syntax of the file: ${text}`, lineOf(error.start));
+}
 
 /**
  * The comments before the outermost statements, up to the first fragment, which begins on the line `first` (of a file without fragments, to its

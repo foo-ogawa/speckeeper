@@ -352,19 +352,18 @@ export function checkSsotCoverage(
     { label: 'decisions', singular: 'decision', bound: boundContracts.has(DECISION_CONTRACT), entries: decisions.map(ownEntry) },
     { label: 'requirements', singular: 'requirement', bound: [...REQUIREMENT_CONTRACTS].some((contract) => boundContracts.has(contract)), entries: requirementEntries },
   ];
-  if (tests.units.length === 0 && kinds.some((kind) => kind.entries.some(({ id, languages }) => asksForTest(specs.items.get(id)!, languages)))) {
-    error('No test fragment was seen for the coverage');
-  }
+  // A coverage without a test, or without a criterion verified by one, is an error only when an item asks for a test
+  const asked = kinds.some((kind) => kind.entries.some(({ id, languages }) => asksForTest(specs.items.get(id)!, languages)));
+  if (tests.units.length === 0 && asked) error('No test fragment was seen for the coverage');
   const lines = kinds.flatMap((kind) => countKind(kind, unmetCriteria, results, error));
   const languagesOf = new Map(kinds.flatMap((kind) => kind.entries.map((entry) => [entry.id, entry.languages])));
   const traced = [...requirements, ...designs, ...decisions];
-  const counted = traced.flatMap(([, item]) => item.criteria);
   const states = traced.flatMap(([itemId, item]) => item.criteria.map((criterion) => ({ criterion, itemId }))).map(({ criterion, itemId }): [string, Verification] => {
     if (verifiedWithoutTest([criterion])) return [criterion.id, recorded.has(criterion.id) ? 'recorded' : 'unrecorded'];
     if (criterion.method !== 'test') return [criterion.id, 'unnamed'];
     return [criterion.id, testState([criterion.id], languagesOf.get(itemId) ?? [])];
   });
-  if (criteria.length === 0 && failsCriteria && !verifiedWithoutTest(counted)) error('No acceptance criterion verified by test was seen for the coverage');
+  if (criteria.length === 0 && failsCriteria && asked) error('No acceptance criterion verified by test was seen for the coverage');
   const unmet = [...unmetCriteria];
   lines.push(
     `Coverage of acceptance criteria verified by test${failsCriteria ? '' : ' (counted, not failed)'}: ${criteria.length === 0 ? 'none' : count(criteria.length - unmet.length, criteria.length, unmet)}`,

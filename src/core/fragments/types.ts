@@ -51,9 +51,19 @@ export interface FragmentScanner {
    * of its tests) are read as in any file. A scanner whose language marks tests itself
    * (Rust `#[test]` and `#[cfg(test)]`) also tells them apart by the marks in a file of no tests glob. `path` is the path of the file, for a scanner whose parse
    * depends on it (TypeScript: JSX or not). `verifies` tells whether the comments before a fragment hold `@verifies`, for a scanner that takes an
-   * annotated call as a test (TypeScript: a call of shared tests); the reader of the annotations gives it.
+   * annotated call as a test (TypeScript: a call of shared tests); the reader of the annotations gives it. A scanner that is told of syntax that it
+   * cannot read throws `UnreadableSyntaxError` (TypeScript).
    */
   scan(content: string, options: ScanOptions): Fragment[];
+}
+
+/** A file that a scanner cannot read: `line` is the first place that it does not understand. The file has no fragments */
+// @implements FRAG-3
+export class UnreadableSyntaxError extends Error {
+  // @implements FRAG-3
+  constructor(message: string, readonly line: number) {
+    super(message);
+  }
 }
 
 // @implements FRAG-2

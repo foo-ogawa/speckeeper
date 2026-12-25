@@ -53,9 +53,9 @@
 | TEST-086 | Check and impact with requirements written as SSOT Instances | vitest | 1 |
 | TEST-087 | Contracts of requirements and terms that the package ships | vitest | 1 |
 | TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 11 |
-| TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 15 |
+| TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 16 |
 | TEST-090 | The languages of the files, the IDs of the fragments and the mark of a generated file | vitest | 5 |
-| TEST-091 | The lists of the annotations, the settings ssot and the requirements through the design items | vitest | 6 |
+| TEST-091 | The lists of the annotations, the settings ssot and the requirements through the design items | vitest | 7 |
 | TEST-092 | check: the coverage by language and the ties of the test results | vitest | 9 |
 | TEST-093 | check: values, documents and use cases of the SSOT | vitest | 6 |
 | TEST-094 | The text outside the embedoc marker blocks | vitest | 1 |
@@ -79,12 +79,12 @@
 | TEST-112 | The flowchart that scaffold reads | vitest | 1 |
 | TEST-113 | The form of the spec data that scaffold writes | vitest | 1 |
 | TEST-114 | The bundle of the CLI in a folder without the optional packages | vitest | 2 |
-| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 1 |
+| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 2 |
 | TEST-116 | The records of the violations and the generated files of the design of speckeeper | vitest | 1 |
 | TEST-117 | The examples of the README | vitest | 1 |
 | TEST-118 | The embed test_example | vitest | 1 |
 | TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 2 |
-| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 3 |
+| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 4 |
 | TEST-121 | The update of the lockfiles for npm audit | vitest | 1 |
 | TEST-122 | The expansion of a path pattern | vitest | 1 |
 | TEST-123 | The shared vocabulary of the package entry | vitest | 1 |
@@ -1498,6 +1498,7 @@
 - TRACE-15
 - TRACE-16
 - TRACE-21
+- TRACE-23
 
 ### Test Case Patterns
 
@@ -1515,6 +1516,7 @@
 | TRACE-10-02 | `fails them by default, and only counts them with a reason` | - |
 | TRACE-11-01 | `outside every glob, and passes over others` | - |
 | TRACE-11-02 | `passes over the Contract files and the schema files` | - |
+| TRACE-23-01 | `the files that nothing tells to be source code` | - |
 | TRACE-12-01 | `fails for files on a file of a fragment language` | - |
 | TRACE-13-01 | `fails for a generated file without the mark` | - |
 | TRACE-14-01 | `names an ID that no Instance has` | - |
@@ -1576,6 +1578,7 @@
 - TRACE-5
 - TRACE-7
 - TRACE-10
+- TRACE-22
 - COVER-9
 - CONFIG-1
 
@@ -1587,6 +1590,7 @@
 | TRACE-5-02 | `fails for an unknown ID after a space` | - |
 | TRACE-7-01 | `fails for a word that is no ID` | - |
 | TRACE-10-03 | `takes requireRequirementTrace as true, or as not enforced with a reason` | - |
+| TRACE-22-02 | `without fragments, by the annotations of the sources` | - |
 | COVER-9-01 | `the requirements implemented and tested through the design items` | - |
 | CONFIG-1-01 | `the form of the settings ssot` | - |
 
@@ -1928,6 +1932,7 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
+| FRAG-3-04 | `a file with syntax that the installed TypeScript cannot read` | - |
 | TRACE-18-01 | `the helpers of a test file belong to the IDs that its tests verify` | - |
 | TRACE-19-01 | `passes for @implements of a requirement, and counts the fragment as reaching it` | - |
 | TRACE-18-02 | `the files of testSupport that the globs of tests select too` | - |
@@ -2123,12 +2128,14 @@
 ### Verified Requirements
 
 - SSOT-1301
+- SSOT-1302
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | SSOT-1301-01 | `the design of this repository passes` | - |
+| SSOT-1302-01 | `the files ssot-contracts generate writes are up to date` | - |
 
 ---
 
@@ -2227,6 +2234,13 @@
 - DEPLOYABILITY-010
 - CHECK-1018
 - BUILD-303
+- SSOT-1302
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| SSOT-1302-02 | `the machine-readable design in the packed package` | - |
 
 ---
 

@@ -16,6 +16,7 @@ import { swiftScanner } from './swift.js';
 import { cScanner } from './c.js';
 
 export type { Fragment, FragmentLanguage, FragmentScanner, LeadingComment } from './types.js';
+export { UnreadableSyntaxError } from './types.js';
 
 /** The scanner of each language */
 // @implements FRAG-1
@@ -44,16 +45,25 @@ const EXTENSIONS: ReadonlyMap<string, FragmentLanguage> = new Map<string, Fragme
 ]);
 
 /**
- * The extensions of source code whose language is not read: general languages, scripts and components of a page. An extension that files of
- * another kind have too (`.mm` of a mind map, `.r` of a resource) is not here, nor are data, templates and styles (`.sql`, `.hbs`, `.css`).
+ * The extensions of source code whose language is not read, and that is counted by the file: general languages, scripts, components of a page,
+ * definitions of data, templates, styles and pages, and rules of a build. One that files of another kind may have too (`.tpl`, `.r`) is here when what
+ * they hold is mostly code or a template. Documents and values (`.md`, `.json`, `.toml`, `.csv`) are not here: the summary of `check` counts them.
  */
 // @implements FRAG-1, TRACE-11
 const UNREAD_EXTENSIONS: ReadonlySet<string> = new Set([
-  '.rb', '.pl', '.pm', '.java', '.kt', '.kts', '.lua', '.cs', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx', '.m', '.scala', '.dart', '.ex', '.exs', '.R',
+  '.rb', '.pl', '.pm', '.java', '.kt', '.kts', '.lua', '.cs', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx', '.m', '.mm', '.scala', '.dart', '.ex', '.exs', '.R', '.r',
   '.groovy', '.clj', '.cljs', '.erl', '.hs', '.jl', '.zig',
   '.ksh', '.fish', '.ps1', '.psm1', '.awk', '.bat', '.cmd',
-  '.vue', '.svelte',
+  '.vue', '.svelte', '.astro',
+  '.sql', '.prisma', '.graphql', '.gql', '.proto', '.tf', '.hcl',
+  '.hbs', '.handlebars', '.mustache', '.ejs', '.njk', '.liquid', '.jinja', '.jinja2', '.j2', '.pug', '.haml', '.erb', '.twig', '.tpl', '.tmpl', '.template',
+  '.css', '.scss', '.sass', '.less', '.html', '.htm',
+  '.mk', '.cmake',
 ]);
+
+/** The names of source code whose language is not read: the rules of a build, and the scripts of tools that take them by their name */
+// @implements FRAG-1, TRACE-11
+const UNREAD_NAMES: ReadonlySet<string> = new Set(['Makefile', 'makefile', 'GNUmakefile', 'CMakeLists.txt', 'Justfile', 'justfile', 'Jenkinsfile', 'Rakefile', 'Vagrantfile']);
 
 /** The language of each interpreter that a `#!` line names, without the version at the end of its name (`python3.12`, `node20`) */
 // @implements FRAG-1
@@ -64,23 +74,26 @@ const INTERPRETERS: ReadonlyMap<string, FragmentLanguage> = new Map<string, Frag
   ['node', 'ts'], ['tsx', 'ts'], ['deno', 'ts'], ['bun', 'ts'],
 ]);
 
-/** Source code: of a fragment language, or of one that is not read (what tells it: `the extension ".rb"`, `the interpreter "ruby" of its #! line`) */
+/** Source code: of a fragment language, or of one that is not read (what tells it: `the extension ".rb"`, `the name "Makefile"`, `the interpreter "ruby" of its #! line`) */
 // @implements FRAG-1, TRACE-11
 export type SourceCode = { language: FragmentLanguage } | { unread: string };
 
 /**
- * Whether a file is source code, and of which language: by its extension, or, for a file without one, by the interpreter on its `#!` line
+ * Whether a file is source code, and of which language: by its extension or its name, or, for a file without an extension, by the interpreter on its `#!` line
  * (`interpreterOf`). The `#!` line of a file with another extension is not read: a template or a document begins with that of the file it writes or
- * shows. Undefined when neither tells code. The content is asked for only when the file has no extension.
+ * shows. A file without either that may be executed (`executable`, its mode in git) is code too. Undefined when nothing tells code. The content is asked for
+ * only when the file has no extension.
  */
 // @implements FRAG-1, TRACE-11
-export function codeOf(path: string, content: () => string): SourceCode | undefined {
+export function codeOf(path: string, content: () => string, executable = false): SourceCode | undefined {
   const extension = extname(path);
   const byExtension = EXTENSIONS.get(extension);
   if (byExtension !== undefined) return { language: byExtension };
   if (UNREAD_EXTENSIONS.has(extension)) return { unread: `the extension "${extension}"` };
+  const name = basename(path);
+  if (UNREAD_NAMES.has(name)) return { unread: `the name "${name}"` };
   const interpreter = extension === '' ? interpreterOf(content()) : undefined;
-  if (interpreter === undefined) return undefined;
+  if (interpreter === undefined) return extension === '' && executable ? { unread: 'an executable file without an extension and a #! line' } : undefined;
   const language = INTERPRETERS.get(interpreter.replace(/-?\d[\d.]*$/, ''));
   return language === undefined ? { unread: `the interpreter "${interpreter}" of its #! line` } : { language };
 }
@@ -200,7 +213,7 @@ export interface FileFragments {
 /**
  * The fragments of one file, the IDs that each names, the annotations that are not in line comments and the annotations of line comments
  * whose lists hold words that are no ID. Undefined when the language of the file is not known (`detectLanguage`). The scanner of the
- * language has to be prepared (`prepareFragmentScanners`).
+ * language has to be prepared (`prepareFragmentScanners`). Throws `UnreadableSyntaxError` for a file whose syntax the scanner cannot read.
  */
 // @implements TRACE-3, TRACE-4, TRACE-7
 export function scanFile(path: string, content: string, options: { test: boolean }): FileFragments | undefined {

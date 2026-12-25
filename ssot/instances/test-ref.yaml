@@ -2131,6 +2131,7 @@ verifiesRequirements:
   - TRACE-15
   - TRACE-16
   - TRACE-21
+  - TRACE-23
 testCasePatterns:
   - acceptanceCriteriaId: TRACE-1-01
     pattern: "passes, and counts the fragments by language and by trace and the requirements by state"
@@ -2156,6 +2157,8 @@ testCasePatterns:
     pattern: "outside every glob, and passes over others"
   - acceptanceCriteriaId: TRACE-11-02
     pattern: "passes over the Contract files and the schema files"
+  - acceptanceCriteriaId: TRACE-23-01
+    pattern: "the files that nothing tells to be source code"
   - acceptanceCriteriaId: TRACE-12-01
     pattern: "fails for files on a file of a fragment language"
   - acceptanceCriteriaId: TRACE-13-01
@@ -2226,6 +2229,7 @@ verifiesRequirements:
   - TRACE-5
   - TRACE-7
   - TRACE-10
+  - TRACE-22
   - COVER-9
   - CONFIG-1
 testCasePatterns:
@@ -2237,6 +2241,8 @@ testCasePatterns:
     pattern: "fails for a word that is no ID"
   - acceptanceCriteriaId: TRACE-10-03
     pattern: "takes requireRequirementTrace as true, or as not enforced with a reason"
+  - acceptanceCriteriaId: TRACE-22-02
+    pattern: "without fragments, by the annotations of the sources"
   - acceptanceCriteriaId: COVER-9-01
     pattern: "the requirements implemented and tested through the design items"
   - acceptanceCriteriaId: CONFIG-1-01
@@ -2497,6 +2503,8 @@ verifiesRequirements:
   - TRACE-19
   - TRACE-9
 testCasePatterns:
+  - acceptanceCriteriaId: FRAG-3-04
+    pattern: a file with syntax that the installed TypeScript cannot read
   - acceptanceCriteriaId: TRACE-18-01
     pattern: "the helpers of a test file belong to the IDs that its tests verify"
   - acceptanceCriteriaId: TRACE-19-01
@@ -2647,9 +2655,12 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - SSOT-1301
+  - SSOT-1302
 testCasePatterns:
   - acceptanceCriteriaId: SSOT-1301-01
     pattern: "the design of this repository passes"
+  - acceptanceCriteriaId: SSOT-1302-01
+    pattern: "the files ssot-contracts generate writes are up to date"
 ---
 id: TEST-116
 level: L3
@@ -2727,7 +2738,10 @@ verifiesRequirements:
   - DEPLOYABILITY-010
   - CHECK-1018
   - BUILD-303
-testCasePatterns: []
+  - SSOT-1302
+testCasePatterns:
+  - acceptanceCriteriaId: SSOT-1302-02
+    pattern: "the machine-readable design in the packed package"
 ---
 id: TEST-121
 level: L3

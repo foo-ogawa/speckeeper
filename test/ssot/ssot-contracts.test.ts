@@ -156,7 +156,7 @@ describe('the list of models in the documents follows the Contracts', { timeout:
   });
 });
 
-// @verifies SSOT-1301-01
+// @verifies SSOT-1301-01, SSOT-1302-01
 describe('the files ssot-contracts generate writes are up to date', { timeout: 180_000 }, () => {
   const entityIds = (): string[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'instances', 'entity.yaml'), 'utf8')).map((d) => (d.toJSON() as { id: string }).id);
   /** A binding writes one file, and a binding with `forEach: instance` (the JSON Schemas of the entities) one for each entity. */

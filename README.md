@@ -486,9 +486,9 @@ sources:
 
 要約には、全部の要件のうち、コードのある要件と試験のある要件の件数と割合を出します。端数は切り捨てるので、100% は全部そろった時だけです。試験以外で確かめる要件は、試験のある要件に数えず、件数を別に出します。
 
-この設定では、コードと試験の注釈に、要件か受け入れ条件の ID を直接書きます（`// @implements FR-001`）。設計を通して要件に結ぶには、`fragments` を書きます。
+コードと試験の注釈は、要件か受け入れ条件の ID のほか、要件を満たす設計や細かい決めの ID を書いても、要件に結ばれます。試験以外で確かめる要件だけは、要件か受け入れ条件の ID を直接書いた試験だけを、試験として数えます。
 
-試験の結果は、試験の題名か関数の名前にある ID で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
+試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
 
 `impact <ID>` は、影響する要件と注釈の位置を出力します。
 
@@ -658,11 +658,11 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 | --- | --- | --- |
 | `root` | `string` | The folder of ssot.config.yaml, relative to the folder of the speckeeper config (default: that folder) |
 | `results` | `(string \| TestResultFiles)[]` | Test result files (JUnit XML, the JSON of Vitest and Jest, or the output of `go test -json`): paths or globs relative to the folder of the speckeeper config. An entry may also name the globs of the test files that its result file covers (`{ file, tests }`); its `file` is read as a path or glob of the string form. |
-| `fragments` | `FragmentGlobs[]` | The sources read fragment by fragment (the language of a file by its extension, or without one by its `#!` line). With this field every file that git tracks, of source code (also of a language that is not read) or of a kind without declarations, has to be in a glob of `fragments`, `files`, `generated`, `vendored`, `testSupport` or `testData` (the files of the SSOT itself aside). |
+| `fragments` | `FragmentGlobs[]` | The sources read fragment by fragment (the language of a file by its extension, or without one by its `#!` line). With this field every file that git tracks, of source code (also of a language that is not read) or of a kind without declarations, has to be in a glob of `fragments`, `files`, `generated`, `vendored`, `testSupport` or `testData` (the files of the SSOT itself aside). The other files are counted in the summary of `check` (`Not checked`). |
 | `files` | `ItemFileGlobs[]` | Files without declarations counted as one fragment each (not files of a fragment language) |
 | `generated` | `ItemFileGlobs[]` | Generated files: each has the mark of a generated file (`generated` and `do not edit` on one of its first 10 lines), is an output of `generate` of ssot.config.yaml, or is listed with its sha256 in the registry of the output of `ssot-contracts compile-behaviors` |
 | `vendored` | `ItemFileGlobs[]` | Files taken from outside |
-| `testSupport` | `ItemFileGlobs[]` | Test files of the test tools (a benchmark tool, a test of the environment): their tests are read fragment by fragment and need `@verifies` as the tests of `fragments` do; what is no test unit (a function or a preparation of the tools) belongs to the IDs of the line. A file that the globs of `tests` select too is a file of `testSupport` |
+| `testSupport` | `ItemFileGlobs[]` | Test files of the test tools (a benchmark tool, a test of the environment): their tests are read fragment by fragment and need `@verifies` as the tests of `fragments` do; what is no test unit (a function or a preparation of the tools, or a whole file of a language that is not read) belongs to the IDs of the line. A file that the globs of `tests` select too is a file of `testSupport` |
 | `testData` | `ItemFileGlobs[]` | Files that the tests read (the expected outputs), which cannot hold an annotation at their heads |
 | `requireRequirementTrace` | `true \| { enforce: false; reason: string }` | An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the decision that it names, or the design item that the decision refines) satisfies a requirement. A fragment that reaches a design item that satisfies no requirement fails, and so does a file of `files` whose items reach none (an external item, an explanation), a test whose `@verifies` reach none, a file of `testSupport` with helpers and a generated file whose items reach none, and a line of `vendored` or `testData` whose items reach none (once for all its files; an external item reaches none, so its line names a requirement or a design item too), also without this field (`true` says the same). `{ enforce: false, reason }` only counts them: the first line of the summary then gives the reason and their number. |
 | `values` | `boolean` | The values of the design items and decisions (their field `values`): two values of one `subject` and `property` whose `language` and `dialect` overlap (a field left out is every language or dialect) are the same value, and the name of an error (`property: error`) is written in the text of a fragment whose `@implements` names the item |
@@ -724,7 +724,7 @@ glob の役は、次のように決まります。
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="TRACE-11"-->
-ssot の fragments の欄が在る時、git で管理している file のうち、ソースコード（断片の言語の file と、断片の言語でない言語の file。拡張子か、拡張子の無い file の `#!` の行で決まる。FRAG-1）と、宣言の単位の無い種類の file（YAML・plist・Dockerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。断片の言語でない言語の file には、それを決めた拡張子か処理系の名前と、files・vendored などの役に入れる事を示す。データの定義・雛形・見た目の file（.sql・.hbs・.css・.html・.prisma・.tf）や Makefile など、ソースコードと決まらない物は挙げない（要件に結ぶ時は、files などの glob に入れる）。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
+ssot の fragments の欄が在る時、git で管理している file のうち、ソースコード（断片の言語の file と、断片の言語でない言語の file。拡張子・file の名前と、拡張子の無い file の `#!` の行か実行の許可で決まる。FRAG-1）と、宣言の単位の無い種類の file（YAML・plist・Dockerfile・Containerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。断片の言語でない言語の file には、それを決めた物（拡張子・file の名前・処理系の名前・実行の許可）と、files・vendored などの役に入れる事を示す。docs の glob に入る文書（断片の言語の file と、宣言の単位の無い種類の file を除く）は docs の検査が読むので、失敗にしない。ソースコードと分からない file は失敗にせず、要約に数える（TRACE-23）。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="TRACE-13"-->
@@ -1830,7 +1830,7 @@ npm install --save-dev @aaac/runtime
 ## Compatibility
 
 - Node.js >= 22.5.0 (the version that `ssot-contracts` requires; Node.js 22.0 to 22.4 are not supported from speckeeper 0.20.0)
-- TypeScript >= 5.0 (an optional peer dependency). `ssot.fragments` reads TypeScript and JavaScript files with the compiler API of TypeScript 5.x or 6.x. TypeScript 7 has no such API: with it, `ssot.fragments` cannot read these files, and `ssot validate` and `ssot generate` cannot generate the Behaviors at run time.
+- TypeScript >= 5.0 (an optional peer dependency). `ssot.fragments` reads TypeScript and JavaScript files with the compiler API of TypeScript 5.x or 6.x. A file with syntax that the installed version cannot read (it may be newer than the version) fails with its line and counts no fragment. TypeScript 7 has no such API: with it, `ssot.fragments` cannot read these files, and `ssot validate` and `ssot generate` cannot generate the Behaviors at run time.
 <!--@embedoc:end-->
 
 ## Contributing

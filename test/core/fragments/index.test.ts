@@ -45,7 +45,8 @@ describe('the language of a file', () => {
 
   it('reads the #! line only of a file without an extension', () => {
     // a template and a document may begin with the #! line of the file that they write or show
-    for (const path of ['tpl/run.sh.hbs', 'notes.txt', 'README.md']) expect(codeOf(path, () => '#!/bin/bash\necho hi\n'), path).toBeUndefined();
+    for (const path of ['notes.txt', 'README.md']) expect(codeOf(path, () => '#!/bin/bash\necho hi\n'), path).toBeUndefined();
+    expect(codeOf('tpl/run.sh.hbs', () => '#!/bin/bash\necho hi\n')).toEqual({ unread: 'the extension ".hbs"' });
     expect(detectLanguage('a.ts', '#!/usr/bin/env bash\n')).toBe('ts');
     expect(detectLanguage('a.rb', '#!/bin/bash\n')).toBeUndefined();
   });
@@ -53,11 +54,13 @@ describe('the language of a file', () => {
   it('tells code of a language that is not read by its extension or its interpreter, and no other file', () => {
     const cases: [string, string, unknown][] = [
       ...['a.rb', 'a.pl', 'A.java', 'a.kt', 'a.kts', 'a.lua', 'a.cs', 'a.cpp', 'a.hpp', 'a.m', 'a.scala', 'a.dart', 'a.ex', 'a.R',
-        'a.ksh', 'a.ps1', 'a.awk', 'a.bat', 'A.vue', 'A.svelte'].map((path): [string, string, unknown] => [path, '', { unread: `the extension "${path.slice(1)}"` }]),
+        'a.ksh', 'a.ps1', 'a.awk', 'a.bat', 'A.vue', 'A.svelte', 'A.astro',
+        'a.sql', 'a.prisma', 'a.graphql', 'a.proto', 'a.tf', 'a.hbs', 'a.mustache', 'a.ejs', 'a.j2', 'a.erb', 'a.tpl', 'a.tmpl', 'a.template', 'a.mm', 'a.r', 'a.hcl', 'a.css', 'a.scss', 'a.less', 'a.html', 'a.htm', 'a.mk', 'a.cmake'].map((path): [string, string, unknown] => [path, '', { unread: `the extension "${path.slice(1)}"` }]),
+      ...['Makefile', 'sub/GNUmakefile', 'CMakeLists.txt', 'Rakefile', 'Jenkinsfile'].map((path): [string, string, unknown] => [path, '', { unread: `the name "${path.split('/').at(-1)!}"` }]),
       ['bin/tool', '#!/usr/bin/perl\n', { unread: 'the interpreter "perl" of its #! line' }],
       ['a.h', '', { language: 'c' }],
-      // data, templates and styles, and extensions that files of another kind have too
-      ...['a.sql', 'a.hbs', 'a.css', 'a.html', 'a.prisma', 'a.tf', 'Makefile', 'a.md', 'a.json', 'a.mm', 'a.r'].map((path): [string, string, unknown] => [path, 'text\n', undefined]),
+      // documents and values
+      ...['a.md', 'a.json', 'a.txt', 'a.csv', 'a.svg', 'a.toml', 'a.tfvars', 'a.yaml', 'LICENSE'].map((path): [string, string, unknown] => [path, 'text\n', undefined]),
     ];
     expect(cases.map(([path, content]) => [path, content, codeOf(path, () => content)])).toEqual(cases);
   });
@@ -66,6 +69,13 @@ describe('the language of a file', () => {
     const asked: string[] = [];
     for (const path of ['a.ts', 'a.rb', 'a.png', 'bin/tool']) codeOf(path, () => { asked.push(path); return ''; });
     expect(asked).toEqual(['bin/tool']);
+  });
+
+  it('takes a file without an extension that may be executed as code, when it has no #! line', () => {
+    expect(codeOf('bin/tool', () => 'text\n', true)).toEqual({ unread: 'an executable file without an extension and a #! line' });
+    expect(codeOf('bin/tool', () => '#!/bin/sh\n', true)).toEqual({ language: 'shell' });
+    // the mode tells nothing of a file with an extension
+    expect(codeOf('data.json', () => '{}\n', true)).toBeUndefined();
   });
 
   it('takes the language of the interpreter on the #! line of a file without an extension', () => {

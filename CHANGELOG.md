@@ -25,11 +25,13 @@
 
 ### 新しい機能
 
-- 設定に `ssot` を書くと、`check` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。存在しない ID の注釈、2 件の項目が持つ同じ ID、失敗か skip の結果が 1 件でも在る試験、実装か試験の無い要件は失敗になります。受け入れ条件の全部を試験以外で確かめる要件には、試験を求めません。要約に、全部の要件のうちコードの在る要件と試験の在る要件の件数と割合を出します。
+- 設定に `ssot` を書くと、`check` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。存在しない ID の注釈、2 件の項目が持つ同じ ID、失敗か skip の結果が 1 件でも在る試験、実装か試験の無い要件は失敗になります。注釈と結果の題名は、要件の ID のほか、要件を満たす設計・細かい決めの ID でも要件に結ばれます。受け入れ条件の全部を試験以外で確かめる要件には、試験を求めません。要約に、全部の要件のうちコードの在る要件と試験の在る要件の件数と割合を出します。
 - `ssot.results` に試験の結果の file（JUnit XML、Vitest・Jest の JSON、`go test -json` の出力）を書くと、`check` は要件ごとの試験の結果を照らし、結果の無い要件を失敗にします。`fragments` も書いた時は、結果の題名に在る ID ではなく、`@verifies` を書いた試験に結び付いた結果で決めます。題名が文字列でない試験（`it(title, …)`）には結果を結べないため、`@verifies` を書いたこの形の試験が在る file で、どの試験にも結ばれない失敗か skip の結果は失敗になります。
 - `ssot` を書くと、`impact` が `ssot.config.yaml` の項目の関係もたどり、注釈の位置を出力します（`--format json` では `locations`）。`ssot.fragments` が在れば、項目に結ばれたコードの断片・`files` と `generated` の file・試験の位置を出力します。
-- `ssot.fragments` を書くと、`check` がソースを宣言・メソッド・試験の単位（断片）で読み、`@implements` の無い実装、`@verifies` の無い試験、どの役にも入らない file を失敗にします。対象は TypeScript・JavaScript・Go・Rust・shell・Python・PHP・Swift・C です。ほかの言語のソースコード（拡張子が `.rb`・`.java`・`.kt`・`.cpp`・`.ps1`・`.vue` などの file と、拡張子が無く `#!` の行の処理系が ruby・perl などの file）も、どの役にも入らない時は失敗になります。`.sql`・`.hbs`・`.css`・`.html`・`.prisma`・`.tf` や `Makefile` などは、どの役にも入らなくても失敗になりません。要件に結ぶ時は、`files` などの glob に入れてください。
-- `typescript` を、省略できる peer の依存に加えました（範囲は `*` で、どの版を入れた project でも install できます）。TypeScript・JavaScript の断片を読む時に使い、5 系か 6 系が必要です。7 系では、5 系か 6 系を入れるように伝える誤りになります。`ssot.fragments` でこの 2 つを読まない project には要りません。
+- `ssot.fragments` を書くと、`check` がソースを宣言・メソッド・試験の単位（断片）で読み、`@implements` の無い実装、`@verifies` の無い試験、どの役にも入らない file を失敗にします。対象は TypeScript・JavaScript・Go・Rust・shell・Python・PHP・Swift・C です。ほかのソースコード（`.rb`・`.java`・`.ps1`・`.vue`・`.sql`・`.prisma`・`.tf`・`.hbs`・`.tpl`・`.css`・`.html`・`Makefile` などと、拡張子の無い、`#!` の行の処理系が ruby・perl などの file や実行の許可の付いた file）も、どの役にも入らない時は失敗になります。中は読まないので、`files` などの glob に入れて要件に結んでください。
+- `ssot.fragments` を書いた project では、どの役にも入らず、ソースコードとも分からない file（`.json`・`.toml`・`LICENSE` など）の件数を、種類ごとに `check` の要約の 1 行（`Not checked (no known source type)`）に出します。失敗にはしません。`check --verbose` では file の一覧も出します。検査に入れる時は、`files` などの行に書いてください。
+- `ssot.testSupport` の行に、断片として読まない言語の file（`.sql` など）も書けます。file 1 つを、行の `items` に結ぶ補助として数えます。
+- `typescript` を、省略できる peer の依存に加えました（範囲は `*` で、どの版を入れた project でも install できます）。TypeScript・JavaScript の断片を読む時に使い、5 系か 6 系が必要です。7 系では、5 系か 6 系を入れるように伝える誤りになります。入れた版が読めない構文の在る file は、版と file と行を示して失敗になり、その file の断片は数えません。JavaScript の file の `0755`・`'\033[31m'`・引数の decorator など、TypeScript が拒む書き方でも断片を正しく読める物は、失敗にしません。`ssot.fragments` でこの 2 つを読まない project には要りません。
 - 断片の注釈は、直前の行のコメントに `@implements <ID>`・`@verifies <ID>` と書きます。複数の ID は空白かカンマで区切ります。ID でない語、JSDoc などの文書のコメントと `/* */` の中の注釈は失敗になります。
 - 試験の file と、確かめるコードの言語が違う場合は、`@verifies(go) <ID>` のように言語を書きます。書いた言語は、成功を数える言語です。結果を言語ごとに分けた試験では、項目の掛かるほかの言語の失敗か skip も失敗になります。
 - 共有の試験を持つ関数の呼び出し（`suite(make)`）は、直前の行に `@verifies` を書くと試験に数えます（TypeScript・JavaScript）。

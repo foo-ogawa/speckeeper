@@ -70,7 +70,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { stringify } from 'yaml';
@@ -165,7 +165,7 @@ const inventory = (change: Partial<typeof INVENTORY> & Record<string, unknown> =
 
 // @verifies TRACE-1-01, TRACE-2-01, TRACE-4-01, TRACE-5-01, TRACE-6-01, TRACE-8-01, TRACE-9-01, TRACE-9-02, TRACE-10-01, TRACE-11-01
 // @verifies TRACE-11-02, TRACE-12-01, TRACE-13-01, TRACE-14-01, TRACE-15-01, TRACE-15-02, TRACE-16-01, TRACE-18-01, TRACE-18-02
-// @verifies TRACE-9-03, TRACE-10-02, TRACE-19-01, TRACE-21-01, FR-001-01, FR-001-02, FR-007-01, FR-008-01, FR-011-01, FR-011-02, FR-012-01, FR-017-01
+// @verifies FRAG-3-04, TRACE-9-03, TRACE-10-02, TRACE-19-01, TRACE-21-01, TRACE-23-01, FR-001-01, FR-001-02, FR-007-01, FR-008-01, FR-011-01, FR-011-02, FR-012-01, FR-017-01
 describe('check: the fragments of the sources and the IDs they name', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -283,9 +283,11 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       write('scripts/run.ts', '// @implements DS-1\nexport const run = 1;\n');
       write('bin/tool', '#!/bin/sh\necho tool\n');
       write('ci.yml', 'on: push\n');
+      write('app.dockerfile', 'FROM node\n');
+      write('Containerfile', 'FROM node\n');
       write('notes.txt', 'text\n');
       const text = await check();
-      for (const path of ['scripts/run.ts', 'bin/tool', 'ci.yml']) {
+      for (const path of ['scripts/run.ts', 'bin/tool', 'ci.yml', 'app.dockerfile', 'Containerfile']) {
         expect(text).toContain(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData (${path}:1)`);
       }
       // the SSOT itself, the configs and the files of other kinds are no sources
@@ -313,20 +315,22 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(process.exitCode).toBe(1);
     });
 
-    it('fails for code outside every glob whose extension is of a language that is not read, and passes over data and templates', async () => {
+    it('fails for code outside every glob whose extension or name is of a language that is not read, and passes over documents and values', async () => {
       project();
       write('lib/report.rb', 'puts 1\n');
       write('ui/Page.vue', '<template></template>\n');
       write('open.command', 'echo hi\n');
       write('vendor/tool.pl', 'print 1;\n'); // vendored takes it
-      for (const path of ['db/a.sql', 'a.hbs', 'a.css', 'a.html', 'a.prisma', 'a.tf', 'Makefile', 'data.bin']) write(path, 'text\n');
+      const sources = { 'db/a.sql': 'extension ".sql"', 'tpl/run.sh.hbs': 'extension ".hbs"', 'a.css': 'extension ".css"', 'a.html': 'extension ".html"', 'a.prisma': 'extension ".prisma"', 'a.tf': 'extension ".tf"', Makefile: 'name "Makefile"' };
+      for (const path of [...Object.keys(sources), 'data.bin', 'notes.txt', 'values.json', 'values.tfvars']) write(path, '#!/bin/bash\ntext\n');
       const text = await check();
       const outside = 'The file is in no glob of fragments, files, generated, vendored, testSupport or testData';
       const unread = (told: string) => `${outside}; ${told} is of no fragment language: put it in files, vendored or another role of files`;
       expect(text).toContain(`${unread('the extension ".rb"')} (lib/report.rb:1)`);
       expect(text).toContain(`${unread('the extension ".vue"')} (ui/Page.vue:1)`);
       expect(text).toContain(`${outside} (open.command:1)`);
-      expect(text.split(outside)).toHaveLength(4);
+      for (const [path, told] of Object.entries(sources)) expect(text).toContain(`${unread(`the ${told}`)} (${path}:1)`);
+      expect(text.split(outside)).toHaveLength(1 + 3 + 7);
       expect(process.exitCode).toBe(1);
     });
 
@@ -341,19 +345,19 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(text).not.toContain('of no fragment language');
     });
 
-    describe('files that begin with #! and have an extension of no language', () => {
+    describe('files that begin with #! and have an extension of no fragment language', () => {
       const FILES = {
         'tpl/run.sh.hbs': '#!/bin/bash\necho {{name}}\n',
         'tpl/lib.rs.hbs': '#![allow(dead_code)]\npub fn {{name}}() {}\n',
         'docs/example.txt': '#!/bin/bash\necho hi\n',
       };
 
-      it('are no code outside every glob', async () => {
+      it('are told by their extension outside every glob, or are no code', async () => {
         project();
         for (const [path, content] of Object.entries(FILES)) write(path, content);
         const text = await check();
-        expect(text).not.toContain('✗');
-        expect(process.exitCode).toBeUndefined();
+        for (const path of ['tpl/run.sh.hbs', 'tpl/lib.rs.hbs']) expect(text).toMatch(new RegExp(`the extension "\\.hbs" is of no fragment language: put it in files, .* \\(${path}:1\\)`));
+        expect(text.match(/✗/g)).toHaveLength(2);
       });
 
       it('are taken by files', async () => {
@@ -381,6 +385,100 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
         const refused = [...text.matchAll(/files takes a file without declarations, and this file is of the language (\w+): put it in fragments \((.*):1\)/g)];
         expect(refused.map(([, language, path]) => [language, path])).toEqual([['shell', 'bin/tool'], ['shell', 'lib/open.command']]);
         expect(text.match(/✗/g)).toHaveLength(2);
+      });
+    });
+
+    it('takes a document of docs of any kind that is not read as code, and fails for the same kind outside docs', async () => {
+      project({ ssot: inventory({ docs: ['guide/**'] }) });
+      const page = '<!-- @implements DS-1 -->\n';
+      write('guide/a.html', page);
+      write('guide/a.md', page);
+      const first = await check();
+      expect(first).not.toContain('✗');
+      expect(first).not.toMatch(/Not checked.*\.html/);
+      expect(process.exitCode).toBeUndefined();
+
+      output = [];
+      write('pages/a.html', page);
+      write('guide/a.ts', '// @implements DS-1\nexport const a = 1;\n');
+      const text = await check();
+      const outside = [...text.matchAll(/The file is in no glob of .*\((.*):1\)/g)].map(([, path]) => path);
+      // a file of a fragment language is code also in docs
+      expect(outside.sort()).toEqual(['guide/a.ts', 'pages/a.html']);
+      expect(text).toContain('the extension ".html" is of no fragment language: put it in files, vendored or another role of files (pages/a.html:1)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    describe('the files that nothing tells to be source code', () => {
+      const line = (text: string) => text.split('\n').filter((entry) => entry.includes('Not checked'));
+
+      it('fail nothing, and are counted in one line of the summary, by kind: the most first, then by the name', async () => {
+        project({ ssot: inventory({ docs: ['guide/**/*.md'] }) });
+        write('guide/a.md', '# A\n');
+        const base = await check();
+        // the documents of docs, the SSOT itself and the files of a role are not counted
+        expect(line(base)).toEqual(['  Not checked (no known source type): 4 files — .txt 2, .gitignore 1, .md 1']);
+        output = [];
+        for (const path of ['a.json', 'b.json', 'c.json', 'd.json', 'a.toml', 'b.toml', 'a.csv', 'b.csv', 'LICENSE']) write(path, 'text\n');
+        const text = await check();
+        expect(line(text)).toEqual(['  Not checked (no known source type): 13 files — .json 4, .csv 2, .toml 2, .txt 2, .gitignore 1, .md 1, LICENSE 1']);
+        expect(text).not.toContain('✗');
+        expect(text).not.toContain('a.toml');
+        expect(process.exitCode).toBeUndefined();
+      });
+
+      it('are listed with --verbose', async () => {
+        project();
+        write('LICENSE', 'text\n');
+        git('init', '-q');
+        git('add', '-A');
+        await checkCommand(undefined, { verbose: true });
+        expect(output.join('\n')).toMatch(/Not checked \(no known source type\):\n(?: {4}.*\n)* {4}LICENSE/);
+      });
+
+      it('are not counted without fragments, nor when there is none', async () => {
+        project({ ssot: { vendored: [{ files: ['vendor/**'], items: ['EXT-1', 'FR-001'] }] } });
+        expect(line(await check())).toEqual([]);
+        output = [];
+        const settings = inventory();
+        settings.files.push({ files: ['notes/*.txt', '.gitignore', 'README.md'], items: ['DS-2'] });
+        project({ ssot: settings });
+        expect(line(await check())).toEqual([]);
+      });
+
+      it('an executable file without an extension and a #! line is code, and fails', async () => {
+        project();
+        write('bin/tool', 'text\n');
+        write('bin/data', 'text\n');
+        chmodSync(join(directory, 'bin/tool'), 0o755);
+        const text = await check();
+        expect(text).toContain('; an executable file without an extension and a #! line is of no fragment language: put it in files, vendored or another role of files (bin/tool:1)');
+        expect(text.match(/✗/g)).toHaveLength(1);
+        expect(line(text)[0]).toContain('data 1');
+      });
+    });
+
+    describe('a file of testSupport of a language that is not read', () => {
+      const withSupport = (items: string[]) => inventory({ testSupport: [{ files: ['test/db/*'], items }] });
+
+      it('is one helper of the tests, of the items of its line', async () => {
+        project({ ssot: withSupport(['DS-1']) });
+        write('test/db/schema.sql', 'CREATE TABLE a (id INT);\n');
+        const text = await check();
+        expect(text).not.toContain('✗');
+        expect(text).toMatch(/testSupport\[0\] DS-1: 1 file, 1 fragment/);
+        expect(process.exitCode).toBeUndefined();
+      });
+
+      it('fails when its items reach no requirement, and a file of tests of such a language still fails', async () => {
+        const settings = withSupport(['DS-3']);
+        settings.fragments[0]!.tests!.push('test/e2e/*');
+        project({ ssot: { ...settings, requireRequirementTrace: undefined } });
+        write('test/db/schema.sql', 'CREATE TABLE a (id INT);\n');
+        write('test/e2e/a.sql', 'SELECT 1;\n');
+        const text = await check();
+        expect(text).toContain('The file of testSupport belongs to items that reach no requirement (DS-3) (test/db/schema.sql:1)');
+        expect(text).toContain('The file of tests is of no fragment language (test/e2e/a.sql:1)');
       });
     });
 
@@ -690,6 +788,34 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       });
     });
 
+    describe('a file with syntax that the installed TypeScript cannot read', () => {
+      it.each([
+        ['a source', 'src/broken.ts', "import data from './data.json';\nconst total = (a: number) => a +;\nexport function other() {}\n", 2],
+        ['a test', 'test/broken.test.ts', "// @verifies DS-1\nit('a', () => {\n  const = 1;\n});\n", 3],
+      ])('fails once for %s, with its first line that is not read, and counts no fragment of it (before the change, misread fragments)', async (_, path, content, line) => {
+        project();
+        write(path, content);
+        const text = await check();
+        const errors = text.split('\n').filter((entry) => entry.includes(path));
+        expect(errors).toEqual([expect.stringMatching(new RegExp(`✗ The installed TypeScript \\d+\\.\\d+\\.\\d+ cannot read the syntax of the file: .+ \\(${path.replaceAll('.', '\\.')}:${line}\\)$`))]);
+        expect(process.exitCode).toBe(1);
+        const config = { root: '.', ...inventory() } as SsotSettings;
+        const { scanned } = await checkSsotInventory(await loadSsotSpecs(directory, config), directory, config);
+        expect(scanned.map((source) => source.path)).not.toContain(path);
+      });
+
+      it('negative control: reads a JavaScript file with syntax of TypeScript only, or that TypeScript refuses, when the parser reads it', async () => {
+        const settings = inventory();
+        settings.fragments[0]!.sources!.push('src/**/*.js');
+        project({ ssot: settings });
+        write('src/typed.js', '// @implements DS-1\nexport function twice(a: number): number { return 2 * a; }\n');
+        write('src/color.js', "// @implements DS-1\nexports.red = '\\033[31m';\n\n// @implements DS-1\nexports.mode = 0755;\n");
+        const text = await check();
+        expect(text).toContain('All checks passed');
+        expect(process.exitCode).toBeUndefined();
+      });
+    });
+
     describe('a pattern of ! takes files out of the role of its list', () => {
       const GENERATED_TS = '// Code generated by a tool. DO NOT EDIT.\nexport const y = 2;\n';
 
@@ -941,14 +1067,14 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
         expect(helpers.map(({ name, verifies }) => [name, verifies])).toEqual([['KEY', ['DS-2']], ['key', ['DS-2']]]);
       });
 
-      it('counts a file of no fragment language as a file without fragments, and fails for it', async () => {
+      it('counts a file of no fragment language as one fragment of the line', async () => {
         project({ ssot: leaf(['leaf/**/*.ts'], ['leaf/**/*']) });
         writeLeaf();
         write('leaf/run1.csv', 'name,ms\nkey,1\n');
         const text = await check();
-        expect(text).toContain('    testSupport[0] DS-2: 3 files, 3 fragments');
-        expect(text).toContain('The file of testSupport is of no fragment language (leaf/run1.csv:1)');
-        expect(process.exitCode).toBe(1);
+        expect(text).toContain('    testSupport[0] DS-2: 3 files, 4 fragments');
+        expect(text).not.toContain('✗');
+        expect(process.exitCode).toBeUndefined();
       });
 
       it('negative control: a test of both globs still needs @verifies', async () => {

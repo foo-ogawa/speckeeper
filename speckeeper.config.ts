@@ -57,6 +57,8 @@ export default {
       },
       // The table of the models, whose content the Contract of the list of models tells
       { files: ['ssot/renderers/models-full-table.md.hbs'], items: ['SSOT-1301'] },
+      // The template of specs/index.json
+      { files: ['ssot/renderers/export-spec-index.hbs'], items: ['SSOT-1302'] },
       { files: ['embedoc.config.yaml'], items: ['DOCS-1'] },
       // The files that are the test suite and the source, which the tests of the repository read
       { files: ['artifact-contracts.yaml'], items: ['TESTABILITY-015'] },
@@ -72,6 +74,7 @@ export default {
       { files: ['src/scaffold/generated/**'], items: ['COMMON-106', 'COMMON-111', 'BUILD-303'] },
       // `npm run ssot:generate` (ssot-contracts generate)
       { files: ['ssot/generated/*.md', 'docs/design/*.md', 'docs/directory-entries.md'], items: ['SSOT-1301'] },
+      { files: ['specs/index.json', 'specs/schemas/entities/*.json'], items: ['SSOT-1302'] },
       // `npx ssot-contracts compile-behaviors`: every Contract of ssot.config.yaml, and by its item the checks that a Contract defines
       { files: ['ssot/behaviors/**'], items: ['SSOT-1301'] },
       { files: ['ssot/behaviors/speckeeper.design@*.js'], items: ['DOCS-12'] },
@@ -95,13 +98,7 @@ export default {
     testData: [
       // The projects that the examples of the README are taken from, which test/docs/readme.test.ts runs
       { files: ['test/docs/readme/**', 'test/docs/readme/**/.github/**'], items: ['DOCS-7'] },
-      {
-        files: [
-          'test/core/dsl/fixtures/*.yaml',
-          'test/core/dsl/fixtures/{valid,missing-table,comment-only-id,schema-qualified,postgres-dialect,parser-fail-regex-ok,missing-column,type-mismatch}.schema.sql',
-        ],
-        items: ['CHECK-1000'],
-      },
+      { files: ['test/core/dsl/fixtures/*.{yaml,sql}'], items: ['CHECK-1000'] },
       { files: ['test/fixtures/cli-baseline/**', 'test/fixtures/project/**', 'test/fixtures/entity-model.ts'], items: ['TESTABILITY-015'] },
     ],
     requireRequirementTrace: { enforce: false, reason: '要求の文の確認待ち' },

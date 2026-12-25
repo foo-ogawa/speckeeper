@@ -1565,6 +1565,29 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(await documents(['doc', 'ts'], '<!-- @implements DS-1 -->\n')).toContain('✗ No test fragment was seen for the coverage');
     });
 
+    it('asks a project whose items ask for no test for no acceptance criterion verified by test, in the default setting of criteria', async () => {
+      const NONE = '✗ No acceptance criterion verified by test was seen for the coverage';
+      const failures = async (...designs: [languages: string[], acceptanceCriteria: object[]][]) => {
+        output.length = 0;
+        process.exitCode = undefined;
+        const ids = designs.map((_, i) => `DS-${i + 1}`);
+        project({
+          ssot: { fragments: undefined, vendored: undefined, docs: ['docs/**'], coverage: { mode: 'markers' } },
+          instances: { 'fr.yaml': [{ id: 'FR-001' }], 'design.yaml': designs.map(([languages, acceptanceCriteria], i) => ({ ...design(ids[i]!, languages, ['FR-001']), acceptanceCriteria })) },
+          sources: { '.gitignore': 'node_modules\n', 'docs/a.md': `<!-- @implements ${ids.join(', ')} -->\n` },
+        });
+        return (await check()).split('\n').filter((line) => line.includes('✗')).map((line) => line.trim());
+      };
+      const reviewed = (id: string) => [{ id: `${id}-01`, description: 'd', verificationMethod: 'review' }];
+      // before the change, NONE failed a project of documents without a criterion
+      expect(await failures([['doc'], []])).toEqual([]);
+      expect(process.exitCode).toBeUndefined();
+      expect(await failures([['doc'], []], [['doc'], reviewed('DS-2')])).toEqual([]);
+      // it still fails when an item asks for a test and none has such a criterion
+      expect(await failures([['doc'], []], [['doc', 'ts'], []])).toContain(NONE);
+      expect(process.exitCode).toBe(1);
+    });
+
     it('counts a design item of a document, of which no test is asked, apart', async () => {
       project({
         ssot: { ...markers, docs: ['docs/**'] },

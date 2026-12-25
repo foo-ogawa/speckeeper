@@ -1029,6 +1029,10 @@
       "model": "design-item"
     },
     {
+      "id": "SSOT-1302",
+      "model": "design-item"
+    },
+    {
       "id": "TECHNICAL-001",
       "model": "design-item"
     },
@@ -1557,6 +1561,10 @@
       "model": "design-item"
     },
     {
+      "id": "TRACE-23",
+      "model": "design-item"
+    },
+    {
       "id": "TRACE-3",
       "model": "design-item"
     },
@@ -1910,6 +1918,11 @@
       "from": "CONT-001",
       "type": "implements",
       "to": "SSOT-1301"
+    },
+    {
+      "from": "CONT-001",
+      "type": "implements",
+      "to": "SSOT-1302"
     },
     {
       "from": "CONT-001",
@@ -2484,6 +2497,11 @@
       "from": "CONT-006",
       "type": "implements",
       "to": "TRACE-22"
+    },
+    {
+      "from": "CONT-006",
+      "type": "implements",
+      "to": "TRACE-23"
     },
     {
       "from": "CONT-006",
@@ -3761,6 +3779,11 @@
     {
       "from": "TEST-089",
       "type": "verifies",
+      "to": "TRACE-23"
+    },
+    {
+      "from": "TEST-089",
+      "type": "verifies",
       "to": "TRACE-4"
     },
     {
@@ -3822,6 +3845,11 @@
       "from": "TEST-091",
       "type": "verifies",
       "to": "TRACE-10"
+    },
+    {
+      "from": "TEST-091",
+      "type": "verifies",
+      "to": "TRACE-22"
     },
     {
       "from": "TEST-091",
@@ -4074,6 +4102,11 @@
       "to": "SSOT-1301"
     },
     {
+      "from": "TEST-115",
+      "type": "verifies",
+      "to": "SSOT-1302"
+    },
+    {
       "from": "TEST-116",
       "type": "verifies",
       "to": "SSOT-1301"
@@ -4112,6 +4145,11 @@
       "from": "TEST-120",
       "type": "verifies",
       "to": "DEPLOYABILITY-010"
+    },
+    {
+      "from": "TEST-120",
+      "type": "verifies",
+      "to": "SSOT-1302"
     },
     {
       "from": "TEST-121",

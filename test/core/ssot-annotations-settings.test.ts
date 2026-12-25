@@ -14,7 +14,7 @@
  *    speckeeper.config.ts. Criterion: no error for the well-formed settings; the name of the field and the path of the value for each error;
  *    the same errors and the exit code 1 for both configs. A line of each of the five roles of files has the one form `{ files, items }`: without
  *    `items` it fails, and the former `by` of generated and vendored is a field that is not known; `coverage.criteria` takes error or count.
- *  - Question 3: with `fragments`, are the errors `No implementation names the requirement` and `No test names the requirement` given by
+ *  - Question 3: with `fragments`, and by the annotations of the sources without them, are the errors `No implementation names the requirement` and `No test names the requirement` given by
  *    the trace through the design items (requirement ← `satisfiesTargets` of a design item ← `@implements`, a decision through the design
  *    item that it refines)? Source: the trace of the inventory (`reachOfAll`). Method: a project with a requirement implemented through a
  *    design item, one through a decision, and one that no design item satisfies; the same project without `fragments`. Criterion: with
@@ -194,7 +194,7 @@ const SOURCES: Record<string, string> = {
 };
 const FRAGMENTS = { root: '.', fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }], files: [{ files: ['deploy/*.yaml'], items: ['DS-2'] }] };
 
-// @verifies TRACE-5-02, TRACE-7-01, CONFIG-1-01, COVER-9-01
+// @verifies TRACE-5-02, TRACE-7-01, TRACE-22-02, CONFIG-1-01, COVER-9-01
 describe('check: the lists, the settings and the requirements through the design items', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -313,6 +313,60 @@ describe('check: the lists, the settings and the requirements through the design
         expect(text).not.toContain(`[${id}] No implementation names the requirement`);
         expect(text).not.toContain(`[${id}] No test names the requirement`);
       }
+    });
+
+    describe('without fragments, by the annotations of the sources', () => {
+      const inspected = { ...requirement('FR-001'), acceptanceCriteria: [{ id: 'FR-001-01', description: 'd', verificationMethod: 'inspection' }] };
+      /** `check` of Go code and tests with these IDs in their annotations, whose titles name the IDs of the results */
+      const failuresOf = async (code: string, test: string, options: { results?: [name: string, passed: boolean][]; inspected?: boolean; ssot?: object } = {}) => {
+        output.length = 0;
+        process.exitCode = undefined;
+        project();
+        if (options.inspected) write('fr.yaml', [inspected, requirement('FR-002'), requirement('FR-003')].map((item) => stringify(item)).join('---\n'));
+        const sources = [
+          { type: 'annotation', paths: ['go/add.go'], relation: 'implements' },
+          { type: 'annotation', paths: ['go/add_test.go'], relation: 'verifiedBy' },
+        ];
+        write('speckeeper.config.yaml', stringify({ ssot: { root: '.', ...options.ssot, ...(options.results === undefined ? {} : { results: ['build/junit.xml'] }) }, sources }));
+        write('go/add.go', `package add\n\n// ${code}\nfunc Add() {}\n`);
+        write('go/add_test.go', `package add\n\n// ${test}\nfunc TestAdd(t *testing.T) {}\n`);
+        const cases = (options.results ?? []).map(([name, passed]) => `<testcase name="${name}">${passed ? '' : '<failure/>'}</testcase>`).join('');
+        write('build/junit.xml', `<testsuite name="go">${cases}</testsuite>`);
+        const text = await check();
+        // FR-003 is satisfied by no design item, and named by nothing: it fails in each
+        return { text, lines: text.split('\n').filter((line) => line.includes('✗') && !line.includes('[FR-003]')).map((line) => line.trim()) };
+      };
+
+      it('counts the code and the tests of a design item and of a decision for the requirement that they satisfy (before the change, each requirement failed)', async () => {
+        const { text, lines } = await failuresOf('@implements DS-1, DS-2-1', '@verifies DS-1-01, DS-2-1');
+        expect(lines).toEqual([]);
+        expect(text).toContain('Requirements: 3, implemented: 2, tested: 2');
+        expect(text).toContain('Of all 3 requirements, with code: 2 (66.6%); with a test: 2 (66.6%)');
+        // the requirement itself, or its criterion, as before
+        expect((await failuresOf('@implements FR-001, FR-002-01', '@verifies FR-001-01, FR-002')).lines).toEqual([]);
+      });
+
+      it('still fails a requirement whose design item is there and no annotation names, each side for itself', async () => {
+        expect((await failuresOf('@implements DS-2', '@verifies DS-1, DS-2')).lines).toEqual(['✗ [FR-001] No implementation names the requirement']);
+        expect((await failuresOf('@implements DS-1, DS-2', '@verifies DS-2-1')).lines).toEqual(['✗ [FR-001] No test names the requirement']);
+      });
+
+      it('asks a requirement verified otherwise than by a test for none, and counts only a test that names it itself', async () => {
+        const through = await failuresOf('@implements DS-1, DS-2', '@verifies DS-1, DS-2', { inspected: true });
+        expect(through.lines).toEqual([]);
+        expect(through.text).toContain('with a test: 1 (33.3%); verified otherwise than by a test (not counted as with a test): 1');
+        expect((await failuresOf('@implements DS-1, DS-2', '@verifies FR-001, DS-2', { inspected: true })).text).toContain('with a test: 2 (66.6%); verified otherwise than by a test (not counted as with a test): 0');
+        expect((await failuresOf('@implements DS-1, DS-2', '@verifies DS-2', { inspected: true })).lines).toEqual([]);
+      });
+
+      it('reads the IDs in the names of the results the same way: of the design item, the decision and their criteria', async () => {
+        const all = ['@implements DS-1, DS-2-1', '@verifies DS-1, DS-2-1'] as const;
+        expect((await failuresOf(...all, { results: [['DS-1-01 adds', true], ['DS-2-1 orders', true]] })).lines).toEqual([]);
+        expect((await failuresOf(...all, { results: [['FR-001 adds', true], ['FR-002-01 orders', true]] })).lines).toEqual([]);
+        // negative controls: a failed result, and none
+        expect((await failuresOf(...all, { results: [['DS-1 adds', false], ['DS-2-1 orders', true]] })).lines).toEqual(['✗ [FR-001] A test of the requirement failed or was skipped']);
+        expect((await failuresOf(...all, { results: [['DS-2-1 orders', true]] })).lines).toEqual(['✗ [FR-001] No test result names the requirement']);
+      });
     });
 
     it('without fragments, fails for every requirement that no annotation names (before the change, it warned)', async () => {
