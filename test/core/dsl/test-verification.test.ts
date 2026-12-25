@@ -76,6 +76,7 @@ afterEach(() => {
   rmSync(tempDir, { recursive: true, force: true });
 });
 
+// @verifies COMMON-107-04
 describe('COMMON-107, COMMON-107-04: core-provided test verification common logic', () => {
   it('COMMON-107-04 finds the test files, checks spec ID references and parses results from the test file path', () => {
     const result = verifyTests({
@@ -156,6 +157,7 @@ describe('COMMON-107, COMMON-107-04: core-provided test verification common logi
   });
 });
 
+// @verifies COMMON-107-04
 describe('COMMON-107-04: a spec ID is not confused with a longer ID', () => {
   const testFile = (titles: string[]) => {
     writeFileSync(join(tempDir, 'test', 'ids.test.ts'), titles.map(t => `it('${t}', () => {});\n`).join(''));
@@ -201,6 +203,7 @@ describe('COMMON-107-04: a spec ID is not confused with a longer ID', () => {
   );
 });
 
+// @verifies COMMON-107-04
 describe('COMMON-107-04: native annotations and JUnit XML', () => {
   it.each([
     ['order_test.go', '//', 'Test_FR_001__ok/count=2', 'Test_FR_001__rejects_empty'],
@@ -238,6 +241,7 @@ describe('COMMON-107-04: native annotations and JUnit XML', () => {
   });
 });
 
+// @verifies COMMON-107-04
 it('COMMON-107-04 counts a failure even when the test prefix differs in case', () => {
   const path = join(tempDir, 'mixed.xml');
   writeFileSync(path, `<testsuite>
@@ -249,6 +253,7 @@ it('COMMON-107-04 counts a failure even when the test prefix differs in case', (
   });
 });
 
+// @verifies COMMON-107-04
 describe('COMMON-107-04: the events of go test -json', () => {
   // As `go test -json` prints it for a package of three tests; the output events are kept, the times shortened.
   const STREAM = [
@@ -308,6 +313,7 @@ describe('COMMON-107-04: the events of go test -json', () => {
   });
 });
 
+// @verifies COMMON-107-04
 describe('COMMON-107-04: the JUnit report of node:test', () => {
   // As `node --test --test-reporter=junit` prints it (the stack of the failure shortened, the path made up).
   const REPORT = `<?xml version="1.0" encoding="utf-8"?>
@@ -364,6 +370,7 @@ describe('COMMON-107-04: the JUnit report of node:test', () => {
   });
 });
 
+// @verifies COMMON-107-04
 it('COMMON-107-04 gives a result of a whole file and the results of its tests from the JSON of Vitest', () => {
   expect(readTestReport(join(tempDir, 'results.json')).cases).toEqual([
     { file: 'test/orders.test.ts', passed: true },
@@ -373,6 +380,7 @@ it('COMMON-107-04 gives a result of a whole file and the results of its tests fr
   ]);
 });
 
+// @verifies COMMON-107-04
 it('COMMON-107-04 gives the ancestorTitles and the title of a test of the JSON of Vitest as its path, its full name as its name', () => {
   const path = join(tempDir, 'nested.json');
   writeFileSync(path, JSON.stringify({
@@ -380,4 +388,58 @@ it('COMMON-107-04 gives the ancestorTitles and the title of a test of the JSON o
   }));
 
   expect(readTestReport(path).cases[1]).toEqual({ file: 'test/a.test.ts', name: 'a b t', path: ['a', 'b', 't'], passed: true });
+});
+
+// Test design of the parts that a runner adds to a name:
+//  - Question: does an ID in the arguments, a subtest or a data set of a test count as a test of the ID? Source: the naming rules of the
+//    README (module paths, subtests, arguments and data sets are left out). Method: names as pytest 9, `go test -json`, PHPUnit, cargo
+//    nextest, node:test, bats and the JUnit of Vitest write them. Criterion: only the ID of the function or of the title is a result.
+// @verifies COMMON-107-04
+describe('COMMON-107-04: the parts that a runner adds to the name of a test name no ID', () => {
+  const ids = ['FR-001', 'FR-002', 'FR_009'];
+  const escaped = (name: string) => name.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const junit = (...cases: [name: string, outcome?: 'failure' | 'skipped'][]) => {
+    const path = join(tempDir, 'names.xml');
+    writeFileSync(path, `<testsuite>${cases.map(([name, outcome]) => `<testcase name="${escaped(name)}">${outcome ? `<${outcome}/>` : ''}</testcase>`).join('')}</testsuite>`);
+    const { passed, failed } = parseTestResults(path, ids);
+    return { passed, failed };
+  };
+  const go = (name: string) => {
+    const path = join(tempDir, 'names.json');
+    writeFileSync(path, `${JSON.stringify({ Action: 'run', Test: name })}\n${JSON.stringify({ Action: 'pass', Test: name })}\n`);
+    return parseTestResults(path, ids).passed;
+  };
+
+  it.each([
+    'test_login[FR-001]', 'test_login[FR-001 works a/b]', 'test_login[x[FR-001]]', 'test_login[a b-FR-001]',
+    'TestLogin/FR-001', 'TestLogin/FR-001/deep', 'TestLogin/[FR-001]', 'TestLogin/a[FR-001]',
+    'testLogin with data set "FR-001"', 'testLogin with data set "FR-001 works a/b"', 'testLogin with data set #0 (\'FR-001\')',
+    'it logs in with data set "FR-001"', 'FR-001::test_login', 'test_FR_009_extra', 'order::test_FR_009_extra',
+  ])('COMMON-107-04 %s is a result of no ID', (name) => {
+    expect(junit([name])).toEqual({ passed: [], failed: [] });
+  });
+
+  it.each(['TestLogin/FR-001', 'TestLogin/FR-001/FR-002_deep', 'TestLogin/[FR-001]'])('COMMON-107-04 %s of go test -json is a result of no ID', (name) => {
+    expect(go(name)).toEqual([]);
+  });
+
+  it.each([
+    'FR-001', '[FR-001]', 'FR-001 stores a/b', '[FR-001] stores the order', 'adds the order [FR-001]', 'stores a/b (FR-001)', 'a[0] stores FR-001',
+    'orders/api > FR-001 stores', 'orders > login FR-001', 'loads with data set FR-001', 'FR-001 stores with data set "x"', 'FR-001の注文',
+    'test_fr_001', 'test_fr_001[FR-002 ok]', 'Test_FR_001__ok/FR-002', 'test_fr_001__ok with data set "FR-002"', 'order::test_fr_001__ok',
+  ])('COMMON-107-04 %s is a result of FR-001 only', (name) => {
+    expect(junit([name])).toEqual({ passed: ['FR-001'], failed: [] });
+  });
+
+  it('COMMON-107-04 a title names every ID in it', () => {
+    expect(junit(['FR-002 adds [FR-001]'])).toEqual({ passed: ['FR-001', 'FR-002'], failed: [] });
+  });
+
+  it('COMMON-107-04 a failure of a test that names the ID in its arguments only does not fail the ID', () => {
+    expect(junit(['test_fr_001'], ['test_login[FR-001]', 'failure'])).toEqual({ passed: ['FR-001'], failed: [] });
+  });
+
+  it('COMMON-107-04 a skipped test that names the ID in its title fails the ID', () => {
+    expect(junit(['test_fr_001'], ['FR-001 later', 'skipped'])).toEqual({ passed: [], failed: ['FR-001'] });
+  });
 });

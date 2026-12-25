@@ -14,6 +14,7 @@ import { readJUnit } from './junit.js';
 import { specIdInFileNameSource, specIdInTitleSource } from '../spec-id.js';
 
 /** A spec ID paired with the test case name pattern that covers it */
+// @implements COMMON-107
 export interface TestCasePatternInput {
   /** ID of the criteria this pattern covers */
   acceptanceCriteriaId: string;
@@ -21,6 +22,7 @@ export interface TestCasePatternInput {
   pattern: string;
 }
 
+// @implements COMMON-107
 export interface TestVerificationInput {
   /** Test file path or glob */
   path: string;
@@ -34,6 +36,7 @@ export interface TestVerificationInput {
   basePath?: string;
 }
 
+// @implements COMMON-107
 export interface TestVerificationResult {
   /** Test files the path matched */
   files: string[];
@@ -49,6 +52,7 @@ export interface TestVerificationResult {
   results?: TestResultSummary;
 }
 
+// @implements COMMON-107
 export interface TestResultSummary {
   /** The result file was present and parsed */
   found: boolean;
@@ -61,6 +65,7 @@ export interface TestResultSummary {
 }
 
 /** One result of a test result file */
+// @implements COMMON-107, COVER-5
 export interface TestCaseResult {
   /** The test file: `testResults[].name` (Vitest, Jest), the `file` attribute of a `testcase` (JUnit; node:test writes it) */
   file?: string;
@@ -80,6 +85,7 @@ export interface TestCaseResult {
   passed: boolean;
 }
 
+// @implements COMMON-107, COVER-5
 export interface TestReport {
   /** `json`: Vitest and Jest; `junit`: JUnit XML (node:test, pytest, PHPUnit, cargo nextest, bats); `go`: `go test -json` */
   format: 'json' | 'junit' | 'go';
@@ -87,6 +93,7 @@ export interface TestReport {
 }
 
 /** Shape of a vitest/jest JSON report, narrowed to the fields read here */
+// @implements COMMON-107, COVER-5
 interface FrameworkResultFile {
   testResults?: Array<{
     name?: string;
@@ -96,6 +103,7 @@ interface FrameworkResultFile {
 }
 
 /** Shape of an event of `go test -json`, narrowed to the fields read here */
+// @implements COVER-5
 interface GoTestEvent {
   Action?: unknown;
   Package?: unknown;
@@ -105,6 +113,7 @@ interface GoTestEvent {
 /**
  * Test file search: expand the declared path or glob.
  */
+// @implements COMMON-107
 export function findTestFiles(path: string, basePath: string): string[] {
   return globSync(path, { cwd: basePath });
 }
@@ -113,6 +122,7 @@ export function findTestFiles(path: string, basePath: string): string[] {
  * Spec ID reference check: a spec ID counts as named when it appears in a
  * `describe`, `it` or `test` title, not as part of a longer ID.
  */
+// @implements COMMON-107
 function specIdsNamedIn(content: string, specIds: string[]): Set<string> {
   const named = new Set<string>();
   for (const specId of specIds) {
@@ -126,6 +136,7 @@ function specIdsNamedIn(content: string, specIds: string[]): Set<string> {
  * Test result reading: the results of the framework's report — the JSON of Vitest and Jest, JUnit XML, or the events of
  * `go test -json` (one JSON object per line). Throws when the file cannot be read or is none of these.
  */
+// @implements COMMON-107, COVER-5
 export function readTestReport(resultPath: string): TestReport {
   const text = readFileSync(resultPath, 'utf-8');
   if (text.trimStart().startsWith('<')) return { format: 'junit', cases: readJUnit(text) };
@@ -150,6 +161,7 @@ export function readTestReport(resultPath: string): TestReport {
 }
 
 /** The final events (`pass`, `fail`, `skip`) of the tests in the output of `go test -json`; the events of a package have no `Test` */
+// @implements COVER-5
 function readGoTestEvents(text: string): TestCaseResult[] {
   const cases: TestCaseResult[] = [];
   let events = 0;
@@ -168,13 +180,17 @@ function readGoTestEvents(text: string): TestCaseResult[] {
 }
 
 /**
- * The key of a test case name of JUnit or `go test -json` that the function name of a test gives: the runner's decorations
- * (parameters, subtests, the module path) and the `test_` prefix removed. A single underscore belongs to the ID; only a double
- * underscore starts a description.
+ * The name of a test case of JUnit or `go test -json` without the parts that the runner adds: the data set of PHPUnit
+ * (`testX with data set "…"`) and, of a function name (no space before its end), the arguments of pytest (`test_x[…]`), the subtests of Go
+ * (`TestX/…`, whose names have no space) and the module path of Rust (`module::test_x`). `fn` is the function name (the first word of a
+ * title); `title` is the title, or the function name of a test without one. The brackets and the slashes of a title belong to it.
  */
-function testKey(name: string): string {
-  const fn = name.split(/[\s/[]/, 1)[0].split('::').at(-1)!;
-  return fn.replace(/^test_/i, '').toLowerCase();
+// @implements COMMON-107
+function undecorated(name: string): { fn: string; title: string } {
+  const own = name.replace(/ with data set ["#].*$/s, '');
+  const fn = own.split(/[\s/[]/, 1)[0].split('::').at(-1)!;
+  const isTitle = fn === '' || (/\s/.test(own) && !/^[^\s/[]+\[.*\]$/s.test(own));
+  return { fn, title: isTitle ? own : fn };
 }
 
 /**
@@ -183,10 +199,11 @@ function testKey(name: string): string {
  * a pass, so a missing report never looks like a green run.
  *
  * A result of Vitest and Jest names the IDs in its title (and a result of a whole file, in the file name). A test case of JUnit and
- * `go test -json` names the ID that its function name spells (`test_fr_001`, `Test_FR_001__ok`); a name that spells none (a title of
- * node:test or bats, `FR-001 stores the order`) names the IDs in it as a title does. A name that spells two IDs (`FR-001` and
- * `FR_001`) names neither.
+ * `go test -json` names the ID that its function name spells (`test_fr_001`, `Test_FR_001__ok`); a title that spells none (of node:test,
+ * bats or Vitest, `FR-001 stores the order`) names the IDs in it. The parts that the runner adds to the name (`undecorated`) name no ID.
+ * A name that spells two IDs (`FR-001` and `FR_001`) names neither.
  */
+// @implements COMMON-107
 export function parseTestResults(resultPath: string, specIds: string[]): TestResultSummary {
   let report: TestReport;
   try {
@@ -198,6 +215,7 @@ export function parseTestResults(resultPath: string, specIds: string[]): TestRes
 }
 
 /** The classification of each spec ID by the results of a report that `readTestReport` read (the naming rules of `parseTestResults`) */
+// @implements COMMON-107
 export function summarizeTestReport(report: TestReport, specIds: string[]): TestResultSummary {
   const patterns = specIds.map(id => ({
     id,
@@ -213,11 +231,13 @@ export function summarizeTestReport(report: TestReport, specIds: string[]): Test
   const named = (result: TestCaseResult): string[] => {
     if (result.name === undefined) return patterns.filter(p => p.inFileName.test(result.file ?? '')).map(p => p.id);
     if (report.format === 'json') return inTitle(result.name);
-    const key = testKey(result.name);
+    const { fn, title } = undecorated(result.name);
+    // A single underscore belongs to the ID; only a double underscore starts a description.
+    const key = fn.replace(/^test_/i, '').toLowerCase();
     const short = key.replace(/__.+$/, '');
     if (keys.has(key)) return keys.get(key) === null ? [] : [keys.get(key)!];
     if (keys.has(short)) return keys.get(short) === null ? [] : [keys.get(short)!];
-    return inTitle(result.name);
+    return /^[\w$]+$/.test(title) ? [] : inTitle(title);
   };
 
   const outcomes = new Map<string, boolean>();
@@ -238,6 +258,7 @@ export function summarizeTestReport(report: TestReport, specIds: string[]): Test
  * With no matching test file nothing can be confirmed, so every spec ID is
  * reported as unmentioned and every pattern as unmatched.
  */
+// @implements COMMON-107
 export function verifyTests(input: TestVerificationInput): TestVerificationResult {
   const basePath = input.basePath ?? process.cwd();
   const files = findTestFiles(input.path, basePath);

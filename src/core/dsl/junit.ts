@@ -5,6 +5,7 @@ import type { TestCaseResult } from './test-verification.js';
  * The test cases of a JUnit XML report: each `testcase`, failed when it holds a `failure`, an `error` or a `skipped`, with the names of the
  * `testsuite` elements around it (a `testsuite` without a name is left out)
  */
+// @implements COMMON-107, COVER-5
 export function readJUnit(xml: string): TestCaseResult[] {
   // XML is optional on the synchronous verification path. Do not load it for JSON.
   const { SaxesParser } = createRequire(import.meta.url)('saxes') as typeof import('saxes');
