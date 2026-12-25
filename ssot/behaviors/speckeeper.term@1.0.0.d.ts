@@ -21,6 +21,33 @@ export interface Verdict {
   valid: boolean;
   reason: string;
 }
+export interface DesignItem {
+  id: string;
+  title: string;
+  statement: string;
+  appliesTo: { languages: string[]; dialects?: string[]; };
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  rationale?: string;
+  dependsOnTargets?: string[];
+  derivedFrom: string;
+  satisfiesTargets?: string[];
+  basis?: { kind: string; ref?: string; note: string; }[];
+  visibility?: string;
+  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  [key: string]: WireValue | undefined;
+}
+export interface Explanation {
+  id: string;
+  title: string;
+  statement?: string;
+  appliesTo?: { languages: string[]; dialects?: string[]; };
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  rationale?: string;
+  dependsOnTargets?: string[];
+  text: string;
+  describesTargets: string[];
+  [key: string]: WireValue | undefined;
+}
 export interface Term {
   id: string;
   level: string;
@@ -39,14 +66,14 @@ export interface Term {
   englishTerm?: string;
   definition: string;
   category: string;
-  synonyms: { term: string; preferred: boolean; context?: string; [key: string]: WireValue | undefined; }[];
-  relatedTerms: string[];
+  synonyms?: { term: string; preferred: boolean; context?: string; [key: string]: WireValue | undefined; }[];
+  relatedTerms?: string[];
   relatedEntityId?: string;
   abbreviation?: string;
   expandedForm?: string;
-  translations: { language: string; term: string; definition?: string; [key: string]: WireValue | undefined; }[];
-  examples: string[];
-  deprecated: boolean;
+  translations?: { language: string; term: string; definition?: string; [key: string]: WireValue | undefined; }[];
+  examples?: string[];
+  deprecated?: boolean;
   deprecatedAlternative?: string;
   tags?: string[];
   children?: { term: string; englishTerm?: string; definition: string; [key: string]: WireValue | undefined; }[];
@@ -55,7 +82,7 @@ export interface Term {
 export declare class Term {
   private constructor();
   static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict;
-  static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict;
+  static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[], satisfyingDesignItems: DesignItem[], describingExplanationsOfRequirements: Explanation[], describingExplanationsOfUseCases: Explanation[], describingExplanationsOfTerms: Explanation[]): Verdict;
   static relationNotesAgree(self: Self): Verdict;
   static termAcronymHasExpandedForm(self: Self): Verdict;
 }

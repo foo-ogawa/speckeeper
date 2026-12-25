@@ -1,24 +1,24 @@
-# Requirements
+# Design Items
 
 {{#each this}}
 {{#each groups}}
 ## {{heading}}
 
-| ID | Name | Priority | Category |
-|----|------|----------|----------|
+| ID | Title | Area |
+|----|-------|------|
 {{#each specs}}
-| {{id}} | {{name}} | {{priority}} | {{#if category}}{{category}}{{else}}-{{/if}} |
+| {{id}} | {{title}} | {{area}} |
 {{/each}}
 
 {{/each}}
 ---
 
 {{#each specs}}
-## {{id}}: {{name}}
+## {{id}}: {{title}}
 
-**Type**: {{type}} | **Priority**: {{priority}} | **Category**: {{#if category}}{{category}}{{else}}-{{/if}}
+**Derived from**: {{derivedFrom}} | **Area**: {{area}}
 
-{{description}}
+{{statement}}
 
 {{#if rationale}}
 ### Rationale
@@ -26,10 +26,11 @@
 {{rationale}}
 
 {{/if}}
+{{#if acceptanceCriteria.length}}
 ### Acceptance Criteria
 
 {{#each acceptanceCriteria}}- **{{id}}**: {{description}}{{#if verificationMethod}} [{{verificationMethod}}]{{/if}}{{#unless @last}}
-{{/unless}}{{/each}}{{#unless @last}}
+{{/unless}}{{/each}}{{/if}}{{#unless @last}}
 
 ---
 

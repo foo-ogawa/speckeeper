@@ -17,8 +17,8 @@ function issuesOf(results: ReturnType<typeof runDesignLint>, ruleId: string) {
   return results.filter(r => r.ruleId === ruleId);
 }
 
-describe('FR-101, FR-101-01: every model element has a unique id', () => {
-  it('FR-101-01 reports an id that more than one element declares', async () => {
+describe('COMMON-101, COMMON-101-01: every model element has a unique id', () => {
+  it('COMMON-101-01 reports an id that more than one element declares', async () => {
     const results = await runDesignLint([
       entry('requirement', [{ id: 'FR-001' }]),
       entry('usecase', [{ id: 'FR-001' }]),
@@ -32,7 +32,7 @@ describe('FR-101, FR-101-01: every model element has a unique id', () => {
     expect(duplicates[0].message).toContain('usecase');
   });
 
-  it('FR-101-01 reports a duplicate declared twice within one model', async () => {
+  it('COMMON-101-01 reports a duplicate declared twice within one model', async () => {
     const results = await runDesignLint([
       entry('requirement', [{ id: 'FR-001' }, { id: 'FR-001' }, { id: 'FR-002' }]),
     ]);
@@ -42,7 +42,7 @@ describe('FR-101, FR-101-01: every model element has a unique id', () => {
     expect(duplicates[0].specId).toBe('FR-001');
   });
 
-  it('FR-101-01 reports nothing when every id is distinct', async () => {
+  it('COMMON-101-01 reports nothing when every id is distinct', async () => {
     const results = await runDesignLint([
       entry('requirement', [{ id: 'FR-001' }, { id: 'FR-002' }]),
       entry('usecase', [{ id: 'UC-001' }]),
@@ -52,8 +52,8 @@ describe('FR-101, FR-101-01: every model element has a unique id', () => {
   });
 });
 
-describe('FR-101-03: references are expressed by ID and checked for integrity', () => {
-  it('FR-101-03 reports a relation whose target no model declares', async () => {
+describe('COMMON-101-03: references are expressed by ID and checked for integrity', () => {
+  it('COMMON-101-03 reports a relation whose target no model declares', async () => {
     const results = await runDesignLint([
       entry('requirement', [
         { id: 'FR-001', relations: [{ type: 'satisfies', target: 'UC-404' }] },
@@ -68,7 +68,7 @@ describe('FR-101-03: references are expressed by ID and checked for integrity', 
     expect(dangling[0].message).toContain('UC-404');
   });
 
-  it('FR-101-03 reports nothing when every relation target is declared', async () => {
+  it('COMMON-101-03 reports nothing when every relation target is declared', async () => {
     const results = await runDesignLint([
       entry('requirement', [
         { id: 'FR-001', relations: [{ type: 'satisfies', target: 'UC-001' }] },
@@ -80,8 +80,8 @@ describe('FR-101-03: references are expressed by ID and checked for integrity', 
   });
 });
 
-describe('FR-101-04: an id change surfaces every location that still references it', () => {
-  it('FR-101-04 names every reference location left behind by an id change', async () => {
+describe('COMMON-101-04: an id change surfaces every location that still references it', () => {
+  it('COMMON-101-04 names every reference location left behind by an id change', async () => {
     const before: SpecEntry[] = [
       entry('usecase', [{ id: 'UC-001' }]),
       entry('requirement', [
@@ -106,8 +106,8 @@ describe('FR-101-04: an id change surfaces every location that still references 
   });
 });
 
-describe('FR-401, FR-401-06: orphan elements are detected', () => {
-  it('FR-401-06 detects an element that takes part in no relation', async () => {
+describe('LINT-401, LINT-401-06: orphan elements are detected', () => {
+  it('LINT-401-06 detects an element that takes part in no relation', async () => {
     const results = await runDesignLint([
       entry('entity', [
         { id: 'ENT-ORDER', relations: [{ type: 'relatedTo', target: 'ENT-ITEM' }] },
@@ -121,7 +121,7 @@ describe('FR-401, FR-401-06: orphan elements are detected', () => {
     expect(orphans[0].message).toContain('entity');
   });
 
-  it('FR-401-06 does not report an element that is only referenced by others', async () => {
+  it('LINT-401-06 does not report an element that is only referenced by others', async () => {
     const results = await runDesignLint([
       entry('requirement', [{ id: 'FR-001', relations: [{ type: 'satisfies', target: 'UC-001' }] }]),
       entry('usecase', [{ id: 'UC-001' }]),
@@ -130,7 +130,7 @@ describe('FR-401, FR-401-06: orphan elements are detected', () => {
     expect(issuesOf(results, COMMON_LINT_RULES.orphan)).toEqual([]);
   });
 
-  it('FR-401-06 does not excuse an element whose only relation is dangling', async () => {
+  it('LINT-401-06 does not excuse an element whose only relation is dangling', async () => {
     const results = await runDesignLint([
       entry('requirement', [{ id: 'FR-001', relations: [{ type: 'satisfies', target: 'UC-404' }] }]),
     ]);
@@ -140,8 +140,8 @@ describe('FR-401, FR-401-06: orphan elements are detected', () => {
   });
 });
 
-describe('FR-102, FR-102-01: phase is handled as REQ | HLD | LLD | OPS', () => {
-  it('FR-102-01 accepts REQ, HLD, LLD and OPS and orders them', () => {
+describe('COMMON-102, COMMON-102-01: phase is handled as REQ | HLD | LLD | OPS', () => {
+  it('COMMON-102-01 accepts REQ, HLD, LLD and OPS and orders them', () => {
     for (const phase of ['REQ', 'HLD', 'LLD', 'OPS']) {
       expect(PhaseSchema.safeParse(phase).success).toBe(true);
     }
@@ -151,14 +151,14 @@ describe('FR-102, FR-102-01: phase is handled as REQ | HLD | LLD | OPS', () => {
     expect(getPhaseIndex('LLD')).toBeLessThan(getPhaseIndex('OPS'));
   });
 
-  it('FR-102-01 rejects a name that is not a phase instead of treating it as one', () => {
+  it('COMMON-102-01 rejects a name that is not a phase instead of treating it as one', () => {
     expect(() => parsePhase('NOPE', '--phase')).toThrow(/Unknown phase "NOPE"/);
     expect(parsePhase('LLD', '--phase')).toBe('LLD');
   });
 });
 
-describe('FR-102-02: phase is set in the model definition and the phase gate is verified', () => {
-  it('FR-102-02 keeps the phase set on a model definition and verifies the gate against it', async () => {
+describe('COMMON-102-02: phase is set in the model definition and the phase gate is verified', () => {
+  it('COMMON-102-02 keeps the phase set on a model definition and verifies the gate against it', async () => {
     const model = defineModel({
       id: 'retry-policy',
       name: 'RetryPolicy',
@@ -182,7 +182,7 @@ describe('FR-102-02: phase is set in the model definition and the phase gate is 
     expect(issuesOf(await runDesignLint(specs, { phase: 'HLD' }), COMMON_LINT_RULES.phaseTbd)).toHaveLength(1);
   });
 
-  it('FR-102-02 reports no phase verdict when no gate phase is given', async () => {
+  it('COMMON-102-02 reports no phase verdict when no gate phase is given', async () => {
     const specs = [
       entry('requirement', [
         { id: 'FR-001', concretizationSlots: [{ field: 'timeout', mustDecideBy: 'REQ' }] },
@@ -193,7 +193,7 @@ describe('FR-102-02: phase is set in the model definition and the phase gate is 
   });
 });
 
-describe('FR-102-03: TBD is allowed or prohibited according to the phase', () => {
+describe('COMMON-102-03: TBD is allowed or prohibited according to the phase', () => {
   const specs = [
     entry('requirement', [
       {
@@ -203,12 +203,12 @@ describe('FR-102-03: TBD is allowed or prohibited according to the phase', () =>
     ]),
   ];
 
-  it('FR-102-03 allows a TBD while the gate is before its deadline phase', async () => {
+  it('COMMON-102-03 allows a TBD while the gate is before its deadline phase', async () => {
     expect(issuesOf(await runDesignLint(specs, { phase: 'REQ' }), COMMON_LINT_RULES.phaseTbd)).toEqual([]);
     expect(issuesOf(await runDesignLint(specs, { phase: 'HLD' }), COMMON_LINT_RULES.phaseTbd)).toEqual([]);
   });
 
-  it('FR-102-03 prohibits a TBD once the gate reaches its deadline phase', async () => {
+  it('COMMON-102-03 prohibits a TBD once the gate reaches its deadline phase', async () => {
     const atDeadline = issuesOf(await runDesignLint(specs, { phase: 'LLD' }), COMMON_LINT_RULES.phaseTbd);
     expect(atDeadline).toHaveLength(1);
     expect(atDeadline[0].severity).toBe('error');
@@ -218,7 +218,7 @@ describe('FR-102-03: TBD is allowed or prohibited according to the phase', () =>
     expect(issuesOf(await runDesignLint(specs, { phase: 'OPS' }), COMMON_LINT_RULES.phaseTbd)).toHaveLength(1);
   });
 
-  it('FR-102-03 treats a blank or literal TBD value as an unresolved slot', () => {
+  it('COMMON-102-03 treats a blank or literal TBD value as an unresolved slot', () => {
     expect(isSlotUnresolved({ field: 'a', mustDecideBy: 'REQ' })).toBe(true);
     expect(isSlotUnresolved({ field: 'a', mustDecideBy: 'REQ', value: null })).toBe(true);
     expect(isSlotUnresolved({ field: 'a', mustDecideBy: 'REQ', value: '  ' })).toBe(true);
@@ -227,8 +227,8 @@ describe('FR-102-03: TBD is allowed or prohibited according to the phase', () =>
   });
 });
 
-describe('FR-401-05: no TBD remains at the specified phase', () => {
-  it('FR-401-05 reports every slot left unresolved at the specified phase', async () => {
+describe('LINT-401-05: no TBD remains at the specified phase', () => {
+  it('LINT-401-05 reports every slot left unresolved at the specified phase', async () => {
     const specs = [
       entry('requirement', [
         {
@@ -252,7 +252,7 @@ describe('FR-401-05: no TBD remains at the specified phase', () => {
     expect(reported).toEqual(['FR-001:retries', 'FR-001:timeout', 'FR-002:cacheTtl']);
   });
 
-  it('FR-401-05 reports nothing when every due slot carries a decided value', async () => {
+  it('LINT-401-05 reports nothing when every due slot carries a decided value', async () => {
     const specs = [
       entry('requirement', [
         {
@@ -277,8 +277,8 @@ const levelled = [
   { id: 'screen', level: 'L3' as const },
 ];
 
-describe('FR-701, FR-701-05: lint detects level violations', () => {
-  it('FR-701-05 reports a relation whose source is not more concrete than its target, as the type requires', async () => {
+describe('IMPACT-701, IMPACT-701-05: lint detects level violations', () => {
+  it('IMPACT-701-05 reports a relation whose source is not more concrete than its target, as the type requires', async () => {
     const results = await runDesignLint([
       entry('usecase', [{ id: 'UC-001' }]),
       entry('requirement', [{ id: 'FR-001', relations: [{ type: 'refines', target: 'FR-002' }] }, { id: 'FR-002' }]),
@@ -291,7 +291,7 @@ describe('FR-701, FR-701-05: lint detects level violations', () => {
     expect(violations[0].message).toContain('FR-002');
   });
 
-  it('FR-701-05 reports a relation to a level the type does not allow as its target', async () => {
+  it('IMPACT-701-05 reports a relation to a level the type does not allow as its target', async () => {
     const results = await runDesignLint([
       entry('component', [{ id: 'COMP-001', relations: [{ type: 'implements', target: 'SCR-001' }] }]),
       entry('screen', [{ id: 'SCR-001' }]),
@@ -302,7 +302,7 @@ describe('FR-701, FR-701-05: lint detects level violations', () => {
     expect(violations[0].message).toContain('L1');
   });
 
-  it('FR-701-05 reports nothing for relations every level constraint allows, and skips models without a level', async () => {
+  it('IMPACT-701-05 reports nothing for relations every level constraint allows, and skips models without a level', async () => {
     const results = await runDesignLint([
       entry('usecase', [{ id: 'UC-001' }]),
       entry('requirement', [
@@ -317,8 +317,8 @@ describe('FR-701, FR-701-05: lint detects level violations', () => {
   });
 });
 
-describe('FR-401-04: lint verifies no circular references exist', () => {
-  it('FR-401-04 reports a cycle through one-way relations and names its path', async () => {
+describe('LINT-401-04: lint verifies no circular references exist', () => {
+  it('LINT-401-04 reports a cycle through one-way relations and names its path', async () => {
     const results = await runDesignLint([
       entry('component', [
         { id: 'COMP-001', relations: [{ type: 'dependsOn', target: 'COMP-002' }] },
@@ -333,7 +333,7 @@ describe('FR-401-04: lint verifies no circular references exist', () => {
     expect(cycles[0].message).toContain('COMP-001 → COMP-002 → COMP-003 → COMP-001');
   });
 
-  it('FR-401-04 does not count a bidirectional relation (relatedTo, traces) as a cycle', async () => {
+  it('LINT-401-04 does not count a bidirectional relation (relatedTo, traces) as a cycle', async () => {
     const results = await runDesignLint([
       entry('component', [
         { id: 'COMP-001', relations: [{ type: 'relatedTo', target: 'COMP-002' }, { type: 'dependsOn', target: 'COMP-002' }] },
@@ -344,7 +344,7 @@ describe('FR-401-04: lint verifies no circular references exist', () => {
     expect(issuesOf(results, COMMON_LINT_RULES.relationCycle)).toEqual([]);
   });
 
-  it('FR-401-04 reports only real cycles when another element leads into one', async () => {
+  it('LINT-401-04 reports only real cycles when another element leads into one', async () => {
     const results = await runDesignLint([
       entry('component', [
         { id: 'COMP-001', relations: [{ type: 'dependsOn', target: 'COMP-002' }] },

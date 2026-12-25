@@ -43,7 +43,7 @@ function createMockConfig(overrides: {
   };
 }
 
-describe('FR-400, FR-402: lintCommand', () => {
+describe('LINT-400, LINT-402: lintCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -57,8 +57,8 @@ describe('FR-400, FR-402: lintCommand', () => {
     process.exitCode = undefined;
   });
 
-  describe('FR-401-01 orchestration: error-severity lint results trigger exit(1)', () => {
-    it('FR-401-01 calls lintAll and exits with code 1 when error-severity results exist', async () => {
+  describe('LINT-401-01 orchestration: error-severity lint results trigger exit(1)', () => {
+    it('LINT-401-01 calls lintAll and exits with code 1 when error-severity results exist', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'id-unique', severity: 'error', message: 'Duplicate ID: SPEC-001', specId: 'SPEC-001' },
@@ -75,8 +75,8 @@ describe('FR-400, FR-402: lintCommand', () => {
     });
   });
 
-  describe('FR-401-03 orchestration: error results from ref-check are reported', () => {
-    it('FR-401-03 exits with code 1 and outputs error message when lintAll returns ref-exists error', async () => {
+  describe('LINT-401-03 orchestration: error results from ref-check are reported', () => {
+    it('LINT-401-03 exits with code 1 and outputs error message when lintAll returns ref-exists error', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'ref-exists', severity: 'error', message: 'Referenced target not found: MISSING-001', specId: 'SPEC-002' },
@@ -92,8 +92,8 @@ describe('FR-400, FR-402: lintCommand', () => {
     });
   });
 
-  describe('FR-402-01 orchestration: warning-severity results do not trigger exit', () => {
-    it('FR-402-01 calls lintAll, outputs warning, and completes without exit when only warnings exist', async () => {
+  describe('LINT-402-01 orchestration: warning-severity results do not trigger exit', () => {
+    it('LINT-402-01 calls lintAll, outputs warning, and completes without exit when only warnings exist', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'custom-rule', severity: 'warning', message: 'Custom rule warning' },
@@ -124,7 +124,7 @@ describe('FR-400, FR-402: lintCommand', () => {
   });
 
   describe('--format json', () => {
-    it('FR-402-03 outputs JSON carrying the rule ID, message, and target ID of each lint result', async () => {
+    it('LINT-402-03 outputs JSON carrying the rule ID, message, and target ID of each lint result', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'test-rule', severity: 'warning', message: 'Test warning', specId: 'SPEC-001' },
@@ -166,7 +166,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(output).toContain('Info-level notice');
     });
 
-    it('FR-402-01 fails the run on warnings when strict is set, and only then', async () => {
+    it('LINT-402-01 fails the run on warnings when strict is set, and only then', async () => {
       const model = createMockModel({
         lintResults: [{ ruleId: 'warn-rule', severity: 'warning', message: 'Warning-level issue' }],
       });
@@ -194,7 +194,7 @@ describe('FR-400, FR-402: lintCommand', () => {
     });
   });
 
-  describe('FR-400-01: the lint command verifies the common lint items', () => {
+  describe('LINT-400-01: the lint command verifies the common lint items', () => {
     /** A config whose models declare no rules, so every issue comes from the common items */
     function commonItemsConfig(entries: Array<{ modelId: string; data: unknown[] }>) {
       return {
@@ -214,7 +214,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       return logSpy.mock.calls.map(c => String(c[0])).join('\n');
     }
 
-    it('FR-400-01 verifies ID uniqueness across models and fails the run', async () => {
+    it('LINT-400-01 verifies ID uniqueness across models and fails the run', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         { modelId: 'requirement', data: [{ id: 'FR-001' }] },
         { modelId: 'usecase', data: [{ id: 'FR-001' }] },
@@ -227,7 +227,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies reference integrity and fails the run', async () => {
+    it('LINT-400-01 verifies reference integrity and fails the run', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'requirement',
@@ -242,7 +242,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies orphan elements and the phase gate', async () => {
+    it('LINT-400-01 verifies orphan elements and the phase gate', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'requirement',
@@ -260,7 +260,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies the level constraints of relations with the levels of the registered models', async () => {
+    it('LINT-400-01 verifies the level constraints of relations with the levels of the registered models', async () => {
       const config = commonItemsConfig([
         { modelId: 'usecase', data: [{ id: 'UC-001' }] },
         { modelId: 'screen', data: [{ id: 'SCR-001', relations: [{ type: 'satisfies', target: 'UC-001' }] }] },
@@ -278,7 +278,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies circular references through one-way relations', async () => {
+    it('LINT-400-01 verifies circular references through one-way relations', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'component',
@@ -296,7 +296,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 reports no common lint issue for a consistent design', async () => {
+    it('LINT-400-01 reports no common lint issue for a consistent design', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'requirement',
@@ -311,7 +311,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBeUndefined();
     });
 
-    it('FR-400-01 rejects a phase that is not a known phase', async () => {
+    it('LINT-400-01 rejects a phase that is not a known phase', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         { modelId: 'requirement', data: [{ id: 'FR-001' }] },
       ]) as never);
@@ -344,13 +344,13 @@ describe('FR-400, FR-402: lintCommand', () => {
   });
 });
 
-describe('FR-401: lint --format github writes one workflow command a finding', () => {
+describe('LINT-401: lint --format github writes one workflow command a finding', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     process.exitCode = undefined;
   });
 
-  it('FR-401 escapes %, CR and LF in the message and the ID', async () => {
+  it('LINT-401 escapes %, CR and LF in the message and the ID', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const model = createMockModel({

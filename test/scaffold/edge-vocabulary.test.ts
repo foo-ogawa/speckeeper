@@ -27,7 +27,7 @@ function makeEdge(
 // Vocabulary structure
 // ---------------------------------------------------------------------------
 
-describe('FR-702: EDGE_VOCABULARY', () => {
+describe('IMPACT-702: EDGE_VOCABULARY', () => {
   it('contains verifiedBy as check category', () => {
     const entry = EDGE_VOCABULARY.find(v => v.label === 'verifiedBy');
     expect(entry).toBeDefined();
@@ -192,7 +192,7 @@ describe('resolveEdges', () => {
     expect(targetWarning).toBeUndefined();
   });
 
-  it('FR-702-04 resolves both an implements and a verifiedBy edge of one source node', () => {
+  it('IMPACT-702-04 resolves both an implements and a verifiedBy edge of one source node', () => {
     const nodes = new Map<string, MermaidNode>();
     nodes.set('FR', makeNode('FR', ['speckeeper']));
     nodes.set('API', makeNode('API', ['openapi'], 'OpenAPI spec'));
@@ -212,7 +212,7 @@ describe('resolveEdges', () => {
     expect(diagnostics).toEqual([]);
   });
 
-  it('FR-702-02 resolves verifies from test code to implementation code', () => {
+  it('IMPACT-702-02 resolves verifies from test code to implementation code', () => {
     const nodes = new Map<string, MermaidNode>();
     nodes.set('UT', makeNode('UT', ['test'], 'Unit Tests'));
     nodes.set('IMPL', makeNode('IMPL', ['code'], 'Implementation'));
@@ -235,7 +235,7 @@ describe('resolveEdges', () => {
     expect(diagnostics).toEqual([]);
   });
 
-  it('FR-702-04 flags only the offending edge when one of the two is invalid', () => {
+  it('IMPACT-702-04 flags only the offending edge when one of the two is invalid', () => {
     const nodes = new Map<string, MermaidNode>();
     nodes.set('FR', makeNode('FR', ['speckeeper']));
     // speckeeper → speckeeper makes the implements edge invalid; the verifiedBy edge stays valid.

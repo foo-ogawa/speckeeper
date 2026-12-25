@@ -6,8 +6,9 @@
  *    `@verifies` read as IDs only from line comments, while those in documentation and block comments are returned apart; and is a file marked
  *    generated exactly when one of its first 10 lines holds both `generated` and `do not edit`?
  *  - Source: the SSOT model (IDs are written in plain line comments before a fragment, never in JSDoc, `///` or PHPDoc, as
- *    `@implements <ID>[, <ID>…]`; a file without an extension takes its language from its `#!` line; the mark of a generated file is a line among
- *    the first 10 with `generated` and `do not edit` in any case) and the form of an ID in src/core/spec-id.ts.
+ *    `@implements <ID>[ <ID>…]` with the IDs separated by spaces or commas; a file without an extension takes its language from its `#!`
+ *    line; the mark of a generated file is a line among the first 10 with `generated` and `do not edit` in any case)
+ *    and the form of an ID in src/core/spec-id.ts.
  *  - Method: call detectLanguage, hasGeneratedMark and scanFile on short invented files. Each rule has a negative control: an input that differs
  *    from a positive one only in what the rule looks at (the extension, the interpreter, the comment style, the line of the mark).
  *  - Criterion: the positive inputs give the language, the IDs or the mark; the negative controls give none.
@@ -105,7 +106,8 @@ describe('the IDs of the fragments', () => {
     expect(scanned.language).toBe('ts');
     expect(scanned.generated).toBe(false);
     expect(scanned.fragments.map(({ name, implements: impl, verifies }) => ({ name, implements: impl, verifies }))).toEqual([
-      { name: 'a', implements: ['FR-1', 'FR-1-01', 'FR-2'], verifies: ['AC-1.2'] },
+      // each word of a list that is an ID is read (`and some words` too: check reports them as unknown IDs)
+      { name: 'a', implements: ['FR-1', 'FR-1-01', 'FR-2', 'and', 'some', 'words'], verifies: ['AC-1.2'] },
       { name: 'b', implements: [], verifies: [] },
       { name: 'c', implements: [], verifies: [] },
       { name: 'D', implements: [], verifies: [] },

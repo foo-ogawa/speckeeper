@@ -3,11 +3,13 @@ version: 1.0.0
 typeName: UseCase
 extends: speckeeper.element@1.0.0
 authority: |
-  ユースケース（モデル usecase。業務の流れ）。
+  ユースケース（モデル usecase。業務の流れ）。必須は名前・説明・使う人（actor）・主な流れ（mainFlow）だけで、ほかの欄は省ける。
+  ユースケースを満たす機能要件は、機能要件の側の satisfiesTargets だけに書く（反対側は satisfyingFunctionalRequirements が引く）。
+  level は L0 に決まっており、binding に compose: { defaults: true } を書くと省ける。
 schema:
-  required: [name, description, actor, secondaryActors, preconditions, postconditions, relatedRequirements, relatedScreens, relatedProcessFlows, mainFlow, alternativeFlows, exceptions]
+  required: [name, description, actor, mainFlow]
   properties:
-    level: { const: L0 }
+    level: { const: L0, default: L0 }
     name: { type: string }
     description: { type: string }
     actor: { type: string }
@@ -15,7 +17,6 @@ schema:
     secondaryActors: { type: array, items: { type: string } }
     preconditions: { type: array, items: { type: string } }
     postconditions: { type: array, items: { type: string } }
-    relatedRequirements: { type: array, items: { type: string } }
     relatedScreens: { type: array, items: { type: string } }
     relatedProcessFlows: { type: array, items: { type: string } }
     mainFlow:

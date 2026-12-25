@@ -40,7 +40,7 @@ import {
 } from '../review/judge.js';
 import { buildJudgeSchema } from '../review/output.js';
 import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
-import { buildReviewRegistry } from '../review/registry.js';
+import { loadReviewRegistry } from '../review/registry.js';
 import type { ReviewAdapterName, ReviewRegistry } from '../review/types.js';
 
 const EXIT_API_KEY_REFUSED = 13;
@@ -344,7 +344,7 @@ async function loadReviewContext(configPath: string | undefined, cwd: string): P
   const configFile = configPath ?? findConfigFile(cwd) ?? undefined;
   return {
     setup,
-    registry: buildReviewRegistry(config.specs),
+    registry: await loadReviewRegistry(config),
     designDir: config.designDir ?? 'design',
     ...(configFile ? { configFile } : {}),
   };

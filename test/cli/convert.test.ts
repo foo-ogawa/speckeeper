@@ -1,5 +1,5 @@
 /**
- * FR-1104: TypeScript to YAML conversion — speckeeper convert
+ * CONVERSION-1104: TypeScript to YAML conversion — speckeeper convert
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ function writeSpecModule(dir: string, filename: string): string {
   return path;
 }
 
-describe('FR-1104: runConvert', () => {
+describe('CONVERSION-1104: runConvert', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -42,8 +42,8 @@ describe('FR-1104: runConvert', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  describe('FR-1104-01: a SpecModule file is converted to equivalent YAML', () => {
-    it('FR-1104-01 writes YAML carrying the model id and every spec of the module', async () => {
+  describe('CONVERSION-1104-01: a SpecModule file is converted to equivalent YAML', () => {
+    it('CONVERSION-1104-01 writes YAML carrying the model id and every spec of the module', async () => {
       // The fixture mirrors what defineSpecs() produces, which is what the
       // command is specified to read.
       expect(defineSpecs([{ id: 'term' } as never, termSpecs])).toEqual({
@@ -60,8 +60,8 @@ describe('FR-1104: runConvert', () => {
     });
   });
 
-  describe('FR-1104-02: output defaults to the source filename with a .yaml extension', () => {
-    it('FR-1104-02 writes next to the source file with the extension replaced', async () => {
+  describe('CONVERSION-1104-02: output defaults to the source filename with a .yaml extension', () => {
+    it('CONVERSION-1104-02 writes next to the source file with the extension replaced', async () => {
       const source = writeSpecModule(tempDir, 'glossary-02.mjs');
 
       await runConvert(source);
@@ -71,8 +71,8 @@ describe('FR-1104: runConvert', () => {
     });
   });
 
-  describe('FR-1104-03: --output selects a custom output path', () => {
-    it('FR-1104-03 writes to the path given by output and not to the default path', async () => {
+  describe('CONVERSION-1104-03: --output selects a custom output path', () => {
+    it('CONVERSION-1104-03 writes to the path given by output and not to the default path', async () => {
       const source = writeSpecModule(tempDir, 'glossary-03.mjs');
       const customPath = join(tempDir, 'nested-output.yaml');
 
@@ -85,8 +85,8 @@ describe('FR-1104: runConvert', () => {
     });
   });
 
-  describe('FR-1104-04: --dry-run previews the conversion without writing', () => {
-    it('FR-1104-04 prints the YAML and leaves no output file behind', async () => {
+  describe('CONVERSION-1104-04: --dry-run previews the conversion without writing', () => {
+    it('CONVERSION-1104-04 prints the YAML and leaves no output file behind', async () => {
       const source = writeSpecModule(tempDir, 'glossary-04.mjs');
 
       await runConvert(source, { dryRun: true });
@@ -99,7 +99,7 @@ describe('FR-1104: runConvert', () => {
   });
 });
 
-describe('FR-1104: convert does not overwrite a file', () => {
+describe('CONVERSION-1104: convert does not overwrite a file', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -119,7 +119,7 @@ describe('FR-1104: convert does not overwrite a file', () => {
   it.each([
     ['the default output', 'glossary-05.yaml', false],
     ['the file --output names', 'mine.yaml', true],
-  ])('FR-1104-02 exits 1 and keeps %s that already exists', async (_name, file, named) => {
+  ])('CONVERSION-1104-02 exits 1 and keeps %s that already exists', async (_name, file, named) => {
     const source = writeSpecModule(tempDir, 'glossary-05.mjs');
     const existing = join(tempDir, file);
     writeFileSync(existing, '# user file\n');
@@ -130,7 +130,7 @@ describe('FR-1104: convert does not overwrite a file', () => {
     expect(readFileSync(existing, 'utf-8')).toBe('# user file\n');
   });
 
-  it('FR-1104-04 --dry-run previews although the output exists', async () => {
+  it('CONVERSION-1104-04 --dry-run previews although the output exists', async () => {
     const source = writeSpecModule(tempDir, 'glossary-06.mjs');
     writeFileSync(join(tempDir, 'glossary-06.yaml'), '# user file\n');
 

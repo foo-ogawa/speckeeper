@@ -1,4 +1,4 @@
-artifactContracts: "2026A"
+artifact_contracts: "2026A"
 
 system:
   id: speckeeper
@@ -19,11 +19,13 @@ artifacts:
     type: source
     description: >-
       ssot-contracts Contracts (the schemas of the specifications and their checks), Renderer Contracts and templates,
-      the list of models, and the configuration that binds them (ssot/README.md).
+      the list of models, and the configuration that binds them (ssot/README.md); ssot/standard holds the Contracts that
+      the package ships.
     authority: canonical
     change_control: approval-required
     path_patterns:
       - "ssot.config.yaml"
+      - "ssot/standard/**/*"
       - "ssot/contracts/**/*"
       - "ssot/renderers/**/*"
       - "ssot/models/**/*"
@@ -32,10 +34,12 @@ artifacts:
     type: generated-code
     description: >-
       What ssot-contracts writes from the design: the sections placed into docs/ by the ssot_output embed,
-      docs/design, docs/directory-entries.md and specs/.
+      docs/design, docs/directory-entries.md and specs/; and the Behaviors that `ssot-contracts compile-behaviors`
+      writes from the Contracts (ssot/behaviors).
     authority: generated
     path_patterns:
       - "ssot/generated/**/*"
+      - "ssot/behaviors/**/*"
       - "docs/design/**/*.md"
       - "docs/directory-entries.md"
       - "specs/**/*.json"
@@ -141,6 +145,9 @@ artifacts:
     path_patterns:
       - "docs/**/*.md"
       - "README.md"
+    exclude_patterns:
+      - "docs/design/**/*.md"
+      - "docs/directory-entries.md"
 
   scaffold-templates:
     type: source

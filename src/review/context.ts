@@ -3,6 +3,7 @@
  */
 import YAML from 'yaml';
 import { compareStrings, traverseReferenceGraph, type ReachedSpec, type ReferenceGraphEdge } from '../core/model.js';
+import type { TracedFragment } from '../core/ssot-inventory.js';
 import type { ContextProvider, ContextResult, ReviewRegistry, ReviewTarget } from './types.js';
 
 export interface RelationsContextOptions {
@@ -63,6 +64,38 @@ export function relationsContext(options: RelationsContextOptions = {}): Context
         inputs: [...target.specIds, ...relatedEntries.map(e => e.reached.id)],
         paths: Object.fromEntries(relatedEntries.map(e => [e.reached.id, e.path])),
       };
+    },
+  };
+}
+
+/**
+ * The built-in `ssot-trace` context: each spec of the target (an SSOT Instance, as YAML), with the fragments of the sources whose
+ * `@implements` names it and the tests whose `@verifies` names it or one of its acceptance criteria, each with its file, its lines and its
+ * text. The text is in the body, so a change of a fragment changes the packet hash and makes the record stale.
+ */
+export function ssotTraceContext(): ContextProvider {
+  return {
+    id: 'ssot-trace',
+    build(target: ReviewTarget, registry: ReviewRegistry): ContextResult {
+      const shown = (fragment: TracedFragment) => ({
+        location: `${fragment.path}:${fragment.line}-${fragment.endLine}`,
+        name: fragment.name,
+        text: fragment.text,
+      });
+      const body = YAML.stringify({
+        target: target.specIds.map(id => {
+          const spec = registry.specs.get(id) as Record<string, unknown> | undefined;
+          const criteria = ((spec?.['acceptanceCriteria'] as { id?: unknown }[] | undefined) ?? []).map(c => c.id);
+          const names = new Set<unknown>([id, ...criteria]);
+          return {
+            id,
+            item: spec === undefined ? null : Object.fromEntries(Object.entries(spec).filter(([key]) => key !== 'relations')),
+            implementedBy: registry.fragments.filter(f => f.implements.includes(id)).map(shown),
+            verifiedBy: registry.fragments.filter(f => f.verifies.some(v => names.has(v))).map(shown),
+          };
+        }),
+      }, { lineWidth: 0 });
+      return { body, inputs: [...target.specIds] };
     },
   };
 }

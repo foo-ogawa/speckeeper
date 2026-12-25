@@ -3,8 +3,9 @@ version: 1.0.0
 typeName: Explanation
 extends: speckeeper.trace-item@1.0.0
 authority: |
-  説明（文書に差し込む文）。本文を text に持ち、describesTargets で要求・設計・細かい決め・用語の 1 件以上に結ぶ。
-  参照先の 4 つの種類に共通の祖先が無いため、同じ describesTargets を参照先の Contract ごとの関係で読み、全部の ID がどれかに解決した事を describesKnownTargets で判定する。
+  説明（文書に差し込む文）。本文を text に持ち、describesTargets で要求・設計・細かい決め・外部の物・使う場面・用語の 1 件以上に結ぶ。
+  参照先の 6 つの種類に共通の祖先が無いため、同じ describesTargets を参照先の Contract ごとの関係で読み、全部の ID がどれかに解決した事を describesKnownTargets で判定する。
+  参照先が自分の Contract に違反している Instance は解決した参照に入らないため、その ID も describesKnownTargets の違反に挙がる（参照先の違反を直すと消える）。
 schema:
   required: [text, describesTargets]
   properties:
@@ -26,6 +27,16 @@ relations:
     via: /describesTargets
     cardinality: many
     severity: none
+  describesExternals:
+    target: speckeeper.external
+    via: /describesTargets
+    cardinality: many
+    severity: none
+  describesUseCases:
+    target: speckeeper.usecase
+    via: /describesTargets
+    cardinality: many
+    severity: none
   describesTerms:
     target: speckeeper.term
     via: /describesTargets
@@ -44,12 +55,12 @@ behaviors:
       }
   describesKnownTargets:
     kind: invariant
-    description: describesTargets の全部の ID が、要求・設計・細かい決め・用語のどれかの Instance を指す。
+    description: describesTargets の全部の ID が、要求・設計・細かい決め・外部の物・使う場面・用語のどれかの、自分の Contract に適合する Instance を指す。
     source: |
-      @behavior static describesKnownTargets(self: Self, describesRequirements: Requirement[], describesDesignItems: DesignItem[], describesDecisions: Decision[], describesTerms: Term[]): Verdict {
-        const known: string[] = [...describesRequirements.map((t) => t.id), ...describesDesignItems.map((t) => t.id), ...describesDecisions.map((t) => t.id), ...describesTerms.map((t) => t.id)];
+      @behavior static describesKnownTargets(self: Self, describesRequirements: Requirement[], describesDesignItems: DesignItem[], describesDecisions: Decision[], describesExternals: External[], describesUseCases: UseCase[], describesTerms: Term[]): Verdict {
+        const known: string[] = [...describesRequirements.map((t) => t.id), ...describesDesignItems.map((t) => t.id), ...describesDecisions.map((t) => t.id), ...describesExternals.map((t) => t.id), ...describesUseCases.map((t) => t.id), ...describesTerms.map((t) => t.id)];
         const unknown: string[] = self.describesTargets.filter((id) => !known.includes(id));
         return unknown.length === 0
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "describesTargets names what is not a requirement, a design item, a decision or a term: " + unknown.join(",") };
+          : { valid: false, reason: "describesTargets names an ID that is no valid requirement, design item, decision, external item, use case or term (absent, of another type, or violating its own Contract): " + unknown.join(",") };
       }

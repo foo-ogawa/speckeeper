@@ -7,13 +7,12 @@
 import chalk from 'chalk';
 import { loadConfig, type LoadedConfig } from '../utils/config-loader.js';
 import { runGlobalScan } from '../core/global-scanner.js';
-import { loadSsotSpecs, type SsotSpecs } from '../core/ssot-specs.js';
+import { loadSsotSpecs, withSsotSpecs, type SsotSpecs } from '../core/ssot-specs.js';
 import {
   buildReferenceGraph,
   traverseReferenceGraph,
   type ReferenceDirection,
   type ReferenceGraph,
-  type Relation,
 } from '../core/model.js';
 
 // ============================================================================
@@ -69,7 +68,7 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
   
   try {
     const ssot = config.ssot === undefined ? undefined : await loadSsotSpecs(config.rootDir, config.ssot);
-    const graph = buildReferenceGraph(ssot === undefined ? config.specs : withSsotSpecs(config, ssot));
+    const graph = buildReferenceGraph(ssot === undefined ? config.specs : withSsotSpecs(config.specs, ssot));
     
     const target = graph.nodes.find(node => node.id === targetId);
     if (!target) {
@@ -114,22 +113,6 @@ function analyzeImpact(
     targetType,
     impactedNodes,
   };
-}
-
-/** The specs of the models and the SSOT Instances. An ID that both have is one node with the relations of both. */
-function withSsotSpecs(config: LoadedConfig, ssot: SsotSpecs): LoadedConfig['specs'] {
-  type Node = { id: string; relations?: Relation[] };
-  const added = new Map(ssot.entries.flatMap((entry) => (entry.data as Node[]).map((spec) => [spec.id, spec.relations ?? []] as const)));
-  const own = new Set((config.specs ?? []).flatMap((entry) => (entry.data as Node[]).map((spec) => spec.id)));
-  return [
-    ...(config.specs ?? []).map((entry) => ({
-      ...entry,
-      data: (entry.data as Node[]).map((spec) =>
-        added.has(spec.id) ? { ...spec, relations: [...(spec.relations ?? []), ...added.get(spec.id)!] } : spec,
-      ),
-    })),
-    ...ssot.entries.map((entry) => ({ ...entry, data: (entry.data as Node[]).filter((spec) => !own.has(spec.id)) })),
-  ];
 }
 
 /** The annotation matches of the IDs; a match on an acceptance criterion counts for its requirement */

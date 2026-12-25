@@ -1,5 +1,5 @@
 /**
- * FR-603, FR-604: externalChecker / coverageChecker declared on the Model class
+ * CHECK-603, CHECK-604: externalChecker / coverageChecker declared on the Model class
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
@@ -78,19 +78,19 @@ class PlainModel extends Model<typeof ApiSpecSchema> {
 
 const spec: ApiSpec = { id: 'CA-001', name: 'List users', operationId: 'listUsers' };
 
-describe('FR-603: externalChecker on the Model class', () => {
-  describe('FR-603-01: externalChecker is declared in the model definition', () => {
-    it('FR-603-01 resolves the external source path from the declared checker', () => {
+describe('CHECK-603: externalChecker on the Model class', () => {
+  describe('CHECK-603-01: externalChecker is declared in the model definition', () => {
+    it('CHECK-603-01 resolves the external source path from the declared checker', () => {
       expect(new CheckedModel().getExternalSourcePath(spec)).toBe('api/CA-001.openapi.yaml');
     });
 
-    it('FR-603-01 resolves no source path for a model that declares no checker', () => {
+    it('CHECK-603-01 resolves no source path for a model that declares no checker', () => {
       expect(new PlainModel().getExternalSourcePath(spec)).toBeNull();
     });
   });
 
-  describe('FR-603-02: the declared check logic runs against the external data', () => {
-    it('FR-603-02 returns the declared errors when the external data misses the spec', () => {
+  describe('CHECK-603-02: the declared check logic runs against the external data', () => {
+    it('CHECK-603-02 returns the declared errors when the external data misses the spec', () => {
       const result = new CheckedModel().check(spec, { operationIds: ['createUser'] });
 
       expect(result.success).toBe(false);
@@ -99,7 +99,7 @@ describe('FR-603: externalChecker on the Model class', () => {
       ]);
     });
 
-    it('FR-603-02 succeeds when the external data carries the spec', () => {
+    it('CHECK-603-02 succeeds when the external data carries the spec', () => {
       const result = new CheckedModel().check(spec, { operationIds: ['listUsers'] });
 
       expect(result.success).toBe(true);
@@ -107,7 +107,7 @@ describe('FR-603: externalChecker on the Model class', () => {
       expect(result.warnings).toEqual([{ message: 'operation is documented', specId: 'CA-001' }]);
     });
 
-    it('FR-603-02 succeeds without running any check when no checker is declared', () => {
+    it('CHECK-603-02 succeeds without running any check when no checker is declared', () => {
       expect(new PlainModel().check(spec, { operationIds: [] })).toEqual({
         success: true,
         errors: [],
@@ -117,16 +117,16 @@ describe('FR-603: externalChecker on the Model class', () => {
   });
 });
 
-describe('FR-604: coverageChecker on the Model class', () => {
-  describe('FR-604-02: coverageChecker is declared in the model definition', () => {
-    it('FR-604-02 exposes the declared coverage checker with its target model', () => {
+describe('CHECK-604: coverageChecker on the Model class', () => {
+  describe('CHECK-604-02: coverageChecker is declared in the model definition', () => {
+    it('CHECK-604-02 exposes the declared coverage checker with its target model', () => {
       const checker = new CheckedModel().getCoverageChecker();
 
       expect(checker?.targetModel).toBe('usecase');
       expect(checker?.description).toBe('Every usecase is referenced by an API spec');
     });
 
-    it('FR-604-02 runs the declared checker against the model registry', () => {
+    it('CHECK-604-02 runs the declared checker against the model registry', () => {
       const registry = {
         usecase: new Map<string, unknown>([
           ['listUsers', { id: 'listUsers' }],
@@ -146,7 +146,7 @@ describe('FR-604: coverageChecker on the Model class', () => {
       });
     });
 
-    it('FR-604-02 reports no checker for a model that declares none', () => {
+    it('CHECK-604-02 reports no checker for a model that declares none', () => {
       expect(new PlainModel().getCoverageChecker()).toBeUndefined();
       expect(new PlainModel().checkCoverage([spec], {})).toBeNull();
     });

@@ -1,5 +1,5 @@
 /**
- * NFR-014: values outside what cli-contract.yaml declares
+ * TESTABILITY-014: values outside what cli-contract.yaml declares
  *
  * The contract declares the values an option or an argument takes (an enum, an
  * integer and its minimum). An invocation that gives another value is rejected
@@ -185,20 +185,20 @@ describe('invocations that leave out or combine what the contract constrains', (
   });
 });
 
-describe('NFR-014: every value the contract restricts is checked before the command runs', () => {
+describe('TESTABILITY-014: every value the contract restricts is checked before the command runs', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
   const all = cases();
 
-  it('NFR-014-02 the contract restricts values the check covers', () => {
+  it('TESTABILITY-014-02 the contract restricts values the check covers', () => {
     // Guards against a table that silently shrinks to nothing
     expect(all.length).toBeGreaterThanOrEqual(20);
   });
 
   it.each(all.map(c => [c.title, c] as const))(
-    'NFR-014-02 %s rejects a value it does not declare with the input-error exit',
+    'TESTABILITY-014-02 %s rejects a value it does not declare with the input-error exit',
     async (_title, c) => {
       for (const value of c.undeclared) {
         const result = await invoke(c.argv(value));
@@ -210,7 +210,7 @@ describe('NFR-014: every value the contract restricts is checked before the comm
   );
 
   it.each(all.map(c => [c.title, c] as const))(
-    'NFR-014-02 %s passes every value it declares to the command',
+    'TESTABILITY-014-02 %s passes every value it declares to the command',
     async (_title, c) => {
       for (const value of c.declared) {
         const result = await invoke(c.argv(value));
@@ -254,34 +254,34 @@ describe('several values after one repeated option', () => {
   }, 150_000);
 });
 
-describe('NFR-014: the CLI rejects a value outside what the contract declares', () => {
-  it('NFR-014-02 impact --depth abc ends with exit 1 and names --depth', () => {
+describe('TESTABILITY-014: the CLI rejects a value outside what the contract declares', () => {
+  it('TESTABILITY-014-02 impact --depth abc ends with exit 1 and names --depth', () => {
     const result = speckeeper(['impact', 'FR-100', '--depth', 'abc']);
     expect(result.stderr).toContain('--depth');
     expect(result.stdout).not.toContain('No impacted elements found');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 impact --depth below the declared minimum ends with exit 1', () => {
+  it('TESTABILITY-014-02 impact --depth below the declared minimum ends with exit 1', () => {
     const result = speckeeper(['impact', 'FR-100', '--depth', '0']);
     expect(result.stderr).toContain('--depth');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 impact --direction outside the enum ends with exit 1 and lists the declared values', () => {
+  it('TESTABILITY-014-02 impact --direction outside the enum ends with exit 1 and lists the declared values', () => {
     const result = speckeeper(['impact', 'FR-100', '--direction', 'sideways']);
     expect(result.stderr).toContain('upstream, downstream, both');
     expect(result.stderr).not.toContain('Direction: sideways');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 lint --format outside the enum ends with exit 1', () => {
+  it('TESTABILITY-014-02 lint --format outside the enum ends with exit 1', () => {
     const result = speckeeper(['lint', '--format', 'xml']);
     expect(result.stderr).toContain('text, json, github');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 init --format outside the enum ends with exit 1 and writes nothing', () => {
+  it('TESTABILITY-014-02 init --format outside the enum ends with exit 1 and writes nothing', () => {
     const dir = mkdtempSync(join(tmpdir(), 'speckeeper-init-'));
     try {
       const result = speckeeper(['init', '--format', 'xml'], { cwd: dir });
@@ -293,21 +293,21 @@ describe('NFR-014: the CLI rejects a value outside what the contract declares', 
     }
   }, 150_000);
 
-  it('NFR-014-02 audit-requirements --report-format outside the enum ends with the input-error exit 2', () => {
+  it('TESTABILITY-014-02 audit-requirements --report-format outside the enum ends with the input-error exit 2', () => {
     const result = speckeeper(['audit-requirements', '--show-prompt', '--report-format', 'bogus']);
     expect(result.stderr).toContain('json, text, yaml');
     expect(result.stdout).toBe('');
     expect(result.status).toBe(2);
   }, 150_000);
 
-  it('NFR-014-02 explain-impact --fail-on outside the enum ends with the input-error exit 2', () => {
+  it('TESTABILITY-014-02 explain-impact --fail-on outside the enum ends with the input-error exit 2', () => {
     const result = speckeeper(['explain-impact', '--show-prompt', '--fail-on', 'bogus'], { input: impactJson });
     expect(result.stderr).toContain('warning, error, critical');
     expect(result.stdout).toBe('');
     expect(result.status).toBe(2);
   }, 150_000);
 
-  it('NFR-014-02 review --concurrency that is not an integer ends with exit 1 before reading the config', () => {
+  it('TESTABILITY-014-02 review --concurrency that is not an integer ends with exit 1 before reading the config', () => {
     const dir = mkdtempSync(join(tmpdir(), 'speckeeper-review-'));
     try {
       const result = speckeeper(['review', '--concurrency', '1.5'], { cwd: dir });

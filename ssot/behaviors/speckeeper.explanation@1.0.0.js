@@ -10,12 +10,12 @@ class Pure$Direct {
             ? { valid: false, reason: "dependsOnTargets leads back to the item itself" }
             : { valid: true, reason: "" };
     }
-    static describesKnownTargets(self, describesRequirements, describesDesignItems, describesDecisions, describesTerms) {
-        const known = [...describesRequirements.map((t) => t.id), ...describesDesignItems.map((t) => t.id), ...describesDecisions.map((t) => t.id), ...describesTerms.map((t) => t.id)];
+    static describesKnownTargets(self, describesRequirements, describesDesignItems, describesDecisions, describesExternals, describesUseCases, describesTerms) {
+        const known = [...describesRequirements.map((t) => t.id), ...describesDesignItems.map((t) => t.id), ...describesDecisions.map((t) => t.id), ...describesExternals.map((t) => t.id), ...describesUseCases.map((t) => t.id), ...describesTerms.map((t) => t.id)];
         const unknown = self.describesTargets.filter((id) => !known.includes(id));
         return unknown.length === 0
             ? { valid: true, reason: "" }
-            : { valid: false, reason: "describesTargets names what is not a requirement, a design item, a decision or a term: " + unknown.join(",") };
+            : { valid: false, reason: "describesTargets names an ID that is no valid requirement, design item, decision, external item, use case or term (absent, of another type, or violating its own Contract): " + unknown.join(",") };
     }
 }
 export { Pure$Direct as Explanation };
@@ -23,10 +23,10 @@ export function bindDirect(Std) {
     return {
         ["hasBody"]: input => Pure$Direct.hasBody(input["self"]),
         ["dependsOnNoCycle"]: input => Pure$Direct.dependsOnNoCycle(input["self"], input["dependsOnClosure"]),
-        ["describesKnownTargets"]: input => Pure$Direct.describesKnownTargets(input["self"], input["describesRequirements"], input["describesDesignItems"], input["describesDecisions"], input["describesTerms"]),
+        ["describesKnownTargets"]: input => Pure$Direct.describesKnownTargets(input["self"], input["describesRequirements"], input["describesDesignItems"], input["describesDecisions"], input["describesExternals"], input["describesUseCases"], input["describesTerms"]),
     };
 }
 
-export const digest = "sha256:334e1a957d5c28ae0eef8201a01aef4fc5c4993f82d630f332887210b39014e2";
+export const digest = "sha256:05e7cde41ffc4601d9415d022fb2d6332b4e6a131625719a4d28440829f33c54";
 export const className = "Explanation";
-export const methods = [{"method":"hasBody","behavior":"hasBody","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.explanation","version":"1.0.0","digest":"sha256:f16ca192d698e46a4f953c7a03210e7d9d9b2adb124a3b21aa0436f6c91a5c1c"},"relations":[],"path":"ssot/standard/explanation.contract.yaml#/behaviors/hasBody"},{"method":"dependsOnNoCycle","behavior":"dependsOnNoCycle","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.trace-item","version":"1.0.0","digest":"sha256:db7fb13f294ed570f8287d53ac817e90239288f7fabbfafb9e6589ce6cd3c6cc"},"relations":["dependsOnClosure"],"path":"ssot/standard/trace-item.contract.yaml#/behaviors/dependsOnNoCycle"},{"method":"describesKnownTargets","behavior":"describesKnownTargets","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.explanation","version":"1.0.0","digest":"sha256:f16ca192d698e46a4f953c7a03210e7d9d9b2adb124a3b21aa0436f6c91a5c1c"},"relations":["describesRequirements","describesDesignItems","describesDecisions","describesTerms"],"path":"ssot/standard/explanation.contract.yaml#/behaviors/describesKnownTargets"}];
+export const methods = [{"method":"hasBody","behavior":"hasBody","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.explanation","version":"1.0.0","digest":"sha256:d8d00c3e2e416a557e931118c448852b2706f0dd04db3ffd1e1ee73de556edb8"},"relations":[],"path":"ssot/standard/explanation.contract.yaml#/behaviors/hasBody"},{"method":"dependsOnNoCycle","behavior":"dependsOnNoCycle","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.trace-item","version":"1.0.0","digest":"sha256:db7fb13f294ed570f8287d53ac817e90239288f7fabbfafb9e6589ce6cd3c6cc"},"relations":["dependsOnClosure"],"path":"ssot/standard/trace-item.contract.yaml#/behaviors/dependsOnNoCycle"},{"method":"describesKnownTargets","behavior":"describesKnownTargets","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.explanation","version":"1.0.0","digest":"sha256:d8d00c3e2e416a557e931118c448852b2706f0dd04db3ffd1e1ee73de556edb8"},"relations":["describesRequirements","describesDesignItems","describesDecisions","describesExternals","describesUseCases","describesTerms"],"path":"ssot/standard/explanation.contract.yaml#/behaviors/describesKnownTargets"}];

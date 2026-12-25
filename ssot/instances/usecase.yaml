@@ -10,10 +10,6 @@ preconditions:
 postconditions:
   - Requirements list Markdown has been generated
   - Lint has verified requirement consistency, required fields, and reference integrity
-relatedRequirements:
-  - FR-100
-  - FR-101
-  - FR-104
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -47,17 +43,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-100
-  - FR-104
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-100
-    description: Related to common requirements
-  - type: traces
-    target: FR-104
-    description: Related to model definition requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -76,10 +64,6 @@ preconditions:
 postconditions:
   - C4 diagram has been generated
   - Lint has verified architecture consistency
-relatedRequirements:
-  - FR-104
-  - FR-300
-  - FR-500
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -113,21 +97,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-104
-  - FR-300
-  - FR-500
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-104
-    description: Related to model definition requirement
-  - type: traces
-    target: FR-300
-    description: Related to build command requirement
-  - type: traces
-    target: FR-500
-    description: Related to lint requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -146,9 +118,6 @@ preconditions:
 postconditions:
   - ER diagram has been generated
   - Common vocabulary JSON has been generated
-relatedRequirements:
-  - FR-104
-  - FR-302
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -197,9 +166,6 @@ preconditions:
   - Corresponding external SSOT files exist
 postconditions:
   - Consistency errors are reported if any
-relatedRequirements:
-  - FR-200
-  - FR-600
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -221,17 +187,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-600
-  - FR-200
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-600
-    description: Related to check command requirement
-  - type: traces
-    target: FR-200
-    description: Related to external SSOT reference requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -251,11 +209,6 @@ preconditions:
   - Model files exist under design/
 postconditions:
   - Validation results are reported
-relatedRequirements:
-  - FR-400
-  - FR-401
-  - FR-500
-  - FR-701
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -280,17 +233,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-500
-  - FR-701
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-500
-    description: Related to lint command requirement
-  - type: traces
-    target: FR-701
-    description: Related to inter-model relation requirement
+relationNotes: []
 relatedScreens: []
 relatedProcessFlows: []
 alternativeFlows: []
@@ -307,8 +252,6 @@ preconditions:
   - Generated artifacts exist under docs/ or specs/
 postconditions:
   - Exit with code 1 if drift exists
-relatedRequirements:
-  - FR-500
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -330,13 +273,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-500
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-500
-    description: Related to drift check requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -354,8 +293,6 @@ preconditions:
   - Implementation code and contract definition exist
 postconditions:
   - Contract violations are reported if any
-relatedRequirements:
-  - FR-600
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -374,13 +311,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-600
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-600
-    description: Related to check command requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []

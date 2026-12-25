@@ -1,6 +1,6 @@
 ### 9.1 Execution Time
 
-**NFR-001: Command Execution Time**
+**PERFORMANCE-001: Command Execution Time**
 
 lint/build/drift within 1 minute for typical requirement scale (~500 items), check within 2 minutes (depends on file count)
 
@@ -10,14 +10,14 @@ lint/build/drift within 1 minute for typical requirement scale (~500 items), che
 
 ### 9.2 Portability
 
-**NFR-002: Node.js Compatibility**
+**PORTABILITY-002: Node.js Compatibility**
 
 Works on Node.js (LTS)
 
 - Verified on Node.js 22 LTS
 - Verified on Node.js 24 LTS
 
-**NFR-003: Multi-OS Support**
+**PORTABILITY-003: Multi-OS Support**
 
 Avoid OS dependencies and work on Linux/macOS
 
@@ -27,7 +27,7 @@ Avoid OS dependencies and work on Linux/macOS
 
 ### 9.3 Modifiability (Extensibility)
 
-**NFR-004: User-defined Models**
+**EXTENSIBILITY-004: User-defined Models**
 
 Users can define custom models by inheriting from Model base class
 
@@ -35,7 +35,7 @@ Users can define custom models by inheriting from Model base class
 - Can define model-specific schema, lint rules, and renderers
 - Models registered in speckeeper.config.ts become targets of lint/build/check
 
-**NFR-005: Input Format Diversity**
+**EXTENSIBILITY-005: Input Format Diversity**
 
 Allow YAML/JSON input to lower participation barriers for non-developers
 
@@ -43,7 +43,7 @@ Allow YAML/JSON input to lower participation barriers for non-developers
 - Support YAML format input
 - Support JSON format input
 
-**NFR-006: Rule Extensibility**
+**EXTENSIBILITY-006: Rule Extensibility**
 
 Allow adding lint and check rules via plugin mechanism
 
@@ -53,7 +53,7 @@ Allow adding lint and check rules via plugin mechanism
 
 ### 9.4 Transparency
 
-**NFR-007: Error Message Clarity**
+**TRANSPARENCY-007: Error Message Clarity**
 
 Output errors showing requirement ID, file, and field name, providing messages that clearly show "why it failed"
 
@@ -64,14 +64,14 @@ Output errors showing requirement ID, file, and field name, providing messages t
 
 ### 9.5 Compatibility
 
-**NFR-008: TypeScript Compatibility**
+**COMPATIBILITY-008: TypeScript Compatibility**
 
 Type checking passes on TypeScript 5.0+
 
 - Compiles successfully on TypeScript 5.0
 - No type errors in strict mode
 
-**NFR-009: ESM Support**
+**COMPATIBILITY-009: ESM Support**
 
 Provided in ES Modules format
 
@@ -80,7 +80,7 @@ Provided in ES Modules format
 
 ### 9.6 Deployability
 
-**NFR-010: npm Distribution**
+**DEPLOYABILITY-010: npm Distribution**
 
 Can be distributed as npm package
 

@@ -46,7 +46,7 @@ const SOURCES: Record<string, string> = {
 const report = (cases: string) => `<testsuites><testsuite name="s">${cases}</testsuite></testsuites>`;
 const PASSING = report(['FR_101 a', 'FR_102_01__b', 'test_FR_103', 'FR_104', 'FR_105'].map((n) => `<testcase name="${n}"/>`).join(''));
 
-describe('FR-602: check and impact with the requirements of ssot.config.yaml', { timeout: 180_000 }, () => {
+describe('CHECK-602: check and impact with the requirements of ssot.config.yaml', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
 

@@ -89,10 +89,18 @@ export function hasGeneratedMark(content: string): boolean {
   return false;
 }
 
-/** `@implements <ID>[, <ID>…]` and `@verifies <ID>[, <ID>…]` */
-const ANNOTATION = new RegExp(`@(implements|verifies)\\s+(${SPEC_ID_SOURCE}(?:\\s*,\\s*${SPEC_ID_SOURCE})*)`, 'g');
+/**
+ * `@implements` or `@verifies` and its list: the rest of its line, up to the next `@implements` or `@verifies`. The list holds IDs only,
+ * separated by spaces or commas (`@implements A B`, `@implements A, B`, `@implements A,B`); a period at its end ends a sentence.
+ */
+const ANNOTATION = /@(implements|verifies)(?![\w-])((?:(?!@(?:implements|verifies)(?![\w-]))[^\n])*)/g;
+/** A word of a list that is one ID */
+const LISTED_ID = new RegExp(`^${SPEC_ID_SOURCE}$`);
 
 export type AnnotationTag = 'implements' | 'verifies';
+
+/** An annotation of a comment: its tag, the IDs of its list and the words of its list that are no ID */
+export type Annotation = [tag: AnnotationTag, ids: string[], invalid: string[]];
 
 /** A fragment and the IDs that the line comments before it name */
 export interface AnnotatedFragment extends Fragment {
@@ -111,6 +119,17 @@ export interface MisplacedAnnotation {
   fragment: string;
 }
 
+/** An annotation in a line comment whose list holds words that are no ID: they are not read, and the annotation fails */
+export interface InvalidAnnotation {
+  /** 1-based line of the comment */
+  line: number;
+  tag: AnnotationTag;
+  /** The words of the list that are no ID */
+  words: string[];
+  /** The name of the fragment that the comment precedes */
+  fragment: string;
+}
+
 export interface FileFragments {
   path: string;
   language: FragmentLanguage;
@@ -118,11 +137,13 @@ export interface FileFragments {
   generated: boolean;
   fragments: AnnotatedFragment[];
   misplacedAnnotations: MisplacedAnnotation[];
+  invalidAnnotations: InvalidAnnotation[];
 }
 
 /**
- * The fragments of one file, the IDs that each names and the annotations that are not in line comments. Undefined when the language of the
- * file is not known (`detectLanguage`). The scanner of the language has to be prepared (`prepareFragmentScanners`).
+ * The fragments of one file, the IDs that each names, the annotations that are not in line comments and the annotations of line comments
+ * whose lists hold words that are no ID. Undefined when the language of the file is not known (`detectLanguage`). The scanner of the
+ * language has to be prepared (`prepareFragmentScanners`).
  */
 export function scanFile(path: string, content: string, options: { test: boolean }): FileFragments | undefined {
   const language = detectLanguage(path, content);
@@ -130,20 +151,35 @@ export function scanFile(path: string, content: string, options: { test: boolean
   // the path tells a scanner how to parse the file (TypeScript: JSX or not)
   const scanOptions = { test: options.test, path };
   const misplacedAnnotations: MisplacedAnnotation[] = [];
+  const invalidAnnotations: InvalidAnnotation[] = [];
   const fragments = fragmentScanners[language].scan(content, scanOptions).map((fragment): AnnotatedFragment => {
     const ids: Record<AnnotationTag, string[]> = { implements: [], verifies: [] };
     for (const comment of fragment.leadingComments) {
-      for (const [tag, list] of annotationsIn(comment)) {
-        if (comment.style === 'line') ids[tag].push(...list.filter((id) => !ids[tag].includes(id)));
-        else misplacedAnnotations.push({ line: comment.line, style: comment.style, tag, ids: list, fragment: fragment.name });
+      for (const [tag, list, invalid] of annotationsIn(comment)) {
+        if (comment.style === 'line') {
+          ids[tag].push(...list.filter((id) => !ids[tag].includes(id)));
+          if (invalid.length > 0) invalidAnnotations.push({ line: comment.line, tag, words: invalid, fragment: fragment.name });
+        } else if (list.length > 0) {
+          // a list without an ID is the tag of the documentation (JSDoc `@implements {Shape}`)
+          misplacedAnnotations.push({ line: comment.line, style: comment.style, tag, ids: list, fragment: fragment.name });
+        }
       }
     }
     return { ...fragment, ...ids };
   });
-  return { path, language, generated: hasGeneratedMark(content), fragments, misplacedAnnotations };
+  return { path, language, generated: hasGeneratedMark(content), fragments, misplacedAnnotations, invalidAnnotations };
 }
 
-/** The annotations of one comment, each with the IDs it lists (the text of any comment, also one at the head of a file that has no fragments) */
-export function annotationsIn(comment: LeadingComment): [AnnotationTag, string[]][] {
-  return [...comment.text.matchAll(ANNOTATION)].map((match) => [match[1] as AnnotationTag, match[2]!.split(/\s*,\s*/)]);
+/**
+ * The annotations of one comment, each with the IDs it lists and the words of its list that are no ID (the text of any comment, also one at
+ * the head of a file that has no fragments). An annotation without a word is left out.
+ */
+export function annotationsIn(comment: LeadingComment): Annotation[] {
+  const annotations: Annotation[] = [];
+  for (const match of comment.text.matchAll(ANNOTATION)) {
+    const words = match[2]!.trim().replace(/\.$/, '').split(/[\s,]+/).filter((word) => word !== '');
+    if (words.length === 0) continue;
+    annotations.push([match[1] as AnnotationTag, words.filter((word) => LISTED_ID.test(word)), words.filter((word) => !LISTED_ID.test(word))]);
+  }
+  return annotations;
 }

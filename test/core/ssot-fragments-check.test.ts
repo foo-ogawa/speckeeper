@@ -8,15 +8,24 @@
  *    repository in a temporary folder with short TypeScript, Go and YAML files and an SSOT of requirements, design items, a decision, an
  *    explanation and an external item; the well-formed project passes, and each rule is broken once. Criterion: the exit code 1 and the error
  *    with its file and line for the broken rule, none for the well-formed project.
+ *  - Question 1b: do the roles `testSupport` (tests that verify nothing of the SSOT) and `testData` (files that the tests read) hold their
+ *    files without annotations, and list and count them? Source: the roles of the settings, which ask a test of testSupport for no `@verifies`
+ *    and a file of testData for no annotation; a file of no role is still outside every glob, a file of two roles still fails, and a pattern
+ *    of `!` takes a file out of the role. Method: a test without `@verifies` and a YAML file without an annotation in the well-formed project.
+ *    Criterion: no error and the lines of the counts and the lists with the roles; the error of a file outside every glob without them (and
+ *    for the file taken out by `!`); the error of two roles for a file that sources also selects.
  *  - Question 2: does each ID that a fragment or a setting names exist in the SSOT and have a kind that the annotation may name? Source: the trace
  *    runs from the code to a design item to a requirement: `@implements` names a design item or a decision only (never a requirement, an
  *    explanation, an external item or an acceptance criterion); `@verifies` names a design item, a decision, a requirement or an acceptance
  *    criterion of a requirement or a design item; `by` names an Instance. Method and criterion as above; an unknown ID is reported once even
  *    when an annotation source scans the same file.
  *  - Question 3: are the counts by language and by trace in the summary, and does a kind that was configured and seen 0 times fail? Source: the
- *    implementation fragments are counted in four groups (reaching a requirement, a design item from a record or a standard, a design item from
- *    the implementation, no design item), with their list; `requireRequirementTrace` fails the second and the third; the requirements are counted
- *    by confirmation, by a basis of kind decision and by a design item that satisfies them; the coverage is not counted by database. Method: the
+ *    implementation fragments are counted in three groups with their lists: reaching a requirement (the design item that `@implements` names,
+ *    or the decision and the design item it refines, satisfies a requirement, whatever the design item is derived from), with those that reach
+ *    only unconfirmed requirements counted apart; reaching a design item that satisfies no requirement, by its `derivedFrom` (record, standard,
+ *    implementation); reaching no design item. `requireRequirementTrace` fails every fragment of the second group. The requirements are counted
+ *    by confirmation, by a basis of kind decision and by a design item that satisfies them (apart from the fragments that reach a requirement);
+ *    the coverage is not counted by database. Method: the
  *    summary of the well-formed project has the exact counts and lists; each group and each count of the requirements has a project that
  *    changes it.
  *  - Question 4: does check run with only speckeeper.config.yaml (`ssot` and these fields, no models)? Method: the well-formed project has no
@@ -180,14 +189,15 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(text).toContain('Fragments: ts 2 files (implementation 3, test 1), go 2 files (implementation 1, test 1)');
       expect(text).toContain('Annotated fragments: 6, IDs seen: 6, files: 1, generated: 1, vendored: 1');
       expect(text).toContain(
-        'Implementation fragments: reaching a requirement 2, reaching a design item from a record or a standard 2, ' +
-          'reaching a design item from the implementation 1, reaching no design item 0',
+        'Implementation fragments: reaching a requirement 2 (reaching only unconfirmed requirements 0), ' +
+          'reaching a design item that satisfies no requirement 3 (derived from a record 2, a standard 0, the implementation 1), reaching no design item 0',
       );
       expect(text).toContain('reaching a requirement:\n    src/a.ts:4 add\n    src/b.go:5 Limit');
-      expect(text).toContain('reaching a design item from a record or a standard:\n    deploy/app.yaml:2 <file>\n    src/a.ts:9 LIMIT');
-      expect(text).toContain('reaching a design item from the implementation:\n    src/a.ts:12 MODE');
+      expect(text).not.toContain('reaching only unconfirmed requirements:');
+      expect(text).toContain('reaching a design item derived from a record:\n    deploy/app.yaml:2 <file>\n    src/a.ts:9 LIMIT');
+      expect(text).toContain('reaching a design item derived from the implementation:\n    src/a.ts:12 MODE');
       expect(text).toContain(
-        'Requirement states: unconfirmed 1 (FR-002), without a basis of kind decision 1 (FR-002), satisfied by no design item 1 (FR-003)',
+        'Requirement states: unconfirmed 1 (FR-002), without a basis of kind decision 1 (FR-002), satisfied by a design item 2, satisfied by no design item 1 (FR-003)',
       );
       expect(text).toContain('The coverage is counted by language, not by database (dialects).');
       expect(process.exitCode).toBeUndefined();
@@ -236,7 +246,7 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       write('notes.txt', 'text\n');
       const text = await check();
       for (const path of ['scripts/run.ts', 'bin/tool', 'ci.yml']) {
-        expect(text).toContain(`The file is in no glob of fragments, files, generated or vendored (${path}:1)`);
+        expect(text).toContain(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData (${path}:1)`);
       }
       // the SSOT itself, the configs and the files of other kinds are no sources
       for (const path of ['notes.txt', 'README.md', '.gitignore', 'fr.yaml', 'ssot.config.yaml', 'speckeeper.config.yaml']) {
@@ -310,9 +320,202 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
 
     it('fails for a file that globs of two roles select', async () => {
       const both = inventory();
-      both.fragments[0]!.tests!.push('src/a.ts');
+      both.fragments[0]!.sources!.push('gen/**/*.ts');
       project({ ssot: both });
-      expect(await check()).toContain('The file is in the globs of sources and tests, which give it different roles (src/a.ts:1)');
+      expect(await check()).toContain('The file is in the globs of sources and generated, which give it different roles (gen/out.ts:1)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    describe('a file of the globs of both sources and tests is a test', () => {
+      const overlapping = () => {
+        const settings = inventory();
+        settings.fragments[0]!.sources = ['src/**/*.ts', 'src/**/*.go'];
+        return settings;
+      };
+
+      it('counts src/b_test.go, which src/**/*.go of sources also selects, as a test', async () => {
+        project({ ssot: overlapping() });
+        const text = await check();
+        expect(text).not.toContain('✗');
+        expect(text).toContain('go 2 files (implementation 1, test 1)');
+        expect(process.exitCode).toBeUndefined();
+      });
+
+      it('fails the test of src/b_test.go without @verifies, and does not ask it for @implements', async () => {
+        project({ ssot: overlapping() });
+        write('src/b_test.go', ['package b', '', 'import "testing"', '', 'func TestLimit(t *testing.T) {}', ''].join('\n'));
+        const text = await check();
+        expect(text).toContain('The test "TestLimit" has no @verifies (src/b_test.go:5)');
+        expect(text).not.toContain('has no @implements (src/b_test.go');
+        expect(text).not.toContain('different roles');
+        expect(process.exitCode).toBe(1);
+      });
+    });
+
+    describe('a shell test file without test functions is one test', () => {
+      const withShell = () => {
+        const settings = inventory();
+        settings.fragments[1]!.tests!.push('test/**/*.sh');
+        return settings;
+      };
+
+      it('counts the file as one test, named by the @verifies of the comments at its head', async () => {
+        project({ ssot: withShell() });
+        write('test/run.sh', '#!/bin/sh\n# @verifies DS-1\nset -e\n./bin/app --check\n');
+        const text = await check();
+        expect(text).not.toContain('✗');
+        expect(text).toContain('shell 1 file (implementation 0, test 1)');
+        expect(process.exitCode).toBeUndefined();
+      });
+
+      it('fails the file without @verifies at its head', async () => {
+        project({ ssot: withShell() });
+        write('test/run.sh', '#!/bin/sh\nset -e\n# @verifies DS-1\n./bin/app --check\n');
+        const text = await check();
+        // The comment after the first command is not at the head of the file
+        expect(text).toContain('The test "<file>" has no @verifies (test/run.sh:1)');
+        expect(process.exitCode).toBe(1);
+      });
+
+      it('reads a shell test file with test_ functions by its functions', async () => {
+        project({ ssot: withShell() });
+        write('test/run.sh', '#!/bin/sh\n# @verifies DS-1\n\ntest_check() {\n  ./bin/app --check\n}\n');
+        const text = await check();
+        expect(text).toContain('The test "test_check" has no @verifies (test/run.sh:4)');
+        expect(process.exitCode).toBe(1);
+      });
+    });
+
+    describe('a pattern of ! takes files out of the role of its list', () => {
+      const GENERATED_TS = '// Code generated by a tool. DO NOT EDIT.\nexport const y = 2;\n';
+
+      it('takes a file out of sources, so that generated alone holds it', async () => {
+        const settings = inventory();
+        settings.fragments[0]!.sources = ['src/**/*.ts', '!src/gen.ts', 'src/b.go'];
+        settings.generated = [{ files: ['gen/**', 'src/gen.ts'], by: 'DS-1' }];
+        project({ ssot: settings });
+        write('src/gen.ts', GENERATED_TS);
+        const text = await check();
+        expect(text).not.toContain('✗');
+        expect(text).toContain('generated: 2');
+        expect(process.exitCode).toBeUndefined();
+      });
+
+      it('fails without the pattern of !, as the file is in sources and generated', async () => {
+        const settings = inventory();
+        settings.generated = [{ files: ['gen/**', 'src/gen.ts'], by: 'DS-1' }];
+        project({ ssot: settings });
+        write('src/gen.ts', GENERATED_TS);
+        expect(await check()).toContain('The file is in the globs of sources and generated, which give it different roles (src/gen.ts:1)');
+        expect(process.exitCode).toBe(1);
+      });
+
+      it('fails for a file taken out that no other role holds: it is still outside every glob', async () => {
+        const settings = inventory();
+        settings.fragments[0]!.sources = ['src/**/*.ts', '!src/a.ts', 'src/b.go'];
+        project({ ssot: settings });
+        const text = await check();
+        expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (src/a.ts:1)');
+        expect(text).not.toContain('"add" has no @implements');
+        expect(process.exitCode).toBe(1);
+      });
+
+      it('fails for a pattern of ! that takes out no file of its list', async () => {
+        const settings = inventory();
+        settings.fragments[0]!.sources = ['src/**/*.ts', '!src/none.ts', 'src/b.go'];
+        project({ ssot: settings });
+        expect(await check()).toContain('The glob of sources !src/none.ts takes out no tracked file that the other globs of its list select');
+        expect(process.exitCode).toBe(1);
+      });
+    });
+
+    describe('the files of the SSOT itself', () => {
+      const CONTRACT = { id: 'speckeeper-example.note', version: '1.0.0', typeName: 'Note', schema: { type: 'object' } };
+
+      it('passes over the Contract files and the schema files of the folders of contracts and the renderer files of generate', async () => {
+        const generate = [{ renderer: 'renderers/note.yaml', input: { contract: 'speckeeper.design-item', forEach: 'instance' }, output: 'out/{id}.md' }];
+        project({ config: { contracts: ['node_modules/speckeeper/ssot/standard', 'node_modules/local', 'contracts'], generate } });
+        write('contracts/note.contract.yaml', stringify({ ...CONTRACT, schema: { type: 'object', properties: { part: { $ref: 'part.schema.yaml' } } } }));
+        write('contracts/part.schema.yaml', 'type: object\n');
+        write('contracts/nested/other.contract.yaml', stringify({ ...CONTRACT, id: 'speckeeper-example.other' }));
+        write('renderers/note.yaml', 'template: x\n');
+        const text = await check();
+        // the inventory ran: the check did not stop before it
+        expect(text).toContain('Annotated fragments: ');
+        expect(text).not.toContain('contracts/note.contract.yaml:1');
+        expect(text).not.toContain('contracts/part.schema.yaml:1');
+        expect(text).not.toContain('contracts/nested/other.contract.yaml:1');
+        expect(text).not.toContain('renderers/note.yaml:1');
+        expect(text).not.toContain('✗');
+        expect(process.exitCode).not.toBe(1);
+      });
+
+      it('still fails for a file of a folder of contracts that is no Contract or schema file, a schema file outside the folders, and a renderer file that generate does not name', async () => {
+        project({ config: { contracts: ['node_modules/speckeeper/ssot/standard', 'node_modules/local', 'contracts'] } });
+        write('contracts/note.contract.yaml', stringify(CONTRACT));
+        write('contracts/notes.yaml', 'type: object\n');
+        write('schemas/part.schema.yaml', 'type: object\n');
+        write('renderers/note.yaml', 'template: x\n');
+        const text = await check();
+        expect(text).not.toContain('contracts/note.contract.yaml:1');
+        expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (contracts/notes.yaml:1)');
+        expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (schemas/part.schema.yaml:1)');
+        expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (renderers/note.yaml:1)');
+        expect(process.exitCode).toBe(1);
+      });
+    });
+  });
+
+  describe('1b. the files of testSupport and testData', () => {
+    /** A test of the environment, which verifies no requirement and no design item */
+    const SUPPORT_TEST = ["import { it } from 'vitest';", '', "it('measures the sum', () => {});", ''].join('\n');
+    const DATA = 'total: 3\n';
+    const ROLES = { testSupport: [{ files: ['bench/**'] }], testData: [{ files: ['test/data/**'] }] };
+    const writeFiles = () => {
+      write('bench/sum.test.ts', SUPPORT_TEST);
+      write('test/data/expected.yaml', DATA);
+    };
+
+    it('reads the tests of testSupport without @verifies and the files of testData without an annotation, and lists them with their counts', async () => {
+      project({ ssot: inventory(ROLES) });
+      writeFiles();
+      const text = await check();
+      expect(text).toContain('Test support: 1 file, 1 test');
+      expect(text).toContain('  bench/sum.test.ts:3 measures the sum');
+      expect(text).toContain('Test data: 1 file');
+      expect(text).toContain('  test/data/expected.yaml');
+      expect(text).not.toContain('has no @verifies');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('negative control: the same files without the roles are outside every glob', async () => {
+      project();
+      writeFiles();
+      const text = await check();
+      expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (bench/sum.test.ts:1)');
+      expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (test/data/expected.yaml:1)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('takes a file out of the role with a pattern of !, so that it is outside every glob', async () => {
+      project({ ssot: inventory({ ...ROLES, testData: [{ files: ['test/data/**', '!test/data/expected.yaml'] }] }) });
+      writeFiles();
+      write('test/data/other.yaml', DATA);
+      const text = await check();
+      expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (test/data/expected.yaml:1)');
+      expect(text).toContain('  test/data/other.yaml');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('fails for a file that sources and testSupport or testData select', async () => {
+      const settings = inventory({ ...ROLES, testData: [{ files: ['test/data/**', 'src/a.ts'] }] });
+      settings.fragments[0]!.sources = ['src/**/*.ts', 'src/b.go', 'bench/**'];
+      project({ ssot: settings });
+      writeFiles();
+      const text = await check();
+      expect(text).toContain('The file is in the globs of sources and testSupport, which give it different roles (bench/sum.test.ts:1)');
+      expect(text).toContain('The file is in the globs of sources and testData, which give it different roles (src/a.ts:1)');
       expect(process.exitCode).toBe(1);
     });
   });
@@ -381,17 +584,50 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
     it('fails the fragments that reach no requirement with requireRequirementTrace', async () => {
       project({ ssot: inventory({ requireRequirementTrace: true }) });
       const text = await check();
-      expect(text).toContain('"LIMIT" traces to a design item that is derived from a record or a standard, not to a requirement (src/a.ts:9)');
-      expect(text).toContain('"<file>" traces to a design item that is derived from a record or a standard, not to a requirement (deploy/app.yaml:2)');
-      expect(text).toContain('"MODE" traces to a design item that is derived from the implementation, not to a requirement (src/a.ts:12)');
-      expect(text).not.toContain('"add" traces');
-      expect(text).not.toContain('"Limit" traces');
+      expect(text).toContain('"LIMIT" reaches a design item that satisfies no requirement (derived from a record) (src/a.ts:9)');
+      expect(text).toContain('"<file>" reaches a design item that satisfies no requirement (derived from a record) (deploy/app.yaml:2)');
+      expect(text).toContain('"MODE" reaches a design item that satisfies no requirement (derived from the implementation) (src/a.ts:12)');
+      expect(text).not.toContain('"add" reaches');
+      expect(text).not.toContain('"Limit" reaches');
       expect(process.exitCode).toBe(1);
+    });
+
+    it('fails a design item derived from a standard that satisfies no requirement with requireRequirementTrace, and counts it by its origin', async () => {
+      project({
+        ssot: inventory({ requireRequirementTrace: true }),
+        instances: { ...INSTANCES, 'design.yaml': [design('DS-1', 'requirement', ['FR-001', 'FR-002']), design('DS-2', 'standard'), design('DS-3', 'implementation')] },
+      });
+      const text = await check();
+      expect(text).toContain('derived from a record 0, a standard 2, the implementation 1');
+      expect(text).toContain('reaching a design item derived from a standard:\n    deploy/app.yaml:2 <file>\n    src/a.ts:9 LIMIT');
+      expect(text).toContain('"LIMIT" reaches a design item that satisfies no requirement (derived from a standard) (src/a.ts:9)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('counts a design item derived from a record or the implementation that satisfies a requirement as reaching a requirement', async () => {
+      project({
+        ssot: inventory({ requireRequirementTrace: true }),
+        instances: { ...INSTANCES, 'design.yaml': [design('DS-1', 'requirement', ['FR-001', 'FR-002']), design('DS-2', 'record', ['FR-003']), design('DS-3', 'implementation', ['FR-003'])] },
+      });
+      const text = await check();
+      // The same project without satisfiesTargets on DS-2 and DS-3 counts 3 fragments in the second group (the well-formed project) and fails them
+      expect(text).toContain('reaching a requirement 5 (reaching only unconfirmed requirements 0), reaching a design item that satisfies no requirement 0 (');
+      expect(text).toContain('reaching a requirement:\n    deploy/app.yaml:2 <file>\n    src/a.ts:4 add\n    src/a.ts:9 LIMIT\n    src/a.ts:12 MODE\n    src/b.go:5 Limit');
+      expect(text).not.toContain('satisfies no requirement (derived from');
+      expect(text).not.toContain('✗');
+    });
+
+    it('counts apart the fragments whose requirements are all unconfirmed', async () => {
+      project({ instances: { ...INSTANCES, 'design.yaml': [design('DS-1', 'requirement', ['FR-001', 'FR-002']), design('DS-2', 'record', ['FR-002']), design('DS-3', 'implementation')] } });
+      const text = await check();
+      // DS-2 satisfies only FR-002 (unconfirmed); DS-1 satisfies FR-002 and the confirmed FR-001, so add and Limit are not counted apart
+      expect(text).toContain('reaching a requirement 4 (reaching only unconfirmed requirements 2)');
+      expect(text).toContain('reaching only unconfirmed requirements:\n    deploy/app.yaml:2 <file>\n    src/a.ts:9 LIMIT\n  ');
     });
 
     it('counts a design item derived from a requirement that satisfies none as reaching no requirement', async () => {
       project({ instances: { ...INSTANCES, 'design.yaml': [design('DS-1', 'requirement', ['FR-404']), design('DS-2', 'record'), design('DS-3', 'implementation')] } });
-      expect(await check()).toContain('reaching a requirement 0,');
+      expect(await check()).toContain('reaching a requirement 0 ');
     });
 
     it('counts no requirement in a state when each is confirmed, decided and satisfied', async () => {
@@ -402,7 +638,7 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
           'design.yaml': [design('DS-1', 'requirement', ['FR-001', 'FR-002']), design('DS-2', 'record', ['FR-003']), design('DS-3', 'implementation')],
         },
       });
-      expect(await check()).toContain('Requirement states: unconfirmed 0, without a basis of kind decision 0, satisfied by no design item 0');
+      expect(await check()).toContain('Requirement states: unconfirmed 0, without a basis of kind decision 0, satisfied by a design item 3, satisfied by no design item 0');
     });
 
     it('fails for a glob that selects no tracked file', async () => {

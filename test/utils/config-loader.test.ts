@@ -13,7 +13,7 @@ import {
   findConfigFile,
 } from '../../src/utils/config-loader.js';
 
-describe('FR-103, CR-002: config-loader', () => {
+describe('FR-103, USABILITY-002: config-loader', () => {
   const testDir = join(process.cwd(), '.test-config');
   
   beforeEach(() => {

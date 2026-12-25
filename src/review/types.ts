@@ -7,6 +7,7 @@
  * has a current judgment and whether any blocking finding is open.
  */
 import type { ReferenceGraph, ReferenceGraphEdge } from '../core/model.js';
+import type { TracedFragment } from '../core/ssot-inventory.js';
 import type { ReviewOutputDefinition } from './output.js';
 
 /** The design a check selects from and a context provider reads */
@@ -17,6 +18,11 @@ export interface ReviewRegistry {
   graph: ReferenceGraph;
   /** specId → spec */
   specs: Map<string, unknown>;
+  /**
+   * The fragments of the sources that name IDs with `@implements` or `@verifies` (the inventory of `ssot`), for the context `ssot-trace`;
+   * empty without the fields of the inventory
+   */
+  fragments: TracedFragment[];
 }
 
 /** One unit a check judges */
@@ -73,7 +79,7 @@ export interface ReviewCheck {
    * check declared on a model defaults to one target per spec of that model.
    */
   select?: (registry: ReviewRegistry) => ReviewTarget[];
-  /** Context provider, or the ID of one (built-in: `relations`). Default `relations` */
+  /** Context provider, or the ID of one (built-in: `relations`, `ssot-trace`). Default `relations` */
   context?: string | ContextProvider;
   prompt: ReviewPrompt;
   /**

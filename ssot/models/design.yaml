@@ -1,2 +1,28 @@
 id: design
 coverageThreshold: 80
+# The areas of the IDs of the design items (<area>-<number>), in the order of the documents: the group of each area and the title of its section
+# in the chapters of docs/framework_requirements_spec.md (an area without a chapter is in no section).
+areas:
+  - { id: COMMON, group: functional, chapter: Common Requirements (All Models) }
+  - { id: MODEL, group: functional, chapter: External SSOT Reference }
+  - { id: BUILD, group: functional, chapter: Generation (build) }
+  - { id: LINT, group: functional, chapter: Lint/Validation }
+  - { id: DRIFT, group: functional, chapter: Drift Check }
+  - { id: CHECK, group: functional, chapter: External SSOT Consistency Check }
+  - { id: IMPACT, group: functional, chapter: Change Impact Analysis }
+  - { id: EXPORT, group: functional, chapter: Artifact Export }
+  - { id: LLM, group: functional }
+  - { id: CONVERSION, group: functional }
+  - { id: REVIEW, group: functional }
+  - { id: SSOT, group: functional }
+  - { id: PERFORMANCE, group: nonfunctional, chapter: Execution Time }
+  - { id: PORTABILITY, group: nonfunctional, chapter: Portability }
+  - { id: EXTENSIBILITY, group: nonfunctional, chapter: Modifiability (Extensibility) }
+  - { id: TRANSPARENCY, group: nonfunctional, chapter: Transparency }
+  - { id: COMPATIBILITY, group: nonfunctional, chapter: Compatibility }
+  - { id: DEPLOYABILITY, group: nonfunctional, chapter: Deployability }
+  - { id: TESTABILITY, group: nonfunctional }
+  - { id: RELIABILITY, group: nonfunctional }
+  - { id: TECHNICAL, group: constraint }
+  - { id: USABILITY, group: constraint }
+  - { id: SCOPE, group: constraint }

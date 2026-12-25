@@ -45,6 +45,122 @@
       "model": "boundary"
     },
     {
+      "id": "BUILD-300",
+      "model": "design-item"
+    },
+    {
+      "id": "BUILD-301",
+      "model": "design-item"
+    },
+    {
+      "id": "BUILD-302",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1000",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1001",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1002",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1003",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1004",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1005",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1006",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1007",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1008",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1009",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1010",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1011",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1012",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1013",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1014",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1015",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1016",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1017",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1018",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-1019",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-600",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-601",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-602",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-603",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-604",
+      "model": "design-item"
+    },
+    {
+      "id": "CHECK-605",
+      "model": "design-item"
+    },
+    {
       "id": "CMD-AGENTS",
       "model": "cli-command"
     },
@@ -137,6 +253,42 @@
       "model": "cli-command"
     },
     {
+      "id": "COMMON-100",
+      "model": "design-item"
+    },
+    {
+      "id": "COMMON-101",
+      "model": "design-item"
+    },
+    {
+      "id": "COMMON-102",
+      "model": "design-item"
+    },
+    {
+      "id": "COMMON-104",
+      "model": "design-item"
+    },
+    {
+      "id": "COMMON-105",
+      "model": "design-item"
+    },
+    {
+      "id": "COMMON-106",
+      "model": "design-item"
+    },
+    {
+      "id": "COMMON-107",
+      "model": "design-item"
+    },
+    {
+      "id": "COMPATIBILITY-008",
+      "model": "design-item"
+    },
+    {
+      "id": "COMPATIBILITY-009",
+      "model": "design-item"
+    },
+    {
       "id": "CONT-001",
       "model": "container"
     },
@@ -177,20 +329,12 @@
       "model": "container"
     },
     {
-      "id": "CR-001",
-      "model": "constraint"
+      "id": "CONVERSION-1104",
+      "model": "design-item"
     },
     {
-      "id": "CR-002",
-      "model": "constraint"
-    },
-    {
-      "id": "CR-003",
-      "model": "constraint"
-    },
-    {
-      "id": "CR-004",
-      "model": "constraint"
+      "id": "DEPLOYABILITY-010",
+      "model": "design-item"
     },
     {
       "id": "DIR-001",
@@ -207,6 +351,10 @@
     {
       "id": "DIR-004",
       "model": "directory-entry"
+    },
+    {
+      "id": "DRIFT-500",
+      "model": "design-item"
     },
     {
       "id": "E-001",
@@ -245,6 +393,10 @@
       "model": "entity"
     },
     {
+      "id": "EXPORT-800",
+      "model": "design-item"
+    },
+    {
       "id": "EXT-001",
       "model": "external-system"
     },
@@ -261,272 +413,32 @@
       "model": "external-system"
     },
     {
-      "id": "FR-100",
-      "model": "functional-requirement"
+      "id": "EXTENSIBILITY-004",
+      "model": "design-item"
     },
     {
-      "id": "FR-1000",
-      "model": "functional-requirement"
+      "id": "EXTENSIBILITY-005",
+      "model": "design-item"
     },
     {
-      "id": "FR-1001",
-      "model": "functional-requirement"
+      "id": "EXTENSIBILITY-006",
+      "model": "design-item"
     },
     {
-      "id": "FR-1002",
-      "model": "functional-requirement"
+      "id": "IMPACT-700",
+      "model": "design-item"
     },
     {
-      "id": "FR-1003",
-      "model": "functional-requirement"
+      "id": "IMPACT-701",
+      "model": "design-item"
     },
     {
-      "id": "FR-1004",
-      "model": "functional-requirement"
+      "id": "IMPACT-702",
+      "model": "design-item"
     },
     {
-      "id": "FR-1005",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1006",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1007",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1008",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1009",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-101",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1010",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1011",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1012",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1013",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1014",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1015",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1016",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1017",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1018",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1019",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-102",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-104",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-105",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-106",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-107",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1100",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1101",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1102",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1103",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1104",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1200",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1201",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1202",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1203",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1204",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1205",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1206",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1207",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1208",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1209",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1210",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1211",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1212",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1213",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-1300",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-200",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-201",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-300",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-301",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-302",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-400",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-401",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-402",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-500",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-600",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-601",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-602",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-603",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-604",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-605",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-700",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-701",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-702",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-703",
-      "model": "functional-requirement"
-    },
-    {
-      "id": "FR-800",
-      "model": "functional-requirement"
+      "id": "IMPACT-703",
+      "model": "design-item"
     },
     {
       "id": "LAYER-001",
@@ -545,72 +457,56 @@
       "model": "layer"
     },
     {
-      "id": "NFR-001",
-      "model": "nonfunctional-requirement"
+      "id": "LINT-400",
+      "model": "design-item"
     },
     {
-      "id": "NFR-002",
-      "model": "nonfunctional-requirement"
+      "id": "LINT-401",
+      "model": "design-item"
     },
     {
-      "id": "NFR-003",
-      "model": "nonfunctional-requirement"
+      "id": "LINT-402",
+      "model": "design-item"
     },
     {
-      "id": "NFR-004",
-      "model": "nonfunctional-requirement"
+      "id": "LLM-1100",
+      "model": "design-item"
     },
     {
-      "id": "NFR-005",
-      "model": "nonfunctional-requirement"
+      "id": "LLM-1101",
+      "model": "design-item"
     },
     {
-      "id": "NFR-006",
-      "model": "nonfunctional-requirement"
+      "id": "LLM-1102",
+      "model": "design-item"
     },
     {
-      "id": "NFR-007",
-      "model": "nonfunctional-requirement"
+      "id": "LLM-1103",
+      "model": "design-item"
     },
     {
-      "id": "NFR-008",
-      "model": "nonfunctional-requirement"
+      "id": "LLM-1211",
+      "model": "design-item"
     },
     {
-      "id": "NFR-009",
-      "model": "nonfunctional-requirement"
+      "id": "MODEL-200",
+      "model": "design-item"
     },
     {
-      "id": "NFR-010",
-      "model": "nonfunctional-requirement"
+      "id": "MODEL-201",
+      "model": "design-item"
     },
     {
-      "id": "NFR-011",
-      "model": "nonfunctional-requirement"
+      "id": "PERFORMANCE-001",
+      "model": "design-item"
     },
     {
-      "id": "NFR-012",
-      "model": "nonfunctional-requirement"
+      "id": "PORTABILITY-002",
+      "model": "design-item"
     },
     {
-      "id": "NFR-013",
-      "model": "nonfunctional-requirement"
-    },
-    {
-      "id": "NFR-014",
-      "model": "nonfunctional-requirement"
-    },
-    {
-      "id": "NFR-015",
-      "model": "nonfunctional-requirement"
-    },
-    {
-      "id": "NFR-016",
-      "model": "nonfunctional-requirement"
-    },
-    {
-      "id": "NFR-017",
-      "model": "nonfunctional-requirement"
+      "id": "PORTABILITY-003",
+      "model": "design-item"
     },
     {
       "id": "REL-A001",
@@ -675,6 +571,82 @@
     {
       "id": "REL-A016",
       "model": "relation"
+    },
+    {
+      "id": "RELIABILITY-016",
+      "model": "design-item"
+    },
+    {
+      "id": "RELIABILITY-017",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1200",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1201",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1202",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1203",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1204",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1205",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1206",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1207",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1208",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1209",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1210",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1212",
+      "model": "design-item"
+    },
+    {
+      "id": "REVIEW-1213",
+      "model": "design-item"
+    },
+    {
+      "id": "SCOPE-003",
+      "model": "design-item"
+    },
+    {
+      "id": "SCOPE-004",
+      "model": "design-item"
+    },
+    {
+      "id": "SSOT-1300",
+      "model": "design-item"
+    },
+    {
+      "id": "TECHNICAL-001",
+      "model": "design-item"
     },
     {
       "id": "TERM-001",
@@ -957,6 +929,30 @@
       "model": "test-ref"
     },
     {
+      "id": "TESTABILITY-011",
+      "model": "design-item"
+    },
+    {
+      "id": "TESTABILITY-012",
+      "model": "design-item"
+    },
+    {
+      "id": "TESTABILITY-013",
+      "model": "design-item"
+    },
+    {
+      "id": "TESTABILITY-014",
+      "model": "design-item"
+    },
+    {
+      "id": "TESTABILITY-015",
+      "model": "design-item"
+    },
+    {
+      "id": "TRANSPARENCY-007",
+      "model": "design-item"
+    },
+    {
       "id": "UC-001",
       "model": "usecase"
     },
@@ -1007,68 +1003,187 @@
     {
       "id": "UC-ACTOR-SYS-001",
       "model": "actor"
+    },
+    {
+      "id": "USABILITY-002",
+      "model": "design-item"
     }
   ],
   "edges": [
     {
-      "from": "CONT-001",
-      "type": "implements",
-      "to": "FR-105",
-      "description": "Implements init command for project initialization"
+      "from": "CHECK-1000",
+      "type": "dependsOn",
+      "to": "CHECK-600"
+    },
+    {
+      "from": "CHECK-1001",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1002",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1003",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1004",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1005",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1006",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1007",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1008",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1009",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1010",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1011",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1012",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1013",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1014",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1015",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1016",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1017",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1018",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-1019",
+      "type": "dependsOn",
+      "to": "CHECK-1000"
+    },
+    {
+      "from": "CHECK-604",
+      "type": "dependsOn",
+      "to": "CHECK-600"
+    },
+    {
+      "from": "CHECK-605",
+      "type": "dependsOn",
+      "to": "CHECK-600"
+    },
+    {
+      "from": "CHECK-605",
+      "type": "dependsOn",
+      "to": "CHECK-603"
+    },
+    {
+      "from": "COMMON-106",
+      "type": "dependsOn",
+      "to": "COMMON-105"
+    },
+    {
+      "from": "COMMON-107",
+      "type": "dependsOn",
+      "to": "COMMON-104"
     },
     {
       "from": "CONT-001",
       "type": "implements",
-      "to": "FR-1300",
-      "description": "Implements the ssot commands of the SSOT Contracts engine"
+      "to": "BUILD-300"
     },
     {
       "from": "CONT-001",
       "type": "implements",
-      "to": "FR-300",
-      "description": "Implements build command"
+      "to": "CHECK-600"
     },
     {
       "from": "CONT-001",
       "type": "implements",
-      "to": "FR-400",
-      "description": "Implements lint command"
+      "to": "CHECK-602"
     },
     {
       "from": "CONT-001",
       "type": "implements",
-      "to": "FR-500",
-      "description": "Implements drift command"
+      "to": "COMMON-105"
     },
     {
       "from": "CONT-001",
       "type": "implements",
-      "to": "FR-600",
-      "description": "Implements check command"
+      "to": "DRIFT-500"
     },
     {
       "from": "CONT-001",
       "type": "implements",
-      "to": "FR-602",
-      "description": "Implements check command invocation"
+      "to": "IMPACT-700"
     },
     {
       "from": "CONT-001",
       "type": "implements",
-      "to": "FR-700",
-      "description": "Implements impact command"
+      "to": "LINT-400"
+    },
+    {
+      "from": "CONT-001",
+      "type": "implements",
+      "to": "SSOT-1300"
     },
     {
       "from": "CONT-002",
       "type": "implements",
-      "to": "FR-100",
-      "description": "Implements common model structure definitions"
+      "to": "COMMON-100"
     },
     {
       "from": "CONT-002",
       "type": "implements",
-      "to": "FR-104",
-      "description": "Implements model definition requirement"
+      "to": "COMMON-104"
     },
     {
       "from": "CONT-003",
@@ -1079,134 +1194,112 @@
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1000",
-      "description": "Implements external checker validation logic"
+      "to": "CHECK-1000"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1001",
-      "description": "Implements OpenAPI YAML/JSON parsing"
+      "to": "CHECK-1001"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1002",
-      "description": "Implements OpenAPI spec ID verification"
+      "to": "CHECK-1002"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1003",
-      "description": "Implements OpenAPI missing spec ID warning"
+      "to": "CHECK-1003"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1004",
-      "description": "Implements OpenAPI method check"
+      "to": "CHECK-1004"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1005",
-      "description": "Implements OpenAPI parameter/response check"
+      "to": "CHECK-1005"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1006",
-      "description": "Implements OpenAPI mismatch warnings"
+      "to": "CHECK-1006"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1007",
-      "description": "Implements OpenAPI file not found error"
+      "to": "CHECK-1007"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1008",
-      "description": "Implements OpenAPI parse failure error"
+      "to": "CHECK-1008"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1009",
-      "description": "Implements SQL DDL parsing"
+      "to": "CHECK-1009"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1010",
-      "description": "Implements SQL table existence check"
+      "to": "CHECK-1010"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1011",
-      "description": "Implements SQL column existence check"
+      "to": "CHECK-1011"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1012",
-      "description": "Implements SQL type consistency check"
+      "to": "CHECK-1012"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1013",
-      "description": "Implements SQL checker warnings"
+      "to": "CHECK-1013"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1014",
-      "description": "Implements SQL file not found error"
+      "to": "CHECK-1014"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1015",
-      "description": "Implements SQL parse failure graceful degradation"
+      "to": "CHECK-1015"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1016",
-      "description": "Implements checker pattern consistency"
+      "to": "CHECK-1016"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1017",
-      "description": "Implements source path fallback"
+      "to": "CHECK-1017"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-1018",
-      "description": "Implements minimal new dependencies constraint"
+      "to": "CHECK-1018"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-104",
-      "description": "Implements model definition requirement"
+      "to": "COMMON-104"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-107",
-      "description": "Implements core-provided model factories (lint, exporter, schema, checker)"
+      "to": "COMMON-107"
     },
     {
       "from": "CONT-003",
       "type": "implements",
-      "to": "FR-703",
-      "description": "Implements edge type-specific relation schemas"
+      "to": "IMPACT-703"
     },
     {
       "from": "CONT-004",
@@ -1217,26 +1310,22 @@
     {
       "from": "CONT-004",
       "type": "implements",
-      "to": "FR-300",
-      "description": "Implements build functionality"
+      "to": "BUILD-300"
     },
     {
       "from": "CONT-004",
       "type": "implements",
-      "to": "FR-301",
-      "description": "Implements Markdown rendering"
+      "to": "BUILD-301"
     },
     {
       "from": "CONT-004",
       "type": "implements",
-      "to": "FR-302",
-      "description": "Implements machine-readable artifact generation"
+      "to": "BUILD-302"
     },
     {
       "from": "CONT-004",
       "type": "implements",
-      "to": "FR-800",
-      "description": "Implements artifact export functionality"
+      "to": "EXPORT-800"
     },
     {
       "from": "CONT-005",
@@ -1247,38 +1336,32 @@
     {
       "from": "CONT-005",
       "type": "implements",
-      "to": "FR-102",
-      "description": "Implements phase gate validation"
+      "to": "COMMON-102"
     },
     {
       "from": "CONT-005",
       "type": "implements",
-      "to": "FR-400",
-      "description": "Implements lint functionality"
+      "to": "IMPACT-701"
     },
     {
       "from": "CONT-005",
       "type": "implements",
-      "to": "FR-401",
-      "description": "Implements common lint items"
+      "to": "IMPACT-702"
     },
     {
       "from": "CONT-005",
       "type": "implements",
-      "to": "FR-402",
-      "description": "Implements custom lint rule support"
+      "to": "LINT-400"
     },
     {
       "from": "CONT-005",
       "type": "implements",
-      "to": "FR-701",
-      "description": "Implements relation validation"
+      "to": "LINT-401"
     },
     {
       "from": "CONT-005",
       "type": "implements",
-      "to": "FR-702",
-      "description": "Implements verifiedBy/verifies relation types"
+      "to": "LINT-402"
     },
     {
       "from": "CONT-006",
@@ -1289,56 +1372,47 @@
     {
       "from": "CONT-006",
       "type": "implements",
-      "to": "FR-1019",
-      "description": "Implements checker documentation accuracy"
+      "to": "CHECK-1019"
     },
     {
       "from": "CONT-006",
       "type": "implements",
-      "to": "FR-200",
-      "description": "Implements external SSOT reference validation"
+      "to": "CHECK-600"
     },
     {
       "from": "CONT-006",
       "type": "implements",
-      "to": "FR-600",
-      "description": "Implements external SSOT consistency check"
+      "to": "CHECK-601"
     },
     {
       "from": "CONT-006",
       "type": "implements",
-      "to": "FR-601",
-      "description": "Implements three-category check classification"
+      "to": "CHECK-603"
     },
     {
       "from": "CONT-006",
       "type": "implements",
-      "to": "FR-603",
-      "description": "Implements external checker functionality"
+      "to": "CHECK-604"
     },
     {
       "from": "CONT-006",
       "type": "implements",
-      "to": "FR-604",
-      "description": "Implements coverage verification"
+      "to": "CHECK-605"
     },
     {
       "from": "CONT-006",
       "type": "implements",
-      "to": "FR-605",
-      "description": "Implements model-integrated check architecture"
+      "to": "MODEL-200"
     },
     {
       "from": "CONT-007",
       "type": "implements",
-      "to": "FR-101",
-      "description": "Implements ID management utilities"
+      "to": "COMMON-101"
     },
     {
       "from": "CONT-007",
       "type": "implements",
-      "to": "FR-201",
-      "description": "Implements external SSOT path configuration"
+      "to": "MODEL-201"
     },
     {
       "from": "CONT-008",
@@ -1349,8 +1423,7 @@
     {
       "from": "CONT-008",
       "type": "implements",
-      "to": "FR-106",
-      "description": "Implements artifact class-based scaffold generation from mermaid flowcharts"
+      "to": "COMMON-106"
     },
     {
       "from": "CONT-009",
@@ -1367,116 +1440,102 @@
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1200",
-      "description": "Implements review check declaration"
+      "to": "REVIEW-1200"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1201",
-      "description": "Implements context providers"
+      "to": "REVIEW-1201"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1202",
-      "description": "Implements packet hashing"
+      "to": "REVIEW-1202"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1203",
-      "description": "Implements judging through the LLM runtime"
+      "to": "REVIEW-1203"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1204",
-      "description": "Implements the credential policy"
+      "to": "REVIEW-1204"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1205",
-      "description": "Implements the review output schema"
+      "to": "REVIEW-1205"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1206",
-      "description": "Implements incremental target selection"
+      "to": "REVIEW-1206"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1207",
-      "description": "Implements the finding verifier"
+      "to": "REVIEW-1207"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1208",
-      "description": "Implements the judgment record store"
+      "to": "REVIEW-1208"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1209",
-      "description": "Implements the review gate"
+      "to": "REVIEW-1209"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1210",
-      "description": "Implements packet emit and result ingest"
+      "to": "REVIEW-1210"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1212",
-      "description": "Implements record rebaseline"
+      "to": "REVIEW-1212"
     },
     {
       "from": "CONT-009",
       "type": "implements",
-      "to": "FR-1213",
-      "description": "Implements review rules"
+      "to": "REVIEW-1213"
     },
     {
       "from": "CONT-010",
       "type": "implements",
-      "to": "FR-1100",
-      "description": "Implements LLM requirement audit"
+      "to": "LLM-1100"
     },
     {
       "from": "CONT-010",
       "type": "implements",
-      "to": "FR-1101",
-      "description": "Implements LLM trace link proposal"
+      "to": "LLM-1101"
     },
     {
       "from": "CONT-010",
       "type": "implements",
-      "to": "FR-1102",
-      "description": "Implements LLM impact explanation"
+      "to": "LLM-1102"
     },
     {
       "from": "CONT-010",
       "type": "implements",
-      "to": "FR-1103",
-      "description": "Implements LLM acceptance criteria proposal"
+      "to": "LLM-1103"
     },
     {
       "from": "CONT-010",
       "type": "implements",
-      "to": "FR-1211",
-      "description": "Implements the single LLM runtime"
+      "to": "LLM-1211"
+    },
+    {
+      "from": "CONVERSION-1104",
+      "type": "dependsOn",
+      "to": "COMMON-104"
     },
     {
       "from": "E-001",
       "type": "refines",
-      "to": "FR-104",
-      "description": "Refines model definition requirement"
+      "to": "COMMON-104"
     },
     {
       "from": "E-001",
@@ -1486,8 +1545,7 @@
     {
       "from": "E-010",
       "type": "refines",
-      "to": "FR-104",
-      "description": "Refines model definition requirement"
+      "to": "COMMON-104"
     },
     {
       "from": "E-010",
@@ -1517,8 +1575,7 @@
     {
       "from": "E-040",
       "type": "implements",
-      "to": "FR-200",
-      "description": "Implements external SSOT reference requirement"
+      "to": "MODEL-200"
     },
     {
       "from": "E-040",
@@ -1534,8 +1591,7 @@
     {
       "from": "E-041",
       "type": "implements",
-      "to": "FR-200",
-      "description": "Implements external SSOT reference requirement"
+      "to": "MODEL-200"
     },
     {
       "from": "E-041",
@@ -1548,532 +1604,109 @@
       "to": "ART-001"
     },
     {
-      "from": "FR-100",
-      "type": "satisfies",
-      "to": "UC-001",
-      "description": "Satisfies requirement definition use case"
-    },
-    {
-      "from": "FR-100",
-      "type": "satisfies",
-      "to": "UC-002",
-      "description": "Satisfies architecture definition use case"
-    },
-    {
-      "from": "FR-1000",
+      "from": "IMPACT-702",
       "type": "dependsOn",
-      "to": "FR-600",
-      "description": "Implements external SSOT consistency checks"
+      "to": "IMPACT-701"
     },
     {
-      "from": "FR-1001",
+      "from": "IMPACT-703",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "OpenAPI parsing capability"
+      "to": "IMPACT-701"
     },
     {
-      "from": "FR-1002",
+      "from": "LLM-1102",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Spec ID lookup strategy"
+      "to": "IMPACT-700"
     },
     {
-      "from": "FR-1003",
+      "from": "LLM-1211",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Missing spec ID detection"
+      "to": "LLM-1100"
     },
     {
-      "from": "FR-1004",
+      "from": "MODEL-201",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Optional method verification"
+      "to": "MODEL-200"
     },
     {
-      "from": "FR-1005",
+      "from": "REVIEW-1201",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Optional parameter/response verification"
+      "to": "IMPACT-700"
     },
     {
-      "from": "FR-1006",
+      "from": "REVIEW-1201",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Mismatch reporting"
+      "to": "REVIEW-1200"
     },
     {
-      "from": "FR-1007",
+      "from": "REVIEW-1202",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "File not found handling"
+      "to": "REVIEW-1200"
     },
     {
-      "from": "FR-1008",
+      "from": "REVIEW-1203",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Parse failure handling"
+      "to": "REVIEW-1200"
     },
     {
-      "from": "FR-1009",
+      "from": "REVIEW-1204",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "DDL parsing capability"
+      "to": "REVIEW-1203"
     },
     {
-      "from": "FR-101",
-      "type": "satisfies",
-      "to": "UC-001",
-      "description": "Satisfies requirement definition use case"
-    },
-    {
-      "from": "FR-1010",
+      "from": "REVIEW-1205",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Table existence verification"
+      "to": "REVIEW-1200"
     },
     {
-      "from": "FR-1011",
+      "from": "REVIEW-1206",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Column existence verification"
+      "to": "REVIEW-1203"
     },
     {
-      "from": "FR-1012",
+      "from": "REVIEW-1207",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Type containment verification"
+      "to": "REVIEW-1203"
     },
     {
-      "from": "FR-1013",
+      "from": "REVIEW-1208",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "SQL checker warning reporting"
+      "to": "REVIEW-1200"
     },
     {
-      "from": "FR-1014",
+      "from": "REVIEW-1209",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "DDL file not found handling"
+      "to": "LINT-400"
     },
     {
-      "from": "FR-1015",
+      "from": "REVIEW-1210",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Graceful parse degradation"
+      "to": "REVIEW-1203"
     },
     {
-      "from": "FR-1016",
+      "from": "REVIEW-1212",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Pattern consistency"
+      "to": "REVIEW-1206"
     },
     {
-      "from": "FR-1017",
+      "from": "REVIEW-1213",
       "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Path resolution fallback"
-    },
-    {
-      "from": "FR-1018",
-      "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Dependency constraint"
-    },
-    {
-      "from": "FR-1019",
-      "type": "dependsOn",
-      "to": "FR-1000",
-      "description": "Documentation accuracy"
-    },
-    {
-      "from": "FR-102",
-      "type": "satisfies",
-      "to": "UC-001",
-      "description": "Satisfies requirement definition use case"
-    },
-    {
-      "from": "FR-104",
-      "type": "satisfies",
-      "to": "UC-001",
-      "description": "Satisfies requirement definition use case"
-    },
-    {
-      "from": "FR-104",
-      "type": "satisfies",
-      "to": "UC-002",
-      "description": "Satisfies architecture definition use case"
-    },
-    {
-      "from": "FR-104",
-      "type": "satisfies",
-      "to": "UC-004",
-      "description": "Satisfies concept model definition use case"
-    },
-    {
-      "from": "FR-105",
-      "type": "satisfies",
-      "to": "UC-001",
-      "description": "Satisfies requirement definition use case"
-    },
-    {
-      "from": "FR-106",
-      "type": "dependsOn",
-      "to": "FR-105",
-      "description": "Refines scaffold generation mechanism"
-    },
-    {
-      "from": "FR-107",
-      "type": "dependsOn",
-      "to": "FR-104",
-      "description": "Refines model definition by providing reusable factories"
-    },
-    {
-      "from": "FR-1100",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case via LLM"
-    },
-    {
-      "from": "FR-1101",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Supports design consistency via automated traceability"
-    },
-    {
-      "from": "FR-1102",
-      "type": "dependsOn",
-      "to": "FR-700",
-      "description": "Refines change impact analysis with human-readable output"
-    },
-    {
-      "from": "FR-1103",
-      "type": "satisfies",
-      "to": "UC-001",
-      "description": "Assists requirement definition with automated criteria proposals"
-    },
-    {
-      "from": "FR-1104",
-      "type": "dependsOn",
-      "to": "FR-104",
-      "description": "Extends model definition with format conversion"
-    },
-    {
-      "from": "FR-1200",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case via per-target LLM review"
-    },
-    {
-      "from": "FR-1201",
-      "type": "dependsOn",
-      "to": "FR-1200",
-      "description": "Refines the check's context"
-    },
-    {
-      "from": "FR-1201",
-      "type": "dependsOn",
-      "to": "FR-700",
-      "description": "Follows relations with the impact traversal"
-    },
-    {
-      "from": "FR-1202",
-      "type": "dependsOn",
-      "to": "FR-1200",
-      "description": "Refines what a judgment is about"
-    },
-    {
-      "from": "FR-1203",
-      "type": "dependsOn",
-      "to": "FR-1200",
-      "description": "Refines how a check is judged"
-    },
-    {
-      "from": "FR-1204",
-      "type": "dependsOn",
-      "to": "FR-1203",
-      "description": "Refines when the judge may run"
-    },
-    {
-      "from": "FR-1205",
-      "type": "dependsOn",
-      "to": "FR-1200",
-      "description": "Refines the check's output"
-    },
-    {
-      "from": "FR-1206",
-      "type": "dependsOn",
-      "to": "FR-1203",
-      "description": "Refines which targets are judged"
-    },
-    {
-      "from": "FR-1207",
-      "type": "dependsOn",
-      "to": "FR-1203",
-      "description": "Refines the judgment with a second opinion per finding"
-    },
-    {
-      "from": "FR-1208",
-      "type": "dependsOn",
-      "to": "FR-1200",
-      "description": "Refines where judgments are kept"
-    },
-    {
-      "from": "FR-1209",
-      "type": "dependsOn",
-      "to": "FR-400",
-      "description": "Adds the review gate to the common lint items"
-    },
-    {
-      "from": "FR-1210",
-      "type": "dependsOn",
-      "to": "FR-1203",
-      "description": "Refines judging outside the SDK"
-    },
-    {
-      "from": "FR-1211",
-      "type": "dependsOn",
-      "to": "FR-1100",
-      "description": "Changes the runtime the LLM commands run on"
-    },
-    {
-      "from": "FR-1212",
-      "type": "dependsOn",
-      "to": "FR-1206",
-      "description": "Refines how a stale record becomes current"
-    },
-    {
-      "from": "FR-1213",
-      "type": "dependsOn",
-      "to": "FR-1205",
-      "description": "Refines the output with declared codes and severities"
-    },
-    {
-      "from": "FR-1300",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies the design consistency check with the Contracts of SSOT Contracts"
-    },
-    {
-      "from": "FR-200",
-      "type": "satisfies",
-      "to": "UC-006",
-      "description": "Satisfies external SSOT consistency check use case"
-    },
-    {
-      "from": "FR-201",
-      "type": "dependsOn",
-      "to": "FR-200",
-      "description": "Refines external SSOT reference path management"
-    },
-    {
-      "from": "FR-300",
-      "type": "satisfies",
-      "to": "UC-002",
-      "description": "Satisfies architecture definition use case"
-    },
-    {
-      "from": "FR-301",
-      "type": "satisfies",
-      "to": "UC-002",
-      "description": "Satisfies architecture definition use case"
-    },
-    {
-      "from": "FR-302",
-      "type": "satisfies",
-      "to": "UC-002",
-      "description": "Satisfies architecture definition use case"
-    },
-    {
-      "from": "FR-400",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "FR-401",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "FR-402",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "FR-500",
-      "type": "satisfies",
-      "to": "UC-011",
-      "description": "Satisfies drift detection use case"
-    },
-    {
-      "from": "FR-600",
-      "type": "satisfies",
-      "to": "UC-006",
-      "description": "Satisfies external SSOT consistency check use case"
-    },
-    {
-      "from": "FR-600",
-      "type": "satisfies",
-      "to": "UC-012",
-      "description": "Satisfies contract consistency check use case"
-    },
-    {
-      "from": "FR-601",
-      "type": "satisfies",
-      "to": "UC-006",
-      "description": "Satisfies external SSOT consistency check use case"
-    },
-    {
-      "from": "FR-602",
-      "type": "satisfies",
-      "to": "UC-006",
-      "description": "Satisfies external SSOT consistency check use case"
-    },
-    {
-      "from": "FR-603",
-      "type": "satisfies",
-      "to": "UC-006",
-      "description": "Satisfies external SSOT consistency check use case"
-    },
-    {
-      "from": "FR-604",
-      "type": "dependsOn",
-      "to": "FR-600",
-      "description": "Concretization of external SSOT consistency check (coverage)"
-    },
-    {
-      "from": "FR-605",
-      "type": "dependsOn",
-      "to": "FR-600",
-      "description": "Refines check architecture by integrating into models"
-    },
-    {
-      "from": "FR-605",
-      "type": "dependsOn",
-      "to": "FR-603",
-      "description": "Refines external checker by model integration"
-    },
-    {
-      "from": "FR-700",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "FR-701",
-      "type": "satisfies",
-      "to": "UC-001",
-      "description": "Satisfies requirement definition use case"
-    },
-    {
-      "from": "FR-701",
-      "type": "satisfies",
-      "to": "UC-002",
-      "description": "Satisfies architecture definition use case"
-    },
-    {
-      "from": "FR-702",
-      "type": "dependsOn",
-      "to": "FR-701",
-      "description": "Refines inter-model relation types with verifiedBy/verifies"
-    },
-    {
-      "from": "FR-703",
-      "type": "dependsOn",
-      "to": "FR-701",
-      "description": "Refines relation schema with edge-type-specific structures"
-    },
-    {
-      "from": "FR-800",
-      "type": "satisfies",
-      "to": "UC-002",
-      "description": "Satisfies architecture definition use case"
-    },
-    {
-      "from": "NFR-011",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "NFR-012",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "NFR-013",
-      "type": "dependsOn",
-      "to": "FR-604",
-      "description": "Refines coverage verification for CLI tests"
-    },
-    {
-      "from": "NFR-014",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "NFR-015",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "NFR-016",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "NFR-017",
-      "type": "satisfies",
-      "to": "UC-010",
-      "description": "Satisfies design consistency check use case"
-    },
-    {
-      "from": "TERM-001",
-      "type": "traces",
-      "to": "FR-100",
-      "description": "Concept referenced in common requirements"
-    },
-    {
-      "from": "TERM-002",
-      "type": "traces",
-      "to": "FR-200",
-      "description": "Concept used in external SSOT reference requirement"
-    },
-    {
-      "from": "TERM-002",
-      "type": "traces",
-      "to": "FR-600",
-      "description": "Concept used in external SSOT consistency check requirement"
-    },
-    {
-      "from": "TERM-003",
-      "type": "traces",
-      "to": "FR-200",
-      "description": "Concept defined in external SSOT reference requirement"
+      "to": "REVIEW-1205"
     },
     {
       "from": "TEST-003",
       "type": "verifies",
-      "to": "CR-002",
-      "description": "Verifies acceptance criteria for CR-002"
+      "to": "USABILITY-002"
     },
     {
       "from": "TEST-004",
       "type": "verifies",
-      "to": "FR-300",
-      "description": "Verifies acceptance criteria for FR-300"
+      "to": "BUILD-300"
     },
     {
       "from": "TEST-018",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-019",
@@ -2084,8 +1717,7 @@
     {
       "from": "TEST-019",
       "type": "verifies",
-      "to": "FR-105",
-      "description": "Verifies acceptance criteria for FR-105"
+      "to": "COMMON-105"
     },
     {
       "from": "TEST-020",
@@ -2096,20 +1728,17 @@
     {
       "from": "TEST-020",
       "type": "verifies",
-      "to": "FR-400",
-      "description": "Verifies acceptance criteria for FR-400"
+      "to": "LINT-400"
     },
     {
       "from": "TEST-020",
       "type": "verifies",
-      "to": "FR-401",
-      "description": "Verifies acceptance criteria for FR-401"
+      "to": "LINT-401"
     },
     {
       "from": "TEST-020",
       "type": "verifies",
-      "to": "FR-402",
-      "description": "Verifies acceptance criteria for FR-402"
+      "to": "LINT-402"
     },
     {
       "from": "TEST-021",
@@ -2120,26 +1749,22 @@
     {
       "from": "TEST-021",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "CHECK-602"
     },
     {
       "from": "TEST-021",
       "type": "verifies",
-      "to": "FR-602",
-      "description": "Verifies acceptance criteria for FR-602"
+      "to": "CHECK-603"
     },
     {
       "from": "TEST-021",
       "type": "verifies",
-      "to": "FR-603",
-      "description": "Verifies acceptance criteria for FR-603"
+      "to": "CHECK-604"
     },
     {
       "from": "TEST-021",
       "type": "verifies",
-      "to": "FR-604",
-      "description": "Verifies acceptance criteria for FR-604"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-022",
@@ -2150,14 +1775,12 @@
     {
       "from": "TEST-022",
       "type": "verifies",
-      "to": "FR-300",
-      "description": "Verifies acceptance criteria for FR-300"
+      "to": "BUILD-300"
     },
     {
       "from": "TEST-022",
       "type": "verifies",
-      "to": "FR-301",
-      "description": "Verifies acceptance criteria for FR-301"
+      "to": "BUILD-301"
     },
     {
       "from": "TEST-023",
@@ -2168,8 +1791,7 @@
     {
       "from": "TEST-023",
       "type": "verifies",
-      "to": "FR-700",
-      "description": "Verifies acceptance criteria for FR-700"
+      "to": "IMPACT-700"
     },
     {
       "from": "TEST-024",
@@ -2180,8 +1802,7 @@
     {
       "from": "TEST-024",
       "type": "verifies",
-      "to": "FR-500",
-      "description": "Verifies acceptance criteria for FR-500"
+      "to": "DRIFT-500"
     },
     {
       "from": "TEST-025",
@@ -2192,8 +1813,7 @@
     {
       "from": "TEST-025",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-026",
@@ -2204,278 +1824,232 @@
     {
       "from": "TEST-026",
       "type": "verifies",
-      "to": "FR-106",
-      "description": "Verifies acceptance criteria for FR-106"
+      "to": "COMMON-106"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1001",
-      "description": "Verifies acceptance criteria for FR-1001"
+      "to": "CHECK-1001"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1002",
-      "description": "Verifies acceptance criteria for FR-1002"
+      "to": "CHECK-1002"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1004",
-      "description": "Verifies acceptance criteria for FR-1004"
+      "to": "CHECK-1004"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1005",
-      "description": "Verifies acceptance criteria for FR-1005"
+      "to": "CHECK-1005"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1006",
-      "description": "Verifies acceptance criteria for FR-1006"
+      "to": "CHECK-1006"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1009",
-      "description": "Verifies acceptance criteria for FR-1009"
+      "to": "CHECK-1009"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1011",
-      "description": "Verifies acceptance criteria for FR-1011"
+      "to": "CHECK-1011"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1012",
-      "description": "Verifies acceptance criteria for FR-1012"
+      "to": "CHECK-1012"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1013",
-      "description": "Verifies acceptance criteria for FR-1013"
+      "to": "CHECK-1013"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1015",
-      "description": "Verifies acceptance criteria for FR-1015"
+      "to": "CHECK-1015"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-1016",
-      "description": "Verifies acceptance criteria for FR-1016"
+      "to": "CHECK-1016"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-107",
-      "description": "Verifies acceptance criteria for FR-107"
+      "to": "CHECK-600"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-600",
-      "description": "Verifies acceptance criteria for FR-600"
+      "to": "CHECK-601"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-601",
-      "description": "Verifies acceptance criteria for FR-601"
+      "to": "CHECK-604"
     },
     {
       "from": "TEST-027",
       "type": "verifies",
-      "to": "FR-604",
-      "description": "Verifies acceptance criteria for FR-604"
+      "to": "COMMON-107"
     },
     {
       "from": "TEST-028",
       "type": "verifies",
-      "to": "FR-101",
-      "description": "Verifies acceptance criteria for FR-101"
+      "to": "COMMON-101"
     },
     {
       "from": "TEST-028",
       "type": "verifies",
-      "to": "FR-107",
-      "description": "Verifies acceptance criteria for FR-107"
+      "to": "COMMON-107"
     },
     {
       "from": "TEST-028",
       "type": "verifies",
-      "to": "FR-400",
-      "description": "Verifies acceptance criteria for FR-400"
+      "to": "LINT-400"
     },
     {
       "from": "TEST-028",
       "type": "verifies",
-      "to": "FR-401",
-      "description": "Verifies acceptance criteria for FR-401"
+      "to": "LINT-401"
     },
     {
       "from": "TEST-028",
       "type": "verifies",
-      "to": "FR-402",
-      "description": "Verifies acceptance criteria for FR-402"
+      "to": "LINT-402"
     },
     {
       "from": "TEST-029",
       "type": "verifies",
-      "to": "FR-107",
-      "description": "Verifies acceptance criteria for FR-107"
+      "to": "COMMON-107"
     },
     {
       "from": "TEST-030",
       "type": "verifies",
-      "to": "FR-107",
-      "description": "Verifies acceptance criteria for FR-107"
+      "to": "COMMON-107"
     },
     {
       "from": "TEST-030",
       "type": "verifies",
-      "to": "FR-701",
-      "description": "Verifies acceptance criteria for FR-701"
+      "to": "IMPACT-701"
     },
     {
       "from": "TEST-030",
       "type": "verifies",
-      "to": "FR-703",
-      "description": "Verifies acceptance criteria for FR-703"
+      "to": "IMPACT-703"
     },
     {
       "from": "TEST-031",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-031",
       "type": "verifies",
-      "to": "NFR-004",
-      "description": "Verifies acceptance criteria for NFR-004"
+      "to": "EXTENSIBILITY-004"
     },
     {
       "from": "TEST-031",
       "type": "verifies",
-      "to": "NFR-007",
-      "description": "Verifies acceptance criteria for NFR-007"
+      "to": "TRANSPARENCY-007"
     },
     {
       "from": "TEST-032",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-032",
       "type": "verifies",
-      "to": "NFR-004",
-      "description": "Verifies acceptance criteria for NFR-004"
+      "to": "COMPATIBILITY-009"
     },
     {
       "from": "TEST-032",
       "type": "verifies",
-      "to": "NFR-005",
-      "description": "Verifies acceptance criteria for NFR-005"
+      "to": "EXTENSIBILITY-004"
     },
     {
       "from": "TEST-032",
       "type": "verifies",
-      "to": "NFR-009",
-      "description": "Verifies acceptance criteria for NFR-009"
+      "to": "EXTENSIBILITY-005"
     },
     {
       "from": "TEST-033",
       "type": "verifies",
-      "to": "FR-700",
-      "description": "Verifies acceptance criteria for FR-700"
+      "to": "IMPACT-700"
     },
     {
       "from": "TEST-033",
       "type": "verifies",
-      "to": "FR-701",
-      "description": "Verifies acceptance criteria for FR-701"
+      "to": "IMPACT-701"
     },
     {
       "from": "TEST-034",
       "type": "verifies",
-      "to": "FR-702",
-      "description": "Verifies acceptance criteria for FR-702"
+      "to": "IMPACT-702"
     },
     {
       "from": "TEST-035",
       "type": "verifies",
-      "to": "FR-106",
-      "description": "Verifies acceptance criteria for FR-106"
+      "to": "COMMON-106"
     },
     {
       "from": "TEST-036",
       "type": "verifies",
-      "to": "FR-106",
-      "description": "Verifies acceptance criteria for FR-106"
+      "to": "CHECK-605"
     },
     {
       "from": "TEST-036",
       "type": "verifies",
-      "to": "FR-605",
-      "description": "Verifies acceptance criteria for FR-605"
+      "to": "COMMON-106"
     },
     {
       "from": "TEST-036",
       "type": "verifies",
-      "to": "FR-703",
-      "description": "Verifies acceptance criteria for FR-703"
+      "to": "IMPACT-703"
     },
     {
       "from": "TEST-037",
       "type": "verifies",
-      "to": "FR-1100",
-      "description": "Verifies acceptance criteria for FR-1100"
+      "to": "LLM-1100"
     },
     {
       "from": "TEST-038",
       "type": "verifies",
-      "to": "FR-1102",
-      "description": "Verifies acceptance criteria for FR-1102"
+      "to": "LLM-1102"
     },
     {
       "from": "TEST-039",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "BUILD-301"
     },
     {
       "from": "TEST-039",
       "type": "verifies",
-      "to": "FR-301",
-      "description": "Verifies acceptance criteria for FR-301"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-039",
       "type": "verifies",
-      "to": "NFR-004",
-      "description": "Verifies acceptance criteria for NFR-004"
+      "to": "EXTENSIBILITY-004"
     },
     {
       "from": "TEST-040",
       "type": "verifies",
-      "to": "FR-401",
-      "description": "Verifies acceptance criteria for FR-401"
+      "to": "IMPACT-701"
     },
     {
       "from": "TEST-040",
       "type": "verifies",
-      "to": "FR-701",
-      "description": "Verifies acceptance criteria for FR-701"
+      "to": "LINT-401"
     },
     {
       "from": "TEST-041",
@@ -2486,488 +2060,362 @@
     {
       "from": "TEST-041",
       "type": "verifies",
-      "to": "FR-1104",
-      "description": "Verifies acceptance criteria for FR-1104"
+      "to": "CONVERSION-1104"
     },
     {
       "from": "TEST-042",
       "type": "verifies",
-      "to": "FR-603",
-      "description": "Verifies acceptance criteria for FR-603"
+      "to": "CHECK-603"
     },
     {
       "from": "TEST-042",
       "type": "verifies",
-      "to": "FR-604",
-      "description": "Verifies acceptance criteria for FR-604"
+      "to": "CHECK-604"
     },
     {
       "from": "TEST-043",
       "type": "verifies",
-      "to": "FR-302",
-      "description": "Verifies acceptance criteria for FR-302"
+      "to": "BUILD-300"
     },
     {
       "from": "TEST-043",
       "type": "verifies",
-      "to": "FR-800",
-      "description": "Verifies acceptance criteria for FR-800"
+      "to": "BUILD-302"
+    },
+    {
+      "from": "TEST-043",
+      "type": "verifies",
+      "to": "EXPORT-800"
     },
     {
       "from": "TEST-044",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-045",
       "type": "verifies",
-      "to": "FR-602",
-      "description": "Verifies acceptance criteria for FR-602"
+      "to": "CHECK-602"
     },
     {
       "from": "TEST-050",
       "type": "verifies",
-      "to": "FR-1004",
-      "description": "Verifies acceptance criteria for FR-1004"
+      "to": "CHECK-1004"
     },
     {
       "from": "TEST-050",
       "type": "verifies",
-      "to": "FR-1005",
-      "description": "Verifies acceptance criteria for FR-1005"
+      "to": "CHECK-1005"
     },
     {
       "from": "TEST-050",
       "type": "verifies",
-      "to": "FR-1007",
-      "description": "Verifies acceptance criteria for FR-1007"
+      "to": "CHECK-1007"
     },
     {
       "from": "TEST-050",
       "type": "verifies",
-      "to": "FR-1008",
-      "description": "Verifies acceptance criteria for FR-1008"
+      "to": "CHECK-1008"
     },
     {
       "from": "TEST-050",
       "type": "verifies",
-      "to": "FR-1011",
-      "description": "Verifies acceptance criteria for FR-1011"
+      "to": "CHECK-1011"
     },
     {
       "from": "TEST-050",
       "type": "verifies",
-      "to": "FR-1014",
-      "description": "Verifies acceptance criteria for FR-1014"
+      "to": "CHECK-1014"
     },
     {
       "from": "TEST-050",
       "type": "verifies",
-      "to": "FR-1015",
-      "description": "Verifies acceptance criteria for FR-1015"
+      "to": "CHECK-1015"
     },
     {
       "from": "TEST-051",
       "type": "verifies",
-      "to": "FR-1003",
-      "description": "Verifies acceptance criteria for FR-1003"
+      "to": "CHECK-1003"
     },
     {
       "from": "TEST-051",
       "type": "verifies",
-      "to": "FR-1010",
-      "description": "Verifies acceptance criteria for FR-1010"
+      "to": "CHECK-1010"
     },
     {
       "from": "TEST-051",
       "type": "verifies",
-      "to": "FR-1013",
-      "description": "Verifies acceptance criteria for FR-1013"
+      "to": "CHECK-1013"
     },
     {
       "from": "TEST-060",
       "type": "verifies",
-      "to": "FR-1017",
-      "description": "Verifies acceptance criteria for FR-1017"
+      "to": "CHECK-1017"
     },
     {
       "from": "TEST-060",
       "type": "verifies",
-      "to": "FR-605",
-      "description": "Verifies acceptance criteria for FR-605"
+      "to": "CHECK-605"
     },
     {
       "from": "TEST-061",
       "type": "verifies",
-      "to": "NFR-012",
-      "description": "Verifies acceptance criteria for NFR-012"
+      "to": "TESTABILITY-012"
     },
     {
       "from": "TEST-061",
       "type": "verifies",
-      "to": "NFR-013",
-      "description": "Verifies acceptance criteria for NFR-013"
+      "to": "TESTABILITY-013"
     },
     {
       "from": "TEST-061",
       "type": "verifies",
-      "to": "NFR-014",
-      "description": "Verifies acceptance criteria for NFR-014"
+      "to": "TESTABILITY-014"
     },
     {
       "from": "TEST-062",
       "type": "verifies",
-      "to": "FR-605",
-      "description": "Verifies acceptance criteria for FR-605"
+      "to": "CHECK-605"
     },
     {
       "from": "TEST-062",
       "type": "verifies",
-      "to": "NFR-002",
-      "description": "Verifies acceptance criteria for NFR-002"
+      "to": "COMPATIBILITY-008"
     },
     {
       "from": "TEST-062",
       "type": "verifies",
-      "to": "NFR-003",
-      "description": "Verifies acceptance criteria for NFR-003"
+      "to": "PORTABILITY-002"
     },
     {
       "from": "TEST-062",
       "type": "verifies",
-      "to": "NFR-008",
-      "description": "Verifies acceptance criteria for NFR-008"
+      "to": "PORTABILITY-003"
     },
     {
       "from": "TEST-062",
       "type": "verifies",
-      "to": "NFR-015",
-      "description": "Verifies acceptance criteria for NFR-015"
+      "to": "TESTABILITY-015"
     },
     {
       "from": "TEST-063",
       "type": "verifies",
-      "to": "FR-701",
-      "description": "Verifies acceptance criteria for FR-701"
+      "to": "EXPORT-800"
     },
     {
       "from": "TEST-063",
       "type": "verifies",
-      "to": "FR-800",
-      "description": "Verifies acceptance criteria for FR-800"
+      "to": "IMPACT-701"
     },
     {
       "from": "TEST-064",
       "type": "verifies",
-      "to": "FR-500",
-      "description": "Verifies acceptance criteria for FR-500"
+      "to": "DRIFT-500"
     },
     {
       "from": "TEST-070",
       "type": "verifies",
-      "to": "FR-101",
-      "description": "Verifies acceptance criteria for FR-101"
+      "to": "COMMON-101"
     },
     {
       "from": "TEST-070",
       "type": "verifies",
-      "to": "FR-102",
-      "description": "Verifies acceptance criteria for FR-102"
+      "to": "COMMON-102"
     },
     {
       "from": "TEST-070",
       "type": "verifies",
-      "to": "FR-401",
-      "description": "Verifies acceptance criteria for FR-401"
+      "to": "IMPACT-701"
     },
     {
       "from": "TEST-070",
       "type": "verifies",
-      "to": "FR-701",
-      "description": "Verifies acceptance criteria for FR-701"
+      "to": "LINT-401"
     },
     {
       "from": "TEST-071",
       "type": "verifies",
-      "to": "FR-107",
-      "description": "Verifies acceptance criteria for FR-107"
+      "to": "COMMON-107"
     },
     {
       "from": "TEST-072",
       "type": "verifies",
-      "to": "FR-200",
-      "description": "Verifies acceptance criteria for FR-200"
+      "to": "MODEL-200"
     },
     {
       "from": "TEST-073",
       "type": "verifies",
-      "to": "FR-600",
-      "description": "Verifies acceptance criteria for FR-600"
+      "to": "CHECK-600"
     },
     {
       "from": "TEST-073",
       "type": "verifies",
-      "to": "FR-601",
-      "description": "Verifies acceptance criteria for FR-601"
+      "to": "CHECK-601"
     },
     {
       "from": "TEST-074",
       "type": "verifies",
-      "to": "FR-201",
-      "description": "Verifies acceptance criteria for FR-201"
+      "to": "MODEL-201"
     },
     {
       "from": "TEST-080",
       "type": "verifies",
-      "to": "FR-1100",
-      "description": "Verifies acceptance criteria for FR-1100"
+      "to": "LLM-1100"
     },
     {
       "from": "TEST-080",
       "type": "verifies",
-      "to": "FR-1101",
-      "description": "Verifies acceptance criteria for FR-1101"
+      "to": "LLM-1101"
     },
     {
       "from": "TEST-080",
       "type": "verifies",
-      "to": "FR-1102",
-      "description": "Verifies acceptance criteria for FR-1102"
+      "to": "LLM-1102"
     },
     {
       "from": "TEST-080",
       "type": "verifies",
-      "to": "FR-1103",
-      "description": "Verifies acceptance criteria for FR-1103"
+      "to": "LLM-1103"
     },
     {
       "from": "TEST-080",
       "type": "verifies",
-      "to": "FR-1211",
-      "description": "Verifies acceptance criteria for FR-1211"
+      "to": "LLM-1211"
     },
     {
       "from": "TEST-081",
       "type": "verifies",
-      "to": "NFR-001",
-      "description": "Verifies acceptance criteria for NFR-001"
+      "to": "PERFORMANCE-001"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1200",
-      "description": "Verifies acceptance criteria for FR-1200"
+      "to": "RELIABILITY-016"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1201",
-      "description": "Verifies acceptance criteria for FR-1201"
+      "to": "RELIABILITY-017"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1202",
-      "description": "Verifies acceptance criteria for FR-1202"
+      "to": "REVIEW-1200"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1203",
-      "description": "Verifies acceptance criteria for FR-1203"
+      "to": "REVIEW-1201"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1204",
-      "description": "Verifies acceptance criteria for FR-1204"
+      "to": "REVIEW-1202"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1205",
-      "description": "Verifies acceptance criteria for FR-1205"
+      "to": "REVIEW-1203"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1206",
-      "description": "Verifies acceptance criteria for FR-1206"
+      "to": "REVIEW-1204"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1207",
-      "description": "Verifies acceptance criteria for FR-1207"
+      "to": "REVIEW-1205"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1208",
-      "description": "Verifies acceptance criteria for FR-1208"
+      "to": "REVIEW-1206"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1209",
-      "description": "Verifies acceptance criteria for FR-1209"
+      "to": "REVIEW-1207"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1210",
-      "description": "Verifies acceptance criteria for FR-1210"
+      "to": "REVIEW-1208"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1212",
-      "description": "Verifies acceptance criteria for FR-1212"
+      "to": "REVIEW-1209"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "FR-1213",
-      "description": "Verifies acceptance criteria for FR-1213"
+      "to": "REVIEW-1210"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "NFR-016",
-      "description": "Verifies acceptance criteria for NFR-016"
+      "to": "REVIEW-1212"
     },
     {
       "from": "TEST-082",
       "type": "verifies",
-      "to": "NFR-017",
-      "description": "Verifies acceptance criteria for NFR-017"
+      "to": "REVIEW-1213"
     },
     {
       "from": "TEST-083",
       "type": "verifies",
-      "to": "NFR-014",
-      "description": "Verifies acceptance criteria for NFR-014"
+      "to": "TESTABILITY-014"
     },
     {
       "from": "TEST-084",
       "type": "verifies",
-      "to": "FR-1300",
-      "description": "Verifies acceptance criteria for FR-1300"
+      "to": "SSOT-1300"
     },
     {
       "from": "TEST-085",
       "type": "verifies",
-      "to": "FR-1004",
-      "description": "Verifies acceptance criteria for FR-1004"
+      "to": "CHECK-1004"
     },
     {
       "from": "TEST-085",
       "type": "verifies",
-      "to": "FR-1005",
-      "description": "Verifies acceptance criteria for FR-1005"
+      "to": "CHECK-1005"
     },
     {
       "from": "TEST-085",
       "type": "verifies",
-      "to": "FR-104",
-      "description": "Verifies acceptance criteria for FR-104"
+      "to": "CHECK-602"
     },
     {
       "from": "TEST-085",
       "type": "verifies",
-      "to": "FR-400",
-      "description": "Verifies acceptance criteria for FR-400"
+      "to": "CHECK-604"
     },
     {
       "from": "TEST-085",
       "type": "verifies",
-      "to": "FR-602",
-      "description": "Verifies acceptance criteria for FR-602"
+      "to": "COMMON-104"
     },
     {
       "from": "TEST-085",
       "type": "verifies",
-      "to": "FR-604",
-      "description": "Verifies acceptance criteria for FR-604"
+      "to": "LINT-400"
     },
     {
       "from": "TEST-086",
       "type": "verifies",
-      "to": "FR-602",
-      "description": "Verifies FR-602"
+      "to": "CHECK-602"
     },
     {
       "from": "TEST-087",
       "type": "verifies",
-      "to": "FR-1300",
-      "description": "Verifies FR-1300"
+      "to": "SSOT-1300"
     },
     {
-      "from": "UC-001",
-      "type": "traces",
-      "to": "FR-100",
-      "description": "Related to common requirements"
-    },
-    {
-      "from": "UC-001",
-      "type": "traces",
-      "to": "FR-104",
-      "description": "Related to model definition requirement"
-    },
-    {
-      "from": "UC-002",
-      "type": "traces",
-      "to": "FR-104",
-      "description": "Related to model definition requirement"
-    },
-    {
-      "from": "UC-002",
-      "type": "traces",
-      "to": "FR-300",
-      "description": "Related to build command requirement"
-    },
-    {
-      "from": "UC-002",
-      "type": "traces",
-      "to": "FR-500",
-      "description": "Related to lint requirement"
-    },
-    {
-      "from": "UC-006",
-      "type": "traces",
-      "to": "FR-200",
-      "description": "Related to external SSOT reference requirement"
-    },
-    {
-      "from": "UC-006",
-      "type": "traces",
-      "to": "FR-600",
-      "description": "Related to check command requirement"
-    },
-    {
-      "from": "UC-010",
-      "type": "traces",
-      "to": "FR-500",
-      "description": "Related to lint command requirement"
-    },
-    {
-      "from": "UC-010",
-      "type": "traces",
-      "to": "FR-701",
-      "description": "Related to inter-model relation requirement"
-    },
-    {
-      "from": "UC-011",
-      "type": "traces",
-      "to": "FR-500",
-      "description": "Related to drift check requirement"
-    },
-    {
-      "from": "UC-012",
-      "type": "traces",
-      "to": "FR-600",
-      "description": "Related to check command requirement"
+      "from": "TESTABILITY-013",
+      "type": "dependsOn",
+      "to": "CHECK-604"
     }
   ]
 }

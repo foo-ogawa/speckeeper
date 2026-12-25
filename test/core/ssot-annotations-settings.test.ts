@@ -1,0 +1,293 @@
+/**
+ * The lists of `@implements` and `@verifies`, the form of the settings `ssot`, and the requirements that the fragments implement and test.
+ *
+ * Test design:
+ *  - Question 1: is every ID of a list read, and is a word of a list that is no ID an error? Source: the list of an annotation holds IDs
+ *    only, separated by spaces or commas (`@implements A B`, `@implements A, B`, `@implements A,B`); a word that is no ID is not dropped but
+ *    fails. Method: the three separators in the line comments of a TypeScript file, read by `scanFile`, beside the former reading (the
+ *    pattern that read a list only through commas), which reads the first ID of `@implements A B` only; then `check` on a project whose
+ *    annotation adds an unknown ID after a space, an ID-like word, or a word that is no ID, in a fragment and in the head of a whole file.
+ *    Criterion: both IDs of each list, the word that is no ID apart, and the error with its file and line in `check` (exit code 1).
+ *  - Question 2: does a field of `ssot` that is not known, or a value of another form, fail, the same way in a YAML and a TypeScript
+ *    config? Source: the settings `SsotSettings` (`src/core/ssot-specs.ts`); one function checks them (`ssotSettingsErrors`). Method: the
+ *    function on well-formed settings and on each kind of error; `check` with the same wrong settings in speckeeper.config.yaml and in
+ *    speckeeper.config.ts. Criterion: no error for the well-formed settings; the name of the field and the path of the value for each error;
+ *    the same errors and the exit code 1 for both configs.
+ *  - Question 3: with `fragments`, are the warnings `No implementation names the requirement` and `No test names the requirement` given by
+ *    the trace through the design items (requirement ← `satisfiesTargets` of a design item ← `@implements`, a decision through the design
+ *    item that it refines)? Source: the trace of the inventory (`reachOfAll`). Method: a project with a requirement implemented through a
+ *    design item, one through a decision, and one that no design item satisfies; the same project without `fragments`. Criterion: with
+ *    `fragments`, the warnings for the third requirement only; without, the warnings for all as before.
+ */
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { stringify } from 'yaml';
+import { checkCommand } from '../../src/cli/check.js';
+import { prepareFragmentScanners, scanFile } from '../../src/core/fragments/index.js';
+import { SPEC_ID_SOURCE } from '../../src/core/spec-id.js';
+import { ssotSettingsErrors } from '../../src/core/ssot-specs.js';
+import { repoRoot } from '../support/ssot-project.js';
+
+describe('the list of an annotation', () => {
+  beforeAll(() => prepareFragmentScanners(['ts']));
+
+  /** The former reading: IDs joined by commas only, so a space ended the list */
+  const FORMER = new RegExp(`@(implements|verifies)\\s+(${SPEC_ID_SOURCE}(?:\\s*,\\s*${SPEC_ID_SOURCE})*)`, 'g');
+  const formerIds = (line: string): string[] => [...line.matchAll(FORMER)].flatMap((match) => match[2]!.split(/\s*,\s*/));
+  const implementsOf = (comment: string): { ids: string[]; invalid: string[] } => {
+    const scanned = scanFile('src/a.ts', `${comment}\nexport const a = 1;\n`, { test: false })!;
+    return { ids: scanned.fragments[0]!.implements, invalid: scanned.invalidAnnotations.flatMap((found) => found.words) };
+  };
+
+  it.each(['// @implements A B', '// @implements A, B', '// @implements A,B'])('reads both IDs of %s', (comment) => {
+    expect(implementsOf(comment)).toEqual({ ids: ['A', 'B'], invalid: [] });
+  });
+
+  it('read only the first ID of a list separated by a space before', () => {
+    expect(formerIds('// @implements A B')).toEqual(['A']);
+    expect(formerIds('// @implements A, B')).toEqual(['A', 'B']);
+  });
+
+  it('reads an ID-like word as an ID and returns a word that is no ID apart, with its line, tag and fragment', () => {
+    expect(implementsOf('// @implements A foo')).toEqual({ ids: ['A', 'foo'], invalid: [] });
+    const scanned = scanFile('test/a.test.ts', "// @verifies A (see the docs)\nit('a', () => {});\n", { test: true })!;
+    expect(scanned.fragments[0]!.verifies).toEqual(['A', 'the']);
+    expect(scanned.invalidAnnotations).toEqual([{ line: 1, tag: 'verifies', words: ['(see', 'docs)'], fragment: 'a' }]);
+  });
+
+  it('ends a list at the next tag and at the period that ends a sentence', () => {
+    const scanned = scanFile('test/a.test.ts', "// @verifies A @verifies B.\nit('a', () => {});\n", { test: true })!;
+    expect(scanned.fragments[0]!.verifies).toEqual(['A', 'B']);
+    expect(scanned.invalidAnnotations).toEqual([]);
+  });
+
+  it('does not read the tag of the documentation in a doc comment as an annotation', () => {
+    const scanned = scanFile('src/a.ts', '/** @implements {Shape} */\nexport class D {}\n', { test: false })!;
+    expect(scanned.misplacedAnnotations).toEqual([]);
+    expect(scanned.invalidAnnotations).toEqual([]);
+  });
+});
+
+describe('the form of the settings ssot', () => {
+  const WELL_FORMED = {
+    root: '.',
+    results: ['build/junit.xml', { file: 'build/vitest.json', tests: ['test/**'] }],
+    fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'], targets: ['ts', 'go'] }],
+    files: [{ files: ['deploy/*.yaml'] }],
+    generated: [{ files: ['gen/**'], by: 'DS-1' }],
+    vendored: [{ files: ['vendor/**'], by: 'EXT-1' }],
+    requireRequirementTrace: true,
+    values: true,
+    docs: ['docs/**/*.md'],
+    requireUsecase: false,
+    coverage: { mode: 'markers', languageNames: { ts: 'ts', go: 'go' } },
+  };
+
+  it('finds no error in settings of every field', () => {
+    expect(ssotSettingsErrors(WELL_FORMED)).toEqual([]);
+    expect(ssotSettingsErrors({})).toEqual([]);
+    // a field whose value is undefined is not there (a TypeScript config)
+    expect(ssotSettingsErrors({ fragments: undefined })).toEqual([]);
+  });
+
+  it('names a field that is not known, at each level', () => {
+    expect(ssotSettingsErrors({ fragment: [] })).toEqual([expect.stringMatching(/^ssot has the field "fragment", which is not known \(the fields: root, /)]);
+    expect(ssotSettingsErrors({ fragments: [{ source: ['src/**'] }] })).toEqual([
+      'ssot.fragments[0] has the field "source", which is not known (the fields: sources, tests, targets)',
+    ]);
+    expect(ssotSettingsErrors({ coverage: { mode: 'markers', languageNames: { typescript: 'ts' } } })).toEqual([
+      expect.stringMatching(/^ssot\.coverage\.languageNames has the field "typescript", which is not known/),
+    ]);
+  });
+
+  it('names a value of another form, with its path', () => {
+    expect(ssotSettingsErrors(true)).toEqual(['ssot is true: write an object']);
+    expect(ssotSettingsErrors({ docs: 'README.md' })).toEqual(['ssot.docs is "README.md": write a list']);
+    expect(ssotSettingsErrors({ fragments: [{ tests: ['test/**', 1] }] })).toEqual(['ssot.fragments[0].tests[1] is 1: write a string']);
+    expect(ssotSettingsErrors({ fragments: [{ targets: ['typescript'] }] })).toEqual([
+      expect.stringMatching(/^ssot\.fragments\[0\]\.targets\[0\] is "typescript": write one of ts, go, /),
+    ]);
+    expect(ssotSettingsErrors({ results: [3] })).toEqual(['ssot.results[0] is 3: write a string or an object']);
+    expect(ssotSettingsErrors({ requireUsecase: 'yes' })).toEqual(['ssot.requireUsecase is "yes": write true or false']);
+    expect(ssotSettingsErrors({ generated: [{ files: ['gen/**'] }] })).toEqual(['ssot.generated[0] has no field "by"']);
+    expect(ssotSettingsErrors({ fragments: null })).toEqual(['ssot.fragments is null: write a list']);
+  });
+});
+
+const TYPES = ['implements', 'satisfies', 'refines', 'verifies', 'verifiedBy', 'dependsOn', 'uses', 'includes', 'traces', 'relatedTo'];
+const requirement = (id: string) => ({
+  id,
+  level: 'L1',
+  name: id,
+  description: id,
+  type: 'functional',
+  priority: 'must',
+  acceptanceCriteria: [{ id: `${id}-01`, description: 'd', verificationMethod: 'test' }],
+  ...Object.fromEntries(TYPES.map((type) => [`${type}Targets`, []])),
+  relationNotes: [],
+  confirmation: 'confirmed',
+  basis: [{ kind: 'decision', note: 'Decided by the owner.', ref: 'https://example.com/decision/1' }],
+});
+const design = (id: string, satisfies: string[]) => ({
+  id,
+  title: id,
+  statement: 'The sum of two numbers.',
+  appliesTo: { languages: ['ts'] },
+  derivedFrom: 'requirement',
+  satisfiesTargets: satisfies,
+  acceptanceCriteria: [{ id: `${id}-01`, description: 'd', verificationMethod: 'test' }],
+});
+
+const CONTRACTS: Record<string, { contract: string; local: boolean }> = {
+  'fr.yaml': { contract: 'speckeeper.functional-requirement', local: false },
+  'design.yaml': { contract: 'speckeeper.design-item', local: true },
+  'decision.yaml': { contract: 'speckeeper.decision', local: true },
+};
+/** The files of ssot/standard that the local Contracts stand for, left out of the copy */
+const LOCAL = new Set(['design-item', 'decision', 'explanation', 'external', 'trace-item'].map((name) => `${name}.contract.yaml`));
+// FR-001 through the design item DS-1; FR-002 through the decision DS-2-1, which refines DS-2; FR-003 satisfied by no design item
+const INSTANCES: Record<string, object[]> = {
+  'fr.yaml': [requirement('FR-001'), requirement('FR-002'), requirement('FR-003')],
+  'design.yaml': [design('DS-1', ['FR-001']), design('DS-2', ['FR-002'])],
+  'decision.yaml': [{ id: 'DS-2-1', title: 'DS-2-1', statement: 'The order of the terms.', appliesTo: { languages: ['ts'] }, refinesTargets: ['DS-2'] }],
+};
+const SOURCES: Record<string, string> = {
+  '.gitignore': 'node_modules\n',
+  'src/a.ts': ['// @implements DS-1', 'export function add(a: number, b: number): number {', '  return a + b;', '}', '', '// @implements DS-2-1', 'export const ORDER = 1;', ''].join('\n'),
+  'test/a.test.ts': ["import { it } from 'vitest';", '', '// @verifies DS-1-01', "it('adds', () => {});", '', '// @verifies FR-002-01', "it('orders', () => {});", ''].join('\n'),
+  'deploy/app.yaml': '# @implements DS-1\nname: app\n',
+};
+const FRAGMENTS = { root: '.', fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }], files: [{ files: ['deploy/*.yaml'] }] };
+
+describe('check: the lists, the settings and the requirements through the design items', { timeout: 180_000 }, () => {
+  let directory: string;
+  let output: string[];
+
+  const write = (path: string, content: string) => {
+    mkdirSync(dirname(join(directory, path)), { recursive: true });
+    writeFileSync(join(directory, path), content);
+  };
+  const project = (ssot: Record<string, unknown> = FRAGMENTS, config: 'yaml' | 'ts' = 'yaml') => {
+    cpSync(join(repoRoot, 'ssot', 'standard'), join(directory, 'node_modules', 'speckeeper', 'ssot', 'standard'), {
+      recursive: true,
+      filter: (path) => !LOCAL.has(basename(path)),
+    });
+    for (const { contract, local } of Object.values(CONTRACTS)) {
+      if (local) write(`node_modules/local/${contract}.contract.yaml`, stringify({ id: contract, version: '1.0.0', typeName: 'Item', schema: { type: 'object' } }));
+    }
+    write(
+      'ssot.config.yaml',
+      stringify({
+        contracts: ['node_modules/speckeeper/ssot/standard', 'node_modules/local'],
+        instances: Object.keys(INSTANCES).map((file) => ({ files: [file], contract: `${CONTRACTS[file]!.contract}@1.0.0` })),
+      }),
+    );
+    for (const [file, docs] of Object.entries(INSTANCES)) write(file, docs.map((doc) => stringify(doc)).join('---\n'));
+    if (config === 'yaml') write('speckeeper.config.yaml', stringify({ ssot }));
+    else write('speckeeper.config.ts', `export default ${JSON.stringify({ ssot })};\n`);
+    for (const [path, content] of Object.entries(SOURCES)) write(path, content);
+  };
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: directory, stdio: ['ignore', 'pipe', 'pipe'] });
+  const check = async () => {
+    git('init', '-q');
+    git('add', '-A');
+    await checkCommand(undefined, {});
+    return output.join('\n');
+  };
+
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), 'speckeeper-ssot-annotations-'));
+    output = [];
+    vi.spyOn(process, 'cwd').mockReturnValue(directory);
+    vi.spyOn(console, 'log').mockImplementation((...args) => void output.push(args.join(' ')));
+    vi.spyOn(console, 'error').mockImplementation((...args) => void output.push(args.join(' ')));
+    process.exitCode = undefined;
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  describe('1. the lists of the annotations', () => {
+    it('passes the well-formed project', async () => {
+      project();
+      const text = await check();
+      expect(text).toContain('Fragments: ts 2 files (implementation 2, test 2)');
+      expect(text).toContain('Annotated fragments: 4, IDs seen: 4, files: 1');
+      expect(text).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
+    it('fails for an unknown ID after a space, which was dropped before', async () => {
+      project();
+      write('src/a.ts', SOURCES['src/a.ts']!.replace('// @implements DS-1', '// @implements DS-1 DS-9'));
+      expect(await check()).toContain('Annotation names the unknown ID "DS-9" (src/a.ts:1)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('fails for an ID-like word after the IDs, as an unknown ID', async () => {
+      project();
+      write('src/a.ts', SOURCES['src/a.ts']!.replace('// @implements DS-1', '// @implements DS-1 foo'));
+      expect(await check()).toContain('Annotation names the unknown ID "foo" (src/a.ts:1)');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('fails for a word that is no ID, in a fragment and in the head of a whole file', async () => {
+      project();
+      write('src/a.ts', SOURCES['src/a.ts']!.replace('// @implements DS-2-1', '// @implements DS-2-1 (see)'));
+      write('deploy/app.yaml', '# @implements DS-1 (see)\nname: app\n');
+      const text = await check();
+      expect(text).toContain('@implements lists "(see)", which is no ID: write only IDs, separated by spaces or commas (src/a.ts:6)');
+      expect(text).toContain('@implements lists "(see)", which is no ID: write only IDs, separated by spaces or commas (deploy/app.yaml:1)');
+      expect(process.exitCode).toBe(1);
+    });
+  });
+
+  describe('2. the settings in a YAML and a TypeScript config', () => {
+    const WRONG = { ...FRAGMENTS, fragment: [], docs: 'README.md', fragments: [{ sources: 'src/**/*.ts' }] };
+
+    it.each(['yaml', 'ts'] as const)('fails for a field that is not known and for values of another form in the %s config', async (config) => {
+      project(WRONG, config);
+      const text = await check();
+      expect(text).toContain('The settings of ssot are not valid');
+      expect(text).toContain('ssot has the field "fragment", which is not known');
+      expect(text).toContain('ssot.docs is "README.md": write a list');
+      expect(text).toContain('ssot.fragments[0].sources is "src/**/*.ts": write a list');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('passes the well-formed settings in the TypeScript config', async () => {
+      project(FRAGMENTS, 'ts');
+      expect(await check()).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+  });
+
+  describe('3. the requirements implemented and tested through the design items', () => {
+    it('with fragments, warns for the requirement that no design item satisfies only', async () => {
+      project();
+      const text = await check();
+      expect(text).toContain('Requirements: 3, implemented: 2, tested: 2');
+      expect(text).toContain('[FR-003] No implementation names the requirement');
+      expect(text).toContain('[FR-003] No test names the requirement');
+      for (const id of ['FR-001', 'FR-002']) {
+        expect(text).not.toContain(`[${id}] No implementation names the requirement`);
+        expect(text).not.toContain(`[${id}] No test names the requirement`);
+      }
+    });
+
+    it('without fragments, warns for every requirement that no annotation names, as before', async () => {
+      project({ root: '.' });
+      const text = await check();
+      expect(text).toContain('Requirements: 3, implemented: 0, tested: 0');
+      for (const id of ['FR-001', 'FR-002', 'FR-003']) {
+        expect(text).toContain(`[${id}] No implementation names the requirement`);
+        expect(text).toContain(`[${id}] No test names the requirement`);
+      }
+    });
+  });
+});

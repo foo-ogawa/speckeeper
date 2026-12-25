@@ -6,6 +6,8 @@ authority: |
   要素どうしの関係（relations: [{ type, target, description }]）は、種別ごとの配列（<種別>Targets）に変換して持つ。
   種別ごとの Relation の参照先は speckeeper.element で、全モデルの Instance を参照できる（仕様案 5.6）。
   値の無い <種別>Targets と relationNotes は省ける（空の一覧と同じ意味）。
+  element を継承しない設計（satisfiesTargets）と説明（describesTargets）から指される事は、逆向きの関係（satisfyingDesignItems ほか）で読み、noOrphan が数える。
+  その参照元が自分の Contract に違反していると、ssot-contracts の関係の規則どおり、指された要素にも関係の違反が出る（参照元の違反を直すと消える）。
 schema:
   type: object
   required: [id, level]
@@ -103,6 +105,19 @@ inverseRelations:
   relatedToSources:
     source: speckeeper.element
     relation: relatedToTargets
+  # The relations to an element from the items of the trace, which do not inherit from speckeeper.element (noOrphan counts them too).
+  satisfyingDesignItems:
+    source: speckeeper.design-item
+    relation: satisfiesTargets
+  describingExplanationsOfRequirements:
+    source: speckeeper.explanation
+    relation: describesRequirements
+  describingExplanationsOfUseCases:
+    source: speckeeper.explanation
+    relation: describesUseCases
+  describingExplanationsOfTerms:
+    source: speckeeper.explanation
+    relation: describesTerms
 behaviors:
   relationLevel:
     kind: invariant
@@ -127,10 +142,10 @@ behaviors:
   noOrphan:
     kind: invariant
     severity: info
-    description: 要素が少なくとも 1 つの関係に加わっている（speckeeper の orphan）。
+    description: 要素が少なくとも 1 つの関係に加わっている（speckeeper の orphan）。要素どうしの関係のほか、element を継承しない設計の satisfiesTargets と説明の describesTargets から指される事も数える。
     source: |
-      @behavior static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict {
-        return implementsTargets.length + implementsSources.length + satisfiesTargets.length + satisfiesSources.length + refinesTargets.length + refinesSources.length + verifiesTargets.length + verifiesSources.length + verifiedByTargets.length + verifiedBySources.length + dependsOnTargets.length + dependsOnSources.length + usesTargets.length + usesSources.length + includesTargets.length + includesSources.length + tracesTargets.length + tracesSources.length + relatedToTargets.length + relatedToSources.length > 0
+      @behavior static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[], satisfyingDesignItems: DesignItem[], describingExplanationsOfRequirements: Explanation[], describingExplanationsOfUseCases: Explanation[], describingExplanationsOfTerms: Explanation[]): Verdict {
+        return implementsTargets.length + implementsSources.length + satisfiesTargets.length + satisfiesSources.length + refinesTargets.length + refinesSources.length + verifiesTargets.length + verifiesSources.length + verifiedByTargets.length + verifiedBySources.length + dependsOnTargets.length + dependsOnSources.length + usesTargets.length + usesSources.length + includesTargets.length + includesSources.length + tracesTargets.length + tracesSources.length + relatedToTargets.length + relatedToSources.length + satisfyingDesignItems.length + describingExplanationsOfRequirements.length + describingExplanationsOfUseCases.length + describingExplanationsOfTerms.length > 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "the element takes part in no relation" };
       }

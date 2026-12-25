@@ -1,8 +1,8 @@
 /**
  * Machine-readable build artifacts (specs/)
  *
- * FR-302: Entity JSON Schema + reference resolution graph
- * FR-800: Aggregated JSON for machine processing
+ * BUILD-302: Entity JSON Schema + reference resolution graph
+ * EXPORT-800: Aggregated JSON for machine processing
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -120,7 +120,7 @@ function collectFiles(dir: string): string[] {
 // Tests
 // ============================================================================
 
-describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to specs/', () => {
+describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifacts to specs/', () => {
   let tempDir: string;
 
   beforeEach(() => {
@@ -137,7 +137,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('FR-302-01 maps entity attributes to JSON Schema properties in specs/schemas/entities/', () => {
+  it('BUILD-302-01 maps entity attributes to JSON Schema properties in specs/schemas/entities/', () => {
     const schemas = entitySchemas([everyTypeEntity, plainEntity]);
     expect(Object.keys(schemas)).toEqual(['E-900', 'E-901']);
 
@@ -178,7 +178,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     expect(schema.required).toEqual(['id', 'title', 'active', 'status', 'implicit']);
   });
 
-  it('FR-302-01 keeps markdown exporters in docsDir', async () => {
+  it('BUILD-302-01 keeps markdown exporters in docsDir', async () => {
     mockedLoadConfig.mockResolvedValue(configWith([plainEntity]) as never);
 
     await buildCommand({});
@@ -186,7 +186,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     expect(existsSync(join(tempDir, 'docs', 'design', 'entities.md'))).toBe(true);
   });
 
-  it('FR-302-02 writes the reference resolution graph to specs/index.json', async () => {
+  it('BUILD-302-02 writes the reference resolution graph to specs/index.json', async () => {
     mockedLoadConfig.mockResolvedValue(configWith([everyTypeEntity, plainEntity]) as never);
 
     await buildCommand({});
@@ -204,7 +204,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     ]);
   });
 
-  it('FR-800-01 writes the aggregated JSON identically on repeated builds', async () => {
+  it('EXPORT-800-01 writes the aggregated JSON identically on repeated builds', async () => {
     mockedLoadConfig.mockResolvedValue(configWith([plainEntity, everyTypeEntity]) as never);
 
     const indexPath = join(tempDir, 'specs', 'index.json');
@@ -219,7 +219,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     expect(first.endsWith('\n')).toBe(true);
   });
 
-  it('FR-300-02 writes every file under specsDir as machine-readable JSON', async () => {
+  it('BUILD-300-02 writes every file under specsDir as machine-readable JSON', async () => {
     mockedLoadConfig.mockResolvedValue(configWith([everyTypeEntity, plainEntity]) as never);
 
     await buildCommand({});
@@ -235,7 +235,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     }
   });
 
-  it('FR-302-01 the derivation of the schemas rejects an enum attribute that declares no values', () => {
+  it('BUILD-302-01 the derivation of the schemas rejects an enum attribute that declares no values', () => {
     const brokenEntity = {
       id: 'E-902',
       name: 'Broken',
@@ -245,7 +245,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     expect(() => entitySchemas([brokenEntity])).toThrow(/attribute of type "enum" requires enumValues/);
   });
 
-  it('FR-302-01 fails the build when an enum attribute declares no values', async () => {
+  it('BUILD-302-01 fails the build when an enum attribute declares no values', async () => {
     const brokenEntity = {
       id: 'E-902',
       name: 'Broken',

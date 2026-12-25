@@ -186,7 +186,11 @@ export function parseTestResults(resultPath: string, specIds: string[]): TestRes
   } catch {
     return { found: false, passed: [], failed: [], notFound: [...specIds] };
   }
+  return summarizeTestReport(report, specIds);
+}
 
+/** The classification of each spec ID by the results of a report that `readTestReport` read (the naming rules of `parseTestResults`) */
+export function summarizeTestReport(report: TestReport, specIds: string[]): TestResultSummary {
   const patterns = specIds.map(id => ({
     id,
     inFileName: new RegExp(specIdInFileNameSource(id)),

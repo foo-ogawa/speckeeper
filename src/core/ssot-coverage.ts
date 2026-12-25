@@ -1,0 +1,427 @@
+/**
+ * The coverage by language for `check` (`coverage` of `ssot`): each design item, decision and requirement has, in each language it applies to,
+ * an implementation fragment and a test (in the mode `results`, a test whose results all passed), and each acceptance criterion whose
+ * verification method is `test` has a test. In the mode `results`, the results of the files of `results` are first tied to the test
+ * fragments.
+ *
+ * It reads no source and no test result file again (the fragments are the ones of the inventory, the result files the ones that the check
+ * read), and the `go.mod` of each folder of Go tests once. It does not count by database.
+ */
+import { readFileSync } from 'node:fs';
+import { posix, resolve } from 'node:path';
+import { globMatcher } from '../utils/glob.js';
+import type { TestCaseResult } from './dsl/test-verification.js';
+import { fragmentScanners, type AnnotatedFragment, type FragmentLanguage } from './fragments/index.js';
+import type { SsotInventory } from './ssot-inventory.js';
+import {
+  DECISION_CONTRACT,
+  DESIGN_CONTRACT,
+  projectPath,
+  REQUIREMENT_CONTRACTS,
+  type CoverageSettings,
+  type ResultFile,
+  type SsotIssue,
+  type SsotSettings,
+  type SsotSpecs,
+} from './ssot-specs.js';
+
+export interface SsotCoverage {
+  issues: SsotIssue[];
+  /** The first line of the summary of the SSOT: the mode of the coverage */
+  head: string;
+  /** The lines of the counts, after the lines of the inventory */
+  summary: string[];
+}
+
+/** A test fragment with the languages it counts for and the results tied to it */
+interface TestUnit {
+  path: string;
+  language: FragmentLanguage;
+  languages: FragmentLanguage[];
+  /** The glob that selected the file has `targets`: its children may run once for each language */
+  targeted: boolean;
+  fragment: AnnotatedFragment;
+  /** The results tied to the fragment, each with the part of its name below the fragment (`''` for the result of the fragment itself) */
+  results: { passed: boolean; child: string }[];
+}
+
+const NO_LANGUAGE = 'without a language';
+const DATABASE_LINE = 'The coverage is counted by language, not by database (dialects).';
+
+/** The settings ask for the coverage */
+export function takesCoverage(settings: SsotSettings): boolean {
+  return settings.coverage !== undefined;
+}
+
+/** `resultFiles` are the files of `results` as the check read them */
+export function checkSsotCoverage(
+  specs: SsotSpecs,
+  rootDir: string,
+  settings: SsotSettings,
+  inventory: SsotInventory | undefined,
+  resultFiles: ResultFile[],
+): SsotCoverage {
+  const coverage = settings.coverage!;
+  const issues: SsotIssue[] = [];
+  const error = (message: string, specId?: string): void => void issues.push({ severity: 'error', message, ...(specId ? { specId } : {}) });
+  if (coverage.mode !== 'markers' && coverage.mode !== 'results') {
+    error(`ssot.coverage.mode is ${JSON.stringify(coverage.mode)}: write markers or results`);
+    return { issues, head: `Coverage mode: ${String(coverage.mode)} (not counted)`, summary: [] };
+  }
+  const results = coverage.mode === 'results';
+  const head = results ? 'Coverage mode: results (a test counts when its results all passed)' : 'Coverage mode: markers (a test counts by its @verifies)';
+  // The inventory writes the line when it runs
+  const summary: string[] = inventory === undefined ? [DATABASE_LINE] : [];
+
+  const implemented = new Map<string, Set<string>>();
+  const units: TestUnit[] = [];
+  let implementations = 0;
+  for (const source of inventory?.scanned ?? []) {
+    const languages = source.targets ?? [source.language];
+    for (const fragment of source.fragments) {
+      if (fragment.kind === 'test') {
+        units.push({ path: source.path, language: source.language, languages, targeted: source.targets !== undefined, fragment, results: [] });
+        continue;
+      }
+      implementations++;
+      for (const id of fragment.implements) for (const language of languages) add(implemented, id, language);
+    }
+  }
+  for (const file of inventory?.generated ?? []) {
+    if (file.language === undefined) continue;
+    implementations++;
+    for (const by of file.by) add(implemented, by, file.language);
+  }
+  if (implementations === 0) error('No implementation fragment was seen for the coverage');
+  if (units.length === 0) error('No test fragment was seen for the coverage');
+
+  if (results) summary.push(tieResults(rootDir, resultFiles, units, error));
+
+  // The languages in which each ID has a test, and has a passing one (the same in the mode markers)
+  const names = coverage.languageNames;
+  const verified = new Map<string, Set<string>>();
+  const passing = new Map<string, Set<string>>();
+  const verifiedCriteria = new Set<string>();
+  const passingCriteria = new Set<string>();
+  for (const unit of units) {
+    const passes = new Map(unit.languages.map((language) => [language, !results || passesIn(unit, language, names)]));
+    for (const id of unit.fragment.verifies) {
+      verifiedCriteria.add(id);
+      if ([...passes.values()].every(Boolean)) passingCriteria.add(id);
+      for (const [language, passed] of passes) {
+        add(verified, id, language);
+        if (passed) add(passing, id, language);
+      }
+    }
+  }
+  const has = (map: Map<string, Set<string>>, ids: string[], language: string): boolean => ids.some((id) => map.get(id)?.has(language));
+  const testGap = (ids: string[], language: string): string[] =>
+    has(passing, ids, language) ? [] : [has(verified, ids, language) ? 'no passing test' : 'no test'];
+  const implementationGap = (ids: string[], language: string): string[] => (has(implemented, ids, language) ? [] : ['no implementation fragment']);
+
+  const items = [...specs.items];
+  const designs = items.filter(([, item]) => item.contract === DESIGN_CONTRACT);
+  const decisions = items.filter(([, item]) => item.contract === DECISION_CONTRACT);
+  const requirements = items.filter(([, item]) => REQUIREMENT_CONTRACTS.has(item.contract));
+
+  const kinds: Kind[] = [
+    {
+      label: 'design items',
+      singular: 'design item',
+      entries: designs.map(([id, item]) => ({ id, languages: item.languages, gaps: (l) => [...implementationGap([id], l), ...testGap([id], l)] })),
+    },
+    {
+      label: 'decisions',
+      singular: 'decision',
+      entries: decisions.map(([id, item]) => ({ id, languages: item.languages, gaps: (l) => [...implementationGap([id], l), ...testGap([id], l)] })),
+    },
+    {
+      label: 'requirements',
+      singular: 'requirement',
+      entries: requirements.map(([id]) => {
+        // The design items derived from the requirement that satisfy it, and the decisions that refine them
+        const satisfying = designs.filter(([, d]) => d.derivedFrom.includes('requirement') && d.satisfiesTargets.includes(id));
+        const designIds = satisfying.map(([designId]) => designId);
+        const refining = decisions.filter(([, d]) => d.refinesTargets.some((target) => designIds.includes(target))).map(([decisionId]) => decisionId);
+        const implementing = [...designIds, ...refining];
+        return {
+          id,
+          languages: [...new Set(satisfying.flatMap(([, d]) => d.languages))],
+          gaps: (l: string) => [...implementationGap(implementing, l), ...testGap([id, ...implementing], l)],
+        };
+      }),
+    },
+  ];
+  const lines = kinds.map((kind) => countKind(kind, error));
+  // The acceptance criteria verified by test: not by language
+  const criteria = [...requirements, ...designs].flatMap(([, item]) => item.testCriteria);
+  const unmetCriteria = criteria.filter((id) => !(results ? passingCriteria : verifiedCriteria).has(id));
+  for (const id of unmetCriteria) {
+    error(`The acceptance criterion verified by test has ${verifiedCriteria.has(id) ? 'no passing test' : 'no test'}`, id);
+  }
+  if (criteria.length === 0) error('No acceptance criterion verified by test was seen for the coverage');
+  lines.push(`Coverage of acceptance criteria verified by test: ${criteria.length === 0 ? 'none' : count(criteria.length - unmetCriteria.length, criteria.length, unmetCriteria)}`);
+
+  summary.push(...lines);
+  return { issues, head, summary };
+}
+
+interface Kind {
+  label: string;
+  singular: string;
+  /** Each item with the languages it applies to and what it lacks in a language */
+  entries: { id: string; languages: string[]; gaps: (language: string) => string[] }[];
+}
+
+/** The line of one kind: in each language, the items that are covered of the items that apply to it, and the IDs of the others */
+function countKind(kind: Kind, error: (message: string, specId?: string) => void): string {
+  if (kind.entries.length === 0) {
+    error(`No ${kind.singular} was seen for the coverage`);
+    return `Coverage of ${kind.label}: none`;
+  }
+  const byLanguage = new Map<string, { total: number; unmet: string[] }>();
+  const tally = (language: string): { total: number; unmet: string[] } => {
+    let entry = byLanguage.get(language);
+    if (entry === undefined) byLanguage.set(language, (entry = { total: 0, unmet: [] }));
+    return entry;
+  };
+  for (const entry of kind.entries) {
+    if (entry.languages.length === 0) {
+      tally(NO_LANGUAGE).total++;
+      tally(NO_LANGUAGE).unmet.push(entry.id);
+      error(`The ${kind.singular} applies to no language${kind.singular === 'requirement' ? ' (no design item derived from it satisfies it)' : ''}`, entry.id);
+      continue;
+    }
+    for (const language of entry.languages) {
+      const t = tally(language);
+      t.total++;
+      const gaps = entry.gaps(language);
+      if (gaps.length === 0) continue;
+      t.unmet.push(entry.id);
+      error(`The ${kind.singular} is not covered in ${language}: ${gaps.join(', ')}`, entry.id);
+    }
+  }
+  const known = Object.keys(fragmentScanners);
+  const order = [...byLanguage.keys()].sort((a, b) => rank(known, a) - rank(known, b) || a.localeCompare(b));
+  return `Coverage of ${kind.label}: ${order.map((language) => {
+    const { total, unmet } = byLanguage.get(language)!;
+    return `${language} ${count(total - unmet.length, total, unmet)}`;
+  }).join(', ')}`;
+}
+
+const rank = (known: string[], language: string): number => (language === NO_LANGUAGE ? known.length + 1 : known.includes(language) ? known.indexOf(language) : known.length);
+const count = (met: number, total: number, unmet: string[]): string => `${met}/${total}${unmet.length > 0 ? ` (unmet: ${unmet.join(', ')})` : ''}`;
+
+function add(map: Map<string, Set<string>>, id: string, language: string): void {
+  let set = map.get(id);
+  if (set === undefined) map.set(id, (set = new Set()));
+  set.add(language);
+}
+
+/**
+ * The test passes in the language: it has results and each passed. A test of a glob with `targets` whose children name languages
+ * (`languageNames`) runs once for each language: there it needs a child that names the language, and counts those children and the children
+ * that name no language (not its own result, which sums up the children of all languages).
+ */
+function passesIn(unit: TestUnit, language: FragmentLanguage, names: CoverageSettings['languageNames']): boolean {
+  let counted = unit.results;
+  if (unit.targeted && names !== undefined) {
+    const named = unit.results.map((result) => ({ result, languages: languagesIn(result.child, names) }));
+    if (named.some((n) => n.languages.length > 0)) {
+      if (!named.some((n) => n.languages.includes(language))) return false;
+      counted = named.filter((n) => n.result.child !== '' && (n.languages.length === 0 || n.languages.includes(language))).map((n) => n.result);
+    }
+  }
+  return counted.length > 0 && counted.every((result) => result.passed);
+}
+
+/** The languages whose names are words of the name of a child test */
+function languagesIn(child: string, names: NonNullable<CoverageSettings['languageNames']>): FragmentLanguage[] {
+  if (child === '') return [];
+  const words = new Set(child.split(/[^A-Za-z0-9]+/));
+  return (Object.entries(names) as [FragmentLanguage, string][]).filter(([, name]) => words.has(name)).map(([language]) => language);
+}
+
+/**
+ * Tie each result of the files of `results` to a test fragment: in the test file of the result when it has one, or else in the test files of
+ * the `tests` of the entry (all test files for the string form). A name that ties to two fragments there is an error; a result that ties to
+ * none is counted. The result of a whole file (Vitest, Jest) is no result of a test.
+ */
+function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[], error: (message: string) => void): string {
+  const index = new Map<string, TestUnit[]>();
+  const goPackages = new Map<string, string | undefined>();
+  const context: TieContext = { rootDir, goPackages };
+  for (const unit of units) {
+    const key = unitKey(unit);
+    index.set(key, [...(index.get(key) ?? []), unit]);
+  }
+  let files = 0;
+  let cases = 0;
+  let tied = 0;
+  let untied = 0;
+  const reported = new Set<string>();
+  for (const { file, tests, report } of resultFiles) {
+    if (report === undefined) continue; // reported by the check of the result files
+    const inTests = tests?.map(globMatcher);
+    files++;
+    for (const result of report.cases) {
+      if (result.name === undefined) continue;
+      cases++;
+      const path = result.file === undefined ? undefined : projectPath(rootDir, resolve(rootDir, result.file));
+      const inScope = (unit: TestUnit): boolean => (path !== undefined ? unit.path === path : inTests === undefined || inTests.some((matches) => matches(unit.path)));
+      const found = new Map<TestUnit, string>();
+      for (const key of resultKeys(result.name)) {
+        for (const unit of index.get(key) ?? []) {
+          if (found.has(unit) || !inScope(unit)) continue;
+          const child = childOf(result, unit, context);
+          if (child !== undefined) found.set(unit, child);
+        }
+      }
+      if (found.size === 0) {
+        untied++;
+        continue;
+      }
+      if (found.size > 1) {
+        const places = [...found.keys()].map((unit) => `${unit.path}:${unit.fragment.line} ${unit.fragment.name}`).join('; ');
+        if (!reported.has(places)) error(`The test result "${result.name}" (${file}) ties to ${found.size} tests: ${places}`);
+        reported.add(places);
+        continue;
+      }
+      const [unit, child] = [...found][0]!;
+      unit.results.push({ passed: result.passed, child });
+      tied++;
+    }
+  }
+  if (files === 0) error('The coverage of mode results has no test result file to read');
+  else if (cases === 0) error('No test result was seen for the coverage');
+  else if (tied === 0) error('No test result ties to a test fragment');
+  return `Test results: ${files} file${files === 1 ? '' : 's'}, ${cases} result${cases === 1 ? '' : 's'}, tied to a test ${tied}, tied to none ${untied}`;
+}
+
+interface TieContext {
+  rootDir: string;
+  /** The import path of the Go package of each folder (undefined without a go.mod) */
+  goPackages: Map<string, string | undefined>;
+}
+
+/** The key of a test fragment that a result of it is looked up by (`resultKeys`) */
+function unitKey(unit: TestUnit): string {
+  const name = unit.fragment.name;
+  switch (unit.language) {
+    case 'rust':
+      return rustPath(unit.path, name);
+    case 'python':
+    case 'php':
+    case 'swift':
+      return memberOf(name).method;
+    default:
+      return name;
+  }
+}
+
+/**
+ * The keys of the fragments that a result may tie to: its name, the part before a subtest (`/`), parameters (`[`) or a data set of PHPUnit, and
+ * each part before a space (the titles of the outer `describe` of Vitest and Jest)
+ */
+function resultKeys(name: string): Set<string> {
+  const keys = new Set([name, name.split('/', 1)[0]!, name.split('[', 1)[0]!, name.split(' with data set', 1)[0]!]);
+  for (let space = name.indexOf(' '); space >= 0; space = name.indexOf(' ', space + 1)) keys.add(name.slice(0, space));
+  return keys;
+}
+
+/**
+ * The part of the name of a result below the fragment, when the result is of the fragment (by the language of its file):
+ *  - TypeScript: the name is the title of the fragment, or starts with it and ` ` (Vitest and Jest JSON) or ` > ` (JUnit of Vitest)
+ *  - Go: the name is `TestX` or `TestX/…`, and the package (`classname`, `Package`) is the one of the folder of the file
+ *  - Rust: the name is the module path of the file and the fragment (`module::path::test_fn`)
+ *  - Python: the name is the function (with parameters `[…]`); without a file, the `classname` is the module of the file (and the class)
+ *  - PHP, Swift: the name is the method (with a data set of PHPUnit); the last part of the `classname` is the class
+ *  - shell (bats), C: the name is the name of the fragment
+ */
+function childOf(result: TestCaseResult, unit: TestUnit, context: TieContext): string | undefined {
+  const name = result.name!;
+  const fragment = unit.fragment.name;
+  switch (unit.language) {
+    case 'ts': {
+      if (name === fragment) return '';
+      for (const separator of [' > ', ' ']) if (name.startsWith(fragment + separator)) return name.slice(fragment.length + separator.length);
+      return undefined;
+    }
+    case 'go': {
+      const slash = name.indexOf('/');
+      if ((slash < 0 ? name : name.slice(0, slash)) !== fragment) return undefined;
+      if (result.suite !== undefined && result.suite !== goPackageOf(unit.path, context)) return undefined;
+      return slash < 0 ? '' : name.slice(slash + 1);
+    }
+    case 'rust':
+      return name === rustPath(unit.path, fragment) ? '' : undefined;
+    case 'python': {
+      const { owner, method } = memberOf(fragment);
+      const bracket = name.indexOf('[');
+      if ((bracket < 0 ? name : name.slice(0, bracket)) !== method) return undefined;
+      if (result.file === undefined && result.suite !== undefined) {
+        const expected = pythonModule(unit.path) + (owner === undefined ? '' : `.${owner}`);
+        if (result.suite !== expected && !expected.endsWith(`.${result.suite}`)) return undefined;
+      }
+      return bracket < 0 ? '' : name.slice(bracket);
+    }
+    case 'php':
+    case 'swift': {
+      const { owner, method } = memberOf(fragment);
+      const set = name.indexOf(' with data set');
+      if ((set < 0 ? name : name.slice(0, set)) !== method) return undefined;
+      if (owner !== undefined && result.suite !== undefined && result.suite.split(/[\\.]/).at(-1) !== owner) return undefined;
+      return set < 0 ? '' : name.slice(set + 1);
+    }
+    default:
+      return name === fragment ? '' : undefined;
+  }
+}
+
+/** `Class.method` → the class and the method; a name without `.` is the method */
+function memberOf(name: string): { owner?: string; method: string } {
+  const dot = name.lastIndexOf('.');
+  return dot < 0 ? { method: name } : { owner: name.slice(0, dot), method: name.slice(dot + 1) };
+}
+
+/**
+ * The path of a Rust test: the module path of its file in its crate and its name (`tests::adds`). The files of the crate are under `src/`
+ * (`lib.rs` and `main.rs` are its root, `x/mod.rs` is `x`); a file of `src/bin/`, `tests/`, `benches/` and `examples/` is the root of its own crate.
+ */
+function rustPath(path: string, name: string): string {
+  const parts = path.replace(/\.rs$/, '').split('/');
+  const src = parts.lastIndexOf('src');
+  let modules = src < 0 || parts[src + 1] === 'bin' ? [] : parts.slice(src + 1);
+  if (modules.length === 1 && (modules[0] === 'lib' || modules[0] === 'main')) modules = [];
+  if (modules.at(-1) === 'mod') modules = modules.slice(0, -1);
+  return [...modules, name].join('::');
+}
+
+/** The dotted module of a Python file (`tests/test_x.py` → `tests.test_x`) */
+function pythonModule(path: string): string {
+  return path.replace(/\.py$/, '').split('/').join('.');
+}
+
+/** The import path of the Go package of the folder of a file: the `module` of the nearest `go.mod` above it and the path below that folder */
+function goPackageOf(path: string, context: TieContext): string | undefined {
+  const folder = posix.dirname(path);
+  if (context.goPackages.has(folder)) return context.goPackages.get(folder);
+  let found: string | undefined;
+  for (let dir = folder; ; dir = posix.dirname(dir)) {
+    let text: string | undefined;
+    try {
+      text = readFileSync(resolve(context.rootDir, dir, 'go.mod'), 'utf-8');
+    } catch {
+      text = undefined;
+    }
+    const module = text === undefined ? undefined : /^module\s+"?([^"\s]+)"?/m.exec(text)?.[1];
+    if (module !== undefined) {
+      const below = posix.relative(dir, folder);
+      found = below === '' ? module : `${module}/${below}`;
+      break;
+    }
+    if (dir === '.' || dir === '/' || dir === '') break;
+  }
+  context.goPackages.set(folder, found);
+  return found;
+}

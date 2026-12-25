@@ -5,11 +5,13 @@ extends: speckeeper.trace-item@1.0.0
 authority: |
   細かい決め（L3 に相当する、1 つの設計の細部の約束）。refinesTargets で 1 件の設計（speckeeper.design-item）に結ぶ。
   basis は根拠の一覧（任意）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
+  visibility は任意の印で、意味と形は visibility.schema.yaml の 1 か所で定める（design-item と共有する）。
 schema:
   required: [statement, appliesTo, refinesTargets]
   properties:
     refinesTargets: { type: array, minItems: 1, maxItems: 1, items: { type: string } }
     basis: { $ref: basis.schema.yaml }
+    visibility: { $ref: visibility.schema.yaml }
 relations:
   refinesTargets:
     target: speckeeper.design-item

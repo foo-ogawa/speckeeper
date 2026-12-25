@@ -80,7 +80,7 @@ speckeeper が自身の `design/` に対して実行する検査の一覧であ�
 
 | No | 検査の ID（関数名） | 対象のモデル | 実行の単位 | 失敗の条件 | ソース | 実行の結果 | Behavior |
 |---|---|---|---|---|---|---|---|
-| D-01 | `relationCoverage`（container → functional-requirement、`implements`） | container | 仕様全体 | functional-requirement の仕様のうち、container のいずれの `implements` の対象にもならない物が有る。カバー率が閾値（既定 80%）を下回ると失敗 | `design/_models/architecture.ts:216`（`src/core/dsl/checkers.ts:154`） | 実行（66 / 未カバー 1: FR-1104、98%） | `speckeeper.design.functionalRequirementsImplementedByContainer` |
+| D-01 | `relationCoverage`（container → functional-requirement、`implements`） | container | 仕様全体 | functional-requirement の仕様のうち、container のいずれの `implements` の対象にもならない物が有る。カバー率が閾値（既定 80%）を下回ると失敗 | `design/_models/architecture.ts:216`（`src/core/dsl/checkers.ts:154`） | 実行（66 / 未カバー 1: CONVERSION-1104、98%） | `speckeeper.design.designItemsImplementedByContainer` |
 | D-02 | `relationCoverage`（functional-requirement → usecase、`satisfies`、接頭辞 `UC-`） | functional-requirement | 仕様全体 | `UC-` で始まる usecase のうち、functional-requirement のいずれの `satisfies` の対象にもならない物が有る | `design/_models/requirement.ts:166`（`src/core/dsl/checkers.ts:154`） | 実行（7 / 未カバー 0、100%） | `speckeeper.usecase.satisfiedByFunctionalRequirement`（`inverseRelations.satisfyingFunctionalRequirements`。参照元は機能要件だけ） |
 | D-03 | `EntityModel.coverageChecker`（entity → artifact、`traces`） | entity | 仕様全体 | `traces` で `ART-` で始まる対象を持たない entity が有る | `design/_models/concept-model.ts:151` | 実行（9 / 未カバー 0、100%） | `speckeeper.entity.documentedInArtifact`（`Std.anyMatches`） |
 | D-04 | `TestRefModel.coverageChecker`（test-ref → requirement） | test-ref | 仕様全体 | `verificationMethod` が `test` の `acceptanceCriteria` のうち、いずれの `testCasePatterns` の `acceptanceCriteriaId` にもならない物が有る。3 つの requirement モデルが登録に無い場合は例外で停止する | `design/_models/test-ref.ts:242` | 実行（233 / 未カバー 0、100%） | `speckeeper.design.testsCoverAcceptanceCriteria`（仕様全体の検査。`speckeeper.design` の不変条件） |
@@ -162,7 +162,7 @@ speckeeper が自身の `design/` に対して実行する検査の一覧であ�
 | `speckeeper lint` | 0 | `Loaded: 17 models`、`✓ No issues found`（info は非表示） |
 | `speckeeper lint --strict --format json` | 0 | errors 0、warnings 0、infos 126。内訳: `orphan` 75、`has-rationale` 50、`test-has-patterns` 1 |
 | `speckeeper lint --phase OPS --format json` | 0 | errors 0、warnings 0、infos 126（phase を指定しても、具体化スロットが 0 件のため `phase-tbd` は 0 件） |
-| `speckeeper check` | 0 | 0 errors、6 warnings（`TEST-004` の `FR-300` と `TEST-026` の `FR-106` がテストの題に無い、結果ファイルが読めない 4 件） |
+| `speckeeper check` | 0 | 0 errors、6 warnings（`TEST-004` の `BUILD-300` と `TEST-026` の `COMMON-106` がテストの題に無い、結果ファイルが読めない 4 件） |
 | `speckeeper check openapi` | 1 | `No source of type "openapi" is configured, so nothing would be checked (configured: none)`（G-01） |
 | `speckeeper check --coverage` | 0 | `Container → functional-requirement` 65/66（98%）、`Entity → artifact` 9/9、`Functional Requirement → usecase` 7/7、`TestRef → requirement` 233/233。`✓ All coverage checks passed (≥80%)` |
 
@@ -287,7 +287,7 @@ ssot-contracts では、同じ条件を Contract の Schema（`minItems`・`minL
 | `check` の `externalChecker`（test-ref）の error | C-02 | error | `testSourceHasNoError` | `test-source-error\|<テスト参照の ID>` |
 | `check` の `externalChecker`（test-ref）の warning | C-02 | warning | `testSourceHasNoWarning` | `test-source-warning\|<テスト参照の ID>` |
 | 網羅率が閾値（`coverage.threshold`、既定 80%）を下回る（`check --coverage` が終了コード 1） | G-07 | error | `design.coverageAboveThreshold`（4 つの網羅の検査の割合。閾値は Instance の `coverageThreshold`） | `coverage-threshold\|design` |
-| Container の `coverageChecker`（未カバーの機能要件） | D-01 | warning | `design.functionalRequirementsImplementedByContainer` | `coverage-container\|<機能要件の ID>` |
+| Container の `coverageChecker`（未カバーの機能要件） | D-01 | warning | `design.designItemsImplementedByContainer` | `coverage-container\|<機能要件の ID>` |
 | 機能要件の `coverageChecker`（未カバーのユースケース） | D-02 | warning | `usecase.satisfiedByFunctionalRequirement` | `coverage-functional-requirement\|<ユースケースの ID>` |
 | Entity の `coverageChecker` | D-03 | warning | `entity.documentedInArtifact` | `coverage-entity\|<エンティティの ID>` |
 | TestRef の `coverageChecker`（未カバーの受け入れ基準） | D-04 | warning | `design.testsCoverAcceptanceCriteria`（理由が挙げる受け入れ基準の ID） | `coverage-test\|<受け入れ基準の ID>` |
@@ -305,7 +305,7 @@ speckeeper の `RequirementModelBase`（`design/_models/requirement.ts:166`）�
 表し方は次のとおりである。網羅性の不変条件を、親 `speckeeper.requirement` に置かず、それを要する側にだけ置く。
 
 - D-02（機能要件が satisfies で参照するユースケースの網羅）: ユースケースの Contract `speckeeper.usecase` に不変条件 `satisfiedByFunctionalRequirement` を置き、参照元を機能要件（`speckeeper.functional-requirement`）だけにする（`inverseRelations.satisfyingFunctionalRequirements` の `source`）。非機能要件・制約は参照元に含めない。
-- D-01（コンテナが implements で参照する機能要件の網羅）: 仕様全体の Contract `speckeeper.design` に不変条件 `functionalRequirementsImplementedByContainer` を置く。対象は機能要件だけで、非機能要件・制約は含まない。
+- D-01（コンテナが implements で参照する機能要件の網羅）: 仕様全体の Contract `speckeeper.design` に不変条件 `designItemsImplementedByContainer` を置く。対象は、areas の群が functional の領域の設計（元の機能要件）だけで、群が nonfunctional・constraint の設計は含まない。
 
 試験は、非機能要件・制約の Instance が、これらの網羅の違反の対象にならないことと、機能要件の Instance が対象になることを、mutation `d01`・`d02` の比較（機能要件を足すと違反が出る）と、解決済みの Contract の確認（`speckeeper.nonfunctional-requirement`・`speckeeper.constraint` が網羅の Behavior を持たない）で確認する。
 

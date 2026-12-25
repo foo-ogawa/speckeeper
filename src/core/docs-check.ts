@@ -17,7 +17,16 @@ export interface MarkerCommentStyle {
   end: string;
 }
 
-export const HTML_COMMENT_STYLE: MarkerCommentStyle = { start: '<!--', end: '-->' };
+/** The comment styles that embedoc defines (DEFAULT_COMMENT_STYLES of its parser), by the names that `comment_style` of a target takes */
+export const EMBEDOC_COMMENT_STYLES: Readonly<Record<string, MarkerCommentStyle>> = {
+  html: { start: '<!--', end: '-->' },
+  block: { start: '/*', end: '*/' },
+  line: { start: '//', end: '' },
+  hash: { start: '#', end: '' },
+  sql: { start: '--', end: '' },
+};
+
+export const HTML_COMMENT_STYLE: MarkerCommentStyle = EMBEDOC_COMMENT_STYLES.html!;
 
 export interface OutsideText {
   /** 1-based line */
@@ -26,9 +35,14 @@ export interface OutsideText {
   text: string;
 }
 
+/** The length of the front matter at the head of `content` (a YAML block from a line `---` to the next), 0 when it has none */
+export function frontMatterLength(content: string): number {
+  return /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(content)?.[0].length ?? 0;
+}
+
 /** The lines of `content` with text that no marker block holds, in order */
 export function textOutsideEmbeds(content: string, style: MarkerCommentStyle = HTML_COMMENT_STYLE): OutsideText[] {
-  const bodyStart = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(content)?.[0].length ?? 0;
+  const bodyStart = frontMatterLength(content);
   const fences = codeFenceRanges(content, bodyStart);
   const blocks = markerBlocks(content, bodyStart, style, fences);
 

@@ -65,11 +65,11 @@ describe('the Instances, edited by hand, are kept consistent', { timeout: 180_00
 
   it('negative control: a relation whose two forms disagree fails the run with the violation of relationNotesAgree', () => {
     const edited = project((directory) =>
-      replaceInFile(directory, 'ssot/instances/functional-requirement.yaml', 'relationNotes:\n  - type: satisfies\n    target: UC-001', 'relationNotes:\n  - type: satisfies\n    target: UC-002'),
+      replaceInFile(directory, 'ssot/instances/container.yaml', 'relationNotes:\n  - type: dependsOn\n    target: CONT-007', 'relationNotes:\n  - type: dependsOn\n    target: CONT-002'),
     );
     const { status, report } = validateReport(edited);
     expect(status).toBe(1);
-    expect(errorsOf(report)).toEqual(['invariant:relationNotesAgree:FR-100']);
+    expect(errorsOf(report)).toEqual(['invariant:relationNotesAgree:CONT-006']);
   });
 });
 
@@ -82,15 +82,22 @@ interface Resolved {
 /** The behaviors that belong to the checks of external files (`check`), and the model whose coverage check each behavior is (`check --coverage`). */
 const EXTERNAL_BEHAVIORS = new Set(['cmdSpecMatchesImplementation', 'testSourceHasNoError', 'testSourceHasNoWarning']);
 const COVERAGE_OWNER: Record<string, string> = {
-  functionalRequirementsImplementedByContainer: 'container',
+  designItemsImplementedByContainer: 'container',
   satisfiedByFunctionalRequirement: 'functional-requirement',
   documentedInArtifact: 'entity',
   testsCoverAcceptanceCriteria: 'test-ref',
 };
 
-/** The contract of each model of speckeeper, from the binding of its Instance file. */
+/**
+ * The contract of each model of speckeeper: the Contract of the binding of its Instance file, or, for a model that this repository has no
+ * Instance of, the shipped Contract of the same name (ssot/standard/<model>.contract.yaml is speckeeper.<model>).
+ */
 function contractOfModels(): Map<string, string> {
   const models = new Map<string, string>();
+  for (const file of readdirSync(join(repoRoot, 'ssot', 'standard'))) {
+    const match = /^([a-z-]+)\.contract\.yaml$/.exec(file);
+    if (match) models.set(match[1] as string, `speckeeper.${match[1] as string}`);
+  }
   for (const binding of config().instances) {
     const match = /^ssot\/instances\/([a-z-]+)\.yaml$/.exec(binding.files[0] ?? '');
     if (match) models.set(match[1] as string, binding.contract.replace(/@.*$/, ''));

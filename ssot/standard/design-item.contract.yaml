@@ -7,7 +7,7 @@ authority: |
   derivedFrom は約束の出どころ: requirement は要求から導いた物（satisfiesTargets で要求〔speckeeper.requirement の系統〕に 1 件以上結ぶ）、
   record は公開の文書・issue・決めの記録から書いた物（basis に kind が record か decision の行が 1 件以上要る）、standard は外の規格と公式の文書から書いた物（basis に kind が standard の行が 1 件以上要る）、
   implementation は今のコードを読んで書いた物。
-  visibility: external は、使う人や外の道具から見える物（API・命令の形・終了コード・file の形式・互換の約束）の印。
+  visibility は任意の印で、意味と形は visibility.schema.yaml の 1 か所で定める（decision と共有する）。
   basis（根拠）と acceptanceCriteria（受け入れ条件の 1 件）の意味と形は、basis.schema.yaml と acceptance-criterion.schema.yaml の 1 か所で定める。
 schema:
   required: [derivedFrom, statement, appliesTo]
@@ -15,7 +15,7 @@ schema:
     derivedFrom: { type: string, enum: [requirement, record, standard, implementation] }
     satisfiesTargets: { type: array, uniqueItems: true, items: { type: string } }
     basis: { $ref: basis.schema.yaml }
-    visibility: { type: string, enum: [external] }
+    visibility: { $ref: visibility.schema.yaml }
     acceptanceCriteria: { type: array, items: { $ref: acceptance-criterion.schema.yaml } }
 relations:
   satisfiesTargets:

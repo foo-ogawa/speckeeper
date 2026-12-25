@@ -189,6 +189,7 @@ describe('leading comments', () => {
     expect(byName.get('A')!.leadingComments).toEqual([
       { line: 3, text: 'first', style: 'line' },
       { line: 4, text: 'second', style: 'line' },
+      { line: 6, text: 'between the decorator and the class', style: 'line' },
     ]);
     expect(byName.get('b')!.leadingComments).toEqual([{ line: 8, text: 'Doc of b.', style: 'doc' }]);
     expect(byName.get('c')!.leadingComments).toEqual([{ line: 10, text: 'block\nsecond line', style: 'block' }]);

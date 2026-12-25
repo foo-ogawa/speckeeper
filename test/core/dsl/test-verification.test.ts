@@ -1,5 +1,5 @@
 /**
- * FR-107-04: core provides the test verification common logic — test file
+ * COMMON-107-04: core provides the test verification common logic — test file
  * search, spec ID reference check and test result parsing — driven by a test
  * file path.
  *
@@ -72,8 +72,8 @@ afterEach(() => {
   rmSync(tempDir, { recursive: true, force: true });
 });
 
-describe('FR-107, FR-107-04: core-provided test verification common logic', () => {
-  it('FR-107-04 finds the test files, checks spec ID references and parses results from the test file path', () => {
+describe('COMMON-107, COMMON-107-04: core-provided test verification common logic', () => {
+  it('COMMON-107-04 finds the test files, checks spec ID references and parses results from the test file path', () => {
     const result = verifyTests({
       path: 'test/*.test.ts',
       specIds: ['FR-001', 'FR-002', 'FR-003'],
@@ -105,7 +105,7 @@ describe('FR-107, FR-107-04: core-provided test verification common logic', () =
     });
   });
 
-  it('FR-107-04 reports nothing verified when the path matches no test file', () => {
+  it('COMMON-107-04 reports nothing verified when the path matches no test file', () => {
     const result = verifyTests({
       path: 'test/missing/*.test.ts',
       specIds: ['FR-001'],
@@ -120,7 +120,7 @@ describe('FR-107, FR-107-04: core-provided test verification common logic', () =
     expect(result.results).toBeUndefined();
   });
 
-  it('FR-107-04 reports an unreadable result file as not found rather than as a pass', () => {
+  it('COMMON-107-04 reports an unreadable result file as not found rather than as a pass', () => {
     const missing = parseTestResults(join(tempDir, 'no-such-results.json'), ['FR-001']);
     expect(missing).toEqual({ found: false, passed: [], failed: [], notFound: ['FR-001'] });
 
@@ -129,7 +129,7 @@ describe('FR-107, FR-107-04: core-provided test verification common logic', () =
     expect(broken).toEqual({ found: false, passed: [], failed: [], notFound: ['FR-001'] });
   });
 
-  it('FR-107-04 only counts a spec ID named inside a test title', () => {
+  it('COMMON-107-04 only counts a spec ID named inside a test title', () => {
     writeFileSync(
       join(tempDir, 'test', 'comment.test.ts'),
       "// FR-900 is only mentioned in a comment\ndescribe('unrelated', () => {});\n",
@@ -144,7 +144,7 @@ describe('FR-107, FR-107-04: core-provided test verification common logic', () =
     expect(result.unmentionedSpecIds).toEqual(['FR-900']);
   });
 
-  it('FR-107-04 expands a glob into a stable file list', () => {
+  it('COMMON-107-04 expands a glob into a stable file list', () => {
     expect(findTestFiles('test/*.test.ts', tempDir)).toEqual([
       'test/orders.test.ts',
       'test/shipping.test.ts',
@@ -152,7 +152,7 @@ describe('FR-107, FR-107-04: core-provided test verification common logic', () =
   });
 });
 
-describe('FR-107-04: a spec ID is not confused with a longer ID', () => {
+describe('COMMON-107-04: a spec ID is not confused with a longer ID', () => {
   const testFile = (titles: string[]) => {
     writeFileSync(join(tempDir, 'test', 'ids.test.ts'), titles.map(t => `it('${t}', () => {});\n`).join(''));
     return (specIds: string[]) => verifyTests({ path: 'test/ids.test.ts', specIds, basePath: tempDir }).mentionedSpecIds;
@@ -162,20 +162,20 @@ describe('FR-107-04: a spec ID is not confused with a longer ID', () => {
     return parseTestResults(join(tempDir, 'ids.json'), specIds);
   };
 
-  it('FR-107-04 does not take FR-10, FR-1.2 or FR-1-01 in a title for FR-1', () => {
+  it('COMMON-107-04 does not take FR-10, FR-1.2 or FR-1-01 in a title for FR-1', () => {
     const named = testFile(['FR-10 works', 'FR-1.2 works', 'FR-1-01 works', 'XFR-1 works']);
 
     expect(named(['FR-1', 'FR-10', 'FR-1.2', 'FR-1-01'])).toEqual(['FR-10', 'FR-1.2', 'FR-1-01']);
   });
 
   it.each(['FR-1 works', '(FR-1) works', 'FR-1: works', 'covers FR-1.', 'FR-1の注文', '[FR-1, FR-2]'])(
-    'FR-107-04 finds FR-1 in the title "%s"',
+    'COMMON-107-04 finds FR-1 in the title "%s"',
     title => {
       expect(testFile([title])(['FR-1'])).toEqual(['FR-1']);
     },
   );
 
-  it('FR-107-04 does not take the result of FR-10 or FR-1.2 for FR-1', () => {
+  it('COMMON-107-04 does not take the result of FR-10 or FR-1.2 for FR-1', () => {
     const summary = results(
       [
         { name: '/p/test/FR-10.test.ts', status: 'passed', assertionResults: [{ fullName: 'FR-10 works', status: 'passed' }] },
@@ -190,14 +190,14 @@ describe('FR-107-04: a spec ID is not confused with a longer ID', () => {
   });
 
   it.each(['auth-FR-001.test.ts', 'FR-001-login.test.ts', 'FR-001.test.ts', 'auth_FR-001_login.test.ts'])(
-    'FR-107-04 takes the result file %s for FR-001',
+    'COMMON-107-04 takes the result file %s for FR-001',
     file => {
       expect(results([{ name: `/p/test/${file}`, status: 'passed' }], ['FR-001']).passed).toEqual(['FR-001']);
     },
   );
 });
 
-describe('FR-107-04: native annotations and JUnit XML', () => {
+describe('COMMON-107-04: native annotations and JUnit XML', () => {
   it.each([
     ['order_test.go', '//', 'Test_FR_001__ok/count=2', 'Test_FR_001__rejects_empty'],
     ['order.rs', '//', 'order::test_fr_001__ok', 'order::test_fr_001__rejects_empty'],
@@ -234,7 +234,7 @@ describe('FR-107-04: native annotations and JUnit XML', () => {
   });
 });
 
-it('FR-107-04 counts a failure even when the test prefix differs in case', () => {
+it('COMMON-107-04 counts a failure even when the test prefix differs in case', () => {
   const path = join(tempDir, 'mixed.xml');
   writeFileSync(path, `<testsuite>
     <testcase name="Test_FR_001"/>
@@ -245,7 +245,7 @@ it('FR-107-04 counts a failure even when the test prefix differs in case', () =>
   });
 });
 
-describe('FR-107-04: the events of go test -json', () => {
+describe('COMMON-107-04: the events of go test -json', () => {
   // As `go test -json` prints it for a package of three tests; the output events are kept, the times shortened.
   const STREAM = [
     { Action: 'start', Package: 'example.com/orders' },
@@ -263,7 +263,7 @@ describe('FR-107-04: the events of go test -json', () => {
     { Action: 'fail', Package: 'example.com/orders', Elapsed: 0.003 },
   ].map(event => JSON.stringify({ Time: '2026-01-01T00:00:00Z', ...event })).join('\n') + '\n';
 
-  it('FR-107-04 classifies the passing, failing and skipped tests, and does not count a skip as a pass', () => {
+  it('COMMON-107-04 classifies the passing, failing and skipped tests, and does not count a skip as a pass', () => {
     const path = join(tempDir, 'go-test.json');
     writeFileSync(path, STREAM);
 
@@ -282,7 +282,7 @@ describe('FR-107-04: the events of go test -json', () => {
     });
   });
 
-  it('FR-107-04 fails the ID when a subtest fails, though its parent is read first', () => {
+  it('COMMON-107-04 fails the ID when a subtest fails, though its parent is read first', () => {
     const path = join(tempDir, 'go-test.json');
     writeFileSync(path, [
       { Action: 'pass', Package: 'p', Test: 'Test_FR_001__ok' },
@@ -296,7 +296,7 @@ describe('FR-107-04: the events of go test -json', () => {
     ['a stream with a line that is not JSON', `${STREAM}panic: build failed\n`],
     ['a stream of objects that are not events', '{"Test":"Test_FR_001"}\n{"Test":"Test_FR_002"}\n'],
     ['an empty file', ''],
-  ])('FR-107-04 reports %s as not found', (_, text) => {
+  ])('COMMON-107-04 reports %s as not found', (_, text) => {
     const path = join(tempDir, 'go-test.json');
     writeFileSync(path, text);
 
@@ -304,7 +304,7 @@ describe('FR-107-04: the events of go test -json', () => {
   });
 });
 
-describe('FR-107-04: the JUnit report of node:test', () => {
+describe('COMMON-107-04: the JUnit report of node:test', () => {
   // As `node --test --test-reporter=junit` prints it (the stack of the failure shortened, the path made up).
   const REPORT = `<?xml version="1.0" encoding="utf-8"?>
 <testsuites>
@@ -327,7 +327,7 @@ describe('FR-107-04: the JUnit report of node:test', () => {
 </testsuites>
 `;
 
-  it('FR-107-04 classifies the IDs in the titles, and a skip and a todo are no pass', () => {
+  it('COMMON-107-04 classifies the IDs in the titles, and a skip and a todo are no pass', () => {
     const path = join(tempDir, 'node-test.xml');
     writeFileSync(path, REPORT);
 
@@ -337,7 +337,7 @@ describe('FR-107-04: the JUnit report of node:test', () => {
     });
   });
 
-  it('FR-107-04 gives the file, the classname and the name of each test case', () => {
+  it('COMMON-107-04 gives the file, the classname and the name of each test case', () => {
     const path = join(tempDir, 'node-test.xml');
     writeFileSync(path, REPORT);
 
@@ -353,7 +353,7 @@ describe('FR-107-04: the JUnit report of node:test', () => {
   });
 });
 
-it('FR-107-04 gives a result of a whole file and the results of its tests from the JSON of Vitest', () => {
+it('COMMON-107-04 gives a result of a whole file and the results of its tests from the JSON of Vitest', () => {
   expect(readTestReport(join(tempDir, 'results.json')).cases).toEqual([
     { file: 'test/orders.test.ts', passed: true },
     { file: 'test/orders.test.ts', name: 'FR-001: order placement > FR-001-01 stores the order', passed: true },

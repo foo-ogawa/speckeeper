@@ -9,6 +9,8 @@ import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, validateSpec, type SpecEntry } from '../core/model.js';
 import { parsePhase, runDesignLint } from '../core/design-lint.js';
 import { resolveReviewSetup, type ReviewSetup } from '../review/checks.js';
+import { loadReviewRegistry } from '../review/registry.js';
+import type { ReviewRegistry } from '../review/types.js';
 import type { Phase } from '../types/common.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
 
@@ -79,7 +81,9 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
 
     console.error(chalk.blue('  Running lint checks...'));
     const review = resolveReviewSetup(config.review, models, config.rootDir) ?? undefined;
-    const result = await runModelLint(models, specs, { ...options, gatePhase, review });
+    // The review gate reads the registry that the review command judges with (the SSOT Instances and fragments with `ssot`)
+    const reviewRegistry = review === undefined ? undefined : await loadReviewRegistry(config);
+    const result = await runModelLint(models, specs, { ...options, gatePhase, review, reviewRegistry });
 
     console.error('');
     outputLintResults(result, options);
@@ -110,7 +114,7 @@ function resolveGatePhase(optionPhase: string | undefined, configPhase: Phase | 
 }
 
 /** Options a lint run needs on top of the resolved gate phase and review setup */
-type LintRunOptions = LintCommandOptions & { gatePhase?: Phase; review?: ReviewSetup };
+type LintRunOptions = LintCommandOptions & { gatePhase?: Phase; review?: ReviewSetup; reviewRegistry?: ReviewRegistry };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function runModelLint(models: any[], specs: SpecEntry[] | undefined, options: LintRunOptions): Promise<LintResult> {
@@ -146,7 +150,7 @@ async function runModelLint(models: any[], specs: SpecEntry[] | undefined, optio
     }
   }
 
-  for (const result of await runDesignLint(specs, { phase: options.gatePhase, review: options.review, models })) {
+  for (const result of await runDesignLint(specs, { phase: options.gatePhase, review: options.review, reviewRegistry: options.reviewRegistry, models })) {
     issues.push({
       rule: result.ruleId,
       severity: result.severity,

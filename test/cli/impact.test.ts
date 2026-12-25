@@ -30,7 +30,7 @@ function createMockConfig(models: ReturnType<typeof createMockModel>[], specData
   };
 }
 
-describe('FR-700: impactCommand', () => {
+describe('IMPACT-700: impactCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let errorSpy: ReturnType<typeof vi.spyOn>;
 
@@ -45,8 +45,8 @@ describe('FR-700: impactCommand', () => {
     process.exitCode = undefined;
   });
 
-  describe('FR-700-01 orchestration: impact command completes for a known target', () => {
-    it('FR-700-01 outputs target info and reaches analysis phase for a valid ID in registry', async () => {
+  describe('IMPACT-700-01 orchestration: impact command completes for a known target', () => {
+    it('IMPACT-700-01 outputs target info and reaches analysis phase for a valid ID in registry', async () => {
       const model = createMockModel();
       const specData = [
         { id: 'FR-001', relations: [{ type: 'satisfies', target: 'UC-001' }] },
@@ -62,8 +62,8 @@ describe('FR-700: impactCommand', () => {
     });
   });
 
-  describe('FR-700-04 orchestration: the impacted elements are listed in the output', () => {
-    it('FR-700-04 displays impacted specs, components, and documents with their model type and depth', async () => {
+  describe('IMPACT-700-04 orchestration: the impacted elements are listed in the output', () => {
+    it('IMPACT-700-04 displays impacted specs, components, and documents with their model type and depth', async () => {
       const requirement = createMockModel({ id: 'requirement' });
       const component = createMockModel({ id: 'component' });
       const document = createMockModel({ id: 'document' });
@@ -99,8 +99,8 @@ describe('FR-700: impactCommand', () => {
     });
   });
 
-  describe('FR-700-03 orchestration: depth option is parsed and passed', () => {
-    it('FR-700-03 outputs depth value from --depth option', async () => {
+  describe('IMPACT-700-03 orchestration: depth option is parsed and passed', () => {
+    it('IMPACT-700-03 outputs depth value from --depth option', async () => {
       const model = createMockModel();
       mockedLoadConfig.mockResolvedValue(createMockConfig([model], [{ id: 'FR-001' }]) as never);
 
@@ -112,7 +112,7 @@ describe('FR-700: impactCommand', () => {
     });
   });
 
-  describe('FR-701-03 relations are the input of impact analysis', () => {
+  describe('IMPACT-701-03 relations are the input of impact analysis', () => {
     const specs = [
       { id: 'FR-001', relations: [{ type: 'satisfies', target: 'UC-001' }] },
       { id: 'CMP-001', relations: [{ type: 'implements', target: 'FR-001' }] },
@@ -127,19 +127,19 @@ describe('FR-700: impactCommand', () => {
       return (JSON.parse(stdout) as { impactedNodes: { id: string }[] }).impactedNodes.map(n => n.id);
     }
 
-    it('FR-701-03 follows relations in both directions by default and ignores IDs written in other fields', async () => {
+    it('IMPACT-701-03 follows relations in both directions by default and ignores IDs written in other fields', async () => {
       expect(await impactedIds({})).toEqual(['CMP-001', 'UC-001']);
     });
 
-    it('FR-701-03 --direction upstream follows only the relations the target declares', async () => {
+    it('IMPACT-701-03 --direction upstream follows only the relations the target declares', async () => {
       expect(await impactedIds({ direction: 'upstream' })).toEqual(['UC-001']);
     });
 
-    it('FR-701-03 --direction downstream follows only the relations declared to the target', async () => {
+    it('IMPACT-701-03 --direction downstream follows only the relations declared to the target', async () => {
       expect(await impactedIds({ direction: 'downstream' })).toEqual(['CMP-001']);
     });
 
-    it('FR-701-03 reports each element at its shortest depth', async () => {
+    it('IMPACT-701-03 reports each element at its shortest depth', async () => {
       mockedLoadConfig.mockResolvedValue(createMockConfig([createMockModel()], [
         { id: 'FR-001', relations: [{ type: 'refines', target: 'FR-002' }, { type: 'refines', target: 'FR-003' }] },
         { id: 'FR-002', relations: [{ type: 'refines', target: 'FR-003' }] },

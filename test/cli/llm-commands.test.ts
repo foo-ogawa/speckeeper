@@ -82,30 +82,30 @@ describe('--show-prompt returns the prompt without reaching the runtime', () => 
     vi.restoreAllMocks();
   });
 
-  it('FR-1100-03 audit-requirements --show-prompt prints the prompt and calls no LLM', async () => {
+  it('LLM-1100-03 audit-requirements --show-prompt prints the prompt and calls no LLM', async () => {
     await expectPromptWithoutLlm(showPrompt.auditRequirements);
   }, 60_000);
 
-  it('FR-1101-03 propose-trace-links --show-prompt prints the prompt and calls no LLM', async () => {
+  it('LLM-1101-03 propose-trace-links --show-prompt prints the prompt and calls no LLM', async () => {
     await expectPromptWithoutLlm(showPrompt.proposeTraceLinks);
   }, 60_000);
 
-  it('FR-1102-03 explain-impact --show-prompt prints the prompt and calls no LLM', async () => {
+  it('LLM-1102-03 explain-impact --show-prompt prints the prompt and calls no LLM', async () => {
     await expectPromptWithoutLlm(showPrompt.explainImpact);
   }, 60_000);
 
-  it('FR-1103-03 propose-acceptance-criteria --show-prompt prints the prompt and calls no LLM', async () => {
+  it('LLM-1103-03 propose-acceptance-criteria --show-prompt prints the prompt and calls no LLM', async () => {
     await expectPromptWithoutLlm(showPrompt.proposeAcceptanceCriteria);
   }, 60_000);
 });
 
-describe('FR-1100: audit-requirements prompt construction', () => {
+describe('LLM-1100: audit-requirements prompt construction', () => {
   beforeEach(() => {
     executeTask.mockReset();
     vi.restoreAllMocks();
   });
 
-  it('FR-1100-01 builds the prompt from every registered spec', async () => {
+  it('LLM-1100-01 builds the prompt from every registered spec', async () => {
     const { commandAuditRequirements } = await import('../../src/cli/audit-requirements.js');
     const prompt = (await commandAuditRequirements({
       config: configPath,
@@ -119,7 +119,7 @@ describe('FR-1100: audit-requirements prompt construction', () => {
     expect(missing).toEqual([]);
   }, 60_000);
 
-  it('FR-1100-05 renders a distinct report for each --report-format value', async () => {
+  it('LLM-1100-05 renders a distinct report for each --report-format value', async () => {
     const { formatResult } = await import('../../src/agents/formatter.js');
     const result = {
       status: 'success' as const,
@@ -150,13 +150,13 @@ describe('FR-1100: audit-requirements prompt construction', () => {
   });
 });
 
-describe('FR-1101: propose-trace-links', () => {
+describe('LLM-1101: propose-trace-links', () => {
   beforeEach(() => {
     executeTask.mockReset();
     vi.restoreAllMocks();
   });
 
-  it('FR-1101-01 analyses every declared spec and lists the relations already present', async () => {
+  it('LLM-1101-01 analyses every declared spec and lists the relations already present', async () => {
     const { commandProposeTraceLinks } = await import('../../src/cli/propose-trace-links.js');
     const prompt = (await commandProposeTraceLinks({
       config: configPath,
@@ -169,7 +169,7 @@ describe('FR-1101: propose-trace-links', () => {
     expect(prompt).toContain('Existing Relations');
   }, 60_000);
 
-  it('FR-1101-02 requires source, target, relation type and confidence on every proposed link', async () => {
+  it('LLM-1101-02 requires source, target, relation type and confidence on every proposed link', async () => {
     const { TraceLinkResultSchema } = await import('../../src/generated/dsl/handoffs.js');
     const complete = {
       from: 'FR-100',
@@ -197,13 +197,13 @@ describe('FR-1101: propose-trace-links', () => {
   });
 });
 
-describe('FR-1103: propose-acceptance-criteria', () => {
+describe('LLM-1103: propose-acceptance-criteria', () => {
   beforeEach(() => {
     executeTask.mockReset();
     vi.restoreAllMocks();
   });
 
-  it('FR-1103-01 narrows the prompt to the specs named on the command line', async () => {
+  it('LLM-1103-01 narrows the prompt to the specs named on the command line', async () => {
     const { commandProposeAcceptanceCriteria } = await import(
       '../../src/cli/propose-acceptance-criteria.js'
     );
@@ -224,7 +224,7 @@ describe('FR-1103: propose-acceptance-criteria', () => {
     expect(prompt).not.toContain(other as string);
   }, 60_000);
 
-  it('FR-1103-01 rejects a spec ID no spec has with the input-error exit 2 and names it', async () => {
+  it('LLM-1103-01 rejects a spec ID no spec has with the input-error exit 2 and names it', async () => {
     const { commandProposeAcceptanceCriteria } = await import(
       '../../src/cli/propose-acceptance-criteria.js'
     );
@@ -236,13 +236,13 @@ describe('FR-1103: propose-acceptance-criteria', () => {
   }, 60_000);
 });
 
-describe('FR-1211: the LLM commands run on @aaac/runtime', () => {
+describe('LLM-1211: the LLM commands run on @aaac/runtime', () => {
   beforeEach(() => {
     executeTask.mockReset();
     vi.restoreAllMocks();
   });
 
-  it('FR-1211-01 audit-requirements executes its task through @aaac/runtime executeTask', async () => {
+  it('LLM-1211-01 audit-requirements executes its task through @aaac/runtime executeTask', async () => {
     executeTask.mockResolvedValue({
       outcome: {
         status: 'success',
@@ -268,7 +268,7 @@ describe('FR-1211: the LLM commands run on @aaac/runtime', () => {
     expect(write.mock.calls.map(c => String(c[0])).join('')).toContain('"summary": "fine"');
   }, 60_000);
 
-  it('FR-1211-01 --log-file reaches the runtime from the command line', () => {
+  it('LLM-1211-01 --log-file reaches the runtime from the command line', () => {
     const dir = mkdtempSync(join(tmpdir(), 'speckeeper-log-file-'));
     try {
       const logFile = join(dir, 'agent.log');
@@ -285,8 +285,8 @@ describe('FR-1211: the LLM commands run on @aaac/runtime', () => {
   }, 150_000);
 });
 
-describe('FR-1102: explain-impact report', () => {
-  it('FR-1102-02 reports an explanation that has no findings, and shows the explanation', async () => {
+describe('LLM-1102: explain-impact report', () => {
+  it('LLM-1102-02 reports an explanation that has no findings, and shows the explanation', async () => {
     const { computeExitCode, formatResult } = await import('../../src/agents/formatter.js');
     const result = {
       taskId: 'explain-impact-result' as const,
@@ -348,7 +348,7 @@ describe('the LLM commands end a configuration error with the exit 2 the contrac
   }, 150_000);
 });
 
-describe('FR-1211: a task whose input is all in its prompt gets no tool', () => {
+describe('LLM-1211: a task whose input is all in its prompt gets no tool', () => {
   beforeEach(() => {
     executeTask.mockReset();
     vi.restoreAllMocks();
@@ -376,11 +376,11 @@ describe('FR-1211: a task whose input is all in its prompt gets no tool', () => 
       vi.spyOn(process, 'stdin', 'get').mockReturnValue(Readable.from([Buffer.from(impactJson)]) as never);
       return (await import('../../src/cli/explain-impact-result.js')).commandExplainImpact({ adapter: 'mock' });
     }],
-  ])('FR-1211-01 %s runs without a tool', async (_name, run) => {
+  ])('LLM-1211-01 %s runs without a tool', async (_name, run) => {
     expect((await adapterOptions(run)).tools).toEqual([]);
   }, 60_000);
 
-  it('FR-1211-01 propose-trace-links keeps the tools that read the external artifacts', async () => {
+  it('LLM-1211-01 propose-trace-links keeps the tools that read the external artifacts', async () => {
     const run = async () => (await import('../../src/cli/propose-trace-links.js')).commandProposeTraceLinks(config);
 
     expect((await adapterOptions(run)).tools).toEqual(['Read', 'Glob', 'Grep']);

@@ -48,14 +48,14 @@ const injections: Record<string, (root: string) => void> = {
   'identity and reference errors': (root) => {
     instances(root, 'term', (list) => list.push(structuredClone(list[0]!)));
     instances(root, 'usecase', (list) => relate(byId(list, 'UC-001'), 'traces', 'NOPE-001'));
-    instances(root, 'constraint', (list) => relate(byId(list, 'CR-001'), 'dependsOn', 'NOPE-002'));
+    instances(root, 'design-item', (list) => (byId(list, 'TECHNICAL-001')['dependsOnTargets'] = ['NOPE-002']));
   },
 
   // The Schemas reject these before the invariants of the same rule see them.
   'schema errors': (root) => {
-    instances(root, 'functional-requirement', (list) => {
-      append(list, 'FR-9001', (copy) => delete copy['priority']);
-      byId(list, 'FR-100')['acceptanceCriteria'] = [];
+    instances(root, 'design-item', (list) => {
+      append(list, 'COMMON-9001', (copy) => delete copy['derivedFrom']);
+      delete byId(list, 'COMMON-100')['appliesTo'];
     });
     instances(root, 'artifact', (list) => {
       append(list, 'ARTX-1');
@@ -103,30 +103,24 @@ const injections: Record<string, (root: string) => void> = {
       list[1]!['source'] = { ...list[1]!['source'], path: '' };
       list[2]!['testCasePatterns'] = [];
       list[3]!['source'] = { ...list[3]!['source'], path: 'test/no-such.test.ts' };
-      list[4]!['testCasePatterns'] = [{ acceptanceCriteriaId: 'CR-001-01', pattern: 'no such test title' }];
+      list[4]!['testCasePatterns'] = [{ acceptanceCriteriaId: 'TECHNICAL-001-01', pattern: 'no such test title' }];
     });
-    instances(root, 'functional-requirement', (list) => {
-      append(list, 'FR-X1');
-      relate(byId(list, 'FR-100'), 'uses', 'FR-100');
-      byId(list, 'FR-101')['acceptanceCriteria'][0]['id'] = 'X-1';
-      byId(list, 'FR-101')['dependsOnTargets'] = [...byId(list, 'FR-101')['dependsOnTargets'], 'FR-102'];
+    instances(root, 'design-item', (list) => {
+      append(list, 'NOAREA-1');
+      byId(list, 'COMMON-100')['dependsOnTargets'] = ['COMMON-100'];
+      byId(list, 'COMMON-101')['statement'] = ' ';
     });
-    instances(root, 'nonfunctional-requirement', (list) => append(list, 'NFR-X1'));
-    instances(root, 'constraint', (list) => append(list, 'CR-X1'));
   },
 
   'errors of the whole design': (root) => {
-    instances(root, 'nonfunctional-requirement', (list) => {
-      relate(byId(list, 'NFR-001'), 'dependsOn', 'NFR-002');
-      relate(byId(list, 'NFR-002'), 'dependsOn', 'NFR-001');
+    instances(root, 'design-item', (list) => {
+      byId(list, 'PERFORMANCE-001')['dependsOnTargets'] = ['PORTABILITY-002'];
+      byId(list, 'PORTABILITY-002')['dependsOnTargets'] = ['PERFORMANCE-001'];
+      byId(list, 'TECHNICAL-001')['acceptanceCriteria'].push({ id: 'TECHNICAL-001-09', description: 'untested', verificationMethod: 'test' });
     });
     instances(root, 'container', (list) => {
-      for (const container of list) {
-        container['implementsTargets'] = [];
-        container['relationNotes'] = container['relationNotes'].filter((note: Instance) => note['type'] !== 'implements');
-      }
+      for (const container of list) container['implementsDesignItems'] = [];
     });
-    instances(root, 'constraint', (list) => byId(list, 'CR-001')['acceptanceCriteria'].push({ id: 'CR-001-09', description: 'untested', verificationMethod: 'test' }));
   },
 };
 

@@ -494,8 +494,8 @@ export const phpScanner: FragmentScanner = {
       return fragments;
     }
 
-    /** The last token of the run of statements in the last fragment, while the run may go on */
-    let run: Token | undefined;
+    /** The index of the token of code after the run of statements in the last fragment, while the run may go on */
+    let run: number | undefined;
     statements(0, code.length, (statement) => {
       const head = code[statement.head];
       if (!head || head.text === ';' || NO_FRAGMENT.has(head.lower) || head.lower === '__halt_compiler') {
@@ -512,10 +512,9 @@ export const phpScanner: FragmentScanner = {
         }
         return;
       }
-      // no token (a comment, `<?php`, `?>`) between the run and the statement
-      const next = run !== undefined && positions.get(code[statement.start]!)! - positions.get(run)! === 1;
-      pushStatement(fragments, fragment(statement, 'statement', '<statement>'), next);
-      run = code[statement.end - 1];
+      // no token of code (`<?php`, `?>`) between the run and the statement; a comment between them is left to pushStatement
+      pushStatement(fragments, fragment(statement, 'statement', '<statement>'), run === statement.start);
+      run = statement.end;
     });
     return fragments;
 

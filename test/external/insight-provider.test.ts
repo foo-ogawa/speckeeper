@@ -23,7 +23,7 @@ function createMockModel(id = 'functional-requirement') {
   };
 }
 
-describe('FR-700, FR-701: SpeckeeperInsightProvider', () => {
+describe('IMPACT-700, IMPACT-701: SpeckeeperInsightProvider', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

@@ -1,5 +1,5 @@
 /**
- * FR-605, NFR-002, NFR-003, NFR-008, NFR-015: repository-level facts the
+ * CHECK-605, PORTABILITY-002, PORTABILITY-003, COMPATIBILITY-008, TESTABILITY-015: repository-level facts the
  * requirements state — the retired checker locations, the runtimes and operating
  * systems the suites run on, the TypeScript compilation settings, and the wiring
  * that keeps the existing test suites running.
@@ -18,7 +18,7 @@ import {
   parenthesisedLists,
   repoFiles,
   repoRoot,
-  requirement,
+  designItem,
 } from './design-data.ts';
 
 /** Directory name the retired checker architecture used. */
@@ -39,8 +39,8 @@ function collected(config: VitestSuiteConfig): string[] {
   return repoFiles(config.test.include, config.test.exclude ?? []);
 }
 
-describe('FR-605: the separate checker locations are gone', () => {
-  it('FR-605-04 no speckeeper source file references the retired checker directory', () => {
+describe('CHECK-605: the separate checker locations are gone', () => {
+  it('CHECK-605-04 no speckeeper source file references the retired checker directory', () => {
     // The source file set is the one artifact-contracts.yaml declares as source code.
     const files = artifactFiles('speckeeper-source-code');
     expect(files.length).toBeGreaterThan(0);
@@ -52,20 +52,20 @@ describe('FR-605: the separate checker locations are gone', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('FR-605-05 the checker template directory is removed and the core DSL holds the logic', () => {
+  it('CHECK-605-05 the checker template directory is removed and the core DSL holds the logic', () => {
     // The requirement names both paths: the removed one and where the logic moved.
-    const [[removed], [moved]] = parenthesisedLists(acceptanceCriterion('FR-605-05').description);
+    const [[removed], [moved]] = parenthesisedLists(acceptanceCriterion('CHECK-605-05').description);
 
     expect(existsSync(join(repoRoot, removed)), removed).toBe(false);
     expect(existsSync(join(repoRoot, moved)), moved).toBe(true);
   });
 });
 
-describe('NFR-008: TypeScript compatibility', () => {
-  it('NFR-008-01 the project compiles on the required TypeScript version', { timeout: 300_000 }, () => {
-    const versionMatch = requirement('NFR-008').description.match(/TypeScript (\d+)(?:\.(\d+))?/);
+describe('COMPATIBILITY-008: TypeScript compatibility', () => {
+  it('COMPATIBILITY-008-01 the project compiles on the required TypeScript version', { timeout: 300_000 }, () => {
+    const versionMatch = designItem('COMPATIBILITY-008').statement.match(/TypeScript (\d+)(?:\.(\d+))?/);
     if (!versionMatch) {
-      throw new Error(`No TypeScript version in: ${requirement('NFR-008').description}`);
+      throw new Error(`No TypeScript version in: ${designItem('COMPATIBILITY-008').statement}`);
     }
     const [requiredMajor, requiredMinor] = [Number(versionMatch[1]), Number(versionMatch[2] ?? 0)];
 
@@ -89,7 +89,7 @@ describe('NFR-008: TypeScript compatibility', () => {
     expect(run.status, `${run.stdout ?? ''}\n${run.stderr ?? ''}`).toBe(0);
   });
 
-  it('NFR-008-02 the compilation the check runs is a strict-mode compilation', () => {
+  it('COMPATIBILITY-008-02 the compilation the check runs is a strict-mode compilation', () => {
     const compilerOptions: Record<string, unknown> = JSON.parse(
       readFileSync(join(repoRoot, 'tsconfig.json'), 'utf-8'),
     ).compilerOptions;
@@ -105,8 +105,8 @@ describe('NFR-008: TypeScript compatibility', () => {
   });
 });
 
-describe('NFR-015: the existing tests keep running', () => {
-  it('NFR-015-01 every test file on disk is collected by exactly one configured suite', async () => {
+describe('TESTABILITY-015: the existing tests keep running', () => {
+  it('TESTABILITY-015-01 every test file on disk is collected by exactly one configured suite', async () => {
     const unitSuite = (await import('../../vitest.config.ts')).default as VitestSuiteConfig;
     const bundleSuite = (await import('../../vitest.bundle.config.ts')).default as VitestSuiteConfig;
 
@@ -121,7 +121,7 @@ describe('NFR-015: the existing tests keep running', () => {
     }
   });
 
-  it('NFR-015-01 CI runs both configured suites', () => {
+  it('TESTABILITY-015-01 CI runs both configured suites', () => {
     const workflow = parseYaml(
       readFileSync(join(repoRoot, '.github', 'workflows', 'ci.yml'), 'utf-8'),
     ) as { jobs: Record<string, { steps: Array<{ run?: string }> }> };
@@ -139,7 +139,7 @@ describe('NFR-015: the existing tests keep running', () => {
   });
 });
 
-describe('NFR-002, NFR-003: the suites run on every supported runtime and system', () => {
+describe('PORTABILITY-002, PORTABILITY-003: the suites run on every supported runtime and system', () => {
   interface MatrixJob {
     'runs-on'?: string;
     strategy?: { matrix?: { os?: string[]; 'node-version'?: Array<number | string> } };
@@ -157,8 +157,8 @@ describe('NFR-002, NFR-003: the suites run on every supported runtime and system
     return jobs[0];
   }
 
-  it('NFR-002 covers each declared Node.js line, and each one satisfies engines', () => {
-    const declared = requirement('NFR-002').acceptanceCriteria!.map((ac) => {
+  it('PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines', () => {
+    const declared = designItem('PORTABILITY-002').acceptanceCriteria!.map((ac) => {
       const match = /Node\.js (\d+)/.exec(ac.description);
       expect(match, `${ac.id} names no Node.js version: ${ac.description}`).not.toBeNull();
       return Number(match![1]);
@@ -177,7 +177,7 @@ describe('NFR-002, NFR-003: the suites run on every supported runtime and system
     }
   });
 
-  it('NFR-002 the README states the Node.js version that engines requires (Compatibility and badge)', () => {
+  it('PORTABILITY-002 the README states the Node.js version that engines requires (Compatibility and badge)', () => {
     const floor = /^>=\s*(\d+\.\d+\.\d+)$/.exec(packageJson().engines.node);
     expect(floor, `engines.node is not >=<version>: ${packageJson().engines.node}`).not.toBeNull();
     const readme = readFileSync(join(repoRoot, 'README.md'), 'utf-8');
@@ -186,10 +186,10 @@ describe('NFR-002, NFR-003: the suites run on every supported runtime and system
     expect([compatibility?.[1], badge?.[1]]).toEqual([floor![1], floor![1]]);
   });
 
-  it('NFR-003 covers each declared operating system', () => {
+  it('PORTABILITY-003 covers each declared operating system', () => {
     const runners = matrixJob().strategy!.matrix!.os!;
 
-    for (const ac of requirement('NFR-003').acceptanceCriteria!) {
+    for (const ac of designItem('PORTABILITY-003').acceptanceCriteria!) {
       if (ac.verificationMethod !== 'test') continue;
 
       // "Verified on Linux (Ubuntu)" / "Verified on macOS" / "Verified on Windows (PowerShell)"
@@ -205,7 +205,7 @@ describe('NFR-002, NFR-003: the suites run on every supported runtime and system
     }
   });
 
-  it('NFR-002, NFR-003 run the suites inside the matrix rather than beside it', () => {
+  it('PORTABILITY-002, PORTABILITY-003 run the suites inside the matrix rather than beside it', () => {
     const commands = (matrixJob().steps ?? []).map((step) => step.run ?? '').join('\n');
 
     expect(commands).toContain('npm run test:ci');

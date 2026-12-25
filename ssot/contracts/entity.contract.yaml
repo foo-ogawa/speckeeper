@@ -4,6 +4,7 @@ typeName: Entity
 extends: speckeeper.element@1.0.0
 authority: |
   概念モデルのエンティティ（モデル entity）。
+  implementsDesignItems・refinesDesignItems は、エンティティが実装・詳細化する設計（speckeeper.design-item）。設計は speckeeper.element を継承しないため、要素の関係と別の欄で持つ。
 schema:
   required: [name, description, attributes, isAggregateRoot, softDelete, auditable]
   properties:
@@ -37,6 +38,17 @@ schema:
     softDelete: { type: boolean }
     auditable: { type: boolean }
     tags: { type: array, items: { type: string } }
+    implementsDesignItems: { type: array, uniqueItems: true, items: { type: string } }
+    refinesDesignItems: { type: array, uniqueItems: true, items: { type: string } }
+relations:
+  implementsDesignItems:
+    target: speckeeper.design-item
+    via: /implementsDesignItems
+    cardinality: many
+  refinesDesignItems:
+    target: speckeeper.design-item
+    via: /refinesDesignItems
+    cardinality: many
 behaviors:
   attributesMin1:
     kind: invariant

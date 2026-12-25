@@ -1,11 +1,11 @@
 apiVersion: render-contracts/v1
 kind: Renderer
-id: export-functional-requirements
-description: docs/design/functional-requirements.md。
+id: export-design-items
+description: docs/design/design-items.md。
 renderer:
   engine: handlebars
   template:
-    $ref: export-requirements.md.hbs
+    $ref: export-design-items.md.hbs
 output:
   mediaType: text/markdown
 input:

@@ -25,6 +25,7 @@ export interface Decision {
   dependsOnTargets?: string[];
   refinesTargets: string[];
   basis?: { kind: string; ref?: string; note: string; }[];
+  visibility?: string;
   [key: string]: WireValue | undefined;
 }
 export declare class Decision {

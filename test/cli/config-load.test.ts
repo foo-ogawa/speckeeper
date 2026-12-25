@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const bundlePath = join(repoRoot, 'dist', 'speckeeper.bundle.mjs');
 
-describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () => {
+describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, COMPATIBILITY-009: speckeeper CLI config loading', () => {
   let projectDir: string;
 
   const runLint = (env: Record<string, string> = {}): SpawnSyncReturns<string> =>
@@ -171,7 +171,7 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
     expect(result.stderr).toContain('Loaded:');
   }, 120_000);
 
-  it('FR-104-07 creates an element of a model the project scaffolded by init registers', () => {
+  it('COMMON-104-07 creates an element of a model the project scaffolded by init registers', () => {
     // Uses the project scaffolded by init in the test above, which declares REQ-001.
     const result = spawnSync(
       process.execPath,
@@ -223,7 +223,7 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
     expect(JSON.parse(result.stdout).errors).toBeGreaterThan(0);
   }, 90_000);
 
-  describe('FR-104: a command run in a folder below the config file', () => {
+  describe('COMMON-104: a command run in a folder below the config file', () => {
     let root: string;
     let sub: string;
 
@@ -270,7 +270,7 @@ export default defineConfig({
 `);
     });
 
-    it('FR-104 builds into the folder of the config file', () => {
+    it('COMMON-104 builds into the folder of the config file', () => {
       expect(run(sub, 'build').status).toBe(0);
 
       expect(existsSync(join(root, 'docs', 'requirements', 'R-1.md'))).toBe(true);
@@ -283,20 +283,20 @@ export default defineConfig({
       [['check'], 'Spec ID "R-2" not found'],
       [['drift', '--fail-on-drift'], 'No drift detected'],
       [['review', '--dry-run'], 'clear / R-1'],
-    ])('FR-104 %j gives the result it gives in the folder of the config file', (args, reported) => {
+    ])('COMMON-104 %j gives the result it gives in the folder of the config file', (args, reported) => {
       const inRoot = outcome(root, ...args);
 
       expect(inRoot.stdout).toContain(reported);
       expect(outcome(sub, ...args)).toEqual(inRoot);
     }, 120_000);
 
-    it('FR-104-07 creates an element in the design folder of the project', () => {
+    it('COMMON-104-07 creates an element in the design folder of the project', () => {
       expect(run(sub, 'new', 'req').status).toBe(0);
 
       expect(existsSync(join(root, 'design', 'req-R-3.ts'))).toBe(true);
     }, 90_000);
 
-    it('FR-104 keeps --config and --output relative to the working directory', () => {
+    it('COMMON-104 keeps --config and --output relative to the working directory', () => {
       expect(run(sub, 'build', '--output', 'out').status).toBe(0);
       expect(existsSync(join(sub, 'out', 'docs', 'requirements', 'R-1.md'))).toBe(true);
 

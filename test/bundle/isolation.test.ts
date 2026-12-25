@@ -50,7 +50,7 @@ describe("bundle-isolation", () => {
     expect(output.length).toBeGreaterThan(100);
   }, 30_000);
 
-  it("FR-1211-02 an LLM command exits 11 when the optional @aaac/runtime is not installed", () => {
+  it("LLM-1211-02 an LLM command exits 11 when the optional @aaac/runtime is not installed", () => {
     const run = spawnSync("node", ["speckeeper.bundle.mjs", "audit-requirements", "--adapter", "mock"], {
       cwd: tempDir,
       encoding: "utf8",

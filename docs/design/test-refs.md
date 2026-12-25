@@ -65,13 +65,13 @@
 
 ### Verified Requirements
 
-- CR-002
+- USABILITY-002
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| CR-002-01 | `default config|no config file` | Default config test |
+| USABILITY-002-01 | `default config|no config file` | Default config test |
 
 ---
 
@@ -85,13 +85,13 @@
 
 ### Verified Requirements
 
-- FR-300
+- BUILD-300
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-300-01 | `write.*file|file.*writ` | File output test |
+| BUILD-300-01 | `write.*file|file.*writ` | File output test |
 
 ---
 
@@ -105,15 +105,15 @@
 
 ### Verified Requirements
 
-- FR-104
+- COMMON-104
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-08 | `FR-104-08.*modelLevel configuration` | modelLevel setting test |
-| FR-104-08 | `FR-104-08 reports a relation whose target level the modelLevel of the models does not allow` | The modelLevel of the models drives lint's relation level check |
-| FR-104-09 | `FR-104-09.*level.*property` | level property retrieval test |
+| COMMON-104-08 | `COMMON-104-08.*modelLevel configuration` | modelLevel setting test |
+| COMMON-104-08 | `COMMON-104-08 reports a relation whose target level the modelLevel of the models does not allow` | The modelLevel of the models drives lint's relation level check |
+| COMMON-104-09 | `COMMON-104-09.*level.*property` | level property retrieval test |
 
 ---
 
@@ -127,7 +127,7 @@
 
 ### Verified Requirements
 
-- FR-105
+- COMMON-105
 
 ### Implemented Command
 
@@ -137,16 +137,16 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-105-01 | `FR-105-01.*creates design/` | Design directory creation test |
-| FR-105-02 | `FR-105-02.*speckeeper.config.ts` | Config file generation test |
-| FR-105-03 | `FR-105-03.*package.json` | Package.json generation test |
-| FR-105-04 | `FR-105-04.*tsconfig.json` | tsconfig.json generation test |
-| FR-105-05 | `FR-105-05.*model definitions` | Model definitions generation test |
-| FR-105-06 | `FR-105-06.*sample specification` | Sample specification generation test |
-| FR-105-07 | `FR-105-07.*speckeeper lint` | Generated project lint test |
-| FR-105-08 | `FR-105-08.*typecheck` | Generated project typecheck test |
-| FR-105-09 | `FR-105-09.*--force` | Force overwrite test |
-| FR-105-10 | `FR-105-10.*skips package.json` | Skip existing package.json test |
+| COMMON-105-01 | `COMMON-105-01.*creates design/` | Design directory creation test |
+| COMMON-105-02 | `COMMON-105-02.*speckeeper.config.ts` | Config file generation test |
+| COMMON-105-03 | `COMMON-105-03.*package.json` | Package.json generation test |
+| COMMON-105-04 | `COMMON-105-04.*tsconfig.json` | tsconfig.json generation test |
+| COMMON-105-05 | `COMMON-105-05.*model definitions` | Model definitions generation test |
+| COMMON-105-06 | `COMMON-105-06.*sample specification` | Sample specification generation test |
+| COMMON-105-07 | `COMMON-105-07.*speckeeper lint` | Generated project lint test |
+| COMMON-105-08 | `COMMON-105-08.*typecheck` | Generated project typecheck test |
+| COMMON-105-09 | `COMMON-105-09.*--force` | Force overwrite test |
+| COMMON-105-10 | `COMMON-105-10.*skips package.json` | Skip existing package.json test |
 
 ---
 
@@ -159,9 +159,9 @@
 
 ### Verified Requirements
 
-- FR-400
-- FR-401
-- FR-402
+- LINT-400
+- LINT-401
+- LINT-402
 
 ### Implemented Command
 
@@ -171,12 +171,12 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-402-01 | `FR-402-01 fails the run on warnings when strict is set, and only then` | --strict fails the run on warnings |
-| FR-400-01 | `FR-400-01 verifies ID uniqueness across models and fails the run` | The lint command runs the common lint items over the whole design |
-| FR-401-01 | `FR-401-01.*lintAll.*exits.*code 1` | Error-severity results trigger exit(1) |
-| FR-401-03 | `FR-401-03.*exits.*code 1.*error message` | Ref-exists error triggers exit and output |
-| FR-402-01 | `FR-402-01.*lintAll.*outputs warning` | Warnings output without exit |
-| FR-402-03 | `FR-402-03.*rule ID, message, and target ID` | Lint output carries the rule ID, message, and target ID |
+| LINT-402-01 | `LINT-402-01 fails the run on warnings when strict is set, and only then` | --strict fails the run on warnings |
+| LINT-400-01 | `LINT-400-01 verifies ID uniqueness across models and fails the run` | The lint command runs the common lint items over the whole design |
+| LINT-401-01 | `LINT-401-01.*lintAll.*exits.*code 1` | Error-severity results trigger exit(1) |
+| LINT-401-03 | `LINT-401-03.*exits.*code 1.*error message` | Ref-exists error triggers exit and output |
+| LINT-402-01 | `LINT-402-01.*lintAll.*outputs warning` | Warnings output without exit |
+| LINT-402-03 | `LINT-402-03.*rule ID, message, and target ID` | Lint output carries the rule ID, message, and target ID |
 
 ---
 
@@ -189,10 +189,10 @@
 
 ### Verified Requirements
 
-- FR-104
-- FR-602
-- FR-603
-- FR-604
+- COMMON-104
+- CHECK-602
+- CHECK-603
+- CHECK-604
 
 ### Implemented Command
 
@@ -202,13 +202,13 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-05 | `FR-104-05.*only models with externalChecker` | externalChecker is optional per model |
-| FR-602-01 | `FR-602-01.*check.*consistency` | Check runs external SSOT check |
-| FR-602-04 | `FR-602-04.*skips.*without external` | Skips models without external source |
-| FR-603-03 | `FR-603-03.*exits.*code 1.*outputs.*error` | Outputs error/warning messages and exits |
-| FR-603-04 | `FR-602-01.*check runs external SSOT consistency check for all models` | Models carrying an externalChecker are detected and run |
-| FR-604-01 | `runs coverage checks when --coverage option is specified` | --coverage runs the coverage verification |
-| FR-604-03 | `runs coverage checks when --coverage option is specified` | Models carrying a coverageChecker are detected and run |
+| COMMON-104-05 | `COMMON-104-05.*only models with externalChecker` | externalChecker is optional per model |
+| CHECK-602-01 | `CHECK-602-01.*check.*consistency` | Check runs external SSOT check |
+| CHECK-602-04 | `CHECK-602-04.*skips.*without external` | Skips models without external source |
+| CHECK-603-03 | `CHECK-603-03.*exits.*code 1.*outputs.*error` | Outputs error/warning messages and exits |
+| CHECK-603-04 | `CHECK-602-01.*check runs external SSOT consistency check for all models` | Models carrying an externalChecker are detected and run |
+| CHECK-604-01 | `runs coverage checks when --coverage option is specified` | --coverage runs the coverage verification |
+| CHECK-604-03 | `runs coverage checks when --coverage option is specified` | Models carrying a coverageChecker are detected and run |
 
 ---
 
@@ -221,8 +221,8 @@
 
 ### Verified Requirements
 
-- FR-300
-- FR-301
+- BUILD-300
+- BUILD-301
 
 ### Implemented Command
 
@@ -232,8 +232,8 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-300-01 | `FR-300-01.*exporter\.single.*batchWriteFiles` | Calls exporter and passes to batchWriteFiles |
-| FR-301-05 | `FR-301-05.*exporter\.single.*identical arguments` | Same arguments on repeated builds |
+| BUILD-300-01 | `BUILD-300-01.*exporter\.single.*batchWriteFiles` | Calls exporter and passes to batchWriteFiles |
+| BUILD-301-05 | `BUILD-301-05.*exporter\.single.*identical arguments` | Same arguments on repeated builds |
 
 ---
 
@@ -246,7 +246,7 @@
 
 ### Verified Requirements
 
-- FR-700
+- IMPACT-700
 
 ### Implemented Command
 
@@ -256,9 +256,9 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-700-01 | `FR-700-01.*target info.*analysis phase` | Reaches analysis phase for valid ID |
-| FR-700-03 | `FR-700-03.*depth value.*--depth` | Outputs depth from --depth option |
-| FR-700-04 | `FR-700-04.*impacted specs, components, and documents` | Output lists the impacted specs with their model type and depth |
+| IMPACT-700-01 | `IMPACT-700-01.*target info.*analysis phase` | Reaches analysis phase for valid ID |
+| IMPACT-700-03 | `IMPACT-700-03.*depth value.*--depth` | Outputs depth from --depth option |
+| IMPACT-700-04 | `IMPACT-700-04.*impacted specs, components, and documents` | Output lists the impacted specs with their model type and depth |
 
 ---
 
@@ -271,7 +271,7 @@
 
 ### Verified Requirements
 
-- FR-500
+- DRIFT-500
 
 ### Implemented Command
 
@@ -281,9 +281,9 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-500-01 | `FR-500-01.*No drift detected.*content match` | No drift when content matches |
-| FR-500-02 | `FR-500-02.*exits.*code 1.*failOnDrift` | Exits with code 1 on failOnDrift |
-| FR-500-03 | `FR-500-03.*prompting to regenerate and commit` | Drift output prompts to regenerate and commit |
+| DRIFT-500-01 | `DRIFT-500-01.*No drift detected.*content match` | No drift when content matches |
+| DRIFT-500-02 | `DRIFT-500-02.*exits.*code 1.*failOnDrift` | Exits with code 1 on failOnDrift |
+| DRIFT-500-03 | `DRIFT-500-03.*prompting to regenerate and commit` | Drift output prompts to regenerate and commit |
 
 ---
 
@@ -296,7 +296,7 @@
 
 ### Verified Requirements
 
-- FR-104
+- COMMON-104
 
 ### Implemented Command
 
@@ -306,7 +306,7 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-01 | `FR-104-01.*model types the config registers` | Element types are the models the config registers |
+| COMMON-104-01 | `COMMON-104-01.*model types the config registers` | Element types are the models the config registers |
 
 ---
 
@@ -319,7 +319,7 @@
 
 ### Verified Requirements
 
-- FR-106
+- COMMON-106
 
 ### Implemented Command
 
@@ -329,9 +329,9 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-106-01 | `base template.*core factory|generated models.*base template` | Artifact class generates from base template |
-| FR-106-03 | `SR.*FR.*NFR.*map to requirement.*de-duplicated` | Same-class node aggregation into single model file |
-| FR-106-05 | `de-duplicated model files.*spec data` | Model file generation with naming conventions |
+| COMMON-106-01 | `base template.*core factory|generated models.*base template` | Artifact class generates from base template |
+| COMMON-106-03 | `SR.*FR.*NFR.*map to requirement.*de-duplicated` | Same-class node aggregation into single model file |
+| COMMON-106-05 | `de-duplicated model files.*spec data` | Model file generation with naming conventions |
 
 ---
 
@@ -344,56 +344,56 @@
 
 ### Verified Requirements
 
-- FR-107
-- FR-600
-- FR-601
-- FR-604
-- FR-1001
-- FR-1002
-- FR-1004
-- FR-1005
-- FR-1006
-- FR-1009
-- FR-1011
-- FR-1012
-- FR-1013
-- FR-1015
-- FR-1016
+- COMMON-107
+- CHECK-600
+- CHECK-601
+- CHECK-604
+- CHECK-1001
+- CHECK-1002
+- CHECK-1004
+- CHECK-1005
+- CHECK-1006
+- CHECK-1009
+- CHECK-1011
+- CHECK-1012
+- CHECK-1013
+- CHECK-1015
+- CHECK-1016
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-107-05 | `computes coverage from relations` | Relation-based coverage checker factory |
-| FR-600-01 | `scans OpenAPI source and returns matches` | Existence check against an external artifact |
-| FR-600-02 | `warns on parameter type mismatch` | Type check against an external artifact |
-| FR-601-01 | `scans DDL source and returns matches` | Existence category of the consistency check |
-| FR-601-02 | `warns on narrower type` | Type category of the consistency check |
-| FR-604-04 | `computes coverage from relations` | Coverage rate calculation |
-| FR-604-05 | `computes coverage from relations` | Uncovered items are listed |
-| FR-1001-01 | `scans OpenAPI source and returns matches` | YAML OpenAPI file is parsed |
-| FR-1001-02 | `parses JSON format OpenAPI file` | JSON OpenAPI file is parsed |
-| FR-1002-01 | `finds spec ID via operationId` | Spec ID resolved through operationId |
-| FR-1002-02 | `finds spec ID via path segment` | Spec ID resolved through a path segment |
-| FR-1002-03 | `finds spec ID via schema name` | Spec ID resolved through a schema name |
-| FR-1002-04 | `finds spec ID via x-spec-id extension` | Spec ID resolved through the x-spec-id extension |
-| FR-1004-02 | `warns on method mismatch` | HTTP method mismatch warning |
-| FR-1005-03 | `compares response property types by containment` | Type comparison uses containment |
-| FR-1006-01 | `warns on method mismatch` | Warning for a wrong HTTP method |
-| FR-1006-02 | `warns when parameter is missing` | Warning for a missing request parameter |
-| FR-1006-03 | `warns when response property is missing` | Warning for a missing response property |
-| FR-1006-04 | `warns on parameter type mismatch` | Warning for a type mismatch |
-| FR-1009-01 | `finds existing table` | DDL parsed with node-sql-parser |
-| FR-1009-02 | `finds existing columns` | Table and column names are extracted |
-| FR-1011-01 | `warns when column is missing` | Warning for a missing column |
-| FR-1012-01 | `leaves the type check off unless checkTypes opts in` | Type check is opt-in through checkTypes |
-| FR-1012-02 | `accepts wider type` | Wider DDL type is accepted |
-| FR-1012-03 | `warns on narrower type` | Narrower DDL type warns |
-| FR-1013-02 | `warns when column is missing` | Missing column warning |
-| FR-1013-03 | `warns on narrower type` | Type mismatch warning |
-| FR-1015-01 | `falls back to regex parsing when node-sql-parser rejects the file` | Regex fallback runs when the SQL parser fails |
-| FR-1016-01 | `scans OpenAPI source and returns matches` | OpenAPI checker runs file, parse, verify |
-| FR-1016-02 | `scans DDL source and returns matches` | SQL checker runs file, parse, verify |
+| COMMON-107-05 | `computes coverage from relations` | Relation-based coverage checker factory |
+| CHECK-600-01 | `scans OpenAPI source and returns matches` | Existence check against an external artifact |
+| CHECK-600-02 | `warns on parameter type mismatch` | Type check against an external artifact |
+| CHECK-601-01 | `scans DDL source and returns matches` | Existence category of the consistency check |
+| CHECK-601-02 | `warns on narrower type` | Type category of the consistency check |
+| CHECK-604-04 | `computes coverage from relations` | Coverage rate calculation |
+| CHECK-604-05 | `computes coverage from relations` | Uncovered items are listed |
+| CHECK-1001-01 | `scans OpenAPI source and returns matches` | YAML OpenAPI file is parsed |
+| CHECK-1001-02 | `parses JSON format OpenAPI file` | JSON OpenAPI file is parsed |
+| CHECK-1002-01 | `finds spec ID via operationId` | Spec ID resolved through operationId |
+| CHECK-1002-02 | `finds spec ID via path segment` | Spec ID resolved through a path segment |
+| CHECK-1002-03 | `finds spec ID via schema name` | Spec ID resolved through a schema name |
+| CHECK-1002-04 | `finds spec ID via x-spec-id extension` | Spec ID resolved through the x-spec-id extension |
+| CHECK-1004-02 | `warns on method mismatch` | HTTP method mismatch warning |
+| CHECK-1005-03 | `compares response property types by containment` | Type comparison uses containment |
+| CHECK-1006-01 | `warns on method mismatch` | Warning for a wrong HTTP method |
+| CHECK-1006-02 | `warns when parameter is missing` | Warning for a missing request parameter |
+| CHECK-1006-03 | `warns when response property is missing` | Warning for a missing response property |
+| CHECK-1006-04 | `warns on parameter type mismatch` | Warning for a type mismatch |
+| CHECK-1009-01 | `finds existing table` | DDL parsed with node-sql-parser |
+| CHECK-1009-02 | `finds existing columns` | Table and column names are extracted |
+| CHECK-1011-01 | `warns when column is missing` | Warning for a missing column |
+| CHECK-1012-01 | `leaves the type check off unless checkTypes opts in` | Type check is opt-in through checkTypes |
+| CHECK-1012-02 | `accepts wider type` | Wider DDL type is accepted |
+| CHECK-1012-03 | `warns on narrower type` | Narrower DDL type warns |
+| CHECK-1013-02 | `warns when column is missing` | Missing column warning |
+| CHECK-1013-03 | `warns on narrower type` | Type mismatch warning |
+| CHECK-1015-01 | `falls back to regex parsing when node-sql-parser rejects the file` | Regex fallback runs when the SQL parser fails |
+| CHECK-1016-01 | `scans OpenAPI source and returns matches` | OpenAPI checker runs file, parse, verify |
+| CHECK-1016-02 | `scans DDL source and returns matches` | SQL checker runs file, parse, verify |
 
 ---
 
@@ -406,22 +406,22 @@
 
 ### Verified Requirements
 
-- FR-101
-- FR-107
-- FR-400
-- FR-401
-- FR-402
+- COMMON-101
+- COMMON-107
+- LINT-400
+- LINT-401
+- LINT-402
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-101-02 | `supports custom pattern` | ID convention is enforced by a configurable pattern |
-| FR-107-01 | `combines factory and custom rules in one array` | Core provides the generic lint rule factories |
-| FR-107-06 | `only custom rule triggers on spec that passes factory rules` | Custom rules coexist with the core factories |
-| FR-400-02 | `factory and custom rules detect violations independently` | Model-specific custom lint rules execute |
-| FR-401-02 | `returns true for invalid ID FR-1` | ID convention violation is detected |
-| FR-402-02 | `uses provided severity` | Severity is settable on a custom rule |
+| COMMON-101-02 | `supports custom pattern` | ID convention is enforced by a configurable pattern |
+| COMMON-107-01 | `combines factory and custom rules in one array` | Core provides the generic lint rule factories |
+| COMMON-107-06 | `only custom rule triggers on spec that passes factory rules` | Custom rules coexist with the core factories |
+| LINT-400-02 | `factory and custom rules detect violations independently` | Model-specific custom lint rules execute |
+| LINT-401-02 | `returns true for invalid ID FR-1` | ID convention violation is detected |
+| LINT-402-02 | `uses provided severity` | Severity is settable on a custom rule |
 
 ---
 
@@ -434,13 +434,13 @@
 
 ### Verified Requirements
 
-- FR-107
+- COMMON-107
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-107-02 | `generates single markdown with title, meta, and sections` | Core provides the declarative markdown exporter factories |
+| COMMON-107-02 | `generates single markdown with title, meta, and sections` | Core provides the declarative markdown exporter factories |
 
 ---
 
@@ -453,18 +453,18 @@
 
 ### Verified Requirements
 
-- FR-107
-- FR-701
-- FR-703
+- COMMON-107
+- IMPACT-701
+- IMPACT-703
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-107-03 | `can be extended with additional fields` | Common schema base is extended by models |
-| FR-701-01 | `accepts optional relations` | Relations are declared through the relations property |
-| FR-703-01 | `parses valid implements relation` | Edge-type-specific schema carries additional properties |
-| FR-703-03 | `parses valid verifiedBy relation` | Edge-type-specific schemas ship with core |
+| COMMON-107-03 | `can be extended with additional fields` | Common schema base is extended by models |
+| IMPACT-701-01 | `accepts optional relations` | Relations are declared through the relations property |
+| IMPACT-703-01 | `parses valid implements relation` | Edge-type-specific schema carries additional properties |
+| IMPACT-703-03 | `parses valid verifiedBy relation` | Edge-type-specific schemas ship with core |
 
 ---
 
@@ -477,19 +477,19 @@
 
 ### Verified Requirements
 
-- FR-104
-- NFR-004
-- NFR-007
+- COMMON-104
+- EXTENSIBILITY-004
+- TRANSPARENCY-007
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-02 | `throws on schema validation failure with helpful message` | Runtime validation runs through the Zod schema |
-| NFR-004-01 | `loads single-model YAML` | A model defined by inheriting the base class is usable |
-| NFR-007-01 | `throws on schema validation failure with helpful message` | Error message carries the spec ID |
-| NFR-007-02 | `NFR-007-02.*file path and the line number` | Parse error message carries the file path and the line number |
-| NFR-007-03 | `throws on schema validation failure with helpful message` | Error message carries the offending field name |
+| COMMON-104-02 | `throws on schema validation failure with helpful message` | Runtime validation runs through the Zod schema |
+| EXTENSIBILITY-004-01 | `loads single-model YAML` | A model defined by inheriting the base class is usable |
+| TRANSPARENCY-007-01 | `throws on schema validation failure with helpful message` | Error message carries the spec ID |
+| TRANSPARENCY-007-02 | `TRANSPARENCY-007-02.*file path and the line number` | Parse error message carries the file path and the line number |
+| TRANSPARENCY-007-03 | `throws on schema validation failure with helpful message` | Error message carries the offending field name |
 
 ---
 
@@ -502,19 +502,19 @@
 
 ### Verified Requirements
 
-- FR-104
-- NFR-004
-- NFR-005
-- NFR-009
+- COMMON-104
+- EXTENSIBILITY-004
+- EXTENSIBILITY-005
+- COMPATIBILITY-009
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-07 | `loads the project scaffolded by init` | Registered models become lint targets |
-| NFR-004-03 | `loads the project scaffolded by init` | Models registered in the config become command targets |
-| NFR-005-01 | `loads the project scaffolded by init, whose config imports the design modules` | TypeScript DSL input is loaded |
-| NFR-009-01 | `applies a config written with defineConfig imported from the package entry` | Package entry is consumed through an import statement |
+| COMMON-104-07 | `loads the project scaffolded by init` | Registered models become lint targets |
+| EXTENSIBILITY-004-03 | `loads the project scaffolded by init` | Models registered in the config become command targets |
+| EXTENSIBILITY-005-01 | `loads the project scaffolded by init, whose config imports the design modules` | TypeScript DSL input is loaded |
+| COMPATIBILITY-009-01 | `applies a config written with defineConfig imported from the package entry` | Package entry is consumed through an import statement |
 
 ---
 
@@ -527,15 +527,15 @@
 
 ### Verified Requirements
 
-- FR-700
-- FR-701
+- IMPACT-700
+- IMPACT-701
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-700-02 | `converts spec relations to ExternalEdge with spec_relation evidence` | Relations between models are tracked as associations |
-| FR-701-03 | `filters edges by changedFiles` | Relations feed the impact analysis graph |
+| IMPACT-700-02 | `converts spec relations to ExternalEdge with spec_relation evidence` | Relations between models are tracked as associations |
+| IMPACT-701-03 | `filters edges by changedFiles` | Relations feed the impact analysis graph |
 
 ---
 
@@ -548,17 +548,17 @@
 
 ### Verified Requirements
 
-- FR-702
+- IMPACT-702
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-702-01 | `contains verifiedBy as check category` | verifiedBy is a check-category relation type |
-| FR-702-03 | `warns when verifiedBy is speckeeper` | speckeeper to speckeeper verifiedBy warns |
-| FR-702-02 | `FR-702-02 resolves verifies from test code to implementation code` | verifies carries the test to implementation direction |
-| FR-702-04 | `FR-702-04 resolves both an implements and a verifiedBy edge of one source node` | One source node carries both edges and each is resolved on its own |
-| FR-702-05 | `contains verifies as external category` | verifies is traceability only, not a checker target |
+| IMPACT-702-01 | `contains verifiedBy as check category` | verifiedBy is a check-category relation type |
+| IMPACT-702-03 | `warns when verifiedBy is speckeeper` | speckeeper to speckeeper verifiedBy warns |
+| IMPACT-702-02 | `IMPACT-702-02 resolves verifies from test code to implementation code` | verifies carries the test to implementation direction |
+| IMPACT-702-04 | `IMPACT-702-04 resolves both an implements and a verifiedBy edge of one source node` | One source node carries both edges and each is resolved on its own |
+| IMPACT-702-05 | `contains verifies as external category` | verifies is traceability only, not a checker target |
 
 ---
 
@@ -571,16 +571,16 @@
 
 ### Verified Requirements
 
-- FR-106
+- COMMON-106
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-106-04 | `uses base when no classes provided` | Classless node falls back to the base template |
-| FR-106-06 | `resolves unknown class to base template` | No fixed node ID to template mapping remains |
-| FR-106-07 | `resolves logical-entity class to base with correct names` | Level, name and filename are derived, not registered |
-| FR-106-09 | `resolves any class to base template with correct name derivation` | Only the base template remains |
+| COMMON-106-04 | `uses base when no classes provided` | Classless node falls back to the base template |
+| COMMON-106-06 | `resolves unknown class to base template` | No fixed node ID to template mapping remains |
+| COMMON-106-07 | `resolves logical-entity class to base with correct names` | Level, name and filename are derived, not registered |
+| COMMON-106-09 | `resolves any class to base template with correct name derivation` | Only the base template remains |
 
 ---
 
@@ -593,18 +593,18 @@
 
 ### Verified Requirements
 
-- FR-106
-- FR-605
-- FR-703
+- COMMON-106
+- CHECK-605
+- IMPACT-703
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-106-02 | `deduplicates nodes with the same template class` | Same-class nodes aggregate into one model file |
-| FR-106-08 | `does not generate externalChecker code` | No fixed external node to checker mapping remains |
-| FR-605-01 | `emits no _checkers/ file for any edge category` | Scaffold generates no _checkers/ directory |
-| FR-703-02 | `FR-703-02 names the implements target and points at the config binding` | A check edge produces checker binding guidance, not checker code |
+| COMMON-106-02 | `deduplicates nodes with the same template class` | Same-class nodes aggregate into one model file |
+| COMMON-106-08 | `does not generate externalChecker code` | No fixed external node to checker mapping remains |
+| CHECK-605-01 | `emits no _checkers/ file for any edge category` | Scaffold generates no _checkers/ directory |
+| IMPACT-703-02 | `IMPACT-703-02 names the implements target and points at the config binding` | A check edge produces checker binding guidance, not checker code |
 
 ---
 
@@ -617,14 +617,14 @@
 
 ### Verified Requirements
 
-- FR-1100
+- LLM-1100
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1100-02 | `formats findings with severity icons` | Report findings carry severity and affected spec ID |
-| FR-1100-04 | `respects failOn=warning threshold` | failOn controls the exit code threshold |
+| LLM-1100-02 | `formats findings with severity icons` | Report findings carry severity and affected spec ID |
+| LLM-1100-04 | `respects failOn=warning threshold` | failOn controls the exit code threshold |
 
 ---
 
@@ -637,13 +637,13 @@
 
 ### Verified Requirements
 
-- FR-1102
+- LLM-1102
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1102-01 | `wraps stdin JSON in context` | Impact analysis JSON from stdin is read into the prompt context |
+| LLM-1102-01 | `wraps stdin JSON in context` | Impact analysis JSON from stdin is read into the prompt context |
 
 ---
 
@@ -656,20 +656,20 @@
 
 ### Verified Requirements
 
-- FR-104
-- FR-301
-- NFR-004
+- COMMON-104
+- BUILD-301
+- EXTENSIBILITY-004
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-04 | `FR-104-04, NFR-004-02 lets each model class define its own output functions` | Model-specific renderers are declarable |
-| FR-301-01 | `FR-301-01 exposes every renderer declared in the subclass` | Renderers are declared through the renderers property |
-| FR-301-02 | `FR-301-02 renders through Model.render using the supplied RenderContext` | Rendering runs through the common Model.render interface |
-| FR-301-03 | `FR-301-03 renders the same format differently per model class` | Rendering result depends on the model class |
-| FR-301-04 | `FR-301-04 selects the renderer matching the requested format` | The format parameter selects the renderer |
-| NFR-004-02 | `NFR-004-02 lets each model class define its own output functions` | Each model defines its own renderers |
+| COMMON-104-04 | `COMMON-104-04, EXTENSIBILITY-004-02 lets each model class define its own output functions` | Model-specific renderers are declarable |
+| BUILD-301-01 | `BUILD-301-01 exposes every renderer declared in the subclass` | Renderers are declared through the renderers property |
+| BUILD-301-02 | `BUILD-301-02 renders through Model.render using the supplied RenderContext` | Rendering runs through the common Model.render interface |
+| BUILD-301-03 | `BUILD-301-03 renders the same format differently per model class` | Rendering result depends on the model class |
+| BUILD-301-04 | `BUILD-301-04 selects the renderer matching the requested format` | The format parameter selects the renderer |
+| EXTENSIBILITY-004-02 | `EXTENSIBILITY-004-02 lets each model class define its own output functions` | Each model defines its own renderers |
 
 ---
 
@@ -682,16 +682,16 @@
 
 ### Verified Requirements
 
-- FR-401
-- FR-701
+- LINT-401
+- IMPACT-701
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-401-04 | `FR-401-04 detects a cycle and names every node on the cycle path` | Circular references are detected |
-| FR-701-04 | `FR-701-04 applies a different target-level constraint to each relation type` | Level constraints are defined per relation type |
-| FR-701-05 | `FR-701-05 reports a level violation when source is not more concrete than target` | Level violations are detected |
+| LINT-401-04 | `LINT-401-04 detects a cycle and names every node on the cycle path` | Circular references are detected |
+| IMPACT-701-04 | `IMPACT-701-04 applies a different target-level constraint to each relation type` | Level constraints are defined per relation type |
+| IMPACT-701-05 | `IMPACT-701-05 reports a level violation when source is not more concrete than target` | Level violations are detected |
 
 ---
 
@@ -704,7 +704,7 @@
 
 ### Verified Requirements
 
-- FR-1104
+- CONVERSION-1104
 
 ### Implemented Command
 
@@ -714,10 +714,10 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1104-01 | `FR-1104-01 writes YAML carrying the model id and every spec of the module` | SpecModule file converts to equivalent YAML |
-| FR-1104-02 | `FR-1104-02 writes next to the source file with the extension replaced` | Output defaults to the source filename with .yaml |
-| FR-1104-03 | `FR-1104-03 writes to the path given by output and not to the default path` | output selects a custom output path |
-| FR-1104-04 | `FR-1104-04 prints the YAML and leaves no output file behind` | dry-run previews without writing |
+| CONVERSION-1104-01 | `CONVERSION-1104-01 writes YAML carrying the model id and every spec of the module` | SpecModule file converts to equivalent YAML |
+| CONVERSION-1104-02 | `CONVERSION-1104-02 writes next to the source file with the extension replaced` | Output defaults to the source filename with .yaml |
+| CONVERSION-1104-03 | `CONVERSION-1104-03 writes to the path given by output and not to the default path` | output selects a custom output path |
+| CONVERSION-1104-04 | `CONVERSION-1104-04 prints the YAML and leaves no output file behind` | dry-run previews without writing |
 
 ---
 
@@ -730,16 +730,16 @@
 
 ### Verified Requirements
 
-- FR-603
-- FR-604
+- CHECK-603
+- CHECK-604
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-603-01 | `FR-603-01 resolves the external source path from the declared checker` | externalChecker is settable in the model definition |
-| FR-603-02 | `FR-603-02 returns the declared errors when the external data misses the spec` | Declared check logic runs against the target data |
-| FR-604-02 | `FR-604-02 runs the declared checker against the model registry` | coverageChecker interface is defined on the model class |
+| CHECK-603-01 | `CHECK-603-01 resolves the external source path from the declared checker` | externalChecker is settable in the model definition |
+| CHECK-603-02 | `CHECK-603-02 returns the declared errors when the external data misses the spec` | Declared check logic runs against the target data |
+| CHECK-604-02 | `CHECK-604-02 runs the declared checker against the model registry` | coverageChecker interface is defined on the model class |
 
 ---
 
@@ -752,18 +752,18 @@
 
 ### Verified Requirements
 
-- FR-300
-- FR-302
-- FR-800
+- BUILD-300
+- BUILD-302
+- EXPORT-800
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-300-02 | `FR-300-02 writes every file under specsDir as machine-readable JSON` | Every artifact the build writes under specsDir parses as JSON |
-| FR-302-01 | `FR-302-01.*maps entity attributes.*JSON Schema properties` | Entity attributes become JSON Schema properties under specs/schemas/entities/ |
-| FR-302-02 | `FR-302-02.*reference resolution graph` | Reference resolution graph is written to specs/index.json |
-| FR-800-01 | `FR-800-01.*aggregated JSON` | Aggregated JSON for machine processing is written on every build |
+| BUILD-300-02 | `BUILD-300-02 writes every file under specsDir as machine-readable JSON` | Every artifact the build writes under specsDir parses as JSON |
+| BUILD-302-01 | `BUILD-302-01.*maps entity attributes.*JSON Schema properties` | Entity attributes become JSON Schema properties under specs/schemas/entities/ |
+| BUILD-302-02 | `BUILD-302-02.*reference resolution graph` | Reference resolution graph is written to specs/index.json |
+| EXPORT-800-01 | `EXPORT-800-01.*aggregated JSON` | Aggregated JSON for machine processing is written on every build |
 
 ---
 
@@ -776,13 +776,13 @@
 
 ### Verified Requirements
 
-- FR-104
+- COMMON-104
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-03 | `FR-104-03 runs the declared rules and reports the violated ones only` | Rules declared in the model definition run against the specs |
+| COMMON-104-03 | `COMMON-104-03 runs the declared rules and reports the violated ones only` | Rules declared in the model definition run against the specs |
 
 ---
 
@@ -795,13 +795,13 @@
 
 ### Verified Requirements
 
-- FR-602
+- CHECK-602
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-602-02 | `FR-602-02 scans only the OpenAPI source when the type is openapi` | The type argument narrows the scanned sources to that type |
+| CHECK-602-02 | `CHECK-602-02 scans only the OpenAPI source when the type is openapi` | The type argument narrows the scanned sources to that type |
 
 ---
 
@@ -814,27 +814,27 @@
 
 ### Verified Requirements
 
-- FR-1004
-- FR-1005
-- FR-1007
-- FR-1008
-- FR-1011
-- FR-1014
-- FR-1015
+- CHECK-1004
+- CHECK-1005
+- CHECK-1007
+- CHECK-1008
+- CHECK-1011
+- CHECK-1014
+- CHECK-1015
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1004-01 | `leaves the method check off unless the mapper opts in` | A mapper without a method declaration runs no method check |
-| FR-1005-01 | `leaves the parameter check off unless the mapper opts in` | A mapper without parameters runs no parameter check |
-| FR-1005-02 | `leaves the response property check off unless the mapper opts in` | A mapper without response properties runs no property check |
-| FR-1007-01 | `reports an error naming the missing OpenAPI file path` | A missing OpenAPI file is an error carrying the path |
-| FR-1008-01 | `reports an error for an unparseable OpenAPI file` | Malformed OpenAPI YAML is an error |
-| FR-1008-02 | `reports an error for an empty OpenAPI file` | An empty OpenAPI file is an error |
-| FR-1011-02 | `skips the column check when the table is missing` | A missing table suppresses per-column warnings |
-| FR-1014-01 | `reports an error naming the missing DDL file path` | A missing DDL file is an error carrying the path |
-| FR-1015-02 | `emits a warning when DDL parsing falls back to regex` | The regex fallback reports the degradation as a warning |
+| CHECK-1004-01 | `leaves the method check off unless the mapper opts in` | A mapper without a method declaration runs no method check |
+| CHECK-1005-01 | `leaves the parameter check off unless the mapper opts in` | A mapper without parameters runs no parameter check |
+| CHECK-1005-02 | `leaves the response property check off unless the mapper opts in` | A mapper without response properties runs no property check |
+| CHECK-1007-01 | `reports an error naming the missing OpenAPI file path` | A missing OpenAPI file is an error carrying the path |
+| CHECK-1008-01 | `reports an error for an unparseable OpenAPI file` | Malformed OpenAPI YAML is an error |
+| CHECK-1008-02 | `reports an error for an empty OpenAPI file` | An empty OpenAPI file is an error |
+| CHECK-1011-02 | `skips the column check when the table is missing` | A missing table suppresses per-column warnings |
+| CHECK-1014-01 | `reports an error naming the missing DDL file path` | A missing DDL file is an error carrying the path |
+| CHECK-1015-02 | `emits a warning when DDL parsing falls back to regex` | The regex fallback reports the degradation as a warning |
 
 ---
 
@@ -847,17 +847,17 @@
 
 ### Verified Requirements
 
-- FR-1003
-- FR-1010
-- FR-1013
+- CHECK-1003
+- CHECK-1010
+- CHECK-1013
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1003-01 | `FR-1003-01 warns about an operation absent from the OpenAPI document` | A spec ID missing from the OpenAPI document warns by default |
-| FR-1010-01 | `FR-1010-01, FR-1013-01 warns about a table absent from the DDL` | A spec-referenced table missing from the DDL warns by default |
-| FR-1013-01 | `FR-1010-01, FR-1013-01 warns about a table absent from the DDL` | The missing table is reported as a warning |
+| CHECK-1003-01 | `CHECK-1003-01 warns about an operation absent from the OpenAPI document` | A spec ID missing from the OpenAPI document warns by default |
+| CHECK-1010-01 | `CHECK-1010-01, CHECK-1013-01 warns about a table absent from the DDL` | A spec-referenced table missing from the DDL warns by default |
+| CHECK-1013-01 | `CHECK-1010-01, CHECK-1013-01 warns about a table absent from the DDL` | The missing table is reported as a warning |
 
 ---
 
@@ -870,25 +870,25 @@
 
 ### Verified Requirements
 
-- FR-101
-- FR-102
-- FR-401
-- FR-701
+- COMMON-101
+- COMMON-102
+- LINT-401
+- IMPACT-701
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-101-01 | `FR-101-01 reports an id that more than one element declares` | An id declared by more than one element is an error |
-| FR-101-03 | `FR-101-03 reports a relation whose target no model declares` | A relation target that resolves to nothing is an error |
-| FR-101-04 | `FR-101-04 names every reference location left behind by an id change` | Every location still pointing at a changed id is reported |
-| FR-102-01 | `FR-102-01 accepts REQ, HLD, LLD and OPS and orders them` | The phase vocabulary carries REQ, HLD, LLD and OPS in order |
-| FR-102-02 | `FR-102-02 keeps the phase set on a model definition and verifies the gate against it` | A model definition carries a phase and the gate is verified |
-| FR-102-03 | `FR-102-03 prohibits a TBD once the gate reaches its deadline phase` | A TBD is allowed before its deadline phase and prohibited at it |
-| FR-401-05 | `FR-401-05 reports every slot left unresolved at the specified phase` | Every TBD still unresolved at the specified phase is reported |
-| FR-401-06 | `FR-401-06 detects an element that takes part in no relation` | Orphan elements are detected |
-| FR-401-04 | `FR-401-04 reports a cycle through one-way relations and names its path` | Lint reports a cycle through one-way relations |
-| FR-701-05 | `FR-701-05 reports a relation whose source is not more concrete than its target` | Lint reports a relation the level constraint of its type does not allow |
+| COMMON-101-01 | `COMMON-101-01 reports an id that more than one element declares` | An id declared by more than one element is an error |
+| COMMON-101-03 | `COMMON-101-03 reports a relation whose target no model declares` | A relation target that resolves to nothing is an error |
+| COMMON-101-04 | `COMMON-101-04 names every reference location left behind by an id change` | Every location still pointing at a changed id is reported |
+| COMMON-102-01 | `COMMON-102-01 accepts REQ, HLD, LLD and OPS and orders them` | The phase vocabulary carries REQ, HLD, LLD and OPS in order |
+| COMMON-102-02 | `COMMON-102-02 keeps the phase set on a model definition and verifies the gate against it` | A model definition carries a phase and the gate is verified |
+| COMMON-102-03 | `COMMON-102-03 prohibits a TBD once the gate reaches its deadline phase` | A TBD is allowed before its deadline phase and prohibited at it |
+| LINT-401-05 | `LINT-401-05 reports every slot left unresolved at the specified phase` | Every TBD still unresolved at the specified phase is reported |
+| LINT-401-06 | `LINT-401-06 detects an element that takes part in no relation` | Orphan elements are detected |
+| LINT-401-04 | `LINT-401-04 reports a cycle through one-way relations and names its path` | Lint reports a cycle through one-way relations |
+| IMPACT-701-05 | `IMPACT-701-05 reports a relation whose source is not more concrete than its target` | Lint reports a relation the level constraint of its type does not allow |
 
 ---
 
@@ -901,13 +901,13 @@
 
 ### Verified Requirements
 
-- FR-107
+- COMMON-107
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-107-04 | `FR-107-04 finds the test files, checks spec ID references and parses results from the test file path` | Test file search, spec ID reference check and result parsing come from core |
+| COMMON-107-04 | `COMMON-107-04 finds the test files, checks spec ID references and parses results from the test file path` | Test file search, spec ID reference check and result parsing come from core |
 
 ---
 
@@ -920,15 +920,15 @@
 
 ### Verified Requirements
 
-- FR-200
+- MODEL-200
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-200-01 | `FR-200-01 provides a .* interface that targets its external SSOT` | APIRef, TableRef, IaCRef and BatchRef interfaces are provided |
-| FR-200-02 | `FR-200-02 carries the file path and the identifier of the referenced target` | A reference carries the path and identifier of its target |
-| FR-200-03 | `FR-200-03 associates a reference with a component and an entity` | A reference associates with related components and entities |
+| MODEL-200-01 | `MODEL-200-01 provides a .* interface that targets its external SSOT` | APIRef, TableRef, IaCRef and BatchRef interfaces are provided |
+| MODEL-200-02 | `MODEL-200-02 carries the file path and the identifier of the referenced target` | A reference carries the path and identifier of its target |
+| MODEL-200-03 | `MODEL-200-03 associates a reference with a component and an entity` | A reference associates with related components and entities |
 
 ---
 
@@ -941,15 +941,15 @@
 
 ### Verified Requirements
 
-- FR-600
-- FR-601
+- CHECK-600
+- CHECK-601
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-600-03 | `FR-600-03 fails the check when a non-functional constraint is not satisfied` | A violated guardrail fails the external SSOT check |
-| FR-601-03 | `FR-601-03 reports every declared constraint that the external object violates` | The constraint category reports every violated constraint |
+| CHECK-600-03 | `CHECK-600-03 fails the check when a non-functional constraint is not satisfied` | A violated guardrail fails the external SSOT check |
+| CHECK-601-03 | `CHECK-601-03 reports every declared constraint that the external object violates` | The constraint category reports every violated constraint |
 
 ---
 
@@ -962,13 +962,13 @@
 
 ### Verified Requirements
 
-- FR-201
+- MODEL-201
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-201-01 | `FR-201-01 resolves the external SSOT from the paths declared in the config` | External SSOT paths are read from the config |
+| MODEL-201-01 | `MODEL-201-01 resolves the external SSOT from the paths declared in the config` | External SSOT paths are read from the config |
 
 ---
 
@@ -981,17 +981,17 @@
 
 ### Verified Requirements
 
-- FR-605
-- FR-1017
+- CHECK-605
+- CHECK-1017
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-605-02 | `FR-605-02 the registered models declare the verification logic themselves` | The registered models carry the verification logic in their own definitions |
-| FR-605-03 | `FR-605-03 check reports exactly what the declared checkers report` | The check command reports only what the model-declared checkers produce |
-| FR-1017-01 | `FR-1017-01 uses the path each spec configures` | A configured source path is the path the checker resolves |
-| FR-1017-02 | `FR-1017-02 falls back to a hardcoded default when the spec configures no path` | Without a configured path the checker uses its hardcoded default |
+| CHECK-605-02 | `CHECK-605-02 the registered models declare the verification logic themselves` | The registered models carry the verification logic in their own definitions |
+| CHECK-605-03 | `CHECK-605-03 check reports exactly what the declared checkers report` | The check command reports only what the model-declared checkers produce |
+| CHECK-1017-01 | `CHECK-1017-01 uses the path each spec configures` | A configured source path is the path the checker resolves |
+| CHECK-1017-02 | `CHECK-1017-02 falls back to a hardcoded default when the spec configures no path` | Without a configured path the checker uses its hardcoded default |
 
 ---
 
@@ -1004,22 +1004,22 @@
 
 ### Verified Requirements
 
-- NFR-012
-- NFR-013
-- NFR-014
+- TESTABILITY-012
+- TESTABILITY-013
+- TESTABILITY-014
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| NFR-012-01 | `NFR-012-01 each CLI command the requirement names has a test file in test/cli/` | Every scoped CLI command has a test file under test/cli/ |
-| NFR-012-02 | `NFR-012-02 describe/it names in test/cli/ mention the requirements the TestRef declares` | CLI test suites name the requirements their TestRef declares |
-| NFR-012-03 | `NFR-012-03 statement coverage of the CLI command modules reaches the required percentage` | Measured statement coverage of the CLI command modules meets the threshold |
-| NFR-013-01 | `NFR-013-01 every test file in test/cli/ is declared by a TestRef` | No CLI test file is left undeclared in design/test-refs.yaml |
-| NFR-013-02 | `NFR-013-02 TestRefs link to command IDs via implementsCommand` | TestRef linkage to command IDs resolves and covers every commands test file |
-| NFR-013-03 | `NFR-013-03 the declared TestRef check succeeds for every TestRef` | The TestRef checker reports no error for any declared TestRef |
-| NFR-014-01 | `NFR-014-01 every command definition matches the contract and the generated program` | Command definitions agree with cli-contract.yaml and the generated program |
-| NFR-013-04 | `NFR-013-04 every acceptance criterion the coverage checker targets is covered` | The coverage checker reports full coverage of the criteria it targets |
+| TESTABILITY-012-01 | `TESTABILITY-012-01 each CLI command the requirement names has a test file in test/cli/` | Every scoped CLI command has a test file under test/cli/ |
+| TESTABILITY-012-02 | `TESTABILITY-012-02 describe/it names in test/cli/ mention the requirements the TestRef declares` | CLI test suites name the requirements their TestRef declares |
+| TESTABILITY-012-03 | `TESTABILITY-012-03 statement coverage of the CLI command modules reaches the required percentage` | Measured statement coverage of the CLI command modules meets the threshold |
+| TESTABILITY-013-01 | `TESTABILITY-013-01 every test file in test/cli/ is declared by a TestRef` | No CLI test file is left undeclared in design/test-refs.yaml |
+| TESTABILITY-013-02 | `TESTABILITY-013-02 TestRefs link to command IDs via implementsCommand` | TestRef linkage to command IDs resolves and covers every commands test file |
+| TESTABILITY-013-03 | `TESTABILITY-013-03 the declared TestRef check succeeds for every TestRef` | The TestRef checker reports no error for any declared TestRef |
+| TESTABILITY-014-01 | `TESTABILITY-014-01 every command definition matches the contract and the generated program` | Command definitions agree with cli-contract.yaml and the generated program |
+| TESTABILITY-013-04 | `TESTABILITY-013-04 every acceptance criterion the coverage checker targets is covered` | The coverage checker reports full coverage of the criteria it targets |
 
 ---
 
@@ -1032,25 +1032,25 @@
 
 ### Verified Requirements
 
-- FR-605
-- NFR-008
-- NFR-015
-- NFR-002
-- NFR-003
+- CHECK-605
+- COMPATIBILITY-008
+- TESTABILITY-015
+- PORTABILITY-002
+- PORTABILITY-003
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-605-04 | `FR-605-04 no speckeeper source file references the retired checker directory` | No source file mentions the retired checker directory |
-| FR-605-05 | `FR-605-05 the checker template directory is removed and the core DSL holds the logic` | The checker template directory is gone and the core DSL directory exists |
-| NFR-008-01 | `NFR-008-01 the project compiles on the required TypeScript version` | The installed compiler meets the required version and the project compiles |
-| NFR-008-02 | `NFR-008-02 the compilation the check runs is a strict-mode compilation` | The compiler settings the check uses enable strict mode |
-| NFR-015-01 | `NFR-015-01 every test file on disk is collected by exactly one configured suite` | No existing test file drops out of the configured suites |
-| NFR-002-01 | `NFR-002 covers each declared Node.js line, and each one satisfies engines` | The matrix covers the declared Node.js line |
-| NFR-002-02 | `NFR-002 covers each declared Node.js line, and each one satisfies engines` | The matrix covers the declared Node.js line |
-| NFR-003-01 | `NFR-003 covers each declared operating system` | The matrix covers the declared operating system |
-| NFR-003-02 | `NFR-003 covers each declared operating system` | The matrix covers the declared operating system |
+| CHECK-605-04 | `CHECK-605-04 no speckeeper source file references the retired checker directory` | No source file mentions the retired checker directory |
+| CHECK-605-05 | `CHECK-605-05 the checker template directory is removed and the core DSL holds the logic` | The checker template directory is gone and the core DSL directory exists |
+| COMPATIBILITY-008-01 | `COMPATIBILITY-008-01 the project compiles on the required TypeScript version` | The installed compiler meets the required version and the project compiles |
+| COMPATIBILITY-008-02 | `COMPATIBILITY-008-02 the compilation the check runs is a strict-mode compilation` | The compiler settings the check uses enable strict mode |
+| TESTABILITY-015-01 | `TESTABILITY-015-01 every test file on disk is collected by exactly one configured suite` | No existing test file drops out of the configured suites |
+| PORTABILITY-002-01 | `PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines` | The matrix covers the declared Node.js line |
+| PORTABILITY-002-02 | `PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines` | The matrix covers the declared Node.js line |
+| PORTABILITY-003-01 | `PORTABILITY-003 covers each declared operating system` | The matrix covers the declared operating system |
+| PORTABILITY-003-02 | `PORTABILITY-003 covers each declared operating system` | The matrix covers the declared operating system |
 
 ---
 
@@ -1063,8 +1063,8 @@
 
 ### Verified Requirements
 
-- FR-701
-- FR-800
+- IMPACT-701
+- EXPORT-800
 
 ### Implemented Command
 
@@ -1081,13 +1081,13 @@
 
 ### Verified Requirements
 
-- FR-500
+- DRIFT-500
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-500-01 | `FR-500-01 detects a hand-edited entity JSON Schema under specs/` | A hand-edited machine-readable artifact is detected as drift |
+| DRIFT-500-01 | `DRIFT-500-01 detects a hand-edited entity JSON Schema under specs/` | A hand-edited machine-readable artifact is detected as drift |
 
 ---
 
@@ -1100,28 +1100,28 @@
 
 ### Verified Requirements
 
-- FR-1100
-- FR-1101
-- FR-1102
-- FR-1103
-- FR-1211
+- LLM-1100
+- LLM-1101
+- LLM-1102
+- LLM-1103
+- LLM-1211
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1100-01 | `FR-1100-01 builds the prompt from every registered spec` | The prompt carries every registered spec |
-| FR-1100-03 | `FR-1100-03 audit-requirements --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
-| FR-1100-05 | `FR-1100-05 renders a distinct report for each --report-format value` | Each report format renders its own output |
-| FR-1101-01 | `FR-1101-01 analyses every declared spec and lists the relations already present` | Trace link analysis spans every declared spec |
-| FR-1101-02 | `FR-1101-02 requires source, target, relation type and confidence on every proposed link` | The proposed link schema requires the four fields |
-| FR-1101-03 | `FR-1101-03 propose-trace-links --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
-| FR-1102-02 | `FR-1102-02 reports an explanation that has no findings, and shows the explanation` | The text report carries the explanation, with or without findings |
-| FR-1102-03 | `FR-1102-03 explain-impact --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
-| FR-1211-01 | `FR-1211-01 audit-requirements executes its task through @aaac/runtime executeTask` | The LLM command runs on @aaac/runtime executeTask |
-| FR-1211-01 | `FR-1211-01 --log-file reaches the runtime from the command line` | The progress log option reaches the runtime |
-| FR-1103-01 | `FR-1103-01 narrows the prompt to the specs named on the command line` | Only the named specs reach the prompt |
-| FR-1103-03 | `FR-1103-03 propose-acceptance-criteria --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
+| LLM-1100-01 | `LLM-1100-01 builds the prompt from every registered spec` | The prompt carries every registered spec |
+| LLM-1100-03 | `LLM-1100-03 audit-requirements --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
+| LLM-1100-05 | `LLM-1100-05 renders a distinct report for each --report-format value` | Each report format renders its own output |
+| LLM-1101-01 | `LLM-1101-01 analyses every declared spec and lists the relations already present` | Trace link analysis spans every declared spec |
+| LLM-1101-02 | `LLM-1101-02 requires source, target, relation type and confidence on every proposed link` | The proposed link schema requires the four fields |
+| LLM-1101-03 | `LLM-1101-03 propose-trace-links --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
+| LLM-1102-02 | `LLM-1102-02 reports an explanation that has no findings, and shows the explanation` | The text report carries the explanation, with or without findings |
+| LLM-1102-03 | `LLM-1102-03 explain-impact --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
+| LLM-1211-01 | `LLM-1211-01 audit-requirements executes its task through @aaac/runtime executeTask` | The LLM command runs on @aaac/runtime executeTask |
+| LLM-1211-01 | `LLM-1211-01 --log-file reaches the runtime from the command line` | The progress log option reaches the runtime |
+| LLM-1103-01 | `LLM-1103-01 narrows the prompt to the specs named on the command line` | Only the named specs reach the prompt |
+| LLM-1103-03 | `LLM-1103-03 propose-acceptance-criteria --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
 
 ---
 
@@ -1134,15 +1134,15 @@
 
 ### Verified Requirements
 
-- NFR-001
+- PERFORMANCE-001
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| NFR-001-01 | `NFR-001-01 runs lint, build and drift within the budget at the declared requirement scale` | lint, build and drift stay within the declared budget |
-| NFR-001-02 | `NFR-001-02 runs check within the budget at the declared file scale` | check stays within the declared budget at the file scale |
-| NFR-001-03 | `NFR-001-03 builds within the budget from an empty output directory` | A cold build stays within the declared budget |
+| PERFORMANCE-001-01 | `PERFORMANCE-001-01 runs lint, build and drift within the budget at the declared requirement scale` | lint, build and drift stay within the declared budget |
+| PERFORMANCE-001-02 | `PERFORMANCE-001-02 runs check within the budget at the declared file scale` | check stays within the declared budget at the file scale |
+| PERFORMANCE-001-03 | `PERFORMANCE-001-03 builds within the budget from an empty output directory` | A cold build stays within the declared budget |
 
 ---
 
@@ -1155,21 +1155,21 @@
 
 ### Verified Requirements
 
-- FR-1213
-- FR-1200
-- FR-1201
-- FR-1202
-- FR-1203
-- FR-1204
-- FR-1205
-- FR-1206
-- FR-1207
-- FR-1208
-- FR-1209
-- FR-1210
-- FR-1212
-- NFR-016
-- NFR-017
+- REVIEW-1213
+- REVIEW-1200
+- REVIEW-1201
+- REVIEW-1202
+- REVIEW-1203
+- REVIEW-1204
+- REVIEW-1205
+- REVIEW-1206
+- REVIEW-1207
+- REVIEW-1208
+- REVIEW-1209
+- REVIEW-1210
+- REVIEW-1212
+- RELIABILITY-016
+- RELIABILITY-017
 
 ### Implemented Command
 
@@ -1179,68 +1179,68 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1210-01 | `FR-1210-01 writes and reads an absolute --emit directory where it points, not under the project` | writes and reads an absolute --emit directory where it points, not under the project |
-| FR-1210-01 | `FR-1210-01 reads a relative ingest directory from the project root, as --emit writes it` | reads a relative ingest directory from the project root, as --emit writes it |
-| FR-1203-04 | `FR-1203-04 records the cached input too, and --dry-run estimates from the whole usage` | records the cached input too, and --dry-run estimates from the whole usage |
-| FR-1206-02 | `FR-1206-02 estimates a check without records from the text, counting a non-ASCII character as a token, and says so` | estimates a check without records from the text, counting a non-ASCII character as a token, and says so |
-| FR-1204-04 | `FR-1204-04 finds an expired login before judging, says how to log in again, and skips` | finds an expired login before judging, says how to log in again, and skips |
-| FR-1204-04 | `FR-1204-04 tells how to log in again when the login is rejected while judging` | tells how to log in again when the login is rejected while judging |
-| FR-1203-05 | `FR-1203-05 stops a judge that does not answer within the limit, keeps the records written, and exits 12` | stops a judge that does not answer within the limit, keeps the records written, and exits 12 |
-| FR-1203-05 | `FR-1203-05 stops before judging when the judge does not answer the check call` | stops before judging when the judge does not answer the check call |
-| FR-1203-05 | `FR-1203-05 rejects a time limit that is not a positive number` | rejects a time limit that is not a positive number |
-| FR-1203-06 | `FR-1203-06 stops before judging when Node runs as x64 on Apple silicon, and says how to fix it` | stops before judging when Node runs as x64 on Apple silicon, and says how to fix it |
-| FR-1203-07 | `FR-1203-07 runs the configured Claude Code executable, also on Apple silicon with an x64 Node` | runs the configured Claude Code executable, also on Apple silicon with an x64 Node |
-| FR-1213-01 | `FR-1213-01 lists the rules in the packet and makes the record stale when a rule changes` | lists the rules in the packet and makes the record stale when a rule changes |
-| FR-1213-01 | `FR-1213-01 rejects empty rules, a malformed rule and a code declared twice` | rejects empty rules, a malformed rule and a code declared twice |
-| FR-1213-02 | `FR-1213-02 treats a code that is not a declared rule as a schema mismatch` | treats a code that is not a declared rule as a schema mismatch |
-| FR-1213-03 | `FR-1213-03 records the severity of the rule, not one the judge gives` | records the severity of the rule, not one the judge gives |
-| FR-1213-03 | `FR-1213-03 an ingested result takes its severity from the rule as well` | an ingested result takes its severity from the rule as well |
-| FR-1213-04 | `FR-1213-04 a check without rules lets the judge choose the code and the severity` | a check without rules lets the judge choose the code and the severity |
-| FR-1203-04 | `FR-1203-04 records no usage when the runtime reports none` | records no usage when the runtime reports none |
-| FR-1203-03 | `FR-1203-03 starts no verifier call once the adapter call of another target failed` | starts no verifier call once the adapter call of another target failed |
-| FR-1206-02 | `FR-1206-02 lists the skipped targets with their reasons and averages recorded usage over every record of the check` | lists the skipped targets with their reasons and averages recorded usage over every record of the check |
-| FR-1206-02 | `FR-1206-02 names the relation the context followed to a changed spec, not one the context leaves out` | names the relation the context followed to a changed spec, not one the context leaves out |
-| FR-1207-01 | `FR-1207-01 decides the verifier false positive again on the next judgment` | decides the verifier false positive again on the next judgment |
-| FR-1212-02 | `FR-1212-02 hands review rebaseline and review ingest the options written after them` | hands review rebaseline and review ingest the options written after them |
-| FR-1200-01 | `FR-1200-01 plans checks declared in config review\.checks and in a model\\` | plans checks declared in config review.checks and in a model\ |
-| FR-1200-02 | `FR-1200-02 defaults a model check to one target per spec, and a select\(\) target may span several specs` | defaults a model check to one target per spec, and a select() target may span several specs |
-| FR-1200-02 | `FR-1200-02 rejects a config check without select\(\) and a target naming an unknown spec` | rejects a config check without select() and a target naming an unknown spec |
-| FR-1200-03 | `FR-1200-03 lets defineReviewOutput add only extra fields, and records them under extra` | lets defineReviewOutput add only extra fields, and records them under extra |
-| FR-1201-01 | `FR-1201-01 accepts an async provider and hashes the files it reports` | accepts an async provider and hashes the files it reports |
-| FR-1201-02 | `FR-1201-02 the relations provider follows the impact traversal with depth, relation types and an edge filter, in a stable order` | the relations provider follows the impact traversal with depth, relation types and an edge filter, in a stable order |
-| FR-1202-01 | `FR-1202-01 NFR-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is` | the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is |
-| NFR-017-01 | `FR-1202-01 NFR-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is` | the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is |
-| FR-1202-02 | `FR-1202-02 --show-packet prints the packet without calling the LLM` | --show-packet prints the packet without calling the LLM |
-| FR-1202-03 | `FR-1202-03 records the judge signature apart from the packet hash, which does not depend on the model` | records the judge signature apart from the packet hash, which does not depend on the model |
-| FR-1203-01 | `FR-1203-01 creates each adapter without tools and with an empty temporary working directory` | creates each adapter without tools and with an empty temporary working directory |
-| FR-1203-02 | `FR-1203-02 corrects a malformed answer once, and reports a target whose answer stays malformed` | corrects a malformed answer once, and reports a target whose answer stays malformed |
-| FR-1203-03 | `FR-1203-03 stops starting calls after an adapter error and keeps the records already written` | stops starting calls after an adapter error and keeps the records already written |
-| FR-1203-04 | `FR-1203-04 stores the token usage the runtime reports` | stores the token usage the runtime reports |
-| FR-1204-01 | `FR-1204-01 skips with exit 0 and touches no record when CI has no credentials` | skips with exit 0 and touches no record when CI has no credentials |
-| FR-1204-02 | `FR-1204-02 --require-judge turns an unavailable judge into exit 14` | --require-judge turns an unavailable judge into exit 14 |
-| FR-1204-03 | `FR-1204-03 refuses API-key billing with exit 13 when allowApiKey is false, unless --allow-api-key is given` | refuses API-key billing with exit 13 when allowApiKey is false, unless --allow-api-key is given |
-| FR-1205-01 | `FR-1205-01 accepts the lint severities and rejects any other` | accepts the lint severities and rejects any other |
-| FR-1205-02 | `FR-1205-02 treats an unknown spec ID or field path in subject or evidence as a schema mismatch` | treats an unknown spec ID or field path in subject or evidence as a schema mismatch |
-| FR-1205-03 | `FR-1205-03 accepts a quote found in the context after collapsing whitespace, and rejects one that is not there` | accepts a quote found in the context after collapsing whitespace, and rejects one that is not there |
-| FR-1206-01 | `FR-1206-01 skips an unchanged target without calling the LLM` | skips an unchanged target without calling the LLM |
-| FR-1206-02 | `FR-1206-02 --dry-run gives the changed inputs with the relation path, and estimates tokens from recorded usage` | --dry-run gives the changed inputs with the relation path, and estimates tokens from recorded usage |
-| FR-1206-03 | `FR-1206-03 --max-targets splits a run in a stable order without judging a target twice` | --max-targets splits a run in a stable order without judging a target twice |
-| FR-1207-01 | `FR-1207-01 keeps a false positive with its text, status and the verifier rationale` | keeps a false positive with its text, status and the verifier rationale |
-| FR-1208-01 | `FR-1208-01 writes records with a fixed key order and sorted lists` | writes records with a fixed key order and sorted lists |
-| FR-1208-02 | `FR-1208-02 makes the fingerprint from check, target, code, subject or quote, and sorted evidence, never the message` | makes the fingerprint from check, target, code, subject or quote, and sorted evidence, never the message |
-| FR-1208-03 | `FR-1208-03 a dismissed finding needs a statusNote` | a dismissed finding needs a statusNote |
-| FR-1208-04 | `FR-1208-04 stores per-input hashes for the prompt, the schema, each spec and each file` | stores per-input hashes for the prompt, the schema, each spec and each file |
-| FR-1208-05 | `FR-1208-05 carries a status over only for a one-to-one fingerprint match` | carries a status over only for a one-to-one fingerprint match |
-| FR-1208-05 | `FR-1208-05 keeps a person\\` | keeps a person\ |
-| FR-1209-01 | `FR-1209-01 NFR-016-01 evaluates missing, stale and open-finding records with no credential and no LLM` | evaluates missing, stale and open-finding records with no credential and no LLM |
-| NFR-016-01 | `FR-1209-01 NFR-016-01 evaluates missing, stale and open-finding records with no credential and no LLM` | evaluates missing, stale and open-finding records with no credential and no LLM |
-| FR-1209-02 | `FR-1209-02 lets the gate severities be error, warning or off` | lets the gate severities be error, warning or off |
-| FR-1209-03 | `FR-1209-03 warns on records whose check or target is gone, and review --prune removes them` | warns on records whose check or target is gone, and review --prune removes them |
-| FR-1209-04 | `FR-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn` | judgeChange ignore, warning and stale treat a record judged by another model in turn |
-| FR-1209-01 | `FR-1209-01 lists the review rule IDs among the common lint items` | lists the review rule IDs among the common lint items |
-| FR-1210-01 | `FR-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current` | records a result for the current packet and rejects one whose packet hash is no longer current |
-| FR-1212-01 | `FR-1212-01 replaces the hashes, keeps the findings, and records the change without a personal identity` | replaces the hashes, keeps the findings, and records the change without a personal identity |
-| FR-1212-02 | `FR-1212-02 needs --reason and leaves targets without a record alone` | needs --reason and leaves targets without a record alone |
+| REVIEW-1210-01 | `REVIEW-1210-01 writes and reads an absolute --emit directory where it points, not under the project` | writes and reads an absolute --emit directory where it points, not under the project |
+| REVIEW-1210-01 | `REVIEW-1210-01 reads a relative ingest directory from the project root, as --emit writes it` | reads a relative ingest directory from the project root, as --emit writes it |
+| REVIEW-1203-04 | `REVIEW-1203-04 records the cached input too, and --dry-run estimates from the whole usage` | records the cached input too, and --dry-run estimates from the whole usage |
+| REVIEW-1206-02 | `REVIEW-1206-02 estimates a check without records from the text, counting a non-ASCII character as a token, and says so` | estimates a check without records from the text, counting a non-ASCII character as a token, and says so |
+| REVIEW-1204-04 | `REVIEW-1204-04 finds an expired login before judging, says how to log in again, and skips` | finds an expired login before judging, says how to log in again, and skips |
+| REVIEW-1204-04 | `REVIEW-1204-04 tells how to log in again when the login is rejected while judging` | tells how to log in again when the login is rejected while judging |
+| REVIEW-1203-05 | `REVIEW-1203-05 stops a judge that does not answer within the limit, keeps the records written, and exits 12` | stops a judge that does not answer within the limit, keeps the records written, and exits 12 |
+| REVIEW-1203-05 | `REVIEW-1203-05 stops before judging when the judge does not answer the check call` | stops before judging when the judge does not answer the check call |
+| REVIEW-1203-05 | `REVIEW-1203-05 rejects a time limit that is not a positive number` | rejects a time limit that is not a positive number |
+| REVIEW-1203-06 | `REVIEW-1203-06 stops before judging when Node runs as x64 on Apple silicon, and says how to fix it` | stops before judging when Node runs as x64 on Apple silicon, and says how to fix it |
+| REVIEW-1203-07 | `REVIEW-1203-07 runs the configured Claude Code executable, also on Apple silicon with an x64 Node` | runs the configured Claude Code executable, also on Apple silicon with an x64 Node |
+| REVIEW-1213-01 | `REVIEW-1213-01 lists the rules in the packet and makes the record stale when a rule changes` | lists the rules in the packet and makes the record stale when a rule changes |
+| REVIEW-1213-01 | `REVIEW-1213-01 rejects empty rules, a malformed rule and a code declared twice` | rejects empty rules, a malformed rule and a code declared twice |
+| REVIEW-1213-02 | `REVIEW-1213-02 treats a code that is not a declared rule as a schema mismatch` | treats a code that is not a declared rule as a schema mismatch |
+| REVIEW-1213-03 | `REVIEW-1213-03 records the severity of the rule, not one the judge gives` | records the severity of the rule, not one the judge gives |
+| REVIEW-1213-03 | `REVIEW-1213-03 an ingested result takes its severity from the rule as well` | an ingested result takes its severity from the rule as well |
+| REVIEW-1213-04 | `REVIEW-1213-04 a check without rules lets the judge choose the code and the severity` | a check without rules lets the judge choose the code and the severity |
+| REVIEW-1203-04 | `REVIEW-1203-04 records no usage when the runtime reports none` | records no usage when the runtime reports none |
+| REVIEW-1203-03 | `REVIEW-1203-03 starts no verifier call once the adapter call of another target failed` | starts no verifier call once the adapter call of another target failed |
+| REVIEW-1206-02 | `REVIEW-1206-02 lists the skipped targets with their reasons and averages recorded usage over every record of the check` | lists the skipped targets with their reasons and averages recorded usage over every record of the check |
+| REVIEW-1206-02 | `REVIEW-1206-02 names the relation the context followed to a changed spec, not one the context leaves out` | names the relation the context followed to a changed spec, not one the context leaves out |
+| REVIEW-1207-01 | `REVIEW-1207-01 decides the verifier false positive again on the next judgment` | decides the verifier false positive again on the next judgment |
+| REVIEW-1212-02 | `REVIEW-1212-02 hands review rebaseline and review ingest the options written after them` | hands review rebaseline and review ingest the options written after them |
+| REVIEW-1200-01 | `REVIEW-1200-01 plans checks declared in config review\.checks and in a model\\` | plans checks declared in config review.checks and in a model\ |
+| REVIEW-1200-02 | `REVIEW-1200-02 defaults a model check to one target per spec, and a select\(\) target may span several specs` | defaults a model check to one target per spec, and a select() target may span several specs |
+| REVIEW-1200-02 | `REVIEW-1200-02 rejects a config check without select\(\) and a target naming an unknown spec` | rejects a config check without select() and a target naming an unknown spec |
+| REVIEW-1200-03 | `REVIEW-1200-03 lets defineReviewOutput add only extra fields, and records them under extra` | lets defineReviewOutput add only extra fields, and records them under extra |
+| REVIEW-1201-01 | `REVIEW-1201-01 accepts an async provider and hashes the files it reports` | accepts an async provider and hashes the files it reports |
+| REVIEW-1201-02 | `REVIEW-1201-02 the relations provider follows the impact traversal with depth, relation types and an edge filter, in a stable order` | the relations provider follows the impact traversal with depth, relation types and an edge filter, in a stable order |
+| REVIEW-1202-01 | `REVIEW-1202-01 RELIABILITY-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is` | the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is |
+| RELIABILITY-017-01 | `REVIEW-1202-01 RELIABILITY-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is` | the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is |
+| REVIEW-1202-02 | `REVIEW-1202-02 --show-packet prints the packet without calling the LLM` | --show-packet prints the packet without calling the LLM |
+| REVIEW-1202-03 | `REVIEW-1202-03 records the judge signature apart from the packet hash, which does not depend on the model` | records the judge signature apart from the packet hash, which does not depend on the model |
+| REVIEW-1203-01 | `REVIEW-1203-01 creates each adapter without tools and with an empty temporary working directory` | creates each adapter without tools and with an empty temporary working directory |
+| REVIEW-1203-02 | `REVIEW-1203-02 corrects a malformed answer once, and reports a target whose answer stays malformed` | corrects a malformed answer once, and reports a target whose answer stays malformed |
+| REVIEW-1203-03 | `REVIEW-1203-03 stops starting calls after an adapter error and keeps the records already written` | stops starting calls after an adapter error and keeps the records already written |
+| REVIEW-1203-04 | `REVIEW-1203-04 stores the token usage the runtime reports` | stores the token usage the runtime reports |
+| REVIEW-1204-01 | `REVIEW-1204-01 skips with exit 0 and touches no record when CI has no credentials` | skips with exit 0 and touches no record when CI has no credentials |
+| REVIEW-1204-02 | `REVIEW-1204-02 --require-judge turns an unavailable judge into exit 14` | --require-judge turns an unavailable judge into exit 14 |
+| REVIEW-1204-03 | `REVIEW-1204-03 refuses API-key billing with exit 13 when allowApiKey is false, unless --allow-api-key is given` | refuses API-key billing with exit 13 when allowApiKey is false, unless --allow-api-key is given |
+| REVIEW-1205-01 | `REVIEW-1205-01 accepts the lint severities and rejects any other` | accepts the lint severities and rejects any other |
+| REVIEW-1205-02 | `REVIEW-1205-02 treats an unknown spec ID or field path in subject or evidence as a schema mismatch` | treats an unknown spec ID or field path in subject or evidence as a schema mismatch |
+| REVIEW-1205-03 | `REVIEW-1205-03 accepts a quote found in the context after collapsing whitespace, and rejects one that is not there` | accepts a quote found in the context after collapsing whitespace, and rejects one that is not there |
+| REVIEW-1206-01 | `REVIEW-1206-01 skips an unchanged target without calling the LLM` | skips an unchanged target without calling the LLM |
+| REVIEW-1206-02 | `REVIEW-1206-02 --dry-run gives the changed inputs with the relation path, and estimates tokens from recorded usage` | --dry-run gives the changed inputs with the relation path, and estimates tokens from recorded usage |
+| REVIEW-1206-03 | `REVIEW-1206-03 --max-targets splits a run in a stable order without judging a target twice` | --max-targets splits a run in a stable order without judging a target twice |
+| REVIEW-1207-01 | `REVIEW-1207-01 keeps a false positive with its text, status and the verifier rationale` | keeps a false positive with its text, status and the verifier rationale |
+| REVIEW-1208-01 | `REVIEW-1208-01 writes records with a fixed key order and sorted lists` | writes records with a fixed key order and sorted lists |
+| REVIEW-1208-02 | `REVIEW-1208-02 makes the fingerprint from check, target, code, subject or quote, and sorted evidence, never the message` | makes the fingerprint from check, target, code, subject or quote, and sorted evidence, never the message |
+| REVIEW-1208-03 | `REVIEW-1208-03 a dismissed finding needs a statusNote` | a dismissed finding needs a statusNote |
+| REVIEW-1208-04 | `REVIEW-1208-04 stores per-input hashes for the prompt, the schema, each spec and each file` | stores per-input hashes for the prompt, the schema, each spec and each file |
+| REVIEW-1208-05 | `REVIEW-1208-05 carries a status over only for a one-to-one fingerprint match` | carries a status over only for a one-to-one fingerprint match |
+| REVIEW-1208-05 | `REVIEW-1208-05 keeps a person\\` | keeps a person\ |
+| REVIEW-1209-01 | `REVIEW-1209-01 RELIABILITY-016-01 evaluates missing, stale and open-finding records with no credential and no LLM` | evaluates missing, stale and open-finding records with no credential and no LLM |
+| RELIABILITY-016-01 | `REVIEW-1209-01 RELIABILITY-016-01 evaluates missing, stale and open-finding records with no credential and no LLM` | evaluates missing, stale and open-finding records with no credential and no LLM |
+| REVIEW-1209-02 | `REVIEW-1209-02 lets the gate severities be error, warning or off` | lets the gate severities be error, warning or off |
+| REVIEW-1209-03 | `REVIEW-1209-03 warns on records whose check or target is gone, and review --prune removes them` | warns on records whose check or target is gone, and review --prune removes them |
+| REVIEW-1209-04 | `REVIEW-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn` | judgeChange ignore, warning and stale treat a record judged by another model in turn |
+| REVIEW-1209-01 | `REVIEW-1209-01 lists the review rule IDs among the common lint items` | lists the review rule IDs among the common lint items |
+| REVIEW-1210-01 | `REVIEW-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current` | records a result for the current packet and rejects one whose packet hash is no longer current |
+| REVIEW-1212-01 | `REVIEW-1212-01 replaces the hashes, keeps the findings, and records the change without a personal identity` | replaces the hashes, keeps the findings, and records the change without a personal identity |
+| REVIEW-1212-02 | `REVIEW-1212-02 needs --reason and leaves targets without a record alone` | needs --reason and leaves targets without a record alone |
 
 ---
 
@@ -1253,14 +1253,14 @@
 
 ### Verified Requirements
 
-- NFR-014
+- TESTABILITY-014
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| NFR-014-02 | `NFR-014-02 .* rejects a value it does not declare with the input-error exit` | Every value the contract restricts is rejected outside its declaration |
-| NFR-014-02 | `NFR-014-02 .* ends with (exit 1|the input-error exit 2)` | The CLI ends an undeclared value with the contract's input-error exit |
+| TESTABILITY-014-02 | `TESTABILITY-014-02 .* rejects a value it does not declare with the input-error exit` | Every value the contract restricts is rejected outside its declaration |
+| TESTABILITY-014-02 | `TESTABILITY-014-02 .* ends with (exit 1|the input-error exit 2)` | The CLI ends an undeclared value with the contract's input-error exit |
 
 ---
 
@@ -1273,14 +1273,14 @@
 
 ### Verified Requirements
 
-- FR-1300
+- SSOT-1300
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-1300-01 | `FR-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts` | Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command |
-| FR-1300-02 | `FR-1300-02 each export is the one of ssot-contracts` | speckeeper/ssot exports the functions, sources and ResolveError of the engine |
+| SSOT-1300-01 | `SSOT-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts` | Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command |
+| SSOT-1300-02 | `SSOT-1300-02 each export is the one of ssot-contracts` | speckeeper/ssot exports the functions, sources and ResolveError of the engine |
 
 ---
 
@@ -1293,24 +1293,24 @@
 
 ### Verified Requirements
 
-- FR-104
-- FR-400
-- FR-602
-- FR-604
-- FR-1004
-- FR-1005
+- COMMON-104
+- LINT-400
+- CHECK-602
+- CHECK-604
+- CHECK-1004
+- CHECK-1005
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| FR-104-02 | `FR-104-02 reports a violation as an error` | lint validates TypeScript specs against the model schema |
-| FR-400-01 | `FR-400-01 lint says so on stderr` | lint notes registered models without any spec |
-| FR-602-01 | `FR-602-01 check still scans the sources` | check scans the sources without any spec |
-| FR-604-01 | `FR-604-01 fails a threshold of 100` | The coverage threshold is compared with the unrounded rate |
-| FR-1004-02 | `FR-1004-02 warns when the path has another method only` | Method mismatch of a match without an operation |
-| FR-1005-01 | `FR-1005-01 does nothing for a mapping with no method` | A mapping that opts into no check evaluates nothing |
-| FR-1005-02 | `FR-1005-02 validates the operation the mapping names` | Response property check of a match without an operation |
+| COMMON-104-02 | `COMMON-104-02 reports a violation as an error` | lint validates TypeScript specs against the model schema |
+| LINT-400-01 | `LINT-400-01 lint says so on stderr` | lint notes registered models without any spec |
+| CHECK-602-01 | `CHECK-602-01 check still scans the sources` | check scans the sources without any spec |
+| CHECK-604-01 | `CHECK-604-01 fails a threshold of 100` | The coverage threshold is compared with the unrounded rate |
+| CHECK-1004-02 | `CHECK-1004-02 warns when the path has another method only` | Method mismatch of a match without an operation |
+| CHECK-1005-01 | `CHECK-1005-01 does nothing for a mapping with no method` | A mapping that opts into no check evaluates nothing |
+| CHECK-1005-02 | `CHECK-1005-02 validates the operation the mapping names` | Response property check of a match without an operation |
 
 ---
 
@@ -1323,7 +1323,7 @@
 
 ### Verified Requirements
 
-- FR-602
+- CHECK-602
 
 ---
 
@@ -1336,6 +1336,6 @@
 
 ### Verified Requirements
 
-- FR-1300
+- SSOT-1300
 
 ---

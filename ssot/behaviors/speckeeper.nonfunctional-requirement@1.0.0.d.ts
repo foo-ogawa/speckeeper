@@ -21,6 +21,33 @@ export interface Verdict {
   valid: boolean;
   reason: string;
 }
+export interface DesignItem {
+  id: string;
+  title: string;
+  statement: string;
+  appliesTo: { languages: string[]; dialects?: string[]; };
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  rationale?: string;
+  dependsOnTargets?: string[];
+  derivedFrom: string;
+  satisfiesTargets?: string[];
+  basis?: { kind: string; ref?: string; note: string; }[];
+  visibility?: string;
+  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  [key: string]: WireValue | undefined;
+}
+export interface Explanation {
+  id: string;
+  title: string;
+  statement?: string;
+  appliesTo?: { languages: string[]; dialects?: string[]; };
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  rationale?: string;
+  dependsOnTargets?: string[];
+  text: string;
+  describesTargets: string[];
+  [key: string]: WireValue | undefined;
+}
 export interface NonFunctionalRequirement {
   id: string;
   level: string;
@@ -55,7 +82,7 @@ export interface NonFunctionalRequirement {
 export declare class NonFunctionalRequirement {
   private constructor();
   static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict;
-  static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict;
+  static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[], satisfyingDesignItems: DesignItem[], describingExplanationsOfRequirements: Explanation[], describingExplanationsOfUseCases: Explanation[], describingExplanationsOfTerms: Explanation[]): Verdict;
   static relationNotesAgree(self: Self): Verdict;
   static basisHasDecision(self: Self): Verdict;
   static acceptanceCriteriaMin1(self: Self): Verdict;

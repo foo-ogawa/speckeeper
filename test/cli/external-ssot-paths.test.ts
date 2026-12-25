@@ -1,5 +1,5 @@
 /**
- * FR-201-01: external SSOT file paths are defined in speckeeper.config.ts via
+ * MODEL-201-01: external SSOT file paths are defined in speckeeper.config.ts via
  * ExternalSsotPaths.
  *
  * Uses real source files on disk, so the paths declared in the config are the
@@ -33,7 +33,7 @@ paths:
           description: ok
 `;
 
-describe('FR-201, FR-201-01: external SSOT paths come from the config', () => {
+describe('MODEL-201, MODEL-201-01: external SSOT paths come from the config', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -73,7 +73,7 @@ describe('FR-201, FR-201-01: external SSOT paths come from the config', () => {
     return logSpy.mock.calls.map(c => String(c[0])).join('\n');
   }
 
-  it('FR-201-01 resolves the external SSOT from the paths declared in the config', async () => {
+  it('MODEL-201-01 resolves the external SSOT from the paths declared in the config', async () => {
     mockedLoadConfig.mockResolvedValue(configWithPaths(['contracts/*.yaml']) as never);
 
     await checkCommand('openapi', { verbose: true });
@@ -82,7 +82,7 @@ describe('FR-201, FR-201-01: external SSOT paths come from the config', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-201-01 finds nothing when the config points at a path the SSOT is not on', async () => {
+  it('MODEL-201-01 finds nothing when the config points at a path the SSOT is not on', async () => {
     mockedLoadConfig.mockResolvedValue(configWithPaths(['api/*.yaml']) as never);
 
     await checkCommand('openapi', { verbose: true });
@@ -90,7 +90,7 @@ describe('FR-201, FR-201-01: external SSOT paths come from the config', () => {
     expect(output()).toContain(`Spec ID "${SPEC_ID}" not found in any configured source`);
   });
 
-  it('FR-201-01 finds nothing when the config declares no external SSOT path', async () => {
+  it('MODEL-201-01 finds nothing when the config declares no external SSOT path', async () => {
     mockedLoadConfig.mockResolvedValue(configWithPaths([]) as never);
 
     await checkCommand('openapi', { verbose: true });
@@ -98,7 +98,7 @@ describe('FR-201, FR-201-01: external SSOT paths come from the config', () => {
     expect(output()).toContain(`Spec ID "${SPEC_ID}" not found in any configured source`);
   });
 
-  it('FR-201-01 accepts several paths for one external SSOT type', async () => {
+  it('MODEL-201-01 accepts several paths for one external SSOT type', async () => {
     writeFileSync(join(tempDir, 'contracts', 'shipping.json'), '{"openapi":"3.0.0","paths":{}}');
     mockedLoadConfig.mockResolvedValue(
       configWithPaths(['contracts/*.yaml', 'contracts/*.json']) as never,

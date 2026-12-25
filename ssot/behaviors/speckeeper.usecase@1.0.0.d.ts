@@ -21,6 +21,33 @@ export interface Verdict {
   valid: boolean;
   reason: string;
 }
+export interface DesignItem {
+  id: string;
+  title: string;
+  statement: string;
+  appliesTo: { languages: string[]; dialects?: string[]; };
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  rationale?: string;
+  dependsOnTargets?: string[];
+  derivedFrom: string;
+  satisfiesTargets?: string[];
+  basis?: { kind: string; ref?: string; note: string; }[];
+  visibility?: string;
+  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  [key: string]: WireValue | undefined;
+}
+export interface Explanation {
+  id: string;
+  title: string;
+  statement?: string;
+  appliesTo?: { languages: string[]; dialects?: string[]; };
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  rationale?: string;
+  dependsOnTargets?: string[];
+  text: string;
+  describesTargets: string[];
+  [key: string]: WireValue | undefined;
+}
 export interface FunctionalRequirement {
   id: string;
   level: string;
@@ -70,21 +97,20 @@ export interface UseCase {
   description: string;
   actor: string;
   phase?: string;
-  secondaryActors: string[];
-  preconditions: string[];
-  postconditions: string[];
-  relatedRequirements: string[];
-  relatedScreens: string[];
-  relatedProcessFlows: string[];
+  secondaryActors?: string[];
+  preconditions?: string[];
+  postconditions?: string[];
+  relatedScreens?: string[];
+  relatedProcessFlows?: string[];
   mainFlow: { stepNumber: Float; type: string; description: string; actorId?: string; screenId?: string; notes?: string; condition?: string; errorCaseId?: string; includedUseCaseId?: string; extensionPoint?: string; [key: string]: WireValue | undefined; }[];
-  alternativeFlows: { id: string; name: string; branchPoint: Float; condition: string; rejoinsAt?: Float; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
-  exceptions: { id: string; trigger: string; description: string; errorCaseId?: string; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
+  alternativeFlows?: { id: string; name: string; branchPoint: Float; condition: string; rejoinsAt?: Float; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
+  exceptions?: { id: string; trigger: string; description: string; errorCaseId?: string; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
   [key: string]: WireValue | undefined;
 }
 export declare class UseCase {
   private constructor();
   static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict;
-  static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[]): Verdict;
+  static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[], satisfyingDesignItems: DesignItem[], describingExplanationsOfRequirements: Explanation[], describingExplanationsOfUseCases: Explanation[], describingExplanationsOfTerms: Explanation[]): Verdict;
   static relationNotesAgree(self: Self): Verdict;
   static mainFlowMin1(self: Self): Verdict;
   static satisfiedByFunctionalRequirement(self: Self, satisfyingFunctionalRequirements: FunctionalRequirement[]): Verdict;

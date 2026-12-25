@@ -33,7 +33,7 @@ function makeEdge(
   };
 }
 
-describe('FR-106, FR-605: generateModelFile', () => {
+describe('COMMON-106, CHECK-605: generateModelFile', () => {
   it('generates base template for any class with core factory imports', () => {
     const node = makeNode('FR', ['speckeeper', 'requirement']);
     const result = generateModelFile(node, [], []);
@@ -113,8 +113,8 @@ describe('FR-106, FR-605: generateModelFile', () => {
   });
 });
 
-describe('FR-703, FR-703-02: scaffold emits checker binding guidance for check edges', () => {
-  it('FR-703-02 names the implements target and points at the config binding', () => {
+describe('IMPACT-703, IMPACT-703-02: scaffold emits checker binding guidance for check edges', () => {
+  it('IMPACT-703-02 names the implements target and points at the config binding', () => {
     const fr = makeNode('FR', ['speckeeper', 'requirement']);
     const api = makeNode('API', ['openapi'], { label: 'API spec openapi SSoT' });
     const nodes = new Map<string, MermaidNode>([['FR', fr], ['API', api]]);
@@ -124,12 +124,12 @@ describe('FR-703, FR-703-02: scaffold emits checker binding guidance for check e
     expect(result.content).toContain('Checker binding');
     expect(result.content).toContain('implements → API (API spec openapi SSoT)');
     expect(result.content).toContain('speckeeper.config.ts');
-    // Guidance only — no checker code, per FR-106-08
+    // Guidance only — no checker code, per COMMON-106-08
     expect(result.content).not.toContain('protected externalChecker');
     expect(result.content).not.toContain('annotationChecker');
   });
 
-  it('FR-703-02 names a verifiedBy target as well', () => {
+  it('IMPACT-703-02 names a verifiedBy target as well', () => {
     const fr = makeNode('FR', ['speckeeper', 'requirement']);
     const ut = makeNode('UT', ['test']);
     const nodes = new Map<string, MermaidNode>([['FR', fr], ['UT', ut]]);
@@ -139,7 +139,7 @@ describe('FR-703, FR-703-02: scaffold emits checker binding guidance for check e
     expect(result.content).toContain('verifiedBy → UT');
   });
 
-  it('FR-703-02 lists every check edge detected for the model', () => {
+  it('IMPACT-703-02 lists every check edge detected for the model', () => {
     const fr = makeNode('FR', ['speckeeper', 'requirement']);
     const api = makeNode('API', ['openapi']);
     const ut = makeNode('UT', ['test']);
@@ -156,7 +156,7 @@ describe('FR-703, FR-703-02: scaffold emits checker binding guidance for check e
     expect(result.content).toContain('verifiedBy → UT');
   });
 
-  it('FR-703-02 emits no guidance when no check edge is detected', () => {
+  it('IMPACT-703-02 emits no guidance when no check edge is detected', () => {
     const fr = makeNode('FR', ['speckeeper', 'requirement']);
     const uc = makeNode('UC', ['speckeeper', 'usecase']);
     const nodes = new Map<string, MermaidNode>([['FR', fr], ['UC', uc]]);

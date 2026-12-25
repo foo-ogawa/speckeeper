@@ -4,3 +4,12 @@ typeName: Container
 extends: speckeeper.component@1.0.0
 authority: |
   コンテナ（モデル container。デプロイの単位）。
+  implementsDesignItems は、コンテナが実装する設計（speckeeper.design-item）。設計は speckeeper.element を継承しないため、要素の関係（implementsTargets）と別の欄で持つ。
+schema:
+  properties:
+    implementsDesignItems: { type: array, uniqueItems: true, items: { type: string } }
+relations:
+  implementsDesignItems:
+    target: speckeeper.design-item
+    via: /implementsDesignItems
+    cardinality: many

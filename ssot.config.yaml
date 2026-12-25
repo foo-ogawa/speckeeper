@@ -4,12 +4,10 @@ contracts:
   - ssot/contracts
   - ssot/standard
 instances:
-  - files: [ssot/instances/functional-requirement.yaml]
-    contract: speckeeper.functional-requirement@1.0.0
-  - files: [ssot/instances/nonfunctional-requirement.yaml]
-    contract: speckeeper.nonfunctional-requirement@1.0.0
-  - files: [ssot/instances/constraint.yaml]
-    contract: speckeeper.constraint@1.0.0
+  - files: [ssot/instances/design-item.yaml]
+    contract: speckeeper.design-item@1.0.0
+  - files: [ssot/instances/explanation.yaml]
+    contract: speckeeper.explanation@1.0.0
   - files: [ssot/instances/usecase.yaml]
     contract: speckeeper.usecase@1.0.0
   - files: [ssot/instances/actor.yaml]
@@ -121,11 +119,11 @@ generate:
       contract: speckeeper.design@1.0.0
       operation: docCliCommands
     output: docs/design/cli-commands.md
-  - renderer: ssot/renderers/export-constraints.yaml
+  - renderer: ssot/renderers/export-design-items.yaml
     input:
       contract: speckeeper.design@1.0.0
-      operation: docConstraints
-    output: docs/design/constraints.md
+      operation: docDesignItems
+    output: docs/design/design-items.md
   - renderer: ssot/renderers/export-containers.yaml
     input:
       contract: speckeeper.design@1.0.0
@@ -141,21 +139,11 @@ generate:
       contract: speckeeper.design@1.0.0
       operation: docExternalSystems
     output: docs/design/external-systems.md
-  - renderer: ssot/renderers/export-functional-requirements.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: docFunctionalRequirements
-    output: docs/design/functional-requirements.md
   - renderer: ssot/renderers/export-glossary.yaml
     input:
       contract: speckeeper.design@1.0.0
       operation: docGlossary
     output: docs/design/glossary.md
-  - renderer: ssot/renderers/export-nonfunctional-requirements.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: docNonfunctionalRequirements
-    output: docs/design/nonfunctional-requirements.md
   - renderer: ssot/renderers/export-test-refs.yaml
     input:
       contract: speckeeper.design@1.0.0

@@ -4,13 +4,24 @@ typeName: Design
 authority: |
   speckeeper の仕様全体を表す Instance（ID は design）。仕様全体を見る検査（関係の循環、テストによる受け入れ基準の網羅、
   CLI の実装と仕様の対応）と文書の生成は、1 つの Instance の Behavior から見えない範囲のため、この Contract の Behavior で表す。
-  各モデルの全ての Instance は all: true の Relation で受け取り、Instance は閾値 coverageThreshold だけを手で持つ。
+  各モデルの全ての Instance は all: true の Relation で受け取り、Instance は閾値 coverageThreshold と、設計（speckeeper.design-item）の ID の領域の一覧 areas を手で持つ。
+  areas は、設計の ID（<領域>-<番号>）の領域ごとに、群（functional・nonfunctional・constraint）と、文書の章の節の題（chapter）を持つ。文書の並びと群の分け方の 1 か所である。
 schema:
   type: object
-  required: [id, coverageThreshold]
+  required: [id, coverageThreshold, areas]
   properties:
     id: { type: string }
     coverageThreshold: { type: integer, minimum: 0, maximum: 100 }
+    areas:
+      type: array
+      items:
+        type: object
+        required: [id, group]
+        properties:
+          id: { type: string, pattern: "^[A-Z][A-Z0-9]*$" }
+          group: { type: string, enum: [functional, nonfunctional, constraint] }
+          chapter: { type: string, minLength: 1 }
+        additionalProperties: false
 relations:
   elements:
     target: speckeeper.element
@@ -18,6 +29,14 @@ relations:
     cardinality: many
   requirements:
     target: speckeeper.requirement
+    all: true
+    cardinality: many
+  designItems:
+    target: speckeeper.design-item
+    all: true
+    cardinality: many
+  explanations:
+    target: speckeeper.explanation
     all: true
     cardinality: many
   testRefs:
@@ -124,11 +143,12 @@ behaviors:
   testsCoverAcceptanceCriteria:
     kind: invariant
     severity: warning
-    description: verificationMethod が test の受け入れ基準を、いずれかのテスト参照の testCasePatterns が挙げている（speckeeper の TestRef の coverageChecker）。
+    description: verificationMethod が test の受け入れ基準（要件と設計の受け入れ基準）を、いずれかのテスト参照の testCasePatterns が挙げている（speckeeper の TestRef の coverageChecker）。
     source: |
-      @behavior static testsCoverAcceptanceCriteria(self: Self, requirements: Requirement[], testRefs: TestRef[]): Verdict {
+      @behavior static testsCoverAcceptanceCriteria(self: Self, requirements: Requirement[], designItems: DesignItem[], testRefs: TestRef[]): Verdict {
         const covered: string[] = testRefs.reduce((all, t) => [...all, ...t.testCasePatterns.map((p) => p.acceptanceCriteriaId)], [] as string[]);
-        const untested: string[] = requirements.reduce((all, r) => [...all, ...r.acceptanceCriteria.filter((c) => c.verificationMethod === "test" && !covered.includes(c.id)).map((c) => c.id)], [] as string[]);
+        const criteria: { id: string; verificationMethod: string }[] = [...requirements.reduce((all, r) => [...all, ...r.acceptanceCriteria.map((c) => ({ id: c.id, verificationMethod: c.verificationMethod ?? "" }))], [] as { id: string; verificationMethod: string }[]), ...designItems.reduce((all, d) => [...all, ...(d.acceptanceCriteria ?? []).map((c) => ({ id: c.id, verificationMethod: c.verificationMethod ?? "" }))], [] as { id: string; verificationMethod: string }[])];
+        const untested: string[] = criteria.filter((c) => c.verificationMethod === "test" && !covered.includes(c.id)).map((c) => c.id);
         const listed: string = untested.join(", ");
         return untested.length === 0
           ? { valid: true, reason: "" }
@@ -150,21 +170,24 @@ behaviors:
       }
   coverageAboveThreshold:
     kind: invariant
-    description: 網羅率（カバレッジ）が閾値以上である。speckeeper の check --coverage は、いずれかの網羅の検査の割合が閾値（coverage.threshold。既定 80）を下回ると終了コード 1 にする。閾値は Instance の coverageThreshold が持つ。項目ごとの未カバーは各 Contract の warning の不変条件が報告する。
+    description: 網羅率（カバレッジ）が閾値以上である。speckeeper の check --coverage は、いずれかの網羅の検査の割合が閾値（coverage.threshold。既定 80）を下回ると終了コード 1 にする。閾値は Instance の coverageThreshold が持つ。項目ごとの未カバーは各 Contract の warning の不変条件が報告する。コンテナの網羅の対象は、areas の群が functional の領域の設計である。ユースケースの網羅（機能要件の satisfiesTargets）は、機能要件の Instance が 1 件以上ある時だけ数え、0 件の時は 100 とする（設計はユースケースを満たさず、要求の層が無い時は数える対象が無いため。ユースケースごとの未カバーは usecase の satisfiedByFunctionalRequirement が warning で報告する）。
     source: |
-      @behavior static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
+      @behavior static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], designItems: DesignItem[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
         // The rate is Math.round(covered / total * 100), and 100 when there is nothing to cover.
-        const implemented: string[] = containers.reduce((all, c) => [...all, ...(c.implementsTargets ?? [])], [] as string[]);
+        const implemented: string[] = containers.reduce((all, c) => [...all, ...(c.implementsDesignItems ?? [])], [] as string[]);
         const satisfied: string[] = functionalRequirements.reduce((all, r) => [...all, ...(r.satisfiesTargets ?? [])], [] as string[]);
-        const requirementIds: string[] = functionalRequirements.map((r) => r.id).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
+        const functionalAreas: string[] = self.areas.filter((a) => a.group === "functional").map((a) => a.id);
+        const designIds: string[] = designItems.map((d) => d.id).filter((id) => functionalAreas.some((area) => id.startsWith(area + "-"))).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
         const useCases: string[] = usecases.map((u) => u.id).filter((id) => id.startsWith("UC-")).reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
         const covered: string[] = testRefs.reduce((all, t) => [...all, ...t.testCasePatterns.map((p) => p.acceptanceCriteriaId)], [] as string[]);
-        const testable = requirements.reduce((all, r) => [...all, ...r.acceptanceCriteria.filter((c) => c.verificationMethod === "test").map((c) => c.id)], [] as string[]);
-        const total1: Int = requirementIds.length;
-        const covered1: Int = requirementIds.filter((id) => implemented.includes(id)).length;
+        const criteria: { id: string; verificationMethod: string }[] = [...requirements.reduce((all, r) => [...all, ...r.acceptanceCriteria.map((c) => ({ id: c.id, verificationMethod: c.verificationMethod ?? "" }))], [] as { id: string; verificationMethod: string }[]), ...designItems.reduce((all, d) => [...all, ...(d.acceptanceCriteria ?? []).map((c) => ({ id: c.id, verificationMethod: c.verificationMethod ?? "" }))], [] as { id: string; verificationMethod: string }[])];
+        const testable: string[] = criteria.filter((c) => c.verificationMethod === "test").map((c) => c.id);
+        const total1: Int = designIds.length;
+        const covered1: Int = designIds.filter((id) => implemented.includes(id)).length;
         const percent1: Int = total1 !== 0 ? Math.round(covered1 / total1 * 100.0) : 100;
-        const total2: Int = useCases.length;
+        const total2: Int = functionalRequirements.length > 0 ? useCases.length : 0;
         const covered2: Int = useCases.filter((id) => satisfied.includes(id)).length;
+        // The use cases are covered by the functional requirements (a design item satisfies requirements, not use cases): without a functional requirement there is no layer to measure: nothing is counted, and the rate is 100 (the use cases are still reported one by one by satisfiedByFunctionalRequirement).
         const percent2: Int = total2 !== 0 ? Math.round(covered2 / total2 * 100.0) : 100;
         const total3: Int = entities.length;
         const covered3: Int = entities.filter((e) => (e.tracesTargets ?? []).some((t) => t.startsWith("ART-"))).length;
@@ -173,27 +196,39 @@ behaviors:
         const covered4: Int = testable.filter((id) => covered.includes(id)).length;
         const percent4: Int = total4 !== 0 ? Math.round(covered4 / total4 * 100.0) : 100;
         const below: string[] = [
-          ...(percent1 < self.coverageThreshold ? ["container → functional-requirement " + `${percent1 as Int}` + "% (" + `${covered1 as Int}` + "/" + `${total1 as Int}` + ")"] : []),
+          ...(percent1 < self.coverageThreshold ? ["container → design-item " + `${percent1 as Int}` + "% (" + `${covered1 as Int}` + "/" + `${total1 as Int}` + ")"] : []),
           ...(percent2 < self.coverageThreshold ? ["functional-requirement → usecase " + `${percent2 as Int}` + "% (" + `${covered2 as Int}` + "/" + `${total2 as Int}` + ")"] : []),
           ...(percent3 < self.coverageThreshold ? ["entity → artifact " + `${percent3 as Int}` + "% (" + `${covered3 as Int}` + "/" + `${total3 as Int}` + ")"] : []),
-          ...(percent4 < self.coverageThreshold ? ["test-ref → requirement " + `${percent4 as Int}` + "% (" + `${covered4 as Int}` + "/" + `${total4 as Int}` + ")"] : []),
+          ...(percent4 < self.coverageThreshold ? ["test-ref → acceptance criterion " + `${percent4 as Int}` + "% (" + `${covered4 as Int}` + "/" + `${total4 as Int}` + ")"] : []),
         ];
         const listed: string = below.join(", ");
         return below.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: "coverage below the threshold: " + listed };
       }
-  functionalRequirementsImplementedByContainer:
+  designItemsImplementedByContainer:
     kind: invariant
     severity: warning
-    description: 機能要件を、いずれかのコンテナが implements で参照している（speckeeper の Container の coverageChecker）。
+    description: areas の群が functional の領域の設計を、いずれかのコンテナが implementsDesignItems で参照している（speckeeper の Container の coverageChecker）。
     source: |
-      @behavior static functionalRequirementsImplementedByContainer(self: Self, functionalRequirements: FunctionalRequirement[], containers: Container[]): Verdict {
-        const missing: string[] = functionalRequirements.filter((r) => !containers.some((c) => (c.implementsTargets ?? []).includes(r.id))).map((r) => r.id);
+      @behavior static designItemsImplementedByContainer(self: Self, designItems: DesignItem[], containers: Container[]): Verdict {
+        const functionalAreas: string[] = self.areas.filter((a) => a.group === "functional").map((a) => a.id);
+        const missing: string[] = designItems.filter((d) => functionalAreas.some((area) => d.id.startsWith(area + "-")) && !containers.some((c) => (c.implementsDesignItems ?? []).includes(d.id))).map((d) => d.id);
         const listed: string = missing.join(", ");
         return missing.length === 0
           ? { valid: true, reason: "" }
-          : { valid: false, reason: "no Container implements the functional requirements: " + listed };
+          : { valid: false, reason: "no Container implements the design items: " + listed };
+      }
+  designItemAreasDeclared:
+    kind: invariant
+    description: 全ての設計の ID の領域（<領域>-<番号> の <領域>）が areas にある（無い領域の設計は、文書のどの群・節にも入らないため）。
+    source: |
+      @behavior static designItemAreasDeclared(self: Self, designItems: DesignItem[]): Verdict {
+        const undeclared: string[] = designItems.filter((d) => !self.areas.some((a) => d.id.startsWith(a.id + "-"))).map((d) => d.id);
+        const listed: string = undeclared.join(", ");
+        return undeclared.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "design items whose area is not in areas: " + listed };
       }
   phaseWorkflow:
     kind: operation
@@ -229,83 +264,50 @@ behaviors:
       }
   specChapter:
     kind: operation
-    description: 機能要件を分類ごとの節にまとめる（embedoc の model_data requirement spec-chapter の入力）。
+    description: 群が functional の領域の設計を、領域ごとの節にまとめる（docs/framework_requirements_spec.md の 8 章の入力）。
     source: |
-      @behavior static specChapter(self: Self, functionalRequirements: FunctionalRequirement[]): { sections: { heading: string; blocks: { heading: string; showDescription: boolean; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; notes: string; examples: { language: string; code: string; description: string }[]; seeAlso: { label: string; href: string }[] }[] }[] } {
-        // The functional requirements by category (the categories of the chapter, in order): the top-level requirements, each followed by its children.
-        const categories: { category: string; title: string }[] = [
-          { category: "common", title: "8.1 Common Requirements (All Models)" },
-          { category: "model", title: "8.2 External SSOT Reference" },
-          { category: "build", title: "8.3 Generation (build)" },
-          { category: "lint", title: "8.4 Lint/Validation" },
-          { category: "drift", title: "8.5 Drift Check" },
-          { category: "check", title: "8.6 External SSOT Consistency Check" },
-          { category: "impact", title: "8.7 Change Impact Analysis" },
-          { category: "export", title: "8.8 Artifact Export" },
-        ];
-        const rows = functionalRequirements.map((r) => ({
-          id: r.id,
-          name: r.name,
-          description: r.description,
-          category: r.category ?? "",
-          parentId: r.parentId ?? "",
-          criteria: r.acceptanceCriteria.map((criterion) => ({ id: criterion.id, description: criterion.description, verificationMethod: criterion.verificationMethod ?? "" })),
-          notes: r.notes ?? "",
-          examples: (r.examples ?? []).map((example) => ({ language: example.language ?? "", code: example.code, description: example.description ?? "" })),
-          seeAlso: (r.seeAlso ?? []).map((link) => ({ label: link.label, href: link.href })),
-        }));
-        const sections = categories
-          .map((c) => ({ heading: c.title, rows: rows.filter((r) => r.category === c.category) }))
-          .filter((section) => section.rows.length > 0)
-          .map((section) => ({
-            heading: section.heading,
-            blocks: section.rows
-              .filter((r) => r.parentId === "")
-              .map((top) => [
-                ...(section.rows.some((r) => r.parentId === top.id)
-                  ? [{ heading: "", showDescription: top.description !== "" && top.description !== top.name, description: top.description, criteria: [] as { id: string; description: string; verificationMethod: string }[], notes: "", examples: [] as { language: string; code: string; description: string }[], seeAlso: [] as { label: string; href: string }[] }]
-                  : [{ heading: "", showDescription: true, description: top.description, criteria: top.criteria, notes: top.notes, examples: top.examples, seeAlso: top.seeAlso }]),
-                ...section.rows
-                  .filter((r) => r.parentId === top.id)
-                  .map((child) => ({ heading: child.id + ": " + child.name, showDescription: true, description: child.description, criteria: child.criteria, notes: child.notes, examples: child.examples, seeAlso: child.seeAlso })),
-              ])
-              .reduce((all, blocks) => [...all, ...blocks], [] as { heading: string; showDescription: boolean; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; notes: string; examples: { language: string; code: string; description: string }[]; seeAlso: { label: string; href: string }[] }[]),
-          }));
+      @behavior static specChapter(self: Self, designItems: DesignItem[], explanations: Explanation[]): { sections: { heading: string; blocks: { heading: string; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; texts: string[] }[] }[] } {
+        // The design items of the functional areas that have a chapter, by area in the order of the areas, numbered from 1 among those that have an item;
+        // each item in the order of the design items, with the texts of the explanations that describe it in their order.
+        const filled = self.areas
+          .filter((a) => a.group === "functional" && a.chapter != null)
+          .map((a) => ({
+            chapter: a.chapter ?? "",
+            blocks: designItems.filter((d) => d.id.startsWith(a.id + "-")).map((d) => ({
+              heading: d.id + ": " + d.title,
+              description: d.statement,
+              criteria: (d.acceptanceCriteria ?? []).map((criterion) => ({ id: criterion.id, description: criterion.description, verificationMethod: criterion.verificationMethod ?? "" })),
+              texts: explanations.filter((e) => e.describesTargets.includes(d.id)).map((e) => e.text),
+            })),
+          }))
+          .filter((section) => section.blocks.length > 0);
+        const sections: { heading: string; blocks: { heading: string; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; texts: string[] }[] }[] = filled.reduce((numbered, section) => [...numbered, { heading: "8." + `${(numbered.length + 1) as Int}` + " " + section.chapter, blocks: section.blocks }], [] as { heading: string; blocks: { heading: string; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; texts: string[] }[] }[]);
         return { sections: sections };
       }
   nfrChapter:
     kind: operation
-    description: 非機能要件を分類ごとの節にまとめる（embedoc の model_data requirement nfr-chapter の入力）。
+    description: 群が nonfunctional の領域の設計を、領域ごとの節にまとめる（docs/framework_requirements_spec.md の 9 章の入力）。
     source: |
-      @behavior static nfrChapter(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): { sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] } {
-        // The non-functional requirements by category (the categories in order, numbered from 1 among those that have a requirement).
-        // The notes are trimmed; a requirement without notes has no element (the template prints nothing).
-        const categories: { id: string; name: string }[] = [
-          { id: "performance", name: "Execution Time" },
-          { id: "portability", name: "Portability" },
-          { id: "extensibility", name: "Modifiability (Extensibility)" },
-          { id: "transparency", name: "Transparency" },
-          { id: "compatibility", name: "Compatibility" },
-          { id: "deployability", name: "Deployability" },
-        ];
-        const rows = nonfunctionalRequirements.map((r) => ({
-          category: r.category ?? "",
-          item: {
-            id: r.id,
-            name: r.name,
-            description: r.description,
-            criteria: r.acceptanceCriteria.map((criterion) => criterion.description),
-            notes: [r.notes ?? ""]
-              .filter((notes) => notes !== "")
-              .map((notes) => Array.from(notes).reduce((state, c) => /\s/.test(c)
-                ? { text: state.text, space: state.space + c }
-                : { text: state.text === "" ? c : state.text + state.space + c, space: "" }, { text: "", space: "" }).text),
-          },
-        }));
-        const filled = categories
-          .map((c) => ({ name: c.name, items: rows.filter((r) => r.category === c.id).map((r) => r.item) }))
+      @behavior static nfrChapter(self: Self, designItems: DesignItem[], explanations: Explanation[]): { sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] } {
+        // The design items of the non-functional areas that have a chapter, by area in the order of the areas, numbered from 1 among those that have an item.
+        // The texts of the explanations that describe an item have their runs of white space joined into one space.
+        const filled = self.areas
+          .filter((a) => a.group === "nonfunctional" && a.chapter != null)
+          .map((a) => ({
+            chapter: a.chapter ?? "",
+            items: designItems.filter((d) => d.id.startsWith(a.id + "-")).map((d) => ({
+              id: d.id,
+              name: d.title,
+              description: d.statement,
+              criteria: (d.acceptanceCriteria ?? []).map((criterion) => criterion.description),
+              notes: explanations.filter((e) => e.describesTargets.includes(d.id))
+                .map((e) => Array.from(e.text).reduce((state, c) => /\s/.test(c)
+                  ? { text: state.text, space: state.space + c }
+                  : { text: state.text === "" ? c : state.text + state.space + c, space: "" }, { text: "", space: "" }).text),
+            })),
+          }))
           .filter((section) => section.items.length > 0);
-        const sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] = filled.reduce((numbered, section) => [...numbered, { heading: "9." + `${(numbered.length + 1) as Int}` + " " + section.name, items: section.items }], [] as { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[]);
+        const sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] = filled.reduce((numbered, section) => [...numbered, { heading: "9." + `${(numbered.length + 1) as Int}` + " " + section.chapter, items: section.items }], [] as { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[]);
         return { sections: sections };
       }
   ciList:
@@ -548,85 +550,32 @@ behaviors:
         }));
         return { specs: views };
       }
-  docFunctionalRequirements:
+  docDesignItems:
     kind: operation
-    description: docs/design/functional-requirements.md の入力（要件を種別ごとにまとめた行）。
+    description: docs/design/design-items.md の入力（設計を areas の群ごとにまとめた行と、設計の順の行）。
     source: |
-      @behavior static docFunctionalRequirements(self: Self, functionalRequirements: FunctionalRequirement[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
-        const rows = functionalRequirements.map((r) => ({
-          id: r.id,
-          name: r.name,
-          type: r.type,
-          priority: r.priority,
-          ...(r.category != null ? { category: r.category } : {}),
-          description: r.description,
-          ...(r.rationale != null ? { rationale: r.rationale } : {}),
-          acceptanceCriteria: r.acceptanceCriteria.map((criterion) => ({
+      @behavior static docDesignItems(self: Self, designItems: DesignItem[]): { groups: { heading: string; specs: { id: string; title: string; area: string; derivedFrom: string; statement: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; title: string; area: string; derivedFrom: string; statement: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
+        const rows = designItems.map((d) => ({
+          id: d.id,
+          title: d.title,
+          area: self.areas.filter((a) => d.id.startsWith(a.id + "-")).map((a) => a.id)[0] ?? "",
+          derivedFrom: d.derivedFrom,
+          statement: d.statement,
+          ...(d.rationale != null ? { rationale: d.rationale } : {}),
+          acceptanceCriteria: (d.acceptanceCriteria ?? []).map((criterion) => ({
             id: criterion.id,
             description: criterion.description,
             ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
           })),
         }));
-        // The requirements by type, in the order the types first occur, with the heading of each type; and the requirements in their own order.
-        const types: string[] = rows.map((r) => r.type).reduce((unique, type) => unique.includes(type) ? unique : [...unique, type], [] as string[]);
-        const groups = types.map((type) => ({
-          heading: type === "functional" ? "Functional Requirements" : type === "non-functional" ? "Non-Functional Requirements" : type === "constraint" ? "Constraints" : type,
-          specs: rows.filter((r) => r.type === type),
-        }));
-        return { groups: groups, specs: rows };
-      }
-  docNonfunctionalRequirements:
-    kind: operation
-    description: docs/design/nonfunctional-requirements.md の入力（要件を種別ごとにまとめた行）。
-    source: |
-      @behavior static docNonfunctionalRequirements(self: Self, nonfunctionalRequirements: NonFunctionalRequirement[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
-        const rows = nonfunctionalRequirements.map((r) => ({
-          id: r.id,
-          name: r.name,
-          type: r.type,
-          priority: r.priority,
-          ...(r.category != null ? { category: r.category } : {}),
-          description: r.description,
-          ...(r.rationale != null ? { rationale: r.rationale } : {}),
-          acceptanceCriteria: r.acceptanceCriteria.map((criterion) => ({
-            id: criterion.id,
-            description: criterion.description,
-            ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
-          })),
-        }));
-        // The requirements by type, in the order the types first occur, with the heading of each type; and the requirements in their own order.
-        const types: string[] = rows.map((r) => r.type).reduce((unique, type) => unique.includes(type) ? unique : [...unique, type], [] as string[]);
-        const groups = types.map((type) => ({
-          heading: type === "functional" ? "Functional Requirements" : type === "non-functional" ? "Non-Functional Requirements" : type === "constraint" ? "Constraints" : type,
-          specs: rows.filter((r) => r.type === type),
-        }));
-        return { groups: groups, specs: rows };
-      }
-  docConstraints:
-    kind: operation
-    description: docs/design/constraints.md の入力（制約を種別ごとにまとめた行）。
-    source: |
-      @behavior static docConstraints(self: Self, constraints: Constraint[]): { groups: { heading: string; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; name: string; type: string; priority: string; category?: string; description: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
-        const rows = constraints.map((r) => ({
-          id: r.id,
-          name: r.name,
-          type: r.type,
-          priority: r.priority,
-          ...(r.category != null ? { category: r.category } : {}),
-          description: r.description,
-          ...(r.rationale != null ? { rationale: r.rationale } : {}),
-          acceptanceCriteria: r.acceptanceCriteria.map((criterion) => ({
-            id: criterion.id,
-            description: criterion.description,
-            ...(criterion.verificationMethod != null ? { verificationMethod: criterion.verificationMethod } : {}),
-          })),
-        }));
-        // The requirements by type, in the order the types first occur, with the heading of each type; and the requirements in their own order.
-        const types: string[] = rows.map((r) => r.type).reduce((unique, type) => unique.includes(type) ? unique : [...unique, type], [] as string[]);
-        const groups = types.map((type) => ({
-          heading: type === "functional" ? "Functional Requirements" : type === "non-functional" ? "Non-Functional Requirements" : type === "constraint" ? "Constraints" : type,
-          specs: rows.filter((r) => r.type === type),
-        }));
+        // The design items by the group of their area (functional, nonfunctional, constraint), with the heading of each group; and the design items in their own order.
+        const groups = [
+          { group: "functional", heading: "Functional" },
+          { group: "nonfunctional", heading: "Non-Functional" },
+          { group: "constraint", heading: "Constraints" },
+        ]
+          .map((g) => ({ heading: g.heading, specs: rows.filter((r) => self.areas.some((a) => a.group === g.group && a.id === r.area)) }))
+          .filter((g) => g.specs.length > 0);
         return { groups: groups, specs: rows };
       }
   docEntities:
@@ -765,7 +714,7 @@ behaviors:
     kind: operation
     description: specs/index.json の本文（全仕様の参照グラフ）。ノードのモデルは、モデルごとの Relation で決まる。
     source: |
-      @behavior static specIndex(self: Self, elements: Element[], usecases: UseCase[], actors: Actor[], terms: Term[], entities: Entity[], actorComponents: ActorComponent[], externalSystems: ExternalSystem[], containers: Container[], boundaries: Boundary[], layers: Layer[], archRelations: ArchRelation[], artifacts: Artifact[], directoryEntries: DirectoryEntry[], commands: CliCommand[], testRefs: TestRef[], functionalRequirements: FunctionalRequirement[], nonfunctionalRequirements: NonFunctionalRequirement[], constraints: Constraint[]): { graph: { nodes: { id: string; model: string }[]; edges: { from: string; type: string; to: string; description?: string }[] } } {
+      @behavior static specIndex(self: Self, elements: Element[], usecases: UseCase[], actors: Actor[], terms: Term[], entities: Entity[], actorComponents: ActorComponent[], externalSystems: ExternalSystem[], containers: Container[], boundaries: Boundary[], layers: Layer[], archRelations: ArchRelation[], artifacts: Artifact[], directoryEntries: DirectoryEntry[], commands: CliCommand[], testRefs: TestRef[], functionalRequirements: FunctionalRequirement[], nonfunctionalRequirements: NonFunctionalRequirement[], constraints: Constraint[], designItems: DesignItem[]): { graph: { nodes: { id: string; model: string }[]; edges: { from: string; type: string; to: string; description?: string }[] } } {
         // The reference graph of every specification: the nodes by ID and model, the edges by origin, type and target (UTF-16 code units).
         const unordered = [
           ...usecases.map((instance) => ({ id: instance.id, model: "usecase" })),
@@ -785,6 +734,7 @@ behaviors:
           ...functionalRequirements.map((instance) => ({ id: instance.id, model: "functional-requirement" })),
           ...nonfunctionalRequirements.map((instance) => ({ id: instance.id, model: "nonfunctional-requirement" })),
           ...constraints.map((instance) => ({ id: instance.id, model: "constraint" })),
+          ...designItems.map((instance) => ({ id: instance.id, model: "design-item" })),
         ];
         const nodeIds: string[] = unordered.map((n) => n.id).toSorted().reduce((unique, id) => unique.includes(id) ? unique : [...unique, id], [] as string[]);
         const nodes = nodeIds
@@ -793,9 +743,19 @@ behaviors:
             .map((model) => same.filter((n) => n.model === model))
             .reduce((all, group) => [...all, ...group], [] as { id: string; model: string }[]))
           .reduce((all, group) => [...all, ...group], [] as { id: string; model: string }[]);
-        const notes = elements
-          .map((e) => (e.relationNotes ?? []).map((note) => ({ from: e.id, type: note.type, to: note.target, description: note.description ?? null })))
-          .reduce((all, group) => [...all, ...group], [] as { from: string; type: string; to: string; description: string | null }[]);
+        // The relations of the elements (their relationNotes), and the relations to and between the design items, which are not elements.
+        const links: { from: string; type: string; to: string; description: string | null }[] = [
+          ...containers.reduce((all, c) => [...all, ...(c.implementsDesignItems ?? []).map((to) => ({ from: c.id, type: "implements", to: to, description: null as string | null }))], [] as { from: string; type: string; to: string; description: string | null }[]),
+          ...entities.reduce((all, e) => [...all, ...(e.implementsDesignItems ?? []).map((to) => ({ from: e.id, type: "implements", to: to, description: null as string | null })), ...(e.refinesDesignItems ?? []).map((to) => ({ from: e.id, type: "refines", to: to, description: null as string | null }))], [] as { from: string; type: string; to: string; description: string | null }[]),
+          ...testRefs.reduce((all, t) => [...all, ...t.verifiesRequirements.map((to) => ({ from: t.id, type: "verifies", to: to, description: null as string | null }))], [] as { from: string; type: string; to: string; description: string | null }[]),
+          ...designItems.reduce((all, d) => [...all, ...(d.dependsOnTargets ?? []).map((to) => ({ from: d.id, type: "dependsOn", to: to, description: null as string | null }))], [] as { from: string; type: string; to: string; description: string | null }[]),
+        ];
+        const notes = [
+          ...elements
+            .map((e) => (e.relationNotes ?? []).map((note) => ({ from: e.id, type: note.type, to: note.target, description: note.description ?? null })))
+            .reduce((all, group) => [...all, ...group], [] as { from: string; type: string; to: string; description: string | null }[]),
+          ...links,
+        ];
         const origins: string[] = notes.map((n) => n.from).toSorted().reduce((unique, from) => unique.includes(from) ? unique : [...unique, from], [] as string[]);
         const edges = origins
           .map((from) => notes.filter((n) => n.from === from))

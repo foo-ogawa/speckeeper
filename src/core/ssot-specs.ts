@@ -4,11 +4,14 @@
  */
 import { relative, resolve, sep } from 'node:path';
 import { globSync } from '../utils/glob.js';
-import { parseTestResults } from './dsl/test-verification.js';
+import { readTestReport, summarizeTestReport, type TestReport } from './dsl/test-verification.js';
+import { fragmentScanners } from './fragments/index.js';
 import type { FragmentLanguage } from './fragments/types.js';
 import type { GlobalScanResult } from './global-scanner.js';
 import type { Relation, SpecEntry } from './model.js';
-import type { SsotInventory } from './ssot-inventory.js';
+import { reachOfAll, type SsotInventory } from './ssot-inventory.js';
+import { checkSsotCoverage, takesCoverage } from './ssot-coverage.js';
+import { checkSsotRules, takesRules } from './ssot-rules.js';
 
 /** Globs (relative to the folder of the speckeeper config) of the sources that are read fragment by fragment */
 export interface FragmentGlobs {
@@ -20,7 +23,10 @@ export interface FragmentGlobs {
   targets?: FragmentLanguage[];
 }
 
-/** Globs of files without declarations (YAML, plist, Dockerfile, CI workflows), each one fragment; its head comments name the IDs (`# @implements <ID>`) */
+/**
+ * Globs of the files of a role: of `files`, files without declarations (YAML, plist, Dockerfile, CI workflows), each one fragment whose head
+ * comments name the IDs (`# @implements <ID>`); of `testSupport` and `testData`, the files of those roles
+ */
 export interface WholeFileGlobs {
   files: string[];
 }
@@ -40,10 +46,19 @@ export interface TestResultFiles {
   tests: string[];
 }
 
+/** A result file of `results` as the check read it */
+export interface ResultFile {
+  /** The path relative to the folder of the speckeeper config */
+  file: string;
+  /** The globs of the test files of its entry (`tests` of the form `{ file, tests }`); absent for the string form */
+  tests?: string[];
+  /** The report; absent when the file cannot be read or is no report */
+  report?: TestReport;
+}
+
 export interface SsotSettings {
   /** The folder of ssot.config.yaml, relative to the folder of the speckeeper config (default: that folder) */
   root?: string;
-  /** Test result files (JUnit XML, or the JSON of Vitest and Jest): paths or globs relative to the folder of the speckeeper config */
   /**
    * Test result files (JUnit XML, or the JSON of Vitest and Jest): paths or globs relative to the folder of the speckeeper config. An entry may also
    * name the globs of the test files that its result file covers (`{ file, tests }`); its `file` is read as a path or glob of the string form.
@@ -51,8 +66,8 @@ export interface SsotSettings {
   results?: (string | TestResultFiles)[];
   /**
    * The sources read fragment by fragment (the language of a file by its extension or its `#!` line). With this field every file that git
-   * tracks, of a fragment language or of a kind without declarations, has to be in a glob of `fragments`, `files`, `generated` or `vendored`
-   * (the Instance files, ssot.config.yaml and the speckeeper config aside).
+   * tracks, of a fragment language or of a kind without declarations, has to be in a glob of `fragments`, `files`, `generated`, `vendored`,
+   * `testSupport` or `testData` (the files of the SSOT itself aside).
    */
   fragments?: FragmentGlobs[];
   /** Files without declarations counted as one fragment each (not files of a fragment language) */
@@ -65,11 +80,32 @@ export interface SsotSettings {
   /** Files taken from outside, tied to the ID of the external item */
   vendored?: BoundFileGlobs[];
   /**
-   * An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the design item that the decision it
-   * names refines) is derived from a requirement. Without it, a fragment that reaches a design item derived from a record, a standard or the
-   * implementation is counted, not failed.
+   * Test files that verify no requirement and no design item (a benchmark tool, a test of the environment): their tests are read fragment
+   * by fragment and counted, and need no `@verifies`
+   */
+  testSupport?: WholeFileGlobs[];
+  /** Files that the tests read (the expected outputs), which cannot hold an annotation at their heads: counted, and need no annotation */
+  testData?: WholeFileGlobs[];
+  /**
+   * An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the decision that it names, or the
+   * design item that the decision refines) satisfies a requirement. Without it, a fragment that reaches a design item that satisfies no
+   * requirement is counted, not failed.
    */
   requireRequirementTrace?: boolean;
+  /**
+   * The values of the design items and decisions (`values`, `ssot-rules.ts`): two values of one `subject` and `property` whose `language`
+   * and `dialect` overlap (a field left out is every language or dialect) are the same value, and the name of an error (`property: error`) is
+   * written in the text of a fragment whose `@implements` names the item
+   */
+  values?: boolean;
+  /**
+   * Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside
+   * its marker blocks that is not a heading or blank fails (`ssot-rules.ts`). The generated files and the front matter are not read. A pattern
+   * that begins with `!` takes the documents that it matches out, as in the globs of the other roles.
+   */
+  docs?: string[];
+  /** Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets` */
+  requireUsecase?: boolean;
   /**
    * The coverage by language (`ssot-coverage.ts`): each design item, decision and requirement has, in each language it applies to, an
    * implementation fragment and a test, and each acceptance criterion verified by test has a test. Without it, the coverage is not counted.
@@ -85,6 +121,84 @@ export interface CoverageSettings {
    * with `targets`): such a child counts for the language whose name is a word of its name (`{ ts: 'ts', go: 'go' }`)
    */
   languageNames?: Partial<Record<FragmentLanguage, string>>;
+}
+
+/**
+ * The form of a field of the settings, as the speckeeper config (YAML, JSON, TypeScript or JavaScript) holds it: a string, a boolean, a list,
+ * one of some strings, one of some forms, or an object of known fields (`fields`, with those it has to have) or of known keys (`keys`, each
+ * with the form `value`). A field whose value is `undefined` is not there.
+ */
+type SettingShape =
+  | 'string'
+  | 'boolean'
+  | { list: SettingShape }
+  | { in: readonly string[] }
+  | { oneOf: readonly SettingShape[] }
+  | { fields: Readonly<Record<string, SettingShape>>; required?: readonly string[] }
+  | { keys: readonly string[]; value: SettingShape };
+
+const FRAGMENT_LANGUAGES = Object.keys(fragmentScanners);
+const GLOBS: SettingShape = { list: 'string' };
+const FILES: SettingShape = { fields: { files: GLOBS } satisfies Record<keyof WholeFileGlobs, SettingShape>, required: ['files'] };
+const BOUND_FILES: SettingShape ={ fields: { files: GLOBS, by: 'string' } satisfies Record<keyof BoundFileGlobs, SettingShape>, required: ['files', 'by'] };
+
+/** The form of `ssot`: each field of `SsotSettings` */
+const SETTINGS_SHAPE: SettingShape = {
+  fields: {
+    root: 'string',
+    results: { list: { oneOf: ['string', { fields: { file: 'string', tests: GLOBS } satisfies Record<keyof TestResultFiles, SettingShape>, required: ['file', 'tests'] }] } },
+    fragments: { list: { fields: { sources: GLOBS, tests: GLOBS, targets: { list: { in: FRAGMENT_LANGUAGES } } } satisfies Record<keyof FragmentGlobs, SettingShape> } },
+    files: { list: FILES },
+    generated: { list: BOUND_FILES },
+    vendored: { list: BOUND_FILES },
+    testSupport: { list: FILES },
+    testData: { list: FILES },
+    requireRequirementTrace: 'boolean',
+    values: 'boolean',
+    docs: GLOBS,
+    requireUsecase: 'boolean',
+    // the value of `mode` is checked by the coverage (`ssot-coverage.ts`)
+    coverage: {
+      fields: { mode: 'string', languageNames: { keys: FRAGMENT_LANGUAGES, value: 'string' } } satisfies Record<keyof CoverageSettings, SettingShape>,
+      required: ['mode'],
+    },
+  } satisfies Record<keyof SsotSettings, SettingShape>,
+};
+
+/**
+ * The errors of the settings `ssot` of the speckeeper config, each with the path of its field: a field that is not known, and a value of
+ * another form than the field takes. The same for every kind of config file, as each is read into the same value.
+ */
+export function ssotSettingsErrors(settings: unknown): string[] {
+  return shapeErrors(settings, SETTINGS_SHAPE, 'ssot');
+}
+
+/** The errors of `value` for the form `shape`, at the path `at` */
+function shapeErrors(value: unknown, shape: SettingShape, at: string): string[] {
+  const wrong = [`${at} is ${JSON.stringify(value) ?? String(value)}: write ${shapeLabel(shape)}`];
+  if (shape === 'string' || shape === 'boolean') return typeof value === shape ? [] : wrong;
+  if ('in' in shape) return typeof value === 'string' && shape.in.includes(value) ? [] : wrong;
+  if ('oneOf' in shape) return shape.oneOf.some((form) => shapeErrors(value, form, at).length === 0) ? [] : wrong;
+  if ('list' in shape) return Array.isArray(value) ? value.flatMap((item, index) => shapeErrors(item, shape.list, `${at}[${index}]`)) : wrong;
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return wrong;
+  const fields = 'fields' in shape ? shape.fields : Object.fromEntries(shape.keys.map((key) => [key, shape.value]));
+  const given = value as Record<string, unknown>;
+  return [
+    ...Object.entries(given).flatMap(([name, field]) => {
+      if (!Object.hasOwn(fields, name)) return [`${at} has the field "${name}", which is not known (the fields: ${Object.keys(fields).join(', ')})`];
+      return field === undefined ? [] : shapeErrors(field, fields[name]!, `${at}.${name}`);
+    }),
+    ...('fields' in shape ? (shape.required ?? []) : []).filter((name) => given[name] === undefined).map((name) => `${at} has no field "${name}"`),
+  ];
+}
+
+function shapeLabel(shape: SettingShape): string {
+  if (shape === 'string') return 'a string';
+  if (shape === 'boolean') return 'true or false';
+  if ('list' in shape) return 'a list';
+  if ('in' in shape) return `one of ${shape.in.join(', ')}`;
+  if ('oneOf' in shape) return shape.oneOf.map(shapeLabel).join(' or ');
+  return 'an object';
 }
 
 export interface SsotRequirement {
@@ -108,6 +222,19 @@ export interface SsotItem {
   languages: string[];
   /** The IDs of the acceptance criteria whose `verificationMethod` is `test` (a requirement and a design item) */
   testCriteria: string[];
+  /** The file of the Instance, relative to the folder of the speckeeper config */
+  file: string;
+  /** The values to compare (`values` of a design item and a decision) */
+  values: SsotValue[];
+}
+
+/** One value of `values`: `language` and `dialect` left out stand for every language and dialect */
+export interface SsotValue {
+  subject: string;
+  property: string;
+  value: unknown;
+  language?: string;
+  dialect?: string;
 }
 
 export interface SsotSpecs {
@@ -148,6 +275,8 @@ export const REQUIREMENT_CONTRACTS: ReadonlySet<string> = new Set([
 export const DESIGN_CONTRACT = 'speckeeper.design-item';
 export const DECISION_CONTRACT = 'speckeeper.decision';
 const RELATION_TYPES = ['implements', 'satisfies', 'refines', 'verifies', 'verifiedBy', 'dependsOn', 'uses', 'includes', 'traces', 'relatedTo'] as const;
+/** The fields of an Instance that hold its relations: `<type>Targets` of each type, and `relationNotes` */
+const RELATION_FIELDS: ReadonlySet<string> = new Set([...RELATION_TYPES.map((type) => `${type}Targets`), 'relationNotes']);
 
 /** The folder of ssot.config.yaml */
 export function ssotRootOf(rootDir: string, settings: SsotSettings): string {
@@ -162,7 +291,13 @@ export function projectPath(rootDir: string, path: string): string {
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : typeof value === 'string' ? [value] : [];
 
+/**
+ * The Instances of ssot.config.yaml. Settings with an error (`ssotSettingsErrors`) throw before anything reads them, so no command runs on
+ * settings that would not be applied as written.
+ */
 export async function loadSsotSpecs(rootDir: string, settings: SsotSettings): Promise<SsotSpecs> {
+  const errors = ssotSettingsErrors(settings);
+  if (errors.length > 0) throw new Error(`The settings of ssot are not valid:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
   const { directorySource, loadInstances } = await import('ssot-contracts');
   const ssotRoot = ssotRootOf(rootDir, settings);
   const instances = loadInstances(directorySource(ssotRoot));
@@ -185,7 +320,10 @@ export async function loadSsotSpecs(rootDir: string, settings: SsotSettings): Pr
     );
     const model = contract.replace(/^speckeeper\./, '');
     const data = byModel.get(model) ?? [];
-    data.push({ id, relations });
+    // The fields of the Instance, for the context of a review (`ssot-trace`), with the relations of the reference graph. A relation field
+    // that holds nothing is left out: the Contract takes it as the same as a field left out (`element.contract.yaml`).
+    const fields = Object.entries(value!).filter(([name, field]) => !(RELATION_FIELDS.has(name) && Array.isArray(field) && field.length === 0));
+    data.push({ ...Object.fromEntries(fields), id, relations });
     byModel.set(model, data);
 
     if (!specs.items.has(id)) {
@@ -200,6 +338,8 @@ export async function loadSsotSpecs(rootDir: string, settings: SsotSettings): Pr
         testCriteria: ((value!['acceptanceCriteria'] as { id: string; verificationMethod?: unknown }[] | undefined) ?? [])
           .filter((criterion) => criterion.verificationMethod === 'test')
           .map((criterion) => criterion.id),
+        file: projectPath(rootDir, resolve(ssotRoot, instance.file)),
+        values: contract === DESIGN_CONTRACT || contract === DECISION_CONTRACT ? ((value!['values'] as SsotValue[] | undefined) ?? []) : [],
       });
     }
     const requirement = REQUIREMENT_CONTRACTS.has(contract);
@@ -218,6 +358,22 @@ export async function loadSsotSpecs(rootDir: string, settings: SsotSettings): Pr
   return specs;
 }
 
+/** The specs of the models and the SSOT Instances, for `impact` and `review`. An ID that both have is one node with the relations of both. */
+export function withSsotSpecs(specEntries: SpecEntry[] | undefined, ssot: SsotSpecs): SpecEntry[] {
+  type Node = { id: string; relations?: Relation[] };
+  const added = new Map(ssot.entries.flatMap((entry) => (entry.data as Node[]).map((spec) => [spec.id, spec.relations ?? []] as const)));
+  const own = new Set((specEntries ?? []).flatMap((entry) => (entry.data as Node[]).map((spec) => spec.id)));
+  return [
+    ...(specEntries ?? []).map((entry) => ({
+      ...entry,
+      data: (entry.data as Node[]).map((spec) =>
+        added.has(spec.id) ? { ...spec, relations: [...(spec.relations ?? []), ...added.get(spec.id)!] } : spec,
+      ),
+    })),
+    ...ssot.entries.map((entry) => ({ ...entry, data: (entry.data as Node[]).filter((spec) => !own.has(spec.id)) })),
+  ];
+}
+
 /** The IDs an annotation or a test result may name */
 export function idsOf(specs: SsotSpecs): string[] {
   return [...specs.ids, ...specs.criteria.keys()];
@@ -228,6 +384,7 @@ export function idsOf(specs: SsotSpecs): string[] {
  * no spec has.
  * `inventory` is the result of `checkSsotInventory`, when the settings ask for it: its issues are added, and the IDs that the fragments
  * name and no Instance join `scanned`, once for each ID and place.
+ * With `coverage` of the settings, the coverage by language (`checkSsotCoverage`) is added: its mode is the first line of the summary.
  */
 export function checkSsotSpecs(
   specs: SsotSpecs,
@@ -244,22 +401,30 @@ export function checkSsotSpecs(
     specId: id,
   }));
   issues.push(...(inventory?.issues ?? []));
-  const { passed, failed } = readResults(specs, rootDir, (settings.results ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.file)), issues);
+  const resultFiles = readResultFiles(rootDir, settings);
+  const coverage = takesCoverage(settings) ? checkSsotCoverage(specs, rootDir, settings, inventory, resultFiles.files) : undefined;
+  issues.push(...(coverage?.issues ?? []));
+  const rules = takesRules(settings) ? checkSsotRules(specs, rootDir, settings, inventory) : undefined;
+  issues.push(...(rules?.issues ?? []));
+  issues.push(...resultFiles.issues);
+  const { passed, failed } = readResults(specs, resultFiles.files);
 
   let implemented = 0;
   let tested = 0;
   let notImplemented = 0;
   let notTested = 0;
   let failing = 0;
+  // With fragments, the fragments of the inventory implement and test a requirement through the design items that satisfy it
+  const reached = settings.fragments !== undefined && inventory !== undefined ? requirementsReached(specs, inventory) : undefined;
   for (const requirement of specs.requirements) {
     const ids = [requirement.id, ...requirement.criteria];
     const relations = new Set(ids.flatMap((id) => matches.get(id) ?? []).map((m) => m.relation));
-    if (relations.has('implements')) implemented++;
+    if (relations.has('implements') || reached?.implemented.has(requirement.id)) implemented++;
     else {
       notImplemented++;
       issues.push({ severity: 'warning', message: 'No implementation names the requirement', specId: requirement.id });
     }
-    if (relations.has('verifiedBy')) tested++;
+    if (relations.has('verifiedBy') || reached?.tested.has(requirement.id)) tested++;
     else {
       notTested++;
       issues.push({ severity: 'warning', message: 'No test names the requirement', specId: requirement.id });
@@ -276,22 +441,71 @@ export function checkSsotSpecs(
   const summary =
     `Requirements: ${specs.requirements.length}, implemented: ${implemented}, tested: ${tested}, discrepancies: ${discrepancies} ` +
     `(unknown IDs ${unknown.length}, not implemented ${notImplemented}, not tested ${notTested}, failing ${failing}; a requirement can count twice)`;
-  return { issues, summary: inventory === undefined ? summary : [summary, ...inventory.summary].join('\n  ') };
+  const lines = [...(coverage === undefined ? [] : [coverage.head]), summary, ...(inventory?.summary ?? []), ...(coverage?.summary ?? []), ...(rules?.summary ?? [])];
+  return { issues, summary: lines.join('\n  ') };
 }
 
-function readResults(specs: SsotSpecs, rootDir: string, patterns: string[], issues: SsotIssue[]): { passed: Set<string>; failed: Set<string> } {
+/**
+ * The requirements that the fragments of the inventory reach (`reachOfAll` of the inventory): an implementation fragment or a whole file by the
+ * design items and decisions that its `@implements` names; a test by the requirements that its `@verifies` names, with their acceptance
+ * criteria, and by the design items and decisions that it names, with their acceptance criteria.
+ */
+function requirementsReached(specs: SsotSpecs, inventory: SsotInventory): { implemented: Set<string>; tested: Set<string> } {
+  const implemented = new Set<string>();
+  const tested = new Set<string>();
+  const reach = (into: Set<string>, ids: string[]): void => {
+    const found = reachOfAll(specs, ids);
+    if (found.kind === 'requirement') for (const id of found.requirements) into.add(id);
+  };
+  for (const source of inventory.scanned) {
+    for (const fragment of source.fragments) {
+      if (fragment.kind !== 'test') {
+        reach(implemented, fragment.implements);
+        continue;
+      }
+      // an acceptance criterion stands for the Instance that holds it
+      const named = fragment.verifies.map((id) => specs.criteria.get(id) ?? id);
+      for (const id of named) if (REQUIREMENT_CONTRACTS.has(specs.items.get(id)?.contract ?? '')) tested.add(id);
+      reach(tested, named);
+    }
+  }
+  for (const file of inventory.wholeFiles) reach(implemented, file.implements);
+  return { implemented, tested };
+}
+
+/**
+ * The result files of `results`, each read once (`readTestReport`) for the results of the requirements and for the coverage, with the
+ * errors of a pattern that matches no file and of a file that is no report
+ */
+function readResultFiles(rootDir: string, settings: SsotSettings): { files: ResultFile[]; issues: SsotIssue[] } {
+  const files: ResultFile[] = [];
+  const issues: SsotIssue[] = [];
+  for (const entry of settings.results ?? []) {
+    const pattern = typeof entry === 'string' ? entry : entry.file;
+    const matched = globSync(pattern, { cwd: rootDir });
+    if (matched.length === 0) issues.push({ severity: 'error', message: `No test result file matches: ${pattern}` });
+    for (const file of matched) {
+      let report: TestReport | undefined;
+      try {
+        report = readTestReport(resolve(rootDir, file));
+      } catch {
+        issues.push({ severity: 'error', message: `Test result file not readable: ${file}` });
+      }
+      files.push({ file, ...(typeof entry === 'string' ? {} : { tests: entry.tests }), ...(report === undefined ? {} : { report }) });
+    }
+  }
+  return { files, issues };
+}
+
+function readResults(specs: SsotSpecs, files: ResultFile[]): { passed: Set<string>; failed: Set<string> } {
   const passed = new Set<string>();
   const failed = new Set<string>();
   const ids = specs.requirements.flatMap((r) => [r.id, ...r.criteria]);
-  for (const pattern of patterns) {
-    const files = globSync(pattern, { cwd: rootDir });
-    if (files.length === 0) issues.push({ severity: 'error', message: `No test result file matches: ${pattern}` });
-    for (const file of files) {
-      const results = parseTestResults(resolve(rootDir, file), ids);
-      if (!results.found) issues.push({ severity: 'error', message: `Test result file not readable: ${file}` });
-      for (const id of results.passed) passed.add(id);
-      for (const id of results.failed) failed.add(id);
-    }
+  for (const { report } of files) {
+    if (report === undefined) continue;
+    const results = summarizeTestReport(report, ids);
+    for (const id of results.passed) passed.add(id);
+    for (const id of results.failed) failed.add(id);
   }
   return { passed, failed };
 }

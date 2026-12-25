@@ -251,13 +251,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-100
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-100
-    description: Concept referenced in common requirements
+relationNotes: []
 synonyms: []
 relatedTerms: []
 translations: []
@@ -278,17 +274,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-200
-  - FR-600
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-200
-    description: Concept used in external SSOT reference requirement
-  - type: traces
-    target: FR-600
-    description: Concept used in external SSOT consistency check requirement
+relationNotes: []
 synonyms: []
 relatedTerms: []
 translations: []
@@ -309,13 +297,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-200
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-200
-    description: Concept defined in external SSOT reference requirement
+relationNotes: []
 synonyms: []
 relatedTerms: []
 translations: []

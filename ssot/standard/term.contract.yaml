@@ -3,11 +3,11 @@ version: 1.0.0
 typeName: Term
 extends: speckeeper.element@1.0.0
 authority: |
-  用語（モデル term。用語集）。
+  用語（モデル term。用語集）。必須は用語・定義・分類（category）だけで、ほかの欄は省ける。level は L0 に決まっており、binding に compose: { defaults: true } を書くと省ける。
 schema:
-  required: [term, definition, category, synonyms, relatedTerms, translations, examples, deprecated]
+  required: [term, definition, category]
   properties:
-    level: { const: L0 }
+    level: { const: L0, default: L0 }
     term: { type: string }
     englishTerm: { type: string }
     definition: { type: string }

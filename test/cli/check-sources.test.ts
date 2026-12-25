@@ -47,7 +47,7 @@ function createMockModel() {
   };
 }
 
-describe('FR-602, FR-602-02: check filters the scanned sources by type', () => {
+describe('CHECK-602, CHECK-602-02: check filters the scanned sources by type', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -94,7 +94,7 @@ describe('FR-602, FR-602-02: check filters the scanned sources by type', () => {
     return logSpy.mock.calls.map(c => String(c[0])).join('\n');
   }
 
-  it('FR-602-02 scans only the OpenAPI source when the type is openapi', async () => {
+  it('CHECK-602-02 scans only the OpenAPI source when the type is openapi', async () => {
     await checkCommand('openapi', { verbose: true });
 
     expect(output()).toContain(`Spec ID "${DDL_SPEC_ID}" not found in any configured source`);
@@ -102,7 +102,7 @@ describe('FR-602, FR-602-02: check filters the scanned sources by type', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-602-02 scans only the DDL source when the type is ddl', async () => {
+  it('CHECK-602-02 scans only the DDL source when the type is ddl', async () => {
     await checkCommand('ddl', { verbose: true });
 
     expect(output()).toContain(`Spec ID "${OPENAPI_SPEC_ID}" not found in any configured source`);
@@ -110,7 +110,7 @@ describe('FR-602, FR-602-02: check filters the scanned sources by type', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-602-01 scans every source when the type is all', async () => {
+  it('CHECK-602-01 scans every source when the type is all', async () => {
     await checkCommand('all', { verbose: true });
 
     expect(output()).not.toContain('not found in any configured source');
@@ -118,7 +118,7 @@ describe('FR-602, FR-602-02: check filters the scanned sources by type', () => {
   });
 });
 
-describe('FR-1003, FR-1010, FR-1013: check warns about spec IDs absent from a source', () => {
+describe('CHECK-1003, CHECK-1010, CHECK-1013: check warns about spec IDs absent from a source', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -167,7 +167,7 @@ describe('FR-1003, FR-1010, FR-1013: check warns about spec IDs absent from a so
     } as never);
   }
 
-  it('FR-1003-01 warns about an operation absent from the OpenAPI document without --verbose', async () => {
+  it('CHECK-1003-01 warns about an operation absent from the OpenAPI document without --verbose', async () => {
     useConfig({ type: 'openapi', paths: ['api/*.yaml'] }, [OPENAPI_SPEC_ID, ABSENT_OPERATION]);
 
     await checkCommand('openapi', {});
@@ -177,7 +177,7 @@ describe('FR-1003, FR-1010, FR-1013: check warns about spec IDs absent from a so
     expect(output()).not.toContain(`Spec ID "${OPENAPI_SPEC_ID}" not found`);
   });
 
-  it('FR-1010-01, FR-1013-01 warns about a table absent from the DDL without --verbose', async () => {
+  it('CHECK-1010-01, CHECK-1013-01 warns about a table absent from the DDL without --verbose', async () => {
     useConfig({ type: 'ddl', paths: ['db/*.sql'] }, [DDL_SPEC_ID, ABSENT_TABLE]);
 
     await checkCommand('ddl', {});
@@ -187,7 +187,7 @@ describe('FR-1003, FR-1010, FR-1013: check warns about spec IDs absent from a so
     expect(output()).not.toContain(`Spec ID "${DDL_SPEC_ID}" not found`);
   });
 
-  it('FR-1010-01 keeps a missing table a warning, not a failing exit', async () => {
+  it('CHECK-1010-01 keeps a missing table a warning, not a failing exit', async () => {
     useConfig({ type: 'ddl', paths: ['db/*.sql'] }, [ABSENT_TABLE]);
 
     await checkCommand('ddl', {});
@@ -197,7 +197,7 @@ describe('FR-1003, FR-1010, FR-1013: check warns about spec IDs absent from a so
   });
 });
 
-describe('FR-604: check --coverage fails when it measures nothing or too little', () => {
+describe('CHECK-604: check --coverage fails when it measures nothing or too little', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 

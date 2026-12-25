@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: requirement-nfr-chapter
-description: 非機能要件の章（embedoc の model_data requirement nfr-chapter と同じ出力）。
+description: 群が nonfunctional の領域の設計の章（docs/framework_requirements_spec.md の 9 章に差し込む）。
 renderer:
   engine: handlebars
   template:
@@ -36,4 +36,4 @@ input:
                   name: { type: string }
                   description: { type: string }
                   criteria: { type: array, items: { type: string } }
-                  notes: { type: array, maxItems: 1, items: { type: string } }
+                  notes: { type: array, items: { type: string } }

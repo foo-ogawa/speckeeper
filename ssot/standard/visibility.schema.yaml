@@ -1,0 +1,5 @@
+description: >-
+  The visibility of a promise (the field visibility of speckeeper.design-item and speckeeper.decision). external marks what the users or the
+  tools outside see: an API, the form of a command, an exit code, the format of a file, a promise of compatibility.
+type: string
+enum: [external]

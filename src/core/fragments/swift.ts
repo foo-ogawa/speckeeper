@@ -40,6 +40,8 @@ interface Item {
   line: number;
   last: number;
   leadingComments: LeadingComment[];
+  /** while only attributes (and their arguments) have been read: the comments before and between them, and the attributes as code */
+  leading: LeadingPiece[] | undefined;
   /** tokens of the header at the item's level and one level deeper, until the body or an `=` */
   header: Token[];
   recording: boolean;
@@ -194,12 +196,34 @@ function scanSwift(src: string, test: boolean): Fragment[] {
       line,
       last: t.last,
       leadingComments: leadingComments(pieces, line),
+      leading: [],
       header: [],
       recording: true,
       attributesOnly: true,
       bodyOpened: false,
       complete: false,
     };
+  };
+
+  /**
+   * Follow the attributes at the start of the item `it` with its token `t` (`deeper` inside brackets): when the first code after them comes,
+   * the comments before and between them are its leading comments. Comments inside the arguments of an attribute are not.
+   */
+  const lead = (it: Item, t: Token, deeper: boolean): void => {
+    const run = it.leading;
+    if (!run) return;
+    const last = run[run.length - 1];
+    if (last && !('comment' in last) && (deeper || t.text === '(' || t.text === ')')) {
+      last.endLine = lineOf(t.last);
+      return;
+    }
+    run.push(...pieces);
+    if (t.type === 'attribute') {
+      run.push({ line: lineOf(t.start), endLine: lineOf(t.last) });
+      return;
+    }
+    it.leadingComments = leadingComments(run, lineOf(t.start));
+    it.leading = undefined;
   };
 
   const code = (t: Token): void => {
@@ -234,6 +258,7 @@ function scanSwift(src: string, test: boolean): Fragment[] {
         begin(container, t);
         it = container.item!;
       }
+      lead(it, t, false);
       if (t.text === ';') {
         it.last = t.last;
         finish(container);
@@ -266,6 +291,7 @@ function scanSwift(src: string, test: boolean): Fragment[] {
     // deeper than the items of the innermost container
     const it = container.item;
     if (!it) return;
+    lead(it, t, true);
     if (it.recording && t.depth === container.depth + 1) it.header.push(t);
     it.last = t.last;
   };

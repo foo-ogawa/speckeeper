@@ -7,7 +7,7 @@
  */
 import { join } from 'node:path';
 import { z } from 'zod';
-import { relationsContext } from './context.js';
+import { relationsContext, ssotTraceContext } from './context.js';
 import { buildPacket, readPrompt, type Packet, type PacketSource } from './packet.js';
 import { compareStrings, type ReferenceGraphEdge } from '../core/model.js';
 import {
@@ -83,7 +83,7 @@ export function resolveReviewSetup(
     throw new ReviewConfigError('review.claudeExecutable must be a path to a Claude Code executable');
   }
 
-  const providers = new Map<string, ContextProvider>([['relations', relationsContext()]]);
+  const providers = new Map<string, ContextProvider>([['relations', relationsContext()], ['ssot-trace', ssotTraceContext()]]);
   const userProviderIds = new Set<string>();
   for (const provider of config?.contextProviders ?? []) {
     if (userProviderIds.has(provider.id)) {

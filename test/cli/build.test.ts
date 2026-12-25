@@ -54,7 +54,7 @@ function createMockConfig(
   };
 }
 
-describe('FR-300, FR-301: buildCommand', () => {
+describe('BUILD-300, BUILD-301: buildCommand', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -68,8 +68,8 @@ describe('FR-300, FR-301: buildCommand', () => {
     process.exitCode = undefined;
   });
 
-  describe('FR-300-01 orchestration: exporters are invoked and files are written', () => {
-    it('FR-300-01 calls exporter.single for each spec and passes results to batchWriteFiles', async () => {
+  describe('BUILD-300-01 orchestration: exporters are invoked and files are written', () => {
+    it('BUILD-300-01 calls exporter.single for each spec and passes results to batchWriteFiles', async () => {
       const exporter = createMockExporter();
       const model = createMockModel({ exporters: [exporter] });
       mockedLoadConfig.mockResolvedValue(createMockConfig([model]) as never);
@@ -89,8 +89,8 @@ describe('FR-300, FR-301: buildCommand', () => {
     });
   });
 
-  describe('FR-301-05 orchestration: exporter.single receives same spec data on repeated builds', () => {
-    it('FR-301-05 calls exporter.single with identical arguments on each build invocation', async () => {
+  describe('BUILD-301-05 orchestration: exporter.single receives same spec data on repeated builds', () => {
+    it('BUILD-301-05 calls exporter.single with identical arguments on each build invocation', async () => {
       const exporter = createMockExporter();
       const model = createMockModel({ exporters: [exporter] });
       mockedLoadConfig.mockResolvedValue(createMockConfig([model]) as never);
@@ -106,7 +106,7 @@ describe('FR-300, FR-301: buildCommand', () => {
   });
 
   describe('model without exporters', () => {
-    it('FR-800-01 writes only the aggregated reference graph for a model without exporters', async () => {
+    it('EXPORT-800-01 writes only the aggregated reference graph for a model without exporters', async () => {
       const model = createMockModel({ exporters: [] });
       mockedLoadConfig.mockResolvedValue(createMockConfig([model]) as never);
 

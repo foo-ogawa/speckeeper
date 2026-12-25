@@ -1,5 +1,5 @@
 /**
- * FR-401, FR-701: relation level constraints and circular reference detection,
+ * LINT-401, IMPACT-701: relation level constraints and circular reference detection,
  * as lint reports them.
  */
 import { describe, it, expect } from 'vitest';
@@ -26,9 +26,9 @@ async function levelProblem(source: string, type: RelationType, target: string):
   ]);
 }
 
-describe('FR-701: relation level constraints', () => {
-  describe('FR-701-04: constraints are defined per relation type', () => {
-    it('FR-701-04 applies a different target-level constraint to each relation type', async () => {
+describe('IMPACT-701: relation level constraints', () => {
+  describe('IMPACT-701-04: constraints are defined per relation type', () => {
+    it('IMPACT-701-04 applies a different target-level constraint to each relation type', async () => {
       // implements only accepts an L1 target; verifiedBy only accepts L2/L3.
       expect(await levelProblem('L3', 'implements', 'L1')).toEqual([]);
       expect(await levelProblem('L3', 'implements', 'L3')).toEqual([
@@ -40,7 +40,7 @@ describe('FR-701: relation level constraints', () => {
       ]);
     });
 
-    it('FR-701-04 allows each relation type exactly its target levels and level direction', async () => {
+    it('IMPACT-701-04 allows each relation type exactly its target levels and level direction', async () => {
       const allowed: Partial<Record<RelationType, ModelLevel[]>> = {
         implements: ['L1'], satisfies: ['L0', 'L1'], refines: ['L0', 'L1'], verifies: ['L0', 'L1'], verifiedBy: ['L2', 'L3'],
       };
@@ -58,8 +58,8 @@ describe('FR-701: relation level constraints', () => {
     });
   });
 
-  describe('FR-701-05: level violations are detected', () => {
-    it('FR-701-05 reports a level violation when source is not more concrete than target', async () => {
+  describe('IMPACT-701-05: level violations are detected', () => {
+    it('IMPACT-701-05 reports a level violation when source is not more concrete than target', async () => {
       // refines requires source>target, so L1 → L1 is a violation.
       expect(await levelProblem('L2', 'refines', 'L1')).toEqual([]);
       expect(await levelProblem('L1', 'refines', 'L1')).toEqual([
@@ -67,14 +67,14 @@ describe('FR-701: relation level constraints', () => {
       ]);
     });
 
-    it('FR-701-05 reports a level violation when a same-level relation crosses levels', async () => {
+    it('IMPACT-701-05 reports a level violation when a same-level relation crosses levels', async () => {
       expect(await levelProblem('L1', 'includes', 'L1')).toEqual([]);
       expect(await levelProblem('L1', 'includes', 'L2')).toEqual([
         `Relation 'includes' of "A-001" to "X-001": 'includes' requires source (L1) and target (L2) to be same level`,
       ]);
     });
 
-    it('FR-701-05 reports a self reference regardless of level', async () => {
+    it('IMPACT-701-05 reports a self reference regardless of level', async () => {
       for (const model of ['L1', 'unlevelled']) {
         expect(await messages(COMMON_LINT_RULES.relationLevel, [entry(model, { id: 'A-001', relations: [{ type: 'relatedTo', target: 'A-001' }] })])).toEqual([
           `Relation 'relatedTo' of "A-001" to "A-001": Self-reference is not allowed: A-001 → A-001`,
@@ -82,12 +82,12 @@ describe('FR-701: relation level constraints', () => {
       }
     });
 
-    it('FR-701-05 skips the level check when either level is unknown', async () => {
+    it('IMPACT-701-05 skips the level check when either level is unknown', async () => {
       expect(await levelProblem('unlevelled', 'refines', 'L1')).toEqual([]);
       expect(await levelProblem('L1', 'refines', 'unlevelled')).toEqual([]);
     });
 
-    it('FR-701-05 judges an ID declared by several models at the level of the last of them by model ID', async () => {
+    it('IMPACT-701-05 judges an ID declared by several models at the level of the last of them by model ID', async () => {
       const results = await messages(COMMON_LINT_RULES.relationLevel, [
         entry('L3', { id: 'A-001' }),
         entry('L1', { id: 'A-001', relations: [{ type: 'includes', target: 'X-001' }] }),
@@ -99,7 +99,7 @@ describe('FR-701: relation level constraints', () => {
   });
 });
 
-describe('FR-401: circular references', () => {
+describe('LINT-401: circular references', () => {
   /** The cycles through dependsOn relations, each pair being one relation */
   function cycles(...relations: Array<[source: string, target: string]>): Promise<string[]> {
     const ids = [...new Set(relations.flat())];
@@ -108,30 +108,30 @@ describe('FR-401: circular references', () => {
     ]);
   }
 
-  describe('FR-401-04: circular references are detected', () => {
-    it('FR-401-04 returns no error for an acyclic relation graph', async () => {
+  describe('LINT-401-04: circular references are detected', () => {
+    it('LINT-401-04 returns no error for an acyclic relation graph', async () => {
       expect(await cycles(['FR-001', 'UC-001'], ['UC-001', 'TERM-001'], ['FR-002', 'UC-001'])).toEqual([]);
     });
 
-    it('FR-401-04 detects a cycle and names every node on the cycle path', async () => {
+    it('LINT-401-04 detects a cycle and names every node on the cycle path', async () => {
       expect(await cycles(['FR-001', 'FR-002'], ['FR-002', 'FR-003'], ['FR-003', 'FR-001'])).toEqual([
         'Circular reference detected: FR-001 → FR-002 → FR-003 → FR-001',
       ]);
     });
 
-    it('FR-401-04 detects a direct two-node cycle', async () => {
+    it('LINT-401-04 detects a direct two-node cycle', async () => {
       expect(await cycles(['FR-001', 'FR-002'], ['FR-002', 'FR-001'])).toEqual([
         'Circular reference detected: FR-001 → FR-002 → FR-001',
       ]);
     });
 
-    it('FR-401-04 reports no cycle through an element that only leads into one', async () => {
+    it('LINT-401-04 reports no cycle through an element that only leads into one', async () => {
       expect(await cycles(['FR-001', 'FR-002'], ['FR-002', 'FR-001'], ['FR-003', 'FR-001'])).toEqual([
         'Circular reference detected: FR-001 → FR-002 → FR-001',
       ]);
     });
 
-    it('FR-401-04 reports every cycle, also after the first one it finds', async () => {
+    it('LINT-401-04 reports every cycle, also after the first one it finds', async () => {
       expect(await cycles(['FR-001', 'FR-002'], ['FR-002', 'FR-001'], ['FR-002', 'FR-003'], ['FR-003', 'FR-004'], ['FR-004', 'FR-003'])).toEqual([
         'Circular reference detected: FR-001 → FR-002 → FR-001',
         'Circular reference detected: FR-003 → FR-004 → FR-003',
@@ -140,8 +140,8 @@ describe('FR-401: circular references', () => {
   });
 });
 
-describe('FR-101-03: references are checked against the declared IDs', () => {
-  it('FR-101-03 reports a target that no element declares', async () => {
+describe('COMMON-101-03: references are checked against the declared IDs', () => {
+  it('COMMON-101-03 reports a target that no element declares', async () => {
     const specs = [entry('L1', { id: 'constructor', relations: [{ type: 'uses', target: 'toString' }] })];
 
     expect(await messages(COMMON_LINT_RULES.refExists, specs)).toEqual([

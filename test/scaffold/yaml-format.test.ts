@@ -1,7 +1,7 @@
 /**
  * Scaffold YAML format tests
  *
- * NFR-005: Verify scaffold generates YAML spec data files when format=yaml
+ * EXTENSIBILITY-005: Verify scaffold generates YAML spec data files when format=yaml
  */
 import { describe, it, expect } from 'vitest';
 import type { MermaidNode } from '../../src/scaffold/types.js';

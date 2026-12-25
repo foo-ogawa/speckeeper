@@ -8,10 +8,11 @@ authority: |
   basis は根拠の一覧で必須。kind が decision（決めた人の記録）の行を 1 件以上持つ（basisHasDecision）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
   confirmation は確認の状態（unconfirmed: 確認前、confirmed: 確認済み）。unconfirmed から confirmed に替えてよいのは、決める人が文を見た後だけである。
   acceptanceCriteria の 1 件の形は acceptance-criterion.schema.yaml の 1 か所で定める。
+  level は L1 に決まっており、binding に compose: { defaults: true } を書くと省ける。
 schema:
   required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]
   properties:
-    level: { const: L1 }
+    level: { const: L1, default: L1 }
     name: { type: string, minLength: 1 }
     description: { type: string }
     type: { type: string, enum: [functional, non-functional, constraint] }

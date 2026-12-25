@@ -44,7 +44,7 @@ function loadSql(filename: string): string {
 // openapiScanner
 // ---------------------------------------------------------------------------
 
-describe('FR-1001, FR-1002: openapiScanner', () => {
+describe('CHECK-1001, CHECK-1002: openapiScanner', () => {
   describe('spec ID existence check', () => {
     it('finds spec ID via operationId', () => {
       const doc = loadYaml('valid.openapi.yaml');
@@ -114,7 +114,7 @@ describe('FR-1001, FR-1002: openapiScanner', () => {
 // ddlScanner
 // ---------------------------------------------------------------------------
 
-describe('FR-1009: ddlScanner', () => {
+describe('CHECK-1009: ddlScanner', () => {
   describe('table existence check', () => {
     it('finds existing table (case-insensitive)', () => {
       const content = loadSql('valid.schema.sql');
@@ -156,7 +156,7 @@ describe('FR-1009: ddlScanner', () => {
     });
   });
 
-  describe('FR-1015: parser failure fallback', () => {
+  describe('CHECK-1015: parser failure fallback', () => {
     it('falls back to regex parsing when node-sql-parser rejects the file', () => {
       const content = loadSql('parser-fail-regex-ok.schema.sql');
       // Without a working fallback this file yields nothing: the parser rejects it.
@@ -173,7 +173,7 @@ describe('FR-1009: ddlScanner', () => {
 // runGlobalScan integration
 // ---------------------------------------------------------------------------
 
-describe('FR-600, FR-601, FR-1016: runGlobalScan', () => {
+describe('CHECK-600, CHECK-601, CHECK-1016: runGlobalScan', () => {
   it('scans OpenAPI source and returns matches', () => {
     const sources: SourceConfig[] = [{
       type: 'openapi',
@@ -227,7 +227,7 @@ describe('FR-600, FR-601, FR-1016: runGlobalScan', () => {
 // Scan diagnostics: missing file, unparseable file, parse fallback
 // ---------------------------------------------------------------------------
 
-describe('FR-1007, FR-1008, FR-1014, FR-1015: scan diagnostics', () => {
+describe('CHECK-1007, CHECK-1008, CHECK-1014, CHECK-1015: scan diagnostics', () => {
   function scan(type: string, path: string, specIds: string[] = ['anything']) {
     const sources: SourceConfig[] = [{ type, paths: [path], relation: 'implements' }];
     return runGlobalScan(sources, specIds);
@@ -297,7 +297,7 @@ describe('FR-1007, FR-1008, FR-1014, FR-1015: scan diagnostics', () => {
 // runDeepValidation — OpenAPI
 // ---------------------------------------------------------------------------
 
-describe('FR-1004, FR-1005, FR-1006: runDeepValidation (OpenAPI)', () => {
+describe('CHECK-1004, CHECK-1005, CHECK-1006: runDeepValidation (OpenAPI)', () => {
   function getOpenAPIMatchesForSpec(specId: string, fixture = 'valid.openapi.yaml') {
     const sources: SourceConfig[] = [{
       type: 'openapi',
@@ -503,7 +503,7 @@ describe('FR-1004, FR-1005, FR-1006: runDeepValidation (OpenAPI)', () => {
 // runDeepValidation — DDL
 // ---------------------------------------------------------------------------
 
-describe('FR-1011, FR-1012, FR-1013: runDeepValidation (DDL)', () => {
+describe('CHECK-1011, CHECK-1012, CHECK-1013: runDeepValidation (DDL)', () => {
   function getDDLMatchesForSpec(specId: string, fixture = 'valid.schema.sql') {
     const sources: SourceConfig[] = [{
       type: 'ddl',
@@ -609,7 +609,7 @@ describe('FR-1011, FR-1012, FR-1013: runDeepValidation (DDL)', () => {
 // relationCoverage (unchanged — existing tests)
 // ---------------------------------------------------------------------------
 
-describe('FR-107, FR-604: relationCoverage', () => {
+describe('COMMON-107, CHECK-604: relationCoverage', () => {
   const coverage = relationCoverage<SimpleSpec>({
     targetModel: 'usecase',
     description: 'Requirements cover UseCases',

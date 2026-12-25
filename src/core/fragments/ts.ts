@@ -7,7 +7,7 @@
  */
 import { extname } from 'node:path';
 import type * as TS from 'typescript';
-import { leadingComments, pushStatement, sourceComment, unquote } from './common.js';
+import { leadingComments, pushStatement, sourceComment, unquote, type LeadingPiece } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment } from './types.js';
 
 /** The openings of a doc comment: `///` (not `////`), `//!` and `/**` (JSDoc; not the empty `/**\/`) */
@@ -58,13 +58,12 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
     const file = api.createSourceFile(options.path ?? 'file.ts', content, api.ScriptTarget.Latest, false, scriptKind);
 
     const lineOf = (pos: number): number => file.getLineAndCharacterOfPosition(pos).line + 1;
-    const commentsOf = (node: TS.Node): LeadingComment[] => commentsBefore(api, content, node.pos, node.getStart(file), lineOf);
     const fragmentOf = (node: TS.Node, first: TS.Node, kind: Fragment['kind'], name: string): Fragment => ({
       line: lineOf(first.getStart(file)),
       endLine: lineOf(node.getEnd()),
       kind,
       name,
-      leadingComments: commentsOf(first),
+      leadingComments: commentsOf(api, file, content, first, lineOf),
     });
 
     const fragments: Fragment[] = [];
@@ -193,13 +192,32 @@ function testTitle(api: TypeScript, file: TS.SourceFile, statement: TS.Statement
   return api.isStringLiteral(title) || api.isNoSubstitutionTemplateLiteral(title) ? title.text : title.getText(file);
 }
 
+/** White space: what lies between the last comment of a trivia and the next token */
+const SPACE = /\s*/y;
+
 /**
- * The comments that immediately precede the token at `start`, from the trivia that begins at `pos`. A comment on the line of the previous token
- * is that token's and not in the trivia that TypeScript returns.
+ * The comments that lead `node`: the comments in the trivia before it and after each of its leading decorators, with the decorators as code
+ * between them. A comment on the line of the token before is that token's and not in the trivia that TypeScript returns.
  */
-function commentsBefore(api: TypeScript, content: string, pos: number, start: number, lineOf: (pos: number) => number): LeadingComment[] {
-  const pieces = (api.getLeadingCommentRanges(content, pos) ?? []).map((range) => ({
-    comment: sourceComment(content.slice(range.pos, range.end), DOC_COMMENT, lineOf(range.pos), lineOf(range.end - 1), false),
-  }));
-  return leadingComments(pieces, lineOf(start));
+function commentsOf(api: TypeScript, file: TS.SourceFile, content: string, node: TS.Node, lineOf: (pos: number) => number): LeadingComment[] {
+  const pieces: LeadingPiece[] = [];
+  /** Add the comments of the trivia at `pos`; returns where the token after them begins */
+  const trivia = (pos: number): number => {
+    let end = pos;
+    for (const range of api.getLeadingCommentRanges(content, pos) ?? []) {
+      pieces.push({ comment: sourceComment(content.slice(range.pos, range.end), DOC_COMMENT, lineOf(range.pos), lineOf(range.end - 1), false) });
+      end = range.end;
+    }
+    SPACE.lastIndex = end;
+    return end + SPACE.exec(content)![0].length;
+  };
+  trivia(node.pos);
+  /** The first token after the decorators: the code that the comments lead */
+  let code = node.getStart(file);
+  for (const modifier of (api.canHaveDecorators(node) ? node.modifiers : undefined) ?? []) {
+    if (!api.isDecorator(modifier)) break;
+    pieces.push({ line: lineOf(modifier.getStart(file)), endLine: lineOf(modifier.getEnd() - 1) });
+    code = trivia(modifier.getEnd());
+  }
+  return leadingComments(pieces, lineOf(code));
 }

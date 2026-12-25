@@ -16,6 +16,7 @@ import type { ModelLevel } from './relation.js';
 import type { ReviewSetup } from '../review/checks.js';
 import { REVIEW_LINT_RULES, runReviewGate } from '../review/gate.js';
 import { buildReviewRegistry } from '../review/registry.js';
+import type { ReviewRegistry } from '../review/types.js';
 import {
   getPhaseIndex,
   isSlotUnresolved,
@@ -50,6 +51,8 @@ export interface DesignLintOptions {
   phase?: Phase;
   /** The review setup; the review gate runs when it is given */
   review?: ReviewSetup;
+  /** The registry the review gate reads (`loadReviewRegistry` of the project); default: the registry of `specs` */
+  reviewRegistry?: ReviewRegistry;
   /** The registered models; the relation level check reads their levels */
   models?: ReadonlyArray<{ id: string; level?: ModelLevel }>;
 }
@@ -87,7 +90,7 @@ export async function runDesignLint(
 ): Promise<LintResult[]> {
   return [
     ...(await runSpecSetChecks(specs, options)),
-    ...(options.review ? await runReviewGate(options.review, buildReviewRegistry(specs)) : []),
+    ...(options.review ? await runReviewGate(options.review, options.reviewRegistry ?? buildReviewRegistry(specs)) : []),
   ];
 }
 

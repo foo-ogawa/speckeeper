@@ -102,8 +102,8 @@ const coversRequirements = () =>
 
 const annotationSource = (path: string) => ({ type: 'annotation', paths: [path], relation: 'verifiedBy' });
 
-describe('FR-604: the coverage threshold is compared with the unrounded percentage', () => {
-  it('FR-604-01 fails a threshold of 100 when 1 of 250 targets is uncovered', async () => {
+describe('CHECK-604: the coverage threshold is compared with the unrounded percentage', () => {
+  it('CHECK-604-01 fails a threshold of 100 when 1 of 250 targets is uncovered', async () => {
     const specs = requirements(250);
     const test = { id: 'T-1', name: 't', relations: specs.slice(1).map(r => ({ type: 'verifies', target: r.id })) };
     useConfig([[new TestModel('req'), specs], [coversRequirements(), [test]]], { coverage: { threshold: 100 } });
@@ -115,7 +115,7 @@ describe('FR-604: the coverage threshold is compared with the unrounded percenta
     expect(process.exitCode).toBe(1);
   });
 
-  it('FR-604-01 fails a threshold of 100 when 1 of 250 specs is not covered transitively', async () => {
+  it('CHECK-604-01 fails a threshold of 100 when 1 of 250 specs is not covered transitively', async () => {
     const specs = requirements(250);
     file('t.test.ts', specs.slice(1).map(s => `// @verifies ${s.id}`).join('\n'));
     useConfig([[new TestModel('req'), specs]], {
@@ -130,11 +130,11 @@ describe('FR-604: the coverage threshold is compared with the unrounded percenta
   });
 });
 
-describe('FR-604: the target model of relationCoverage', () => {
+describe('CHECK-604: the target model of relationCoverage', () => {
   const checking = (targetModel: string) =>
     new TestModel('tc', { coverageChecker: relationCoverage<Spec>({ targetModel, description: 'c' }) });
 
-  it('FR-604-01 fails when it names neither a registered model nor a model of the specs', async () => {
+  it('CHECK-604-01 fails when it names neither a registered model nor a model of the specs', async () => {
     useConfig([[checking('nope'), [{ id: 'T-1', name: 't' }]]], { coverage: { threshold: 100 } });
 
     await checkCommand(undefined, { coverage: true });
@@ -144,7 +144,7 @@ describe('FR-604: the target model of relationCoverage', () => {
     expect(process.exitCode).toBe(1);
   });
 
-  it('FR-604-01 passes as 100% when the registered target model has no spec', async () => {
+  it('CHECK-604-01 passes as 100% when the registered target model has no spec', async () => {
     useConfig([[new TestModel('req'), []], [checking('req'), [{ id: 'T-1', name: 't' }]]], {
       coverage: { threshold: 100 },
     });
@@ -156,8 +156,8 @@ describe('FR-604: the target model of relationCoverage', () => {
   });
 });
 
-describe('FR-604: transitive coverage without sources', () => {
-  it('FR-604-01 computes it and fails below the threshold', async () => {
+describe('CHECK-604: transitive coverage without sources', () => {
+  it('CHECK-604-01 computes it and fails below the threshold', async () => {
     useConfig([[new TestModel('req'), requirements(1)]], {
       coverage: { threshold: 100, transitiveRelations: ['satisfies'] },
     });
@@ -170,10 +170,10 @@ describe('FR-604: transitive coverage without sources', () => {
   });
 });
 
-describe('FR-400, FR-602: a project whose registered models have no spec', () => {
+describe('LINT-400, CHECK-602: a project whose registered models have no spec', () => {
   const notice = 'No spec is loaded for any of the registered models';
 
-  it('FR-602-01 check still scans the sources and fails for a missing file', async () => {
+  it('CHECK-602-01 check still scans the sources and fails for a missing file', async () => {
     useConfig([[new TestModel('req'), []]], { sources: [annotationSource('nothing/**/*.ts')] });
 
     await checkCommand(undefined, {});
@@ -182,7 +182,7 @@ describe('FR-400, FR-602: a project whose registered models have no spec', () =>
     expect(process.exitCode).toBe(1);
   });
 
-  it('FR-602-01 check says so on stderr without failing or counting a warning', async () => {
+  it('CHECK-602-01 check says so on stderr without failing or counting a warning', async () => {
     useConfig([[new TestModel('req'), []]]);
 
     await checkCommand(undefined, { strict: true });
@@ -192,7 +192,7 @@ describe('FR-400, FR-602: a project whose registered models have no spec', () =>
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-400-01 lint says so on stderr without failing or counting a warning', async () => {
+  it('LINT-400-01 lint says so on stderr without failing or counting a warning', async () => {
     useConfig([[new TestModel('req'), []]]);
 
     await lintCommand({ strict: true, format: 'json' });
@@ -202,7 +202,7 @@ describe('FR-400, FR-602: a project whose registered models have no spec', () =>
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-602-01 neither command says so when a registered model has a spec', async () => {
+  it('CHECK-602-01 neither command says so when a registered model has a spec', async () => {
     useConfig([[new TestModel('req'), requirements(1)], [new TestModel('empty'), []]]);
 
     await checkCommand(undefined, {});
@@ -212,7 +212,7 @@ describe('FR-400, FR-602: a project whose registered models have no spec', () =>
   });
 });
 
-describe('FR-104, FR-104-02: lint validates the specs TypeScript declares against the model schema', () => {
+describe('COMMON-104, COMMON-104-02: lint validates the specs TypeScript declares against the model schema', () => {
   const run: string[] = [];
   const recording = () => new TestModel('req', {
     lintRules: [{ id: 'seen', severity: 'warning', message: 'seen', check: spec => { run.push(spec.id); return false; } }],
@@ -222,7 +222,7 @@ describe('FR-104, FR-104-02: lint validates the specs TypeScript declares agains
     run.length = 0;
   });
 
-  it('FR-104-02 reports a violation as an error and keeps the spec from the model lint rules', async () => {
+  it('COMMON-104-02 reports a violation as an error and keeps the spec from the model lint rules', async () => {
     useConfig([[recording(), [{ id: 'R-1', name: 123 }, { id: 'R-2', name: 'ok' }]]]);
 
     await lintCommand({ format: 'json' });
@@ -235,7 +235,7 @@ describe('FR-104, FR-104-02: lint validates the specs TypeScript declares agains
     expect(process.exitCode).toBe(1);
   });
 
-  it('FR-104-02 does not validate again a spec loaded from a YAML or JSON file', async () => {
+  it('COMMON-104-02 does not validate again a spec loaded from a YAML or JSON file', async () => {
     useConfig([[recording(), [{ id: 'R-1', name: 123, _sourceFile: 'design/r.yaml' }]]]);
 
     await lintCommand({ format: 'json' });
@@ -245,7 +245,7 @@ describe('FR-104, FR-104-02: lint validates the specs TypeScript declares agains
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-104-02 passes the declared data, not the parsed data, to the lint rules', async () => {
+  it('COMMON-104-02 passes the declared data, not the parsed data, to the lint rules', async () => {
     const names: unknown[] = [];
     const model = new TestModel('req', {
       lintRules: [{ id: 'seen', severity: 'warning', message: 'seen', check: spec => { names.push(spec); return false; } }],
@@ -259,8 +259,8 @@ describe('FR-104, FR-104-02: lint validates the specs TypeScript declares agains
   });
 });
 
-describe('FR-602: specs that share a lookup key', () => {
-  it('FR-602-01 finds every one of them in the source', async () => {
+describe('CHECK-602: specs that share a lookup key', () => {
+  it('CHECK-602-01 finds every one of them in the source', async () => {
     file('db.sql', 'CREATE TABLE users (id INT);\n');
     const columns: string[] = [];
     const model = new TestModel('entity', {
@@ -281,7 +281,7 @@ describe('FR-602: specs that share a lookup key', () => {
   });
 });
 
-describe('FR-1004, FR-1005: deep validation of an OpenAPI match that carries no operation', () => {
+describe('CHECK-1004, CHECK-1005: deep validation of an OpenAPI match that carries no operation', () => {
   const api = `openapi: 3.0.0
 info: { title: t, version: '1' }
 paths:
@@ -310,7 +310,7 @@ components:
     useConfig([[model, [{ id: 'E1', name: 'a' }]]], { sources: [openapi(paths)] });
   }
 
-  it('FR-1005-02 validates the operation the mapping names by path and method', async () => {
+  it('CHECK-1005-02 validates the operation the mapping names by path and method', async () => {
     useMapping({ path: '/users', method: 'GET', responseProperties: [{ name: 'missing' }] });
 
     await checkCommand(undefined, {});
@@ -320,7 +320,7 @@ components:
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-1004-02 warns when the path has another method only', async () => {
+  it('CHECK-1004-02 warns when the path has another method only', async () => {
     useMapping({ path: '/users', method: 'post' });
 
     await checkCommand(undefined, {});
@@ -332,7 +332,7 @@ components:
   it.each([
     ['names no method', { path: '/users', responseProperties: [{ name: 'id' }] }],
     ['names a path the document does not have', { path: '/nowhere', method: 'get' }],
-  ])('FR-1005-02 fails when the mapping %s', async (_, mapping) => {
+  ])('CHECK-1005-02 fails when the mapping %s', async (_, mapping) => {
     useMapping(mapping);
 
     await checkCommand(undefined, {});
@@ -341,7 +341,7 @@ components:
     expect(process.exitCode).toBe(1);
   });
 
-  it('FR-1005-01 does nothing for a mapping with no method, parameters or response properties', async () => {
+  it('CHECK-1005-01 does nothing for a mapping with no method, parameters or response properties', async () => {
     useMapping({ path: '/nowhere' });
 
     await checkCommand(undefined, { strict: true });
@@ -350,7 +350,7 @@ components:
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('FR-1005-02 passes when one of the matched documents can be evaluated', async () => {
+  it('CHECK-1005-02 passes when one of the matched documents can be evaluated', async () => {
     file('segment.yaml', 'openapi: 3.0.0\npaths:\n  /User:\n    get:\n      responses: {}\n');
     useMapping({ path: '/users', method: 'get', responseProperties: [{ name: 'id' }] }, ['segment.yaml', 'api.yaml']);
 

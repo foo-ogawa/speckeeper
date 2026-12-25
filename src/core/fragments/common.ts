@@ -47,7 +47,8 @@ function commentText(raw: string, markerLength: number, block: boolean): string 
 
 /**
  * The comments that immediately precede a fragment whose first code is on `line`, from the pieces between the previous code and that code
- * (in source order). A blank line ends the run, and so does a trailing comment; the code pieces (attributes, decorators, modifiers) do not.
+ * (in source order). A blank line ends the run, and so does a comment that trails the code before the pieces; the code pieces (attributes,
+ * decorators) do not, and a comment that trails one of them belongs to it: it is not a leading comment and does not end the run.
  */
 export function leadingComments(pieces: readonly LeadingPiece[], line: number): LeadingComment[] {
   const comments: LeadingComment[] = [];
@@ -57,12 +58,22 @@ export function leadingComments(pieces: readonly LeadingPiece[], line: number): 
     const span = 'comment' in piece ? piece.comment : piece;
     if (span.endLine < top - 1) break;
     if ('comment' in piece) {
-      if (piece.comment.trailing) break;
-      comments.push({ line: piece.comment.line, text: piece.comment.text, style: piece.comment.style });
+      if (!piece.comment.trailing) comments.push({ line: piece.comment.line, text: piece.comment.text, style: piece.comment.style });
+      else if (!trailsCodePiece(pieces, k)) break;
     }
     top = span.line;
   }
   return comments.reverse();
+}
+
+/** True when the trailing comment `pieces[k]` trails a code piece: the last code piece before it ends on the line where it begins */
+function trailsCodePiece(pieces: readonly LeadingPiece[], k: number): boolean {
+  const { line } = (pieces[k] as { comment: SourceComment }).comment;
+  for (let j = k - 1; j >= 0; j--) {
+    const piece = pieces[j]!;
+    if (!('comment' in piece)) return piece.endLine === line;
+  }
+  return false;
 }
 
 /** The tokens of a lexer that keeps the comments apart, with the matching brackets */
