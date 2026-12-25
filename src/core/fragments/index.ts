@@ -91,21 +91,27 @@ export function hasGeneratedMark(content: string): boolean {
 
 /**
  * `@implements` or `@verifies` and its list: the rest of its line, up to the next `@implements` or `@verifies`. The list holds IDs only,
- * separated by spaces or commas (`@implements A B`, `@implements A, B`, `@implements A,B`); a period at its end ends a sentence.
+ * separated by spaces or commas (`@implements A B`, `@implements A, B`, `@implements A,B`); a period at its end ends a sentence. Right after
+ * `@verifies`, a word in parentheses names the language of the test for the IDs of its list (`@verifies(go) A`).
  */
-const ANNOTATION = /@(implements|verifies)(?![\w-])((?:(?!@(?:implements|verifies)(?![\w-]))[^\n])*)/g;
+const ANNOTATION = /@(implements|verifies)(?![\w-])(?:(?<=@verifies)\(([^()\s]*)\)(?![^\s,]))?((?:(?!@(?:implements|verifies)(?![\w-]))[^\n])*)/g;
 /** A word of a list that is one ID */
 const LISTED_ID = new RegExp(`^${SPEC_ID_SOURCE}$`);
 
 export type AnnotationTag = 'implements' | 'verifies';
 
-/** An annotation of a comment: its tag, the IDs of its list and the words of its list that are no ID */
-export type Annotation = [tag: AnnotationTag, ids: string[], invalid: string[]];
+/**
+ * An annotation of a comment: its tag, the IDs of its list, the words of its list that are no ID (with the parentheses of `@verifies(…)`
+ * when they name no language), and the language that `@verifies(<language>)` names
+ */
+export type Annotation = [tag: AnnotationTag, ids: string[], invalid: string[], language: FragmentLanguage | undefined];
 
 /** A fragment and the IDs that the line comments before it name */
 export interface AnnotatedFragment extends Fragment {
   implements: string[];
   verifies: string[];
+  /** The languages that `@verifies(<language>)` names for an ID of `verifies`; an ID that no such annotation names is not in it */
+  verifiedIn: Map<string, FragmentLanguage[]>;
 }
 
 /** An annotation in a documentation or block comment, where an ID would show in the API documentation: it is not read as an ID */
@@ -153,11 +159,12 @@ export function scanFile(path: string, content: string, options: { test: boolean
   const misplacedAnnotations: MisplacedAnnotation[] = [];
   const invalidAnnotations: InvalidAnnotation[] = [];
   const fragments = fragmentScanners[language].scan(content, scanOptions).map((fragment): AnnotatedFragment => {
-    const ids: Record<AnnotationTag, string[]> = { implements: [], verifies: [] };
+    const read: Annotation[] = [];
     for (const comment of fragment.leadingComments) {
-      for (const [tag, list, invalid] of annotationsIn(comment)) {
+      for (const annotation of annotationsIn(comment)) {
+        const [tag, list, invalid] = annotation;
         if (comment.style === 'line') {
-          ids[tag].push(...list.filter((id) => !ids[tag].includes(id)));
+          read.push(annotation);
           if (invalid.length > 0) invalidAnnotations.push({ line: comment.line, tag, words: invalid, fragment: fragment.name });
         } else if (list.length > 0) {
           // a list without an ID is the tag of the documentation (JSDoc `@implements {Shape}`)
@@ -165,21 +172,41 @@ export function scanFile(path: string, content: string, options: { test: boolean
         }
       }
     }
-    return { ...fragment, ...ids };
+    return { ...fragment, ...idsOfAnnotations(read) };
   });
   return { path, language, generated: hasGeneratedMark(content), fragments, misplacedAnnotations, invalidAnnotations };
 }
 
+/** The IDs that the annotations of line comments name, each once, and the languages that `@verifies(<language>)` names for an ID */
+export function idsOfAnnotations(annotations: Iterable<Annotation>): Pick<AnnotatedFragment, 'implements' | 'verifies' | 'verifiedIn'> {
+  const ids: Record<AnnotationTag, string[]> = { implements: [], verifies: [] };
+  const verifiedIn = new Map<string, FragmentLanguage[]>();
+  for (const [tag, list, , language] of annotations) {
+    ids[tag].push(...list.filter((id) => !ids[tag].includes(id)));
+    if (language === undefined) continue;
+    for (const id of list) {
+      const languages = verifiedIn.get(id) ?? [];
+      if (!languages.includes(language)) verifiedIn.set(id, [...languages, language]);
+    }
+  }
+  return { ...ids, verifiedIn };
+}
+
 /**
- * The annotations of one comment, each with the IDs it lists and the words of its list that are no ID (the text of any comment, also one at
- * the head of a file that has no fragments). An annotation without a word is left out.
+ * The annotations of one comment, each with the IDs it lists, the words of its list that are no ID and the language of `@verifies(<language>)`
+ * (the text of any comment, also one at the head of a file that has no fragments). Parentheses that name no language (a value of
+ * `FragmentLanguage`) are a word that is no ID. An annotation without a word is left out.
  */
 export function annotationsIn(comment: LeadingComment): Annotation[] {
   const annotations: Annotation[] = [];
   for (const match of comment.text.matchAll(ANNOTATION)) {
-    const words = match[2]!.trim().replace(/\.$/, '').split(/[\s,]+/).filter((word) => word !== '');
-    if (words.length === 0) continue;
-    annotations.push([match[1] as AnnotationTag, words.filter((word) => LISTED_ID.test(word)), words.filter((word) => !LISTED_ID.test(word))]);
+    const named = match[2];
+    const language = named !== undefined && Object.hasOwn(fragmentScanners, named) ? (named as FragmentLanguage) : undefined;
+    const words = match[3]!.trim().replace(/\.$/, '').split(/[\s,]+/).filter((word) => word !== '');
+    const invalid = [...(named !== undefined && language === undefined ? [`(${named})`] : []), ...words.filter((word) => !LISTED_ID.test(word))];
+    const ids = words.filter((word) => LISTED_ID.test(word));
+    if (ids.length + invalid.length === 0) continue;
+    annotations.push([match[1] as AnnotationTag, ids, invalid, language]);
   }
   return annotations;
 }

@@ -2,7 +2,8 @@
  * The text of a Markdown document that no embedoc marker writes: every line outside the blocks from a start marker
  * (`<!--@embedoc:<name> …-->`) to its end marker (`<!--@embedoc:end-->`) that is not a heading, blank or a marker. The text that
  * a document may hold is what an embed writes from the SSOT; whether that text is up to date is `embedoc build` and the diff of the
- * documents, not this check.
+ * documents, not this check. The blocks themselves, with the embed and the attributes of each start marker (`readEmbeds`), tell the
+ * coverage which Instances a document writes.
  *
  * The blocks are read with the rules of embedoc's parser (src/core/parser.ts of embedoc), which this mirrors because embedoc is not
  * a dependency at run time: the markers are read after the front matter; a marker inside a fenced code block is example code, not a
@@ -40,11 +41,27 @@ export function frontMatterLength(content: string): number {
   return /^---\r?\n[\s\S]*?\r?\n---\r?\n?/.exec(content)?.[0].length ?? 0;
 }
 
+/** A marker block: its range `[start, end)`, from the first character of the start marker to the last of the end marker, and its embed */
+export interface EmbedBlock {
+  start: number;
+  end: number;
+  /** The name of the embed of the start marker (`ssot_text` of `<!--@embedoc:ssot_text id="DS-1"-->`) */
+  name: string;
+  /** The attributes of the start marker (`{ id: 'DS-1' }`), as embedoc's parser reads them */
+  attributes: Record<string, string>;
+}
+
 /** The lines of `content` with text that no marker block holds, in order */
 export function textOutsideEmbeds(content: string, style: MarkerCommentStyle = HTML_COMMENT_STYLE): OutsideText[] {
+  return readEmbeds(content, style).outside;
+}
+
+/** The marker blocks of `content` and the lines with text that no marker block holds, each in order */
+export function readEmbeds(content: string, style: MarkerCommentStyle = HTML_COMMENT_STYLE): { blocks: EmbedBlock[]; outside: OutsideText[] } {
   const bodyStart = frontMatterLength(content);
   const fences = codeFenceRanges(content, bodyStart);
-  const blocks = markerBlocks(content, bodyStart, style, fences);
+  const embeds = markerBlocks(content, bodyStart, style, fences);
+  const blocks = embeds.map(({ start, end }): [number, number] => [start, end]);
 
   const outside: OutsideText[] = [];
   let block = 0;
@@ -72,7 +89,7 @@ export function textOutsideEmbeds(content: string, style: MarkerCommentStyle = H
     if (text.trim() !== '' && !heading) outside.push({ line: index + 1, text: line.replace(/\r$/, '') });
     offset = lineEnd + 1;
   }
-  return outside;
+  return { blocks: embeds, outside };
 }
 
 /**
@@ -103,8 +120,8 @@ function codeFenceRanges(content: string, from: number): [number, number][] {
   return ranges;
 }
 
-/** The ranges `[start, end)` of the marker blocks, from the first character of the start marker to the last of the end marker */
-function markerBlocks(content: string, from: number, style: MarkerCommentStyle, fences: [number, number][]): [number, number][] {
+/** The marker blocks after `from` */
+function markerBlocks(content: string, from: number, style: MarkerCommentStyle, fences: [number, number][]): EmbedBlock[] {
   const start = escapeRegExp(style.start);
   const end = escapeRegExp(style.end);
   const startPattern = style.end
@@ -132,7 +149,7 @@ function markerBlocks(content: string, from: number, style: MarkerCommentStyle, 
     if (!inFence(match.index)) ends.push({ index: match.index, end: match.index + match[0].length });
   }
 
-  const blocks: [number, number][] = [];
+  const blocks: EmbedBlock[] = [];
   let next = 0;
   startPattern.lastIndex = from;
   for (let match; (match = startPattern.exec(content)) !== null; ) {
@@ -140,11 +157,18 @@ function markerBlocks(content: string, from: number, style: MarkerCommentStyle, 
     const afterStart = match.index + match[0].length;
     while (next < ends.length && ends[next]!.index < afterStart) next++;
     if (next === ends.length) continue;
-    blocks.push([match.index, ends[next]!.end]);
+    blocks.push({ start: match.index, end: ends[next]!.end, name: match[1]!, attributes: parseAttributes(match[2]!) });
     startPattern.lastIndex = ends[next]!.end;
     next++;
   }
   return blocks;
+}
+
+/** The attributes of a start marker: each `name="value"` or `name='value'` (parseAttributes of embedoc's parser) */
+function parseAttributes(text: string): Record<string, string> {
+  const attributes: Record<string, string> = {};
+  for (const match of text.matchAll(/(\w+)=["']([^"']*)["']/g)) attributes[match[1]!] = match[2]!;
+  return attributes;
 }
 
 function escapeRegExp(value: string): string {

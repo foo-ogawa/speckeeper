@@ -71,6 +71,11 @@ export interface TestCaseResult {
    * a subtest is `TestX/name`). Absent for the result of a whole test file of Vitest or Jest.
    */
   name?: string;
+  /**
+   * The names of the suites around the test, outermost first, and its own name last: `ancestorTitles` and `title` (Vitest, Jest), the
+   * `name` of each `testsuite` around a `testcase` and its `name` (JUnit), the `Test` (`go test -json`). Present when `name` is.
+   */
+  path?: string[];
   /** The test passed; a failure, an error and a skip are not a pass */
   passed: boolean;
 }
@@ -86,7 +91,7 @@ interface FrameworkResultFile {
   testResults?: Array<{
     name?: string;
     status?: string;
-    assertionResults?: Array<{ fullName?: string; status?: string }>;
+    assertionResults?: Array<{ ancestorTitles?: string[]; title?: string; fullName?: string; status?: string }>;
   }>;
 }
 
@@ -135,7 +140,10 @@ export function readTestReport(resultPath: string): TestReport {
   for (const suite of report.testResults ?? []) {
     cases.push({ file: suite.name ?? '', passed: suite.status === 'passed' });
     for (const assertion of suite.assertionResults ?? []) {
-      cases.push({ file: suite.name ?? '', name: assertion.fullName ?? '', passed: assertion.status === 'passed' });
+      const name = assertion.fullName ?? '';
+      // a report without the titles of the suites names the test by its full name only
+      const path = [...(assertion.ancestorTitles ?? []), assertion.title ?? name];
+      cases.push({ file: suite.name ?? '', name, path, passed: assertion.status === 'passed' });
     }
   }
   return { format: 'json', cases };
@@ -151,7 +159,7 @@ function readGoTestEvents(text: string): TestCaseResult[] {
     if (typeof event?.Action !== 'string') throw new Error('Not an event of go test -json');
     events++;
     if (typeof event.Test !== 'string' || !['pass', 'fail', 'skip'].includes(event.Action)) continue;
-    const result: TestCaseResult = { name: event.Test, passed: event.Action === 'pass' };
+    const result: TestCaseResult = { name: event.Test, path: [event.Test], passed: event.Action === 'pass' };
     if (typeof event.Package === 'string') result.suite = event.Package;
     cases.push(result);
   }

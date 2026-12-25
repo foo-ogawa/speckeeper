@@ -296,7 +296,8 @@ describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () =
     ['a design item that satisfies an ID that no Instance has', 'design-item', designItem('PARSE-9', ['FR-999']), ['relation:PARSE-9']],
     ['a design item without appliesTo', 'design-item', { ...designItem('PARSE-9', ['FR-001']), appliesTo: undefined }, ['relation:FR-001', 'schema:PARSE-9']],
     ['a design item whose appliesTo.languages is empty', 'design-item', designItem('PARSE-9', ['FR-001'], { appliesTo: { languages: [] } }), ['relation:FR-001', 'schema:PARSE-9']],
-    ['a language that is not one of the eight', 'design-item', designItem('PARSE-9', ['FR-001'], { appliesTo: { languages: ['java'] } }), ['relation:FR-001', 'schema:PARSE-9']],
+    ['a language that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { appliesTo: { languages: ['java'] } }), ['relation:FR-001', 'schema:PARSE-9']],
+    ['a kind of file that is not listed beside file', 'design-item', designItem('PARSE-9', ['FR-001'], { appliesTo: { languages: ['file', 'yaml'] } }), ['relation:FR-001', 'schema:PARSE-9']],
     ['a value of a property that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { values: [{ subject: 'parse', property: 'limit', value: 3 }] }), ['relation:FR-001', 'schema:PARSE-9']],
     ['a title of two lines', 'design-item', designItem('PARSE-9', ['FR-001'], { title: 'one\ntwo' }), ['relation:FR-001', 'schema:PARSE-9']],
     ['a statement of white space only', 'design-item', designItem('PARSE-9', ['FR-001'], { statement: '   ' }), ['hasBody:PARSE-9']],
@@ -327,6 +328,10 @@ describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () =
     ['a basis of a record without its ref', 'decision', decision('PARSE-1-9', ['PARSE-1'], { basis: [{ kind: 'record', note: 'n' }] }), ['schema:PARSE-1-9']],
   ] as const)('negative control: %s', (_name, contract, item, errors) => {
     expect(sorted(traceWith(contract, JSON.parse(JSON.stringify(item)) as { id: string }))).toEqual({ status: 1, errors: [...errors].sort() });
+  });
+
+  it.each([[['file']], [['doc']], [['ts', 'file']]])('passes a design item realized by %j', (languages) => {
+    expect(traceWith('design-item', designItem('PARSE-9', ['FR-001'], { appliesTo: { languages } }))).toEqual({ status: 0, errors: [] });
   });
 
   it('passes a decision that is visible to the users (visibility external)', () => {

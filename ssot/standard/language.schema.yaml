@@ -1,0 +1,6 @@
+description: >-
+  What realizes a promise (the items of appliesTo.languages of speckeeper.trace-item, and the language of one of its values): ts, go, rust,
+  shell, python, php, swift and c are the sources of that language; file is a file of the role files of the configuration (a workflow, a
+  Dockerfile, a compose file and the like); doc is a md of the role docs of the configuration.
+type: string
+enum: [ts, go, rust, shell, python, php, swift, c, file, doc]

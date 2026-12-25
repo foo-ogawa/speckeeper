@@ -14,6 +14,11 @@
  *    of `!` takes a file out of the role. Method: a test without `@verifies` and a YAML file without an annotation in the well-formed project.
  *    Criterion: no error and the lines of the counts and the lists with the roles; the error of a file outside every glob without them (and
  *    for the file taken out by `!`); the error of two roles for a file that sources also selects.
+ *  - Question 1c: is a file of the SSOT taken out of the inventory only when ssot.config.yaml makes it one, so that an Instance file that no
+ *    binding selects is neither read nor passed over? Source: the files taken out are only the files that the globs of the bindings of instances
+ *    select, ssot.config.yaml, the speckeeper config, the Contract and schema files of the folders of contracts and the renderer files of
+ *    generate. Method: an Instance file in a folder of the SSOT without a binding; the same file with a binding; a file that a binding selects
+ *    with a select that picks no value yet. Criterion: the error of a file outside every glob for the first only.
  *  - Question 2: does each ID that a fragment or a setting names exist in the SSOT and have a kind that the annotation may name? Source: the trace
  *    runs from the code to a design item to a requirement: `@implements` names a design item or a decision only (never a requirement, an
  *    explanation, an external item or an acceptance criterion); `@verifies` names a design item, a decision, a requirement or an acceptance
@@ -462,6 +467,39 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
         expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (schemas/part.schema.yaml:1)');
         expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (renderers/note.yaml:1)');
         expect(process.exitCode).toBe(1);
+      });
+
+      describe('an Instance file is a file of the SSOT only when a binding of instances selects it', () => {
+        const BOUND = Object.keys(INSTANCES).map((file) => ({ files: [file], contract: `${CONTRACTS[file]!.contract}@1.0.0` }));
+        const DESIGN = `${CONTRACTS['design.yaml']!.contract}@1.0.0`;
+
+        it('fails for an Instance file in the folder of the SSOT that no binding selects', async () => {
+          project();
+          write('ssot/design/unbound-designs.yaml', stringify(design('DS-9', 'record')));
+          const text = await check();
+          expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (ssot/design/unbound-designs.yaml:1)');
+          expect(process.exitCode).toBe(1);
+        });
+
+        it('negative control: passes over the same file when a binding selects it', async () => {
+          project({ config: { instances: [...BOUND, { files: ['ssot/design/unbound-designs.yaml'], contract: DESIGN }] } });
+          write('ssot/design/unbound-designs.yaml', stringify(design('DS-9', 'record')));
+          const text = await check();
+          expect(text).toContain('Annotated fragments: ');
+          expect(text).not.toContain('ssot/design/unbound-designs.yaml:1');
+          expect(text).not.toContain('✗');
+          expect(process.exitCode).not.toBe(1);
+        });
+
+        it('passes over a file that a binding selects and that holds no Instance yet (a select that picks no value)', async () => {
+          project({ config: { instances: [...BOUND, { files: ['ssot/design/listed.yaml'], contract: DESIGN, select: '/items/*' }] } });
+          write('ssot/design/listed.yaml', 'items: []\n');
+          const text = await check();
+          expect(text).toContain('Annotated fragments: ');
+          expect(text).not.toContain('ssot/design/listed.yaml:1');
+          expect(text).not.toContain('✗');
+          expect(process.exitCode).not.toBe(1);
+        });
       });
     });
   });

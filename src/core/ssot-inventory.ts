@@ -16,9 +16,11 @@ import {
   detectLanguage,
   fragmentScanners,
   hasGeneratedMark,
+  idsOfAnnotations,
   prepareFragmentScanners,
   scanFile,
   type AnnotatedFragment,
+  type Annotation,
   type FragmentLanguage,
 } from './fragments/index.js';
 import {
@@ -32,6 +34,8 @@ import {
   type SsotSettings,
   type SsotSpecs,
 } from './ssot-specs.js';
+
+type SsotEngine = typeof import('ssot-contracts');
 
 export interface SsotInventory {
   issues: SsotIssue[];
@@ -270,7 +274,8 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   const globs = lists.flatMap((list) => list.globs);
   const exclusions = lists.flatMap((list) => list.exclusions);
 
-  // The SSOT itself: the Instance files, ssot.config.yaml, the speckeeper config, the Contract and schema files and the files of the renderers of generate
+  // The SSOT itself: the files that the bindings of instances select, ssot.config.yaml, the speckeeper config, the Contract and schema files and
+  // the files of the renderers of generate
   const configPath = projectPath(rootDir, join(ssotRoot, 'ssot.config.yaml'));
   const ssotConfig = parseSsotConfig(read(configPath));
   const ssotFiles = new Set([...specs.files, configPath]);
@@ -278,6 +283,24 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   for (const binding of ssotConfig.generate ?? []) ssotFiles.add(projectPath(rootDir, resolve(ssotRoot, binding.renderer)));
   const contractFolders = (ssotConfig.contracts ?? ['.']).map((folder) => projectPath(rootDir, resolve(ssotRoot, folder)));
   const isSsotFile = (path: string): boolean => ssotFiles.has(path) || contractFolders.some((folder) => isContractFile(folder, path));
+  // A file that a binding selects and that holds no Instance yet (a `select` that picks no value) is not in specs.files. Only ssot-contracts
+  // resolves the bindings, and each question resolves them again, so it is asked only about a file that would otherwise be in no role.
+  let engine: { resolveInstance: SsotEngine['resolveInstance']; ResolveError: SsotEngine['ResolveError']; source: ReturnType<SsotEngine['directorySource']> } | undefined;
+  const isBound = async (path: string): Promise<boolean> => {
+    const instance = projectPath(ssotRoot, join(rootDir, path));
+    if (instance.startsWith('../')) return false;
+    if (engine === undefined) {
+      const { directorySource, resolveInstance, ResolveError } = await import('ssot-contracts');
+      engine = { resolveInstance, ResolveError, source: directorySource(ssotRoot) };
+    }
+    try {
+      engine.resolveInstance(engine.source, { instance });
+      return true;
+    } catch (e) {
+      if (e instanceof engine.ResolveError && e.errors.some((entry) => entry.code === 'instance-not-bound')) return false;
+      throw e;
+    }
+  };
 
   const outputOf = settings.generated === undefined ? undefined : generateOutputs(rootDir, ssotRoot, ssotConfig);
   const registries = new Map<string, Map<string, string>>();
@@ -306,7 +329,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     const role = roles[0];
     if (role === undefined) {
       if (settings.fragments === undefined) continue;
-      if (isWholeFileKind(path) || languageOf(path, read) !== undefined) {
+      if ((isWholeFileKind(path) || languageOf(path, read) !== undefined) && !(await isBound(path))) {
         error(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData (${path}:1)`);
       }
       continue;
@@ -336,12 +359,13 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       }
       const head = headAnnotations(content, 'implements');
       if (head.length === 0) error(`The file has no @implements in the comments at its head (${path}:1)`);
-      for (const { line, ids, invalid } of head) {
+      for (const { line, annotation: [, ids, invalid] } of head) {
         annotations(path, line, 'implements', ids);
         if (invalid.length > 0) notIds(path, line, 'implements', invalid);
       }
-      inventory.wholeFiles.push({ path, implements: head.flatMap(({ ids }) => ids), content });
-      trace(path, head[0]?.line ?? 1, '<file>', head.flatMap(({ ids }) => ids));
+      const ids = head.flatMap(({ annotation: [, ids] }) => ids);
+      inventory.wholeFiles.push({ path, implements: ids, content });
+      trace(path, head[0]?.line ?? 1, '<file>', ids);
     } else {
       generatedFiles++;
       inventory.generated.push({ path, by: [...new Set(hits.map((glob) => glob.by!))], ...(language === undefined ? {} : { language }) });
@@ -373,12 +397,12 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     if (wholeShellTest) {
       // named by the @verifies of the comments at its head
       const head = headAnnotations(content, 'verifies');
-      for (const { line, ids, invalid } of head) {
+      for (const { line, annotation: [, ids, invalid] } of head) {
         annotations(path, line, 'verifies', ids);
         if (invalid.length > 0) notIds(path, line, 'verifies', invalid);
       }
       const endLine = content.replace(/\r?\n$/, '').split('\n').length;
-      scanned.fragments = [{ line: 1, endLine, kind: 'test', name: '<file>', leadingComments: [], implements: [], verifies: head.flatMap(({ ids }) => ids) }];
+      scanned.fragments = [{ line: 1, endLine, kind: 'test', name: '<file>', leadingComments: [], ...idsOfAnnotations(head.map(({ annotation }) => annotation)) }];
     }
     inventory.scanned.push({ path, language: scanned.language, ...(targets === undefined ? {} : { targets }), fragments: scanned.fragments, content });
     const count = counts.get(scanned.language) ?? { files: 0, implementations: 0, tests: 0 };
@@ -567,8 +591,8 @@ function languageOf(path: string, read: (path: string) => string | undefined): F
  * comment; the XML declaration and the document type (`<?xml`, `<!DOCTYPE`) come before the comments of an XML file (a plist), so they are
  * passed over.
  */
-function headAnnotations(content: string, wanted: 'implements' | 'verifies'): { line: number; ids: string[]; invalid: string[] }[] {
-  const found: { line: number; ids: string[]; invalid: string[] }[] = [];
+function headAnnotations(content: string, wanted: 'implements' | 'verifies'): { line: number; annotation: Annotation }[] {
+  const found: { line: number; annotation: Annotation }[] = [];
   let start = 0;
   for (let line = 1; start <= content.length; line++) {
     const end = content.indexOf('\n', start);
@@ -579,8 +603,8 @@ function headAnnotations(content: string, wanted: 'implements' | 'verifies'): { 
     if (text.startsWith('#')) comment = text.slice(1);
     else if (text.startsWith('<!--') && text.endsWith('-->')) comment = text.slice(4, -3);
     else break;
-    for (const [tag, ids, invalid] of annotationsIn({ line, text: comment, style: 'line' })) {
-      if (tag === wanted) found.push({ line, ids, invalid });
+    for (const annotation of annotationsIn({ line, text: comment, style: 'line' })) {
+      if (annotation[0] === wanted) found.push({ line, annotation });
     }
   }
   return found;

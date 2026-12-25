@@ -6,6 +6,8 @@ authority: |
   speckeeper.element を継承しない（element の relationLevel は refines の対象を L0・L1 に限り、祖先の不変条件は子でも実行されるため）。
   関係の欄は <種別>Targets の形で持ち、関係ごとに参照先の Contract を固定する（向きの誤りは参照先の型の不一致になる）。
   本文の欄（hasBody）は子が定めるため、親は抽象で Instance を持たない。
+  appliesTo.languages は約束を実現する物の一覧（1 件以上。両方で実現する時は両方を書く。例 [ts, file]）。values の language も同じ値を取る。
+  値の意味と列挙は language.schema.yaml の 1 か所で定める（ts・go などはその言語のソース、file は設定の files の役の file、doc は設定の docs の md）。
 schema:
   type: object
   required: [id, title]
@@ -21,7 +23,7 @@ schema:
           type: array
           minItems: 1
           uniqueItems: true
-          items: { type: string, enum: [ts, go, rust, shell, python, php, swift, c] }
+          items: { $ref: language.schema.yaml }
         dialects:
           type: array
           uniqueItems: true
@@ -36,7 +38,7 @@ schema:
           subject: { type: string, minLength: 1 }
           property: { type: string, enum: [default, max, min, error, maps-to] }
           value: { type: [string, number, boolean] }
-          language: { type: string, enum: [ts, go, rust, shell, python, php, swift, c] }
+          language: { $ref: language.schema.yaml }
           dialect: { type: string, minLength: 1 }
         additionalProperties: false
     rationale: { type: string }

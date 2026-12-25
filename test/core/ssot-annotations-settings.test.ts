@@ -83,7 +83,7 @@ describe('the form of the settings ssot', () => {
     values: true,
     docs: ['docs/**/*.md'],
     requireUsecase: false,
-    coverage: { mode: 'markers', languageNames: { ts: 'ts', go: 'go' } },
+    coverage: { mode: 'markers', languageNames: { ts: ['ts', 'typescript-typed'], go: 'go', rust: ['cargo build'] } },
   };
 
   it('finds no error in settings of every field', () => {
@@ -111,6 +111,10 @@ describe('the form of the settings ssot', () => {
       expect.stringMatching(/^ssot\.fragments\[0\]\.targets\[0\] is "typescript": write one of ts, go, /),
     ]);
     expect(ssotSettingsErrors({ results: [3] })).toEqual(['ssot.results[0] is 3: write a string or an object']);
+    expect(ssotSettingsErrors({ coverage: { mode: 'markers', languageNames: { ts: 3, go: ['go', 1] } } })).toEqual([
+      'ssot.coverage.languageNames.ts is 3: write a string or a list',
+      'ssot.coverage.languageNames.go is ["go",1]: write a string or a list',
+    ]);
     expect(ssotSettingsErrors({ requireUsecase: 'yes' })).toEqual(['ssot.requireUsecase is "yes": write true or false']);
     expect(ssotSettingsErrors({ generated: [{ files: ['gen/**'] }] })).toEqual(['ssot.generated[0] has no field "by"']);
     expect(ssotSettingsErrors({ fragments: null })).toEqual(['ssot.fragments is null: write a list']);

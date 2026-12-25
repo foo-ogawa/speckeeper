@@ -11,7 +11,7 @@ import type { GlobalScanResult } from './global-scanner.js';
 import type { Relation, SpecEntry } from './model.js';
 import { reachOfAll, type SsotInventory } from './ssot-inventory.js';
 import { checkSsotCoverage, takesCoverage } from './ssot-coverage.js';
-import { checkSsotRules, takesRules } from './ssot-rules.js';
+import { checkSsotRules, readDocuments, takesRules } from './ssot-rules.js';
 
 /** Globs (relative to the folder of the speckeeper config) of the sources that are read fragment by fragment */
 export interface FragmentGlobs {
@@ -117,10 +117,11 @@ export interface CoverageSettings {
   /** `markers`: a test counts by its `@verifies`; `results`: only by its results in the files of `results`, each of which passed */
   mode: 'markers' | 'results';
   /**
-   * The name of each language in the names of the child tests of a test that runs once for each language (a test of a glob of `fragments`
-   * with `targets`): such a child counts for the language whose name is a word of its name (`{ ts: 'ts', go: 'go' }`)
+   * The name, or the names, of each language in the names of the child tests of a test that runs once for each language (a test of a glob of
+   * `fragments` with `targets`): such a child counts for the language one of whose names is a run of the words of its name
+   * (`{ ts: ['ts', 'typescript-typed'], go: 'go', rust: ['cargo build'] }`; `ts` is not a word of `tsx`)
    */
-  languageNames?: Partial<Record<FragmentLanguage, string>>;
+  languageNames?: Partial<Record<FragmentLanguage, string | string[]>>;
 }
 
 /**
@@ -159,7 +160,7 @@ const SETTINGS_SHAPE: SettingShape = {
     requireUsecase: 'boolean',
     // the value of `mode` is checked by the coverage (`ssot-coverage.ts`)
     coverage: {
-      fields: { mode: 'string', languageNames: { keys: FRAGMENT_LANGUAGES, value: 'string' } } satisfies Record<keyof CoverageSettings, SettingShape>,
+      fields: { mode: 'string', languageNames: { keys: FRAGMENT_LANGUAGES, value: { oneOf: ['string', { list: 'string' }] } } } satisfies Record<keyof CoverageSettings, SettingShape>,
       required: ['mode'],
     },
   } satisfies Record<keyof SsotSettings, SettingShape>,
@@ -402,9 +403,12 @@ export function checkSsotSpecs(
   }));
   issues.push(...(inventory?.issues ?? []));
   const resultFiles = readResultFiles(rootDir, settings);
-  const coverage = takesCoverage(settings) ? checkSsotCoverage(specs, rootDir, settings, inventory, resultFiles.files) : undefined;
+  // the documents of docs, read once for the check of the documents and the coverage
+  const documents = settings.docs === undefined ? undefined : readDocuments(rootDir, settings);
+  issues.push(...(documents?.issues ?? []));
+  const coverage = takesCoverage(settings) ? checkSsotCoverage(specs, rootDir, settings, inventory, documents?.documents, resultFiles.files) : undefined;
   issues.push(...(coverage?.issues ?? []));
-  const rules = takesRules(settings) ? checkSsotRules(specs, rootDir, settings, inventory) : undefined;
+  const rules = takesRules(settings) ? checkSsotRules(specs, settings, inventory, documents?.documents) : undefined;
   issues.push(...(rules?.issues ?? []));
   issues.push(...resultFiles.issues);
   const { passed, failed } = readResults(specs, resultFiles.files);

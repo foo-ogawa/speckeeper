@@ -8,13 +8,21 @@
  * - `requireUsecase`: a requirement names no use case in its `satisfiesTargets`.
  *
  * Each check counts what it saw and fails when it saw nothing. The fragments are the ones of the inventory (no source is read again); each
- * document is read once.
+ * document is read once (`readDocuments`), for this check and for the coverage of `doc`.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { globMatcher } from '../utils/glob.js';
-import { EMBEDOC_COMMENT_STYLES, frontMatterLength, HTML_COMMENT_STYLE, textOutsideEmbeds, type MarkerCommentStyle } from './docs-check.js';
+import {
+  EMBEDOC_COMMENT_STYLES,
+  frontMatterLength,
+  HTML_COMMENT_STYLE,
+  readEmbeds,
+  type EmbedBlock,
+  type MarkerCommentStyle,
+  type OutsideText,
+} from './docs-check.js';
 import { docsMatcher, generatedMatcher, trackedFiles, tracedFragments, type SsotInventory } from './ssot-inventory.js';
 import { REQUIREMENT_CONTRACTS, type SsotIssue, type SsotSettings, type SsotSpecs, type SsotValue } from './ssot-specs.js';
 
@@ -25,17 +33,18 @@ export function takesRules(settings: SsotSettings): boolean {
   return settings.values === true || settings.docs !== undefined || settings.requireUsecase === true;
 }
 
+/** `documents` are the documents of `docs` as `readDocuments` read them */
 export function checkSsotRules(
   specs: SsotSpecs,
-  rootDir: string,
   settings: SsotSettings,
   inventory: SsotInventory | undefined,
+  documents: SsotDocument[] | undefined,
 ): { issues: SsotIssue[]; summary: string[] } {
   const issues: SsotIssue[] = [];
   const summary: string[] = [];
   const error = (message: string, specId?: string): void => void issues.push({ severity: 'error', message, ...(specId ? { specId } : {}) });
   if (settings.values === true) summary.push(checkValues(specs, inventory, error));
-  if (settings.docs !== undefined) summary.push(checkDocs(rootDir, settings, settings.docs, error));
+  if (settings.docs !== undefined) summary.push(checkDocs(documents ?? [], settings.docs, error));
   if (settings.requireUsecase === true) summary.push(checkUsecases(specs, error));
   return { issues, summary };
 }
@@ -101,44 +110,69 @@ function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, err
   return `Values: ${count} (conflicting pairs ${conflicts}), error names: ${errors} (in no fragment ${missing})`;
 }
 
-function checkDocs(rootDir: string, settings: SsotSettings, patterns: string[], error: Report): string {
+/** A document of `docs`, with its marker blocks and its lines outside them (`readEmbeds`), read once; `content` is undefined when it could not be read */
+export interface SsotDocument {
+  path: string;
+  content?: string;
+  /** The comment style of its markers */
+  style: MarkerCommentStyle;
+  blocks: EmbedBlock[];
+  outside: OutsideText[];
+}
+
+/**
+ * The documents of `docs` (the generated documents aside), each read once, for the check of the documents and the coverage of `doc`
+ * (`ssot-coverage.ts`), with the errors of the listing and of the reading
+ */
+export function readDocuments(rootDir: string, settings: SsotSettings): { documents: SsotDocument[]; issues: SsotIssue[] } {
+  const issues: SsotIssue[] = [];
+  const error = (message: string): void => void issues.push({ severity: 'error', message });
   const tracked = trackedFiles(rootDir);
   if (typeof tracked === 'string') {
     error(`The files that git tracks cannot be listed in ${rootDir}: ${tracked}`);
-    return 'Documents: 0';
+    return { documents: [], issues };
   }
   const selects = docsMatcher(settings);
   const generated = generatedMatcher(settings);
   const styleOf = embedocStyles(rootDir, error);
-  let documents = 0;
-  let outside = 0;
+  const documents: SsotDocument[] = [];
   for (const path of tracked) {
     if (!selects(path) || generated(path)) continue;
-    documents++;
+    const style = styleOf(path);
     let content: string;
     try {
       content = readFileSync(join(rootDir, path), 'utf-8');
     } catch (e) {
       error(`The document cannot be read (${path}:1): ${e instanceof Error ? e.message : String(e)}`);
+      documents.push({ path, style, blocks: [], outside: [] });
       continue;
     }
+    documents.push({ path, content, style, ...readEmbeds(content, style) });
+  }
+  return { documents, issues };
+}
+
+function checkDocs(documents: SsotDocument[], patterns: string[], error: Report): string {
+  let outside = 0;
+  for (const { path, content, outside: lines } of documents) {
+    if (content === undefined) continue;
     const frontMatter = frontMatterLength(content);
     const frontMatterLines = frontMatter === 0 ? 0 : content.slice(0, frontMatter).replace(/\r?\n$/, '').split('\n').length;
-    for (const { line, text } of textOutsideEmbeds(content, styleOf(path))) {
+    for (const { line, text } of lines) {
       if (line <= frontMatterLines) continue;
       outside++;
       error(`The line is outside the embedoc marker blocks (${path}:${line}): ${text.trim()}`);
     }
   }
-  if (documents === 0) error(`No tracked document matches the globs of docs: ${patterns.join(', ')}`);
-  return `Documents: ${documents} (lines outside the marker blocks ${outside})`;
+  if (documents.length === 0) error(`No tracked document matches the globs of docs: ${patterns.join(', ')}`);
+  return `Documents: ${documents.length} (lines outside the marker blocks ${outside})`;
 }
 
 /**
  * The comment style of the markers of a document: the `comment_style` of the first target of embedoc.config.yaml (in the folder of the
  * speckeeper config) whose pattern matches it, by the styles of embedoc and the `comment_styles` of the file; `html` without the file or a target.
  */
-function embedocStyles(rootDir: string, error: Report): (path: string) => MarkerCommentStyle {
+function embedocStyles(rootDir: string, error: (message: string) => void): (path: string) => MarkerCommentStyle {
   const file = join(rootDir, 'embedoc.config.yaml');
   if (!existsSync(file)) return () => HTML_COMMENT_STYLE;
   const config = (parseYaml(readFileSync(file, 'utf-8')) ?? {}) as {

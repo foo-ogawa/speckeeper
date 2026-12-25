@@ -16,6 +16,10 @@
  *    function names? Source: as above. Method: a report that node:test printed for a describe block of a passing and a skipped test,
  *    a failing test and a todo test. Criterion: the IDs in the titles are classified; an ID that is only the beginning of a longer ID
  *    in a title is not found. Without the title match of JUnit every ID is not found.
+ *  - Question: does each result give the names of the suites around it and its own (its path), the same way for each format that nests
+ *    suites? Source: the coverage ties a result by its path (`ancestorTitles` and `title` of Vitest and Jest, the `testsuite` elements
+ *    around a `testcase` of JUnit). Method: the reports above, nested `testsuite` elements and a result of Vitest with `ancestorTitles`.
+ *    Criterion: the path, outermost first; without the reading of the suites the path holds the name only.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -274,10 +278,10 @@ describe('COMMON-107-04: the events of go test -json', () => {
     expect(readTestReport(path)).toEqual({
       format: 'go',
       cases: [
-        { name: 'Test_FR_001__stores/count=2', suite: 'example.com/orders', passed: true },
-        { name: 'Test_FR_001__stores', suite: 'example.com/orders', passed: true },
-        { name: 'Test_FR_002', suite: 'example.com/orders', passed: false },
-        { name: 'Test_FR_003', suite: 'example.com/orders', passed: false },
+        { name: 'Test_FR_001__stores/count=2', path: ['Test_FR_001__stores/count=2'], suite: 'example.com/orders', passed: true },
+        { name: 'Test_FR_001__stores', path: ['Test_FR_001__stores'], suite: 'example.com/orders', passed: true },
+        { name: 'Test_FR_002', path: ['Test_FR_002'], suite: 'example.com/orders', passed: false },
+        { name: 'Test_FR_003', path: ['Test_FR_003'], suite: 'example.com/orders', passed: false },
       ],
     });
   });
@@ -337,27 +341,43 @@ describe('COMMON-107-04: the JUnit report of node:test', () => {
     });
   });
 
-  it('COMMON-107-04 gives the file, the classname and the name of each test case', () => {
+  it('COMMON-107-04 gives the file, the classname, the name and the names of the testsuite elements around each test case', () => {
     const path = join(tempDir, 'node-test.xml');
     writeFileSync(path, REPORT);
 
     expect(readTestReport(path)).toEqual({
       format: 'junit',
       cases: [
-        { name: 'FR-001-01 stores the order', file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: true },
-        { name: 'FR-001-02 rejects', file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: false },
-        { name: 'FR-002 ships', file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
-        { name: 'FR-003 todo', file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
+        { name: 'FR-001-01 stores the order', path: ['FR-001 orders', 'FR-001-01 stores the order'], file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: true },
+        { name: 'FR-001-02 rejects', path: ['FR-001 orders', 'FR-001-02 rejects'], file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: false },
+        { name: 'FR-002 ships', path: ['FR-002 ships'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
+        { name: 'FR-003 todo', path: ['FR-003 todo'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
       ],
     });
+  });
+
+  it('COMMON-107-04 gives the names of nested testsuite elements, outermost first, and leaves out a testsuite without a name', () => {
+    const path = join(tempDir, 'nested.xml');
+    writeFileSync(path, '<testsuites name="run"><testsuite><testsuite name="a"><testsuite name="b"><testcase name="t"/></testsuite></testsuite><testcase name="u"/></testsuite></testsuites>');
+
+    expect(readTestReport(path).cases.map((result) => result.path)).toEqual([['a', 'b', 't'], ['u']]);
   });
 });
 
 it('COMMON-107-04 gives a result of a whole file and the results of its tests from the JSON of Vitest', () => {
   expect(readTestReport(join(tempDir, 'results.json')).cases).toEqual([
     { file: 'test/orders.test.ts', passed: true },
-    { file: 'test/orders.test.ts', name: 'FR-001: order placement > FR-001-01 stores the order', passed: true },
+    { file: 'test/orders.test.ts', name: 'FR-001: order placement > FR-001-01 stores the order', path: ['FR-001: order placement > FR-001-01 stores the order'], passed: true },
     { file: 'test/shipping.test.ts', passed: false },
-    { file: 'test/shipping.test.ts', name: 'FR-002: shipping > FR-002-01 picks the cheapest carrier', passed: false },
+    { file: 'test/shipping.test.ts', name: 'FR-002: shipping > FR-002-01 picks the cheapest carrier', path: ['FR-002: shipping > FR-002-01 picks the cheapest carrier'], passed: false },
   ]);
+});
+
+it('COMMON-107-04 gives the ancestorTitles and the title of a test of the JSON of Vitest as its path, its full name as its name', () => {
+  const path = join(tempDir, 'nested.json');
+  writeFileSync(path, JSON.stringify({
+    testResults: [{ name: 'test/a.test.ts', status: 'passed', assertionResults: [{ ancestorTitles: ['a', 'b'], title: 't', fullName: 'a b t', status: 'passed' }] }],
+  }));
+
+  expect(readTestReport(path).cases[1]).toEqual({ file: 'test/a.test.ts', name: 'a b t', path: ['a', 'b', 't'], passed: true });
 });

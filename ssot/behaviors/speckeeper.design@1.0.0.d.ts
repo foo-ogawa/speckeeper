@@ -106,37 +106,6 @@ export interface DeclaredCommand {
   name: string;
   [key: string]: WireValue | undefined;
 }
-export interface FunctionalRequirement {
-  id: string;
-  level: string;
-  implementsTargets?: string[];
-  satisfiesTargets?: string[];
-  refinesTargets?: string[];
-  verifiesTargets?: string[];
-  verifiedByTargets?: string[];
-  dependsOnTargets?: string[];
-  usesTargets?: string[];
-  includesTargets?: string[];
-  tracesTargets?: string[];
-  relatedToTargets?: string[];
-  relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
-  name: string;
-  description: string;
-  type: string;
-  priority: string;
-  rationale?: string;
-  derived?: boolean;
-  derivedRationale?: string;
-  basis: { kind: string; ref?: string; note: string; }[];
-  confirmation: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
-  category?: string;
-  parentId?: string;
-  notes?: string;
-  examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
-  seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
-  [key: string]: WireValue | undefined;
-}
 export interface Container {
   id: string;
   level: string;
@@ -161,6 +130,32 @@ export interface Container {
   relatedRequirements?: string[];
   external: boolean;
   implementsDesignItems?: string[];
+  [key: string]: WireValue | undefined;
+}
+export interface Entity {
+  id: string;
+  level: string;
+  implementsTargets?: string[];
+  satisfiesTargets?: string[];
+  refinesTargets?: string[];
+  verifiesTargets?: string[];
+  verifiedByTargets?: string[];
+  dependsOnTargets?: string[];
+  usesTargets?: string[];
+  includesTargets?: string[];
+  tracesTargets?: string[];
+  relatedToTargets?: string[];
+  relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  name: string;
+  description: string;
+  attributes: { name: string; type: string; required: boolean; description?: string; enumValues?: string[]; referenceTo?: string; itemType?: string; constraints?: { minLength?: Float; maxLength?: Float; minimum?: Float; maximum?: Float; pattern?: string; format?: string; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
+  boundedContextId?: string;
+  isAggregateRoot: boolean;
+  softDelete: boolean;
+  auditable: boolean;
+  tags?: string[];
+  implementsDesignItems?: string[];
+  refinesDesignItems?: string[];
   [key: string]: WireValue | undefined;
 }
 export interface UseCase {
@@ -189,32 +184,6 @@ export interface UseCase {
   mainFlow: { stepNumber: Float; type: string; description: string; actorId?: string; screenId?: string; notes?: string; condition?: string; errorCaseId?: string; includedUseCaseId?: string; extensionPoint?: string; [key: string]: WireValue | undefined; }[];
   alternativeFlows?: { id: string; name: string; branchPoint: Float; condition: string; rejoinsAt?: Float; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
   exceptions?: { id: string; trigger: string; description: string; errorCaseId?: string; steps: { stepNumber: Float; type: string; description: string; [key: string]: WireValue; }[]; [key: string]: WireValue | undefined; }[];
-  [key: string]: WireValue | undefined;
-}
-export interface Entity {
-  id: string;
-  level: string;
-  implementsTargets?: string[];
-  satisfiesTargets?: string[];
-  refinesTargets?: string[];
-  verifiesTargets?: string[];
-  verifiedByTargets?: string[];
-  dependsOnTargets?: string[];
-  usesTargets?: string[];
-  includesTargets?: string[];
-  tracesTargets?: string[];
-  relatedToTargets?: string[];
-  relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
-  name: string;
-  description: string;
-  attributes: { name: string; type: string; required: boolean; description?: string; enumValues?: string[]; referenceTo?: string; itemType?: string; constraints?: { minLength?: Float; maxLength?: Float; minimum?: Float; maximum?: Float; pattern?: string; format?: string; [key: string]: WireValue | undefined; }; [key: string]: WireValue | undefined; }[];
-  boundedContextId?: string;
-  isAggregateRoot: boolean;
-  softDelete: boolean;
-  auditable: boolean;
-  tags?: string[];
-  implementsDesignItems?: string[];
-  refinesDesignItems?: string[];
   [key: string]: WireValue | undefined;
 }
 export interface Term {
@@ -452,6 +421,37 @@ export interface ArchRelation {
   async: boolean;
   [key: string]: WireValue | undefined;
 }
+export interface FunctionalRequirement {
+  id: string;
+  level: string;
+  implementsTargets?: string[];
+  satisfiesTargets?: string[];
+  refinesTargets?: string[];
+  verifiesTargets?: string[];
+  verifiedByTargets?: string[];
+  dependsOnTargets?: string[];
+  usesTargets?: string[];
+  includesTargets?: string[];
+  tracesTargets?: string[];
+  relatedToTargets?: string[];
+  relationNotes?: { type: string; target: string; description?: string; [key: string]: WireValue | undefined; }[];
+  name: string;
+  description: string;
+  type: string;
+  priority: string;
+  rationale?: string;
+  derived?: boolean;
+  derivedRationale?: string;
+  basis: { kind: string; ref?: string; note: string; }[];
+  confirmation: string;
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; [key: string]: WireValue | undefined; }[];
+  category?: string;
+  parentId?: string;
+  notes?: string;
+  examples?: { language?: string; code: string; description?: string; [key: string]: WireValue | undefined; }[];
+  seeAlso?: { label: string; href: string; [key: string]: WireValue; }[];
+  [key: string]: WireValue | undefined;
+}
 export interface NonFunctionalRequirement {
   id: string;
   level: string;
@@ -524,7 +524,7 @@ export declare class Design {
   private constructor();
   static testsCoverAcceptanceCriteria(self: Self, requirements: Requirement[], designItems: DesignItem[], testRefs: TestRef[]): Verdict;
   static implementedCommandsHaveSpecs(self: Self, commands: CliCommand[], declaredCommands: DeclaredCommand[]): Verdict;
-  static coverageAboveThreshold(self: Self, functionalRequirements: FunctionalRequirement[], designItems: DesignItem[], containers: Container[], usecases: UseCase[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict;
+  static coverageAboveThreshold(self: Self, designItems: DesignItem[], containers: Container[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict;
   static designItemsImplementedByContainer(self: Self, designItems: DesignItem[], containers: Container[]): Verdict;
   static designItemAreasDeclared(self: Self, designItems: DesignItem[]): Verdict;
   static phaseWorkflow(self: Self, usecases: UseCase[]): { phases: { position: Int; phase: string; useCases: { id: string; name: string; description: string }[] }[] };
