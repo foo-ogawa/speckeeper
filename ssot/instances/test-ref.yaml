@@ -2688,7 +2688,7 @@ testCasePatterns:
 ---
 id: TEST-110
 level: L3
-description: "The fields of the config that are not known, outside ssot"
+description: "The mistakes in the config: fields that are not known, and values of another form"
 source:
   path: test/utils/config-fields.test.ts
   framework: vitest
@@ -2697,7 +2697,11 @@ verifiesRequirements:
   - CONFIG-1
 testCasePatterns:
   - acceptanceCriteriaId: CONFIG-1-01
-    pattern: "leaves every command as it is without the unknown fields of"
+    pattern: "each kind of mistake in the settings of the checks"
+  - acceptanceCriteriaId: FR-059-01
+    pattern: "fails every command that reads it, with the field, its place and what to write"
+  - acceptanceCriteriaId: FR-059-02
+    pattern: "fails every command that reads it, with the field, its place and what to write"
 ---
 id: TEST-111
 level: L3

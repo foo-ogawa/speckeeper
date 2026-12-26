@@ -123,14 +123,12 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
 
 /**
  * Phase the gate runs against: the command option wins over the project's
- * configured phase. An unknown name throws rather than running a gate that can
- * never match.
+ * configured phase. An unknown name of the option throws rather than running a
+ * gate that can never match; one of the config fails when the config is loaded.
  */
 // @implements COMMON-102
 function resolveGatePhase(optionPhase: string | undefined, configPhase: Phase | undefined): Phase | undefined {
-  if (optionPhase !== undefined) return parsePhase(optionPhase, '--phase');
-  if (configPhase !== undefined) return parsePhase(configPhase, 'lint.phaseGate.currentPhase');
-  return undefined;
+  return optionPhase === undefined ? configPhase : parsePhase(optionPhase, '--phase');
 }
 
 /** Options a lint run needs on top of the resolved gate phase and review setup */

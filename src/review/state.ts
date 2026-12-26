@@ -172,10 +172,10 @@ function read(specs: SsotSpecs, inventory: SsotInventory | undefined): Project {
 
 /**
  * The tied blocks of a requirement by their units, `<file>#<name> (<IDs>)`. The IDs are those of the block that lead to the requirement, so that a block that is tied to another
- * item is another unit
+ * item is another unit. The hash is of the content and of the IDs that lead to the requirement as they are written, so that a test of another acceptance criterion is another one
  */
 // @implements FINGERPRINT-11
-function blocksOf({ fragments, named, naming, heads }: Project, own: ReadonlySet<string>): { blocks: Record<string, string>; tied: Map<string, TiedBlock>; languages: Set<FragmentLanguage | 'file'> } {
+function blocksOf({ specs, fragments, named, naming, heads }: Project, own: ReadonlySet<string>): { blocks: Record<string, string>; tied: Map<string, TiedBlock>; languages: Set<FragmentLanguage | 'file'> } {
   const blocks: Record<string, string> = {};
   const tied = new Map<string, TiedBlock>();
   const languages = new Set<FragmentLanguage | 'file'>();
@@ -191,7 +191,8 @@ function blocksOf({ fragments, named, naming, heads }: Project, own: ReadonlySet
     times.set(`${base} ${ties}`, nth);
     // the place among the blocks of one name tells them apart: their lines change with every change above them
     const unit = `${base}${nth === 1 ? '' : ` [${nth}]`} ${ties}`;
-    blocks[unit] = fragment.fingerprint();
+    const ids = [...new Set([...fragment.implements, ...fragment.verifies])].filter((id) => own.has(specs.criteria.get(id) ?? id)).sort(compareStrings);
+    blocks[unit] = sha256(canonicalJson({ content: fragment.fingerprint(), ids }));
     tied.set(unit, { place: `${fragment.path}:${fragment.line}`, name: `${fragment.name}${nth === 1 ? '' : ` [${nth}]`} ${ties}`, items });
     const names = said.get(fragment.path) ?? new Set();
     for (const head of heads(index)) names.add(head);

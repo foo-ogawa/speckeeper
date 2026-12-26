@@ -22,9 +22,9 @@ export function itemFingerprints(contract: string, item: Readonly<Record<string,
 
   add('statement', requirement ? { name: prose(item['name']), description: prose(item['description']) } : { statement: prose(item['statement']) });
   for (const criterion of (item['acceptanceCriteria'] as Record<string, unknown>[] | undefined) ?? []) {
-    // the evidence is the record of the verification, which comes after the promise
-    const { evidence: _evidence, ...promise } = criterion;
-    add(String(criterion['id']), { ...promise, description: prose(criterion['description']) });
+    const { verificationMethods: methods, ...promise } = withoutRecord(criterion);
+    const several = methods === undefined ? {} : { verificationMethods: Object.fromEntries(Object.entries(methods as Record<string, Record<string, unknown>[]>).map(([kind, ways]) => [kind, ways.map(withoutRecord)])) };
+    add(String(criterion['id']), { ...promise, ...several, description: prose(criterion['description']) });
   }
   const values = (item['values'] as unknown[] | undefined) ?? [];
   if (values.length > 0) add('values', unordered(values));
@@ -47,6 +47,12 @@ export function premiseFingerprints(contract: string, item: Readonly<Record<stri
   const units = itemFingerprints(contract, item);
   if (units.size > 0) return units;
   return new Map([['content', sha256(canonicalJson(Object.fromEntries(Object.entries(item).filter(([field]) => !EXPLAINING.has(field) && !RELATION_FIELDS.has(field)))))]]);
+}
+
+/** A criterion, or one way of its verification, without `evidence`: the record of the verification comes after the promise */
+// @implements FINGERPRINT-5
+function withoutRecord({ evidence: _evidence, ...rest }: Record<string, unknown>): Record<string, unknown> {
+  return rest;
 }
 
 /** A text without the line breaks at its end, which the block styles of YAML (`|`, `>`) add to the text of a plain one */

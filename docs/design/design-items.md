@@ -157,7 +157,7 @@
 | TYPE-11 | A field that a type does not declare fails | TYPE |
 | COVER-10 | A setting chooses whether the coverage of the acceptance criteria fails or is only counted | COVER |
 | DOCS-8 | An implementation mark in a document is read as the ID that the document implements | DOCS |
-| CONFIG-1 | An unknown field, and a value of another form, in the setting ssot fail | CONFIG |
+| CONFIG-1 | An unknown field in the config, and a value of another form in the settings of the checks, fail | CONFIG |
 | CHECK-606 | A source annotation reads spec IDs from the annotations in comments | CHECK |
 | CHECK-607 | check --coverage passes or fails by the coverage that follows the relations and by the threshold | CHECK |
 | CHECK-608 | lookupKeys of a model changes the name that is looked for in each type of source | CHECK |
@@ -2135,7 +2135,7 @@ A file of files (YAML, SQL, a template, a Dockerfile and the like) is not read, 
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-The units of an item are its text (name and description of a requirement, statement of a design item and of a decision), each of its acceptance criteria, values, appliesTo, and of a requirement acceptsInput when it is true and rigor (the name of a level of strictness), and the sha256 of the canonical JSON of the value is computed for each unit. A unit without a field and empty values have no value. title, rationale, notes, basis, confirmation, priority, type and the relation fields, and evidence of an acceptance criterion (the record that is written after the verification), are no commitments and are left out. The other fields of an acceptance criterion are in, also those that are added later. The value does not change with the way the YAML is written (quotes, the order of the keys, folding, comments, and the line break at the end that the form of a block adds) or with the order of the lists whose order has no meaning (languages, dialects and values).
+The units of an item are its text (name and description of a requirement, statement of a design item and of a decision), each of its acceptance criteria, values, appliesTo, and of a requirement acceptsInput when it is true and rigor (the name of a level of strictness), and the sha256 of the canonical JSON of the value is computed for each unit. A unit without a field and empty values have no value. title, rationale, notes, basis, confirmation, priority, type and the relation fields, and evidence of an acceptance criterion and of each entry of its verificationMethods (the record that is written after the verification), are no commitments and are left out. The other fields of an acceptance criterion are in, also those that are added later. The value does not change with the way the YAML is written (quotes, the order of the keys, folding, comments, and the line break at the end that the form of a block adds) or with the order of the lists whose order has no meaning (languages, dialects and values).
 
 ### Acceptance Criteria
 
@@ -2176,7 +2176,7 @@ The reader of each language, of a file that is not read into fragments and of th
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-A state is made of what a requirement is itself and of what it rests on. What it is itself is its subject, with a value for each unit. These are the units of the commitments of the requirement and of the design items and decisions that reach it (FINGERPRINT-5), the fragments that name them, the fragments of the tests and of their helpers, each other file that a line gives to them by items (files, generated, vendored, and the files of testSupport in no fragment language; a whole file is one unit), and the file header of each file of these fragments (the imports that they use and the lines that hold for the whole file; FINGERPRINT-6). The name of the unit of a fragment has the IDs of the items that reach the requirement, so that a change of the item that it names is seen too. Line numbers are left out.
+A state is made of what a requirement is itself and of what it rests on. What it is itself is its subject, with a value for each unit. These are the units of the commitments of the requirement and of the design items and decisions that reach it (FINGERPRINT-5), the fragments that name them, the fragments of the tests and of their helpers, each other file that a line gives to them by items (files, generated, vendored, and the files of testSupport in no fragment language; a whole file is one unit), and the file header of each file of these fragments (the imports that they use and the lines that hold for the whole file; FINGERPRINT-6). The name of the unit of a fragment has the IDs of the items that reach the requirement, so that a change of the item that it names is seen too. The value of a fragment is made of its fingerprint and of the IDs that lead to the requirement as they are written, so that a test that is tied to another acceptance criterion of the same requirement is another one. Line numbers are left out.
 
 What it rests on, its premises, has one value for each of eight kinds (code, items, packages, generators, config, risks, data and environment), made of the list of all that was reached and not of the values of other states, as the relations can go in a circle. A kind of which the requirement has nothing is null. This version reads two kinds. The items are those at the end of dependsOn, uses, refines and includes of the requirement and of the items that reach it, those at the end of satisfies of a requirement (its use cases), and those that these rest on in turn. The relations traces and relatedTo, and satisfies of a design item, say nothing of what a change means, so they are not followed. The data are the files of testData whose items reach the requirement. The other six kinds are null for every requirement, and a change of them is not told.
 
@@ -2195,7 +2195,7 @@ Two values are made of a state. The one for the results of the tests leaves out 
 
 An evidence is written to `<folder of review>/evidence/<ID of the requirement>/<kind>-<first 16 digits of the value of the subject>-<sha256 of the text of the file>.yaml`. It holds the state that it is of (the value for an audit, the numbers of the reading, the units of the subject one by one, and one value for each kind of the premises but the environment), what was found, the version of the tool, the commit and the time. The version, the commit and the time are for the people who read it, and nothing is judged by them. It is written in one place (formatEvidence), in a fixed order, so the same evidence is the same file, and a file that is there is not written again. A new result is a new file, so two branches do not touch the same file. No command changes or removes a file.
 
-A file counts as no evidence, and fails, when its text is not that of the hash in its name, when it does not have the form of an evidence, and when it is in the folder of another requirement. The line endings are not told apart, as they change with the settings of a checkout. This finds mistakes only, and does not tell who wrote the file. When a file is removed, the version control tells it. A good result that is gone is missing, and a bad result that is gone is not.
+A file counts as no evidence, and fails, when its text is not that of the hash in its name, when it does not have the form of an evidence, and when it is in the folder of another requirement. The line endings are not told apart, as they change with the settings of a checkout. This finds mistakes only, and does not tell who wrote the file. When a file is removed, the version control tells it, and check does not. Without the approval of the current content an audit is missing. Without a bad result nothing is missing, and without the approvals of an earlier text the reason of the change since then is not asked for any more.
 
 An evidence has at most one signature, with the role (author or audit), the ID of that role (roleId; the ID of an Instance of speckeeper.role; it may be left out), the fingerprint of the key and the signature (the armor of ssh-keygen). No name is written. A signature is over the canonical JSON of the role, its ID when it is written, and the whole evidence but its signature. No fields are picked, so a field that is added is covered too, and a signature cannot be used again for another evidence or role. It depends on the file alone and not on the commit that is checked out, so it stays valid after a rebase and a merge. This design item does not include making or checking a signature.
 
@@ -2223,7 +2223,7 @@ At the level audited, an audit counts only when its key is none of those who mad
 
 `review --emit` writes a packet of the check verification for each evidence that a requirement lacks, and `--force` those of an audit and of who made it for every requirement. A packet has what is to be read (the text of the requirement and of the items, the code and the tests that reach it, the paths of the other files, the items that it rests on, and what changed since the approved state), the bad results without an answer, and at its end the form of the answer, with answers and from filled in. The requirements whose premises changed in the same way share one packet of the kind impact, and each has its own answer.
 
-`review ingest` makes the evidence from the current content, and only when the value of the current content is packetHash of the answer. As an evidence stays for good, it writes none for an answer with an unknown field, with the name of a file that is not there, or without the reason and the basis that are asked for (CONFORM-1), and it goes on with the other answers. An answer that was taken before is written no second time. The evidence has no signature.
+`review ingest` makes the evidence from the current content, and only when the value of the current content is packetHash of the answer. As an evidence stays for good, it writes none for an answer with an unknown field, with the name of a file that is not there, without the reason and the basis that are asked for (CONFORM-1), or with them where they are not asked for, and it goes on with the other answers. Of the texts of a requirement one is allowed to have no reason, and with a needless reason for the first text a later one would be the one without. An answer that was taken before is written no second time. A bad result that an approval answered and that is found again is another finding, so it is written again. The evidence has no signature.
 
 No LLM judges this check. review without `--emit` and `--show-packet` does not deal with it. The ID verification is reserved only when ssot.verification is set, and a declaration of a check with the same ID is then an error of the config. The setting review is not needed.
 
@@ -2231,7 +2231,7 @@ No LLM judges this check. review without `--emit` and `--show-packet` does not d
 
 - **EVIDENCE-2-01**: The tests of the group "the level audited" of test/review/conformance.test.ts pass (makers in one line, in two branches, with a line left out, and after going back to an earlier state). [test]
 - **EVIDENCE-2-02**: The tests of "the forms of the answers" of test/review/conformance-check.test.ts pass. [test]
-- **EVIDENCE-2-03**: The tests "are there for each evidence that a requirement lacks, with what is to be read for it, and for no other" and "lists the other files of a requirement without their text, and what it rests on with it" of test/review/evidence-packets.test.ts pass. [test]
+- **EVIDENCE-2-03**: The tests "are there for each evidence that a requirement lacks, with what is to be read for it, and for no other", "lists the other files of a requirement without their text, and what it rests on with it" and "is written once while it is open, and again after an approval answered the first one" of test/review/evidence-packets.test.ts pass. [test]
 - **EVIDENCE-2-04**: The tests of test/review/evidence-packets.test.ts whose names begin with "refuses an answer" pass. [test]
 - **EVIDENCE-2-05**: The tests of "the check of the verification in the review" of test/review/evidence-packets.test.ts pass. [test]
 - **EVIDENCE-2-06**: The tests of "an accepted gap" of test/review/conformance.test.ts pass. [test]
@@ -2244,7 +2244,7 @@ No LLM judges this check. review without `--emit` and `--show-packet` does not d
 
 When a line of results has testedState, the path of the output of `check --format json` that the job of the tests wrote before it ran them, the results of that line count for each requirement whose value for the tests in that file is the current one, whatever the commit is. They count for no other requirement, also when a test is of an item that two requirements share. The JSON lists each block once with its value, and for each requirement the places of its blocks in that list. They are used only to name what changed since the run.
 
-A requirement has passed tests when every test of it has results of its current state that all passed. When one of them failed or was skipped, the bad one is taken. The results of a line with testedCommit (COVER-14) are of the current state when they are of the current commit. The results of a line without either field tell nothing about the state. A line has only one of testedState and testedCommit, and testedState needs ssot.verification, which gives the states.
+A requirement has passed tests when every test of it has results of its current state that all passed. When one of them failed or was skipped, the bad one is taken. When the results are told apart by the language (COVER-6), a failure in a language that the item does not apply to is none of its requirement, as in the failures of the tests. An item that reaches no requirement has no state, so the results of its tests always count. The results of a line with testedCommit (COVER-14) are of the current state when they are of the current commit. The results of a line without either field tell nothing about the state. A line has only one of testedState and testedCommit, and testedState needs ssot.verification, which gives the states.
 
 When the file cannot be read or holds the state of no requirement, the results count as no result, and check fails with the reason (RESULT-009). Whether the job wrote the file before it ran the tests is the responsibility of the job, as with testedCommit.
 
@@ -2252,7 +2252,7 @@ When the file cannot be read or holds the state of no requirement, the results c
 
 - **EVIDENCE-3-01**: The test "count in another commit for a requirement whose state is the same" of test/review/conformance-check.test.ts passes. [test]
 - **EVIDENCE-3-02**: The test "are not taken when one of them failed, whatever the audit says" of test/review/conformance-check.test.ts passes. [test]
-- **EVIDENCE-3-03**: The tests of "the results of the tests" of test/review/verification-check.test.ts pass (an item that two requirements share, a test without a result, two runs, results of which nothing tells the state, results of a commit, and a file without states). [test]
+- **EVIDENCE-3-03**: The tests of "the results of the tests" of test/review/verification-check.test.ts pass (an item that two requirements share, an item that reaches no requirement, a requirement that is verified otherwise than by a test, a test without a result, languages, two runs, results of which nothing tells the state, results of a commit, and a file without states). [test]
 
 ---
 
@@ -2262,7 +2262,7 @@ When the file cannot be read or holds the state of no requirement, the results c
 
 With ssot.verification, check judges every requirement each time, in one place (assessConformance), and writes the judgment nowhere. A requirement conforms when it lacks nothing. All that it lacks is reported, not the first only, one failure for each, and what another failure says already (a test that failed, a requirement without a test) is not said again.
 
-- Passed tests of its current state (EVIDENCE-3). A requirement that is asked for no test lacks none. A test that passes after a change brings no audit back.
+- Passed tests of its current state (EVIDENCE-3). A requirement that is verified otherwise than by a test, or by a record in place of the test, lacks none when no test at all is tied to it. A test that is tied to it, or to an item that reaches it, has to pass also then. A test that passes after a change brings no audit back.
 - An audit that approved its current state, or a judgment of the impact of the change since then (CONFORM-4), and an answer to each bad result (CONFORM-3).
 - At the level audited, an evidence with a checked signature of who made its current subject.
 - A reason and a basis for each change of its own commitments. Of the versions of its commitments that an audit approved and the current one, each needs an evidence of who made it with a reason and a basis, but for one, as the first has no change to give a reason for. This holds at every level, an approval of the new text does not settle it, and going back to the first text asks for nothing. A change of the design items and decisions alone asks for no reason. Whether the requirement became weaker is not judged.
@@ -2277,7 +2277,7 @@ When no code at all is there to compare, check fails. Without the setting, no ev
 
 - **CONFORM-1-01**: The tests of "a change of the state, with tests that passed after it" of test/review/conformance.test.ts and of "a change of a requirement, its design, its code or its tests" of test/review/verification-check.test.ts pass. [test]
 - **CONFORM-1-02**: The tests of "the reason of a change of the requirement" of test/review/conformance.test.ts and the test "needs a reason and a basis in the answer of who changed it, whoever approves the new text" of test/review/evidence-packets.test.ts pass. [test]
-- **CONFORM-1-03**: The tests "takes no basis that is only code of the project, in whatever way its path is written" and "is refused without a reason when the requirement is gone, and is no more a lack with it" of test/review/evidence-packets.test.ts pass. [test]
+- **CONFORM-1-03**: The tests "takes no basis that is only code of the project, in whatever way its path is written", "takes no reason where none is asked for, so that the first text is the one without" and "is refused without a reason when the requirement is gone, and is no more a lack with it" of test/review/evidence-packets.test.ts pass. [test]
 
 ---
 
@@ -2829,15 +2829,15 @@ In a document of docs of ssot, a line outside the marker blocks that is one comm
 
 ---
 
-## CONFIG-1: An unknown field, and a value of another form, in the setting ssot fail
+## CONFIG-1: An unknown field in the config, and a value of another form in the settings of the checks, fail
 
-**Derived from**: implementation | **Area**: CONFIG
+**Derived from**: requirement | **Area**: CONFIG
 
-An unknown field and a value of another form in `ssot` of the speckeeper config (YAML, JSON, TypeScript or JavaScript) fail with the name of the field (a path such as `ssot.fragments[0].source`). An unknown field outside `ssot` is ignored.
+Every command that reads the speckeeper config (YAML, JSON, TypeScript or JavaScript) fails for a field that is not known, at the top of the config and in `ssot`, `sources`, `coverage`, `lint` and `review`, and for a value of another form than its field takes in these five. The failure gives the place of each mistake (such as `ssot.fragments[0]`), the name of the field and the right name, or the names of all the fields there when none is near to it. Fields of your own at the top of the config fail too. The code in the config (the models, the specs, the scanners, and the context providers and outputs of a review) is not looked into.
 
 ### Acceptance Criteria
 
-- **CONFIG-1-01**: The tests "the form of the settings ssot" of test/core/ssot-annotations-settings.test.ts, and the tests of test/utils/config-fields.test.ts in which an unknown field in `ssot` fails and one outside `ssot` is ignored, pass. [test]
+- **CONFIG-1-01**: The tests "the form of the settings ssot" of test/core/ssot-annotations-settings.test.ts and those of test/utils/config-fields.test.ts pass. In the latter, every command that reads the config fails for its mistakes, each kind of mistake is found, and the code in the config is not looked into. [test]
 
 ---
 

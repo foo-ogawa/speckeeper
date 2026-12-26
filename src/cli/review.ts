@@ -41,7 +41,7 @@ import {
 import { buildJudgeSchema } from '../review/output.js';
 import { evidenceDir, judgeRequirements } from '../review/conformance-check.js';
 import { evidenceOf, VERIFICATION_CHECK, verificationPackets, type VerificationPacket } from '../review/evidence-packets.js';
-import { writeEvidence, type Evidence } from '../review/evidence.js';
+import { writeEvidence, type Evidence, type NamedEvidence } from '../review/evidence.js';
 import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
 import { loadReviewProject, type ReviewProject } from '../review/registry.js';
 import { readStates, type ProjectStates } from '../review/state.js';
@@ -237,6 +237,10 @@ function sameFinding(a: Evidence, b: Evidence): boolean {
   return said(a) === said(b);
 }
 
+/** Whether an evidence is a bad result that an approval answered: when it is found again, it is another finding */
+// @implements EVIDENCE-2, CONFORM-3
+const isAnswered = ({ name, evidence }: NamedEvidence, open: readonly string[]): boolean => evidence.kind !== 'authored' && (evidence.result === 'returned' || evidence.result === 'reaudit') && !open.includes(name);
+
 /** Record results produced outside speckeeper for packets from `review --emit` */
 // @implements REVIEW-1210, EVIDENCE-2
 export async function reviewIngestCommand(
@@ -273,7 +277,7 @@ export async function reviewIngestCommand(
         const commit = gitState(setup.rootDir, []).gitHead ?? undefined;
         const answer = evidenceOf(packet, result, { recordedAt: (environment.now?.() ?? new Date()).toISOString(), commit, rootDir: setup.rootDir, inventory });
         if ('problem' in answer) rejected.push(`${path}: ${answer.problem}`);
-        else if (packet.judged.evidence.some(({ evidence: there }) => sameFinding(there, answer.evidence))) already++;
+        else if (packet.judged.evidence.some((there) => sameFinding(there.evidence, answer.evidence) && !isAnswered(there, packet.judged.conformance.open))) already++;
         else {
           writeEvidence(evidenceDir(setup.dir), answer.evidence);
           recorded++;

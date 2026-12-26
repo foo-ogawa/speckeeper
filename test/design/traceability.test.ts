@@ -65,7 +65,6 @@ const CRITERIA_WITHOUT_A_TEST = [
   'FR-056-01',
   'FR-057-01',
   'FR-057-02',
-  'FR-059-02',
   'NFR-010-01',
 ];
 

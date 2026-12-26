@@ -140,11 +140,13 @@ function auditText(judged: JudgedRequirement, hash: string, context: Context): s
   ].join('\n');
 }
 
+/** Whether a changed or removed requirement lacks its reason */
+// @implements CONFORM-1
+const asksForReason = ({ conformance: { lacks } }: JudgedRequirement): boolean => lacks.includes('change-reason') || lacks.includes('removal-reason');
+
 // @implements EVIDENCE-2
 function authoredText(judged: JudgedRequirement, hash: string, context: Context): string {
-  const { id, state, conformance: { latest, lacks, unreasoned } } = judged;
-  const asked = lacks.includes('change-reason') || lacks.includes('removal-reason');
-  const optional = asked ? '' : '# ';
+  const { id, state, conformance: { latest, unreasoned } } = judged;
   return [
     '# Verification packet: authored', '', `## Requirement: ${id}`,
     state === undefined ? 'The requirement is not in the SSOT any more, and its evidence is still there.' : 'You made what this packet holds, or changed it. Correct what differs between the requirement, the design, the code and the tests before you answer.',
@@ -154,9 +156,13 @@ function authoredText(judged: JudgedRequirement, hash: string, context: Context)
     ...(state === undefined ? [] : contextOf(judged, context)),
     ...answerHead(hash),
     ...(latest.length === 0 ? ['from: []           # it is the first'] : ['from:              # what it was made of', ...latest.map((name) => `  - ${name}`)]),
-    `${optional}reason:            # why the requirement was ${state === undefined ? 'removed' : 'changed'}`,
-    `${optional}basis:             # where the decision is written; a path of the code or the tests of this project is none`,
-    `${optional}  - { kind: decision, ref: , note: }   # decision, standard or record`,
+    ...(asksForReason(judged)
+      ? [
+          `reason:            # why the requirement was ${state === undefined ? 'removed' : 'changed'}`,
+          'basis:             # where the decision is written; a path of the code or the tests of this project is none',
+          '  - { kind: decision, ref: , note: }   # decision, standard or record',
+        ]
+      : []),
     '# requests: []     # the numbers of the requests',
     '```', '',
   ].join('\n');
@@ -206,7 +212,8 @@ export interface WrittenWith {
 
 /**
  * The evidence of an answer, or why it is none. An evidence stays for good, so one that would settle nothing is not made: without the reason and the basis of a changed or
- * removed requirement, with a basis that is only the code or the tests, or with the name of a file that is not there.
+ * removed requirement, with a basis that is only the code or the tests, or with the name of a file that is not there. Nor is one with a reason that nothing asks for: of the texts of
+ * a requirement one is allowed to have none, and with a reason for the first text that would be a later one.
  */
 // @implements EVIDENCE-2, CONFORM-1, REVIEW-1216
 export function evidenceOf({ kind, target, packet, judged }: VerificationPacket, value: unknown, { recordedAt, commit, rootDir, inventory }: WrittenWith): { evidence: Evidence } | { problem: string } {
@@ -228,9 +235,10 @@ export function evidenceOf({ kind, target, packet, judged }: VerificationPacket,
   const { from, reason, basis, requests } = parsed.data as z.infer<typeof ANSWERS.authored>;
   const gone = unfound(from);
   if (gone !== undefined) return { problem: `from names ${gone}, which is no evidence of ${target.id}` };
-  const { lacks, unreasoned } = judged.conformance;
-  if ((lacks.includes('change-reason') || lacks.includes('removal-reason')) && (reason === undefined || basis === undefined)) {
-    return { problem: `the requirement was ${judged.state === undefined ? 'removed' : `changed after it was approved (${unreasoned.join(', ')})`}: give the reason and the basis` };
+  if (!asksForReason(judged)) {
+    if (reason !== undefined || basis !== undefined) return { problem: 'no approved text of the requirement was changed without a reason: leave out the reason and the basis' };
+  } else if (reason === undefined || basis === undefined) {
+    return { problem: `the requirement was ${judged.state === undefined ? 'removed' : `changed after it was approved (${judged.conformance.unreasoned.join(', ')})`}: give the reason and the basis` };
   }
   if (basis?.every(onlyCode(rootDir, inventory)) === true) return { problem: `the basis of the change is only code or tests of the project (${basis.map(({ ref }) => ref).join(', ')}): name where the decision is written` };
   return { evidence: { kind, ...common, from, ...(reason === undefined ? {} : { reason }), ...(basis === undefined ? {} : { basis }), ...(requests === undefined || requests.length === 0 ? {} : { requests }) } };

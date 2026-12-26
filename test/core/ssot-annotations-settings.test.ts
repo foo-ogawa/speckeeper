@@ -29,7 +29,7 @@ import { stringify } from 'yaml';
 import { checkCommand } from '../../src/cli/check.js';
 import { prepareFragmentScanners, scanFile } from '../../src/core/fragments/index.js';
 import { SPEC_ID_SOURCE } from '../../src/core/spec-id.js';
-import { ssotSettingsErrors } from '../../src/core/ssot-specs.js';
+import { ssotSettingsErrors } from '../../src/utils/config-settings.js';
 import { repoRoot } from '../support/ssot-project.js';
 
 // @verifies TRACE-3-02
@@ -99,12 +99,12 @@ describe('the form of the settings ssot', () => {
   });
 
   it('names a field that is not known, at each level', () => {
-    expect(ssotSettingsErrors({ fragment: [] })).toEqual([expect.stringMatching(/^ssot has the field "fragment", which is not known \(the fields: root, /)]);
+    expect(ssotSettingsErrors({ fragment: [] })).toEqual(['ssot has the field "fragment", which is not known: write "fragments"']);
     expect(ssotSettingsErrors({ fragments: [{ source: ['src/**'] }] })).toEqual([
-      'ssot.fragments[0] has the field "source", which is not known (the fields: sources, tests, targets)',
+      'ssot.fragments[0] has the field "source", which is not known: write "sources"',
     ]);
     expect(ssotSettingsErrors({ coverage: { mode: 'markers', languageNames: { typescript: 'ts' } } })).toEqual([
-      expect.stringMatching(/^ssot\.coverage\.languageNames has the field "typescript", which is not known/),
+      expect.stringMatching(/^ssot\.coverage\.languageNames has the field "typescript", which is not known \(the fields: ts, go, /),
     ]);
   });
 
@@ -285,12 +285,11 @@ describe('check: the lists, the settings and the requirements through the design
 
     it.each(['yaml', 'ts'] as const)('fails for a field that is not known and for values of another form in the %s config', async (config) => {
       project(WRONG, config);
-      const text = await check();
-      expect(text).toContain('The settings of ssot are not valid');
+      const text = await check().then(() => '', (error: Error) => error.message);
+      expect(text).toContain('The settings are not valid');
       expect(text).toContain('ssot has the field "fragment", which is not known');
       expect(text).toContain('ssot.docs is "README.md": write a list');
       expect(text).toContain('ssot.fragments[0].sources is "src/**/*.ts": write a list');
-      expect(process.exitCode).toBe(1);
     });
 
     it('passes the well-formed settings in the TypeScript config', async () => {

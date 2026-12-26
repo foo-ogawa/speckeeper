@@ -126,6 +126,15 @@ id: DS-1
 });
 
 // @verifies FINGERPRINT-5-01
+it('leaves the records out of a criterion that is verified in several ways too, and not its methods', () => {
+  const several = requirement.replace(/( +)verificationMethod: test\n/, '$1verificationMethods:\n$1  all:\n$1    - method: test\n$1    - method: review\n');
+  expect(several).not.toBe(requirement);
+  expect(changed(REQUIREMENT, several, '- method: review\n', '- { method: review, evidence: [docs/a.md] }\n')).toEqual([]);
+  expect(changed(REQUIREMENT, several, '- method: review\n', '- method: demo\n')).toEqual(['FR-1-01']);
+  expect(changed(REQUIREMENT, several, '  all:', '  any:')).toEqual(['FR-1-01']);
+});
+
+// @verifies FINGERPRINT-5-01
 it('has a unit for acceptsInput of a requirement when it is true, which asks for a criterion of its robustness, and for no field that explains the requirement', () => {
   const asked = `${requirement}acceptsInput: true\n`;
   expect([...units(REQUIREMENT, asked).keys()]).toEqual(['statement', 'FR-1-01', 'acceptsInput']);

@@ -199,7 +199,36 @@ describe('a change of an approved requirement', { timeout: 60_000 }, () => {
     // words, a glob, a list of lines, and one with a version
     for (const ref of ['mixed', 'src/none.ts', 'docs', 'https://example.com/src/a.ts', 'src/a.ts, as it was decided', 'src/*.ts', 'src/a.ts:3,5', 'src/a.ts@abc123']) {
       expect(await give(authored, { reason: 'r', basis: [{ ...BASIS, ref }] }), `${ref}: ${printed()}`).toBe(0);
+      // the reason is asked for once: each of these is tried as the first one
+      const { name } = project.evidence('FR-1').find(({ evidence }) => evidence.kind === 'authored')!;
+      project.drop(join('review/evidence/FR-1', name));
     }
+  });
+
+  it('takes no reason where none is asked for, so that the first text is the one without', async () => {
+    const NEEDLESS = 'no approved text of the requirement was changed without a reason: leave out the reason and the basis';
+    const authored = async () => (await project.emit({ force: true })).find((packet) => packet.kind === 'authored' && packet.target === 'FR-1')!;
+    const first = await authored();
+    expect(first.text).not.toContain('reason:');
+    for (const rest of [{ reason: 'The first text.', basis: [BASIS] }, { reason: 'The first text.' }, { basis: [BASIS] }]) {
+      expect(await give(first, rest)).toBe(1);
+      expect(printed()).toContain(NEEDLESS);
+    }
+    expect(project.evidence('FR-1')).toEqual([]);
+    expect(await give(first, {}), printed()).toBe(0);
+    await approveAll();
+
+    const change = async (from: string, to: string, rest: object) => {
+      project.edit('requirement.yaml', `description: ${from}`, `description: ${to}`);
+      await project.answer('audit', { result: 'approved' }, ['FR-1']);
+      return give(await authored(), rest);
+    };
+    expect(await change('The need of FR-1.', 'The second need.', { reason: 'r', basis: [BASIS] }), printed()).toBe(0);
+    // back to the first text, which gave none, and on to a third one
+    expect(await change('The second need.', 'The need of FR-1.', { reason: 'Back.', basis: [BASIS] })).toBe(1);
+    expect(printed()).toContain(NEEDLESS);
+    await change('The need of FR-1.', 'A weaker need.', {});
+    expect((await project.lacks())['FR-1']).toContain('change-reason');
   });
 
   it('is told from a change of the code and of the design, and settles neither', async () => {
@@ -275,6 +304,29 @@ describe('a judgment of the impact of a changed premise', { timeout: 60_000 }, (
     expect(audit.text).toContain(`- ${bad!.name}: reaudit. The limit is another.`);
     expect(await give(audit, { result: 'approved' }), printed()).toBe(0);
     expect((await project.lacks())['FR-2']).toEqual([]);
+  });
+});
+
+// @verifies EVIDENCE-2-03, CONFORM-3-01
+describe('a bad result that is found again', { timeout: 60_000 }, () => {
+  it('is written once while it is open, and again after an approval answered the first one', async () => {
+    await approveAll();
+    await project.runTests(TITLES);
+    const audit = async () => (await project.emit({ force: true })).find((each) => each.kind === 'audit' && each.target === 'FR-2')!;
+    for (const [at, said] of [['2026-01-03T00:00:00.000Z', 'Recorded 1 result(s)'], ['2026-01-04T00:00:00.000Z', '1 answer(s) were taken before']] as const) {
+      project.at = at;
+      expect(await give({ ...(await audit()), form: { packetHash: (await audit()).packetHash, answers: [] } }, { result: 'returned' }), printed()).toBe(0);
+      expect(printed()).toContain(said);
+      expect((await project.lacks())['FR-2']).toEqual(['returned']);
+    }
+    project.at = '2026-01-05T00:00:00.000Z';
+    expect(await project.answer('audit', { result: 'approved' }), printed()).toBe(0);
+    expect((await project.lacks())['FR-2']).toEqual([]);
+
+    project.at = '2026-01-06T00:00:00.000Z';
+    expect(await give(await audit(), { result: 'returned' }), printed()).toBe(0);
+    expect(printed()).toContain('Recorded 1 result(s)');
+    expect((await project.lacks())['FR-2']).toEqual(['returned']);
   });
 });
 

@@ -2809,7 +2809,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, FR-059-02, NFR-010-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -5670,7 +5670,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, FR-059-02, NFR-010-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -11801,7 +11801,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-030-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, FR-059-02, NFR-010-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-030-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -14660,7 +14660,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, FR-059-02, NFR-010-01, TECHNICAL-001-09"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01, TECHNICAL-001-09"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -14698,12 +14698,12 @@
       "docs/design/arch-actors.md": "sha256:766cfe10599235087a756c59f03cf877f1c3ce0563f31b8c727cba64ffc6506b (43 lines)",
       "docs/design/artifacts.md": "sha256:204258b3440fb521fd55d0d22558aff3323dc63b7bb55bf5bb26a06068325767 (70 lines)",
       "docs/design/cli-commands.md": "sha256:d094cf00cfe4c5c39a63da0ed665112e79babe45bedd23cbe802e9787efd0366 (897 lines)",
-      "docs/design/design-items.md": "sha256:99ec845240cf00ce95806e29de9c2c8723384ecd83e6fe50b305062286b1bb10 (3400 lines)",
+      "docs/design/design-items.md": "sha256:40f0e938ffa97e6119f8af9eddb5edf2de057fae07a225220bf831a94a5f7d7e (3400 lines)",
       "docs/design/containers.md": "sha256:e76ad8367bdf9bb3ee23839b313845949fb1cbb9dee013c3c2da1ec51bde0e48 (107 lines)",
       "docs/design/entities.md": "sha256:bc93c58ce36bbd698c1466a43a0424b5b8e20bbdbc0c13fa10f1f205b75287c9 (162 lines)",
       "docs/design/external-systems.md": "sha256:8e6f179a745cda389254f8ba964317afabfb62cb78b6427d6f21bffcca6e3abb (43 lines)",
       "docs/design/glossary.md": "sha256:6b3ae7a92341cb953484968cd939e72efa9d5a6e37f2a88ccf02f40f7c53dcb9 (242 lines)",
-      "docs/design/test-refs.md": "sha256:bcdc659f56ae488fcf7c1c8fb6b66a36c893365c654b4d650a95dcb0159bbfce (2991 lines)",
+      "docs/design/test-refs.md": "sha256:117ba0894b51579428b2ac7b42c4581f482c85f7c2c898f5bfddb42996c08ac4 (2993 lines)",
       "docs/design/usecases.md": "sha256:9ab0414614e25c97879fcafe821296d98c6c0b5831254a1e60b6bc881d1f73a7 (155 lines)",
       "docs/directory-entries.md": "sha256:7a2739b2482b423570d8004877306bd4dc95fc66f57489096c824b6706293e7d (42 lines)"
     }

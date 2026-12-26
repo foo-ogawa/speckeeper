@@ -1027,8 +1027,7 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       changed[role] = [line];
       project({ ssot: changed });
       writeFiles();
-      expect(await check()).toContain(`ssot.${role}[0] has no field "items"`);
-      expect(process.exitCode).toBe(1);
+      await expect(check()).rejects.toThrow(`ssot.${role}[0] has no field "items"`);
 
       output.length = 0;
       process.exitCode = undefined;

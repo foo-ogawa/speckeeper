@@ -16,6 +16,8 @@ export const RESULTS = [{ file: 'build/results.json', tests: ['test/**/*.test.ts
 
 export class VerificationProject extends PremisesProject {
   readonly output: string[] = [];
+  /** The time at which the answers are taken */
+  at = AT;
 
   /** `ssot` are the settings besides the fragments, `verification` and the results, which a run of `runTests` writes */
   constructor(files: Files, { requirements, design, ssot = {} }: { requirements?: object[]; design?: object[]; ssot?: object } = {}) {
@@ -63,7 +65,7 @@ export class VerificationProject extends PremisesProject {
   }
 
   private environment() {
-    return { cwd: this.directory, env: {}, loadRuntime: () => Promise.reject(new Error('no runtime')), now: () => new Date(AT) };
+    return { cwd: this.directory, env: {}, loadRuntime: () => Promise.reject(new Error('no runtime')), now: () => new Date(this.at) };
   }
 
   review(options: ReviewCommandOptions): Promise<number> {

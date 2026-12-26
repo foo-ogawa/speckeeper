@@ -4,6 +4,13 @@
 
 ### Changes that affect existing projects
 
+**A mistake in the config fails. The previous version ignored it without a message, unless it was in `ssot`.** Every command that reads the config fails for a field that it does not know, at the top of the config and in `sources`, `coverage`, `lint`, `review` and `ssot`, and for a value of another form in these five. The failure names the place, the field and the right name, so correct the name there. For example, with `covrage: { threshold: 80 }`, which had no effect, the command says `the config has the field "covrage", which is not known: write "coverage"`.
+
+- A field of your own at the top of the config, which only your code reads, fails too. Move it to a file of your own.
+- A setting that is written without a value fails (`sources:` alone in YAML). Remove the line, or write `sources: []`.
+- Mistakes in `ssot` fail in the commands that do not use it too, such as `build` and `drift`. The message begins with `Failed to load config from <file>`.
+- A `speckeeper.config.js` written with `export default`, in a package without `"type": "module"`, takes effect. The previous version ignored all of its settings without a message.
+
 Projects with `ssot` in the config:
 
 - The lines of the failures of the `ssot` checks have a code for the kind of failure after the ID of the item (`✗ [FR-001] REQUIREMENT-001 …`). The text, the severity and the exit code do not change. If you compare whole lines as strings, add the code.

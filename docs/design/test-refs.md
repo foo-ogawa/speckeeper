@@ -74,7 +74,7 @@
 | TEST-107 | The acceptance criteria apart from the items | vitest | 6 |
 | TEST-108 | The implementation marks of md | vitest | 1 |
 | TEST-109 | A field that the Contract of an item does not declare | vitest | 1 |
-| TEST-110 | The fields of the config that are not known, outside ssot | vitest | 1 |
+| TEST-110 | The mistakes in the config: fields that are not known, and values of another form | vitest | 1 |
 | TEST-111 | The annotation source of the global scan | vitest | 1 |
 | TEST-112 | The flowchart that scaffold reads | vitest | 1 |
 | TEST-113 | The form of the spec data that scaffold writes | vitest | 1 |
@@ -2094,7 +2094,7 @@
 
 ---
 
-## TEST-110: The fields of the config that are not known, outside ssot
+## TEST-110: The mistakes in the config: fields that are not known, and values of another form
 
 ### Test Source
 
@@ -2110,7 +2110,9 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| CONFIG-1-01 | `leaves every command as it is without the unknown fields of` | - |
+| CONFIG-1-01 | `each kind of mistake in the settings of the checks` | - |
+| FR-059-01 | `fails every command that reads it, with the field, its place and what to write` | - |
+| FR-059-02 | `fails every command that reads it, with the field, its place and what to write` | - |
 
 ---
 

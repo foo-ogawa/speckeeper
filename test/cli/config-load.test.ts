@@ -139,6 +139,18 @@ describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, COMPATIBILITY-009: s
     expect(result.stderr).toContain('custom-design/');
   }, 90_000);
 
+  it.each([
+    ['an ES module', "export default { designDir: 'custom-design' };\n"],
+    ['CommonJS', "module.exports = { designDir: 'custom-design' };\n"],
+  ])('applies a JavaScript config written as %s, in a package without a type', (_form, content) => {
+    writeConfig('speckeeper.config.js', content);
+
+    const result = runLint();
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stderr).toContain('custom-design/');
+  }, 90_000);
+
   it('loads a TypeScript config given to --config as a path relative to the working directory', () => {
     writeFileSync(
       join(projectDir, 'relative.config.ts'),

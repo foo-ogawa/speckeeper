@@ -4,9 +4,7 @@
  */
 import { resolve } from 'node:path';
 import { globSync } from '../utils/glob.js';
-import { settingErrors, type SettingShape } from '../utils/setting-shape.js';
 import { readTestReport, summarizeTestReport, type TestReport } from './dsl/test-verification.js';
-import { fragmentScanners } from './fragments/index.js';
 import type { FragmentLanguage } from './fragments/types.js';
 import type { GlobalScanResult } from './global-scanner.js';
 import type { Relation, SpecEntry } from './model.js';
@@ -223,90 +221,6 @@ export interface CoverageSettings {
   evidence?: 'error' | 'count';
 }
 
-// @implements CONFIG-1
-const FRAGMENT_LANGUAGES = Object.keys(fragmentScanners);
-// @implements CONFIG-1
-const GLOBS: SettingShape = { list: 'string' };
-/** The one form of a line of the roles of files: its globs and the IDs that its files belong to */
-// @implements CONFIG-1
-const ITEM_FILES: SettingShape = { fields: { files: GLOBS, items: GLOBS } satisfies Record<keyof ItemFileGlobs, SettingShape>, required: ['files', 'items'] };
-
-// @implements CONFIG-1, COVER-14
-const RESULT_FILES: SettingShape = {
-  fields: {
-    file: 'string',
-    tests: GLOBS,
-    testedCommit: 'string',
-    testedArtifact: { fields: { sha256: 'string', file: 'string' }, required: ['sha256', 'file'] },
-    testedState: 'string',
-  } satisfies Record<keyof TestResultFiles, SettingShape>,
-  required: ['file', 'tests'],
-};
-
-/** What a part of the policy may ask for. Each asks for the tests: their results count for one state only, so none could be left out */
-// @implements CONFIG-1, CONFORM-2
-const asked = (...of: Asked[]): SettingShape => ({ list: { in: of }, holds: 'test' });
-// @implements CONFIG-1, CONFORM-2
-const VERIFICATION_FIELDS = {
-  level: { in: ['recorded', 'signed', 'audited'] },
-  policy: {
-    fields: {
-      // a change of what is audited itself is settled by no judgment of an impact, and the evidence of an audit does not hold the environment
-      subject: asked('test', 'audit'), premises: asked('test', 'audit', 'impact'), data: asked('test', 'audit', 'impact'), environment: asked('test'), reading: asked('test', 'audit', 'impact'),
-    } satisfies Record<keyof VerificationPolicy, SettingShape>,
-  },
-} satisfies Record<keyof VerificationSettings, SettingShape>;
-
-/** The form of `ssot`: each field of `SsotSettings` */
-// @implements CONFIG-1
-const SETTINGS_SHAPE: SettingShape = {
-  fields: {
-    root: 'string',
-    results: { list: { oneOf: ['string', RESULT_FILES] } },
-    fragments: { list: { fields: { sources: GLOBS, tests: GLOBS, targets: { list: { in: FRAGMENT_LANGUAGES } } } satisfies Record<keyof FragmentGlobs, SettingShape> } },
-    files: { list: ITEM_FILES },
-    generated: { list: ITEM_FILES },
-    vendored: { list: ITEM_FILES },
-    testSupport: { list: ITEM_FILES },
-    testData: { list: ITEM_FILES },
-    requireRequirementTrace: { oneOf: [{ is: true }, { fields: { enforce: { is: false }, reason: 'text' }, required: ['enforce', 'reason'], label: "{ enforce: false, reason: '<why>' }" }] },
-    values: 'boolean',
-    verification: { fields: VERIFICATION_FIELDS, required: ['level'], label: '{ level: recorded }, or the level signed or audited' },
-    rigor: { value: { fields: { verification: { fields: VERIFICATION_FIELDS } } satisfies Record<keyof RigorSettings, SettingShape> } },
-    docs: GLOBS,
-    requireUsecase: 'boolean',
-    // the value of `mode` is checked by the coverage (`ssot-coverage.ts`)
-    coverage: {
-      fields: {
-        mode: 'string',
-        languageNames: { keys: FRAGMENT_LANGUAGES, value: { oneOf: ['string', { list: 'string' }] } },
-        criteria: { in: ['error', 'count'] },
-        evidence: { in: ['error', 'count'] },
-      } satisfies Record<keyof CoverageSettings, SettingShape>,
-      required: ['mode'],
-    },
-  } satisfies Record<keyof SsotSettings, SettingShape>,
-};
-
-/**
- * The errors of the settings `ssot` of the speckeeper config, each with the path of its field: a field that is not known, and a value of
- * another form than the field takes. The same for every kind of config file, as each is read into the same value.
- */
-// @implements CONFIG-1
-export function ssotSettingsErrors(settings: unknown): string[] {
-  const errors = settingErrors(settings, SETTINGS_SHAPE, 'ssot');
-  if (errors.length > 0) return errors;
-  const { results = [], rigor, verification } = settings as SsotSettings;
-  // what the form of one field does not tell: a field that would do nothing without another one, or beside it
-  if (rigor !== undefined && verification === undefined) errors.push('ssot.rigor is there without ssot.verification: write the level of the requirements that name none');
-  results.forEach((entry, index) => {
-    if (typeof entry === 'string' || entry.testedState === undefined) return;
-    if (entry.testedCommit !== undefined) errors.push(`ssot.results[${index}] has testedCommit and testedState: write one of them`);
-    if (verification === undefined) errors.push(`ssot.results[${index}] has testedState without ssot.verification, which gives the states`);
-  });
-  return errors;
-}
-
 // @implements TRACE-1
 export interface SsotRequirement {
   id: string;
@@ -458,14 +372,9 @@ function readCriterion({ id, kind, verificationMethod, evidence, verificationMet
   return { id, kind: strings(kind)[0], any: verificationMethods?.any !== undefined, ways: ways.map((way) => ({ method: strings(way.method)[0], evidence: strings(way.evidence) })) };
 }
 
-/**
- * The Instances of ssot.config.yaml. Settings with an error (`ssotSettingsErrors`) throw before anything reads them, so no command runs on
- * settings that would not be applied as written.
- */
-// @implements TRACE-1, TRACE-2, TYPE-6, CONFIG-1
+/** The Instances of ssot.config.yaml */
+// @implements TRACE-1, TRACE-2, TYPE-6
 export async function loadSsotSpecs(rootDir: string, settings: SsotSettings): Promise<SsotSpecs> {
-  const errors = ssotSettingsErrors(settings);
-  if (errors.length > 0) throw new Error(`The settings of ssot are not valid:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
   const { directorySource, loadInstances } = await import('ssot-contracts');
   const ssotRoot = ssotRootOf(rootDir, settings);
   const source = directorySource(ssotRoot);
@@ -602,7 +511,7 @@ export function checkSsotSpecs(
   // With fragments, the results that tie to the tests tell the results of a requirement; without them, the IDs in the names of the results do
   const reaching = reachingItems(specs);
   const { passed, failed } = takesRequirementResults(settings) ? requirementResults(specs, tests) : readResults(specs, reaching, resultFiles.files);
-  const outcomes = states === undefined ? undefined : currentResults(specs, tests);
+  const outcomes = states === undefined ? undefined : currentResults(specs, tests, settings);
   const tested = new Map<string, TestedRequirement>();
 
   let implemented = 0;
@@ -635,7 +544,8 @@ export function checkSsotSpecs(
     const hasTest = reached.tested.has(id);
     const withoutTest = verifiedWithoutTest(specs.items.get(id)!.criteria, isRecorded) && !reached.testedItself.has(id);
     const readsResults = (settings.results ?? []).length > 0;
-    const outcome = outcomes?.get(id) ?? 'none';
+    // without a test that is tied to it there is no result to take, which is a lack of one that is asked for a test only
+    const outcome = outcomes?.get(id) ?? (asks ? 'none' : 'passed');
     const before = runsBefore(resultFiles.files, id);
     // a test of an item that two requirements share may have passed in the state of the other one only
     const none = !passed.has(id) || (before.length > 0 && outcome === 'none');
@@ -647,8 +557,7 @@ export function checkSsotSpecs(
       otherwise++;
       if (hasTest) testedOtherwise++;
     }
-    // one that needs no test, or whose test a record stands for, lacks none
-    tested.set(id, { outcome: outcome === 'none' && !asks ? 'passed' : outcome, said: outcome === 'failed' || !hasTest, before });
+    tested.set(id, { outcome, said: outcome === 'failed' || !hasTest, before });
     if (hasTest) withTest++;
     else if (asks) {
       notTested++;

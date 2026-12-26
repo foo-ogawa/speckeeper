@@ -179,17 +179,16 @@ export function tieSsotTests(specs: SsotSpecs, rootDir: string, settings: SsotSe
   if (tied) tests.summary.push(tieResults(rootDir, resultFiles, tests.units, inventory?.scanned ?? [], counted, error));
   const runs = languageRuns(settings.coverage?.languageNames);
   const reaching = reachingItems(specs);
-  // By the IDs of the items, the outcome of the results that count for one: all of them, but for those of a state, which count for the requirements that are in it still
+  // By the IDs of the items, the outcome of the results that count for one: all of them, but for those of a state, which count for the requirements that are in it still. An
+  // item that reaches no requirement has no state, so all of them are its own
   const outcomesOf = (unit: TestUnit): ((item: string) => LanguageOutcomes) => {
     const ofAll = outcomeIn(unit, runs);
     if (!unit.results.some(({ of }) => typeof of === 'object')) return () => ofAll;
     return (item) => {
       const requirements = requirementsOfItem(specs, item);
-      return outcomeIn({ ...unit, results: unit.results.filter(({ of }) => typeof of !== 'object' || requirements.some((id) => of.current.has(id))) }, runs);
+      return outcomeIn({ ...unit, results: unit.results.filter(({ of }) => typeof of !== 'object' || requirements.length === 0 || requirements.some((id) => of.current.has(id))) }, runs);
     };
   };
-  // The languages that an item applies to: its own, or those of what reaches a requirement; none when it is not known
-  const languagesOf = (id: string): string[] => [id, ...(reaching.get(id) ?? [])].flatMap((each) => specs.items.get(each)?.languages ?? []);
   for (const unit of tests.units) {
     const outcomeOf = tied ? outcomesOf(unit) : () => NO_OUTCOME;
     let split = false;
@@ -197,19 +196,13 @@ export function tieSsotTests(specs: SsotSpecs, rootDir: string, settings: SsotSe
     const failedIn = new Set<FragmentLanguage>();
     for (const id of unit.fragment.verifies) {
       const item = specs.criteria.get(id) ?? id;
-      const { split: apart, of } = outcomeOf(item);
-      split ||= apart;
-      const named = unit.fragment.verifiedIn.get(id) ?? unit.languages;
-      // The languages of the annotation or the glob are those that a success counts for. A failure is one in any language that the item applies to,
-      // when the results are told apart by the language, and one in a language that it does not apply to is none of it
-      const applies = apart ? languagesOf(item).filter(isFragmentLanguage) : [];
+      const outcomes = outcomeOf(item);
+      split ||= outcomes.split;
+      const { named, passed, failed } = resultsFor(unit, id, outcomes, languagesOf(specs, reaching, item));
       for (const each of new Set([id, item])) {
-        for (const language of named) {
-          add(tests.verified, each, language);
-          if (of(language) === 'passed') add(tests.passed, each, language);
-        }
-        for (const language of applies.length > 0 ? (applies as FragmentLanguage[]) : named) {
-          if (of(language) !== 'failed') continue;
+        for (const language of named) add(tests.verified, each, language);
+        for (const language of passed) add(tests.passed, each, language);
+        for (const language of failed) {
           add(tests.failed, each, language);
           failedIds.add(id);
           failedIn.add(language);
@@ -222,6 +215,21 @@ export function tieSsotTests(specs: SsotSpecs, rootDir: string, settings: SsotSe
     error('RESULT-003', `The test "${name}" failed or was skipped${split ? ` in ${[...failedIn].join(', ')}` : ''}: it verifies ${[...failedIds].join(', ')} (${unit.path}:${line})`);
   }
   return tests;
+}
+
+/** The languages that an item applies to: its own, or those of what reaches a requirement; none when it is not known */
+// @implements COVER-6
+const languagesOf = (specs: SsotSpecs, reaching: ReadonlyMap<string, string[]>, id: string): string[] => [id, ...(reaching.get(id) ?? [])].flatMap((each) => specs.items.get(each)?.languages ?? []);
+
+/**
+ * The languages of a test for an ID that it names (`named`: those of the annotation or the glob), and those of them in which its results passed. A failure is one in any language that the item
+ * applies to, when the results are told apart by the language, and one in a language that it does not apply to is none of it
+ */
+// @implements COVER-4, COVER-6
+function resultsFor(unit: TestUnit, id: string, { split, of }: LanguageOutcomes, languages: readonly string[]): Record<'named' | 'passed' | 'failed', FragmentLanguage[]> {
+  const named = unit.fragment.verifiedIn.get(id) ?? unit.languages;
+  const applies = split ? (languages.filter(isFragmentLanguage) as FragmentLanguage[]) : [];
+  return { named, passed: named.filter((language) => of(language) === 'passed'), failed: (applies.length > 0 ? applies : named).filter((language) => of(language) === 'failed') };
 }
 
 /** The results of the requirements are those that tie to the tests of the fragments; without `fragments`, the names of the results tell them */
@@ -245,17 +253,23 @@ export type CurrentResult = 'passed' | 'failed' | 'none';
 
 /**
  * What the results say of each requirement that were taken in its state of now: of the commit that is checked out (`testedCommit`), or of a state that is the same
- * (`testedState`). Results of which nothing tells it say nothing here. A result that failed or was skipped comes before one that passed in the same state.
+ * (`testedState`). Results of which nothing tells it say nothing here. A result that failed or was skipped comes before one that passed in the same state. A requirement
+ * without a test is not in the map.
  */
 // @implements EVIDENCE-3
-export function currentResults(specs: SsotSpecs, tests: SsotTests): Map<string, CurrentResult> {
+export function currentResults(specs: SsotSpecs, tests: SsotTests, settings: SsotSettings): Map<string, CurrentResult> {
+  const runs = languageRuns(settings.coverage?.languageNames);
+  const reaching = reachingItems(specs);
   const outcomes = new Map<string, CurrentResult>();
-  for (const { fragment, results } of tests.units) {
-    for (const id of new Set(fragment.verifies.flatMap((name) => requirementsOfItem(specs, specs.criteria.get(name) ?? name)))) {
-      const own = results.filter(({ of }) => of === 'commit' || of?.current.has(id));
-      const outcome = own.length === 0 ? 'none' : own.every(({ passed }) => passed) ? 'passed' : 'failed';
-      const before = outcomes.get(id) ?? outcome;
-      outcomes.set(id, [before, outcome].includes('failed') ? 'failed' : [before, outcome].includes('none') ? 'none' : 'passed');
+  for (const unit of tests.units) {
+    for (const name of unit.fragment.verifies) {
+      const item = specs.criteria.get(name) ?? name;
+      for (const id of requirementsOfItem(specs, item)) {
+        const own = outcomeIn({ ...unit, results: unit.results.filter(({ of }) => of === 'commit' || of?.current.has(id)) }, runs);
+        const { passed, failed } = resultsFor(unit, name, own, languagesOf(specs, reaching, item));
+        const both: CurrentResult[] = [outcomes.get(id) ?? 'passed', failed.length > 0 ? 'failed' : passed.length > 0 ? 'passed' : 'none'];
+        outcomes.set(id, both.includes('failed') ? 'failed' : both.includes('none') ? 'none' : 'passed');
+      }
     }
   }
   return outcomes;

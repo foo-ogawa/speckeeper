@@ -2,7 +2,9 @@ import type { SourceComment } from './common.js';
 
 /** The languages whose sources are read fragment by fragment. `ts` covers TypeScript and JavaScript (.ts .tsx .mts .cts .js .jsx .mjs .cjs). */
 // @implements FRAG-1
-export type FragmentLanguage = 'ts' | 'go' | 'rust' | 'shell' | 'python' | 'php' | 'swift' | 'c';
+export const FRAGMENT_LANGUAGES = ['ts', 'go', 'rust', 'shell', 'python', 'php', 'swift', 'c'] as const;
+// @implements FRAG-1
+export type FragmentLanguage = (typeof FRAGMENT_LANGUAGES)[number];
 
 /** A comment that immediately precedes a fragment (blank lines end the run; attributes, decorators and annotations between the comment and the fragment do not). */
 // @implements FRAG-2

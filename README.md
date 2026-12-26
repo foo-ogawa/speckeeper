@@ -676,7 +676,7 @@ These are the fields of `ssot`. Their descriptions are generated from the commen
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="CONFIG-1"-->
-An unknown field and a value of another form in `ssot` of the speckeeper config (YAML, JSON, TypeScript or JavaScript) fail with the name of the field (a path such as `ssot.fragments[0].source`). An unknown field outside `ssot` is ignored.
+Every command that reads the speckeeper config (YAML, JSON, TypeScript or JavaScript) fails for a field that is not known, at the top of the config and in `ssot`, `sources`, `coverage`, `lint` and `review`, and for a value of another form than its field takes in these five. The failure gives the place of each mistake (such as `ssot.fragments[0]`), the name of the field and the right name, or the names of all the fields there when none is near to it. Fields of your own at the top of the config fail too. The code in the config (the models, the specs, the scanners, and the context providers and outputs of a review) is not looked into.
 <!--@embedoc:end-->
 
 <!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="SsotSettings"-->
@@ -811,7 +811,7 @@ Write an acceptance criterion that is verified in more than one way with `verifi
       - { method: inspection, evidence: [docs/inspection.md] }
 ```
 
-When `any` holds `test`, a test or the record of another method meets the criterion. A criterion with neither is handled as an acceptance criterion without a test, by the value of `criteria`.
+When `any` holds `test`, a test or the record of another method meets the criterion. With `verification` in the config, a test that is tied to the requirement still has to pass in the current state, even when a record meets the criterion. A criterion with neither is handled as an acceptance criterion without a test, by the value of `criteria`.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/ssot/design.yaml" region="evidence"-->
@@ -1018,17 +1018,17 @@ ssot:
 **Signatures cannot be checked yet.** Every audit counts as unsigned, so `signed` and `audited` always fail for now. Only `recorded` can be used. A pass in `recorded` means that somebody wrote an approval of the current content. It does not tell who.
 
 ```bash
-npx speckeeper review --emit packets     # writes what to read, for each evidence that is missing
+npx speckeeper review --emit packets     # writes what to read, for each evidence that is missing. Take an empty folder each time, also to correct an answer
 npx speckeeper review ingest packets     # takes the answers and writes the evidence
 ```
 
-Read each packet in `packets/verification/`, fill in the form at its end, and write it to the path `result` that `packets/index.yaml` names. An answer is not accepted when the content changed after the packet was written.
+Read each packet in `packets/verification/`, fill in the form at its end, and write it to the path `result` that `packets/index.yaml` names. An answer is not accepted when the content changed after the packet was written, so `ingest` fails for answers that an earlier round left in the folder.
 
 | Packet | When it is written | What you answer |
 |---|---|---|
 | `audit` | There is no approval of the current content | `approved`, or `returned` with a `note` |
 | `impact` | Only what the requirement rests on changed since the approval | `unaffected`, or `reaudit` when a new audit is needed |
-| `authored` | An approved requirement was changed or removed, or, with `audited`, nobody signed as its maker | The `reason` and the `basis` of the change |
+| `authored` | An approved requirement was changed or removed, or, with `audited`, nobody signed as its maker | The `reason` and the `basis` of the change. Without a change of an approved requirement neither is accepted |
 
 - Each answer becomes a new file in `review/evidence/<ID of the requirement>/`. Commit these files. No command changes or removes one, and a file that was changed by hand is a failure and does not count. The judgment is made anew by every `check` and is written nowhere.
 - A `returned` audit and a `reaudit` hold until an approval names them in `answers`. The form of the next audit has the names filled in. A later approval alone does not settle them.
@@ -1036,7 +1036,7 @@ Read each packet in `packets/verification/`, fill in the form at its end, and wr
 - Whether a requirement became weaker is not judged. `priority`, `confirmation` and `type` of a requirement are not compared, and neither are the fields that explain it (`rationale`, `notes` and `basis`).
 - With this setting, a check of `review` cannot have the ID `verification`.
 
-`check` cannot tell that a file was removed. A removed approval is missing, but a removed `returned` audit no longer fails. Let the CI compare with the branch that is merged into:
+`check` cannot tell that a file was removed. Without the approval of the current content, an audit is missing. But a removed `returned` audit no longer fails, and without the approvals of an earlier text the reason of the change is no longer asked for. Let the CI compare with the branch that is merged into:
 
 ```bash
 test -z "$(git diff --name-only --diff-filter=DM "$BASE"...HEAD -- review/evidence)"

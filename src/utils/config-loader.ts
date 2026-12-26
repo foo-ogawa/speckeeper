@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import type { Phase } from '../types/common.js';
 import type { SsotSettings } from '../core/ssot-specs.js';
+import { configErrors } from './config-settings.js';
 
 // ============================================================================
 // Configuration Types
@@ -129,15 +130,18 @@ export function findConfigFile(startDir: string = process.cwd()): string | null 
  * Merge a loaded config document over the defaults
  *
  * A config file that does not yield a plain object carries no settings, so it is
- * rejected instead of collapsing into the defaults.
+ * rejected instead of collapsing into the defaults. So is one with a mistake in
+ * its settings, as no command runs on settings that would not be applied as written.
  */
-// @implements CONFIG-3, USABILITY-002
+// @implements CONFIG-1, CONFIG-3, USABILITY-002
 function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: string): LoadedConfig {
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(
       `Config at ${resolvedPath} must export an object, received ${parsed === null ? 'null' : typeof parsed}`,
     );
   }
+  const errors = configErrors(parsed);
+  if (errors.length > 0) throw new Error(`The settings are not valid:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
 
   return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>), rootDir, configFile: resolvedPath };
 }
@@ -181,7 +185,9 @@ export async function loadConfig(
 
     if (ext === 'ts' || ext === 'js') {
       const module = await import(pathToFileURL(resolvedPath).href);
-      return mergeOverDefaults(module.default ?? module, resolvedPath, rootDir);
+      // An ES module in a .js file of a package without "type": "module" is loaded as CommonJS: its exports are the default export then
+      const exported = module.default?.__esModule === true ? module.default : module;
+      return mergeOverDefaults(exported.default ?? exported, resolvedPath, rootDir);
     }
   } catch (error) {
     throw new Error(

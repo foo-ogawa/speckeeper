@@ -127,6 +127,20 @@ describe('a change of a requirement, its design, its code or its tests', { timeo
     expect((await project.failures())[0]).toContain('the reason and the basis of FR-1 acceptsInput, FR-1 rigor:');
   });
 
+  it('is one of the acceptance criteria that a test names, also when the requirement and the test stay', async () => {
+    const two = [{ ...requirement('FR-1'), acceptanceCriteria: [...criteria('FR-1'), { id: 'FR-1-02', description: 'And so.', verificationMethod: 'test' }] }, requirement('FR-2')];
+    await conforming(FILES, { requirements: two });
+    project.edit('test/a.test.ts', 'DS-1-01, FR-1-01', 'DS-1-01, FR-1-02');
+    expect(await project.lacks()).toEqual({ 'FR-1': ['audit', 'test'], 'FR-2': [] });
+    expect((await project.failures())[1]).toContain('changed test/a.test.ts#sums (DS-1, FR-1) (test/a.test.ts:6)');
+    // one more criterion by the mark alone
+    project.edit('test/a.test.ts', 'DS-1-01, FR-1-02', 'DS-1-01, FR-1-01, FR-1-02');
+    expect(await project.lacks()).toEqual({ 'FR-1': ['audit', 'test'], 'FR-2': [] });
+    // the order says nothing
+    project.edit('test/a.test.ts', 'DS-1-01, FR-1-01, FR-1-02', 'FR-1-01, DS-1-01');
+    expect(await project.lacks()).toEqual({ 'FR-1': [], 'FR-2': [] });
+  });
+
   it('tells the blocks of one name in one file apart: a change of the first of them, and of the second', async () => {
     const twice = "// @verifies FR-2-01\nit('adds', () => {});\n\n// @verifies FR-2-01\nit('adds', () => { expect(1).toBe(1); });\n";
     project = new VerificationProject({ ...FILES, 'test/b.test.ts': twice }, { design: DESIGN, ssot: SQL });
@@ -284,6 +298,60 @@ describe('the results of the tests', { timeout: 60_000 }, () => {
     expect(await project.check()).not.toContain('RESULT-003');
   });
 
+  it('of an item that reaches no requirement count in every state, and a failure of it is one', async () => {
+    const files = { ...FILES, 'src/c.ts': '// @implements DS-9\nexport const c = 1;\n', 'test/c.test.ts': "// @verifies DS-9\nit('stands alone', () => {});\n" };
+    const alone = { id: 'DS-9', title: 'DS-9', statement: 'Alone.', derivedFrom: 'record', appliesTo: { languages: ['ts'] } };
+    const titles = { ...TITLES, 'test/c.test.ts': ['stands alone'] };
+    for (const coverage of [{}, { coverage: { mode: 'results' } }]) {
+      await conforming(files, { design: [...DESIGN, alone], ssot: { requireRequirementTrace: { enforce: false, reason: 'to be traced' }, ...coverage } });
+      await project.runTests(titles);
+      expect(await project.check()).not.toContain('[DS-9] COVERAGE-007');
+      await project.runTests(titles, ['stands alone']);
+      expect(await project.check()).toContain('RESULT-003 The test "stands alone" failed or was skipped: it verifies DS-9');
+      expect(process.exitCode).toBe(1);
+      project.remove();
+    }
+    project = new VerificationProject(FILES);
+  });
+
+  it.each<[string, object]>([
+    ['by a look', { verificationMethod: 'inspection', evidence: ['docs/seen.md'] }],
+    ['by a test or a look that is recorded', { verificationMethods: { any: [{ method: 'test' }, { method: 'inspection', evidence: ['docs/seen.md'] }] } }],
+  ])('are asked for of a requirement that is verified %s only when a test is tied to it', async (_what, how) => {
+    const seen = (id: string) => ({ ...requirement(id), acceptanceCriteria: [{ id: `${id}-01`, description: 'It is so.', ...how }] });
+    // the test of DS-1 is one of FR-1, and FR-2 has none
+    const { 'test/b.test.ts': _test, ...files } = { ...FILES, 'test/a.test.ts': FILES['test/a.test.ts']!.replace('DS-1-01, FR-1-01', 'DS-1-01') };
+    project = new VerificationProject(files, { requirements: [seen('FR-1'), seen('FR-2')], design: DESIGN, ssot: SQL });
+    await project.answer('audit', { result: 'approved' });
+    await project.runTests({ 'test/a.test.ts': ['sums'] });
+    expect(await project.lacks()).toEqual({ 'FR-1': [], 'FR-2': [] });
+    project.edit('src/a.ts', 'step = 1', 'step = 2');
+    project.edit('src/b.ts', 'a + b', 'b + a');
+    await project.answer('audit', { result: 'approved' });
+    expect(await project.lacks()).toEqual({ 'FR-1': ['test'], 'FR-2': [] });
+    expect((await project.failures()).map((line) => line.split(' ').slice(0, 2).join(' '))).toEqual(['FR-1 PROOF-001']);
+    await project.runTests({ 'test/a.test.ts': ['sums'] });
+    expect(await project.lacks()).toEqual({ 'FR-1': [], 'FR-2': [] });
+  });
+
+  it('are told apart by the language as in the failures, so that one of a language that the requirement does not apply to is none of it', async () => {
+    const fragments = [{ sources: ['src/**'], tests: ['test/**/*.test.ts'], targets: ['ts', 'go'] }];
+    const design = [...DESIGN, { id: 'DS-3', title: 'DS-3', statement: 'The sum of two.', derivedFrom: 'requirement', satisfiesTargets: ['FR-2'], appliesTo: { languages: ['ts'] } }];
+    project = new VerificationProject(FILES, { design, ssot: { ...SQL, fragments, coverage: { mode: 'markers', languageNames: { ts: 'ts', go: 'go' } } } });
+    await project.answer('audit', { result: 'approved' });
+    const run = async (ts: string, go: string) => {
+      await project.runTests({ 'test/b.test.ts': ['adds'] });
+      const results = JSON.parse(project.read('build/results.json')) as { testResults: object[] };
+      const child = (title: string, status: string) => ({ ancestorTitles: ['sums'], title, fullName: `sums ${title}`, status });
+      results.testResults.push({ name: join(project.directory, 'test/a.test.ts'), status: 'passed', assertionResults: [child('ts', ts), child('go', go)] });
+      project.write('build/results.json', JSON.stringify(results));
+      return [(await project.lacks())['FR-1'], (await project.check()).includes('RESULT-003')];
+    };
+    expect(await run('passed', 'passed')).toEqual([[], false]);
+    expect(await run('passed', 'failed')).toEqual([[], false]);
+    expect(await run('failed', 'passed')).toEqual([['test'], true]);
+  });
+
   it('are none while one test of the requirement has none, and failed when one of two of the same state did', async () => {
     await conforming();
     await project.runTests({ 'test/a.test.ts': [], 'test/b.test.ts': ['adds'] });
@@ -413,8 +481,7 @@ describe('the settings and the output of the verification', { timeout: 60_000 },
   ])('refuses %s', async (_what, change, message) => {
     project = new VerificationProject(FILES, { design: DESIGN, ssot: SQL });
     project.configure(({ ssot }) => change(ssot));
-    expect(await project.check()).toContain(message);
-    expect(process.exitCode).toBe(1);
+    await expect(project.check()).rejects.toThrow(message);
   });
 
   it('reads and writes the evidence in a folder outside the project, by an absolute path', async () => {
