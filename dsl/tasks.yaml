@@ -96,6 +96,7 @@ propose-acceptance-criteria:
     - Provide rationale for each proposed criterion
   completion_criteria:
     - Proposed criteria are specific and testable
+    - Each proposed criterion is written in the Given/When/Then form (Given a state, When an action, Then a result)
     - Each proposal includes a rationale
     - Criteria do not duplicate existing acceptance conditions
     - Output conforms to AcceptanceCriteriaResult handoff schema

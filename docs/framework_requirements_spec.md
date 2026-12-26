@@ -1246,7 +1246,7 @@ Allow adding lint and check rules via plugin mechanism
 
 - Custom lint rules can be added
 - Custom check rules (external SSOT verification) can be added
-- Rules are defined under Model._models/
+- The lint rules (lintRules) and the checks of the matched content (deepValidation) are defined in the models under _models/. A custom scanner is defined in sources of speckeeper.config.ts
 
 ### 9.4 Transparency
 

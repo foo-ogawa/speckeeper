@@ -75,6 +75,9 @@ All projects:
 - `review --emit` no longer fails when there is nothing to write and the output folder does not exist.
 - `review ingest` no longer stops at a result file that is not valid YAML. It reports the path of the file, records the other results, and ends with the exit code 1 as before.
 - When an entry of `sources` has no `paths`, the error of `check` and `impact` says which entry it is and what to write. Before, it was `TypeError: ... is not iterable`. The exit code is 1 as before.
+- `propose-acceptance-criteria` tells the LLM to write each criterion in the Given/When/Then form, as the README says. The previous version did not ask for the form, so the proposals could have any.
+- The design documents no longer say that speckeeper only handles requirement definition and checks against an external SSOT. The README of the same versions lists more (`build`, `impact`, `review`).
+- The design documents say where custom rules are defined: lint rules and `deepValidation` in the models under `_models/`, and scanners in `sources` of the config.
 
 ## 0.22.0
 

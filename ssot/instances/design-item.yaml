@@ -1422,6 +1422,8 @@ acceptanceCriteria:
   - id: LLM-1103-02
     description: Proposed criteria follow Given/When/Then format
     verificationMethod: review
+    evidence:
+      - dsl/tasks.yaml
   - id: LLM-1103-03
     description: --show-prompt outputs the constructed prompt without calling LLM
     verificationMethod: test
@@ -2013,8 +2015,12 @@ acceptanceCriteria:
     evidence:
       - test/docs/readme/validation/custom-scanner.config.ts
   - id: EXTENSIBILITY-006-03
-    description: Rules are defined under Model._models/
+    description: The lint rules (lintRules) and the checks of the matched content (deepValidation) are defined in the models under _models/. A custom scanner is defined in sources of speckeeper.config.ts
     verificationMethod: review
+    evidence:
+      - templates/init/design/_models/requirement.ts.template
+      - test/docs/readme/validation/design/_models/entity.ts
+      - test/docs/readme/validation/custom-scanner.config.ts
 ---
 id: TRANSPARENCY-007
 title: Error Message Clarity
@@ -2380,7 +2386,7 @@ satisfiesTargets:
 basis:
   - kind: record
     ref: v0.21.1:docs/framework_requirements_spec.md:208
-    note: Stated in docs/framework_requirements_spec.md:208 of the published version 0.21.1 (section "7.2 Artifact Classification")
+    note: Stated in docs/framework_requirements_spec.md:208 of the published version 0.21.1 (section "7.2 Artifact Classification"). A fourth criterion, that speckeeper only handles requirement definition and external SSOT consistency checks, is removed. It contradicted the README of the same version, which lists build (v0.21.1:README.md:167), impact (v0.21.1:README.md:172) and review (v0.21.1:README.md:187) as features
 appliesTo:
   languages:
     - ts
@@ -2398,9 +2404,6 @@ acceptanceCriteria:
     verificationMethod: review
     evidence:
       - docs/framework_requirements_spec.md
-  - id: SCOPE-003-04
-    description: speckeeper only handles requirement definition and external SSOT consistency checks
-    verificationMethod: review
 ---
 id: SCOPE-004
 title: Respect External SSOT

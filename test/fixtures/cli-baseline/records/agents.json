@@ -60,7 +60,7 @@
     {
       "run": "agents",
       "exit": 0,
-      "stdout": "sha256:d562666f3b5a9c93788aa7e5c2e5429da9803088f3a3e4188cceaa22117dc86d (1015 lines)",
+      "stdout": "sha256:476d6710b2fe9b34108458eef83eef2bcd0df20b6ba7b44a1ae68e0d50e4b904 (1016 lines)",
       "stderr": []
     }
   ],
@@ -68,7 +68,7 @@
     {
       "run": "agents --format json",
       "exit": 0,
-      "stdout": "sha256:c429e77784f99e38cc1021786c8183e5dfb96cd7579697048cdb9b18f38711ed (1378 lines)",
+      "stdout": "sha256:079d1f8c16f9a2bc544d196fa093332562ca6be8c8139b24c99a154bfcf75395 (1379 lines)",
       "stderr": []
     }
   ],

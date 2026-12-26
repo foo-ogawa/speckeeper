@@ -201,7 +201,7 @@ describe('LLM-1101: propose-trace-links', () => {
   });
 });
 
-// @verifies LLM-1103-01, LLM-1105-01, FR-037-01
+// @verifies LLM-1103, LLM-1103-01, LLM-1105-01, FR-037-01
 describe('LLM-1103: propose-acceptance-criteria', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -228,6 +228,27 @@ describe('LLM-1103: propose-acceptance-criteria', () => {
     expect(other).toBeDefined();
     expect(prompt).not.toContain(other as string);
   }, 60_000);
+
+  it('LLM-1103 tells the LLM to write each criterion in the Given/When/Then form', async () => {
+    executeTask.mockResolvedValue({ outcome: { status: 'error', message: 'stop here' }, follow_ups_used: 0, retries_used: 0 });
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    const { commandProposeAcceptanceCriteria } = await import('../../src/cli/propose-acceptance-criteria.js');
+    try {
+      await commandProposeAcceptanceCriteria(['FR-100'], { config: configPath, adapter: 'mock' });
+    } finally {
+      process.exitCode = undefined;
+    }
+
+    // the prompt that the runtime makes of what the command hands it: the request, and the task and its agent of the DSL
+    const [taskId, { dsl, request }] = executeTask.mock.calls[0] as [string, { dsl: { agents: Record<string, never>; tasks: Record<string, { target_agent: string }> }; request: string }];
+    const { buildTaskPrompt } = await vi.importActual<typeof import('@aaac/runtime')>('@aaac/runtime');
+    const task = dsl.tasks[taskId]!;
+    const prompt = buildTaskPrompt(dsl.agents[task.target_agent]!, task as never, { user_request: request });
+
+    expect(prompt).toContain(request);
+    expect(request).not.toContain('Given/When/Then');
+    expect(prompt.split('\n').filter((line) => line.includes('Given/When/Then'))).toEqual([expect.stringMatching(/^- Each proposed criterion is written in the Given\/When\/Then form/)]);
+  });
 
   it('LLM-1103-01 rejects a spec ID no spec has with the input-error exit 2 and names it', async () => {
     const { commandProposeAcceptanceCriteria } = await import(
