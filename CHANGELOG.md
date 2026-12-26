@@ -1,10 +1,10 @@
-# 変更履歴
+# Changelog
 
 ## 0.21.1
 
-- `speckeeper ssot compile-behaviors` を削除しました。従来の `--root` で指定したフォルダに移動し、`npx ssot-contracts compile-behaviors` に残りの引数を渡してください。
+- Removed `speckeeper ssot compile-behaviors`. Move to the folder that you passed as `--root` and run `npx ssot-contracts compile-behaviors` with the other arguments.
 
 ## 0.21.0
 
-- `speckeeper ssot compile-behaviors` で JavaScript、Go、Rust、Python、PHP 向けに検査コードを生成できるようになりました。
-- `verifyTests` で Go、Rust、Python、PHP の注釈を照合し、JUnit XML から要件ごとの試験結果を取得できるようになりました。
+- `speckeeper ssot compile-behaviors` can generate the check code for JavaScript, Go, Rust, Python and PHP.
+- `verifyTests` matches annotations in Go, Rust, Python and PHP tests and reads the test results of each requirement from JUnit XML.

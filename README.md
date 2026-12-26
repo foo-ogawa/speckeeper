@@ -216,21 +216,21 @@ const report = await validate(directorySource('.'), {});
 
 `speckeeper/ssot` exports `validate`, `checkValue`, `generate`, `helperOperations`, `loadInstances`, `resolveInstance`, `impact`, `originOf`, the sources `directorySource` and `memorySource`, `ResolveError` and their types. A source made by another copy of `ssot-contracts` does not work with them: make the sources with `speckeeper/ssot`.
 
-### 多言語の試験の照合
+### Matching tests in other languages
 
-検査コードを他の言語で生成するには、`ssot.config.yaml` のあるフォルダで `ssot-contracts` を直接使います。例えば Python 向けには `npx ssot-contracts compile-behaviors --lang python --out generated` を実行します。
-生成には `typescript` を開発依存に入れます。Go 向けには gofmt、生成した Rust のコードには `regex = "1.5.5"` の依存も必要です。
+To generate the check code in another language, run `ssot-contracts` itself in the folder that holds `ssot.config.yaml`. For Python, for example: `npx ssot-contracts compile-behaviors --lang python --out generated`.
+The generation needs `typescript` as a development dependency. Generating Go also needs gofmt, and the generated Rust code needs the dependency `regex = "1.5.5"`.
 
-`speckeeper/dsl` の `verifyTests` は Go・Python・PHP・Rust の試験ファイルで `@verifies FR-001` などの注釈を元の ID で照合します。試験結果は `resultPath` に JUnit XML を指定します。従来の TypeScript の題名と Vitest・Jest の JSON も引き続き使えます。
+`verifyTests` of `speckeeper/dsl` reads annotations such as `@verifies FR-001` in Go, Python, PHP and Rust test files and matches them by the original ID. For the test results, set `resultPath` to a JUnit XML file. The titles of TypeScript tests and the JSON reports of Vitest and Jest work as before.
 
-| 試験 | JUnit XML の出力例 |
+| Tests | Command that writes JUnit XML |
 |---|---|
 | Go | `gotestsum --junitfile results.xml -- ./...` |
-| Rust | `cargo nextest run`。設定の `profile.default.junit.path` に出力先を指定 |
+| Rust | `cargo nextest run`, with the output path set in `profile.default.junit.path` of the nextest configuration |
 | Python | `pytest --junitxml=results.xml` |
 | PHP | `phpunit --log-junit results.xml` |
 
-試験関数名は `Test_FR_001` または `test_fr_001` のように、ID の英数字以外を1文字ずつ `_` に置き換えます。大文字・小文字は区別しません。複数の試験には `test_fr_001__rejects_empty` のように `__` の後に説明を追加できます。`test_fr_001_01` は `FR-001-01` に対応します。モジュール名、副試験名、引数、データセット名を除き、対応する全件が成功した場合だけ合格です。`FR-001` と `FR_001` のように変換後の名前が同じになる ID はどちらも `notFound` です。
+Name a test function `test_` followed by the ID, with each character that is not a letter or a digit replaced by one `_`: `Test_FR_001` or `test_fr_001`. Case is ignored. When one ID has several tests, add a description after `__`, as in `test_fr_001__rejects_empty`. `test_fr_001_01` stands for `FR-001-01`. Module names, subtest names, arguments and data set names are ignored. An ID passes only when all of its tests succeed. Two IDs that become the same name, such as `FR-001` and `FR_001`, are both reported as `notFound`.
 
 **Common LLM Options:**
 
