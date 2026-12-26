@@ -1,12 +1,17 @@
 # Requirements Specification for Framework Managing Requirements and Design in TypeScript with Markdown Generation (Draft)
 
+<!--@embedoc:ssot_text id="SPEC-101"-->
 Created: 2026-02-03  
 Version: 0.1
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 1. Background and Purpose
 
+<!--@embedoc:ssot_text id="SPEC-102"-->
 To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents/diagrams are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
 
 Specifically:
@@ -18,11 +23,15 @@ Specifically:
 - **API specifications** (OpenAPI), **DB definitions** (DDL), etc. are directly managed as external SSOT, with **consistency checks** against TS models
 
 Design artifacts (API specifications, screen specifications, DB schemas, etc.) and requirements are linked by ID, establishing a state where **artifact existence and consistency** can be mechanically checked.
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 2. Goals (Desired State)
 
+<!--@embedoc:ssot_text id="SPEC-103"-->
 - Requirements definition and design core can be managed with **TypeScript** as the source of truth (Single Source of Truth)
 - **Logical architecture** can be modeled in TypeScript, generating **Mermaid C4 diagrams**
 - **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript, generating **Mermaid erDiagram**
@@ -34,18 +43,25 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 - Requirements in areas prone to omission, such as monitoring requirements (CloudWatch) and data model requirements, can be **made mandatory through types** and inspected
 - Object types for modeling targets (monitoring, conceptual model, screen specifications, security, etc.) are **extensible by designers**
 - **Existing artifact formats** (OpenAPI, DDL, Terraform, etc.) can be leveraged, coexisting with the ecosystem
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 3. Non-Goals (Not Covered by This Framework)
 
+<!--@embedoc:ssot_text id="SPEC-104"-->
 - Automatic "creation" of requirements (text generation) is not the primary purpose (input is done by humans)
 - Formal verification of all logic specifications (model checking with TLA+/Alloy, etc.) is not a mandatory requirement (future extension is possible)
 - Completely replacing requirements management tools (Jama/DOORS, etc.)
   - However, **export to ReqIF, etc.** will be considered in the future (for audit, baseline, collaboration with external partners)
 - Complete management of review/approval workflows and audit trails (substituted by PR-based operations)
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 4. Terms and Definitions
 
@@ -62,7 +78,9 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 - **User-defined Model（User-defined Model）**: Project-specific models defined by users inheriting from the Model base class. The standard way to use speckeeper
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 5. Stakeholders
 
@@ -74,12 +92,15 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 - 👤 **Reviewer**: Quality/Security staff. Performs design reviews and verifies consistency check results
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 6. Expected Workflow (Standard)
 
 ### 6.1 Overall Pipeline
 
+<!--@embedoc:ssot_text id="SPEC-105"-->
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ 1) SSOT (design/ YAML spec data + TypeScript models)             │
@@ -132,6 +153,7 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 │    - Declare which requirement is implemented via relations      │
 └─────────────────────────────────────────────────────────────────┘
 ```
+<!--@embedoc:end-->
 
 ### 6.2 Phase-based Work
 
@@ -154,7 +176,9 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
    - **UC-012** Check Contract Consistency: CI/CD system verifies consistency between implementation and contract
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 7. Main Artifacts (Repository Artifacts)
 
@@ -192,7 +216,9 @@ src/  # Application implementation code (not managed by speckeeper)
 ```
 <!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SPEC-106"-->
 > **Note**: See constraint requirement SCOPE-003. speckeeper does not generate implementation code.
+<!--@embedoc:end-->
 
 ### 7.2 Artifact Classification
 
@@ -205,7 +231,9 @@ src/  # Application implementation code (not managed by speckeeper)
 | **Implementation code** | `src/` | Application implementation (not managed by speckeeper) | - |
 <!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SPEC-107"-->
 > **Note**: speckeeper does not generate implementation code. Implementation code is generated from external SSOT by micro-contracts (API contracts) or ORM (DB connections).
+<!--@embedoc:end-->
 
 ### 7.3 CI Definition
 
@@ -217,14 +245,18 @@ src/  # Application implementation code (not managed by speckeeper)
   - `check` (External SSOT consistency check)
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 8. Functional Requirements
 
+<!--@embedoc:ssot_text id="SPEC-108"-->
 This chapter defines the **common system functionality** that the speckeeper framework (`src/`) should implement.
 
 > **Note**: For specific field definitions and usage examples of individual models (Requirement, Entity, Screen, etc.),
 > see **[Model Definition Examples](model-guide.md)**.
+<!--@embedoc:end-->
 
 <!--@embedoc:ssot_output file="ssot/generated/requirement-spec-chapter.md"-->
 ### 8.1 Common Requirements (All Models)
@@ -1137,7 +1169,9 @@ Output aggregated JSON for machine processing
 
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 9. Non-Functional Requirements
 
@@ -1258,18 +1292,25 @@ Can be distributed as npm package
 
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 10. Security Requirements
 
+<!--@embedoc:ssot_text id="SPEC-109"-->
 - Secrets embedded in repository are prohibited
 - External links such as Runbook URLs are allowed, but must not include authentication information
 - Care must be taken to prevent sensitive information from appearing in CI logs (configure to avoid exposing template contents)
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 11. Acceptance Criteria
 
+<!--@embedoc:ssot_text id="SPEC-110"-->
 Refer to `acceptanceCriteria` defined in each requirement (FR-*, NFR-*, CR-*).
 
 Verification of acceptance criteria is automated with `speckeeper check --coverage`,
@@ -1283,3 +1324,4 @@ npx speckeeper check --coverage
 ---
 
 End of Document
+<!--@embedoc:end-->

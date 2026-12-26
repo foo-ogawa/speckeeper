@@ -1,13 +1,18 @@
 # speckeeper scaffold: Mermaid Input Specification
 
+<!--@embedoc:ssot_text id="SCAFFOLD-101"-->
 The `speckeeper scaffold` command takes a mermaid flowchart describing a specification metamodel as input and auto-generates skeleton code for `design/_models/` and spec data files.
 
 This document defines the format, constraints, and vocabulary of the mermaid flowchart accepted by scaffold.
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 1. Overall Structure
 
+<!--@embedoc:ssot_text id="SCAFFOLD-102"-->
 A Markdown file processed by scaffold must contain one or more mermaid code blocks. scaffold processes the first `flowchart` block found.
 
     ```mermaid
@@ -20,13 +25,17 @@ A Markdown file processed by scaffold must contain one or more mermaid code bloc
 - The direction specifier (`TB`, `LR`, etc.) is optional and does not affect scaffold behavior.
 - The `graph` keyword is treated equivalently to `flowchart`.
 - Lines starting with `%%` are ignored as comments.
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 2. Node Definitions
 
 ### 2.1 Syntax
 
+<!--@embedoc:ssot_text id="SCAFFOLD-103"-->
 ```
 ID[Label]
 ```
@@ -35,20 +44,28 @@ ID[Label]
 |---------|----------|-------------|
 | `ID` | Required | Alphanumeric characters and underscores. Must start with a letter or underscore |
 | `[Label]` | Optional | Display text enclosed in square brackets. May contain any characters. If omitted, the ID is used as the label |
+<!--@embedoc:end-->
 
 ### 2.2 Node Declaration Locations
 
+<!--@embedoc:ssot_text id="SCAFFOLD-104"-->
 Nodes may first appear within edge definitions. When the same ID appears multiple times, the first definition with a label takes precedence.
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="node-declaration" fence="none"-->
 ```
 SR -->|refines| FR[Functional Requirement]   %% FR label defined here
 FR -->|includes| AT[Acceptance Test]          %% FR already defined, label ignored
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 3. Subgraph Definitions
 
+<!--@embedoc:ssot_text id="SCAFFOLD-105"-->
 Subgraphs determine the model level (L0–L3) for all nodes contained within them. The level is inferred from the subgraph label using keyword matching (case-insensitive).
 
 | Subgraph Label Pattern | Inferred Level |
@@ -58,7 +75,9 @@ Subgraphs determine the model level (L0–L3) for all nodes contained within the
 | `L2`, `Design`, `Architecture` | L2 |
 | `L3`, `Implementation`, `External` | L3 |
 | (no subgraph) | L0 (default) |
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="subgraphs" fence="none"-->
 ```
 subgraph L0[Domain]
   TERM[Term]
@@ -77,22 +96,32 @@ subgraph L2[Design]
   AT[Acceptance Test]
 end
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SCAFFOLD-106"-->
 Nested subgraphs are supported; the innermost subgraph determines the level.
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 4. Class Assignments
 
 ### 4.1 speckeeper-Managed Nodes
 
+<!--@embedoc:ssot_text id="SCAFFOLD-107"-->
 scaffold generates model files only for nodes explicitly declared as **speckeeper-managed** via `classDef` + `class`.
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="managed-nodes" fence="none"-->
 ```
 classDef speckeeper fill:#2563EB,stroke:#1D4ED8,color:#fff,stroke-width:2px
 class TERM,SR,FR,NFR,CDM,UC,LDM,AT speckeeper
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SCAFFOLD-108"-->
 | Line | Required | Description |
 |------|----------|-------------|
 | `classDef speckeeper ...` | Required | CSS style definition. Style values are arbitrary |
@@ -101,11 +130,15 @@ class TERM,SR,FR,NFR,CDM,UC,LDM,AT speckeeper
 - The class name must be `speckeeper`. scaffold filters by this class name.
 - Nodes not listed in the `class` line are treated as "external nodes" and no model files are generated for them.
 - In every `class` line, the node IDs follow the node ID rule (§2.1) and the class name consists of letters, digits, underscores and hyphens, starting with a letter or underscore. A `class` line that does not fit is not a class assignment and is ignored.
+<!--@embedoc:end-->
 
 ### 4.2 Artifact Class Assignment
 
+<!--@embedoc:ssot_text id="SCAFFOLD-109"-->
 In addition to the `speckeeper` class, nodes can be assigned an **artifact class** that determines how they are grouped into model files.
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="artifact-classes" fence="none"-->
 ```
 class FR,NFR requirement
 class TERM term
@@ -114,7 +147,9 @@ class SR systemRequirement
 class UC useCase
 class AT acceptanceTest
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SCAFFOLD-110"-->
 The artifact class controls three things:
 
 1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`)
@@ -124,9 +159,11 @@ The artifact class controls three things:
 Any class name that follows the class name rule (§4.1) is valid — there is no fixed registry. All artifact classes use the same base template (schema, lint rule stubs, exporter stubs).
 
 If a speckeeper-managed node has no artifact class assigned, scaffold derives a default class from the node ID (lowercased).
+<!--@embedoc:end-->
 
 ### 4.3 External Node Classes
 
+<!--@embedoc:ssot_text id="SCAFFOLD-111"-->
 Classes on external (non-speckeeper) nodes describe the external artifact in the diagram. scaffold generates no checker from them: which external SSOT `speckeeper check` reads is declared under `sources` in `speckeeper.config.ts` (see [Source configuration](../README.md#source-configuration)).
 
 The one class scaffold reads on an external node is a test class: a node with the class `test`, `unit-test`, `integration-test`, `e2e-test` or any class that contains `test` is a test node for the `verifiedBy` check of §8.
@@ -136,19 +173,25 @@ The one class scaffold reads on an external node is a test class: a node with th
 | `openapi` | `{ type: 'openapi', paths: [...], relation: 'implements' }` |
 | `sqlschema` | `{ type: 'ddl', paths: [...], relation: 'implements' }` |
 | `test` | `{ type: 'annotation', paths: [...], relation: 'verifiedBy' }` |
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="external-classes" fence="none"-->
 ```
 class API openapi
 class DDL sqlschema
 class UT,IT,E2ET test
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 5. Edge Definitions
 
 ### 5.1 Syntax
 
+<!--@embedoc:ssot_text id="SCAFFOLD-112"-->
 ```
 SourceID -->|Label| TargetID[Label]
 SourceID <-->|Label| TargetID[Label]
@@ -164,19 +207,25 @@ SourceID <-->|Label| TargetID[Label]
 | `==>` | Thick unidirectional | forward |
 
 Labels (`|...|`) are optional, but since scaffold determines the type of generated code based on labels, **labeling is strongly recommended**. Edges without labels are excluded from scaffold generation.
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 6. Edge Label Specification
 
 ### 6.1 Basic Rules
 
+<!--@embedoc:ssot_text id="SCAFFOLD-113"-->
 Labels on edges involving speckeeper-managed nodes (where at least one of source or target is speckeeper-managed) must be **strings matching speckeeper's `RELATION_TYPES`**.
 
 Edges **between non-managed nodes only** may use any free-form label text.
+<!--@embedoc:end-->
 
 ### 6.2 Available Labels (= speckeeper RELATION_TYPES)
 
+<!--@embedoc:ssot_text id="SCAFFOLD-114"-->
 **Category A: Lint (speckeeper ↔ speckeeper reference integrity)**
 
 | Label | Arrow | Description |
@@ -201,9 +250,11 @@ Edges **between non-managed nodes only** may use any free-form label text.
 | Label | Arrow | Description |
 |-------|-------|-------------|
 | `verifies` | `-->` | Test verifies implementation. Used between external nodes (external→external). No checker is generated |
+<!--@embedoc:end-->
 
 ### 6.3 Labels Between Non-Managed Nodes (Free Text)
 
+<!--@embedoc:ssot_text id="SCAFFOLD-115"-->
 Edges between non-managed nodes may use any labels. scaffold does not validate these edges.
 
 Commonly used external labels:
@@ -213,22 +264,28 @@ Commonly used external labels:
 | `generate` | Auto-generation by external tools |
 | `apply` | Application to external systems |
 | `deploy` | Deployment |
+<!--@embedoc:end-->
 
 ### 6.4 Label Normalization
 
+<!--@embedoc:ssot_text id="SCAFFOLD-116"-->
 For edges involving speckeeper-managed nodes, labels with modifiers are normalized using the following logic:
 
 1. **Exact match**: Label matches a RelationType exactly (case-insensitive)
 2. **Suffix match**: Label ends with a RelationType (longest match wins)
 3. **Substring match**: Label contains a RelationType (longest match wins)
 4. **Fallback**: If none of the above match, a warning is emitted and reference integrity lint is still applied
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 7. Checker Binding
 
 <!-- @implements CHECK-1019 -->
 
+<!--@embedoc:ssot_text id="SCAFFOLD-117"-->
 When scaffold detects `implements` or `verifiedBy` edges from speckeeper-managed nodes to external nodes, it emits **checker binding guidance as a comment** in the generated model file: the edges of the model, and a reminder to declare a matching entry under `sources` in `speckeeper.config.ts` — its `type`, `paths` and `relation` — so that `speckeeper check` scans that external SSOT for the model's spec IDs. No separate `_checkers/` directory is generated, and no checker code is generated.
 
 The check of each source is the global scan of `speckeeper check` (see [External SSOT Validation (check)](../README.md#external-ssot-validation-check)):
@@ -239,11 +296,15 @@ The check of each source is the global scan of `speckeeper check` (see [External
 | `implements` | DDL | `type: 'ddl'` | Existence (table name); with the model's `deepValidation`, structural (column names) and type (column type containment) |
 | `verifiedBy` | Test code | `type: 'annotation'` | Existence (`@verifies` annotations in the test files) |
 | `implements` / `verifiedBy` | Other artifact | A custom `type` with a `scanner` plugin | What the scanner finds |
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 8. scaffold Validation
 
+<!--@embedoc:ssot_text id="SCAFFOLD-118"-->
 At execution time, scaffold validates the mermaid diagram's consistency and emits diagnostic messages (warning/error).
 
 | Rule | Severity | Condition |
@@ -256,11 +317,15 @@ At execution time, scaffold validates the mermaid diagram's consistency and emit
 | No speckeeper-managed node declaration | error | No `class ... speckeeper` line exists |
 
 Edges between non-managed nodes are not validated.
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 9. Generated Outputs
 
+<!--@embedoc:ssot_text id="SCAFFOLD-119"-->
 Files generated by scaffold:
 
 | Path | Generation Condition | Content |
@@ -269,11 +334,15 @@ Files generated by scaffold:
 | `_models/index.ts` | Always | Re-exports all models + `allModels` array |
 | `<class>.ts` | Per artifact class | Spec data file with `defineSpecs()` |
 | `index.ts` | Always | Entry point with `mergeSpecs()` |
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 10. Complete Example
 
+<!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="complete-example" fence="none"-->
 ```mermaid
 flowchart TB
   subgraph L0[Domain]
@@ -328,7 +397,9 @@ flowchart TB
   class DDL sqlschema
   class UT,E2ET test
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SCAFFOLD-120"-->
 From this diagram, scaffold generates the following:
 
 **_models/**
@@ -343,11 +414,15 @@ From this diagram, scaffold generates the following:
 **Spec data files:**
 - `term.ts`, `entity.ts`, `system-requirement.ts`, `requirement.ts`, `use-case.ts`, `acceptance-test.ts` — each with `defineSpecs()` calls
 - `index.ts` — entry point with `mergeSpecs()`
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## 11. CLI Reference
 
+<!--@embedoc:ssot_text id="SCAFFOLD-121"-->
 ```
 speckeeper scaffold --source <path> [--output <dir>] [--force] [--dry-run]
 ```
@@ -358,3 +433,4 @@ speckeeper scaffold --source <path> [--output <dir>] [--force] [--dry-run]
 | `--output`, `-o` | Optional | `design/` | Output directory |
 | `--force`, `-f` | Optional | false | Overwrite existing files |
 | `--dry-run` | Optional | false | Print generated content to stdout without writing files |
+<!--@embedoc:end-->

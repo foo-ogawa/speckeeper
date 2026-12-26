@@ -1,9 +1,12 @@
 # Model Definition Guide
 
+<!--@embedoc:ssot_text id="GUIDE-101"-->
 In the speckeeper model system, you define project-specific models by extending the `Model` base class. All models under `design/_models/` (Requirement, Entity, Component, etc.) are defined within the project.
+<!--@embedoc:end-->
 
 ## Overview
 
+<!--@embedoc:ssot_text id="GUIDE-102"-->
 Defining a model enables the following capabilities:
 
 - Define project-specific spec entities (Requirement, Entity, UseCase, RetryPolicy, Runbook, etc.)
@@ -12,9 +15,11 @@ Defining a model enables the following capabilities:
 - Automatic documentation generation (Markdown, Mermaid diagrams)
 - Consistency checking with external SSOT (OpenAPI, DDL, etc.)
 - Traceability through model relations
+<!--@embedoc:end-->
 
 ## Architecture
 
+<!--@embedoc:ssot_text id="GUIDE-103"-->
 The speckeeper model system is designed with the following structure:
 
 ```
@@ -42,10 +47,13 @@ The speckeeper model system is designed with the following structure:
 │ └─────────────────┘  └─────────────────┘  └─────────────────┘  │
 └─────────────────────────────────────────────────────────────────┘
 ```
+<!--@embedoc:end-->
 
 ## Model Definition Examples
 
+<!--@embedoc:ssot_text id="GUIDE-104"-->
 Below are examples of models of the example project that the tests of speckeeper run against (`test/fixtures/project`).
+<!--@embedoc:end-->
 
 ### CLICommand Model (with External SSOT Checker)
 
@@ -81,7 +89,9 @@ class CLICommandModel extends Model<typeof CLICommandSchema> {
 
 ### Model Registration (design/_models/index.ts)
 
+<!--@embedoc:ssot_text id="GUIDE-105"-->
 After adding a model, register it in the `allModels` array in `design/_models/index.ts`:
+<!--@embedoc:end-->
 
 <!--@embedoc:code_snippet file="test/fixtures/project/design/_models/index.ts" start="9" end="15" lang="typescript" title="design/_models/index.ts (excerpt)" no_source="true"-->
 **design/_models/index.ts (excerpt)**
@@ -97,11 +107,15 @@ export const allModels = [
 ```
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## Model Base Class
 
+<!--@embedoc:ssot_text id="GUIDE-106"-->
 All models extend the `Model` base class from `src/core/model.ts`.
+<!--@embedoc:end-->
 
 ### Type Definitions
 
@@ -237,6 +251,7 @@ export interface CheckResult {
 
 ### Model Level (ModelLevel)
 
+<!--@embedoc:ssot_text id="GUIDE-107"-->
 Defines the abstraction level of a model:
 
 | Level | Name | Description | Examples |
@@ -245,18 +260,25 @@ Defines the abstraction level of a model:
 | `L1` | Requirements | What | Requirement, Constraint |
 | `L2` | Design | How / Strategy | Component, Entity, Layer |
 | `L3` | Detailed Design / Implementation | How to build | Screen, APIRef, TableRef |
+<!--@embedoc:end-->
 
 ### Relation Types
 
+<!--@embedoc:ssot_text id="GUIDE-108"-->
 Each relation type allows only some levels for its source and target, and `speckeeper lint` reports a relation that joins other levels (`relation-level`). The levels each type allows are listed in the README's [Relation Types](../README.md#relation-types).
+<!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## Other Model Examples
 
 ### TestRef Model (with Coverage Checker)
 
+<!--@embedoc:ssot_text id="GUIDE-109"-->
 An example implementing both an external SSOT checker and a coverage checker:
+<!--@embedoc:end-->
 
 <!--@embedoc:code_snippet file="test/fixtures/project/design/_models/test-ref.ts" start="73" end="240" lang="typescript" title="design/_models/test-ref.ts (excerpt)" no_source="true"-->
 **design/_models/test-ref.ts (excerpt)**
@@ -433,13 +455,17 @@ class TestRefModel extends Model<typeof TestRefSchema> {
 ```
 <!--@embedoc:end-->
 
+<!--@embedoc:thematic_break-->
 ---
+<!--@embedoc:end-->
 
 ## Notes
 
+<!--@embedoc:ssot_text id="GUIDE-110"-->
 1. **ID Uniqueness**: Ensure the model's `id` does not duplicate other models
 2. **Schema Validation**: Strict Zod schema definitions are recommended
 3. **Model Level**: Set `modelLevel` appropriately to enable relation constraint validation
 4. **Lint Rule Severity**: `error` requires a fix, `warning` is recommended, `info` is informational
 5. **File Placement**: Model classes go in `design/_models/`, spec instances go in `design/`
 6. **Model Registration**: Add to the `allModels` array in `design/_models/index.ts` to make it available in CLI and embedoc
+<!--@embedoc:end-->

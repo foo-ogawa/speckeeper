@@ -1,5 +1,6 @@
 # ssot/ — the design of speckeeper, written in ssot-contracts
 
+<!--@embedoc:ssot_text id="SSOTDIR-101"-->
 The specifications of speckeeper (requirements, use cases, architecture, artifacts, CLI commands, test references, ...) are [ssot-contracts](https://www.npmjs.com/package/ssot-contracts) Instances (a development dependency, published version only). `ssot-contracts validate` checks them and `ssot-contracts generate` writes the documents and machine-readable files from them.
 
 | Path | Role | Edited by |
@@ -15,22 +16,28 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 | `ssot/generated/` | Sections written by `generate`; the `ssot_output` embed (`embeds/ssot-output.ts`) places them into `docs/` | generated |
 | `docs/design/`, `docs/directory-entries.md`, `specs/` | Written by `generate` | generated |
 | `ssot.config.yaml` | Binds the Instance files to their Contracts and lists the files `generate` writes | hand |
+<!--@embedoc:end-->
 
 ## Commands
 
+<!--@embedoc:ssot_text id="SSOTDIR-102"-->
 ```bash
 npx ssot-contracts compile-behaviors  # Contract・生成元の版を変更したときに実行し、差分を commit する
 npm run ssot:validate   # ssot-contracts validate: the lint, check and check --coverage of the design
 npm run ssot:check      # ssot-contracts generate --check: the generated files are up to date
 npm run docs            # generate, then embedoc build
 ```
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SSOTDIR-103"-->
 `ssot-contracts validate` exits with 1 for a violation of severity error (and, with `--strict`, warning). Without `--strict` it ends with 0 on the warnings of the external checks (a test result file that is not there before the tests ran) and on the items that no test covers.
 
 An Instance file under `ssot/instances/` that no binding of `ssot.config.yaml` selects takes part in no check; `test/ssot/ssot-contracts.test.ts` fails for it. A relation is written in its `<type>Targets`; `relationNotes` is optional and holds a note for some relations only, and a note whose type and target are not in the `<type>Targets` of its type is a violation (`relationNotesAgree`). A field that the Contract of an item does not declare is a violation of its schema.
 
 The Contracts have no Leaf of their own: the checks and the ordering and grouping of the documents are written in the Behaviors, with the standard Leaves `Std.cycleClosingEdges` (the search for the relations that close a cycle), `Std.anyMatches` (the patterns that are data) and `Std.jsonText` (the quoted defaults in a message). Orders that need a comparison of strings are those of UTF-16 code units.
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SSOTDIR-104"-->
 `ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, and the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`) and external items, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 
 One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
@@ -38,3 +45,4 @@ One binding of `generate` (`forEach: instance` with the operation `jsonSchema` o
 `behaviors` の指定がある場合、`speckeeper ssot validate` と `speckeeper ssot generate` はそのディレクトリの生成物を使う。読み込めない場合や契約と一致しない場合は終了コード 2 を返す。指定を省くと従来どおり実行時に生成する。CI は `compile-behaviors --check` で生成物の差分を検査する。
 
 CI validates, and fails when `generate --check` or `npm run docs` changes `docs/`, `ssot/` or `specs/`.
+<!--@embedoc:end-->
