@@ -120,6 +120,53 @@ describe('CHECK-602, CHECK-602-02: check filters the scanned sources by type', (
   });
 });
 
+// @verifies PORTABILITY-004-01
+describe('PORTABILITY-004: a pattern of sources that also names folders', () => {
+  let directory: string;
+  let output: string[];
+  beforeEach(() => {
+    vi.clearAllMocks();
+    directory = mkdtempSync(join(tmpdir(), 'speckeeper-check-folders-'));
+    mkdirSync(join(directory, 'test', 'support'), { recursive: true });
+    writeFileSync(join(directory, 'test', 'a.test.ts'), '// @verifies SPEC-001\n');
+    output = [];
+    vi.spyOn(console, 'log').mockImplementation((...args) => void output.push(args.join(' ')));
+    process.exitCode = undefined;
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+    rmSync(directory, { recursive: true, force: true });
+  });
+  const check = async (paths: string[]) => {
+    output.length = 0;
+    process.exitCode = undefined;
+    const model = createMockModel();
+    mockedLoadConfig.mockResolvedValue({
+      rootDir: directory, models: [model], specs: [{ model, data: [{ id: 'SPEC-001' }] }], sources: [{ type: 'annotation', paths, relation: 'verifiedBy' }],
+    } as unknown as Awaited<ReturnType<typeof loadConfig>>);
+    await checkCommand(undefined, {});
+    return { exit: process.exitCode, text: output.join('\n') };
+  };
+
+  it('reads the files and passes over the folders (before the change, each folder failed the check)', async () => {
+    for (const paths of [['test/*'], ['test/**'], ['test/*', 'test/a.test.ts']]) {
+      const { exit, text } = await check(paths);
+      expect(text).not.toContain('Failed to load');
+      expect(text).toContain('All checks passed');
+      expect(exit).toBeUndefined();
+    }
+  });
+
+  it('negative control: fails for a pattern that names folders only', async () => {
+    for (const pattern of ['test', 'test/sup*']) {
+      const { exit, text } = await check([pattern]);
+      expect(text).toContain(`Source file not found: ${pattern}`);
+      expect(exit).toBe(1);
+    }
+  });
+});
+
 // @verifies CHECK-1003-01, CHECK-1010-01, CHECK-1013-01
 describe('CHECK-1003, CHECK-1010, CHECK-1013: check warns about spec IDs absent from a source', () => {
   let tempDir: string;

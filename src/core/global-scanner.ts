@@ -501,6 +501,7 @@ export function runGlobalScan(
       const found = globSync(pattern, {
         cwd,
         ignore: source.exclude ?? [],
+        filesOnly: true,
       });
       if (found.length === 0) {
         diagnostics.push({

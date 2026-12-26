@@ -33,19 +33,17 @@ export interface ModelTemplateInfo {
 
 // @implements COMMON-110
 const LEVEL_PATTERNS: Array<{ pattern: RegExp; level: ModelLevel }> = [
-  { pattern: /^L0$|business|domain/i, level: 'L0' },
-  { pattern: /^L1$|requirement/i, level: 'L1' },
-  { pattern: /^L2$|design|architecture/i, level: 'L2' },
-  { pattern: /^L3$|implementation|external/i, level: 'L3' },
+  { pattern: /\bL0\b|business|domain/i, level: 'L0' },
+  { pattern: /\bL1\b|requirement/i, level: 'L1' },
+  { pattern: /\bL2\b|design|architecture/i, level: 'L2' },
+  { pattern: /\bL3\b|implementation|external/i, level: 'L3' },
 ];
 
+/** The level by the keywords of the label of a subgraph (docs/scaffold-mermaid-spec.md §3), or else by those of its ID; L0 without a keyword */
 // @implements COMMON-110
-export function inferLevelFromSubgraph(subgraphId: string | undefined): ModelLevel {
-  if (!subgraphId) return 'L0';
-  for (const { pattern, level } of LEVEL_PATTERNS) {
-    if (pattern.test(subgraphId)) return level;
-  }
-  return 'L0';
+export function inferLevelFromSubgraph(subgraphId: string | undefined, subgraphLabel?: string): ModelLevel {
+  const levelOf = (text: string | undefined) => (text === undefined ? undefined : LEVEL_PATTERNS.find(({ pattern }) => pattern.test(text))?.level);
+  return levelOf(subgraphLabel) ?? levelOf(subgraphId) ?? 'L0';
 }
 
 // ---------------------------------------------------------------------------
@@ -67,28 +65,18 @@ export function resolveModelTemplate(
   nodeId: string,
   nodeClasses?: string[],
   subgraphId?: string,
+  subgraphLabel?: string,
 ): ModelTemplateInfo {
-  const level = inferLevelFromSubgraph(subgraphId);
-
-  const artifactClass = nodeClasses
-    ?.find(c => c !== SPECKEEPER_CLASS);
-
-  if (!artifactClass) {
-    return {
-      templateName: 'base',
-      defaultLevel: level,
-      defaultIdPrefix: nodeId,
-      modelName: toPascalCase(nodeId),
-      fileName: toKebabCase(nodeId),
-    };
-  }
+  // The ID of a node without an artifact class stands for one (docs/scaffold-mermaid-spec.md §4.2)
+  const artifactClass = nodeClasses?.find(c => c !== SPECKEEPER_CLASS) ?? nodeId;
+  const fileName = toKebabCase(artifactClass);
 
   return {
     templateName: 'base',
-    defaultLevel: level,
+    defaultLevel: inferLevelFromSubgraph(subgraphId, subgraphLabel),
     defaultIdPrefix: nodeId,
-    modelName: toPascalCase(artifactClass),
-    fileName: toKebabCase(artifactClass),
+    modelName: toPascalCase(fileName),
+    fileName,
   };
 }
 
@@ -96,11 +84,12 @@ export function resolveModelTemplate(
 // Helpers
 // ---------------------------------------------------------------------------
 
+/** The PascalCase of a kebab-case name, so that the model and its file have the same words */
 // @implements COMMON-106
-function toPascalCase(s: string): string {
-  return s
-    .split(/[-_]/)
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+function toPascalCase(kebabCase: string): string {
+  return kebabCase
+    .split('-')
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join('');
 }
 

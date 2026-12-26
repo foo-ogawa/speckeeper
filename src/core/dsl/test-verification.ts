@@ -122,7 +122,7 @@ interface GoTestEvent {
  */
 // @implements COMMON-107
 export function findTestFiles(path: string, basePath: string): string[] {
-  return globSync(path, { cwd: basePath });
+  return globSync(path, { cwd: basePath, filesOnly: true });
 }
 
 /**

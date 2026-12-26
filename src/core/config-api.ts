@@ -74,7 +74,7 @@ export type ExternalSsotPaths = string[];
 export interface SourceConfig {
   /** Source type identifier. Built-in: 'openapi', 'ddl', 'annotation' */
   type: string;
-  /** External SSOT file paths to scan */
+  /** External SSOT file paths to scan; the folders that a pattern also names are passed over */
   paths: ExternalSsotPaths;
   /** Exclusion patterns */
   exclude?: string[];

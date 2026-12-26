@@ -32,11 +32,26 @@ describe('resolveModelTemplate', () => {
       expect(result.fileName).toBe('logical-entity');
     });
 
-    it('uses base when no classes provided', () => {
+    it.each([
+      ['requirement', 'Requirement', 'requirement'],
+      ['systemRequirement', 'SystemRequirement', 'system-requirement'],
+      ['useCase', 'UseCase', 'use-case'],
+      ['UseCase', 'UseCase', 'use-case'],
+      ['use-case', 'UseCase', 'use-case'],
+      ['use_case', 'UseCase', 'use-case'],
+      ['acceptance-testCase', 'AcceptanceTestCase', 'acceptance-test-case'],
+      ['API', 'Api', 'api'],
+      ['v2', 'V2', 'v2'],
+    ])('names the model and the file of the class %s by the same words: %s, %s', (artifactClass, modelName, fileName) => {
+      expect(resolveModelTemplate('X', ['speckeeper', artifactClass])).toMatchObject({ modelName, fileName });
+    });
+
+    it('uses base when no classes provided, with the names of a class of the node ID', () => {
       const result = resolveModelTemplate('MyNode');
       expect(result.templateName).toBe('base');
-      expect(result.modelName).toBe('Mynode');
+      expect(result.modelName).toBe('MyNode');
       expect(result.fileName).toBe('my-node');
+      expect(resolveModelTemplate('MY_NODE')).toMatchObject({ modelName: 'MyNode', fileName: 'my-node', defaultIdPrefix: 'MY_NODE' });
     });
 
     it('uses base when only speckeeper class', () => {
@@ -118,6 +133,12 @@ describe('inferLevelFromSubgraph', () => {
 
   it('matches external keyword for L3', () => {
     expect(inferLevelFromSubgraph('external')).toBe('L3');
+  });
+
+  it('reads the label before the ID, and the ID when the label has no keyword', () => {
+    expect(inferLevelFromSubgraph('L1', 'Design')).toBe('L2');
+    expect(inferLevelFromSubgraph('L1', 'Layer one')).toBe('L1');
+    expect(inferLevelFromSubgraph('S', 'Layer one')).toBe('L0');
   });
 
   it('is case-insensitive', () => {

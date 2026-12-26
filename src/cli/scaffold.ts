@@ -71,7 +71,7 @@ export async function scaffoldCommand(options: ScaffoldCommandOptions): Promise<
     SPECKEEPER_CLASS,
   );
 
-  printDiagnostics(diagnostics);
+  printDiagnostics([...flowchart.problems, ...diagnostics]);
 
   const outputDir = options.output
     ? resolve(options.output)

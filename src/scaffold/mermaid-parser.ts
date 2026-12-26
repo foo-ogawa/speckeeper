@@ -12,6 +12,7 @@ import type {
   MermaidClassAssignment,
   SubgraphInfo,
   ParsedFlowchart,
+  ScaffoldDiagnostic,
 } from './types.js';
 
 /**
@@ -56,7 +57,11 @@ export function parseFlowchart(mermaidSource: string): ParsedFlowchart {
   const subgraphs: SubgraphInfo[] = [];
   let direction = 'TB';
 
+  const problems: ScaffoldDiagnostic[] = [];
+
   const subgraphStack: SubgraphInfo[] = [];
+  /** How deep the subgraph is that each node has its level from */
+  const depths = new Map<string, number>();
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
@@ -75,25 +80,23 @@ export function parseFlowchart(mermaidSource: string): ParsedFlowchart {
       continue;
     }
 
-    // subgraph id [Label] or subgraph id
-    const subgraphMatch = line.match(/^subgraph\s+(\S+)(?:\s*\[([^\]]*)\])?/);
+    const subgraphMatch = line.match(/^subgraph\s+(\S.*)$/);
     if (subgraphMatch) {
-      const sg: SubgraphInfo = {
-        id: subgraphMatch[1],
-        label: subgraphMatch[2] || undefined,
-        nodeIds: [],
-      };
-      subgraphStack.push(sg);
+      subgraphStack.push({ ...readSubgraph(subgraphMatch[1]), nodeIds: [] });
       continue;
     }
 
     if (line === 'end' && subgraphStack.length > 0) {
+      const depth = subgraphStack.length;
       const completed = subgraphStack.pop()!;
       subgraphs.push(completed);
       for (const nodeId of completed.nodeIds) {
         const node = nodes.get(nodeId);
-        if (node) {
+        // an edge of an outer subgraph may name a node of an inner one, which keeps the inner one
+        if (node && (depths.get(nodeId) ?? 0) <= depth) {
           node.subgraph = completed.id;
+          node.subgraphLabel = completed.label;
+          depths.set(nodeId, depth);
         }
       }
       continue;
@@ -119,7 +122,7 @@ export function parseFlowchart(mermaidSource: string): ParsedFlowchart {
       continue;
     }
 
-    const edgeParsed = tryParseEdgeLine(line);
+    const edgeParsed = tryParseEdgeLine(line, problems);
     if (edgeParsed) {
       for (const { sourceId, sourceLabel, targetId, targetLabel, label, direction: dir } of edgeParsed) {
         ensureNode(nodes, sourceId, sourceLabel);
@@ -139,7 +142,7 @@ export function parseFlowchart(mermaidSource: string): ParsedFlowchart {
       continue;
     }
 
-    const standaloneNode = tryParseStandaloneNode(line);
+    const standaloneNode = tryParseStandaloneNode(line, problems);
     if (standaloneNode) {
       ensureNode(nodes, standaloneNode.id, standaloneNode.label);
       if (subgraphStack.length > 0) {
@@ -149,7 +152,7 @@ export function parseFlowchart(mermaidSource: string): ParsedFlowchart {
     }
   }
 
-  return { direction, nodes, edges, classDefs, classAssignments, subgraphs };
+  return { direction, nodes, edges, classDefs, classAssignments, subgraphs, problems };
 }
 
 /**
@@ -183,17 +186,46 @@ function ensureNode(nodes: Map<string, MermaidNode>, id: string, label?: string)
   }
 }
 
-/** Node with optional label: ID[Label text] or ID */
+/** A label in square brackets: any text in double quotes, or any text without a `]` */
 // @implements COMMON-108
-const NODE_PATTERN = new RegExp(`(${NODE_ID})(?:\\[([^\\]]*)\\])?`);
+const LABEL = '\\[(?:\\s*"([^"]*)"\\s*\\]|([^\\]]*)\\])';
+
+/** Node with optional label: ID[Label text], ID["Label text"] or ID */
+// @implements COMMON-108
+const NODE_PATTERN = new RegExp(`(${NODE_ID})(?:${LABEL})?`);
+
+/** `ID[Label]` or `ID [Label]` of a subgraph, whose ID may hold any character but a space and a `[` */
+// @implements COMMON-108
+const SUBGRAPH_PATTERN = new RegExp(`^([^\\s[]+)\\s*${LABEL}`);
+
+/** The ID and the label of a subgraph; a title without brackets (`subgraph System Requirements`) is its ID, as in Mermaid */
+// @implements COMMON-108, COMMON-110
+function readSubgraph(text: string): Pick<SubgraphInfo, 'id' | 'label'> {
+  const labelled = text.match(SUBGRAPH_PATTERN);
+  if (labelled) return { id: labelled[1], label: (labelled[2] ?? labelled[3]) || undefined };
+  return { id: text.trim(), label: undefined };
+}
+
+/** The first node of `text`, with the text after it. A `]` in a label without quotes ends the label, which `problems` says */
+// @implements COMMON-108
+function readNode(text: string, problems: ScaffoldDiagnostic[]): { id: string; label: string | undefined; rest: string } | null {
+  const match = text.match(NODE_PATTERN);
+  if (!match) return null;
+  const [found, id, quoted, plain] = match;
+  const rest = text.slice(match.index! + found.length);
+  if (plain !== undefined && !rest.trimStart().startsWith('%%') && /^[^[\]]+\]/.test(rest)) {
+    problems.push({ severity: 'warning', message: `The label of ${id} holds a "]", which Mermaid reads as its end: write it in double quotes: ${id}["…"]`, context: id });
+  }
+  return { id, label: (quoted ?? plain) || undefined, rest };
+}
 
 /** `class ID1,ID2 className` */
 // @implements COMMON-108
 const CLASS_ASSIGN_PATTERN = new RegExp(`^class\\s+(${NODE_ID}(?:,${NODE_ID})*)\\s+(${CLASS_NAME})(?=\\s|$)`);
 
-/** `ID[Label]` on a line of its own */
+/** A line that begins with `ID[` */
 // @implements COMMON-108
-const STANDALONE_NODE_PATTERN = new RegExp(`^(${NODE_ID})\\[([^\\]]*)\\]\\s*$`);
+const STANDALONE_START = new RegExp(`^${NODE_ID}\\[`);
 
 // @implements COMMON-108
 interface ParsedEdgeResult {
@@ -217,7 +249,10 @@ interface ParsedEdgeResult {
  *   <-->|label|                bidirectional with label
  */
 // @implements COMMON-108
-function tryParseEdgeLine(line: string): ParsedEdgeResult[] | null {
+function tryParseEdgeLine(line: string, problems: ScaffoldDiagnostic[]): ParsedEdgeResult[] | null {
+  // An arrow in a label in double quotes is text
+  const unquoted = line.replace(/\[\s*"[^"]*"\s*\]/g, (label) => `[${'_'.repeat(label.length - 2)}]`);
+
   // Arrow patterns, ordered longest-first to avoid partial matches
   const arrowPatterns = [
     { regex: /<-{2,}>/, direction: 'bidirectional' as ArrowDirection },
@@ -235,7 +270,7 @@ function tryParseEdgeLine(line: string): ParsedEdgeResult[] | null {
   } | null = null;
 
   for (const ap of arrowPatterns) {
-    const m = line.match(ap.regex);
+    const m = unquoted.match(ap.regex);
     if (m && m.index !== undefined) {
       if (!bestMatch || m.index < bestMatch.index) {
         bestMatch = { index: m.index, length: m[0].length, direction: ap.direction };
@@ -250,10 +285,8 @@ function tryParseEdgeLine(line: string): ParsedEdgeResult[] | null {
   const rightPart = line.substring(bestMatch.index + bestMatch.length).trim();
 
   // Extract source node from left part
-  const sourceMatch = leftPart.match(NODE_PATTERN);
-  if (!sourceMatch) return null;
-  const sourceId = sourceMatch[1];
-  const sourceLabel = sourceMatch[2] || undefined;
+  const source = readNode(leftPart, problems);
+  if (!source) return null;
 
   // Right part may be: |label| TargetNode  or  just TargetNode
   let label: string | undefined;
@@ -266,26 +299,24 @@ function tryParseEdgeLine(line: string): ParsedEdgeResult[] | null {
   }
 
   // Extract target node
-  const targetMatch = targetStr.match(NODE_PATTERN);
-  if (!targetMatch) return null;
-  const targetId = targetMatch[1];
-  const targetLabel = targetMatch[2] || undefined;
+  const target = readNode(targetStr, problems);
+  if (!target) return null;
 
   return [{
-    sourceId,
-    sourceLabel,
-    targetId,
-    targetLabel,
+    sourceId: source.id,
+    sourceLabel: source.label,
+    targetId: target.id,
+    targetLabel: target.label,
     label,
     direction: bestMatch.direction,
   }];
 }
 
 // @implements COMMON-108
-function tryParseStandaloneNode(line: string): { id: string; label: string | undefined } | null {
-  const m = line.match(STANDALONE_NODE_PATTERN);
-  if (m) {
-    return { id: m[1], label: m[2] };
-  }
-  return null;
+function tryParseStandaloneNode(line: string, problems: ScaffoldDiagnostic[]): { id: string; label: string | undefined } | null {
+  if (!STANDALONE_START.test(line)) return null;
+  const said = problems.length;
+  const node = readNode(line, problems);
+  // the text after the label of a node that is read is none, or the rest of a label with a `]`
+  return node !== null && (node.rest.trim() === '' || problems.length > said) ? node : null;
 }

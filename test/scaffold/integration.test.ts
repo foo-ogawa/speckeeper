@@ -109,6 +109,23 @@ describe('scaffold integration with app-skelton README.md', () => {
     const { resolved } = resolveEdges(flowchart.edges, flowchart.nodes, SPECKEEPER_CLASS);
     const modelFiles = generateAllModelFiles(spkNodes, resolved, flowchart.nodes);
 
+    it('names the model, its file, its index and its data by the same words of a class of several words', () => {
+      const chart = parseMarkdownFlowchart(['```mermaid', 'flowchart TB', 'subgraph L1[Layer one]', 'SR["System [draft]"]', 'end', 'SR -->|implements| API["API [v2]"]', 'class SR speckeeper', 'class SR systemRequirement', '```'].join('\n'))!;
+      const nodes = [chart.nodes.get('SR')!];
+      const files = generateAllModelFiles(nodes, resolveEdges(chart.edges, chart.nodes, SPECKEEPER_CLASS).resolved, chart.nodes);
+      const all = Object.fromEntries([...files, generateModelsIndex(files)].map(({ relativePath, content }) => [relativePath, content]));
+      expect(Object.keys(all).sort()).toEqual(['_models/index.ts', '_models/system-requirement.ts', 'index.ts', 'system-requirement.ts']);
+      const model = all['_models/system-requirement.ts'];
+      expect(model).toContain('class SystemRequirementModel extends Model<typeof SystemRequirementSchema>');
+      expect(model).toContain("readonly id = 'system-requirement';");
+      expect(model).toContain("protected modelLevel: ModelLevel = 'L1';");
+      expect(model).toContain('readonly description = "System [draft]";');
+      expect(model).toContain(' * - implements → API (API [v2])');
+      expect(all['_models/index.ts']).toContain("export { SystemRequirementModel } from './system-requirement.js';");
+      expect(all['system-requirement.ts']).toContain('const systemRequirements: SystemRequirement[] = [');
+      expect(all['index.ts']).toContain("import systemRequirement from './system-requirement");
+    });
+
     it('generates de-duplicated model files and spec data files', () => {
       const modelPaths = modelFiles.map(f => f.relativePath).filter(p => p.startsWith('_models/')).sort();
       const specPaths = modelFiles.map(f => f.relativePath).filter(p => !p.startsWith('_models/')).sort();

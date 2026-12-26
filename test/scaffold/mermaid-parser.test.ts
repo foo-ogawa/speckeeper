@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { extractMermaidBlocks, parseFlowchart, parseMarkdownFlowchart } from '../../src/scaffold/mermaid-parser.js';
+import { inferLevelFromSubgraph } from '../../src/scaffold/template-registry.js';
 
 const SAMPLE_MERMAID = `flowchart TB
   TERM <--->|relatedTo| SR[システム要求]
@@ -192,6 +193,74 @@ describe('parseFlowchart', () => {
       expect([...parsed.nodes.keys()]).toEqual(['REQ']);
       expect(parsed.classAssignments.map(a => a.className)).toEqual(['speckeeper', 'acceptance-test']);
     });
+  });
+});
+
+// @verifies COMMON-108-01, COMMON-110-01
+describe('the level of the nodes of a subgraph (section 3 of the specification)', () => {
+  /** The levels of the nodes of a flowchart with these lines */
+  const levelsOf = (...lines: string[]) =>
+    Object.fromEntries([...parseFlowchart(['flowchart TB', ...lines].join('\n')).nodes.values()].map((node) => [node.id, inferLevelFromSubgraph(node.subgraph, node.subgraphLabel)]));
+
+  it.each([
+    ['L1[Layer one]', 'L1'],
+    ['S [Requirements]', 'L1'],
+    ['S[System Requirements]', 'L1'],
+    ['S["Requirements [draft]"]', 'L1'],
+    ['S[Software design]', 'L2'],
+    ['S[Level L3]', 'L3'],
+    ['S[l2 parts]', 'L2'],
+    ['layer-two [Architecture]', 'L2'],
+    ['L2', 'L2'],
+    ['Design', 'L2'],
+    ['System Requirements', 'L1'],
+    ['"External systems"', 'L3'],
+    // the label says the level before the ID does
+    ['L0[Implementation]', 'L3'],
+    ['design [Business]', 'L0'],
+    // no keyword
+    ['S[Parts]', 'L0'],
+    ['S', 'L0'],
+    ['XL2[Parts]', 'L0'],
+    ['S[L20]', 'L0'],
+  ])('subgraph %s gives %s', (subgraph, level) => {
+    expect(levelsOf(`subgraph ${subgraph}`, 'A[A node]', 'end')).toEqual({ A: level });
+  });
+
+  it('is the one of the innermost subgraph, also after an edge of the outer one that names the node', () => {
+    const inner = ['subgraph L2[Design]', 'A[A node]', 'end'];
+    expect(levelsOf('subgraph L1[Requirements]', ...inner, 'B[B node]', 'end')).toEqual({ A: 'L2', B: 'L1' });
+    expect(levelsOf('subgraph L1[Requirements]', ...inner, 'B -->|satisfies| A', 'end')).toEqual({ A: 'L2', B: 'L1' });
+    expect(levelsOf('subgraph L1[Requirements]', 'B -->|satisfies| A', ...inner, 'end')).toEqual({ A: 'L2', B: 'L1' });
+  });
+});
+
+// @verifies COMMON-108-01
+describe('the label of a node (section 2.1 of the specification)', () => {
+  const parse = (...lines: string[]) => parseFlowchart(['flowchart TB', ...lines].join('\n'));
+
+  it.each([
+    ['["Orders [draft]"]', 'Orders [draft]'],
+    ['["a] --> b["]', 'a] --> b['],
+    ['[ "with spaces" ]', 'with spaces'],
+    ['["quoted"]', 'quoted'],
+    ['[plain "text" here]', 'plain "text" here'],
+    ['[日本語の題]', '日本語の題'],
+  ])('reads %s, on a line of its own and on both sides of an edge', (written, label) => {
+    const lines = parse(`A${written}`, `B${written} -->|satisfies| C${written}`);
+    expect([...lines.nodes.values()].map((node) => [node.id, node.label])).toEqual([['A', label], ['B', label], ['C', label]]);
+    expect(lines.edges).toEqual([{ sourceId: 'B', targetId: 'C', rawLabel: 'satisfies', direction: 'forward' }]);
+    expect(lines.problems).toEqual([]);
+  });
+
+  it('says a "]" in a label without quotes, which Mermaid cannot read, and reads the label up to it', () => {
+    const { nodes, problems } = parse('A[Orders [draft] list]', 'B[one] two] --> C[three] four]');
+    expect([...nodes.values()].map((node) => [node.id, node.label])).toEqual([['A', 'Orders [draft'], ['B', 'one'], ['C', 'three']]);
+    expect(problems).toEqual(['A', 'B', 'C'].map((id) => ({ severity: 'warning', message: expect.stringContaining(`write it in double quotes: ${id}["`), context: id })));
+  });
+
+  it.each(['A[x] --> B[y]', 'A[x]:::done', 'A[[routine]]', 'A[x] --> B[y] %% see 1]', 'A[x] & B[y] --> C[z]'])('negative control: says nothing of %s', (line) => {
+    expect(parse(line).problems).toEqual([]);
   });
 });
 

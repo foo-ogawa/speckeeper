@@ -15,8 +15,10 @@ export interface MermaidNode {
   label: string | undefined;
   /** CSS classes applied (e.g. ['speckeeper']) */
   classes: string[];
-  /** Subgraph this node belongs to (if any) */
+  /** ID of the innermost subgraph that holds this node (if any) */
   subgraph?: string;
+  /** Label of that subgraph (if it has one) */
+  subgraphLabel?: string;
 }
 
 /** Parsed mermaid edge */
@@ -76,6 +78,8 @@ export interface ParsedFlowchart {
   classAssignments: MermaidClassAssignment[];
   /** Subgraphs */
   subgraphs: SubgraphInfo[];
+  /** What Mermaid cannot read, as warnings */
+  problems: ScaffoldDiagnostic[];
 }
 
 /** Edge label category determining what speckeeper generates */

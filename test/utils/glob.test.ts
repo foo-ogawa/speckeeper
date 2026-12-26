@@ -43,6 +43,15 @@ describe('the expansion of a path pattern', () => {
     expect(FILES.filter(globMatcher(pattern)).sort()).toEqual(paths.filter((path) => FILES.includes(path)));
   });
 
+  it.each([
+    ['src/*', ['src/x.ts']],
+    ['src/**', ['src/deep/y.ts', 'src/deep/z.go', 'src/x.ts']],
+    ['src', []],
+    ['*', ['a.ts', 'b.ts', 'c1.ts']],
+  ])('%s names the files %j only, for a caller that reads them', (pattern, paths) => {
+    expect(globSync(pattern, { cwd: root, filesOnly: true })).toEqual(paths);
+  });
+
   it.each(['@(a|b).ts', '!(a).ts', '{1..3}.ts', 'a\\*.ts'])('%s is an error that names the pattern, not a pattern that matches nothing', (pattern) => {
     expect(() => globSync(pattern, { cwd: root })).toThrow(`Unsupported glob syntax in "${pattern}"`);
     expect(() => globMatcher(pattern)).toThrow(`Unsupported glob syntax in "${pattern}"`);

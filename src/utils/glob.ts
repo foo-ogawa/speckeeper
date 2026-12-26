@@ -39,6 +39,8 @@ export interface GlobOptions {
   ignore?: string[];
   /** Return absolute paths instead of paths relative to `cwd`. */
   absolute?: boolean;
+  /** Leave out the directories, and the links to one: for a caller that reads what the pattern names. */
+  filesOnly?: boolean;
 }
 
 /** Expands `pattern` into the matching paths, sorted. */
@@ -51,7 +53,7 @@ export function globSync(pattern: string, options: GlobOptions = {}): string[] {
   for (const expanded of expandBraces(pattern)) {
     const { root, segments, dirOnly } = splitPattern(expanded);
     if (segments.length === 0) continue;
-    new Walker(segments, dirOnly, ignore, root !== '' || options.absolute === true, cwd, found)
+    new Walker(segments, dirOnly, ignore, root !== '' || options.absolute === true, cwd, found, options.filesOnly === true)
       .start(root === '' ? cwd : root, root);
   }
 
@@ -275,6 +277,7 @@ class Walker {
     private readonly absoluteResults: boolean,
     cwd: string,
     private readonly found: Set<string>,
+    private readonly filesOnly: boolean,
   ) {
     this.cwdPosix = toPosix(cwd);
     const firstMagic = segments.findIndex(s => s === '**' || MAGIC.test(s));
@@ -295,7 +298,7 @@ class Walker {
   /** Expands the pattern from its root (`output` is '' for a relative pattern). */
   // @implements PORTABILITY-004
   start(root: string, output: string): void {
-    if (this.close([0]).includes(this.segments.length)) {
+    if (!this.filesOnly && this.close([0]).includes(this.segments.length)) {
       this.add(output === '' ? '.' : output);
     }
     this.walk(root, output, [0]);
@@ -356,7 +359,7 @@ class Walker {
         viaSegment.some(p => p + 1 < end && this.close([p + 1]).includes(end) && byName &&
           (entry.isDir || entry.isLink || p < this.prefixLength)) ||
         viaGlobstar.some(p => this.close([p]).includes(end) && (!this.dirOnly || (entry.isDir && !entry.isLink)));
-      if (completes && hits.length === 0) this.add(childOutput);
+      if (completes && hits.length === 0 && !(this.filesOnly && entry.isDir)) this.add(childOutput);
 
       if (!entry.isDir || (!onTheWay && hits.some(ig => ig.children))) continue;
       // A linked directory is entered by a segment other than `**`, and by a

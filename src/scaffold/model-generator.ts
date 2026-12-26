@@ -54,7 +54,7 @@ export function generateModelFile(
   outgoingEdges: ResolvedEdge[],
   allNodes?: Map<string, MermaidNode>,
 ): GeneratedFile {
-  const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph);
+  const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph, node.subgraphLabel);
 
   const { content } = renderers['scaffold-model'].render({
     modelId: templateInfo.fileName,
@@ -80,7 +80,7 @@ export function generateSpecDataFile(
   node: MermaidNode,
   format: 'ts' | 'yaml' = 'ts',
 ): GeneratedFile {
-  const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph);
+  const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph, node.subgraphLabel);
   const { fileName, modelName } = templateInfo;
 
   const { content } = renderers[`scaffold-specs-${format}`].render({
@@ -113,7 +113,7 @@ export function generateDesignIndex(
   const specs: { varName: string; fileName: string }[] = [];
 
   for (const node of speckeeperNodes) {
-    const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph);
+    const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph, node.subgraphLabel);
     const hasArtifactClass = node.classes.some(c => c !== 'speckeeper');
     const key = hasArtifactClass ? templateInfo.fileName : `base:${node.id}`;
 
@@ -169,7 +169,7 @@ export function generateAllModelFiles(
 
   const templateNodeGroups = new Map<string, MermaidNode[]>();
   for (const node of speckeeperNodes) {
-    const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph);
+    const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph, node.subgraphLabel);
     const hasArtifactClass = node.classes.some(c => c !== 'speckeeper');
     const key = hasArtifactClass ? templateInfo.fileName : `base:${node.id}`;
     const group = templateNodeGroups.get(key) ?? [];
@@ -178,7 +178,7 @@ export function generateAllModelFiles(
   }
 
   for (const node of speckeeperNodes) {
-    const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph);
+    const templateInfo = resolveModelTemplate(node.id, node.classes, node.subgraph, node.subgraphLabel);
     const hasArtifactClass = node.classes.some(c => c !== 'speckeeper');
     const key = hasArtifactClass ? templateInfo.fileName : `base:${node.id}`;
 
