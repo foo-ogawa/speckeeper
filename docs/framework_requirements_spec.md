@@ -114,14 +114,14 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 │ Phase 2: ci:generate (Generation)                               │
 │   ⑦ compile-contracts.mjs   : Code compiled from the Contracts  │
 │   ⑧ ssot-contracts generate : docs/design/, ssot/generated/,    │
-│                               docs/directory-entries.md, specs/ │
+│                               docs/directory-entries.md         │
 │   ⑨ embedoc build           : Marker sections of README.md,     │
 │                               docs/ and ssot/README.md          │
 ├─────────────────────────────────────────────────────────────────┤
 │ Phase 3: ci:verify (Reconciliation)                             │
 │   ⑩ ssot-contracts generate --check,                            │
 │      compile-contracts.mjs --check : No drift from the SSOT     │
-│   ⑪ git diff --exit-code    : README.md, docs/, ssot/, specs/   │
+│   ⑪ git diff --exit-code    : README.md, docs/ and ssot/        │
 │                               are committed as generated        │
 └─────────────────────────────────────────────────────────────────┘
            ↓ Reference                        ↓ Consistency check
@@ -207,7 +207,7 @@ docs/  # Human-readable documents (generated; embedoc updates marker sections)
 
 specs/  # Machine-readable artifacts (JSON Schema for consistency checking)
 ├── schemas/  # JSON Schema
-│   └── entities/  # Entity JSON Schema (E-001.json, etc.)
+│   └── entities/  # What the exporter of the entity model writes, for example a JSON Schema (E-001.json, etc.)
 └── index.json  # Aggregated data (reference graph for all models)
 
 src/  # Application implementation code (not managed by speckeeper)
@@ -571,14 +571,14 @@ const list = myModel.render('list', specs, ctx);
 
 #### BUILD-302: Machine-readable Artifacts (specs/)
 
-Generate JSON Schema and requirement definitions from concept model entities
+Generate the JSON of the exporters of the models under specs/ (for example, a JSON Schema of each entity), and the reference graph of all the specifications in specs/index.json
 
-- **BUILD-302-01**: Entity attributes are mapped to JSON Schema properties [test]
+- **BUILD-302-01**: What an exporter of a model with the target specs writes is placed under specs/ (for example, specs/schemas/entities/<ID>.json) [test]
 - **BUILD-302-02**: Can output reference resolution graph (specs/index.json) [test]
 
 | Output | Content |
 |--------|---------|
-| `specs/schemas/entities/` | JSON Schema (concept Entity common vocabulary) |
+| `specs/schemas/entities/` | What the exporter of the entity model with `target: 'specs'` writes (for example, the JSON Schema of each entity) |
 | `specs/index.json` | Reference resolution graph (ID list and reference relations for all models) |
 
 > **Note**: speckeeper **does not generate implementation code**.
@@ -1233,9 +1233,9 @@ Provided in ES Modules format
 - Can be imported via import statement
 - Tree-shaking works
 
-**COMPATIBILITY-010: Published names stay until their removal is decided**
+**COMPATIBILITY-010: Published names stay until the changelog announces a change**
 
-The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until the changelog announces a change. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 
 - All names of the values and the types that the entries of the published version 0.21.1 export are exported from the same entries.
 - The functions that judge the levels of relations, their cycles and the references of the registry, and the table of the constraints of each relation type, return the same values as in the published version 0.21.1.

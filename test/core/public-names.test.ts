@@ -96,7 +96,7 @@ const released: Record<string, { source: string; values: string; types: string }
   },
 };
 
-// @verifies COMPATIBILITY-010-01
+// @verifies COMPATIBILITY-010-01, NFR-011-01
 describe('COMPATIBILITY-010-01: the names that 0.21.1 exported', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const names = (text: string) => text.split(/\s+/).filter(Boolean);
@@ -125,7 +125,7 @@ describe('COMPATIBILITY-010-01: the names that 0.21.1 exported', () => {
 
 const LEVELS: ModelLevel[] = ['L0', 'L1', 'L2', 'L3'];
 
-// @verifies COMPATIBILITY-010-02, IMPACT-701-04, IMPACT-701-05
+// @verifies COMPATIBILITY-010-02, IMPACT-701-04, IMPACT-701-05, NFR-011-01
 describe('COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS', () => {
   it('gives the constraints of every relation type', () => {
     expect(Object.entries(RELATION_CONSTRAINTS)).toEqual([
@@ -186,7 +186,7 @@ describe('COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS',
   });
 });
 
-// @verifies COMPATIBILITY-010-02, LINT-401-04
+// @verifies COMPATIBILITY-010-02, LINT-401-04, NFR-011-01
 describe('COMPATIBILITY-010-02: detectCycles', () => {
   const rel = (sourceId: string, targetId: string, type: RelationType = 'dependsOn') => ({ sourceId, targetId, type });
 
@@ -218,7 +218,7 @@ describe('COMPATIBILITY-010-02: detectCycles', () => {
   });
 });
 
-// @verifies COMPATIBILITY-010-02
+// @verifies COMPATIBILITY-010-02, NFR-011-01
 describe('COMPATIBILITY-010-02: the references of the model registry', () => {
   afterEach(() => resetModelRegistry());
 

@@ -1102,7 +1102,7 @@ relationNotes: []
 ---
 id: TEST-043
 level: L3
-description: Machine-readable build artifact verification test (Entity JSON Schema, reference resolution graph)
+description: Machine-readable build artifact verification test (the JSON of the exporters, reference resolution graph)
 source:
   path: test/cli/build-specs.test.ts
   framework: vitest
@@ -1115,8 +1115,8 @@ testCasePatterns:
     pattern: BUILD-300-02 writes every file under specsDir as machine-readable JSON
     description: Every artifact the build writes under specsDir parses as JSON
   - acceptanceCriteriaId: BUILD-302-01
-    pattern: BUILD-302-01.*maps entity attributes.*JSON Schema properties
-    description: Entity attributes become JSON Schema properties under specs/schemas/entities/
+    pattern: BUILD-302-01.*places the JSON of an exporter under specs
+    description: What an exporter of a model writes for the target specs is placed under specs/
   - acceptanceCriteriaId: BUILD-302-02
     pattern: BUILD-302-02.*reference resolution graph
     description: Reference resolution graph is written to specs/index.json
@@ -2737,13 +2737,10 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - SSOT-1301
-  - SSOT-1302
   - DOCS-12
 testCasePatterns:
   - acceptanceCriteriaId: SSOT-1301-01
     pattern: "the design of this repository passes"
-  - acceptanceCriteriaId: SSOT-1302-01
-    pattern: "the files ssot-contracts generate writes are up to date"
   - acceptanceCriteriaId: DOCS-12-01
     pattern: "the templates of the documents hold no rule"
 ---
@@ -2836,12 +2833,9 @@ verifiesRequirements:
   - DEPLOYABILITY-010
   - CHECK-1018
   - BUILD-303
-  - SSOT-1302
   - SSOT-1301
   - TESTABILITY-014
 testCasePatterns:
-  - acceptanceCriteriaId: SSOT-1302-02
-    pattern: "the machine-readable design in the packed package"
   - acceptanceCriteriaId: NFR-003-01
     pattern: "runs its bin, and loads every entry of exports"
 ---

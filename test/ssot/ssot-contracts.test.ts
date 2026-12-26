@@ -1,6 +1,6 @@
 /**
  * The design of speckeeper is written in ssot-contracts (ssot/README.md): the Instances in ssot/instances are the source of truth, `validate` checks
- * them, and `generate` writes docs/design, docs/directory-entries.md, specs/ and the sections of the other documents.
+ * them, and `generate` writes docs/design, docs/directory-entries.md and the sections of the other documents.
  *
  * Test design:
  *  - Question 1: does `ssot-contracts validate` fail the run for a violation that `speckeeper lint` failed it for? Source: the CI step that replaces
@@ -12,8 +12,8 @@
  *    into a copy of the design.
  *  - Question 3: does the list of models that the documents show (ssot/models/model-summary.yaml, kept by hand) follow what the Contracts define?
  *    Method: derive the level and the kinds of checks of each model from its resolved Contract and compare. Negative control: a changed field is reported.
- *  - Question 4: are the files that `generate` writes up to date, and does every entity Instance have the file of its JSON Schema? Method:
- *    `generate --check` exits with 0; the files it reports are compared with the entity Instances. Negative control: an entity Instance without a file is reported.
+ *  - Question 4: are the files that `generate` writes up to date? Method: `generate --check` exits with 0, and it reports one file for each
+ *    binding of ssot.config.yaml, all unchanged.
  *  - Question 5: do the Contracts, and not the templates, decide the order and the groups of the items of the documents? Source: the design item DOCS-12.
  *    Method: each document takes the value of an operation; the expressions of each template are the values and the blocks each, if and unless of one value,
  *    and its text holds the ID of no item. Negative control: a comparison, a helper that selects and an ID are reported.
@@ -24,7 +24,7 @@ import { describe, it, expect } from 'vitest';
 import { parse, parseAllDocuments } from 'yaml';
 import { project, repoRoot, replaceInFile, ssot, validateReport } from '../support/ssot-project.ts';
 
-const config = (): { instances: { files: string[]; contract: string }[]; generate: { renderer: string; input: { contract: string; forEach?: string; operation?: string }; output: string }[] } =>
+const config = (): { instances: { files: string[]; contract: string }[]; generate: { renderer: string; input: { contract: string; operation?: string }; output: string }[] } =>
   parse(readFileSync(join(repoRoot, 'ssot.config.yaml'), 'utf8'));
 
 const errorsOf = (report: { violations: { severity: string; behavior?: string; instance: string; kind: string }[] }) =>
@@ -159,33 +159,14 @@ describe('the list of models in the documents follows the Contracts', { timeout:
   });
 });
 
-// @verifies SSOT-1301-01, SSOT-1302-01
+// @verifies SSOT-1301-01
 describe('the files ssot-contracts generate writes are up to date', { timeout: 180_000 }, () => {
-  const entityIds = (): string[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'instances', 'entity.yaml'), 'utf8')).map((d) => (d.toJSON() as { id: string }).id);
-  /** A binding writes one file, and a binding with `forEach: instance` (the JSON Schemas of the entities) one for each entity. */
-  const bindingFiles = (): number => config().generate.reduce((count, g) => count + (g.input.forEach === 'instance' ? entityIds().length : 1), 0);
-  let written: { path: string; status: string }[] = [];
-
   it('generate --check reports no difference', () => {
     const result = ssot(['generate', '--check']);
     expect(result.status).toBe(0);
-    written = (JSON.parse(result.stdout) as { files: { path: string; status: string }[] }).files;
-    expect(written).toHaveLength(bindingFiles());
-    expect(written.filter((f) => f.status !== 'unchanged')).toEqual([]);
-  });
-
-  /** The entity IDs for which `generate` has no file specs/schemas/entities/<ID>.json. */
-  function entitiesWithoutFile(ids: string[], paths: string[]): string[] {
-    return ids.filter((id) => !paths.includes(`specs/schemas/entities/${id}.json`));
-  }
-
-  it('every entity Instance has the file of its JSON Schema', () => {
-    expect(entityIds().length).toBeGreaterThan(0);
-    expect(entitiesWithoutFile(entityIds(), written.map((f) => f.path))).toEqual([]);
-  });
-
-  it('negative control: an entity Instance without a file is reported', () => {
-    expect(entitiesWithoutFile([...entityIds(), 'E-999'], written.map((f) => f.path))).toEqual(['E-999']);
+    const { files } = JSON.parse(result.stdout) as { files: { path: string; status: string }[] };
+    expect(files).toHaveLength(config().generate.length);
+    expect(files.filter((f) => f.status !== 'unchanged')).toEqual([]);
   });
 });
 

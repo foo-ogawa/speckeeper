@@ -316,14 +316,14 @@ const list = myModel.render('list', specs, ctx);
 
 #### BUILD-302: Machine-readable Artifacts (specs/)
 
-Generate JSON Schema and requirement definitions from concept model entities
+Generate the JSON of the exporters of the models under specs/ (for example, a JSON Schema of each entity), and the reference graph of all the specifications in specs/index.json
 
-- **BUILD-302-01**: Entity attributes are mapped to JSON Schema properties [test]
+- **BUILD-302-01**: What an exporter of a model with the target specs writes is placed under specs/ (for example, specs/schemas/entities/<ID>.json) [test]
 - **BUILD-302-02**: Can output reference resolution graph (specs/index.json) [test]
 
 | Output | Content |
 |--------|---------|
-| `specs/schemas/entities/` | JSON Schema (concept Entity common vocabulary) |
+| `specs/schemas/entities/` | What the exporter of the entity model with `target: 'specs'` writes (for example, the JSON Schema of each entity) |
 | `specs/index.json` | Reference resolution graph (ID list and reference relations for all models) |
 
 > **Note**: speckeeper **does not generate implementation code**.

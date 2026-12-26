@@ -57,8 +57,6 @@ export default {
       },
       // The table of the models, whose content the Contract of the list of models tells
       { files: ['ssot/renderers/models-full-table.md.hbs'], items: ['SSOT-1301'] },
-      // The template of specs/index.json
-      { files: ['ssot/renderers/export-spec-index.hbs'], items: ['SSOT-1302'] },
       { files: ['embedoc.config.yaml'], items: ['DOCS-1'] },
       // The files that are the test suite and the source, which the tests of the repository read
       { files: ['artifact-contracts.yaml'], items: ['TESTABILITY-015'] },
@@ -74,7 +72,6 @@ export default {
       { files: ['src/scaffold/generated/**'], items: ['COMMON-106', 'COMMON-111', 'BUILD-303'] },
       // `npm run ssot:generate` (ssot-contracts generate)
       { files: ['ssot/generated/*.md', 'docs/design/*.md', 'docs/directory-entries.md'], items: ['SSOT-1301'] },
-      { files: ['specs/index.json', 'specs/schemas/entities/*.json'], items: ['SSOT-1302'] },
       // `npm run ssot:generate` (scripts/compile-contracts.mjs): every Contract of ssot.config.yaml, and by its item the checks that a Contract defines
       { files: ['ssot/behaviors/**'], items: ['SSOT-1301'] },
       { files: ['ssot/behaviors/speckeeper.design@*.js'], items: ['DOCS-12'] },
@@ -106,7 +103,7 @@ export default {
       { files: ['test/core/dsl/fixtures/*.{yaml,sql}'], items: ['CHECK-1000'] },
       { files: ['test/fixtures/cli-baseline/**', 'test/fixtures/project/**', 'test/fixtures/entity-model.ts'], items: ['TESTABILITY-015'] },
     ],
-    requireRequirementTrace: { enforce: false, reason: '14 design items, such as the settings of ssot and the published names, satisfy none of the confirmed requirements' },
+    requireRequirementTrace: true,
     values: true,
     docs: ['README.md', 'docs/**/*.md', 'ssot/*.md'],
     requireUsecase: true,

@@ -35,7 +35,6 @@ implementsDesignItems:
   - IMPACT-704
   - IMPACT-705
   - SSOT-1301
-  - SSOT-1302
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

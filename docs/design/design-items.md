@@ -156,7 +156,6 @@
 | LLM-1105 | The LLM commands end with exit code 2 for an error of the config or the input | LLM |
 | LLM-1106 | An LLM command whose whole input is in the prompt gives no tools | LLM |
 | SSOT-1301 | The design of speckeeper itself is checked by ssot-contracts | SSOT |
-| SSOT-1302 | The design of this repository in the form for machines is generated into specs/ and shipped in the package | SSOT |
 | TRACE-20 | A setting asks each requirement to name a use case | TRACE |
 | TRACE-21 | The globs of the roles give one role to each file, and a glob that selects nothing fails | TRACE |
 | TRACE-22 | In a config without fragments, the requirements are compared with the annotation sources and the test results | TRACE |
@@ -185,7 +184,7 @@
 | TRANSPARENCY-007 | Error Message Clarity | TRANSPARENCY |
 | COMPATIBILITY-008 | TypeScript Compatibility | COMPATIBILITY |
 | COMPATIBILITY-009 | ESM Support | COMPATIBILITY |
-| COMPATIBILITY-010 | Published names stay until their removal is decided | COMPATIBILITY |
+| COMPATIBILITY-010 | Published names stay until the changelog announces a change | COMPATIBILITY |
 | DEPLOYABILITY-010 | npm Distribution | DEPLOYABILITY |
 | TESTABILITY-011 | CLI Test Infrastructure | TESTABILITY |
 | TESTABILITY-012 | CLI Command Test Coverage | TESTABILITY |
@@ -416,7 +415,7 @@ To make model rendering functionality available to external programs (template e
 
 **Derived from**: record | **Area**: BUILD
 
-Generate JSON Schema and requirement definitions from concept model entities
+Generate the JSON of the exporters of the models under specs/ (for example, a JSON Schema of each entity), and the reference graph of all the specifications in specs/index.json
 
 ### Rationale
 
@@ -424,7 +423,7 @@ For use as contract definitions with external systems, validation, and input for
 
 ### Acceptance Criteria
 
-- **BUILD-302-01**: Entity attributes are mapped to JSON Schema properties [test]
+- **BUILD-302-01**: What an exporter of a model with the target specs writes is placed under specs/ (for example, specs/schemas/entities/<ID>.json) [test]
 - **BUILD-302-02**: Can output reference resolution graph (specs/index.json) [test]
 
 ---
@@ -1396,11 +1395,11 @@ Provided in ES Modules format
 
 ---
 
-## COMPATIBILITY-010: Published names stay until their removal is decided
+## COMPATIBILITY-010: Published names stay until the changelog announces a change
 
 **Derived from**: record | **Area**: COMPATIBILITY
 
-The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until the changelog announces a change. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 
 ### Acceptance Criteria
 
@@ -2714,19 +2713,6 @@ The requirements and the design of this repository are written as Contracts and 
 
 - **SSOT-1301-01**: The tests of test/ssot/ssot-contracts.test.ts pass. [test]
 - **SSOT-1301-02**: The tests of test/ssot/ssot-baseline.test.ts pass. [test]
-
----
-
-## SSOT-1302: The design of this repository in the form for machines is generated into specs/ and shipped in the package
-
-**Derived from**: record | **Area**: SSOT
-
-`ssot generate` writes the requirements and the design of this repository in the form for machines (specs/index.json, the graph of all items and relations, and specs/schemas/entities/<ID>.json, the JSON Schema of each entity) from the Instances of the SSOT, and they are shipped in the package. `ssot generate --check` fails for a file that does not match the Instances.
-
-### Acceptance Criteria
-
-- **SSOT-1302-01**: The test "the files ssot-contracts generate writes are up to date" of test/ssot/ssot-contracts.test.ts passes. [test]
-- **SSOT-1302-02**: The test "the machine-readable design in the packed package" of test/design/package.test.ts passes. [test]
 
 ---
 

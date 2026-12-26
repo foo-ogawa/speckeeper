@@ -43,7 +43,6 @@
     "dist",
     "!dist/**/*.map",
     "docs",
-    "specs",
     "cli-contract.yaml",
     "ssot/standard",
     "contracts"
@@ -69,7 +68,7 @@
     "ci": "npm run ci:validate && npm run ci:generate && npm run ci:verify",
     "ci:validate": "npm run typecheck && npm run lint && npm run build && npm run bundle && npm run ssot:validate && npm run test:run",
     "ci:generate": "npm run docs",
-    "ci:verify": "npm run ssot:check && git diff --exit-code -- README.md docs/ ssot/ specs/",
+    "ci:verify": "npm run ssot:check && git diff --exit-code -- README.md docs/ ssot/",
     "test:ci": "vitest run",
     "test:bundle": "vitest run --config vitest.bundle.config.ts",
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures"

@@ -328,6 +328,33 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-058",
+        "file": "ssot/instances/functional-requirement.yaml[36]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-059",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-060",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -376,6 +403,33 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-011",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-012",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-013",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[8]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -2026,7 +2080,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -2125,7 +2179,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -2305,7 +2359,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-058-01, FR-059-01, FR-060-01, NFR-011-01, NFR-012-01, NFR-013-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -2676,6 +2730,33 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-058",
+        "file": "ssot/instances/functional-requirement.yaml[36]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-059",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-060",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -2724,6 +2805,33 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-011",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-012",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-013",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[8]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -4383,7 +4491,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -4482,7 +4590,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -4662,7 +4770,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-058-01, FR-059-01, FR-060-01, NFR-011-01, NFR-012-01, NFR-013-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -4691,7 +4799,7 @@
       },
       {
         "contract": "speckeeper.design-item@1.0.0",
-        "file": "ssot/instances/design-item.yaml[195]",
+        "file": "ssot/instances/design-item.yaml[194]",
         "instance": "COMMON-9001",
         "kind": "schema",
         "keyword": "required",
@@ -4910,7 +5018,7 @@
         "kind": "relation",
         "severity": "error",
         "relation": "designItems",
-        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[195] violates its Schema"
+        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[194] violates its Schema"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -5273,6 +5381,33 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-058",
+        "file": "ssot/instances/functional-requirement.yaml[36]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-059",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-060",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -5321,6 +5456,33 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-011",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-012",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-013",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[8]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -6953,7 +7115,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -7052,7 +7214,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -7556,6 +7718,33 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-058",
+        "file": "ssot/instances/functional-requirement.yaml[36]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-059",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-060",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -7604,6 +7793,33 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-011",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-012",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-013",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[8]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -9479,7 +9695,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -9578,7 +9794,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -9785,7 +10001,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-030-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
+        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-030-01, FR-058-01, FR-059-01, FR-060-01, NFR-011-01, NFR-012-01, NFR-013-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -10145,6 +10361,33 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-058",
+        "file": "ssot/instances/functional-requirement.yaml[36]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-059",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-060",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -10193,6 +10436,33 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-011",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-012",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[7]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-013",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[8]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -11861,7 +12131,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'DOCS-12' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -11960,7 +12230,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1302' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DEPLOYABILITY-010' not mentioned in test file(s), Requirement 'CHECK-1018' not mentioned in test file(s), Requirement 'BUILD-303' not mentioned in test file(s), Requirement 'SSOT-1301' not mentioned in test file(s), Requirement 'TESTABILITY-014' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -12140,7 +12410,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, TECHNICAL-001-09"
+        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-018-02, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, FR-058-01, FR-059-01, FR-060-01, NFR-011-01, NFR-012-01, NFR-013-01, TECHNICAL-001-09"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -12149,7 +12419,7 @@
         "kind": "invariant",
         "severity": "error",
         "behavior": "coverageAboveThreshold",
-        "reason": "coverage below the threshold: container → design-item 0% (0/167)"
+        "reason": "coverage below the threshold: container → design-item 0% (0/166)"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -12158,7 +12428,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, SSOT-1302, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TYPE-12, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-9, DOCS-11, DOCS-12, DOCS-15"
+        "reason": "no Container implements the design items: COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TYPE-12, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-9, DOCS-11, DOCS-12, DOCS-15"
       }
     ]
   },
@@ -12167,35 +12437,25 @@
     "files": {
       "ssot/generated/usecase-phase-workflow.md": "sha256:a76f84b14f2a9ef4a137255cd653b396b9fa611859c3ff2141bc7be982e997cc (17 lines)",
       "ssot/generated/term-spec-terms.md": "sha256:7d83d77d06c9c514bcffd58c649a090b29fc190fcdc838cfce18eddb6c23a844 (11 lines)",
-      "ssot/generated/requirement-spec-chapter.md": "sha256:0cbc05d794a560e782e313b8e665a26d0a2325d3e3fdbe8675648a7807a62655 (892 lines)",
-      "ssot/generated/requirement-nfr-chapter.md": "sha256:6e2786eb170fe57da349ac80ef70a32bd751a284202c29913e0ba22cdb92ff9c (115 lines)",
+      "ssot/generated/requirement-spec-chapter.md": "sha256:a6f3afc07fe1e1575d98a513682a5de8f51bc8193075796a7134454b229f2284 (892 lines)",
+      "ssot/generated/requirement-nfr-chapter.md": "sha256:58d2b5d2de74c894f8e8ff11e7a5ea0d8d7ecb82df6b001cedc5bb00509e6644 (115 lines)",
       "ssot/generated/cli-command-ci-list.md": "sha256:fae2be952005b9e2a65138977ebda2f87232f8fe3980555b93069a7b4f8d0371 (6 lines)",
       "ssot/generated/artifact-table.md": "sha256:0b95e4cf112cdbbcbbf988b5faa88200151d160c5bd19c1406e1591dc9ee85ad (7 lines)",
-      "ssot/generated/artifact-directory-tree.md": "sha256:1d940de8f742f50bc73bb64bd2abb616b110821f6823a0d17817ee7411d0d768 (46 lines)",
+      "ssot/generated/artifact-directory-tree.md": "sha256:e21eb364e620e566ef85b539a221435c03ec3f9fb14a0c1adf5c98a61a96824f (46 lines)",
       "ssot/generated/actor-list-human.md": "sha256:dd7f50edccc21c8ca76d5c9c047e5871413270a5af8df62b3d571b271bd3f1fa (6 lines)",
       "ssot/generated/models-full-table.md": "sha256:77bea6fd2a286185effcbed20ce7115d188f6b6658a1df8d382cacf3cb8152f5 (20 lines)",
       "docs/design/actors.md": "sha256:19d948045bd4aa4287f425a6f1a1e422577da577143074f8e4f59425514ef844 (72 lines)",
       "docs/design/arch-actors.md": "sha256:766cfe10599235087a756c59f03cf877f1c3ce0563f31b8c727cba64ffc6506b (43 lines)",
       "docs/design/artifacts.md": "sha256:204258b3440fb521fd55d0d22558aff3323dc63b7bb55bf5bb26a06068325767 (70 lines)",
       "docs/design/cli-commands.md": "sha256:fea9ac2ce1a4087e768c261768c2e70d122da770a0985405c9a9cb8f07a53179 (894 lines)",
-      "docs/design/design-items.md": "sha256:9d1d24b0a9b8b4dbdafa0c37363b02ae63c218b6c394bdf8b142301d9f291755 (2934 lines)",
+      "docs/design/design-items.md": "sha256:653b0db17065661d06684e0e43e0c8b12a0ec74547f911dcc257b6656070ba96 (2920 lines)",
       "docs/design/containers.md": "sha256:e76ad8367bdf9bb3ee23839b313845949fb1cbb9dee013c3c2da1ec51bde0e48 (107 lines)",
       "docs/design/entities.md": "sha256:bc93c58ce36bbd698c1466a43a0424b5b8e20bbdbc0c13fa10f1f205b75287c9 (162 lines)",
       "docs/design/external-systems.md": "sha256:8e6f179a745cda389254f8ba964317afabfb62cb78b6427d6f21bffcca6e3abb (43 lines)",
       "docs/design/glossary.md": "sha256:6b3ae7a92341cb953484968cd939e72efa9d5a6e37f2a88ccf02f40f7c53dcb9 (242 lines)",
-      "docs/design/test-refs.md": "sha256:535baf3922d6772e9739d0cae1979948e87201746032e9539a2325ab838e24bc (2446 lines)",
-      "docs/design/usecases.md": "sha256:8024f6ef8eeb832c72486978a8fd15ba6b9a3d2e3433e2e5b68482f407136b04 (155 lines)",
-      "docs/directory-entries.md": "sha256:aebc54881c589f9e4e6aa513dd50557f545ede69cda22b66858cd2557659911b (42 lines)",
-      "specs/index.json": "sha256:d1447c2bb8c00a8d73901f94cf8e817d268ba9376b81e7b20bc08ecde349c1e0 (4296 lines)",
-      "specs/schemas/entities/E-001.json": "sha256:5695b57c12e957d2ad37e90d9ad762d4b73ed3a4d1f26f167218971504a0b304 (52 lines)",
-      "specs/schemas/entities/E-010.json": "sha256:77f1e4f9c3606c476c0777bda6b41ae77eb1a396af6202ab6926e9d03173c28b (50 lines)",
-      "specs/schemas/entities/E-011.json": "sha256:0d9679bf10986ab173b8615b735a6d20cab2350e664073e87aeea4c46175b61b (35 lines)",
-      "specs/schemas/entities/E-012.json": "sha256:c3bd70feee10b9f22f5c0aee7d7e81f9137f6dd4362baa06fa0f9361f690e16e (27 lines)",
-      "specs/schemas/entities/E-020.json": "sha256:978db92ea9922545dccfc3021e49b85b3cf87d1d4ea4930d512365b065d81c07 (35 lines)",
-      "specs/schemas/entities/E-030.json": "sha256:32754dba1de391b6f9a6819e4c502924c6bc9b461585502e13ff43c286b3262e (46 lines)",
-      "specs/schemas/entities/E-040.json": "sha256:3f170a40f27324a0b114991fc4fabd1e9ed2aaf3c7802b5328a7c0eaf516c8b3 (31 lines)",
-      "specs/schemas/entities/E-041.json": "sha256:acdca945b0ed2f7bd7144524c0f20ac841f1e195c3e2e7ac59908df78e4d37bc (39 lines)",
-      "specs/schemas/entities/E-050.json": "sha256:5bcb0c4511253f32193a4858e5261d6bf75e8dabdb2bbf53975591125e052c52 (51 lines)"
+      "docs/design/test-refs.md": "sha256:09da9b153df94b6e8ceef7a2aeca45c03cbc0d23b200da0b7c96537319a6ee0e (2442 lines)",
+      "docs/design/usecases.md": "sha256:9ab0414614e25c97879fcafe821296d98c6c0b5831254a1e60b6bc881d1f73a7 (155 lines)",
+      "docs/directory-entries.md": "sha256:7a2739b2482b423570d8004877306bd4dc95fc66f57489096c824b6706293e7d (42 lines)"
     }
   }
 }

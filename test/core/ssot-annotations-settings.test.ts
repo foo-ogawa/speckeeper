@@ -73,7 +73,7 @@ describe('the list of an annotation', () => {
   });
 });
 
-// @verifies CONFIG-1-01, TRACE-10-03
+// @verifies CONFIG-1-01, TRACE-10-03, FR-059-01
 describe('the form of the settings ssot', () => {
   const WELL_FORMED = {
     root: '.',
@@ -194,7 +194,7 @@ const SOURCES: Record<string, string> = {
 };
 const FRAGMENTS = { root: '.', fragments: [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }], files: [{ files: ['deploy/*.yaml'], items: ['DS-2'] }] };
 
-// @verifies TRACE-5-02, TRACE-7-01, TRACE-22-02, CONFIG-1-01, COVER-9-01
+// @verifies TRACE-5-02, TRACE-7-01, TRACE-22-02, CONFIG-1-01, COVER-9-01, FR-059-01
 describe('check: the lists, the settings and the requirements through the design items', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];

@@ -136,7 +136,7 @@ mainFlow:
     description: The documents of the exporters of the models are generated in docs/
   - stepNumber: 6
     type: system_response
-    description: Common vocabulary JSON is generated in specs/schemas/
+    description: The JSON of the exporters of the models is generated in specs/
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

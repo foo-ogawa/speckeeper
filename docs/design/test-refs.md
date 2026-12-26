@@ -29,7 +29,7 @@
 | TEST-040 | Relation level constraint and cycle detection verification test | vitest | 2 |
 | TEST-041 | Convert command verification test | vitest | 1 |
 | TEST-042 | Model-declared externalChecker and coverageChecker verification test | vitest | 2 |
-| TEST-043 | Machine-readable build artifact verification test (Entity JSON Schema, reference resolution graph) | vitest | 3 |
+| TEST-043 | Machine-readable build artifact verification test (the JSON of the exporters, reference resolution graph) | vitest | 3 |
 | TEST-044 | Model-declared lint rule verification test | vitest | 1 |
 | TEST-045 | Check command source filtering verification test | vitest | 1 |
 | TEST-050 | Scan diagnostic severity and opt-in deep validation verification test | vitest | 7 |
@@ -79,12 +79,12 @@
 | TEST-112 | The flowchart that scaffold reads | vitest | 1 |
 | TEST-113 | The form of the spec data that scaffold writes | vitest | 1 |
 | TEST-114 | The bundle of the CLI in a folder without the optional packages | vitest | 2 |
-| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 3 |
+| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 2 |
 | TEST-116 | The records of the violations and the generated files of the design of speckeeper | vitest | 1 |
 | TEST-117 | The examples of the README | vitest | 2 |
 | TEST-118 | The embed test_example | vitest | 1 |
 | TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 4 |
-| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 6 |
+| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 5 |
 | TEST-121 | The update of the lockfiles for npm audit | vitest | 1 |
 | TEST-122 | The expansion of a path pattern | vitest | 1 |
 | TEST-123 | The shared vocabulary of the package entry | vitest | 1 |
@@ -826,7 +826,7 @@
 
 ---
 
-## TEST-043: Machine-readable build artifact verification test (Entity JSON Schema, reference resolution graph)
+## TEST-043: Machine-readable build artifact verification test (the JSON of the exporters, reference resolution graph)
 
 ### Test Source
 
@@ -844,7 +844,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | BUILD-300-02 | `BUILD-300-02 writes every file under specsDir as machine-readable JSON` | Every artifact the build writes under specsDir parses as JSON |
-| BUILD-302-01 | `BUILD-302-01.*maps entity attributes.*JSON Schema properties` | Entity attributes become JSON Schema properties under specs/schemas/entities/ |
+| BUILD-302-01 | `BUILD-302-01.*places the JSON of an exporter under specs` | What an exporter of a model writes for the target specs is placed under specs/ |
 | BUILD-302-02 | `BUILD-302-02.*reference resolution graph` | Reference resolution graph is written to specs/index.json |
 | EXPORT-800-01 | `EXPORT-800-01.*aggregated JSON` | Aggregated JSON for machine processing is written on every build |
 | FR-033-01 | `BUILD-302-01 keeps markdown exporters in docsDir` | - |
@@ -2170,7 +2170,6 @@
 ### Verified Requirements
 
 - SSOT-1301
-- SSOT-1302
 - DOCS-12
 
 ### Test Case Patterns
@@ -2178,7 +2177,6 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | SSOT-1301-01 | `the design of this repository passes` | - |
-| SSOT-1302-01 | `the files ssot-contracts generate writes are up to date` | - |
 | DOCS-12-01 | `the templates of the documents hold no rule` | - |
 
 ---
@@ -2286,7 +2284,6 @@
 - DEPLOYABILITY-010
 - CHECK-1018
 - BUILD-303
-- SSOT-1302
 - SSOT-1301
 - TESTABILITY-014
 
@@ -2294,7 +2291,6 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| SSOT-1302-02 | `the machine-readable design in the packed package` | - |
 | NFR-003-01 | `runs its bin, and loads every entry of exports` | - |
 
 ---

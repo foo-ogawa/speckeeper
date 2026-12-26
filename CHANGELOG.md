@@ -22,6 +22,7 @@
 - When a label of the input flowchart of `speckeeper scaffold` contains a lone CR, it becomes LF in the generated files.
 - The declarations that `speckeeper agents` prints follow the internal structure of the package. Those of deleted files are gone, and those of the Contract for the checks of `speckeeper lint`, the Renderer Contracts of `speckeeper scaffold`, the files generated from them and others are added.
 - In `docs/design/` of the package, `functional-requirements.md`, `nonfunctional-requirements.md` and `constraints.md` are replaced by `design-items.md`.
+- The package no longer has the folder `specs/` (the design of speckeeper itself as JSON). `speckeeper build` writes the `specs/` of a project as before.
 - The common checks of `speckeeper lint` (duplicate IDs, targets of references, levels of relations, cycles, orphans, phase) are declared as Contracts in `contracts/` and are in the package. The diagnostics and the exit codes do not change.
 
 ### New features
@@ -64,7 +65,7 @@
   - An ID in an argument, a subtest name or a data set name does not count, as before (`test_login[FR-001]`, `TestLogin/FR-001`, `testLogin with data set "FR-001"`).
   - When a test with an ID in its title failed or was skipped, an ID that passed in the previous version can become `failed`.
 - `docs/scaffold-mermaid-spec.md` described checker functions that do not exist. It now describes writing `sources` in the config. The options of `scaffold` (`-F`, `--format`), the level constraints of each relation type, and an example that did not fit these constraints are corrected too.
-- The documents and the help no longer promise features that never had an implementation: the generation of diagrams (C4, ER and state diagrams), the comparison with CloudFormation, Terraform, Prisma, Step Functions and EventBridge, and a check of layer violations. The behavior does not change.
+- The documents and the help no longer promise features that never had an implementation: the generation of diagrams (C4, ER and state diagrams), the comparison with CloudFormation, Terraform, Prisma, Step Functions and EventBridge, a check of layer violations, and a JSON Schema that is generated from the entities (an exporter of the model writes it). The behavior does not change.
 - The repository and the package now have the file `LICENSE` (MIT, as `package.json` and the README already said).
 - Outdated descriptions in `docs/` now match the current behavior. The example of `model-guide.md` uses `deepValidation` instead of the deprecated `externalChecker`, and the diagram of the overall flow and the links of `framework_requirements_spec.md` and the places of the models in `model_entity_catalog.md` are corrected.
 

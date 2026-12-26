@@ -38,7 +38,7 @@ docs/  # Human-readable documents (generated; embedoc updates marker sections)
 
 specs/  # Machine-readable artifacts (JSON Schema for consistency checking)
 ├── schemas/  # JSON Schema
-│   └── entities/  # Entity JSON Schema (E-001.json, etc.)
+│   └── entities/  # What the exporter of the entity model writes, for example a JSON Schema (E-001.json, etc.)
 └── index.json  # Aggregated data (reference graph for all models)
 
 src/  # Application implementation code (not managed by speckeeper)

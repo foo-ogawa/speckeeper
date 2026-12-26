@@ -1,7 +1,7 @@
 # ssot/ — the design of speckeeper, written in ssot-contracts
 
 <!--@embedoc:ssot_text id="SSOTDIR-101"-->
-The specifications of speckeeper (requirements, use cases, architecture, artifacts, CLI commands, test references, ...) are [ssot-contracts](https://www.npmjs.com/package/ssot-contracts) Instances (a development dependency, published version only). `ssot-contracts validate` checks them and `ssot-contracts generate` writes the documents and machine-readable files from them.
+The specifications of speckeeper (requirements, use cases, architecture, artifacts, CLI commands, test references, ...) are [ssot-contracts](https://www.npmjs.com/package/ssot-contracts) Instances (a development dependency, published version only). `ssot-contracts validate` checks them and `ssot-contracts generate` writes the documents from them.
 
 | Path | Role | Edited by |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 | `ssot/models/model-summary.yaml`, `model-catalog.yaml` | The list of models that `docs/model_entity_catalog.md` shows (checked against the Contracts by `test/ssot/ssot-contracts.test.ts`) | hand |
 | `ssot/models/design.yaml` | The Instance of the whole design: it holds `coverageThreshold` and `areas` (the areas of the IDs of the design items: their order, their groups and the titles of their sections); its Contract takes every Instance of each model through a Relation with `all: true` | hand |
 | `ssot/generated/` | Sections written by `generate`; the `ssot_output` embed (`embeds/ssot-output.ts`) places them into `docs/` | generated |
-| `docs/design/`, `docs/directory-entries.md`, `specs/` | Written by `generate` | generated |
+| `docs/design/`, `docs/directory-entries.md` | Written by `generate` | generated |
 | `ssot.config.yaml` | Binds the Instance files to their Contracts and lists the files `generate` writes | hand |
 <!--@embedoc:end-->
 
@@ -22,7 +22,7 @@ The specifications of speckeeper (requirements, use cases, architecture, artifac
 
 <!--@embedoc:ssot_text id="SSOTDIR-102"-->
 ```bash
-npm run ssot:generate   # writes the Behaviors, and the generated documents and specs; run it after a change of a Contract, an Instance or the version of a generator, and commit the difference
+npm run ssot:generate   # writes the Behaviors, and the generated documents; run it after a change of a Contract, an Instance or the version of a generator, and commit the difference
 npm run ssot:validate   # ssot-contracts validate: the lint, check and check --coverage of the design
 npm run ssot:check      # the files that ssot:generate writes are up to date
 npm run docs            # generate, then embedoc build
@@ -40,9 +40,7 @@ The Contracts have no Leaf of their own: the checks and the ordering and groupin
 <!--@embedoc:ssot_text id="SSOTDIR-104"-->
 `ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, and the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`) and external items, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf except the standard `Std.matches`; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 
-One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
-
 With `behaviors`, `speckeeper ssot validate` and `speckeeper ssot generate` use the generated files of that folder. They exit with 2 when these cannot be loaded or do not match the Contracts. Without it, the Behaviors are generated at run time, as before. CI checks the generated files for differences with `npm run ssot:check`.
 
-CI validates, and fails when `generate --check` finds a difference or `npm run docs` changes `README.md`, `docs/`, `ssot/` or `specs/`.
+CI validates, and fails when `generate --check` finds a difference or `npm run docs` changes `README.md`, `docs/` or `ssot/`.
 <!--@embedoc:end-->

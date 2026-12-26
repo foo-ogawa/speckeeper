@@ -13,13 +13,11 @@
  *  - Question: do the generated files that their tools write without the mark of a generated file have it, and is one without it found? Source: the design item
  *    TRACE-13. Method: the first line of a declaration and of the CLI reference is put back as the tool writes it. Criterion: the scripts write the
  *    files of this repository again, and no other file.
- *  - Question: does the package hold the machine-readable design? Source: the design item SSOT-1302. Method: the files of specs/ of the packed package.
- *    Criterion: each file of specs/ of this repository, with the same content.
  */
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { repoRoot } from './design-data.ts';
 
@@ -84,17 +82,6 @@ console.log(JSON.stringify([[...matches.keys()], rest]));
     const [ids, rest] = JSON.parse(output) as [string[], Record<string, unknown>];
     expect(ids).toEqual(['users']);
     expect(JSON.stringify(rest)).not.toContain('schema.sql');
-  });
-});
-
-// @verifies SSOT-1302-02
-describe('the machine-readable design in the packed package', () => {
-  it('is specs/ as this repository holds it: the graph of every item, and the JSON Schema of each entity', () => {
-    const files = readdirSync(join(repoRoot, 'specs'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile())
-      .map((entry) => relative(repoRoot, join(entry.parentPath, entry.name)));
-    expect(files).toContain('specs/index.json');
-    expect(files.filter((file) => file.startsWith('specs/schemas/entities/')).length).toBeGreaterThan(0);
-    for (const file of files) expect(readFileSync(join(folder, 'node_modules', 'speckeeper', file), 'utf8'), file).toBe(readFileSync(join(repoRoot, file), 'utf8'));
   });
 });
 

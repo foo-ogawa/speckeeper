@@ -81,7 +81,7 @@ const CONFIGS: Record<string, (directory: string, unknown: boolean) => void> = {
   },
 };
 
-// @verifies CONFIG-1-01
+// @verifies CONFIG-1-01, FR-059-01
 describe('the fields of the top level of the config', () => {
   let base: string;
   beforeAll(() => {

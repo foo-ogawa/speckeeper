@@ -156,7 +156,7 @@ describe('TESTABILITY-015: the existing tests keep running', () => {
   });
 });
 
-// @verifies PORTABILITY-002-01, PORTABILITY-002-02, PORTABILITY-003-01, PORTABILITY-003-02, NFR-003-02
+// @verifies PORTABILITY-002-01, PORTABILITY-002-02, PORTABILITY-003-01, PORTABILITY-003-02, NFR-003-02, NFR-012-01
 describe('PORTABILITY-002, PORTABILITY-003: the suites run on every supported runtime and system', () => {
   interface MatrixJob {
     'runs-on'?: string;
