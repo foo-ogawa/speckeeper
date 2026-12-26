@@ -9,6 +9,8 @@
  *  - Question 3: is a change of an approved requirement refused without a reason and a basis other than the code? Source: CR-002-02, CONFORM-1. Method: answers without a reason, with a basis of code only,
  *    with both. Seeded fault: a requirement made weaker to fit its code.
  *  - Question 4: is one judgment of a changed premise shown once for the requirements that rest on it, and written for each? Source: CONFORM-4. Method: a file that the tests of two requirements read.
+ *    May one answer be given for them, and only for those that it names? Source: EVIDENCE-2. Method: the list of the packet as it is, a part of it, an ID of another packet, a word for all, and an answer that was
+ *    taken in part before.
  *  - Question 5: does each level ask the evidence for its signature? Source: FR-022-02, CONFORM-2. Method: no command checks a signature yet, so the one place that gives the checked ones
  *    (src/review/signatures.ts) is replaced here.
  *  - Question 6: does nothing judge the requirements, and is a project without the setting as it was? Method: `review` without --emit, a check of the same ID with and without the setting.
@@ -18,7 +20,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parse, stringify } from 'yaml';
 import { lintCommand } from '../../src/cli/lint.js';
-import type { NamedEvidence } from '../../src/review/evidence.js';
+import type { ImpactEvidence, NamedEvidence } from '../../src/review/evidence.js';
 import { requirement, type Files } from '../support/premises-project.js';
 import { AT, RESULTS, VerificationProject, type EmittedPacket } from '../support/verification-project.js';
 
@@ -265,7 +267,7 @@ describe('a change of an approved requirement', { timeout: 60_000 }, () => {
   });
 });
 
-// @verifies CONFORM-4-03, FR-050-06
+// @verifies CONFORM-4-03, EVIDENCE-2-07, FR-050-06
 describe('a judgment of the impact of a changed premise', { timeout: 60_000 }, () => {
   beforeEach(async () => {
     project.write('data/a.json', '1\n');
@@ -292,6 +294,134 @@ describe('a judgment of the impact of a changed premise', { timeout: 60_000 }, (
       expect(judgment).toMatchObject({ target: id, from: approval!.state.value, result: 'unaffected', note: 'Another number.', changes: [{ input: 'data', from: approval!.state.premises.data, to: judgment!.state.premises.data }] });
     }
     expect(await project.failures()).toEqual([]);
+  });
+
+  /** The form for several requirements, which is the second one of the packet, and the path that the packet names for it */
+  const formOfSeveral = (packet: EmittedPacket): { form: { requirements: string[] }; path: string } => {
+    const several = packet.text.slice(packet.text.indexOf('## One answer for several requirements'));
+    return { form: parse(/```yaml\n([\s\S]*?)```/.exec(several)![1]!) as { requirements: string[] }, path: /`(verification\/impact-[0-9a-f]{16}\.result\.yaml)`/.exec(several)![1]! };
+  };
+  const impactsOf = (id: string) => project.evidence(id).filter(({ evidence }) => evidence.kind === 'impact').map(({ evidence }) => evidence as ImpactEvidence);
+  /** The packet of FR-2 and FR-3 with its form for both */
+  const shared = async () => {
+    const packet = (await project.emit()).find(({ target }) => target === 'FR-2')!;
+    return { packet, ...formOfSeveral(packet) };
+  };
+  const giveSeveral = (path: string, answer: object): Promise<number> => {
+    project.write(join('packets', path), stringify(answer));
+    return project.ingest();
+  };
+
+  it('may have one answer for the requirements of its packet, which is written for each as an answer of its own is', async () => {
+    const packets = await project.emit();
+    const [alone, packet] = packets as [EmittedPacket, EmittedPacket];
+    // a packet of one requirement has no form for several
+    expect(alone.text).not.toContain('## One answer for several requirements');
+    const { form, path } = formOfSeveral(packet);
+    expect(form).toEqual({ packetHash: packet.packetHash, requirements: ['FR-2', 'FR-3'], result: null });
+    expect(packet.text).toContain('requirements:      # each one that the answer is of, by its ID. Take out those that need another answer\n  - FR-2\n  - FR-3\n');
+    expect(await giveSeveral(path, { ...form, result: 'unaffected', note: 'Another number.' }), printed()).toBe(0);
+    expect(printed()).toContain('Recorded 2 result(s)');
+    const [second, third] = [impactsOf('FR-2'), impactsOf('FR-3')];
+    expect([second.length, third.length]).toEqual([1, 1]);
+    for (const [id, [judgment]] of [['FR-2', second], ['FR-3', third]] as const) {
+      const approval = project.evidence(id).find(({ evidence }) => evidence.kind === 'audit')!.evidence;
+      expect(judgment).toMatchObject({ target: id, from: approval.state.value, result: 'unaffected', note: 'Another number.' });
+    }
+    // what tells that they are of one answer: what is judged, what was found, and when it was taken
+    const answerOf = ({ changes, result, note, recordedAt, commit }: ImpactEvidence) => ({ changes, result, note, recordedAt, commit });
+    expect(answerOf(second[0]!)).toEqual(answerOf(third[0]!));
+    expect(await project.lacks()).toEqual({ 'FR-1': ['impact'], 'FR-2': [], 'FR-3': [] });
+  });
+
+  it('is of the requirements that the answer names only, and the others are told and stay to be judged', async () => {
+    const { form, path } = await shared();
+    expect(await giveSeveral(path, { ...form, requirements: ['FR-3'], result: 'unaffected' }), printed()).toBe(0);
+    expect(printed()).toContain('Recorded 1 result(s)');
+    expect(printed()).toContain(`${path} names not all requirements of its packet, and these stay to be judged: FR-2`);
+    expect([impactsOf('FR-2').length, impactsOf('FR-3').length]).toEqual([0, 1]);
+    expect(await project.lacks()).toEqual({ 'FR-1': ['impact'], 'FR-2': ['impact'], 'FR-3': [] });
+
+    // the same file with the rest of them: the one that was taken before is no hindrance, and is written no second time
+    expect(await giveSeveral(path, { ...form, result: 'unaffected', note: 'Both.' }), printed()).toBe(0);
+    expect(printed()).toContain('Recorded 1 result(s)');
+    expect(printed()).toContain('1 answer(s) were taken before');
+    expect(printed()).not.toContain('stay to be judged');
+    expect([impactsOf('FR-2').length, impactsOf('FR-3').length]).toEqual([1, 1]);
+    // and all of it once more
+    const files = project.files();
+    expect(await project.ingest(), printed()).toBe(0);
+    expect(printed()).toContain('2 answer(s) were taken before');
+    expect(project.files()).toEqual(files);
+  });
+
+  it('is told of no requirement that has an answer of its own beside the one for several', async () => {
+    const { packet, form, path } = await shared();
+    project.write(join('packets', packet.result), stringify({ ...packet.form, result: 'reaudit', note: 'The limit is another.' }));
+    expect(await giveSeveral(path, { ...form, requirements: ['FR-3'], result: 'unaffected' }), printed()).toBe(0);
+    expect(printed()).toContain('Recorded 2 result(s)');
+    expect(printed()).not.toContain('stay to be judged');
+    expect(await project.lacks()).toEqual({ 'FR-1': ['impact'], 'FR-2': ['returned'], 'FR-3': [] });
+  });
+
+  it('is written once for a requirement that has the same answer of its own too', async () => {
+    const { packet, form, path } = await shared();
+    project.write(join('packets', packet.result), stringify({ ...packet.form, result: 'unaffected' }));
+    expect(await giveSeveral(path, { ...form, result: 'unaffected' }), printed()).toBe(0);
+    expect(printed()).toContain('Recorded 2 result(s)');
+    expect(printed()).toContain('1 answer(s) were taken before');
+    expect([impactsOf('FR-2').length, impactsOf('FR-3').length]).toEqual([1, 1]);
+  });
+
+  it.each<[string, object, string]>([
+    ['a requirement of another packet', { requirements: ['FR-2', 'FR-1'] }, 'requirements names FR-1, which is none of this packet (FR-2, FR-3)'],
+    ['a requirement that is not there', { requirements: ['FR-2', 'FR-3', 'FR-9'] }, 'requirements names FR-9, which is none of this packet (FR-2, FR-3)'],
+    ['a star', { requirements: ['*'] }, 'requirements names *, which is none of this packet (FR-2, FR-3)'],
+    ['a word for all', { requirements: 'all' }, 'requirements'],
+    ['a range', { requirements: ['FR-2..FR-3'] }, 'requirements names FR-2..FR-3, which is none of this packet (FR-2, FR-3)'],
+    ['no requirement', { requirements: [] }, 'requirements'],
+    ['no list of them', { requirements: undefined }, 'requirements'],
+    ['a field that is not known', { verified: true }, 'verified'],
+    ['the hash of a packet that nobody awaits', { packetHash: `sha256:${'0'.repeat(64)}` }, `answers packet sha256:${'0'.repeat(64)}, which no requirement awaits now`],
+  ])('takes nothing of an answer for several with %s', async (_what, rest, problem) => {
+    const { form, path } = await shared();
+    const before = project.files();
+    expect(await giveSeveral(path, { ...form, result: 'unaffected', ...rest })).toBe(1);
+    expect(printed()).toContain(`${path}: `);
+    expect(printed()).toContain(problem);
+    expect(project.files()).toEqual(before);
+  });
+
+  it('is not turned around by an answer for several after it was taken', async () => {
+    const { form, path } = await shared();
+    expect(await giveSeveral(path, { ...form, requirements: ['FR-3'], result: 'unaffected' }), printed()).toBe(0);
+    const before = project.files();
+    expect(await giveSeveral(path, { ...form, result: 'reaudit' })).toBe(1);
+    expect(printed()).toContain('FR-3 was judged as unaffected before: leave it out, as only an audit changes that (review --emit <dir> --force)');
+    expect(project.files()).toEqual(before);
+  });
+
+  it('takes no requirement for judged that changed after its judgment', async () => {
+    const { form, path } = await shared();
+    expect(await giveSeveral(path, { ...form, requirements: ['FR-3'], result: 'unaffected' }), printed()).toBe(0);
+    project.edit('src/b.ts', 'three = 3', 'three = 33');
+    const before = project.files();
+    expect(await giveSeveral(path, { ...form, result: 'unaffected' })).toBe(1);
+    expect(printed()).toContain('requirements names FR-3, which is none of this packet (FR-2)');
+    expect(project.files()).toEqual(before);
+  });
+
+  it('is the only kind that has one answer for several', async () => {
+    project.edit('src/b.ts', 'two = 2', 'two = 22');
+    project.edit('src/b.ts', 'three = 3', 'three = 33');
+    const audits = (await project.emit()).filter(({ kind }) => kind === 'audit');
+    expect(kindsOf(audits)).toEqual(['audit FR-2', 'audit FR-3']);
+    const [first] = audits as [EmittedPacket];
+    expect(first.text).not.toContain('## One answer for several requirements');
+    const before = project.files();
+    expect(await give(first, { result: 'approved', requirements: ['FR-2', 'FR-3'] })).toBe(1);
+    expect(printed()).toContain('requirements');
+    expect(project.files()).toEqual(before);
   });
 
   it('that asks for a new audit is answered by the names that the packet of the audit filled in', async () => {

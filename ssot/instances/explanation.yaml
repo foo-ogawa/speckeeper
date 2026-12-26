@@ -1148,7 +1148,19 @@ text: |-
   | `impact` | Only what the requirement rests on changed since the approval | `unaffected`, or `reaudit` when a new audit is needed |
   | `authored` | An approved requirement was changed or removed, or, with `audited`, nobody signed as its maker | The `reason` and the `basis` of the change. Without a change of an approved requirement neither is accepted |
 
-  - Each answer becomes a new file in `review/evidence/<ID of the requirement>/`. Commit these files. No command changes or removes one, and a file that was changed by hand is a failure and does not count. The judgment is made anew by every `check` and is written nowhere.
+  - One change often asks for a judgment of many requirements. Those whose premises changed in the same way share one `impact` packet, and you can answer for several of them at once. At the end of the packet is a second form with the list of their IDs. Take out the requirements that need another answer, and write the form to `packets/verification/impact-<digits>.result.yaml`, the path that the packet names:
+
+    ```yaml
+    packetHash: sha256:...
+    requirements:
+      - FR-002
+      - FR-003
+    result: unaffected
+    note: The message of the error changed, and neither requirement speaks of it.
+    ```
+
+    An ID that is not in the packet is an error, and nothing of the answer is taken. `ingest` names the requirements that were left out, and `check` still asks for them. There is no short form for all, such as `*`. An audit is always of one requirement.
+  - Each answer becomes a new file in `review/evidence/<ID of the requirement>/`, one for each requirement of an answer for several. Commit these files. No command changes or removes one, and a file that was changed by hand is a failure and does not count. The judgment is made anew by every `check` and is written nowhere.
   - A `returned` audit and a `reaudit` hold until an approval names them in `answers`. The form of the next audit has the names filled in. A later approval alone does not settle them.
   - A requirement that was changed after an approval, and one that was removed, fail until the reason and the basis are written, also when the new text is approved. A `basis` whose `ref` names only code (the files of `ssot.files` included), tests or generated files is not accepted, and neither is a folder that has only such files. A line after the path (`src/a.ts:3`), an absolute path and `file:` make no difference. A path among other words, a glob (`src/*.ts`), a list of lines (`src/a.ts:3,5`), a path with a version (`src/a.ts@abc123`) and a folder that has other files too are accepted: whoever audits the requirement has to read the basis.
   - Whether a requirement became weaker is not judged. `priority`, `confirmation` and `type` of a requirement are not compared, and neither are the fields that explain it (`rationale`, `notes` and `basis`).
@@ -1223,7 +1235,8 @@ text: |-
   ```
 
   - The way is there when the commit that the evidence names can be read, so fetch the history in the CI (`fetch-depth: 0`) and commit the evidence after the content that it is of.
-  - Where the code does not tell what it calls, a wider range is taken: every declaration of the name, a file, a folder or all files. Examples are a value of the type `any`, `import(name)`, `eval`, and a test that runs a build output (`dist/cli.js`). The summary counts these places, and `--verbose` lists each with its reason (`widened`). Types make the range narrower.
+  - Where the code does not tell what it calls, a wider range is taken: every declaration of the name, a file, a folder or all files. Examples are a value of the type `any`, `import(name)`, `eval`, a test that runs a build output (`dist/cli.js`), and a text with the path of a folder (`src/${name}` takes in all of `src`, also when nothing is read there). The summary counts these places, and `--verbose` lists each with its reason (`widened`). Types make the range narrower.
+  - **Expect a wide range in this version.** In this repository, 61 requirements and 3,894 blocks of code, each requirement with code rests on nearly all of the code: at least 3,707 units, and half of the requirements on more than 4,270. A change of most files asks for the tests and a judgment of nearly every requirement. Making the range narrower without missing a change is the next step.
   - Install the packages first (`npm ci`), or `check` fails: without them the types are unknown.
   - **In Go, Rust, Python, PHP, shell, Swift and C, what the code calls is not read yet.** A requirement with a block of these languages rests on all files, so every change of a file asks for its tests and for a judgment. The summary names the languages. If this is too much for now, write `premises: [test]` in the policy. A later version that reads what a language calls gives the requirements with code of that language another state, so their verification has to be done again once.
 

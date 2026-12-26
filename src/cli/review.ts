@@ -40,7 +40,7 @@ import {
 } from '../review/judge.js';
 import { buildJudgeSchema } from '../review/output.js';
 import { evidenceDir, judgeRequirements, withChangedCode } from '../review/conformance-check.js';
-import { evidenceOf, VERIFICATION_CHECK, verificationPackets, type VerificationPacket } from '../review/evidence-packets.js';
+import { evidenceOf, isForSeveral, readSeveral, VERIFICATION_CHECK, verificationPackets, type VerificationPacket } from '../review/evidence-packets.js';
 import { writeEvidence, type Evidence, type NamedEvidence } from '../review/evidence.js';
 import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
 import { loadReviewProject, type ReviewProject } from '../review/registry.js';
@@ -254,7 +254,8 @@ export async function reviewIngestCommand(
     const { setup, registry } = context;
     const plan = await planReview(setup, registry);
     const byKey = new Map(plan.targets.map(t => [`${t.check.id}/${t.target.id}`, t]));
-    const packets = new Map((await packetsOf(context)).map(t => [`${t.answer}.result.yaml`, t]));
+    const verification = await packetsOf(context);
+    const packets = new Map(verification.map(t => [`${t.answer}.result.yaml`, t]));
     const ResultFileSchema = z.object({ packetHash: z.string(), output: z.unknown() }).strict();
 
     let recorded = 0;
@@ -262,6 +263,31 @@ export async function reviewIngestCommand(
     /** Answers that were taken before: what they say is there, and a second file would say it again */
     let already = 0;
     const rejected: string[] = [];
+    /** The requirements with an answer of the kind impact in this run, and those that the answers for several left out */
+    const judgedNow = new Set<string>();
+    const written: Evidence[] = [];
+    const left: { path: string; requirements: string[] }[] = [];
+    // the evidence of one answer has one time, which tells with what it says that it is of one answer
+    const take = (path: string, answers: { packet: VerificationPacket; value: unknown }[]): void => {
+      const recordedAt = (environment.now?.() ?? new Date()).toISOString();
+      const commit = gitState(setup.rootDir, []).gitHead ?? undefined;
+      for (const { packet, value } of answers) {
+        const answer = evidenceOf(packet, value, { recordedAt, commit, rootDir: setup.rootDir, inventory: context.verification!.inventory });
+        if ('problem' in answer) {
+          rejected.push(`${path}: ${answer.problem}`);
+          continue;
+        }
+        if (packet.kind === 'impact') judgedNow.add(packet.target.id);
+        const isThere = packet.judged.evidence.some((there) => sameFinding(there.evidence, answer.evidence) && !isAnswered(there, packet.judged.conformance.open));
+        if (isThere || written.some((there) => sameFinding(there, answer.evidence))) already++;
+        else {
+          writeEvidence(evidenceDir(setup.dir), answer.evidence);
+          written.push(answer.evidence);
+          recorded++;
+          evidence++;
+        }
+      }
+    };
     const resultDir = resolve(environment.cwd, dir);
     if (!existsSync(resultDir)) throw new ReviewConfigError(`review ingest: ${resultDir} does not exist`);
     for (const { check, target, path } of listCheckFiles(resultDir, '.result.yaml')) {
@@ -274,16 +300,18 @@ export async function reviewIngestCommand(
       }
       const packet = packets.get(`${check}/${target}.result.yaml`);
       if (packet !== undefined) {
-        const { inventory } = context.verification!;
-        const commit = gitState(setup.rootDir, []).gitHead ?? undefined;
-        const answer = evidenceOf(packet, result, { recordedAt: (environment.now?.() ?? new Date()).toISOString(), commit, rootDir: setup.rootDir, inventory });
-        if ('problem' in answer) rejected.push(`${path}: ${answer.problem}`);
-        else if (packet.judged.evidence.some((there) => sameFinding(there.evidence, answer.evidence) && !isAnswered(there, packet.judged.conformance.open))) already++;
-        else {
-          writeEvidence(evidenceDir(setup.dir), answer.evidence);
-          recorded++;
-          evidence++;
+        take(path, [{ packet, value: result }]);
+        continue;
+      }
+      if (context.verification !== undefined && isForSeveral(check, target)) {
+        const several = readSeveral(result, verification);
+        if ('problem' in several) {
+          rejected.push(`${path}: ${several.problem}`);
+          continue;
         }
+        already += several.already;
+        left.push({ path, requirements: several.left });
+        take(path, several.answers);
         continue;
       }
       const planned = byKey.get(`${check}/${target}`);
@@ -315,6 +343,10 @@ export async function reviewIngestCommand(
     console.log(`  ✓ Recorded ${recorded} result(s)`);
     if (evidence > 0) console.log(chalk.yellow(`  ⚠ ${evidence} of them are evidence without a signature, which counts at the level recorded only (ssot.verification)`));
     if (already > 0) console.log(chalk.gray(`  ${already} answer(s) were taken before, and are written no second time`));
+    for (const { path, requirements } of left) {
+      const still = requirements.filter((id) => !judgedNow.has(id));
+      if (still.length > 0) console.log(chalk.yellow(`  ⚠ ${path} names not all requirements of its packet, and these stay to be judged: ${still.join(', ')}`));
+    }
     for (const reason of rejected) console.log(chalk.red(`  ✗ ${reason}`));
     return rejected.length > 0 ? 1 : 0;
   } catch (error) {
@@ -500,7 +532,7 @@ function emit(toRun: (PlannedTarget | VerificationPacket)[], dir: string, cwd: s
   writeFileSync(join(root, 'index.yaml'), stringifyYaml({
     resultFormat: 'Write each result to its `result` path as YAML: `packetHash` (copied from this index) and `output` (the JSON object the packet asks for). Then run `speckeeper review ingest <dir>`.',
     ...(toRun.some(t => 'kind' in t)
-      ? { verificationFormat: `The result of the check "${VERIFICATION_CHECK}" is the YAML of the form at the end of its packet, and holds no \`output\`. Several requirements may share one packet: each has its own \`result\`.` }
+      ? { verificationFormat: `The result of the check "${VERIFICATION_CHECK}" is the YAML of the form at the end of its packet, and holds no \`output\`. Several requirements may share one packet: each has its own \`result\`, and the packet says how to write one answer for several of them.` }
       : {}),
     packets,
   }, { lineWidth: 0 }), 'utf-8');

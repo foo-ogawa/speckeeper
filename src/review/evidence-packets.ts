@@ -23,7 +23,7 @@ import type { ContextResult, ReviewRegistry } from './types.js';
 // @implements EVIDENCE-2
 export const VERIFICATION_CHECK = 'verification';
 
-/** A packet of a requirement: one for each kind of evidence. Those of the kind `impact` whose change is the same share one file */
+/** A packet of a requirement: one for each kind of evidence. Those of the kind `impact` whose change is the same share one file, and may share one answer (`readSeveral`) */
 // @implements EVIDENCE-2
 export interface VerificationPacket {
   check: { id: typeof VERIFICATION_CHECK };
@@ -64,7 +64,7 @@ export function verificationPackets(judged: readonly JudgedRequirement[], contex
     const audit = packet('audit', lacks.includes('audit') || lacks.includes('returned'), `${id}.audit`, hash, () => auditText(each, hash, context));
     if (!lacks.includes('impact')) return [authored, audit];
     const change = impactHash(each);
-    return [authored, audit, packet('impact', true, `impact-${change.slice('sha256:'.length, 'sha256:'.length + 16)}`, change, () => impactText(impacts.get(change)!, change, context))];
+    return [authored, audit, packet('impact', true, sharedName(change), change, () => impactText(impacts.get(change)!, change, context))];
   });
 }
 
@@ -87,7 +87,16 @@ function impactChanges(judged: JudgedRequirement): ImpactEvidence['changes'] {
 }
 
 // @implements CONFORM-4
-const impactHash = (judged: JudgedRequirement): string => sha256(canonicalJson({ kind: 'impact', changes: impactChanges(judged) }));
+const hashOf = (changes: ImpactEvidence['changes']): string => sha256(canonicalJson({ kind: 'impact', changes }));
+// @implements CONFORM-4
+const impactHash = (judged: JudgedRequirement): string => hashOf(impactChanges(judged));
+
+/** The name of the packet, and of the answer for several, of a change, without the endings */
+// @implements EVIDENCE-2
+const sharedName = (hash: string): string => `impact-${hash.slice('sha256:'.length, 'sha256:'.length + 16)}`;
+/** Whether the name of an answer is that of one for several requirements; one for a single requirement ends with its kind */
+// @implements EVIDENCE-2
+export const isForSeveral = (check: string, name: string): boolean => check === VERIFICATION_CHECK && /^impact-[0-9a-f]{16}$/.test(name);
 
 /** The requirement and the items that reach it, each with the blocks of code and the tests that name it; the paths of the other files that are tied to it; and what it rests on */
 // @implements EVIDENCE-2
@@ -191,11 +200,22 @@ function impactText(judged: readonly JudgedRequirement[], hash: string, { specs 
     }),
     ...restsOn(items, specs).slice(1), '',
     ...answerHead(hash),
-    'result:            # unaffected or reaudit',
-    '# note:            # why',
+    ...IMPACT_RESULT,
     '```', '',
+    ...(judged.length === 1 ? [] : [
+      '## One answer for several requirements',
+      `When the result and the reason are the same for several of these requirements, one answer is enough for them. Write this YAML to \`${VERIFICATION_CHECK}/${sharedName(hash)}.result.yaml\`, in the folder of index.yaml. ` +
+        'It is of the requirements that it names, each by its ID, and of no other: a name that is not in this list fails, and a requirement that is left out stays to be judged.',
+      '```yaml', `packetHash: ${hash}`,
+      'requirements:      # each one that the answer is of, by its ID. Take out those that need another answer', ...judged.map(({ id }) => `  - ${id}`),
+      ...IMPACT_RESULT,
+      '```', '',
+    ]),
   ].join('\n');
 }
+
+// @implements EVIDENCE-2
+const IMPACT_RESULT: readonly string[] = ['result:            # unaffected or reaudit', '# note:            # why'];
 
 // @implements EVIDENCE-2
 const text = z.string().trim().min(1);
@@ -206,6 +226,50 @@ const ANSWERS = {
   impact: z.object({ packetHash: z.string(), result: z.enum(['unaffected', 'reaudit']), note: text.optional() }).strict(),
   authored: z.object({ packetHash: z.string(), from: z.array(text), reason: text.optional(), basis: z.array(BasisSchema).min(1).optional(), requests: z.array(text).optional(), note: text.optional() }).strict(),
 } as const;
+
+/** The answer to a packet of the kind `impact` for the requirements that it names */
+// @implements EVIDENCE-2
+const ANSWER_FOR_SEVERAL = ANSWERS.impact.extend({ requirements: z.array(text).min(1) });
+
+/** An answer for several requirements as one answer for each, which `evidenceOf` reads as any other */
+// @implements EVIDENCE-2
+export interface AnswerForSeveral {
+  answers: { packet: VerificationPacket; value: object }[];
+  /** The number of the requirements that have this judgment already */
+  already: number;
+  /** The requirements that the packet has and the answer does not name */
+  left: string[];
+}
+
+/**
+ * Takes an answer for several requirements apart, or tells why nothing of it is taken: a name is there that the packet does not have. A requirement that has a judgment of the same change already has no
+ * packet any more, and is one of it still, so that an answer that is corrected or made longer can be taken again.
+ */
+// @implements EVIDENCE-2
+export function readSeveral(value: unknown, packets: readonly VerificationPacket[]): AnswerForSeveral | { problem: string } {
+  const parsed = ANSWER_FOR_SEVERAL.safeParse(value);
+  if (!parsed.success) return { problem: z.prettifyError(parsed.error) };
+  const { requirements, ...answer } = parsed.data;
+  const awaiting = new Map(packets.filter(({ kind, packet }) => kind === 'impact' && packet.hash === answer.packetHash).map((packet) => [packet.target.id, packet]));
+  const before = new Map(packets.filter(({ kind, target }) => kind === 'audit' && !awaiting.has(target.id)).map(({ target, judged }) => [target.id, judgmentsOf(judged, answer.packetHash)] as const).filter(([, results]) => results.length > 0));
+  if (awaiting.size + before.size === 0) return { problem: `answers packet ${answer.packetHash}, which no requirement awaits now` };
+  const named = [...new Set(requirements)];
+  const other = named.filter((id) => !awaiting.has(id) && !before.has(id));
+  if (other.length > 0) return { problem: `requirements names ${other.join(', ')}, which is none of this packet (${[...awaiting.keys(), ...before.keys()].sort(compareStrings).join(', ')})` };
+  const turned = named.find((id) => before.get(id)?.includes(answer.result) === false);
+  if (turned !== undefined) return { problem: `${turned} was judged as ${before.get(turned)!.join(' and ')} before: leave it out, as only an audit changes that (review --emit <dir> --force)` };
+  return {
+    answers: named.flatMap((id) => { const packet = awaiting.get(id); return packet === undefined ? [] : [{ packet, value: answer }]; }),
+    already: named.filter((id) => before.has(id)).length, left: [...awaiting.keys()].filter((id) => !named.includes(id)),
+  };
+}
+
+/** The results of the judgments of a change that a requirement has in its state of now */
+// @implements EVIDENCE-2
+const judgmentsOf = (judged: JudgedRequirement, hash: string): string[] => {
+  const { value } = now(judged);
+  return [...new Set(judged.evidence.flatMap(({ evidence }) => (evidence.kind === 'impact' && evidence.state.value === value && hashOf(evidence.changes) === hash ? [evidence.result] : [])))];
+};
 
 /** What an evidence is written with */
 // @implements EVIDENCE-2

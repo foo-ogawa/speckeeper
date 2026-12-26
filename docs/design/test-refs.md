@@ -2857,6 +2857,7 @@
 | EVIDENCE-2-03 | `are there for each evidence that a requirement lacks` | - |
 | EVIDENCE-2-04 | `refuses an answer when %s changed after its packet` | - |
 | EVIDENCE-2-05 | `takes its ID with the setting only` | - |
+| EVIDENCE-2-07 | `may have one answer for the requirements of its packet` | - |
 | CONFORM-1-03 | `takes no basis that is only code of the project` | - |
 | CONFORM-2-03 | `ask for the signatures that they name when %s` | - |
 | CONFORM-4-03 | `is shown in one packet for the requirements with the same change` | - |
