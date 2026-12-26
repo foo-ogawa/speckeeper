@@ -829,6 +829,7 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 14:52 JST"
     note: The owner decided to make this promise of the published version a requirement
+notes: README.md:177 and README.md:200 of the published version 0.21.1 state what this leaves out. The `ssot` commands read the folder of `--root` (the current folder by default), and with `--config` the config is not searched for. A path given on the command line is relative to the current folder.
 acceptanceCriteria:
   - id: FR-040-01
     description: When a command runs in a folder below the config file, the result is the same as when it runs in the folder of the config file.

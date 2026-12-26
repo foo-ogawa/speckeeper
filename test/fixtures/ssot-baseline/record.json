@@ -12136,7 +12136,7 @@
       "docs/design/external-systems.md": "sha256:8e6f179a745cda389254f8ba964317afabfb62cb78b6427d6f21bffcca6e3abb (43 lines)",
       "docs/design/glossary.md": "sha256:6b3ae7a92341cb953484968cd939e72efa9d5a6e37f2a88ccf02f40f7c53dcb9 (242 lines)",
       "docs/design/test-refs.md": "sha256:3760fc8bfcf3aef86cf733184ccd42c84e0842c71b42957f9fed95354b37b686 (2449 lines)",
-      "docs/design/usecases.md": "sha256:327d03fdaf5ea5ce46f7b8f6d19449ab2bb568c906bef4e95476f14163e51ccc (155 lines)",
+      "docs/design/usecases.md": "sha256:8024f6ef8eeb832c72486978a8fd15ba6b9a3d2e3433e2e5b68482f407136b04 (155 lines)",
       "docs/directory-entries.md": "sha256:aebc54881c589f9e4e6aa513dd50557f545ede69cda22b66858cd2557659911b (42 lines)",
       "specs/index.json": "sha256:da5d478058d653661616c74eba9df9eaded38dd49547e68fcfe08dad2a2d5186 (4351 lines)",
       "specs/schemas/entities/E-001.json": "sha256:5695b57c12e957d2ad37e90d9ad762d4b73ed3a4d1f26f167218971504a0b304 (52 lines)",

@@ -86,7 +86,7 @@
 1. Run speckeeper lint
 2. Verify ID uniqueness
 3. Verify reference integrity
-4. Verify layer dependency direction
+4. Verify the levels of the relations
 5. Display verification results to stdout
 
 ---

@@ -2082,7 +2082,7 @@ title: ESM Support
 statement: Provided in ES Modules format
 derivedFrom: record
 satisfiesTargets:
-  - FR-039
+  - NFR-003
 basis:
   - kind: record
     ref: v0.21.1:docs/framework_requirements_spec.md:1025
@@ -2342,8 +2342,6 @@ id: USABILITY-002
 title: Zero-config Startup
 statement: Basic functionality works without config file
 derivedFrom: record
-satisfiesTargets:
-  - FR-040
 basis:
   - kind: record
     ref: v0.21.1:README.md:177
