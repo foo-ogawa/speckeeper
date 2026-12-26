@@ -19,6 +19,7 @@ areas:
   - { id: TRACE, group: functional }
   - { id: FRAG, group: functional }
   - { id: FINGERPRINT, group: functional }
+  - { id: VERIFY, group: functional }
   - { id: COVER, group: functional }
   - { id: VALUE, group: functional }
   - { id: DOCS, group: functional }

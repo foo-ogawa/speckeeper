@@ -1,0 +1,36 @@
+id: speckeeper.role
+version: 1.0.0
+typeName: Role
+authority: |
+  成果物を作る・確かめる・承認する役割の 1 つと、その役割と 1 人が兼ねてはいけない役割。どの役割を置き、どの組を分けるかは、使う側が Instance に書く。この型は、組の既定を持たない。
+  heldBy は役割を担う者で、human は人だけが担う。agent はエージェントが担ってよい。署名の鍵からは人とエージェントを区別できないので、speckeeper の check は heldBy を照らさない。
+  separatedFrom は、この役割と同じ者が担ってはいけない役割の一覧で、組のどちらか片方に書けばよい。note には、その相手を、組にした訳が分かる言葉で書く。
+  signsAs は、検証の記録（review/verification）に署名する役割だけに書き、author は作成の署名、audit は監査の署名をする。同じ署名をする役割が複数在ってもよく、記録の署名は 1 つで足りる。
+  署名をする役割が在れば、作成の署名は、それをする役割が無くても求める。
+  signsAs を書くと、speckeeper の check は、設定の ssot.verification が signed か audited の時、その署名が無い記録と、兼ねてはいけない 2 つの役割の署名が同じ鍵で付いた記録を失敗にする。
+  者の別は、鍵の指紋だけで決まる。2 つとも同じ署名をする組は、署名に役割の ID が在る時だけ確かめられる。どちらかが署名しない組と、役割の ID の無い組は、記録からは確かめられず、check の要約に数が出る。
+  schema に宣言の無い欄は誤りである（additionalProperties: false。子の Contract が足した欄は宣言に入る）。
+schema:
+  type: object
+  required: [id, name, description, heldBy]
+  additionalProperties: false
+  properties:
+    id: { type: string, minLength: 1 }
+    name: { type: string, minLength: 1, pattern: "^[^\\r\\n]+$" }
+    description: { type: string, minLength: 1 }
+    heldBy: { type: string, enum: [agent, human] }
+    signsAs: { type: string, enum: [author, audit] }
+    separatedFrom:
+      type: array
+      items:
+        type: object
+        required: [target]
+        additionalProperties: false
+        properties:
+          target: { type: string }
+          note: { type: string, minLength: 1, pattern: "\\S" }
+relations:
+  separatedFrom:
+    target: speckeeper.role
+    via: /separatedFrom/*/target
+    cardinality: many

@@ -7,7 +7,7 @@
  * group is one fragment. A function with a receiver is a declaration named `Type.Method`. `package` and imports are not fragments, except an
  * import that only runs its package (`import _ "x"`, or a group that contains one), which is a statement.
  */
-import { CodeTokens, leadingComments, lineIndex, pushStatement, sourceComment, withFingerprints, type FoundFragment, type LeadingPiece } from './common.js';
+import { CodeTokens, leadingComments, lineIndex, pushStatement, sourceComment, withFingerprints, type FoundFragment, type FoundImport, type LeadingPiece } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 // @implements FRAG-4
@@ -32,6 +32,13 @@ const NUMBER = /\.?[0-9](?:[eEpP][+-]|[0-9a-zA-Z_.])*/y;
 const OPERATORS: ReadonlySet<string> = new Set([
   '&&', '||', '<-', '<<', '>>', '&^', '==', '!=', '<=', '>=', ':=', '..', '...', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '&^=',
 ]);
+
+/** The comments that a tool of Go obeys: `//go:embed` and the others, `//export` of cgo, and the older form of `//go:build` */
+// @implements FRAG-4, FINGERPRINT-1
+const DIRECTIVE = /^\/\/(?:go:[a-z]|export [\p{L}_]| ?\+build )/u;
+/** Those that are of the whole file */
+// @implements FRAG-4, FINGERPRINT-6
+const FILE_DIRECTIVE = /^\/\/(?:go:build | ?\+build )/;
 
 /** The characters that an operator of more than one begins with */
 // @implements FRAG-4, FINGERPRINT-1
@@ -95,13 +102,32 @@ function funcName(tokens: Token[]): string {
   return receiver ? `${receiver}.${name}` : name;
 }
 
+/**
+ * The names of the packages of an import: the name before the path, or else the last part of the path without a version (`…/v2`, `yaml.v3`). A package may
+ * have another name than its path tells; no code then holds the name, and the import is one that is not told. Of `import "C"`, the comment before it is code in C.
+ */
+// @implements FRAG-4, FINGERPRINT-6
+function importedPackages(tokens: Token[], comment: string): FoundImport['names'] {
+  return tokens.flatMap(({ text }, k) => {
+    if (!/^["`]/.test(text)) return [];
+    const from = text.slice(1, -1);
+    const before = tokens[k - 1]!.text;
+    const name = WHOLE_IDENT.test(before) && before !== 'import' ? before : from.replace(/\/v\d+$/, '').split('/').pop()!.replace(/\.v\d+$/, '');
+    return before === '.' ? [] : [{ name, from: from === 'C' ? `C ${comment}` : from }];
+  });
+}
+
 // @implements FRAG-4, FINGERPRINT-1
 function scanGo(src: string, options: ScanOptions): Fragment[] {
   const { test, comments } = options;
   const lineOf = lineIndex(src);
   /** The end of a statement, at a `;` or a line break, tells nothing before `)` and `}` */
-  const code = new CodeTokens(src, OPERATORS, ')}');
+  const code = new CodeTokens(src, OPERATORS, [')', '}']);
   const out: FoundFragment[] = [];
+  const imports: FoundImport[] = [];
+  const whole: string[] = [];
+  /** Where the first directive since the last token begins: it is of what follows, as a token of it */
+  let directive: number | undefined;
   const n = src.length;
   let depth = 0;
   let ends = false;
@@ -121,7 +147,10 @@ function scanGo(src: string, options: ScanOptions): Fragment[] {
     let kind: Fragment['kind'] = 'declaration';
     let name: string;
     if (head === 'import') {
-      if (!it.tokens.some((t) => t.text === '_')) return;
+      if (!it.tokens.some((t) => t.text === '_')) {
+        imports.push({ start: it.start, end: it.lastEnd + 1, names: importedPackages(it.tokens, it.leadingComments.map((each) => each.text).join('\n')) });
+        return;
+      }
       kind = 'statement';
       name = '<statement>';
     } else if (head === 'func') {
@@ -145,7 +174,7 @@ function scanGo(src: string, options: ScanOptions): Fragment[] {
       const line = lineOf(start);
       item = {
         line,
-        start,
+        start: directive ?? start,
         leadingComments: leadingComments(pieces, line),
         tokens: [],
         collecting: true,
@@ -153,6 +182,7 @@ function scanGo(src: string, options: ScanOptions): Fragment[] {
       };
     }
     pieces = [];
+    directive = undefined;
     const it = item!;
     if (it.collecting && depth <= 1) {
       const head = it.tokens[0]?.text;
@@ -179,6 +209,11 @@ function scanGo(src: string, options: ScanOptions): Fragment[] {
     const read = sourceComment(src.slice(start, end), undefined, line, lineOf(end - 1), line === lastTokenLine);
     comments?.push(read);
     pieces.push({ comment: read });
+    const text = src.slice(start, end);
+    if (depth > 0 || !DIRECTIVE.test(text)) return;
+    code.add(start, end, text.trimEnd());
+    directive ??= start;
+    if (FILE_DIRECTIVE.test(text)) whole.push(text);
   };
 
   while (i < n) {
@@ -252,7 +287,7 @@ function scanGo(src: string, options: ScanOptions): Fragment[] {
     }
   }
   if (item) finish();
-  return withFingerprints(out, () => code, options);
+  return withFingerprints(out, () => code, options, imports, whole);
 }
 
 // @implements FRAG-4

@@ -43,7 +43,9 @@ ID[Label]
 | Element | Required | Description |
 |---------|----------|-------------|
 | `ID` | Required | Alphanumeric characters and underscores. Must start with a letter or underscore |
-| `[Label]` | Optional | Display text enclosed in square brackets. May contain any characters. If omitted, the ID is used as the label |
+| `[Label]` | Optional | Display text enclosed in square brackets. May contain any characters; a label with a `]` is written in double quotes (`ID["Orders [draft]"]`), as in Mermaid. If omitted, the ID is used as the label |
+
+A label in double quotes is read without the quotes and holds no `"`. In a label without quotes, the first `]` is its end, as in Mermaid: scaffold warns when more text of the label follows (§8).
 <!--@embedoc:end-->
 
 ### 2.2 Node Declaration Locations
@@ -66,7 +68,7 @@ FR -->|satisfies| SR[System Requirement]     %% FR already defined, label ignore
 ## 3. Subgraph Definitions
 
 <!--@embedoc:ssot_text id="SCAFFOLD-105"-->
-Subgraphs determine the model level (L0–L3) for all nodes contained within them. The level is inferred from the subgraph label using keyword matching (case-insensitive).
+Subgraphs determine the model level (L0–L3) for all nodes contained within them. The level is inferred from the subgraph label using keyword matching (case-insensitive). When the label has no keyword, or the subgraph has no label, the subgraph ID is matched the same way (`L1[Layer one]` gives L1). A title without brackets (`subgraph System Requirements`) is the ID, as in Mermaid.
 
 | Subgraph Label Pattern | Inferred Level |
 |------------------------|----------------|
@@ -74,7 +76,9 @@ Subgraphs determine the model level (L0–L3) for all nodes contained within the
 | `L1`, `Requirements` | L1 |
 | `L2`, `Design`, `Architecture` | L2 |
 | `L3`, `Implementation`, `External` | L3 |
-| (no subgraph) | L0 (default) |
+| (no subgraph, or no keyword) | L0 (default) |
+
+`L0` to `L3` match as words of their own (`Level L2`, not `L20`), and the other keywords anywhere in the text. A text with the keywords of several levels has the first of them in this table.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="subgraphs" fence="none"-->
@@ -152,13 +156,13 @@ class AT acceptanceTest
 <!--@embedoc:ssot_text id="SCAFFOLD-110"-->
 The artifact class controls three things:
 
-1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`)
-2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`)
+1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`, `acceptanceTest` → `AcceptanceTest`)
+2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`). The model name and the file name have the same words: a word begins after a `-` or a `_` and at a capital letter that follows a small one
 3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file
 
 Any class name that follows the class name rule (§4.1) is valid — there is no fixed registry. All artifact classes use the same base template (schema, lint rule stubs, exporter stubs).
 
-If a speckeeper-managed node has no artifact class assigned, scaffold derives a default class from the node ID (lowercased).
+If a speckeeper-managed node has no artifact class assigned, the node ID stands for the class: the model name and the file name follow the same rules (`MyNode` → `MyNode`, `my-node.ts`; `FR` → `Fr`, `fr.ts`).
 <!--@embedoc:end-->
 
 ### 4.3 External Node Classes
@@ -314,6 +318,7 @@ At execution time, scaffold validates the mermaid diagram's consistency and emit
 | `implements` between speckeeper nodes | warning | `implements` used between speckeeper → speckeeper (recommend `refines` etc.) |
 | `verifiedBy` between speckeeper nodes | warning | `verifiedBy` used between speckeeper → speckeeper (should target external test nodes) |
 | `verifiedBy` target is not a test node | warning | The target of `verifiedBy` has no test class (§4.3), its ID is none of `UT`, `IT`, `DUT`, `E2ET` and does not contain `TEST`, and its label does not contain `test` |
+| `]` in a label without quotes | warning | More text and another `]` follow the first `]` of a node label (§2.1). The label is read up to the first one |
 | No speckeeper-managed node declaration | error | No `class ... speckeeper` line exists |
 
 Edges between non-managed nodes are not validated.

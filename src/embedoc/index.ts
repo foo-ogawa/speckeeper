@@ -9,6 +9,7 @@
  */
 import path from 'node:path';
 import type { InstanceDocument } from 'ssot-contracts';
+import { ssotTextOf } from '../core/ssot-text.js';
 import { languageOf, readProjectFile } from './files.js';
 
 /**
@@ -69,13 +70,9 @@ export const ssotText: EmbedDefinition = {
     if (instance === undefined) {
       throw new Error(`ssot_text in ${ctx.filePath}: no Instance below ${root} has the ID ${id}`);
     }
-    const field = ctx.params['field'] ?? (instance.contract.id === 'speckeeper.explanation' ? 'text' : 'statement');
-    const value = (instance.value as Record<string, unknown>)[field];
-    if (typeof value !== 'string') {
-      throw new Error(`ssot_text in ${ctx.filePath}: the field ${field} of ${id} is ${value === undefined ? 'missing' : 'not a string'}`);
-    }
-    // A block scalar ends with a line feed; embedoc writes the line feed after the content.
-    return { content: value.replace(/\n$/, '') };
+    const found = ssotTextOf(instance.contract.id, instance.value as Record<string, unknown>, ctx.params['field']);
+    if ('problem' in found) throw new Error(`ssot_text in ${ctx.filePath}: ${found.problem}`);
+    return { content: found.text };
   },
 };
 

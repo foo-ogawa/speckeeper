@@ -116,24 +116,30 @@ const OTHER_METHODS: ReadonlySet<string | undefined> = new Set(['review', 'demo'
 // @implements COVER-3, COVER-15
 const otherWays = (criterion: SsotCriterion): SsotWay[] => criterion.ways.filter((way) => OTHER_METHODS.has(way.method));
 
+/** Whether a criterion has the records that it asks for, each of which is there (`recordedCriteria`); asked only where a record stands for a test */
+// @implements COVER-15
+export type IsRecorded = (criterion: string) => boolean;
+
 /**
- * True when a criterion needs a test: a way of it names `test`, no method or an unknown one. Where one way is enough, a record of another way stands
- * for the test (whether what the record names is there is checked apart: `recordedCriteria`).
+ * True when a criterion needs a test: a way of it names `test`, no method or an unknown one. Where one way is enough, a record of another way that is
+ * there stands for the test.
  */
 // @implements COVER-3, COVER-15
-const needsTest = (criterion: SsotCriterion): boolean =>
-  otherWays(criterion).length < criterion.ways.length && !(criterion.any && otherWays(criterion).some((way) => way.evidence.length > 0));
+const needsTest = (criterion: SsotCriterion, isRecorded: IsRecorded): boolean => {
+  const others = otherWays(criterion).length;
+  return others < criterion.ways.length && !(criterion.any && others > 0 && isRecorded(criterion.id));
+};
 
 /** True for a criterion that needs a test and names the method `test` */
 // @implements COVER-3, COVER-15
-const verifiedByTest = (criterion: SsotCriterion): boolean => needsTest(criterion) && criterion.ways.some((way) => way.method === 'test');
+const verifiedByTest = (criterion: SsotCriterion, isRecorded: IsRecorded): boolean => needsTest(criterion, isRecorded) && criterion.ways.some((way) => way.method === 'test');
 
 /** The methods of the records that a criterion lacks, where no test stands for them: each without one, or all of them where one is enough and none is there */
 // @implements COVER-15
-function missingRecords(criterion: SsotCriterion): string[] {
+function missingRecords(criterion: SsotCriterion, isRecorded: IsRecorded): string[] {
   const others = otherWays(criterion);
   const missing = others.filter((way) => way.evidence.length === 0);
-  return (criterion.any ? missing.length === others.length && !needsTest(criterion) : missing.length > 0) ? missing.map((way) => way.method!) : [];
+  return (criterion.any ? missing.length === others.length && !needsTest(criterion, isRecorded) : missing.length > 0) ? missing.map((way) => way.method!) : [];
 }
 
 /**
@@ -141,7 +147,8 @@ function missingRecords(criterion: SsotCriterion): string[] {
  * none: it has criteria, and none needs a test. Without a criterion, or with one that names `test`, no method or an unknown one, it is not.
  */
 // @implements COVER-1, COVER-3, COVER-15
-export const verifiedWithoutTest = (criteria: readonly SsotCriterion[]): boolean => criteria.length > 0 && !criteria.some(needsTest);
+export const verifiedWithoutTest = (criteria: readonly SsotCriterion[], isRecorded: IsRecorded): boolean =>
+  criteria.length > 0 && !criteria.some((criterion) => needsTest(criterion, isRecorded));
 
 /** The settings ask for the coverage */
 // @implements COVER-1
@@ -223,9 +230,9 @@ export function requirementResults(specs: SsotSpecs, tests: SsotTests): { passed
  * files and documents only, unless a criterion of it is verified by a test
  */
 // @implements COVER-1, COVER-11
-export function asksForTest(item: SsotItem, languages: readonly string[]): boolean {
-  if (verifiedWithoutTest(item.criteria)) return false;
-  return languages.length === 0 || languages.some(isFragmentLanguage) || item.criteria.some(verifiedByTest);
+export function asksForTest(item: SsotItem, languages: readonly string[], isRecorded: IsRecorded): boolean {
+  if (verifiedWithoutTest(item.criteria, isRecorded)) return false;
+  return languages.length === 0 || languages.some(isFragmentLanguage) || item.criteria.some((criterion) => verifiedByTest(criterion, isRecorded));
 }
 
 /** The design items and decisions that reach each requirement by satisfiesTargets (`reachOfAll`, whatever a design item is derived from) */
@@ -316,11 +323,12 @@ export function checkSsotCoverage(
   const implementationGap = (ids: string[], language: string): string[] => (has(implemented, ids, language) ? [] : [IMPLEMENTATION_GAPS[language] ?? 'no implementation fragment']);
   const items = [...specs.items];
   const recorded = recordedCriteria(specs, () => inventory?.tracked ?? trackedFiles(rootDir), error);
+  const isRecorded: IsRecorded = (criterion) => recorded.has(criterion);
   // In a language of fragments, an implementation and a test; in `file` and `doc`, and of an item verified otherwise than by a test, an
   // implementation only (a test is not asked for)
   const entryOf = (id: string, item: SsotItem, languages: string[], ids: string[]): Entry => {
-    const withoutTest = verifiedWithoutTest(item.criteria);
-    const testCriteria = item.criteria.filter(verifiedByTest).map((criterion) => criterion.id);
+    const withoutTest = verifiedWithoutTest(item.criteria, isRecorded);
+    const testCriteria = item.criteria.filter((criterion) => verifiedByTest(criterion, isRecorded)).map((criterion) => criterion.id);
     // The tests of what reaches a requirement are its tests, but not of one that is verified otherwise: only a test that names it is
     const named = withoutTest ? [id] : ids;
     const tested = (language: string): boolean => has(passing, named, language);
@@ -329,7 +337,7 @@ export function checkSsotCoverage(
       const byTest = testState(named, languages);
       if (byTest === 'tested' || byTest === 'failed') return byTest;
       if (withoutTest) return item.criteria.every((criterion) => recorded.has(criterion.id)) ? 'recorded' : 'unrecorded';
-      return byTest === 'untested' && !asksForTest(item, languages) ? 'unasked' : byTest;
+      return byTest === 'untested' && !asksForTest(item, languages, isRecorded) ? 'unasked' : byTest;
     };
     return {
       id,
@@ -391,19 +399,19 @@ export function checkSsotCoverage(
     { label: 'requirements', singular: 'requirement', bound: [...REQUIREMENT_CONTRACTS].some((contract) => boundContracts.has(contract)), entries: requirementEntries },
   ];
   // A coverage without a test, or without a criterion verified by one, is an error only when an item asks for a test
-  const asked = kinds.some((kind) => kind.entries.some(({ id, languages }) => asksForTest(specs.items.get(id)!, languages)));
+  const asked = kinds.some((kind) => kind.entries.some(({ id, languages }) => asksForTest(specs.items.get(id)!, languages, isRecorded)));
   if (tests.units.length === 0 && asked) error('COVERAGE-003', 'No test fragment was seen for the coverage');
   const kindCounts = kinds.map((kind) => countKind(kind, unmetCriteria, results, error));
   const lines = kindCounts.flatMap((kind) => kind.lines);
   const languagesOf = new Map(kinds.flatMap((kind) => kind.entries.map((entry) => [entry.id, entry.languages])));
   const traced = [...requirements, ...designs, ...decisions];
   for (const criterion of coverage.evidence === 'error' ? traced.flatMap(([, item]) => item.criteria) : []) {
-    const missing = missingRecords(criterion);
+    const missing = missingRecords(criterion, isRecorded);
     if (missing.length > 0) error('COVERAGE-014', `The acceptance criterion has no record (evidence) of its verification by ${missing.join(criterion.any ? ' or ' : ', ')}`, criterion.id);
   }
   const states = traced.flatMap(([itemId, item]) => item.criteria.map((criterion) => ({ criterion, itemId }))).map(({ criterion, itemId }): [string, SsotVerification] => {
-    if (verifiedWithoutTest([criterion])) return [criterion.id, recorded.has(criterion.id) ? 'recorded' : 'unrecorded'];
-    if (!verifiedByTest(criterion)) return [criterion.id, 'unnamed'];
+    if (verifiedWithoutTest([criterion], isRecorded)) return [criterion.id, recorded.has(criterion.id) ? 'recorded' : 'unrecorded'];
+    if (!verifiedByTest(criterion, isRecorded)) return [criterion.id, 'unnamed'];
     const state = testState([criterion.id], languagesOf.get(itemId) ?? []);
     // beside its test, it needs the records of its other methods
     return [criterion.id, state === 'tested' && !criterion.any && otherWays(criterion).length > 0 && !recorded.has(criterion.id) ? 'unrecorded' : state];

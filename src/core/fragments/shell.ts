@@ -74,8 +74,8 @@ function scanShell(src: string, options: ScanOptions): Fragment[] {
   const lineOf = lineIndex(src);
   const n = src.length;
   let i = 0;
-  // the end of a command, at a `;` or a line break, tells nothing before the `)` of a list
-  const code = new CodeTokens(src, undefined, ')');
+  // the end of a command, at a `;` or a line break, tells nothing before the `)` of a list and the end of a clause of `case`
+  const code = new CodeTokens(src, undefined, [')', ';;', ';&', ';;&']);
   /**
    * Where the part of a word that is not in `code` yet begins: a word is one token, but for the commands of its `$( … )` and the words of the array
    * that it assigns, which are tokens of their own between the parts of the word
@@ -429,6 +429,8 @@ function scanShell(src: string, options: ScanOptions): Fragment[] {
         continued = false;
         const op = tok.text;
         if (top?.type === 'case' && top.phase === 'pattern') {
+          // the `(` before a pattern may be left out
+          if (op === '(') code.drop();
           if (op === ')') {
             top.phase = 'body';
             commandPosition = true;

@@ -442,6 +442,16 @@ instances:
 - `confirmation` は確認の状態です。決める人が文を見た後に `confirmed` にします。
 - 宣言のない欄は誤りです。値のない関係の欄（`dependsOnTargets` など）は省けます。
 - `derived: true` は、目的（ユースケース）から来ない要件の印です。`derivedRationale` に理由を書きます。設定に `requireUsecase: true` を書くと、`satisfiesTargets` でユースケースを指す要件か、理由のある `derived` の要件だけを認め、`derived` の要件の一覧を要約に出します。
+- `excludesTargets` に、同時には成り立たない要件の ID を書きます（どちらか片方で足ります）。両方が `confirmed` になると失敗になります。設計と細かい決めにも書けます。その場合は、`appliesTo` の言語と DB が重なると失敗になります。
+- `relationFindings` に、ほかの要件と文を読み比べた結果を書きます。`finding: contradiction`（矛盾）は、`resolution` に解消の内容を書くまで失敗になります。`finding: none` は、関係がないと決めた記録です。矛盾を見つけるのは読む人かエージェントで、`check` は文を読みません。
+
+  ```yaml
+  relationFindings:
+    - target: FR-002
+      finding: contradiction
+      note: 上限が、FR-002 では 10 件、この要件では 100 件になっている。
+      resolution: FR-002 を 100 件に直した。      # 書くまで check が失敗する
+  ```
 - `acceptsInput: true` は、外からの入力を受ける要件の印です。書いた要件には、正常でない入力の受け入れ条件（`kind: robust`）が 1 件以上必要です。
 <!--@embedoc:end-->
 
@@ -494,16 +504,20 @@ sources:
 
 試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
 
-`check --format json` は、同じ判定を 1 つの JSON で出します。要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を、CI で読めます。
+注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
+<!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-352"-->
+`check --format json` の JSON は、要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を持ちます。
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-353"-->
 `impact <ID>` は、影響する要件と注釈の位置を出力します。`fragments` を書いた設定では、コードの場所と試験の名前からも、結ばれた要件を引けます。
 
 ```bash
 npx speckeeper impact src/order/total.ts:12   # その行のコードが結ばれた要件
 npx speckeeper impact TestTotal               # 試験の題名（一番外の describe か it）か関数の名前
 ```
-
-注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
 <!--@embedoc:end-->
 
 ### コードと試験を断片ごとに設計へ結ぶ
@@ -634,7 +648,7 @@ jobs:
 #### `ssot` の設定
 
 <!--@embedoc:ssot_text id="README-321"-->
-すべての検査を使う例です。
+主な検査を使う例です。すべての欄は、例の下の表にあります。
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/speckeeper.config.yaml" region="config"-->
@@ -676,10 +690,11 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 | `testSupport` | `ItemFileGlobs[]` | Test files of the test tools (a benchmark tool, a test of the environment): their tests are read fragment by fragment and need `@verifies` as the tests of `fragments` do; what is no test unit (a function or a preparation of the tools, or a whole file of a language that is not read) belongs to the IDs of the line. A file that the globs of `tests` select too is a file of `testSupport` |
 | `testData` | `ItemFileGlobs[]` | Files that the tests read (the expected outputs), which cannot hold an annotation at their heads |
 | `requireRequirementTrace` | `true \| { enforce: false; reason: string }` | An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the decision that it names, or the design item that the decision refines) satisfies a requirement. A fragment that reaches a design item that satisfies no requirement fails, and so does a file of `files` whose items reach none (an external item, an explanation), a test whose `@verifies` reach none, a file of `testSupport` with helpers and a generated file whose items reach none, and a line of `vendored` or `testData` whose items reach none (once for all its files; an external item reaches none, so its line names a requirement or a design item too), also without this field (`true` says the same). `{ enforce: false, reason }` only counts them: the first line of the summary then gives the reason and their number. |
-| `values` | `boolean` | The values of the design items and decisions (their field `values`): two values of one `subject` and `property` whose `language` and `dialect` overlap (a field left out is every language or dialect) are the same value, and the name of an error (`property: error`) is written in the text of a fragment whose `@implements` names the item |
-| `docs` | `string[]` | Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside its marker blocks that is not a heading, blank or an implementation mark (`<!-- |
+| `values` | `boolean` | The values of the design items and decisions (their field `values`): two values of one `subject` and `property` whose `language` and `dialect` overlap (a field left out is every language or dialect) are the same value, the name of an error (`property: error`) is written in the text of a fragment whose `@implements` names the item, and a value with `inCode: true` is a literal of such a fragment in each language of the value or of its item |
+| `docs` | `string[]` | Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside its marker blocks that is not a heading, blank or an implementation mark (`@implements` in an HTML comment) fails, and so does a block of `ssot_text` whose text is not the one of the SSOT. The generated files and the front matter are not read. A pattern that begins with `!` takes the documents that it matches out, as in the globs of the other roles. |
 | `requireUsecase` | `boolean` | Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets`, or is `derived` and says why in its `derivedRationale` |
 | `coverage` | `CoverageSettings` | The coverage by language: each design item, decision and requirement has, in each language it applies to, an implementation fragment and a test, and each acceptance criterion verified by test has a test. Without it, the coverage is not counted. |
+| `verification` | `'recorded' \| 'signed' \| 'audited'` | Each requirement has a record of its verification in the folder `verification` of `review.dir`, and is, with its design, its code and its tests, what the record says; a requirement without one, and one that is another by now, fails. `recorded` asks for no signature and counts the records without one, `signed` asks for the signature of the author, and `audited` for that of an audit by another key too. speckeeper checks no signature yet, so `signed` and `audited` fail for every record today. The ID `verification` is no ID of a check of `review` then. Without the field, no record is read |
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-324"-->
@@ -698,6 +713,8 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 **`files`・`generated`・`vendored`・`testSupport`・`testData` の 1 行の欄（`ItemFileGlobs`）**
 
 `files` にファイルの glob を、`items` にそのファイルが属する項目の ID を書きます。
+
+SSOT 自身のファイル（`ssot.config.yaml`・Instance・Contract）は、どの役にも数えません。設計の約束を Contract が実現している場合だけ、`files` の行に Contract か schema のファイルのパスをそのまま書くと、その設計の実装（言語 `file`）に数えます。glob で書いた場合は数えません。
 <!--@embedoc:end-->
 
 <!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="ItemFileGlobs"-->
@@ -835,7 +852,7 @@ $ npx speckeeper check
 | `with a failed or skipped result` | 結果に、失敗か skip がある（`mode: results` だけ） |
 | `with a test and no result` | `@verifies` の試験はあるが、結ばれた結果がない（`mode: results` だけ） |
 | `without a test` | 試験がない |
-| `without a record` | 試験以外で確かめる項目で、記録がない |
+| `without a record` | 試験以外の確かめ方に、必要な記録がない |
 <!--@embedoc:end-->
 
 #### 試験の結果の結び方
@@ -955,6 +972,154 @@ results:
 - 実機やイメージの試験では、`testedArtifact: { sha256: build/device.sha256, file: build/app.bin }` と書きます。`sha256` のファイル（`sha256sum build/app.bin > build/device.sha256` の出力）と、今ある `file` の hash が同じ結果だけを数えます。commit は見ません。
 <!--@embedoc:end-->
 
+#### 値とコードの食い違いを見つける
+
+<!--@embedoc:ssot_text id="README-345"-->
+`values: true` の設定では、設計と細かい決めの `values` に書いた値を比べます。同じ対象に違う値を書いた 2 件は失敗です。
+
+`inCode: true` を付けた値は、コードとも照らします。その項目を `@implements` で指すコードに、同じ値の定数が言語ごとに必要です。値かコードの片方だけを変えると失敗になります。
+
+```yaml
+values:
+  - { subject: order.lines, property: max, value: 100, inCode: true }
+```
+
+- 数は書き方によらず値で比べます（`100`・`1_00`・`0x64`）。コメントの中の値は数えません。
+- コードが計算する値、設定から読む値、別の項目のコードにある定数には、`inCode` を付けません。付けると、正しいコードでも失敗になります。
+- 同じ値の別の定数が同じコードにあると、食い違いは見つかりません。
+<!--@embedoc:end-->
+
+#### 要件とコードの変更を記録と比べる
+
+<!--@embedoc:ssot_text id="README-346"-->
+`verification` に段の名前を書くと、`check` が、要件ごとの記録（`review/verification/<要件の ID>.yaml`）と、今の要件・設計・コード・試験を比べます。記録のない要件と、記録の後に何かが変わった要件は失敗になり、要件・設計・コードのどれが変わったかが出ます。空白の変更と、コメント（`//go:build` などの指示を除く）の変更は数えません。
+
+| 段 | 記録に求める署名 |
+|---|---|
+| `recorded` | 求めません。要約の最初の行に、署名を求めていないことと、署名のない記録の件数を出します |
+| `signed` | 作った人の署名 |
+| `audited` | 作った人の署名と、別の鍵の監査の署名 |
+
+**署名を照らす機能は、まだありません。** どの記録も未署名と数えるので、`signed` と `audited` は、今は必ず失敗になります。今使えるのは `recorded` だけです。`recorded` の成功は、記録と今の中身が同じという意味で、誰かが確かめたという意味ではありません。
+
+```bash
+npx speckeeper review --emit packets     # 記録がないか古い要件ごとに、読む物を書き出す
+npx speckeeper review ingest packets     # 答えを受け取り、記録を書く
+```
+
+`packets/verification/<要件の ID>.packet.md` を読み、食い違いを直してから、`<要件の ID>.result.yaml` に答えを書きます。書き出した後に中身が変わると、受け取りません。
+
+```yaml
+packetHash: sha256:...                # packet に書いてある値
+requirementChange:                    # 要件を変えたか、消した時だけ
+  reason: 上限を 200 に上げた
+  basis:
+    - { kind: decision, ref: docs/decisions.md, note: 上限を 200 にする決定 }
+codeChange:                           # 要件と一緒にコードも変えた時だけ
+  reason: 新しい上限に合わせた
+```
+
+- 要件の変更・受け入れ条件の削除・要件の削除は、理由と根拠を書くまで失敗になります。`basis` の `ref` がコードと試験のファイルだけの時は受け取りません。
+- 要件が緩くなったかどうかは判定しません。変えた要件は、要約の `To be read first by an audit` に並びます。
+- 記録のファイルを消して作り直すと、変えた理由は求められません。署名は付け直しになり、確かめる人が、差と git の履歴で見ます。
+- `ingest` は、作った人が署名する文字列を、答えの横の `<要件の ID>.author.txt` に書きます。
+- 関数や試験の外にあるコードの変更は、見つけられない所があります。その数を要約に出します。
+- この設定では、`review` の検査の ID に `verification` を使えません。
+<!--@embedoc:end-->
+
+#### 作る役割と確かめる役割を分ける
+
+<!--@embedoc:ssot_text id="README-347"-->
+同梱の `speckeeper.role` に、役割と、1 人が兼ねてはいけない役割を書き、`ssot.config.yaml` の `instances` に `speckeeper.role@1.0.0` で加えます。`signsAs` のある役割を書くと、`check` が、要件の記録に付いた署名の鍵を役割と比べます。決まった役割や組はありません。次の例は、必要な分だけ写して使います。
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/ssot-roles/ssot/roles.yaml" region="roles"-->
+```yaml
+# ssot/roles.yaml
+id: ROLE-PLAN
+name: 計画
+description: 作業の範囲と順を決める。
+heldBy: agent
+---
+id: ROLE-REQUIREMENT
+name: 要件
+description: 依頼を要件に書く。
+heldBy: agent
+signsAs: author
+separatedFrom:
+  - { target: ROLE-AUDIT, note: その要件の試験が足りるかを見る者 }
+---
+id: ROLE-DESIGN
+name: 設計
+description: 要件を満たす設計を書く。
+heldBy: agent
+signsAs: author
+---
+id: ROLE-IMPLEMENTATION
+name: 実装
+description: 設計をコードに書く。
+heldBy: agent
+signsAs: author
+separatedFrom:
+  - { target: ROLE-AUDIT, note: その監査をする者 }
+  - { target: ROLE-TEST, note: 要件から試験を作る者 }
+---
+id: ROLE-TEST
+name: 試験
+description: 要件から試験を作る。
+heldBy: agent
+signsAs: author
+separatedFrom:
+  - { target: ROLE-IMPLEMENTATION, note: 実装の作者 }
+---
+id: ROLE-AUDIT
+name: 監査
+description: 要件・試験・コードを、作った者から独立して確かめる。
+heldBy: agent
+signsAs: audit
+separatedFrom:
+  - { target: ROLE-REQUIREMENT, note: 中身を作った者 }
+  - { target: ROLE-IMPLEMENTATION, note: 中身を作った者 }
+  - { target: ROLE-TEST, note: 中身を作った者 }
+---
+id: ROLE-UPDATE
+name: 記録の更新
+description: 監査の署名とひと組で、要件を検証済みにする。
+heldBy: agent
+signsAs: audit
+separatedFrom:
+  - { target: ROLE-REQUIREMENT, note: 中身を作った者 }
+  - { target: ROLE-IMPLEMENTATION, note: 中身を作った者 }
+  - { target: ROLE-TEST, note: 中身を作った者 }
+---
+id: ROLE-CONFIGURATION
+name: 構成管理
+description: 版と変更を管理する。
+heldBy: agent
+---
+id: ROLE-QUALITY
+name: 品質保証
+description: 決めた手順が守られたかを見る。
+heldBy: agent
+---
+id: ROLE-RELEASE
+name: 公開の承認
+description: 公開してよいかを決める。
+heldBy: human
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-348"-->
+- `heldBy: human` は、人だけが担う役割です。
+- `signsAs` は、記録に署名する役割だけに書きます。`author` は作成、`audit` は監査の署名です。
+- 1 つの鍵が、兼ねてはいけない 2 つの役割の署名をした記録は失敗になります（`SIGNER-001`）。
+- `signsAs` のある役割の署名が欠けた記録は失敗になります（`SIGNER-002`）。作成の署名は、それをする役割を書かなくても求めます。`ssot` の設定に `verification` がない時も失敗になります（`SIGNER-003`）。
+- **署名を照らす機能は、まだありません。** 記録に書いてある署名は数えないので、`signsAs` のある役割を書くと、`verification` が `signed` か `audited` の設定では、今はどの要件も `SIGNER-002` の失敗になります。`recorded` では、役割を署名と比べません。
+- 別の人かどうかは、鍵だけで決めます。名前やモデルが違っても、同じ鍵なら同じ人として数えます。1 人が鍵を 2 つ持っている場合は見つけられません。
+- 両方が同じ種類の署名をする組（例の実装と試験）は、署名に役割の ID がある時だけ確かめられます。どちらかが署名しない組は確かめられません。確かめられない組を、要約の `told by no signature` に出します。
+- 鍵からは人とエージェントを区別できないので、`heldBy` が守られたかは確かめません。
+<!--@embedoc:end-->
+
 #### 要件に届かないコードと試験
 
 <!--@embedoc:ssot_text id="README-338"-->
@@ -971,6 +1136,11 @@ results:
 外部から取り込んだ物（`speckeeper.external`）は要件への関係を持ちません。`vendored` の行には、その ID に加えて、使う目的の要件か設計の ID を並べます。
 
 設計を要件に結び終えるまで失敗にしない場合だけ、理由を書いて緩めます。
+
+要約の `Pairs of requirements with something in common whose relation is not decided` は、共通の物を持つのに、関係を決めていない要件の組の数です。関係の書き忘れを探す手がかりで、失敗にはしません。`--verbose` を付けると、コードと値の組の一覧が出ます。
+
+- 数えるのは、その 2 件だけに届くコードがある組と、同じ対象の値を持つ組です。同じ用語を持つ組は、数だけを出します。
+- 関係（`dependsOnTargets` など）を書くか、関係がないと決めて `relationFindings` に `finding: none` を書くと、組は消えます。書くのは、どちらか片方の要件で足ります。
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/relaxed.config.yaml" region="relaxed"-->
@@ -1038,7 +1208,8 @@ export const embeds = {
 
 - ない ID・欄・ファイル・region を指す印は、build の失敗になります。
 - 設定の `docs` に文書の glob を書くと、`check` は、印の外に見出し以外の文がある文書を失敗にします。
-- 印の中身が古いことは `check` では分かりません。CI で `embedoc build` を実行し、差分がないことを確かめてください。
+- `docs` の文書では、`ssot_text` の印の中の文が SSOT の今の文と違う場合も、`check` の失敗になります。`npx embedoc build` で直ります。
+- `test_example` などほかの部品の中身が古いことは、`check` では分かりません。CI で `embedoc build` を実行し、差分がないことを確かめてください。
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-343"-->
@@ -1171,7 +1342,7 @@ The fields of a check (`ReviewCheck`), of a rule (`ReviewRule`), of `review` (`R
 | --- | --- | --- |
 | `checks` | `ReviewCheck[]` | The checks to judge, in addition to the ones that the models declare |
 | `contextProviders` | `ContextProvider[]` | Context providers checks can name by ID |
-| `dir` | `string` | Record directory, relative to the project root. Default `review` |
+| `dir` | `string` | Record directory: relative to the project root, or an absolute path, which may be outside it. Default `review` |
 | `adapter` | `ReviewAdapterName` | Default `claude` |
 | `allowApiKey` | `boolean` | When false, refuse to judge with an API key (exit 13). Default true |
 | `timeoutSeconds` | `number` | Upper limit of one judge call in seconds, including its one correction. Default 600 |
@@ -1371,7 +1542,7 @@ The fields of a source (`SourceConfig`):
 | Field | Type | Description |
 | --- | --- | --- |
 | `type` (required) | `string` | Source type identifier. Built-in: 'openapi', 'ddl', 'annotation' |
-| `paths` (required) | `ExternalSsotPaths` | External SSOT file paths to scan |
+| `paths` (required) | `ExternalSsotPaths` | External SSOT file paths to scan; the folders that a pattern also names are passed over |
 | `exclude` | `string[]` | Exclusion patterns |
 | `relation` (required) | `'implements' \| 'verifiedBy'` | Relation type: how matches relate to specs |
 | `contentPatterns` | `RegExp[]` | Content search patterns (for annotation type) |

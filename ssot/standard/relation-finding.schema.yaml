@@ -1,0 +1,18 @@
+description: >-
+  What a reader found of the texts of two requirements (an item of the field relationFindings of speckeeper.requirement), written on either of them.
+  finding contradiction: the texts contradict each other; it stands until resolution says how it was resolved.
+  finding none: the two have no relation, though they have something in common (the same code, the subject of a value).
+  note is what was read and why it is so. A relation between the two is no finding: it is written in the <type>Targets of its type.
+type: object
+required: [target, finding, note]
+properties:
+  target: { type: string }
+  finding: { type: string, enum: [contradiction, none] }
+  note: { type: string, minLength: 1, pattern: "\\S" }
+  resolution: { type: string, minLength: 1, pattern: "\\S" }
+additionalProperties: false
+if:
+  required: [resolution]
+then:
+  properties:
+    finding: { const: contradiction }

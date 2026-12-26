@@ -37,7 +37,7 @@
     {
       "run": "extract lint",
       "exit": 0,
-      "stdout": "sha256:68dc05317a8b1a3580c7805e2027cf1a0881006a278933068d3c066c6fa53b40 (1367 lines)",
+      "stdout": "sha256:b66d042935c554e877cdf6e46427f6718eb564e536a9c97902cefb1cd8715068 (1557 lines)",
       "stderr": []
     }
   ],
@@ -45,7 +45,7 @@
     {
       "run": "extract review",
       "exit": 0,
-      "stdout": "sha256:25ef4cf31724cbf4a9067ae2b87d6ccb3c6608b344aad852a5760338afdd5d11 (1627 lines)",
+      "stdout": "sha256:3b96c9ae8f8755fa035bd720afb1ed83784a8e40be4c5e3fcfb6a8e19037e08f (1817 lines)",
       "stderr": []
     }
   ],
@@ -53,7 +53,7 @@
     {
       "run": "extract nope",
       "exit": 0,
-      "stdout": "sha256:46e34fcd660913d143abf655d161d1721cb9d8ac38b94aee743bfea6dd05b2b6 (1230 lines)",
+      "stdout": "sha256:f25e189b33b57975cf17b42c4c3e9578a5e56b64bfd054487403481a29755e0a (1420 lines)",
       "stderr": []
     }
   ],
@@ -61,7 +61,7 @@
     {
       "run": "extract --all",
       "exit": 0,
-      "stdout": "sha256:c0c508a532310d624a0932515149e204803c33d62da321cbd5cd5f779c7b39bf (2297 lines)",
+      "stdout": "sha256:bb9ebde2b1b67298f08ba6ce792573feefc5629ce98f6c1c0a5a22073ecf7c71 (2407 lines)",
       "stderr": []
     }
   ],
@@ -69,7 +69,7 @@
     {
       "run": "extract --all --no-include-meta",
       "exit": 0,
-      "stdout": "sha256:7026a1baa5530cc33b2093a465f20533db12a389351e40dcb666e1529700eb59 (2269 lines)",
+      "stdout": "sha256:8b47b444281c91212353fd97040a9f593878dcce124130a56bbb375ede85fb41 (2379 lines)",
       "stderr": []
     }
   ],
@@ -77,7 +77,7 @@
     {
       "run": "extract --all --format json",
       "exit": 0,
-      "stdout": "sha256:6bf59f588ce170824621dc7c349b92e1d1db1a7535fd134c0addfc8185317358 (3580 lines)",
+      "stdout": "sha256:c7d3a18f4887853a6059a9aadfe3e49a2fad21d9430ae5e6c5e24bf03765c8da (3770 lines)",
       "stderr": []
     }
   ]

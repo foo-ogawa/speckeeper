@@ -1396,7 +1396,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Requirement 'TYPE-10' not mentioned in test file(s), Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -1414,7 +1414,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-27' not mentioned in test file(s), Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -1486,7 +1486,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-14' not mentioned in test file(s), Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -2317,13 +2317,193 @@
         "reason": "Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Requirement 'TRACE-25' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-26' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-1' not mentioned in test file(s), Requirement 'VERIFY-2' not mentioned in test file(s), Requirement 'VERIFY-3' not mentioned in test file(s), Requirement 'VERIFY-4' not mentioned in test file(s), Requirement 'VERIFY-5' not mentioned in test file(s), Requirement 'VERIFY-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-7' not mentioned in test file(s), Requirement 'VERIFY-8' not mentioned in test file(s), Requirement 'REVIEW-1216' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'LINT-403' not mentioned in test file(s), Requirement 'IMPACT-705' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'ROLE-2' not mentioned in test file(s), Requirement 'ROLE-3' not mentioned in test file(s), Requirement 'ROLE-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -2332,7 +2512,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-13"
+        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13"
       }
     ]
   },
@@ -3771,7 +3951,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Requirement 'TYPE-10' not mentioned in test file(s), Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -3789,7 +3969,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-27' not mentioned in test file(s), Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -3861,7 +4041,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-14' not mentioned in test file(s), Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -4692,13 +4872,193 @@
         "reason": "Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Requirement 'TRACE-25' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-26' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-1' not mentioned in test file(s), Requirement 'VERIFY-2' not mentioned in test file(s), Requirement 'VERIFY-3' not mentioned in test file(s), Requirement 'VERIFY-4' not mentioned in test file(s), Requirement 'VERIFY-5' not mentioned in test file(s), Requirement 'VERIFY-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-7' not mentioned in test file(s), Requirement 'VERIFY-8' not mentioned in test file(s), Requirement 'REVIEW-1216' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'LINT-403' not mentioned in test file(s), Requirement 'IMPACT-705' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'ROLE-2' not mentioned in test file(s), Requirement 'ROLE-3' not mentioned in test file(s), Requirement 'ROLE-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -4707,7 +5067,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-13"
+        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13"
       }
     ]
   },
@@ -4727,7 +5087,7 @@
       },
       {
         "contract": "speckeeper.design-item@1.0.0",
-        "file": "ssot/instances/design-item.yaml[210]",
+        "file": "ssot/instances/design-item.yaml[227]",
         "instance": "COMMON-9001",
         "kind": "schema",
         "keyword": "required",
@@ -4907,7 +5267,7 @@
         "kind": "relation",
         "severity": "error",
         "relation": "designItems",
-        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[210] violates its Schema"
+        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[227] violates its Schema"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -6311,7 +6671,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Requirement 'TYPE-10' not mentioned in test file(s), Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -6329,7 +6689,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-27' not mentioned in test file(s), Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -6401,7 +6761,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-14' not mentioned in test file(s), Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -7230,6 +7590,186 @@
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
         "reason": "Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Requirement 'TRACE-25' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-26' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-1' not mentioned in test file(s), Requirement 'VERIFY-2' not mentioned in test file(s), Requirement 'VERIFY-3' not mentioned in test file(s), Requirement 'VERIFY-4' not mentioned in test file(s), Requirement 'VERIFY-5' not mentioned in test file(s), Requirement 'VERIFY-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-7' not mentioned in test file(s), Requirement 'VERIFY-8' not mentioned in test file(s), Requirement 'REVIEW-1216' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'LINT-403' not mentioned in test file(s), Requirement 'IMPACT-705' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'ROLE-2' not mentioned in test file(s), Requirement 'ROLE-3' not mentioned in test file(s), Requirement 'ROLE-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       }
     ]
   },
@@ -8855,7 +9395,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Requirement 'TYPE-10' not mentioned in test file(s), Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -8873,7 +9413,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-27' not mentioned in test file(s), Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -8945,7 +9485,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-14' not mentioned in test file(s), Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -9777,7 +10317,7 @@
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
-        "instance": "TEST-X",
+        "instance": "TEST-138",
         "file": "ssot/instances/test-ref.yaml[100]",
         "kind": "invariant",
         "severity": "info",
@@ -9786,8 +10326,188 @@
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
-        "instance": "TEST-X",
+        "instance": "TEST-138",
         "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-26' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-1' not mentioned in test file(s), Requirement 'VERIFY-2' not mentioned in test file(s), Requirement 'VERIFY-3' not mentioned in test file(s), Requirement 'VERIFY-4' not mentioned in test file(s), Requirement 'VERIFY-5' not mentioned in test file(s), Requirement 'VERIFY-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-7' not mentioned in test file(s), Requirement 'VERIFY-8' not mentioned in test file(s), Requirement 'REVIEW-1216' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'LINT-403' not mentioned in test file(s), Requirement 'IMPACT-705' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'ROLE-2' not mentioned in test file(s), Requirement 'ROLE-3' not mentioned in test file(s), Requirement 'ROLE-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-X",
+        "file": "ssot/instances/test-ref.yaml[110]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-X",
+        "file": "ssot/instances/test-ref.yaml[110]",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testRefIdFormat",
@@ -9796,7 +10516,7 @@
       {
         "contract": "speckeeper.test-ref@1.0.0",
         "instance": "TEST-X",
-        "file": "ssot/instances/test-ref.yaml[100]",
+        "file": "ssot/instances/test-ref.yaml[110]",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
@@ -9809,7 +10529,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -9827,7 +10547,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-13"
+        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -11255,7 +11975,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Requirement 'TYPE-10' not mentioned in test file(s), Requirement 'TYPE-1' not mentioned in test file(s), Requirement 'TYPE-2' not mentioned in test file(s), Requirement 'TYPE-3' not mentioned in test file(s), Requirement 'TYPE-4' not mentioned in test file(s), Requirement 'TYPE-5' not mentioned in test file(s), Requirement 'TYPE-6' not mentioned in test file(s), Requirement 'TYPE-7' not mentioned in test file(s), Requirement 'TYPE-8' not mentioned in test file(s), Requirement 'TYPE-9' not mentioned in test file(s), Requirement 'TYPE-12' not mentioned in test file(s), Requirement 'COVER-12' not mentioned in test file(s), Requirement 'COVER-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -11273,7 +11993,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'TRACE-27' not mentioned in test file(s), Requirement 'TRACE-1' not mentioned in test file(s), Requirement 'TRACE-2' not mentioned in test file(s), Requirement 'TRACE-4' not mentioned in test file(s), Requirement 'TRACE-5' not mentioned in test file(s), Requirement 'TRACE-6' not mentioned in test file(s), Requirement 'TRACE-8' not mentioned in test file(s), Requirement 'TRACE-9' not mentioned in test file(s), Requirement 'TRACE-10' not mentioned in test file(s), Requirement 'TRACE-11' not mentioned in test file(s), Requirement 'TRACE-12' not mentioned in test file(s), Requirement 'TRACE-13' not mentioned in test file(s), Requirement 'TRACE-14' not mentioned in test file(s), Requirement 'TRACE-15' not mentioned in test file(s), Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-21' not mentioned in test file(s), Requirement 'TRACE-23' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -11345,7 +12065,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-14' not mentioned in test file(s), Requirement 'VALUE-1' not mentioned in test file(s), Requirement 'VALUE-2' not mentioned in test file(s), Requirement 'DOCS-3' not mentioned in test file(s), Requirement 'DOCS-4' not mentioned in test file(s), Requirement 'DOCS-5' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -12176,13 +12896,193 @@
         "reason": "Requirement 'TRACE-16' not mentioned in test file(s), Requirement 'TRACE-20' not mentioned in test file(s), Requirement 'TRACE-25' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-138",
+        "file": "ssot/instances/test-ref.yaml[100]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TYPE-10' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-139",
+        "file": "ssot/instances/test-ref.yaml[101]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VALUE-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-140",
+        "file": "ssot/instances/test-ref.yaml[102]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-26' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-141",
+        "file": "ssot/instances/test-ref.yaml[103]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-142",
+        "file": "ssot/instances/test-ref.yaml[104]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-1' not mentioned in test file(s), Requirement 'VERIFY-2' not mentioned in test file(s), Requirement 'VERIFY-3' not mentioned in test file(s), Requirement 'VERIFY-4' not mentioned in test file(s), Requirement 'VERIFY-5' not mentioned in test file(s), Requirement 'VERIFY-6' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-143",
+        "file": "ssot/instances/test-ref.yaml[105]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-28' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-144",
+        "file": "ssot/instances/test-ref.yaml[106]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-7' not mentioned in test file(s), Requirement 'VERIFY-8' not mentioned in test file(s), Requirement 'REVIEW-1216' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-145",
+        "file": "ssot/instances/test-ref.yaml[107]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'LINT-403' not mentioned in test file(s), Requirement 'IMPACT-705' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-146",
+        "file": "ssot/instances/test-ref.yaml[108]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'ROLE-2' not mentioned in test file(s), Requirement 'ROLE-3' not mentioned in test file(s), Requirement 'ROLE-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-147",
+        "file": "ssot/instances/test-ref.yaml[109]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'VERIFY-9' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-003-02, FR-005-03, FR-005-04, FR-012-02, FR-016-01, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-022-02, FR-023-01, FR-026-01, TECHNICAL-001-09"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, TECHNICAL-001-09"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -12191,7 +13091,7 @@
         "kind": "invariant",
         "severity": "error",
         "behavior": "coverageAboveThreshold",
-        "reason": "coverage below the threshold: container → design-item 0% (0/182)"
+        "reason": "coverage below the threshold: container → design-item 0% (0/199)"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -12200,7 +13100,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, FINGERPRINT-1, FINGERPRINT-2, FINGERPRINT-3, FINGERPRINT-4, FINGERPRINT-5, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-14, COVER-15, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, CHECK-609, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, IMPACT-706, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, SSOT-1302, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TRACE-24, TRACE-25, TYPE-12, COMMON-114, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-9, DOCS-10, DOCS-11, DOCS-12, DOCS-13"
+        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, FINGERPRINT-1, FINGERPRINT-2, FINGERPRINT-3, FINGERPRINT-4, FINGERPRINT-5, FINGERPRINT-6, VERIFY-1, VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-5, VERIFY-6, VERIFY-7, VERIFY-8, VERIFY-9, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-14, COVER-15, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, ROLE-2, ROLE-3, ROLE-4, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, CHECK-609, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, IMPACT-706, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, SSOT-1302, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TRACE-24, TRACE-25, TRACE-26, TRACE-28, TRACE-27, TYPE-12, COMMON-114, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-14, DOCS-9, DOCS-10, DOCS-11, DOCS-12, DOCS-13"
       }
     ]
   },
@@ -12209,8 +13109,8 @@
     "files": {
       "ssot/generated/usecase-phase-workflow.md": "sha256:a76f84b14f2a9ef4a137255cd653b396b9fa611859c3ff2141bc7be982e997cc (17 lines)",
       "ssot/generated/term-spec-terms.md": "sha256:9aee94e7dfb072b37c1e4f73b96e04d9ad67db54e673ce3f9af55290dc4c928d (11 lines)",
-      "ssot/generated/requirement-spec-chapter.md": "sha256:33c2b438375ae7814f70d541adbd6dcd9199694b586ce538f1fc5ecc877d42ca (992 lines)",
-      "ssot/generated/requirement-nfr-chapter.md": "sha256:5ed5ddca9a2ee46c6956700abf811f355ce49fd0dcf252e159c54d27970a71fa (115 lines)",
+      "ssot/generated/requirement-spec-chapter.md": "sha256:219c23986252a7774e9216a1475877ed26969c0d0e5cd4d3212f685387b51534 (949 lines)",
+      "ssot/generated/requirement-nfr-chapter.md": "sha256:c893313112ba62612403bce604f1ace94fa4afba1dd404c304f868d863011941 (117 lines)",
       "ssot/generated/cli-command-ci-list.md": "sha256:fae2be952005b9e2a65138977ebda2f87232f8fe3980555b93069a7b4f8d0371 (6 lines)",
       "ssot/generated/artifact-table.md": "sha256:a4c80fb535c42bdca0982371d85860bb3fdf828c2b22b04c77ae3cd2d1ada33c (7 lines)",
       "ssot/generated/artifact-directory-tree.md": "sha256:291e85de6574c2499a7878bf3c31202e7793f740a66438fb0cebd8f804ed8944 (30 lines)",
@@ -12220,15 +13120,15 @@
       "docs/design/arch-actors.md": "sha256:766cfe10599235087a756c59f03cf877f1c3ce0563f31b8c727cba64ffc6506b (43 lines)",
       "docs/design/artifacts.md": "sha256:f15e406ccfe0ef62a68b932f80c78f5063f6f00193847f963d16107915927de0 (70 lines)",
       "docs/design/cli-commands.md": "sha256:d19b1ef89319a73f42bd80367d681b83eb7cf9b4a1830792785bb60f70d782a0 (897 lines)",
-      "docs/design/design-items.md": "sha256:f68743c3e64db2b1e6c4e0ebd91c12515199b8536b8cba82fa7b62f06a8afe3a (3161 lines)",
+      "docs/design/design-items.md": "sha256:dbc66d8f4f73675c1f42f2e07adc045e852555210b9895072493e894134f4b13 (3434 lines)",
       "docs/design/containers.md": "sha256:aef6757e6e2a790cb9bdbde1bb7e578f544f1fbaae8329ed37d568a3309ec770 (107 lines)",
       "docs/design/entities.md": "sha256:bc93c58ce36bbd698c1466a43a0424b5b8e20bbdbc0c13fa10f1f205b75287c9 (162 lines)",
       "docs/design/external-systems.md": "sha256:2a4b2c28af092ce5f0c29e258b4e4d7b4e8d6ad7f17bdafd00737c4056f8f3aa (43 lines)",
       "docs/design/glossary.md": "sha256:30e8b207913753b7872d4a7ee53fa45c30a5b7c2a697a0c4c53b92fb889d0c4a (242 lines)",
-      "docs/design/test-refs.md": "sha256:981acd4c5990604af57c5d22fa2eaa82f57c6e5a99c93e4a3cc9a2a1effbb96c (2615 lines)",
+      "docs/design/test-refs.md": "sha256:5d76e8e99ebbdd067900b33e020ab69af0fbc2b102c3ffe447b4c65877bb64e2 (2871 lines)",
       "docs/design/usecases.md": "sha256:13f15c5c452a6d77793564a4ef9bc3c2e3f3a69b774aaba5b14eb5be474b921b (155 lines)",
       "docs/directory-entries.md": "sha256:8afe2d32675cfdaea814c4d30226ead61b7259840f502c82883cc77efd3f6aff (26 lines)",
-      "specs/index.json": "sha256:7b417438200d72e7224e39a95a64b5815c75de7592995ac381068855917c150d (4471 lines)",
+      "specs/index.json": "sha256:b2ace4c29dfbbf2c958e3faa75fc666b5e8291b06dfec90c63d2c8715ee93c1e (4804 lines)",
       "specs/schemas/entities/E-001.json": "sha256:5695b57c12e957d2ad37e90d9ad762d4b73ed3a4d1f26f167218971504a0b304 (52 lines)",
       "specs/schemas/entities/E-010.json": "sha256:77f1e4f9c3606c476c0777bda6b41ae77eb1a396af6202ab6926e9d03173c28b (50 lines)",
       "specs/schemas/entities/E-011.json": "sha256:0d9679bf10986ab173b8615b735a6d20cab2350e664073e87aeea4c46175b61b (35 lines)",

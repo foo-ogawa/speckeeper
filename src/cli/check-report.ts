@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { readWorkingTree } from '../core/result-target.js';
 import type { SsotReport } from '../core/ssot-report.js';
 import type { CheckReport } from '../generated/types.js';
+import type { VerificationReport } from '../review/verification.js';
 import { VERSION } from '../utils/version.js';
 import type { CheckIssue, CheckResult } from './check.js';
 import type { SpecLocation } from './spec-files.js';
@@ -18,7 +19,7 @@ export type CoverageReport = NonNullable<CheckReport['coverage']>;
 /** `definition` gives the places where a spec is written, for an issue that names no place itself */
 // @implements CHECK-609
 export function checkReport(
-  run: { type: string; success: boolean; results: CheckResult[]; coverage?: CoverageReport; ssot?: SsotReport },
+  run: { type: string; success: boolean; results: CheckResult[]; coverage?: CoverageReport; ssot?: SsotReport; verification?: VerificationReport },
   rootDir: string,
   definition: (specId: string | undefined) => SpecLocation[],
 ): CheckReport {
@@ -31,7 +32,7 @@ export function checkReport(
   );
   const { head, changes } = readWorkingTree(rootDir, []);
   const count = (severity: CheckIssue['severity']): number => issues.filter((issue) => issue.severity === severity).length;
-  const { type, success, coverage, ssot } = run;
+  const { type, success, coverage, ssot, verification } = run;
   return {
     tool: { name: 'speckeeper', version: VERSION },
     commit: head ?? null,
@@ -43,6 +44,7 @@ export function checkReport(
     issues,
     ...(coverage === undefined ? {} : { coverage }),
     ...(ssot === undefined ? {} : { ssot }),
+    ...(verification === undefined ? {} : { verification: { level: verification.level, unsigned: verification.unsigned, requirements: verification.requirements, removed: verification.removed, readFirst: verification.readFirst, unseen: verification.unseen } }),
   };
 }
 

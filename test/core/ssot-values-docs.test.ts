@@ -106,7 +106,7 @@ const SOURCES: Record<string, string> = {
 
 const FRAGMENTS = [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }];
 
-// @verifies VALUE-1-01, VALUE-2-01, DOCS-3-01, DOCS-4-01, DOCS-5-01, DOCS-8-01, TRACE-20-01, FR-005-05
+// @verifies VALUE-1-01, VALUE-2-01, DOCS-3-01, DOCS-4-01, DOCS-5-01, DOCS-8-01, DOCS-14-01, TRACE-20-01, FR-005-03, FR-005-05
 describe('check: values, documents and use cases of the SSOT', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -282,6 +282,62 @@ describe('check: values, documents and use cases of the SSOT', { timeout: 180_00
       expect(text).toContain('The line is outside the embedoc marker blocks (docs/a.md:9): Written by hand.');
       expect(text).toContain('Documents: 1 (lines outside the marker blocks 1)');
       expect(process.exitCode).toBe(1);
+    });
+
+    describe('the text of a ssot_text block beside the one of the SSOT', () => {
+      const document = (block: string) => {
+        project({ docs: ['docs/**/*.md'] });
+        write('docs/a.md', `# Orders\n\n${block}\n`);
+      };
+      const errors = async () => {
+        output.length = 0;
+        process.exitCode = undefined;
+        const lines = (await check()).split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim());
+        expect(process.exitCode).toBe(lines.length > 0 ? 1 : undefined);
+        return lines;
+      };
+      const TEXT = 'The query returns at most the limit.';
+      const STALE = '✗ [DS-1] DOCUMENT-005 The text of the ssot_text block is not the one of the SSOT (docs/a.md:3): run embedoc build';
+
+      it.each([
+        ['another text', `<!--@embedoc:ssot_text id="DS-1"-->\nThe query returns all.\n<!--@embedoc:end-->`],
+        ['a text that was added to', `<!--@embedoc:ssot_text id="DS-1"-->\n${TEXT}\nAnd more.\n<!--@embedoc:end-->`],
+        ['no text, as before the first build', '<!--@embedoc:ssot_text id="DS-1"-->\n<!--@embedoc:end-->'],
+        ['an empty line at its end', `<!--@embedoc:ssot_text id="DS-1"-->\n${TEXT}\n\n<!--@embedoc:end-->`],
+        ['the text of another field', `<!--@embedoc:ssot_text id="DS-1" field="title"-->\n${TEXT}\n<!--@embedoc:end-->`],
+      ])('fails for a block with %s, with the document and the ID (before the change, the check did not see it)', async (_, block) => {
+        document(block);
+        expect(await errors()).toEqual([STALE]);
+      });
+
+      it.each([
+        ['by its default field', `<!--@embedoc:ssot_text id="DS-1"-->\n${TEXT}\n<!--@embedoc:end-->`],
+        ['by a field', '<!--@embedoc:ssot_text id="DS-1" field="title"-->\nDS-1\n<!--@embedoc:end-->'],
+        ['with the root of the SSOT', `<!--@embedoc:ssot_text id="DS-1" root="."-->\n${TEXT}\n<!--@embedoc:end-->`],
+        ['on one line', `## <!--@embedoc:ssot_text id="DS-1" field="title"-->DS-1<!--@embedoc:end-->`],
+        ['with an indented end marker', `<!--@embedoc:ssot_text id="DS-1"-->\n${TEXT}\n  <!--@embedoc:end-->`],
+        ['with CRLF line ends', `<!--@embedoc:ssot_text id="DS-1"-->\r\n${TEXT}\r\n<!--@embedoc:end-->`],
+        ['of the SSOT of another root', '<!--@embedoc:ssot_text id="X-1" root="other"-->\nAnything.\n<!--@embedoc:end-->'],
+        ['whose ID the front matter gives', '<!--@embedoc:ssot_text id="${item}"-->\nAnything.\n<!--@embedoc:end-->'],
+        ['of another embed', '<!--@embedoc:test_example file="test/a.test.ts" region="x"-->\nAnything.\n<!--@embedoc:end-->'],
+      ])('passes a block with the text of the SSOT %s', async (_, block) => {
+        document(block);
+        expect(await errors()).toEqual([]);
+      });
+
+      it('fails for an ID and for a field that the SSOT does not have', async () => {
+        document('<!--@embedoc:ssot_text id="DS-404"-->\nGone.\n<!--@embedoc:end-->\n\n<!--@embedoc:ssot_text id="DS-1" field="note"-->\nGone.\n<!--@embedoc:end-->');
+        expect(await errors()).toEqual([
+          '✗ [DS-404] DOCUMENT-006 The ssot_text block names what the SSOT does not have (docs/a.md:3): no Instance has the ID DS-404',
+          '✗ [DS-1] DOCUMENT-006 The ssot_text block names what the SSOT does not have (docs/a.md:7): the field note of DS-1 is missing',
+        ]);
+      });
+
+      it('compares nothing without the field docs', async () => {
+        project({});
+        write('docs/a.md', '<!--@embedoc:ssot_text id="DS-1"-->\nOld.\n<!--@embedoc:end-->\n');
+        expect(await errors()).toEqual([]);
+      });
     });
 
     it('does not count an implementation mark (<!-- @implements <ID> -->) as text, the same line that the coverage of doc reads', async () => {

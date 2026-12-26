@@ -1,5 +1,60 @@
 # 変更履歴
 
+## Unreleased
+
+### 今までの使い方に掛かる変化
+
+設定に `ssot` を書いた project:
+
+- `ssot` の検査の失敗の行で、項目の ID の後に、失敗の種類を表す code が入ります（`✗ [FR-001] REQUIREMENT-001 …`）。文・重大度・終了コードは変わりません。行の全体を文字列で照らしている場合は、code の分を直してください。
+- `ssot.docs` に書いた文書で、`ssot_text` の印の中の文が SSOT の今の文と違うと、`check` が失敗になります（`DOCUMENT-005`）。0.22.0 では成功していた project も、文書が古いと失敗します。`npx embedoc build` で直ります。
+- `ssot.docs` に書いた文書で、`ssot_text` の印が、存在しない項目か欄を指すと、`check` が失敗になります（`DOCUMENT-006`）。
+- `ssot.requireUsecase: true` は、ユースケースを指さない要件でも、`derived: true` と理由（`derivedRationale`）が在れば失敗にしません。理由の無い `derived` の要件は、今までどおり失敗になります。
+- `check` の要約に行が増えます。根拠（`basis`）の欄が無い要件と `none` だけの要件の件数、関係を決めていない要件の組の件数、`requireUsecase` では `derived` の要件の一覧です。
+
+すべての project:
+
+- `review.dir` に絶対 path を書くと、そのフォルダに記録を書きます。前の版は、project の下の path として扱っていました。
+- `lint` と `impact` の `--format json` では、project の設定やモデルのコードが標準出力に書く文を、標準エラーに出します。標準出力は JSON だけになります。
+
+### 新しい機能
+
+- `check --format json` で、`check` の結果を 1 つの JSON で出します。失敗の code と場所、要件ごとの判定（`met`・`partial`・`none`）、件数と割合を含みます。
+- `impact` に、コードの場所（`src/order/total.ts:12`）か試験の名前を渡すと、そのコードか試験が結ばれた要件を出します。`ssot.fragments` などを書いた project で使えます。
+- `ssot.results` の行に `testedCommit` を書くと、今の commit の結果だけを数えます。別の commit の結果と、commit していない変更が在る時の結果は、理由を挙げて失敗にします。
+- `ssot.results` の行に `testedArtifact` を書くと、今在る成果物（実機やイメージに入れる file）を試した結果だけを数えます。
+- `ssot.coverage` に `evidence: error` を書くと、試験以外で確かめる受け入れ条件に記録が無い時、失敗になります。書かない時は、今までどおり数えるだけです。
+- 受け入れ条件に `verificationMethods` を書くと、確かめ方を複数にできます。`all` は全部を、`any` はどれか 1 つを求めます。
+- 要件に `acceptsInput: true` を書くと、正常でない入力の受け入れ条件（`kind: robust`）を 1 件以上求めます。
+- 要件・設計・細かい決めに `excludesTargets` を書くと、同時に成り立たない 2 件が両方とも有効な時、失敗になります。
+- 要件の `relationFindings` に、ほかの要件と読み比べた結果を書けます。解消（`resolution`）を書いていない矛盾は失敗になります。
+- 要約に、同じコード・同じ値の対象・同じ用語を持つのに、関係を決めていない要件の組の件数を出します。関係を書くか、関係が無いと書くと消えます。失敗にはしません。`check --verbose` で、コードと値の組の一覧が出ます。
+- `ssot.values: true` の project で、`values` の行に `inCode: true` を書くと、項目を実装するコードに同じ値の定数が在るかを照らします。無い時は失敗になります。
+- `ssot.files` の行に Contract か schema の file の path をそのまま書くと、`items` の設計の実装に数えます。
+- `ssot.verification` に段の名前を書くと、`check` が、要件ごとの検証の記録と、今の要件・設計・コード・試験を比べます。記録の無い要件と、記録の後に変わった要件は、どの段でも失敗になります。
+  - `recorded` は、署名を求めません。署名の無い記録の件数を、要約の最初の行に出します。
+  - `signed` は作った人の署名を、`audited` は別の鍵の監査の署名も求めます（`VERIFY-004`・`VERIFY-006`）。
+  - **署名を照らす機能は、まだ在りません。** どの記録も未署名と数えるので、`signed` と `audited` は、今は必ず失敗になります。今使えるのは `recorded` だけです。
+  - 記録は、`review --emit <dir>` が書く file を読んで答えを書き、`review ingest <dir>` で作ります。
+  - 要件の変更・受け入れ条件の削除・要件の削除は、理由と、コードと試験のほかの根拠を答えに書くまで失敗になります（`CHANGE-001`・`CHANGE-002`）。
+  - この設定を書いた project では、`review` の検査の ID に `verification` を使えません。
+- 役割と、1 人が兼ねてはいけない役割の組を書く標準の型 `speckeeper.role` を加えました。
+  - `check` は、署名する役割（`signsAs`）の署名が欠けた検証の記録（`SIGNER-002`）と、記録を読む設定が無い場合（`SIGNER-003`）を失敗にします。
+  - `ssot.verification` が `recorded` の project では、役割を署名と照らしません。
+  - 署名を照らす機能が入るまで、記録に書かれた署名は数えません。1 つの鍵が兼ねてはいけない 2 つの役割で署名した記録（`SIGNER-001`）は、その機能が入った後に失敗になります。
+  - 役割を書いていない project の動きは変わりません。
+
+### 修正
+
+- `speckeeper scaffold` が、入力の仕様書（`docs/scaffold-mermaid-spec.md`）のとおりに動くようになりました。既に作った file には触れません。`--force` で作り直すと、次の点が替わります。
+  - subgraph の題の語から水準を決め、題に当たる語が無い時は ID の語から決めます。前の版で L0 になっていた `L1[Layer one]` や `S [Requirements]` は、L1 になります。
+  - 2 語以上の class のモデルの名前が PascalCase になります（`systemRequirement` は `Systemrequirement` から `SystemRequirement`）。型・class・変数の名前も同じです。file の名前は変わりません。
+  - 種別の class の無い node のモデルの名前も、同じ規則になります（`MyNode` は `Mynode` から `MyNode`）。
+  - 二重引用符で囲んだ題を、引用符を除いて読みます。`]` を含む題も書けます。
+  - 引用符の無い題の中に `]` が在ると、警告を出します。
+- `sources` の `paths` が folder にも当たる時（`test/*` など）に、`check` が失敗しなくなりました。folder を除いて読みます。
+- `review --emit` が、書き出す対象が無く、出力先の folder も無い時に、失敗しなくなりました。
+
 ## 0.22.0
 
 ### 今までの使い方に掛かる変化

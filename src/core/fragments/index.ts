@@ -3,8 +3,9 @@
  * `@implements` and `@verifies`, and the mark of a generated file.
  */
 import { basename, extname } from 'node:path';
+import { normalizeLineEndings } from '../../utils/canonical.js';
 import { SPEC_ID_SOURCE } from '../spec-id.js';
-import type { Fragment, FragmentLanguage, FragmentScanner, LeadingComment } from './types.js';
+import type { Fragment, FragmentLanguage, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 import type { SourceComment } from './common.js';
 import { loadTypeScript, tsExtensions, tsScanner } from './ts.js';
 import { goScanner } from './go.js';
@@ -15,7 +16,7 @@ import { phpScanner } from './php.js';
 import { swiftScanner } from './swift.js';
 import { cScanner } from './c.js';
 
-export type { Fragment, FragmentLanguage, FragmentScanner, LeadingComment } from './types.js';
+export type { Fragment, FragmentLanguage, FragmentScanner, ImportedName, LeadingComment } from './types.js';
 export { UnreadableSyntaxError } from './types.js';
 export { wholeFileFingerprint } from './common.js';
 
@@ -200,7 +201,7 @@ export interface InvalidAnnotation {
   fragment: string;
 }
 
-// @implements TRACE-3, TRACE-4, TRACE-7, FINGERPRINT-2
+// @implements TRACE-3, TRACE-4, TRACE-7, FINGERPRINT-2, FINGERPRINT-6
 export interface FileFragments {
   path: string;
   language: FragmentLanguage;
@@ -211,6 +212,8 @@ export interface FileFragments {
   invalidAnnotations: InvalidAnnotation[];
   /** The fingerprint of what the file holds besides its declarations and tests: of a test file without a test, which is one test */
   fileFingerprint: () => string;
+  /** The number of the places of its code that are in no fragment and in no `imports` of one: the values of the fragments do not tell a change there */
+  unseen: () => number;
 }
 
 /**
@@ -218,7 +221,7 @@ export interface FileFragments {
  * whose lists hold words that are no ID. Undefined when the language of the file is not known (`detectLanguage`). The scanner of the
  * language has to be prepared (`prepareFragmentScanners`). Throws `UnreadableSyntaxError` for a file whose syntax the scanner cannot read.
  */
-// @implements TRACE-3, TRACE-4, TRACE-7, FINGERPRINT-2
+// @implements TRACE-3, TRACE-4, TRACE-7, FINGERPRINT-2, FINGERPRINT-6
 export function scanFile(path: string, content: string, options: { test: boolean }): FileFragments | undefined {
   const language = detectLanguage(path, content);
   if (!language) return undefined;
@@ -226,12 +229,13 @@ export function scanFile(path: string, content: string, options: { test: boolean
   const verifies = (comments: readonly LeadingComment[]): boolean =>
     comments.some((comment) => comment.style === 'line' && annotationsIn(comment).some(([tag]) => tag === 'verifies'));
   const comments: SourceComment[] = [];
-  let fileFingerprint!: () => string;
-  const file = (fingerprint: () => string): void => void (fileFingerprint = fingerprint);
+  let of!: Pick<FileFragments, 'fileFingerprint' | 'unseen'>;
+  const file: ScanOptions['file'] = (fileFingerprint, unseen) => void (of = { fileFingerprint, unseen });
   const scanOptions = { test: options.test, path, verifies, file, ...(options.test ? { comments } : {}) };
   const misplacedAnnotations: MisplacedAnnotation[] = [];
   const invalidAnnotations: InvalidAnnotation[] = [];
-  const fragments = fragmentScanners[language].scan(content, scanOptions).map((fragment): AnnotatedFragment => {
+  // The line endings are those of a checkout: a reader takes one form, so that they decide neither where a fragment ends nor what its value is
+  const fragments = fragmentScanners[language].scan(normalizeLineEndings(content), scanOptions).map((fragment): AnnotatedFragment => {
     const read: Annotation[] = [];
     for (const comment of fragment.leadingComments) {
       for (const annotation of annotationsIn(comment)) {
@@ -249,7 +253,7 @@ export function scanFile(path: string, content: string, options: { test: boolean
   });
   const head = fragments[0]?.line ?? Infinity;
   const headComments = comments.filter((comment) => comment.style === 'line' && !comment.trailing && comment.line < head);
-  return { path, language, fragments, headComments, misplacedAnnotations, invalidAnnotations, fileFingerprint };
+  return { path, language, fragments, headComments, misplacedAnnotations, invalidAnnotations, ...of };
 }
 
 /** The IDs that the annotations of line comments name, each once, and the languages that `verifies(<language>)` names for an ID */

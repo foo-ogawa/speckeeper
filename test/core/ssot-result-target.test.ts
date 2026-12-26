@@ -19,7 +19,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { stringify } from 'yaml';
 import { checkCommand } from '../../src/cli/check.js';
@@ -164,6 +164,65 @@ describe('check: what the test results are of', { timeout: 60_000 }, () => {
       write('build/results.commit', commit());
       git('mv', 'unit.txt', 'b.txt');
       expect((await errors())[0]).toContain('(b.txt)');
+    });
+
+    describe('whatever the settings of git are', () => {
+      /** The project with a submodule `sub`, whose changes the settings hide */
+      const withSubmodule = () => {
+        project(COMMIT);
+        const origin = join(root, '..', `${basename(root)}-sub`);
+        const inOrigin = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: origin, stdio: 'ignore' });
+        mkdirSync(origin);
+        try {
+          inOrigin('init', '-q');
+          for (const text of ['one', 'two']) {
+            writeFileSync(join(origin, 'a.txt'), text);
+            inOrigin('add', '-A');
+            inOrigin('commit', '-q', '-m', text);
+          }
+          git('-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', origin, 'sub');
+        } finally {
+          rmSync(origin, { recursive: true, force: true });
+        }
+        git('config', '-f', '.gitmodules', 'submodule.sub.ignore', 'all');
+        git('config', 'diff.ignoreSubmodules', 'all');
+        write('build/results.commit', commit());
+      };
+
+      it.each([
+        ['a changed file in it', () => write('sub/a.txt', 'three')],
+        ['a new file in it', () => write('sub/new.txt', 'new')],
+        ['another commit of it', () => execFileSync('git', ['checkout', '-q', 'HEAD~1'], { cwd: join(directory, 'sub'), stdio: 'ignore' })],
+      ])('finds a change of a submodule that the settings ignore: %s', async (_, change) => {
+        withSubmodule();
+        expect(await errors()).toEqual([]);
+        change();
+        expect((await errors())[0]).toMatch(/^✗ RESULT-010 .*\(sub\)/);
+      });
+
+      it('finds a new file with status.showUntrackedFiles=no', async () => {
+        write_head();
+        git('config', 'status.showUntrackedFiles', 'no');
+        write('new.txt', 'x');
+        expect((await errors())[0]).toContain('(new.txt)');
+      });
+
+      it('finds a change that a monitor of the files does not tell', async () => {
+        write_head();
+        writeFileSync(join(directory, '.git', 'monitor'), "#!/bin/sh\nprintf 'token\\0'\n", { mode: 0o755 });
+        git('config', 'core.fsmonitor', '.git/monitor');
+        git('config', 'core.fsmonitorHookVersion', '2');
+        git('update-index', '--fsmonitor');
+        git('status');
+        write('src/a.ts', '// @implements DS-1\nexport const A = 22;\n');
+        // the monitor hides the change from git itself
+        expect(git('status', '--porcelain')).toBe('');
+        expect((await errors())[0]).toContain('(src/a.ts)');
+      });
+
+      function write_head(): void {
+        write('build/results.commit', project(COMMIT));
+      }
     });
 
     it('lists the first of many changes, and the number of the others', async () => {

@@ -8,7 +8,7 @@
 import { extname } from 'node:path';
 import type * as TS from 'typescript';
 import {
-  CodeTokens, leadingComments, pushStatement, sourceComment, unquote, withFingerprints, type FoundFragment, type LeadingPiece, type SourceComment,
+  CodeTokens, leadingComments, pushStatement, sourceComment, unquote, withFingerprints, type FoundFragment, type FoundImport, type LeadingPiece, type SourceComment,
 } from './common.js';
 import { UnreadableSyntaxError, type Fragment, type FragmentScanner, type LeadingComment, type ScanOptions } from './types.js';
 
@@ -26,7 +26,7 @@ const API = [
   'LanguageVariant', 'ScriptKind', 'ScriptTarget', 'SyntaxKind', 'canHaveDecorators', 'createProgram', 'createScanner', 'createSourceFile', 'forEachChild', 'getLeadingCommentRanges',
   'isAwaitExpression', 'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',
   'isExportAssignment', 'isExportDeclaration', 'isExpressionStatement', 'isFunctionDeclaration', 'isGetAccessorDeclaration',
-  'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isInterfaceDeclaration', 'isMethodDeclaration',
+  'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isNamedImports', 'isInterfaceDeclaration', 'isMethodDeclaration',
   'isModuleDeclaration', 'isNamespaceExportDeclaration', 'isNumericLiteral', 'isOmittedExpression', 'isPropertyAccessExpression',
   'isSetAccessorDeclaration', 'isStringLiteral', 'isStringLiteralLike', 'isTaggedTemplateExpression', 'isTypeAliasDeclaration',
   'isVariableStatement', 'version',
@@ -184,9 +184,25 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
       if (api.isClassDeclaration(statement)) fragments.push(...methodsOf(api, file, statement, name, fragmentOf));
     }
     options.comments?.push(...commentsBefore(api, file, content, fragments[0]?.line, lineOf));
-    return withFingerprints(fragments, tokensOf(api, file, content), options);
+    return withFingerprints(fragments, tokensOf(api, file, content), options, importsOf(api, file));
   },
 };
+
+/** The imports of the file with the names that they bind, each with the module and the name there (`default`, `*`) */
+// @implements FRAG-3, FINGERPRINT-6
+function importsOf(api: TypeScript, file: TS.SourceFile): FoundImport[] {
+  return file.statements.flatMap((statement): FoundImport[] => {
+    const place = { start: statement.getStart(file), end: statement.getEnd() };
+    if (api.isImportEqualsDeclaration(statement)) return [{ ...place, names: [{ name: statement.name.text, from: statement.moduleReference.getText(file) }] }];
+    if (!api.isImportDeclaration(statement) || statement.importClause === undefined) return [];
+    const { name, namedBindings } = statement.importClause;
+    const of = (local: TS.Identifier, imported: string) => ({ name: local.text, from: `${statement.moduleSpecifier.getText(file).slice(1, -1)} ${imported}` });
+    const named = namedBindings === undefined ? [] : api.isNamedImports(namedBindings)
+      ? namedBindings.elements.map((element) => of(element.name, (element.propertyName ?? element.name).text))
+      : [of(namedBindings.name, '*')];
+    return [{ ...place, names: [...(name === undefined ? [] : [of(name, 'default')]), ...named] }];
+  });
+}
 
 /** The statements and the members that a line break may end in place of a `;` */
 // @implements FRAG-3, FINGERPRINT-1
@@ -217,6 +233,8 @@ function tokensOf(api: TypeScript, file: TS.SourceFile, content: string): () => 
   const literalKinds = kindsOf(LITERALS);
   const literals: { pos: number; end: number }[] = [];
   const ends = new Set<number>();
+  /** The `,` that end a member of a type, as a `;` does */
+  const commas = new Set<number>();
   const visit = (node: TS.Node): void => {
     const { kind, end } = node;
     // the text of JSX begins right after the token before it
@@ -227,17 +245,21 @@ function tokensOf(api: TypeScript, file: TS.SourceFile, content: string): () => 
       const { initializer } = node as TS.JsxAttribute;
       if (initializer !== undefined && api.isStringLiteral(initializer)) literals.push({ pos: initializer.getStart(file), end });
     }
-    if (endedByLineBreak.has(kind) && (node as TS.FunctionDeclaration).body === undefined && !';,'.includes(content[end - 1]!)) ends.add(end);
+    if (endedByLineBreak.has(kind) && (node as TS.FunctionDeclaration).body === undefined) {
+      if (content[end - 1] === ',') commas.add(end);
+      else if (content[end - 1] !== ';') ends.add(end);
+    }
     api.forEachChild(node, visit);
   };
   visit(file);
   // The tree is not kept: the scanner reads with the places of the literals and of the ends alone
-  return () => readTokens(api, content, literals, ends);
+  return () => readTokens(api, content, literals, ends, commas);
 }
 
 // @implements FRAG-3, FINGERPRINT-1
-function readTokens(api: TypeScript, content: string, literals: readonly { pos: number; end: number }[], ends: ReadonlySet<number>): CodeTokens {
-  const code = new CodeTokens(content);
+function readTokens(api: TypeScript, content: string, literals: readonly { pos: number; end: number }[], ends: ReadonlySet<number>, commas: ReadonlySet<number>): CodeTokens {
+  // the last statement of a block, and the last member of a type, need no end
+  const code = new CodeTokens(content, undefined, ['}']);
   const { EndOfFileToken, SemicolonToken } = api.SyntaxKind;
   const scanner = api.createScanner(api.ScriptTarget.Latest, true, api.LanguageVariant.Standard, content);
   let end = 0;
@@ -253,7 +275,7 @@ function readTokens(api: TypeScript, content: string, literals: readonly { pos: 
     } else {
       if (kind === EndOfFileToken) return code;
       end = scanner.getTextPos();
-      if (kind === SemicolonToken) code.mark();
+      if (kind === SemicolonToken || commas.has(end)) code.mark();
       else code.add(scanner.getTokenPos(), end);
     }
     if (ends.has(end)) code.mark();

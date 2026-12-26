@@ -27,7 +27,9 @@ Avoid OS dependencies and work on Linux/macOS
 
 **PORTABILITY-004: path の pattern を、1 つの規則で file に展開する**
 
-設定・spec・呼び出し元の path の pattern（`*`・`?`・`[…]`・`**`・`{a,b}`）を、1 つの規則で file と folder に展開し、`/` 区切りの path を並べて返す。`.` で始まる名前は、pattern がその名前で `.` から始まる時だけ当たる。大文字と小文字は macOS と Windows で区別しない。拡張の glob（`@(…)` など）・`{1..3}`・`\` の escape は、文字のまま比べずに誤りにする。
+設定・spec・呼び出し元の path の pattern（`*`・`?`・`[…]`・`**`・`{a,b}`）を、1 つの規則で file と folder に展開し、`/` 区切りの path を並べて返す。中身を読む呼び出し（sources の paths、ssot の results、試験の file の検索）では、当たった folder を除く。file が 1 つも残らない pattern は、file の無い pattern として扱う。`.` で始まる名前は、pattern がその名前で `.` から始まる時だけ当たる。大文字と小文字は macOS と Windows で区別しない。拡張の glob（`@(…)` など）・`{1..3}`・`\` の escape は、文字のまま比べずに誤りにする。
+
+- test/cli/check-sources.test.ts の「a pattern of sources that also names folders」で、file と folder の両方に当たる pattern が folder を除いて成功し、folder だけに当たる pattern が失敗になる。
 
 ### 9.3 Modifiability (Extensibility)
 

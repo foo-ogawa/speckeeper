@@ -165,7 +165,7 @@ const inventory = (change: Partial<typeof INVENTORY> & Record<string, unknown> =
 
 // @verifies TRACE-1-01, TRACE-2-01, TRACE-4-01, TRACE-5-01, TRACE-6-01, TRACE-8-01, TRACE-9-01, TRACE-9-02, TRACE-10-01, TRACE-11-01
 // @verifies TRACE-11-02, TRACE-12-01, TRACE-13-01, TRACE-14-01, TRACE-15-01, TRACE-15-02, TRACE-16-01, TRACE-18-01, TRACE-18-02
-// @verifies FRAG-3-04, TRACE-9-03, TRACE-10-02, TRACE-19-01, TRACE-21-01, TRACE-23-01, FR-001-01, FR-001-02, FR-007-01, FR-008-01, FR-011-01, FR-011-02, FR-012-01, FR-017-01
+// @verifies FRAG-3-04, TRACE-9-03, TRACE-10-02, TRACE-19-01, TRACE-21-01, TRACE-23-01, TRACE-27-01, FR-001-01, FR-001-02, FR-007-01, FR-008-01, FR-011-01, FR-011-02, FR-012-01, FR-017-01
 describe('check: the fragments of the sources and the IDs they name', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -893,6 +893,48 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
         expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (schemas/part.schema.yaml:1)');
         expect(text).toContain('The file is in no glob of fragments, files, generated, vendored, testSupport or testData (renderers/note.yaml:1)');
         expect(process.exitCode).toBe(1);
+      });
+
+      describe('a Contract as the implementation of what it promises', () => {
+        const PATH = 'contracts/note.contract.yaml';
+        const named = (files: string[], role = 'files') => {
+          project({
+            config: { contracts: ['node_modules/speckeeper/ssot/standard', 'node_modules/local', 'contracts'] },
+            ssot: inventory({ [role]: [...((INVENTORY as Record<string, unknown[]>)[role] ?? []), { files, items: ['DS-1'] }] }),
+          });
+          write(PATH, stringify(CONTRACT));
+          write('contracts/part.schema.yaml', 'type: object\n');
+        };
+
+        it('takes a Contract and a schema file that a line of files names by its path (before the change, the line selected nothing)', async () => {
+          named([PATH, 'contracts/part.schema.yaml']);
+          const text = await check();
+          expect(text).not.toContain('✗');
+          expect(text).toContain('files[1] DS-1: 2 files, 2 fragments');
+          expect(text).toContain(`${PATH}:1 <file>`);
+          expect(process.exitCode).toBeUndefined();
+        });
+
+        it('negative control: takes none by a glob, and none in another role', async () => {
+          for (const glob of ['contracts/*.yaml', 'contracts/**', 'contracts/note.contract.{yaml,yml}']) {
+            output.length = 0;
+            named([glob]);
+            const text = await check();
+            expect(text).toContain(`SOURCE-008 No tracked file matches the glob of files: ${glob}`);
+            expect(text).not.toContain(`${PATH}:1`);
+          }
+          output.length = 0;
+          named([PATH], 'vendored');
+          expect(await check()).toContain(`SOURCE-008 No tracked file matches the glob of vendored: ${PATH}`);
+        });
+
+        it('negative control: takes no Instance file, which would be its own implementation, and no ssot.config.yaml', async () => {
+          for (const path of ['design.yaml', 'ssot.config.yaml', 'speckeeper.config.yaml']) {
+            output.length = 0;
+            named([path]);
+            expect(await check()).toContain(`SOURCE-008 No tracked file matches the glob of files: ${path}`);
+          }
+        });
       });
 
       describe('an Instance file is a file of the SSOT only when a binding of instances selects it', () => {

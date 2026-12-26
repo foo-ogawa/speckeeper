@@ -10,6 +10,9 @@ authority: |
   acceptanceCriteria の 1 件の形は acceptance-criterion.schema.yaml の 1 か所で定める。
   derived は、目的（ユースケース）から来ない要求の印で、derivedRationale にその訳を書く。acceptsInput は、外からの入力を受ける要求の印で、
   正常でない入力の受け入れ条件（kind: robust）を 1 件以上求める。どちらも省け、省いた要求には掛からない（speckeeper の check が見る）。
+  excludesTargets は、同時には成り立たない要求の ID（どちらか片方に書けばよい）。両方が確認済みの時を矛盾とする（speckeeper の check が見る）。
+  relationFindings は、ほかの要求との文を読み比べた結果（矛盾か、関係なし）の記録で、1 件の形は relation-finding.schema.yaml の 1 か所で定める。
+  解消の記録の無い矛盾は、speckeeper の check の失敗になる。
   level は L1 に決まっており、binding に compose: { defaults: true } を書くと省ける。
 schema:
   required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]
@@ -23,6 +26,8 @@ schema:
     derived: { type: boolean }
     derivedRationale: { type: string }
     acceptsInput: { type: boolean }
+    relationFindings: { type: array, items: { $ref: relation-finding.schema.yaml } }
+    excludesTargets: { type: array, uniqueItems: true, items: { type: string } }
     basis: { $ref: basis.schema.yaml }
     confirmation: { type: string, enum: [unconfirmed, confirmed] }
     acceptanceCriteria: { type: array, minItems: 1, items: { $ref: acceptance-criterion.schema.yaml } }
@@ -46,6 +51,15 @@ schema:
         properties:
           label: { type: string }
           href: { type: string }
+relations:
+  relationFindings:
+    target: speckeeper.requirement
+    via: /relationFindings/*/target
+    cardinality: many
+  excludesTargets:
+    target: speckeeper.requirement
+    via: /excludesTargets
+    cardinality: many
 behaviors:
   basisHasDecision:
     kind: invariant

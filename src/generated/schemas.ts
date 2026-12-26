@@ -1240,13 +1240,16 @@ export const schemas = {
         "description": "False when the exit code is 1."
       },
       "errors": {
-        "type": "integer"
+        "type": "integer",
+        "description": "The number of issues of severity error: those that the text counts in its summary, and with --coverage one for each coverage below the threshold, which the text writes after it."
       },
       "warnings": {
-        "type": "integer"
+        "type": "integer",
+        "description": "The number of issues of severity warning, counted as errors are. With --coverage and --strict, a coverage with items that are not covered is one."
       },
       "issues": {
         "type": "array",
+        "description": "The items that a coverage does not cover are no issues of their own: coverage lists all of them.",
         "items": {
           "type": "object",
           "description": "A failure or a warning of check.",
@@ -1389,6 +1392,193 @@ export const schemas = {
           }
         }
       },
+      "verification": {
+        "type": "object",
+        "description": "The records of the verification of the requirements (projects with ssot.verification).",
+        "required": [
+          "level",
+          "unsigned",
+          "requirements",
+          "removed",
+          "readFirst",
+          "unseen"
+        ],
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "signed",
+              "audited"
+            ],
+            "description": "The level of ssot.verification. recorded asks for no signature, signed for that of the author, audited for that of an audit by another key too."
+          },
+          "unsigned": {
+            "type": "integer",
+            "description": "The number of the records, stale ones too, without a checked signature of their author. At the level recorded they are no failure."
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "state",
+                "file",
+                "changes",
+                "sides",
+                "linked"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "missing",
+                    "damaged",
+                    "stale",
+                    "unsigned",
+                    "unverified",
+                    "verified"
+                  ],
+                  "description": "missing, no record; damaged, a record changed by hand; stale, something is not what the record says; unsigned, no signature that is checked; unverified, no audit by another key than the author's, no passed test or no basis; verified, none of these."
+                },
+                "file": {
+                  "type": "string"
+                },
+                "problem": {
+                  "type": "string"
+                },
+                "changes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "change",
+                      "kind",
+                      "unit"
+                    ],
+                    "properties": {
+                      "change": {
+                        "type": "string",
+                        "enum": [
+                          "changed",
+                          "added",
+                          "removed"
+                        ]
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "commitments",
+                          "code",
+                          "tests",
+                          "heads"
+                        ]
+                      },
+                      "unit": {
+                        "type": "string"
+                      },
+                      "place": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "sides": {
+                  "type": "array",
+                  "description": "What changed since the record: the requirement itself, its design, or the code with its tests.",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "requirement",
+                      "design",
+                      "code"
+                    ]
+                  }
+                },
+                "linked": {
+                  "type": "array",
+                  "description": "The blocks and the tests tied to a promise that changed.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "removed": {
+            "type": "array",
+            "description": "The records whose requirement is not there any more. recorded is false while the reason of the removal is not recorded.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "file",
+                "recorded"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "recorded": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "readFirst": {
+            "type": "object",
+            "description": "The requirements that an audit reads first: those changed since the last audit together with their code, those changed without it, and the removed ones.",
+            "required": [
+              "withCode",
+              "alone",
+              "removed"
+            ],
+            "properties": {
+              "withCode": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "alone": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "unseen": {
+            "type": "object",
+            "description": "The code that no record tells a change of: what is outside the blocks, and the imports that no name ties to one.",
+            "required": [
+              "places",
+              "files"
+            ],
+            "properties": {
+              "places": {
+                "type": "integer"
+              },
+              "files": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
       "ssot": {
         "type": "object",
         "description": "What check counted of the SSOT Instances (projects with ssot).",
@@ -1476,7 +1666,7 @@ export const schemas = {
               },
               "implemented": {
                 "type": "object",
-                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
                 "required": [
                   "count",
                   "percent"
@@ -1499,7 +1689,7 @@ export const schemas = {
               },
               "tested": {
                 "type": "object",
-                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
                 "required": [
                   "count",
                   "percent"
@@ -1526,7 +1716,7 @@ export const schemas = {
               },
               "met": {
                 "type": "object",
-                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
                 "required": [
                   "count",
                   "percent"
@@ -1549,7 +1739,7 @@ export const schemas = {
               },
               "partial": {
                 "type": "object",
-                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
                 "required": [
                   "count",
                   "percent"
@@ -1572,7 +1762,7 @@ export const schemas = {
               },
               "none": {
                 "type": "object",
-                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
                 "required": [
                   "count",
                   "percent"

@@ -280,6 +280,8 @@ describe('rustScanner: leading comments', () => {
           { line: 3, text: 'between the attributes', style: 'line' },
         ],
         fingerprint: expect.any(Function),
+        imports: expect.any(Function),
+        tokens: expect.any(Function),
       },
     ]);
   });

@@ -247,6 +247,9 @@ implementsDesignItems:
   - TRACE-23
   - TRACE-24
   - TRACE-25
+  - TRACE-26
+  - TRACE-27
+  - TRACE-28
   - FRAG-1
   - FRAG-2
   - FRAG-3
@@ -261,6 +264,7 @@ implementsDesignItems:
   - FINGERPRINT-2
   - FINGERPRINT-4
   - FINGERPRINT-5
+  - FINGERPRINT-6
   - COVER-1
   - COVER-2
   - COVER-3
@@ -278,10 +282,13 @@ implementsDesignItems:
   - COVER-15
   - VALUE-1
   - VALUE-2
+  - VALUE-3
+  - TYPE-10
   - DOCS-3
   - DOCS-4
   - DOCS-5
   - DOCS-8
+  - DOCS-14
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -381,11 +388,24 @@ implementsDesignItems:
   - REVIEW-1207
   - REVIEW-1208
   - REVIEW-1209
+  - VERIFY-1
+  - VERIFY-2
+  - VERIFY-3
+  - VERIFY-4
+  - VERIFY-5
+  - VERIFY-6
+  - VERIFY-7
+  - VERIFY-8
+  - VERIFY-9
+  - ROLE-2
+  - ROLE-3
+  - ROLE-4
   - REVIEW-1210
   - REVIEW-1212
   - REVIEW-1213
   - REVIEW-1214
   - REVIEW-1215
+  - REVIEW-1216
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

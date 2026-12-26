@@ -60,6 +60,20 @@ export default {
       // The template of specs/index.json
       { files: ['ssot/renderers/export-spec-index.hbs'], items: ['SSOT-1302'] },
       { files: ['embedoc.config.yaml'], items: ['DOCS-1'] },
+      // The Contracts that the package ships, each for what it promises: a Contract is a file of a line only by its path
+      { files: ['ssot/standard/requirement.contract.yaml', 'ssot/standard/basis.schema.yaml'], items: ['TYPE-1'] },
+      { files: ['ssot/standard/design-item.contract.yaml'], items: ['TYPE-2', 'TYPE-3', 'TYPE-9'] },
+      { files: ['ssot/standard/decision.contract.yaml'], items: ['TYPE-3', 'TYPE-9'] },
+      { files: ['ssot/standard/trace-item.contract.yaml'], items: ['TYPE-4', 'TYPE-9', 'TYPE-11'] },
+      { files: ['ssot/standard/language.schema.yaml'], items: ['TYPE-9'] },
+      { files: ['ssot/standard/element.contract.yaml'], items: ['TYPE-5', 'TYPE-7', 'TYPE-11'] },
+      { files: ['ssot/standard/explanation.contract.yaml'], items: ['TYPE-8'] },
+      { files: ['ssot/standard/external.contract.yaml'], items: ['TYPE-11'] },
+      { files: ['ssot/standard/role.contract.yaml'], items: ['ROLE-2'] },
+      {
+        files: ['ssot/standard/requirement.contract.yaml', 'ssot/standard/acceptance-criterion.schema.yaml', 'ssot/standard/usecase.contract.yaml', 'ssot/standard/term.contract.yaml'],
+        items: ['TYPE-12'],
+      },
       // The files that are the test suite and the source, which the tests of the repository read
       { files: ['artifact-contracts.yaml'], items: ['TESTABILITY-015'] },
     ],
@@ -78,18 +92,8 @@ export default {
       // `npm run ssot:generate` (scripts/compile-contracts.mjs): every Contract of ssot.config.yaml, and by its item the checks that a Contract defines
       { files: ['ssot/behaviors/**'], items: ['SSOT-1301'] },
       { files: ['ssot/behaviors/speckeeper.design@*.js'], items: ['DOCS-12'] },
-      { files: ['ssot/behaviors/speckeeper.{functional-requirement,nonfunctional-requirement,constraint}@*.js'], items: ['TYPE-1'] },
-      { files: ['ssot/behaviors/speckeeper.design-item@*.js'], items: ['TYPE-2'] },
-      { files: ['ssot/behaviors/speckeeper.{design-item,decision,explanation}@*.js'], items: ['TYPE-4'] },
-      { files: ['ssot/behaviors/speckeeper.element@*.js'], items: ['TYPE-5', 'TYPE-7'] },
-      { files: ['ssot/behaviors/speckeeper.explanation@*.js'], items: ['TYPE-8'] },
       { files: ['ssot/behaviors/speckeeper.test-ref@*.js'], items: ['TESTABILITY-011', 'TESTABILITY-012', 'TESTABILITY-013'] },
       { files: ['ssot/behaviors/speckeeper.cli-command@*.js'], items: ['TESTABILITY-014'] },
-      // The declarations of the Contracts: the fields that each type has and the ones that it requires. The Contracts themselves are files of
-      // the SSOT, which no role of files takes
-      { files: ['ssot/behaviors/speckeeper.{design-item,decision}@*.d.ts'], items: ['TYPE-9', 'TYPE-11'] },
-      { files: ['ssot/behaviors/speckeeper.{functional-requirement,nonfunctional-requirement,constraint,usecase,term}@*.d.ts'], items: ['TYPE-11', 'TYPE-12'] },
-      { files: ['ssot/behaviors/speckeeper.explanation@*.d.ts'], items: ['TYPE-11'] },
     ],
     vendored: [
       // The runtime files that cli-contracts copies next to the program that it generates

@@ -915,7 +915,7 @@ describe('check: the coverage by language and the ties of the test results', { t
     const untested = (id: string, languages: string[]) => ({ ...design(id, languages, ['FR-001']), acceptanceCriteria: [{ id: `${id}-01`, description: 'd', verificationMethod: 'review' }] });
     const WHOLE_INSTANCES = {
       ...INSTANCES,
-      'design.yaml': [...INSTANCES['design.yaml']!, untested('DS-W', ['file']), untested('DS-D', ['doc']), untested('DS-B', ['ts', 'file']), design('DS-T', ['file'], ['FR-001'])],
+      'design.yaml': [...INSTANCES['design.yaml']!, untested('DS-W', ['file']), { ...untested('DS-D', ['doc']), statement: 'The guide.' }, untested('DS-B', ['ts', 'file']), design('DS-T', ['file'], ['FR-001'])],
     };
     const WHOLE_SOURCES: Record<string, string> = {
       ...SOURCES,

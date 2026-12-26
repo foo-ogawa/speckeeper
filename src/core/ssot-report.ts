@@ -4,7 +4,7 @@
  */
 import type { SsotVerification } from './ssot-coverage.js';
 
-/** A number of all, with its share in percent, in tenths and rounded down (`percentOf`); without a share when there is nothing to count */
+/** A number of all, with its share in percent (`percentOf`); without a share when there is nothing to count */
 // @implements CHECK-609
 export interface Share {
   count: number;
@@ -128,10 +128,10 @@ export interface SsotReport {
   requirements: RequirementReport[];
 }
 
-/** A ratio in tenths of a percent, rounded down, so that 100% is all */
-// @implements COVER-13, CHECK-609
+/** A ratio in percent, not rounded: 100 is all and 0 is none, and nothing else is. The text of the summary writes it in tenths (`percentage`) */
+// @implements CHECK-609
 export function percentOf(part: number, all: number): number | null {
-  return all === 0 ? null : Math.floor((part * 1000) / all) / 10;
+  return all === 0 ? null : (part * 100) / all;
 }
 
 // @implements CHECK-609

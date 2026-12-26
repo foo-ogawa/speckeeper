@@ -31,7 +31,9 @@ export function readWorkingTree(rootDir: string, except: readonly string[]): Wor
   const git = (...args: string[]): string => execFileSync('git', args, { cwd: rootDir, encoding: 'utf-8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'] });
   let status: string;
   try {
-    status = git('status', '--porcelain=v2', '--branch', '-z', '--untracked-files=all');
+    // No setting of a user or of the repository hides a change: of a submodule (`diff.ignoreSubmodules`, `ignore` of .gitmodules), of a new file
+    // (`status.showUntrackedFiles`) or by a monitor of the files (`core.fsmonitor`). `core.fileMode` is left: it says what the file system can hold.
+    status = git('-c', 'core.fsmonitor=false', 'status', '--porcelain=v2', '--branch', '-z', '--untracked-files=all', '--ignore-submodules=none');
   } catch {
     return { changes: [] };
   }

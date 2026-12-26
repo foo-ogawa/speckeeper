@@ -1,6 +1,6 @@
 import { buildReferenceGraph, buildRegistryFromConfig, type SpecEntry } from '../core/model.js';
-import { checkSsotInventory, takesInventory, tracedFragments, type TracedFragment } from '../core/ssot-inventory.js';
-import { loadSsotSpecs, withSsotSpecs } from '../core/ssot-specs.js';
+import { checkSsotInventory, takesInventory, tracedFragments, type SsotInventory, type TracedFragment } from '../core/ssot-inventory.js';
+import { loadSsotSpecs, withSsotSpecs, type SsotSpecs } from '../core/ssot-specs.js';
 import type { LoadedConfig } from '../utils/config-loader.js';
 import type { ReviewRegistry } from './types.js';
 
@@ -16,16 +16,29 @@ export function buildReviewRegistry(specEntries: SpecEntry[] | undefined, fragme
   return { models, graph: buildReferenceGraph(content), specs, fragments };
 }
 
+/** What the review of a project reads: the registry, and with `ssot` the Instances and the inventory of the sources, which the records of the verification are made of */
+// @implements REVIEW-1214, VERIFY-8
+export interface ReviewProject {
+  registry: ReviewRegistry;
+  ssot?: SsotSpecs;
+  inventory?: SsotInventory;
+}
+
+/** The registry of a project alone (`loadReviewProject`) */
+// @implements REVIEW-1214
+export const loadReviewRegistry = async (config: LoadedConfig): Promise<ReviewRegistry> => (await loadReviewProject(config)).registry;
+
 /**
  * The registry of a project: config.specs, and with `ssot` the SSOT Instances (as `impact` reads them) and the fragments of the inventory of
  * the sources, which the context `ssot-trace` reads.
  */
-// @implements REVIEW-1214
-export async function loadReviewRegistry(config: LoadedConfig): Promise<ReviewRegistry> {
-  if (config.ssot === undefined) return buildReviewRegistry(config.specs);
+// @implements REVIEW-1214, VERIFY-8
+export async function loadReviewProject(config: LoadedConfig): Promise<ReviewProject> {
+  if (config.ssot === undefined) return { registry: buildReviewRegistry(config.specs) };
   const ssot = await loadSsotSpecs(config.rootDir, config.ssot);
   const inventory = takesInventory(config.ssot) ? await checkSsotInventory(ssot, config.rootDir, config.ssot, config.configFile) : undefined;
-  return buildReviewRegistry(withSsotSpecs(config.specs, ssot), inventory === undefined ? [] : tracedFragments(inventory));
+  const registry = buildReviewRegistry(withSsotSpecs(config.specs, ssot), inventory === undefined ? [] : tracedFragments(inventory));
+  return { registry, ssot, ...(inventory === undefined ? {} : { inventory }) };
 }
 
 /**

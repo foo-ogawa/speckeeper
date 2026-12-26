@@ -103,8 +103,13 @@ async function succeeds(directory: string, line: string): Promise<void> {
 /** Writes the packets of the check `trace` into a folder of the project, and returns the hash of each target */
 async function emit(directory: string, folder: string): Promise<Record<string, string>> {
   await succeeds(directory, `review --check trace --emit ${folder} --force`);
+  return answerPackets(directory, folder, { output: { findings: [] } });
+}
+
+/** Writes an answer to each packet of a folder of the project, and returns the hash of each target */
+function answerPackets(directory: string, folder: string, answer: object): Record<string, string> {
   const { packets } = parse(readFileSync(join(directory, folder, 'index.yaml'), 'utf8')) as { packets: { target: string; packetHash: string; result: string }[] };
-  for (const { packetHash, result } of packets) write(directory, join(folder, result), stringify({ packetHash, output: { findings: [] } }));
+  for (const { packetHash, result } of packets) write(directory, join(folder, result), stringify({ packetHash, ...answer }));
   return Object.fromEntries(packets.map(({ target, packetHash }) => [target, packetHash]));
 }
 
@@ -189,7 +194,10 @@ const COMMANDS: [command: string, line: string, stdin?: string][] = [
   ['explain-impact', 'explain-impact --adapter mock', '{"target":"FR-001","impactedNodes":[]}'],
   ['propose-acceptance-criteria', 'propose-acceptance-criteria --adapter mock'],
   ['review', 'review --adapter mock --force --max-targets 1 --model m'],
+  ['review', 'review --emit verification-packets --check verification'],
   ['review.ingest', 'review ingest packets'],
+  ['review.ingest', 'review ingest verification-packets'],
+  ['check', 'check'],
   ['agents', 'agents'],
   ['ssot.resolve', 'ssot resolve --contract speckeeper.functional-requirement'],
   ['ssot.validate', 'ssot validate'],
@@ -203,7 +211,7 @@ const COMMANDS: [command: string, line: string, stdin?: string][] = [
 describe('no command changes a requirement whose code differs from the record, the code or an external source', { timeout: 180_000 }, () => {
   it('runs every command of cli-contract.yaml', () => {
     const contract = parse(readFileSync(join(repoRoot, 'cli-contract.yaml'), 'utf8')) as { command_sets: Record<string, { commands: object }> };
-    expect(COMMANDS.map(([command]) => command).sort()).toEqual(Object.values(contract.command_sets).flatMap((set) => Object.keys(set.commands)).sort());
+    expect([...new Set(COMMANDS.map(([command]) => command))].sort()).toEqual(Object.values(contract.command_sets).flatMap((set) => Object.keys(set.commands)).sort());
   });
 
   it('leaves the files of the requirements, the code and the external sources as they are', async () => {
@@ -211,7 +219,7 @@ describe('no command changes a requirement whose code differs from the record, t
     for (const part of ['app', 'ssot', 'scaffold']) cpSync(join(fixtures, part), directory, { recursive: true });
     writeTrace(directory, ['contracts'], [{ files: ['instances/items.yaml'], contract: 'baseline.item@1.0.0' }]);
     symlinkSync(join(repoRoot, 'node_modules', 'zod'), join(directory, 'node_modules', 'zod'));
-    replaceInFile(directory, 'speckeeper.config.ts', "projectName: 'baseline',", `projectName: 'baseline',\n  ${SETTINGS},`);
+    replaceInFile(directory, 'speckeeper.config.ts', "projectName: 'baseline',", `projectName: 'baseline',\n  ${SETTINGS.replace(/ }$/, ", verification: 'recorded' }")},`);
     replaceInFile(directory, 'speckeeper.config.ts', 'checks: [', `checks: [${CHECK}, `);
     write(directory, 'infra/template.yaml', 'AWSTemplateFormatVersion: "2010-09-09"\nResources:\n  Queue: { Type: AWS::SQS::Queue }\n');
     write(directory, 'infra/main.tf', 'resource "aws_sqs_queue" "queue" {}\n');
@@ -228,9 +236,11 @@ describe('no command changes a requirement whose code differs from the record, t
     expect(Object.values(owned).flatMap(Object.keys)).toEqual(expect.arrayContaining(['total.ts', 'orders.yaml', 'schema.sql', 'template.yaml', 'main.tf']));
 
     for (const [command, line, stdin] of COMMANDS) {
+      if (line === 'review ingest verification-packets') answerPackets(directory, 'verification-packets', {});
       const { exit, stdout, stderr } = await run(directory, line, stdin);
       // the example has findings (exit 1) and the mock judge gives no valid answer; no command ends for a wrong invocation
       expect(stderr, `${command} (exit ${exit})\n${stdout}`).not.toMatch(/^error: |Failed to load|unknown/im);
+      if (line === 'review ingest verification-packets') expect(stdout).toContain('Recorded 2 result(s)');
       if (command === 'review.rebaseline') expect(stdout).toContain('Rebaselined 1 record(s)');
       if (command === 'init') expect(contents(['requirements.yaml'])).toEqual({ 'requirements.yaml': REQUIREMENTS });
       else expect(contents(Object.keys(before)), command).toEqual(before);

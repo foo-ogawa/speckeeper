@@ -15,6 +15,13 @@ export interface LeadingComment {
   style: 'line' | 'doc' | 'block';
 }
 
+/** A name that an import binds in its file, with the text of what it is of: the module, and the name there */
+// @implements FINGERPRINT-6
+export interface ImportedName {
+  name: string;
+  from: string;
+}
+
 // @implements FRAG-2
 export interface Fragment {
   /** 1-based first line of the fragment: its first attribute or decorator line if it has one (not the comment) */
@@ -35,6 +42,17 @@ export interface Fragment {
    * is asked for, as most runs read none. A test of a whole file, which the inventory makes, has `FileFragments.fileFingerprint`.
    */
   fingerprint: () => string;
+  /**
+   * Gives what the head of the file says of the fragment: the imports whose names its tokens hold, and the lines that are of the whole file (`#!`, `//go:build`),
+   * which have no name. An import is in no fragment, and code that takes a name from another module
+   * is other code; one whose name no fragment holds (`import *`, a trait of Rust) is not told, and is counted by `FileFragments.unseen`
+   */
+  imports: () => ImportedName[];
+  /**
+   * Gives the texts of the tokens of the fragment and of the fragments inside it, as they are written (a string with its quotes), without the comments:
+   * for the values that an item says its code holds
+   */
+  tokens: () => readonly string[];
   /**
    * What the titles of the results of a test are, when they are not `name`: the texts around the values that a title of `.each` takes
    * (`['adds ', ' to ', '']` of `adds %i to $b`); `unknown`, for a title that is no string (a variable, a template with values); `shared`,
@@ -88,8 +106,8 @@ export interface ScanOptions {
   comments?: SourceComment[];
   verifies?: (comments: readonly LeadingComment[]) => boolean;
   /**
-   * Takes the function that gives the fingerprint of what the file holds besides its declarations and tests (its statements and imports): of a test
-   * file without a test, which is one test
+   * Takes the functions that give the fingerprint of what the file holds besides its declarations and tests (its statements and imports), of a test
+   * file without a test, which is one test, and the number of the places of its code that are in no fragment and in no `imports` of one
    */
-  file?: (fingerprint: () => string) => void;
+  file?: (fingerprint: () => string, unseen: () => number) => void;
 }

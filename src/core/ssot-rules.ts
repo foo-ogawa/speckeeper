@@ -2,19 +2,21 @@
  * The checks of `check` over the SSOT, the fragments and the documents that each field of `ssot` turns on:
  * - `values`: two values of the design items and decisions for one `subject` and `property` whose `language` and `dialect` overlap differ; or
  *   the name of an error (`property: error`) is written in no fragment whose `@implements` names the item (the text is looked for as written;
- *   its meaning is not read).
+ *   its meaning is not read); or a value with `inCode: true` is no literal of such a fragment (`ssot-values.ts`).
  * - `docs`: a line of a Markdown document outside the embedoc marker blocks (`readEmbeds`), the front matter, its implementation marks
  *   (`<!-- @implements <ID> -->`, which the coverage of `doc` reads; another comment is text) and the generated
- *   documents aside.
- * - `requireUsecase`: a requirement names no use case in its `satisfiesTargets` and is not `derived`, or is `derived` without its `derivedRationale`.
+ *   documents aside; or the text of a `ssot_text` block is not the one that the SSOT has now.
+ * - `requireUsecase`: a requirement names no use case in its `satisfiesTargets` and is not `derived`, or is `derived` instead and has no `derivedRationale`.
  *
- * Apart from the settings, a requirement whose `acceptsInput` is true has an acceptance criterion of the kind `robust` (`checkRobustCriteria`).
+ * Apart from the settings, by the fields of the items: a requirement whose `acceptsInput` is true has an acceptance criterion of the kind `robust`
+ * (`checkRobustCriteria`), two items that exclude each other (`excludesTargets`) are not both in force (`checkExclusions`), and a contradiction that a
+ * reader found between two requirements (`relationFindings`) has its resolution (`checkContradictions`).
  *
  * Each check counts what it saw and fails when it saw nothing. The fragments are the ones of the inventory (no source is read again); each
  * document is read once (`readDocuments`), for this check and for the coverage of `doc`.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { globMatcher } from '../utils/glob.js';
 import {
@@ -26,11 +28,14 @@ import {
   type MarkerCommentStyle,
   type OutsideText,
 } from './docs-check.js';
+import { lineIndex } from './fragments/common.js';
 import { annotationsIn } from './fragments/index.js';
 import { docsMatcher, generatedMatcher, trackedFiles, tracedFragments, type SsotInventory } from './ssot-inventory.js';
-import { REQUIREMENT_CONTRACTS } from './ssot-names.js';
+import { REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
+import { ssotTextOf } from './ssot-text.js';
+import { codeOfItems, languagesWithout } from './ssot-values.js';
 import { reporterOf, type Report } from './ssot-issues.js';
-import type { SsotIssue, SsotSettings, SsotSpecs, SsotValue } from './ssot-specs.js';
+import type { SsotIssue, SsotItem, SsotSettings, SsotSpecs, SsotValue } from './ssot-specs.js';
 
 // @implements TRACE-20
 export const USECASE_CONTRACT = 'speckeeper.usecase';
@@ -45,6 +50,7 @@ export function takesRules(settings: SsotSettings): boolean {
 // @implements VALUE-1, DOCS-3, TRACE-20
 export function checkSsotRules(
   specs: SsotSpecs,
+  rootDir: string,
   settings: SsotSettings,
   inventory: SsotInventory | undefined,
   documents: SsotDocument[] | undefined,
@@ -53,7 +59,10 @@ export function checkSsotRules(
   const summary: string[] = [];
   const error = reporterOf(issues);
   if (settings.values === true) summary.push(checkValues(specs, inventory, error));
-  if (settings.docs !== undefined) summary.push(checkDocs(documents ?? [], settings.docs, error));
+  if (settings.docs !== undefined) {
+    summary.push(checkDocs(documents ?? [], settings.docs, error));
+    checkSsotTexts(specs, rootDir, ssotRootOf(rootDir, settings), documents ?? [], error);
+  }
   if (settings.requireUsecase === true) summary.push(...checkUsecases(specs, error));
   return { issues, summary };
 }
@@ -72,7 +81,7 @@ const scopeOf = (value: SsotValue): string =>
   [value.language === undefined ? '' : `language ${value.language}`, value.dialect === undefined ? '' : `dialect ${value.dialect}`].filter(Boolean).join(', ') ||
   'every language and dialect';
 
-// @implements VALUE-1, VALUE-2
+// @implements VALUE-1, VALUE-2, VALUE-3
 function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, error: Report): string {
   const bySubject = new Map<string, PlacedValue[]>();
   let count = 0;
@@ -119,7 +128,20 @@ function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, err
       error('VALUES-003', `The error ${JSON.stringify(name)} of ${id} is written in no fragment whose @implements names ${id} (${item.file})`, id);
     }
   }
-  return `Values: ${count} (conflicting pairs ${conflicts}), error names: ${errors} (in no fragment ${missing})`;
+  // the name of an error is looked for above, in the text of any fragment
+  const inCode = [...specs.items].flatMap(([id, item]) => item.values.filter((value) => value.inCode === true && value.property !== 'error').map((value) => ({ id, item, value })));
+  const codeOf = codeOfItems(inCode.length > 0 ? inventory : undefined);
+  let lacking = 0;
+  for (const { id, item, value } of inCode) {
+    const languages = languagesWithout(item, value, codeOf(id));
+    if (languages.length === 0) continue;
+    lacking++;
+    error('VALUES-004', `The ${value.property} of ${value.subject} is ${JSON.stringify(value.value)} in ${id} (${item.file}), and no code of ${languages.join(', ')} whose @implements names ${id} holds that value`, id);
+  }
+  return (
+    `Values: ${count} (conflicting pairs ${conflicts}), error names: ${errors} (in no fragment ${missing})` +
+    (inCode.length > 0 ? `, values that the code holds: ${inCode.length} (missing ${lacking})` : '')
+  );
 }
 
 /** A document of `docs`, with its marker blocks and its lines outside them (`readEmbeds`), read once; `content` is undefined when it could not be read */
@@ -226,6 +248,27 @@ function checkDocs(documents: SsotDocument[], patterns: string[], error: Report)
 }
 
 /**
+ * Each `ssot_text` block of the SSOT of the settings holds the text that the embed writes now (`ssotTextOf`). A block of another `root`, and one whose
+ * attributes hold a variable of the front matter (`${…}`), which embedoc fills in, are passed over.
+ */
+// @implements DOCS-14
+function checkSsotTexts(specs: SsotSpecs, rootDir: string, ssotRoot: string, documents: SsotDocument[], error: Report): void {
+  for (const { path, content, blocks } of documents) {
+    if (content === undefined) continue;
+    const lineOf = lineIndex(content);
+    for (const { name, attributes, start, text } of blocks) {
+      const { id, field, root } = attributes;
+      if (name !== 'ssot_text' || id === undefined || [id, field, root].some((value) => value?.includes('${')) || resolve(rootDir, root ?? '.') !== ssotRoot) continue;
+      const item = specs.items.get(id);
+      const found = item === undefined ? { problem: `no Instance has the ID ${id}` } : ssotTextOf(item.contract, item.fields, field);
+      const at = `${path}:${lineOf(start)}`;
+      if ('problem' in found) error('DOCUMENT-006', `The ssot_text block names what the SSOT does not have (${at}): ${found.problem}`, id);
+      else if (found.text.replace(/\r\n/g, '\n') !== text) error('DOCUMENT-005', `The text of the ssot_text block is not the one of the SSOT (${at}): run embedoc build`, id);
+    }
+  }
+}
+
+/**
  * The comment style of the markers of a document: the `comment_style` of the first target of embedoc.config.yaml (in the folder of the
  * speckeeper config) whose pattern matches it, by the styles of embedoc and the `comment_styles` of the file; `html` without the file or a target.
  */
@@ -257,9 +300,12 @@ function checkUsecases(specs: SsotSpecs, error: Report): string[] {
   let tied = 0;
   const derived: string[] = [];
   for (const [id, item] of requirements) {
-    if (item.derived?.rationale.trim() === '') error('INSTANCE-006', `The requirement is derived and does not say why it is needed: write derivedRationale (${item.file})`, id);
+    // the use case says why a requirement is needed, and derivedRationale does where there is none
     if (item.satisfiesTargets.some((target) => usecases.has(target))) tied++;
-    else if (item.derived !== undefined) derived.push(id);
+    else if (item.derived !== undefined) {
+      derived.push(id);
+      if (item.derived.rationale.trim() === '') error('INSTANCE-006', `The requirement is derived and does not say why it is needed: write derivedRationale (${item.file})`, id);
+    }
     else error('INSTANCE-004', `The requirement names no use case (${USECASE_CONTRACT}) in satisfiesTargets (${item.file})`, id);
   }
   if (requirements.length === 0) error('INSTANCE-005', 'No requirement was seen for requireUsecase');
@@ -267,6 +313,55 @@ function checkUsecases(specs: SsotSpecs, error: Report): string[] {
     `Requirements that name a use case: ${tied} of ${requirements.length} (use cases ${usecases.size})`,
     `Requirements that name none and are derived: ${derived.length}${derived.length > 0 ? ` (${derived.join(', ')})` : ''}`,
   ];
+}
+
+/**
+ * Two items of which one excludes the other (`excludesTargets`, written on either side) are not both in force in one place. An item is in force when it is
+ * in the SSOT, but for a requirement that is not confirmed, which is a proposal; its place is the languages and the databases of its `appliesTo`,
+ * every one without them.
+ */
+// @implements TYPE-10
+export function checkExclusions(specs: SsotSpecs, error: Report): void {
+  const said = new Set<string>();
+  const inForce = (item: SsotItem): boolean => item.confirmation !== 'unconfirmed';
+  /** What two lists have both, where an empty list is every one; undefined when they have nothing */
+  const common = (a: string[], b: string[]): string[] | undefined => {
+    if (a.length === 0 || b.length === 0) return a.length === 0 ? b : a;
+    const both = a.filter((each) => b.includes(each));
+    return both.length > 0 ? both : undefined;
+  };
+  for (const [id, item] of specs.items) {
+    for (const target of item.excludes) {
+      const other = specs.items.get(target);
+      const pair = [id, target].sort().join('\0');
+      // an ID that no Instance has is an error of the relation (`ssot validate`)
+      if (other === undefined || said.has(pair) || !inForce(item) || !inForce(other)) continue;
+      const languages = common(item.languages, other.languages);
+      const dialects = common(item.dialects, other.dialects);
+      if (languages === undefined || dialects === undefined) continue;
+      said.add(pair);
+      const places = [...languages, ...dialects];
+      error('INSTANCE-008', `${id} (${item.file}) and ${target} (${other.file}) exclude each other, and both are in force${places.length > 0 ? ` in ${places.join(', ')}` : ''}`, id);
+    }
+  }
+}
+
+/**
+ * Each contradiction that a reader found between two requirements (`relationFindings`, on either of them) has its resolution; one error for the two. The
+ * check reads no text: it finds no contradiction, and does not tell whether a resolution resolves one.
+ */
+// @implements TRACE-28
+export function checkContradictions(specs: SsotSpecs, error: Report): void {
+  const said = new Set<string>();
+  for (const [id, item] of specs.items) {
+    for (const { target, finding, note, resolution } of item.findings) {
+      const pair = [id, target].sort().join('\0');
+      if (finding !== 'contradiction' || (resolution ?? '').trim() !== '' || said.has(pair)) continue;
+      said.add(pair);
+      const other = specs.items.get(target);
+      error('INSTANCE-009', `${id} (${item.file}) and ${target}${other === undefined ? '' : ` (${other.file})`} were found to contradict each other, and no resolution is recorded: ${note}`, id);
+    }
+  }
 }
 
 /** A requirement that accepts input has a criterion of what happens with an input outside the normal use; one without the field is asked for none */

@@ -2,7 +2,7 @@
  * The text of a Markdown document that no embedoc marker writes: every line outside the blocks from a start marker
  * (`<!--@embedoc:<name> …-->`) to its end marker (`<!--@embedoc:end-->`) that is not a heading, blank or a marker. The text that
  * a document may hold is what an embed writes from the SSOT; whether that text is up to date is `embedoc build` and the diff of the
- * documents, not this check. The blocks themselves, with the embed and the attributes of each start marker (`readEmbeds`), tell the
+ * documents, but for the text of `ssot_text`, which `ssot-rules.ts` compares with the SSOT. The blocks themselves, with the embed and the attributes of each start marker (`readEmbeds`), tell the
  * coverage which Instances a document writes.
  *
  * The blocks are read with the rules of embedoc's parser (src/core/parser.ts of embedoc), which this mirrors because embedoc is not
@@ -55,6 +55,8 @@ export interface EmbedBlock {
   name: string;
   /** The attributes of the start marker (`{ id: 'DS-1' }`), as embedoc's parser reads them */
   attributes: Record<string, string>;
+  /** What the embed wrote between the markers, without the line feeds that embedoc puts around it, and with line feeds alone for its line ends */
+  text: string;
 }
 
 /** The marker blocks of `content` and the lines with text that no marker block holds, each in order */
@@ -161,11 +163,18 @@ function markerBlocks(content: string, from: number, style: MarkerCommentStyle, 
     const afterStart = match.index + match[0].length;
     while (next < ends.length && ends[next]!.index < afterStart) next++;
     if (next === ends.length) continue;
-    blocks.push({ start: match.index, end: ends[next]!.end, name: match[1]!, attributes: parseAttributes(match[2]!) });
+    blocks.push({ start: match.index, end: ends[next]!.end, name: match[1]!, attributes: parseAttributes(match[2]!), text: embedded(content.slice(afterStart, ends[next]!.index)) });
     startPattern.lastIndex = ends[next]!.end;
     next++;
   }
   return blocks;
+}
+
+/** The content of a block: embedoc writes a line feed on both sides of it, or none beside markers on one line; an indentation before the end marker is of the marker */
+// @implements DOCS-5, DOCS-14
+function embedded(between: string): string {
+  const text = between.replace(/\r\n/g, '\n').replace(/\n[ \t]+$/, '\n');
+  return text.startsWith('\n') ? text.slice(1).replace(/\n$/, '') : text;
 }
 
 /** The attributes of a start marker: each `name="value"` or `name='value'` (parseAttributes of embedoc's parser) */

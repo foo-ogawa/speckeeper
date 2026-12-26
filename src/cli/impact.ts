@@ -8,6 +8,7 @@ import chalk from 'chalk';
 import { existsSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { loadConfig, type LoadedConfig } from '../utils/config-loader.js';
+import { withStdoutOnStderr } from '../utils/stdout.js';
 import { toPosixPath } from '../core/paths.js';
 import { runGlobalScan } from '../core/global-scanner.js';
 import { checkSsotInventory, takesInventory, type SsotInventory } from '../core/ssot-inventory.js';
@@ -69,7 +70,9 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
     return;
   }
   
-  const config = await loadConfig(options.config);
+  // With --format json, what the code of the project writes (its config, its scanners) is not in the document
+  const own = options.format === 'json' ? withStdoutOnStderr : <T>(work: () => Promise<T>): Promise<T> => work();
+  const config = await own(() => loadConfig(options.config));
   const maxDepth = Number(options.depth ?? 3);
   const direction: ReferenceDirection =
     options.direction === 'upstream' || options.direction === 'downstream' ? options.direction : 'both';
@@ -103,7 +106,7 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
     
     if (ssot !== undefined) {
       const ids = [targetId, ...result.impactedNodes.map((n) => n.id)];
-      const scanned = locationsOf(ids, config, ssot);
+      const scanned = await own(async () => locationsOf(ids, config, ssot));
       result.locations = takesInventory(config.ssot!)
         ? withFragments(ids, scanned, ssot, await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile))
         : scanned;

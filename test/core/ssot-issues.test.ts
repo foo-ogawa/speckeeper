@@ -9,7 +9,8 @@
  *    no other code but those that `also` lists with the reason, and the exit code 1.
  *  - Question 2: does the right project pass, so that a code comes from the fault and not from the project? Method: the project with each of the
  *    settings that the samples start from. Criterion: no failure and no exit code.
- *  - Question 3: has each code a sample? Criterion: no code of `SSOT_ISSUES` is without one, so that a new check needs a new row of `SAMPLES`.
+ *  - Question 3: has each code a sample? Criterion: no code of `SSOT_ISSUES` is without one, so that a new check needs a new row of `SAMPLES`. The one code that no
+ *    command can report yet (SIGNER-001 and VERIFY-006, which take checked signatures) has its samples in test/review/roles.test.ts and verification-levels.test.ts.
  *  - Question 4: is the code written before the message, and is the message the same as without it? Criterion: the whole line of two failures,
  *    one with an ID and one without.
  *
@@ -18,12 +19,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { stringify } from 'yaml';
 import { checkCommand } from '../../src/cli/check.js';
+import { checkSsotInventory } from '../../src/core/ssot-inventory.js';
 import { SSOT_ISSUES, type SsotIssueCode } from '../../src/core/ssot-issues.js';
+import { loadSsotSpecs } from '../../src/core/ssot-specs.js';
+import { recordPath, writeRecord } from '../../src/review/record.js';
+import { verificationRecord, verificationUnits } from '../../src/review/verification.js';
+import { loadConfig } from '../../src/utils/config-loader.js';
+import { replaceInFile } from '../support/ssot-project.js';
 
 type Item = Record<string, unknown> & { id: string };
 type Status = 'passed' | 'failed' | 'skipped';
@@ -37,6 +44,7 @@ interface Settings {
   docs?: string[];
   values?: boolean;
   requireUsecase?: boolean;
+  verification?: string;
   coverage?: { mode: string; criteria?: string; evidence?: string };
   results?: (string | object)[];
 }
@@ -62,6 +70,8 @@ interface Project {
   git: boolean;
   /** The files that are written after the commit of the files of git, by the hash of that commit; without it, nothing is committed */
   afterCommit?: Record<string, (head: string) => string>;
+  /** What happens between the files of git and the check: the records of the verification, which are made of what is there */
+  before?: (directory: string) => Promise<void>;
 }
 
 const CONTRACTS: Record<string, string> = {
@@ -69,6 +79,7 @@ const CONTRACTS: Record<string, string> = {
   'fr.yaml': 'speckeeper.functional-requirement',
   'design.yaml': 'speckeeper.design-item',
   'decision.yaml': 'speckeeper.decision',
+  'role.yaml': 'speckeeper.role',
 };
 const SCHEMA = '{"type":"object"}\n';
 const lines = (...text: string[]): string => `${text.join('\n')}\n`;
@@ -154,7 +165,7 @@ const rightProject = (base: Base): Project => ({
         acceptanceCriteria: [{ id: 'DS-1-01', verificationMethod: 'test' }],
         values: [{ subject: 'order.lines', property: 'max', value: 10 }, { subject: 'order', property: 'error', value: 'LimitExceeded' }],
       },
-      { id: 'DS-2', appliesTo: { languages: ['file', 'doc'] }, derivedFrom: 'requirement', satisfiesTargets: ['FR-001'], acceptanceCriteria: [{ id: 'DS-2-01', verificationMethod: 'test' }] },
+      { id: 'DS-2', statement: 'The service of the orders.', appliesTo: { languages: ['file', 'doc'] }, derivedFrom: 'requirement', satisfiesTargets: ['FR-001'], acceptanceCriteria: [{ id: 'DS-2-01', verificationMethod: 'test' }] },
       { id: 'DS-3', appliesTo: { languages: ['ts'] }, derivedFrom: 'requirement', satisfiesTargets: ['FR-001'] },
     ],
     'decision.yaml': [{ id: 'DS-1-1', appliesTo: { languages: ['ts'] }, refinesTargets: ['DS-1'], values: [{ subject: 'order.lines', property: 'max', value: 10, dialect: 'mysql' }] }],
@@ -195,6 +206,8 @@ const addTest = (p: Project, title: string, annotation: string): void => {
 /** A second requirement, whose one criterion asks for a test when `method` is so */
 const addRequirement = (p: Project, method = 'test'): void =>
   void p.instances['fr.yaml']!.push({ id: 'FR-002', satisfiesTargets: ['UC-1'], acceptanceCriteria: [{ id: 'FR-002-01', verificationMethod: method }] });
+/** A role that signs the records as an audit */
+const addRole = (p: Project): void => void (p.instances['role.yaml'] = [{ id: 'READER', signsAs: 'audit' }]);
 /** A design item that satisfies no requirement */
 const addIdleDesign = (p: Project): void => void p.instances['design.yaml']!.push({ id: 'DS-9', appliesTo: { languages: ['ts'] }, derivedFrom: 'record' });
 /** The sources and the tests are of no glob of fragments, and the tests of a role that asks nothing of each */
@@ -221,6 +234,19 @@ const UNRESULTED = { codes: ['COVERAGE-011', ...UNTESTED.codes], why: 'results t
 const NO_TEST_OF_FR = { codes: ['REQUIREMENT-002'], why: 'without a test, no test names the requirement' } satisfies Sample['also'];
 
 /** One row for each fault: a new code needs a new row, and so does a new place that reports a code */
+/** Records the requirement as it is, and then does `change` to the folder, where `file` is the record */
+const recorded = (p: Project, change: (directory: string, file: string) => void = () => {}): void => {
+  p.settings.verification = 'signed';
+  p.before = async (directory) => {
+    const config = await loadConfig(undefined, directory);
+    const specs = await loadSsotSpecs(directory, config.ssot!);
+    const [[id, units]] = [...verificationUnits(specs, await checkSsotInventory(specs, directory, config.ssot!, config.configFile))] as [[string, Parameters<typeof verificationRecord>[1]]];
+    const file = recordPath(join(directory, 'review'), 'verification', id);
+    writeRecord(file, verificationRecord(id, units, '2026-01-02T03:04:05.000Z'));
+    change(directory, file);
+  };
+};
+
 const SAMPLES: Sample[] = [
   // The tracked files and their roles
   {
@@ -317,10 +343,19 @@ const SAMPLES: Sample[] = [
     code: 'INSTANCE-005', fault: 'requireUsecase without a requirement', says: 'No requirement was seen', base: 'plain',
     change: (p) => { p.settings = { requireUsecase: true }; p.sources = []; delete p.instances['fr.yaml']; },
   },
-  { code: 'INSTANCE-006', fault: 'a derived requirement without its rationale', says: '[FR-001]', change: (p) => { item(p, 'FR-001').derived = true; } },
+  { code: 'INSTANCE-006', fault: 'a derived requirement without its rationale', says: '[FR-001]', change: (p) => { Object.assign(item(p, 'FR-001'), { derived: true, satisfiesTargets: [] }); } },
   { code: 'INSTANCE-006', fault: 'a derived requirement with a blank rationale and no use case', says: '[FR-001]', change: (p) => { Object.assign(item(p, 'FR-001'), { derived: true, derivedRationale: ' ', satisfiesTargets: [] }); } },
   { code: 'INSTANCE-007', fault: 'a requirement that accepts input with normal criteria only', says: '[FR-001]', change: (p) => { item(p, 'FR-001').acceptsInput = true; criterion(p, 'FR-001-01').kind = 'normal'; } },
   { code: 'INSTANCE-007', fault: 'the same, without the fragments', says: '[FR-001]', base: 'plain', change: (p) => { item(p, 'FR-001').acceptsInput = true; } },
+  {
+    code: 'INSTANCE-008', fault: 'a design item that excludes another one of the same language', says: 'DS-3 (design.yaml) and DS-1 (design.yaml) exclude each other, and both are in force in ts',
+    change: (p) => { item(p, 'DS-3').excludesTargets = ['DS-1']; },
+  },
+  { code: 'INSTANCE-008', fault: 'two confirmed requirements that exclude each other, without the fragments', says: '[FR-001]', base: 'plain', change: (p) => { addRequirement(p, 'review'); edit(p, 'src/format.ts', 'DS-3', 'DS-3, FR-002'); item(p, 'FR-001').excludesTargets = ['FR-002']; } },
+  {
+    code: 'INSTANCE-009', fault: 'a contradiction of two requirements without its resolution', says: 'FR-001 (fr.yaml) and FR-002 (fr.yaml) were found to contradict each other, and no resolution is recorded: The limits differ.', base: 'plain',
+    change: (p) => { addRequirement(p, 'review'); edit(p, 'src/format.ts', 'DS-3', 'DS-3, FR-002'); item(p, 'FR-001').relationFindings = [{ target: 'FR-002', finding: 'contradiction', note: 'The limits differ.' }]; },
+  },
 
   // The requirements
   { code: 'REQUIREMENT-001', fault: 'a requirement with a test only', says: '[FR-002]', base: 'traced', change: (p) => { addRequirement(p); edit(p, TESTS, '@verifies DS-3', '@verifies FR-002, DS-3'); } },
@@ -423,12 +458,48 @@ const SAMPLES: Sample[] = [
   { code: 'VALUES-001', fault: 'items without values', says: 'No value', change: (p) => { for (const id of ['DS-1', 'DS-1-1']) delete item(p, id).values; } },
   { code: 'VALUES-002', fault: 'a decision with another value than its design item', says: 'is 10 in DS-1', change: (p) => { (item(p, 'DS-1-1').values as { value: unknown }[])[0]!.value = 20; } },
   { code: 'VALUES-003', fault: 'another name of the error in the code', says: '"LimitExceeded" of DS-1', change: (p) => edit(p, 'src/order.ts', 'LimitExceeded', 'TooMany') },
+  { code: 'VALUES-004', fault: 'a limit changed in the code alone', says: '[DS-1] VALUES-004 The max of order.lines is 10 in DS-1 (design.yaml), and no code of ts', change: (p) => { (item(p, 'DS-1').values as { inCode?: boolean }[])[0]!.inCode = true; edit(p, 'src/order.ts', '> 10', '> 20'); } },
+
+  // The records of the verification
+  { code: 'VERIFY-001', fault: 'a requirement without a record', says: '[FR-001] VERIFY-001', change: (p) => { p.settings.verification = 'signed'; } },
+  {
+    code: 'VERIFY-002', fault: 'a block of code that changed after the record', says: 'changed src/format.ts#format (DS-3) (src/format.ts:2)',
+    change: (p) => recorded(p, (directory) => writeFileSync(join(directory, 'src/format.ts'), lines('// @implements DS-3', "export const format = (sum: number): string => `${sum}`;"))),
+  },
+  { code: 'VERIFY-003', fault: 'a record with a line written by hand', says: 'it is not written as speckeeper writes it', change: (p) => recorded(p, (_, file) => writeFileSync(file, `# seen\n${readFileSync(file, 'utf-8')}`)) },
+  { code: 'VERIFY-004', fault: 'a record without a signature', says: '[FR-001] VERIFY-004', change: (p) => recorded(p) },
+  {
+    code: 'VERIFY-005', fault: 'the setting without code to read', says: 'No code was read for the records', base: 'plain', change: (p) => { p.settings.verification = 'signed'; },
+    also: { codes: ['VERIFY-001'], why: 'there is no record either' },
+  },
+
+  // The roles and the signatures of the records
+  {
+    code: 'SIGNER-002', fault: 'a record without the signature of a role', says: '[FR-001] SIGNER-002 The record has no checked signature as author, audit (READER)',
+    change: (p) => { recorded(p); addRole(p); },
+  },
+  { code: 'SIGNER-003', fault: 'a role that signs, without the setting of the records', says: 'are to be signed (signsAs of READER)', change: (p) => addRole(p) },
+
+  // The changes of the requirements
+  {
+    code: 'CHANGE-001', fault: 'a requirement that was changed after the record', says: '[FR-001] CHANGE-001 The requirement was changed since its record',
+    change: (p) => recorded(p, (directory) => replaceInFile(directory, 'fr.yaml', 'verificationMethod: test', 'verificationMethod: test\n    description: Another.')),
+    also: { codes: ['VERIFY-002'], why: 'the record is not of the changed requirement' },
+  },
+  {
+    code: 'CHANGE-002', fault: 'a record of a requirement that is gone', says: '[FR-404] CHANGE-002 The requirement was removed since its record',
+    change: (p) => recorded(p, (_, file) => writeRecord(join(dirname(file), 'FR-404.yaml'), verificationRecord('FR-404', { units: { commitments: { 'FR-404 statement': `sha256:${'0'.repeat(64)}` }, code: {}, tests: {}, heads: {} } }, 't'))),
+    also: { codes: ['VERIFY-004'], why: 'the record of the other requirement has no signature' },
+  },
 
   // The documents
   { code: 'DOCUMENT-001', fault: 'a document that is tracked and gone', says: '(docs/guide.md:1)', base: 'traced', change: (p) => p.gone.push('docs/guide.md') },
   { code: 'DOCUMENT-002', fault: 'a line written by hand', says: '(docs/guide.md:6): By hand.', change: (p) => { p.files['docs/guide.md'] += 'By hand.\n'; } },
   { code: 'DOCUMENT-003', fault: 'a glob of docs that selects nothing', says: 'guides/**', base: 'traced', change: (p) => { p.settings.docs = ['guides/**']; } },
   { code: 'DOCUMENT-004', fault: 'a comment style that embedoc does not have', says: '"lisp"', change: (p) => edit(p, 'embedoc.config.yaml', 'html', 'lisp') },
+  { code: 'DOCUMENT-005', fault: 'a statement changed after the build of the documents', says: '[DS-2] DOCUMENT-005 The text of the ssot_text block is not the one of the SSOT (docs/guide.md:3)', change: (p) => { item(p, 'DS-2').statement = 'The service of the bills.'; } },
+  { code: 'DOCUMENT-006', fault: 'a block of an ID that no Instance has', says: '(docs/guide.md:7): no Instance has the ID DS-404', change: (p) => { p.files['docs/guide.md'] += '\n<!--@embedoc:ssot_text id="DS-404"-->\nGone.\n<!--@embedoc:end-->\n'; } },
+  { code: 'DOCUMENT-006', fault: 'a block of a field that is not there', says: 'the field title of DS-2 is missing', change: (p) => edit(p, 'docs/guide.md', 'id="DS-2"', 'id="DS-2" field="title"') },
 ];
 
 // @verifies TRACE-24-01, TRACE-24-02, TRACE-24-03, NFR-002-01
@@ -464,6 +535,7 @@ describe('check: each kind of failure of ssot, by its code', { timeout: 60_000 }
       for (const [path, content] of Object.entries(p.afterCommit)) write(path, content(head));
     }
     for (const path of p.gone) rmSync(join(directory, path));
+    await p.before?.(directory);
     await checkCommand(undefined, {});
     return output.join('\n').split('\n').filter((line) => /[✗⚠]|Check failed/.test(line)).map((line) => ({ code: /^ {2}✗ (?:\[[^\]]+\] )?([A-Z]+-\d{3}) /.exec(line)?.[1], line: line.trim() }));
   };
@@ -489,7 +561,7 @@ describe('check: each kind of failure of ssot, by its code', { timeout: 60_000 }
   });
 
   it('has a sample for each code', () => {
-    const sampled = new Set<string>(SAMPLES.map(({ code }) => code));
+    const sampled = new Set<string>([...SAMPLES.map(({ code }) => code), 'SIGNER-001', 'VERIFY-006']);
     expect(Object.keys(SSOT_ISSUES).filter((code) => !sampled.has(code))).toEqual([]);
   });
 

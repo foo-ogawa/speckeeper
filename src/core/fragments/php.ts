@@ -7,7 +7,7 @@
  * their `;`, at the `}` of a block statement, and at `?>`; a braced `namespace` or `declare` holds outermost statements.
  */
 import {
-  CodeTokens, isDigit, isNamePart, isNameStart, leadingComments, lineBreaks, pushStatement, sourceComment, withFingerprints, type FoundFragment,
+  CodeTokens, isDigit, isNamePart, isNameStart, leadingComments, lineBreaks, pushStatement, sourceComment, withFingerprints, type FoundFragment, type FoundImport,
   type LeadingPiece, type SourceComment,
 } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
@@ -44,9 +44,47 @@ const OPERATORS: ReadonlySet<string> = new Set([
   '+=', '-=', '*=', '/=', '.=', '%=', '&=', '|=', '^=', '<<=', '>>=', '**=', '??=',
 ]);
 
+/** The reserved words, which PHP takes in any case; other names are not (a constant), or are those of the project */
+// @implements FRAG-8, FINGERPRINT-1
+const RESERVED = new Set([
+  '__halt_compiler', 'abstract', 'and', 'array', 'as', 'break', 'callable', 'case', 'catch', 'class', 'clone', 'const', 'continue', 'declare', 'default', 'do', 'echo',
+  'else', 'elseif', 'empty', 'enddeclare', 'endfor', 'endforeach', 'endif', 'endswitch', 'endwhile', 'enum', 'eval', 'exit', 'die', 'extends', 'false', 'final', 'finally', 'fn',
+  'for', 'foreach', 'function', 'global', 'goto', 'if', 'implements', 'include', 'include_once', 'instanceof', 'insteadof', 'interface', 'isset', 'list', 'match',
+  'namespace', 'new', 'null', 'or', 'parent', 'print', 'private', 'protected', 'public', 'readonly', 'require', 'require_once', 'return', 'self', 'static', 'switch', 'throw',
+  'trait', 'true', 'try', 'unset', 'use', 'var', 'while', 'xor', 'yield',
+]);
+/** After these, a name is one of a member, a constant or a case, which may be a reserved word */
+// @implements FRAG-8, FINGERPRINT-1
+const BEFORE_A_NAME = new Set(['->', '?->', '::', 'const', 'case']);
+
+/**
+ * The annotations in the comments of a test that PHPUnit obeys (up to PHPUnit 11; PHPUnit 12 has attributes only, so the list is complete): those that decide which
+ * tests run, with which values, in which order and state, and what they may do. Those that name a test for people (`@author`, `@ticket`, `@testdox`) are not in it.
+ */
+// @implements FRAG-8, FINGERPRINT-1
+const PHPUNIT_ANNOTATION = new RegExp(`^@(?:${[
+  'after', 'afterClass', 'backupGlobals', 'backupStaticAttributes', 'backupStaticProperties', 'before', 'beforeClass', 'covers', 'coversDefaultClass', 'coversNothing', 'dataProvider',
+  'dataProviderExternal', 'depends', 'dependsExternal', 'dependsExternalUsingDeepClone', 'dependsExternalUsingShallowClone', 'dependsOnClass', 'dependsUsingDeepClone',
+  'dependsUsingShallowClone', 'doesNotPerformAssertions', 'excludeGlobalVariableFromBackup', 'excludeStaticPropertyFromBackup', 'group', 'large', 'medium', 'postCondition',
+  'preCondition', 'preserveGlobalState', 'requires', 'runClassInSeparateProcess', 'runInSeparateProcess', 'runTestsInSeparateProcesses', 'small', 'test', 'testWith', 'uses',
+].join('|')})(?![\\w-])`);
+
+/** The annotations of PHPUnit in the text of a comment, each with its values (those of `@testWith` go on over the next lines) */
+// @implements FRAG-8, FINGERPRINT-1
+function phpunitAnnotations(text: string): string[] {
+  const found: string[] = [];
+  let open = false;
+  for (const line of text.split('\n')) {
+    if (PHPUNIT_ANNOTATION.test(line)) found.push(line);
+    else if (open && line !== '' && !line.startsWith('@')) found[found.length - 1] += ` ${line}`;
+    open = line.startsWith('@testWith') || (open && line !== '' && !line.startsWith('@'));
+  }
+  return found.map((each) => each.replace(/\s+/g, ' ').trim());
+}
+
 /** The tokens of a PHP file, in order, and those of its fingerprints: without the comments, and with the white space of the HTML */
 // @implements FRAG-8, FINGERPRINT-1
-function lex(source: string): { all: Token[]; tokens: CodeTokens } {
+function lex(source: string, test: boolean): { all: Token[]; tokens: CodeTokens } {
   const tokens: Token[] = [];
   const code = new CodeTokens(source, OPERATORS);
   const length = source.length;
@@ -61,6 +99,7 @@ function lex(source: string): { all: Token[]; tokens: CodeTokens } {
     tokens.push({ kind, text, lower: text.toLowerCase(), line: startLine, endLine: line, start: from, end: to, depth: tokenDepth });
     codeLine = line;
     if (kind === 'op') code.operator(from, to);
+    else if (kind === 'name' && RESERVED.has(text.toLowerCase()) && !BEFORE_A_NAME.has(tokens[tokens.length - 2]?.lower ?? '')) code.add(from, to, text.toLowerCase());
     else if (kind !== 'html') code.add(from, to);
   };
 
@@ -68,6 +107,7 @@ function lex(source: string): { all: Token[]; tokens: CodeTokens } {
   const pushComment = (from: number, to: number, start: number): void => {
     const raw = source.slice(from, to);
     const comment = sourceComment(raw, DOC_COMMENT, start, line, start === codeLine);
+    if (test && comment.style === 'doc') for (const annotation of phpunitAnnotations(comment.text)) code.add(from, to, annotation);
     tokens.push({ kind: 'comment', text: raw, lower: raw.toLowerCase(), line: start, endLine: line, start: from, end: to, depth, comment });
   };
 
@@ -324,6 +364,27 @@ const NO_FRAGMENT = new Set(['namespace', 'use', 'declare', 'require', 'require_
 // @implements FRAG-8
 const CLASS_LIKE = new Set(['class', 'interface', 'trait', 'enum']);
 
+/** The names that a `use` binds, each with its full name: `A\B as C, A\{D, E\F}` binds `C`, `D` and `F`; one of a function or a constant says so */
+// @implements FRAG-8, FINGERPRINT-6
+function usedNames(texts: readonly string[]): FoundImport['names'] {
+  const names: FoundImport['names'] = [];
+  let group = '';
+  let part: string[] = [];
+  for (const text of [...texts, ',']) {
+    if (text === '{') {
+      group = part.join('');
+      part = [];
+    } else if (text === ',' || text === ';' || text === '}') {
+      const as = part.indexOf('as');
+      const kind = /^(?:function|const)$/i.test(part[0] ?? '') ? `${part.shift()!} ` : '';
+      const path = (as < 0 ? part : part.slice(0, as - (kind === '' ? 0 : 1))).join('');
+      if (path !== '') names.push({ name: as < 0 ? path.split('\\').pop()! : part.at(-1)!, from: `${kind}${group}${path}` });
+      part = [];
+    } else part.push(text);
+  }
+  return names;
+}
+
 // @implements FRAG-8
 interface Statement {
   /** The index of its first token (an attribute, a modifier or its keyword) */
@@ -338,7 +399,7 @@ interface Statement {
 export const phpScanner: FragmentScanner = {
   language: 'php',
   scan(content: string, options: ScanOptions): Fragment[] {
-    const { all, tokens } = lex(content);
+    const { all, tokens } = lex(content, options.test);
     options.comments?.push(...all.flatMap((token) => token.comment ?? []));
     const code = all.filter((token) => token.kind !== 'comment');
     /** The index of each token of code in `all` */
@@ -463,10 +524,17 @@ export const phpScanner: FragmentScanner = {
       }
     };
 
+    /** Where the comments right before a token of code begin, which hold the annotations of PHPUnit that are of it, or else the token */
+    const beginning = (k: number): number => {
+      let from = positions.get(code[k]!)!;
+      while (from > 0 && all[from - 1]!.comment) from--;
+      return all[from]!.start;
+    };
+
     const fragment = (statement: Statement, kind: Fragment['kind'], name: string): FoundFragment => ({
       line: code[statement.start]!.line,
       endLine: code[statement.end - 1]!.endLine,
-      start: code[statement.start]!.start,
+      start: beginning(statement.start),
       end: code[statement.end - 1]!.end,
       kind,
       name,
@@ -519,6 +587,7 @@ export const phpScanner: FragmentScanner = {
     };
 
     const fragments: FoundFragment[] = [];
+    const imports: FoundImport[] = [];
 
     // In a test file the tests are the methods of a class that extends a `TestCase` whose names begin with `test` or that have the attribute
     // `#[Test]`; the other fragments are its helpers
@@ -528,6 +597,10 @@ export const phpScanner: FragmentScanner = {
       const head = code[statement.head];
       if (!head || head.text === ';' || NO_FRAGMENT.has(head.lower) || head.lower === '__halt_compiler') {
         run = undefined;
+        if (head?.lower === 'use') {
+          const texts = code.slice(statement.head + 1, statement.end).map((token) => token.text);
+          imports.push({ start: head.start, end: code[statement.end - 1]!.end, names: usedNames(texts) });
+        }
         return;
       }
       const found = declared(statement.head);
@@ -549,7 +622,7 @@ export const phpScanner: FragmentScanner = {
       pushStatement(fragments, fragment(statement, 'statement', '<statement>'), run === statement.start);
       run = statement.end;
     });
-    return withFingerprints(fragments, () => tokens, options);
+    return withFingerprints(fragments, () => tokens, options, imports);
 
     /** The names of a `const A = 1, B = 2;` statement */
     function constNames(statement: Statement): string {

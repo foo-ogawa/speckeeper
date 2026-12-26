@@ -64,6 +64,8 @@ export const SSOT_ISSUES = {
   'INSTANCE-005': { severity: 'error', meaning: 'there is no requirement that could name a use case' },
   'INSTANCE-006': { severity: 'error', meaning: 'a derived requirement does not say why it is needed' },
   'INSTANCE-007': { severity: 'error', meaning: 'a requirement that accepts input has no robust acceptance criterion' },
+  'INSTANCE-008': { severity: 'error', meaning: 'two items that exclude each other are both in force' },
+  'INSTANCE-009': { severity: 'error', meaning: 'the texts of two requirements were found to contradict each other, and no resolution is recorded' },
 
   // The requirements with their implementations, tests and results
   'REQUIREMENT-001': { severity: 'error', meaning: 'no implementation names a requirement' },
@@ -103,12 +105,32 @@ export const SSOT_ISSUES = {
   'VALUES-001': { severity: 'error', meaning: 'there is no value to compare' },
   'VALUES-002': { severity: 'error', meaning: 'two items give one property two values' },
   'VALUES-003': { severity: 'error', meaning: 'the name of an error is written in no fragment of its item' },
+  'VALUES-004': { severity: 'error', meaning: 'the code of an item does not hold a value that the item says it holds' },
+
+  // The records of the verification of the requirements
+  'VERIFY-001': { severity: 'error', meaning: 'a requirement has no record of its verification' },
+  'VERIFY-002': { severity: 'error', meaning: 'a requirement, its design, its code or its tests are not what the record says' },
+  'VERIFY-003': { severity: 'error', meaning: 'a record of a verification was changed by hand' },
+  'VERIFY-004': { severity: 'error', meaning: 'a record of a verification has no signature that is checked' },
+  'VERIFY-005': { severity: 'error', meaning: 'there is no code for the records of the verification' },
+  'VERIFY-006': { severity: 'error', meaning: 'a record of a verification has no checked signature of an audit by another key than those of its authors' },
+
+  // The roles and the signatures of the records
+  'SIGNER-001': { severity: 'error', meaning: 'one key signed a record as two roles that one must not hold together' },
+  'SIGNER-002': { severity: 'error', meaning: 'a record has no checked signature of a role that signs' },
+  'SIGNER-003': { severity: 'error', meaning: 'the roles sign the records, and no record is read' },
+
+  // The changes of the requirements since the records of their verification
+  'CHANGE-001': { severity: 'error', meaning: 'a requirement was changed since its record without a reason and a basis' },
+  'CHANGE-002': { severity: 'error', meaning: 'a requirement was removed since its record without a reason and a basis' },
 
   // The documents of docs
   'DOCUMENT-001': { severity: 'error', meaning: 'a document cannot be read' },
   'DOCUMENT-002': { severity: 'error', meaning: 'a line of a document is outside the marker blocks' },
   'DOCUMENT-003': { severity: 'error', meaning: 'the globs of docs select no document' },
   'DOCUMENT-004': { severity: 'error', meaning: 'embedoc.config.yaml names an unknown comment style' },
+  'DOCUMENT-005': { severity: 'error', meaning: 'the text of a ssot_text block is not the one of the SSOT' },
+  'DOCUMENT-006': { severity: 'error', meaning: 'a ssot_text block names an ID or a field that the SSOT does not have' },
 } as const satisfies Record<`${string}-${number}`, IssueKind>;
 
 /** The code of a kind of failure */

@@ -11,7 +11,7 @@
  * are in its fragment, and the comments before them, or between them, lead it.
  */
 import {
-  CodeTokens, OPENING_BRACKETS, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, withFingerprints, type FoundFragment, type Lexed,
+  CodeTokens, OPENING_BRACKETS, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, withFingerprints, type FoundFragment, type FoundImport, type Lexed,
   type SourceComment,
 } from './common.js';
 import type { Fragment, FragmentScanner, ScanOptions } from './types.js';
@@ -236,6 +236,36 @@ function lex(s: string): Lexed<Token> & { code: CodeTokens } {
   return { tokens, code, match: matchBrackets(tokens, (t) => t.type === PUNCT), comments, commentsBefore: Int32Array.from(before) };
 }
 
+/** The names that the tree of a `use` binds, each with its path: `a::{self, b::c as d}` binds `a` and `d`; `*` binds none that is known */
+// @implements FRAG-5, FINGERPRINT-6
+function usedNames(tokens: readonly string[], prefix: readonly string[] = []): FoundImport['names'] {
+  const names: FoundImport['names'] = [];
+  let path = [...prefix];
+  let alias: string | undefined;
+  const bind = (): void => {
+    const real = path.at(-1) === 'self' ? path.slice(0, -1) : path;
+    const name = alias ?? real.at(-1);
+    if (path.length > prefix.length && name !== undefined && name !== '*' && name !== '_') names.push({ name, from: real.join('::') });
+    path = [...prefix];
+    alias = undefined;
+  };
+  for (let k = 0; k < tokens.length; k++) {
+    const text = tokens[k]!;
+    if (text === ',') bind();
+    else if (text === 'as') alias = tokens[++k];
+    else if (text === '{') {
+      let depth = 1;
+      let end = k + 1;
+      for (; end < tokens.length && depth > 0; end++) depth += tokens[end] === '{' ? 1 : tokens[end] === '}' ? -1 : 0;
+      names.push(...usedNames(tokens.slice(k + 1, end - 1), path));
+      path = [...prefix];
+      k = end - 1;
+    } else if (text !== ':') path.push(text);
+  }
+  bind();
+  return names;
+}
+
 /** Where the items being read are: the module path that prefixes their names, the type whose methods they are, and `#[cfg(test)]` */
 // @implements FRAG-5
 interface Scope {
@@ -255,6 +285,7 @@ export const rustScanner: FragmentScanner = {
     options.comments?.push(...lexed.comments);
     const { tokens, match } = lexed;
     const fragments: FoundFragment[] = [];
+    const imports: FoundImport[] = [];
     const count = tokens.length;
     const isPunct = (k: number, text: string): boolean => tokens[k]?.type === PUNCT && tokens[k]!.text === text;
     const isWord = (k: number, text?: string): boolean => tokens[k]?.type === IDENT && (text === undefined || tokens[k]!.text === text);
@@ -425,6 +456,10 @@ export const rustScanner: FragmentScanner = {
           if (body >= 0) readItems(body + 1, end, { path: keyword === 'mod' ? `${scope.path}${name}::` : scope.path, testOnly });
           continue;
         }
+        if (keyword === 'use') {
+          imports.push({ start: tokens[first]!.start, end: tokens[end]!.end, names: usedNames(tokens.slice(at + 1, end).map((token) => token.text)) });
+          continue;
+        }
         if (keyword === 'fn' && test) {
           emit('test', scope.path + name, end);
           continue;
@@ -502,6 +537,6 @@ export const rustScanner: FragmentScanner = {
     }
 
     readItems(0, count, { path: '', testOnly: false });
-    return withFingerprints(fragments, () => lexed.code, options);
+    return withFingerprints(fragments, () => lexed.code, options, imports);
   },
 };

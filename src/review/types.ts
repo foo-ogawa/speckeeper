@@ -146,7 +146,7 @@ export interface ReviewConfigInput {
   checks?: ReviewCheck[];
   /** Context providers checks can name by ID */
   contextProviders?: ContextProvider[];
-  /** Record directory, relative to the project root. Default `review` */
+  /** Record directory: relative to the project root, or an absolute path, which may be outside it. Default `review` */
   dir?: string;
   /** Default `claude` */
   adapter?: ReviewAdapterName;

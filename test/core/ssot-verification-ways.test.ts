@@ -164,6 +164,41 @@ describe('check: the records and the methods of the acceptance criteria', { time
       expect(await check(any(inspection(RECORD), { method: 'analysis', evidence: wrong }))).toMatchObject({ errors: [expect.stringContaining('[DS-1-01] INSTANCE-003')], state: RECORDED });
     });
 
+    it('does not take a record that is not there for a test: with any, the criterion asks for the test', async () => {
+      const wrong = any(TEST, inspection(['docs/none.md']));
+      expect(await check(wrong)).toMatchObject({
+        errors: expect.arrayContaining([`${NO_TEST}, and no record of its verification by inspection`, expect.stringContaining('INSTANCE-003')]),
+        state: UNTESTED,
+      });
+      expect(await check(wrong, { test: true })).toMatchObject({ errors: [expect.stringContaining('INSTANCE-003')], state: TESTED });
+    });
+
+    it('asks a requirement the same without the coverage (before the change, it passed with neither a test nor a record)', async () => {
+      const requirement = async (evidence: string[]) => {
+        write('fr.yaml', stringify({ id: 'FR-1', acceptanceCriteria: [{ id: 'FR-1-01', ...any(TEST, inspection(evidence)) }] }));
+        write('docs/record.md', 'Seen.\n');
+        write('.gitignore', 'node_modules\n');
+        write('src/a.ts', '// @implements FR-1\nexport const A = 1;\n');
+        write('node_modules/local/fr.contract.yaml', stringify({ id: 'speckeeper.functional-requirement', version: '1.0.0', typeName: 'Item', schema: { type: 'object' } }));
+        write('ssot.config.yaml', stringify({ contracts: ['node_modules/local'], instances: [{ files: ['fr.yaml'], contract: 'speckeeper.functional-requirement@1.0.0' }] }));
+        const errors: string[][] = [];
+        // by the fragments, and by the annotations of the sources alone
+        for (const ssot of [{ fragments: [{ sources: ['src/**'] }] }, {}]) {
+          write('speckeeper.config.yaml', stringify({ ssot, sources: [{ type: 'annotation', paths: ['src/*'], relation: 'implements' }] }));
+          execFileSync('git', ['init', '-q'], { cwd: directory });
+          execFileSync('git', ['add', '-A'], { cwd: directory, stdio: 'ignore' });
+          output.length = 0;
+          await checkCommand(undefined, {});
+          errors.push(output.join('\n').split('\n').filter((line) => /[✗⚠]|Check failed/.test(line)).map((line) => line.trim()));
+        }
+        return errors;
+      };
+      const NO_TEST_OF_FR = ['✗ [FR-1] REQUIREMENT-002 No test names the requirement'];
+      expect(await requirement(['docs/none.md'])).toEqual([NO_TEST_OF_FR, NO_TEST_OF_FR]);
+      expect(await requirement([])).toEqual([NO_TEST_OF_FR, NO_TEST_OF_FR]);
+      expect(await requirement(RECORD)).toEqual([[], []]);
+    });
+
     it('with criteria: count, only counts the lack of the test, in all and in any', async () => {
       const coverage = { mode: 'markers', criteria: 'count', evidence: 'error' };
       expect(await check(all(TEST, inspection(RECORD)), { coverage })).toMatchObject({ errors: [], state: UNTESTED });

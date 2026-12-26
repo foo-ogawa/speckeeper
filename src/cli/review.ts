@@ -39,8 +39,10 @@ import {
   type AdapterFactory,
 } from '../review/judge.js';
 import { buildJudgeSchema } from '../review/output.js';
-import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
-import { loadReviewRegistry } from '../review/registry.js';
+import { listCheckFiles, signedText, VERIFICATION_CHECK, writeRecord, type JudgmentRecord } from '../review/record.js';
+import { loadReviewProject, type ReviewProject } from '../review/registry.js';
+import type { VerificationLevel } from '../review/verification.js';
+import { answerRecord, verificationTargets, type VerificationTarget } from '../review/verification-packets.js';
 import type { ReviewAdapterName, ReviewRegistry } from '../review/types.js';
 
 // @implements REVIEW-1204
@@ -121,10 +123,18 @@ async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironm
 
   if (opts.prune) return prune(plan, setup, opts.dryRun ?? false, json);
 
-  const selected = selectPlanned(plan, opts.check, opts.target);
+  // The records of the verification are made of the answers of the author, so no run judges them: their packets are shown and written only
+  const shown = opts.showPacket || opts.showPrompt;
+  const requirements = shown || opts.emit !== undefined ? verificationOf(context) : [];
+  if (requirements.length === 0 && context.verification !== undefined && opts.check?.includes(VERIFICATION_CHECK)) {
+    throw new ReviewConfigError(`The check "${VERIFICATION_CHECK}" is not judged: write its packets with --emit <dir>, and record the answers with "speckeeper review ingest <dir>"`);
+  }
+  const chosen = selectPlanned<PlannedTarget | VerificationTarget>([...plan.targets, ...requirements], opts.check, opts.target);
+  const selected = chosen.filter((t): t is PlannedTarget => !('due' in t));
+  const asked = chosen.filter((t): t is VerificationTarget => 'due' in t);
 
-  if (opts.showPacket || opts.showPrompt) {
-    process.stdout.write(selected.map(t => t.packet.text).join('\n---\n\n'));
+  if (shown) {
+    process.stdout.write(chosen.map(t => t.packet.text).join('\n---\n\n'));
     return 0;
   }
 
@@ -132,7 +142,11 @@ async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironm
   const maxTargets = opts.maxTargets !== undefined ? Number(opts.maxTargets) : undefined;
   const toRun = maxTargets !== undefined ? ordered.slice(0, maxTargets) : ordered;
 
-  if (opts.emit) return emit(toRun, opts.emit, environment.cwd, json);
+  if (opts.emit) {
+    for (const t of asked) if (t.problem !== undefined) console.error(chalk.yellow(`  The record of ${t.target.id} was changed by hand (${t.problem}): put it back before it can be renewed`));
+    const due = asked.filter(t => t.problem === undefined && (opts.force || t.due));
+    return emit([...toRun, ...due].slice(0, maxTargets), opts.emit, environment.cwd, json);
+  }
   if (opts.dryRun) return dryRun(selected, toRun, plan.targets, opts.force ?? false, json);
 
   if (toRun.length === 0) {
@@ -223,16 +237,35 @@ export async function reviewIngestCommand(
   environment: Pick<ReviewEnvironment, 'cwd' | 'now'> = { cwd: process.cwd() },
 ): Promise<number> {
   try {
-    const { setup, registry } = await loadReviewContext(opts.config, environment.cwd);
+    const context = await loadReviewContext(opts.config, environment.cwd);
+    const { setup, registry } = context;
     const plan = await planReview(setup, registry);
     const byKey = new Map(plan.targets.map(t => [`${t.check.id}/${t.target.id}`, t]));
+    const requirements = new Map(verificationOf(context).map(t => [t.target.id, t]));
     const ResultFileSchema = z.object({ packetHash: z.string(), output: z.unknown() }).strict();
 
     let recorded = 0;
+    let unsigned = 0;
     const rejected: string[] = [];
     const resultDir = resolve(environment.cwd, dir);
     if (!existsSync(resultDir)) throw new ReviewConfigError(`review ingest: ${resultDir} does not exist`);
     for (const { check, target, path } of listCheckFiles(resultDir, '.result.yaml')) {
+      const requirement = check === VERIFICATION_CHECK ? requirements.get(target) : undefined;
+      if (requirement !== undefined) {
+        const at = (environment.now?.() ?? new Date()).toISOString();
+        const { ssot, inventory } = context.verification!;
+        const code = new Set([...(inventory?.scanned ?? []), ...(inventory?.wholeFiles ?? []), ...(inventory?.generated ?? [])].map(file => file.path));
+        const git = gitState(setup.rootDir, [ssot.items.get(target)?.file ?? relative(setup.rootDir, requirement.recordFile)]);
+        const answer = answerRecord(requirement, parseYaml(readFileSync(path, 'utf-8')), { at, git, code });
+        if ('problem' in answer) rejected.push(`${path}: ${answer.problem}`);
+        else {
+          writeRecord(requirement.recordFile, answer.record);
+          writeFileSync(join(resultDir, check, `${target}.author.txt`), signedText(answer.record, { role: 'author' }), 'utf-8');
+          recorded++;
+          unsigned++;
+        }
+        continue;
+      }
       const planned = byKey.get(`${check}/${target}`);
       if (!planned) {
         rejected.push(`${path}: check "${check}" has no target "${target}"`);
@@ -260,6 +293,10 @@ export async function reviewIngestCommand(
     }
 
     console.log(`  ✓ Recorded ${recorded} result(s)`);
+    const toBeSigned = context.verification?.level === 'recorded'
+      ? ', which the level recorded does not ask for: check counts them as unsigned'
+      : ': check fails for each until it is signed (VERIFY-004, or SIGNER-002 where roles sign)';
+    if (unsigned > 0) console.log(chalk.yellow(`  ⚠ ${unsigned} of them are records of a verification without a signature${toBeSigned}. The text for the signature of the author is in ${join(dir, VERIFICATION_CHECK, '<ID>.author.txt')}`));
     for (const reason of rejected) console.log(chalk.red(`  ✗ ${reason}`));
     return rejected.length > 0 ? 1 : 0;
   } catch (error) {
@@ -287,7 +324,7 @@ export async function reviewRebaselineCommand(
     if (!opts.reason?.trim()) throw new ReviewConfigError('review rebaseline needs --reason');
     const { setup, registry, designDir, configFile } = await loadReviewContext(opts.config, environment.cwd);
     const plan = await planReview(setup, registry);
-    const selected = selectPlanned(plan, opts.check, opts.target);
+    const selected = selectPlanned(plan.targets, opts.check, opts.target);
 
     // Only a changed packet can be accepted; a changed judge has to judge again
     const candidates = selected.filter(
@@ -349,17 +386,28 @@ interface ReviewContext {
   designDir: string;
   /** The config file the project uses, when one is found */
   configFile?: string;
+  /** What the records of the verification are made of, with `ssot.verification` */
+  verification?: { level: VerificationLevel } & Required<Pick<ReviewProject, 'ssot'>> & Pick<ReviewProject, 'inventory'>;
 }
+
+/** The requirements as targets of the check `verification`; none without `ssot.verification` */
+// @implements VERIFY-8
+const verificationOf = ({ verification, registry, setup }: ReviewContext): VerificationTarget[] =>
+  verification === undefined ? [] : verificationTargets(verification.ssot, verification.inventory, registry, setup.dir);
 
 // @implements REVIEW-1200
 async function loadReviewContext(configPath: string | undefined, cwd: string): Promise<ReviewContext> {
   const config = await loadConfig(configPath, cwd);
-  const setup = resolveReviewSetup(config.review, (config.models ?? []) as ReviewModel[], config.rootDir);
+  const level = config.ssot?.verification;
+  const verifies = level !== undefined;
+  const setup = resolveReviewSetup(config.review ?? (verifies ? {} : undefined), (config.models ?? []) as ReviewModel[], config.rootDir, verifies ? [VERIFICATION_CHECK] : []);
   if (!setup) throw new ReviewConfigError('No review checks are declared (config review.checks or a model\'s reviewChecks)');
   const configFile = configPath ?? findConfigFile(cwd) ?? undefined;
+  const { registry, ssot, inventory } = await loadReviewProject(config);
   return {
     setup,
-    registry: await loadReviewRegistry(config),
+    registry,
+    ...(verifies ? { verification: { level, ssot: ssot!, inventory } } : {}),
     designDir: config.designDir ?? 'design',
     ...(configFile ? { configFile } : {}),
   };
@@ -374,12 +422,12 @@ function parseAdapter(name: string): ReviewAdapterName {
 
 /** The planned targets --check and --target select; an unknown ID is an error */
 // @implements REVIEW-1206
-function selectPlanned(plan: ReviewPlan, checks: string[] | undefined, targets: string[] | undefined): PlannedTarget[] {
-  const checkIds = new Set(plan.targets.map(t => t.check.id));
+function selectPlanned<T extends { check: { id: string }; target: { id: string } }>(planned: T[], checks: string[] | undefined, targets: string[] | undefined): T[] {
+  const checkIds = new Set(planned.map(t => t.check.id));
   for (const id of checks ?? []) {
     if (!checkIds.has(id)) throw new ReviewConfigError(`--check ${id}: no such review check`);
   }
-  const byCheck = plan.targets.filter(t => !checks || checks.includes(t.check.id));
+  const byCheck = planned.filter(t => !checks || checks.includes(t.check.id));
   const targetIds = new Set(byCheck.map(t => t.target.id));
   for (const id of targets ?? []) {
     if (!targetIds.has(id)) throw new ReviewConfigError(`--target ${id}: no selected check judges this target`);
@@ -419,9 +467,10 @@ function prune(plan: ReviewPlan, setup: ReviewSetup, dryRun: boolean, json: bool
   return 0;
 }
 
-// @implements REVIEW-1210
-function emit(toRun: PlannedTarget[], dir: string, cwd: string, json: boolean): number {
+// @implements REVIEW-1210, VERIFY-8
+function emit(toRun: (PlannedTarget | VerificationTarget)[], dir: string, cwd: string, json: boolean): number {
   const root = resolve(cwd, dir);
+  mkdirSync(root, { recursive: true });
   const packets = toRun.map(t => {
     const packet = `${t.check.id}/${t.target.id}.packet.md`;
     const result = `${t.check.id}/${t.target.id}.result.yaml`;
@@ -431,6 +480,9 @@ function emit(toRun: PlannedTarget[], dir: string, cwd: string, json: boolean): 
   });
   writeFileSync(join(root, 'index.yaml'), stringifyYaml({
     resultFormat: 'Write each result to its `result` path as YAML: `packetHash` (copied from this index) and `output` (the JSON object the packet asks for). Then run `speckeeper review ingest <dir>`.',
+    ...(toRun.some(t => 'due' in t)
+      ? { verificationFormat: `The result of the check "${VERIFICATION_CHECK}" holds \`packetHash\` and no \`output\`, with the reasons that its packet asks for.` }
+      : {}),
     packets,
   }, { lineWidth: 0 }), 'utf-8');
   report(json, { emitted: packets }, `  Wrote ${packets.length} packet(s) to ${dir}/ (see ${dir}/index.yaml)`);

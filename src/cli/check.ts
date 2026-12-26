@@ -11,13 +11,19 @@ import { parse as parseYaml } from 'yaml';
 import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, buildRegistryFromConfig, type SpecEntry, type CoverageResult } from '../core/model.js';
 import { runGlobalScan, runDeepValidation, findUnknownAnnotationIds, type LookupKeyMap } from '../core/global-scanner.js';
-import { idsOf } from '../core/ssot-names.js';
+import { idsOf, projectPath } from '../core/ssot-names.js';
 import { loadSsotSpecs, checkSsotSpecs } from '../core/ssot-specs.js';
 import { checkSsotInventory, takesInventory } from '../core/ssot-inventory.js';
 import type { SsotIssueCode } from '../core/ssot-issues.js';
 import { coveragePercentOf } from '../core/dsl/checkers.js';
 import type { SourceConfig } from '../core/config-api.js';
+import type { CheckReport } from '../generated/types.js';
+import { withStdoutOnStderr } from '../utils/stdout.js';
 import { checkReport, type CoverageReport } from './check-report.js';
+import { VERIFICATION_CHECK } from '../review/record.js';
+import { resolveReviewSetup, type ReviewModel } from '../review/checks.js';
+import { checkRoles, rolesSign } from '../review/roles.js';
+import { checkVerification } from '../review/verification.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
 import { formatLocations, specLocator, withSsotFiles } from './spec-files.js';
 
@@ -62,6 +68,14 @@ export async function checkCommand(
   type: string | undefined,
   options: CheckCommandOptions
 ): Promise<void> {
+  if (options.format !== 'json') return void (await runCheck(type, options));
+  const report = await withStdoutOnStderr(() => runCheck(type, options));
+  if (report !== undefined) console.log(JSON.stringify(report, null, 2));
+}
+
+/** Runs the check: writes its text, or gives the report of the JSON (none when the check could not run, which stderr tells) */
+// @implements CHECK-602, CHECK-604, CHECK-607, CHECK-608, CHECK-1003, TRACE-1, TRACE-17, TRACE-22, CHECK-609
+async function runCheck(type: string | undefined, options: CheckCommandOptions): Promise<CheckReport | undefined> {
   const json = options.format === 'json';
   // The JSON is the only thing on stdout: the head of the run goes to stderr, as that of lint, and what the JSON holds is not printed as text
   const head = json ? console.error : console.log;
@@ -233,17 +247,32 @@ export async function checkCommand(
     // Run per-model externalChecker for models that still define one (legacy support)
     runLegacyChecks(models, specs, config.rootDir, results);
 
+    const level = config.ssot?.verification;
+    // with the setting, the ID of the check of the records is taken, as in the commands of the review
+    const reviewDir = level !== undefined ? resolveReviewSetup(config.review ?? {}, models as ReviewModel[], config.rootDir, [VERIFICATION_CHECK])!.dir : undefined;
+    const records = reviewDir === undefined ? undefined : projectPath(config.rootDir, join(reviewDir, VERIFICATION_CHECK));
     // The inventory of the sources (fragments, files, generated, vendored of `ssot`) only when the settings ask for it
-    const inventory = ssot !== undefined && takesInventory(config.ssot!) ? await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile) : undefined;
+    const inventory = ssot !== undefined && takesInventory(config.ssot!) ? await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile, records) : undefined;
     const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!, inventory);
-    if (ssotResult !== undefined && ssotResult.issues.length > 0) {
-      results.push({ type: 'ssot', success: !ssotResult.issues.some((issue) => issue.severity === 'error'), issues: ssotResult.issues });
-    }
+    const passed = (): Set<string> => new Set(ssotResult!.report().requirements.filter((requirement) => requirement.result === 'passed').map((requirement) => requirement.id));
+    const verification = level === undefined || reviewDir === undefined ? undefined : checkVerification(ssot!, inventory, { rootDir: config.rootDir, dir: reviewDir, level, passed, rolesSign: rolesSign(ssot!) });
+    const roles = ssot === undefined ? undefined : checkRoles(ssot, verification?.requirements, verification?.signatures ?? [], level);
+    // one key as the author and the audit is one failure: the roles say it (SIGNER-001) where they are to be held apart
+    const byRoles = new Set(roles?.issues.filter((issue) => issue.code === 'SIGNER-001').map((issue) => issue.specId));
+    const verificationIssues = (verification?.issues ?? []).filter((issue) => issue.code !== 'VERIFY-006' || !byRoles.has(issue.specId));
+    const ssotIssues = [...(ssotResult?.issues ?? []), ...verificationIssues, ...(roles?.issues ?? [])];
+    if (ssotIssues.length > 0) results.push({ type: 'ssot', success: !ssotIssues.some((issue) => issue.severity === 'error'), issues: ssotIssues });
 
     if (!json) outputCheckResults(results, specLocator(specs, config.rootDir));
+    if (verification !== undefined) print(chalk.gray(`  ${verification.head}`));
     if (ssotResult !== undefined) print(chalk.gray(`  ${ssotResult.summary}`));
+    if (verification !== undefined) print(chalk.gray(`  ${verification.summary}`));
+    if (roles !== undefined) print(chalk.gray(`  ${roles.summary}`));
+    if (options.verbose && ssotResult !== undefined && ssotResult.details.length > 0) print(chalk.gray(`  ${ssotResult.details.join('\n  ')}`));
     if (options.verbose && inventory !== undefined && inventory.unchecked.length > 0) print(chalk.gray(`  Not checked (no known source type):\n${inventory.unchecked.map((path) => `    ${path}`).join('\n')}`));
 
+    // The JSON has the issues that the text has, and for each coverage that decides the exit code one that says so, in place of the items (which `coverage` lists)
+    const reported = [...results];
     let coverageReport: CoverageReport | undefined;
     if (options.coverage) {
       print('');
@@ -261,6 +290,7 @@ export async function checkCommand(
         if (!json) outputAllCoverageResults(coverageResults);
 
         for (const check of coverageResults) {
+          reported.push(...coverageIssue(check, threshold, options.strict === true));
           if (check.result.uncoveredItems.length > 0) {
             results.push({
               type: `coverage-${check.modelId}`,
@@ -292,6 +322,7 @@ export async function checkCommand(
         if (coveragePercent < threshold) {
           transitiveFailure = `Transitive coverage ${displayPercent(coveragePercent)} is below the ${threshold}% threshold (${covered}/${total})`;
           results.push({ type: 'coverage-transitive', success: false, issues: [{ severity: 'error', message: transitiveFailure }] });
+          reported.push(results[results.length - 1]!);
         }
 
         print('');
@@ -338,14 +369,28 @@ export async function checkCommand(
     const failed = hasErrors || (options.strict === true && hasWarnings);
     if (failed) process.exitCode = 1;
     if (json) {
-      const run = { type: checkType, success: !failed, results, coverage: coverageReport, ssot: ssotResult?.report() };
-      console.log(JSON.stringify(checkReport(run, config.rootDir, specLocator(ssot === undefined ? specs : withSsotFiles(specs, ssot, config.rootDir), config.rootDir)), null, 2));
+      const run = { type: checkType, success: !failed, results: reported, coverage: coverageReport, ssot: ssotResult?.report(), verification };
+      return checkReport(run, config.rootDir, specLocator(ssot === undefined ? specs : withSsotFiles(specs, ssot, config.rootDir), config.rootDir));
     }
 
   } catch (error) {
     console.error(chalk.red('Check failed:'), error);
     process.exitCode = 1;
   }
+  return undefined;
+}
+
+/**
+ * The issue of a coverage checker in the JSON: an error when it is below the threshold, and with `--strict`, where an item that is not covered fails the run, a warning
+ * when it is not
+ */
+// @implements CHECK-609
+function coverageIssue({ modelId, modelName, targetModel, result }: CoverageCheckResult, threshold: number, strict: boolean): CheckResult[] {
+  const { total, uncoveredItems, coveragePercent } = result;
+  const below = uncoveredItems.length > 0 && coveragePercent < threshold;
+  if (!below && !(strict && uncoveredItems.length > 0)) return [];
+  const message = `[${modelName}→${targetModel}] ${uncoveredItems.length} of ${total} not covered: ${displayPercent(coveragePercent)}${below ? `, below the ${threshold}% threshold` : ''}`;
+  return [{ type: `coverage-${modelId}`, success: !below, issues: [{ severity: below ? 'error' : 'warning', message }] }];
 }
 
 // ============================================================================

@@ -7,6 +7,7 @@ authority: |
   関係の欄は <種別>Targets の形で持ち、関係ごとに参照先の Contract を固定する（向きの誤りは参照先の型の不一致になる）。
   本文の欄（hasBody）は子が定めるため、親は抽象で Instance を持たない。
   appliesTo.languages は約束を実現する物の一覧（1 件以上。両方で実現する時は両方を書く。例 [ts, file]）。values の language も同じ値を取る。
+  values の inCode が true の値は、その項目を実装するコードに、同じ値の定数（数・文字列・真偽）が書かれている（speckeeper の check が見る）。
   値の意味と列挙は language.schema.yaml の 1 か所で定める（ts・go などはその言語のソース、file は設定の files の役の file、doc は設定の docs の md）。
   schema に宣言の無い欄は誤りである（additionalProperties: false。子の Contract が足した欄は宣言に入る）。
 schema:
@@ -42,6 +43,7 @@ schema:
           value: { type: [string, number, boolean] }
           language: { $ref: language.schema.yaml }
           dialect: { type: string, minLength: 1 }
+          inCode: { type: boolean }
         additionalProperties: false
     rationale: { type: string }
     dependsOnTargets: { type: array, uniqueItems: true, items: { type: string } }

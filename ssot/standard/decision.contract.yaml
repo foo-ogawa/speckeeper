@@ -5,14 +5,20 @@ extends: speckeeper.trace-item@1.0.0
 authority: |
   細かい決め（L3 に相当する、1 つの設計の細部の約束）。refinesTargets で 1 件の設計（speckeeper.design-item）に結ぶ。
   basis は根拠の一覧（任意）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
+  excludesTargets は、同じ言語・DB では同時に成り立たない細かい決めの ID。意味は設計（speckeeper.design-item）の同じ欄と同じ。
   visibility は任意の印で、意味と形は visibility.schema.yaml の 1 か所で定める（design-item と共有する）。
 schema:
   required: [statement, appliesTo, refinesTargets]
   properties:
     refinesTargets: { type: array, minItems: 1, maxItems: 1, items: { type: string } }
+    excludesTargets: { type: array, uniqueItems: true, items: { type: string } }
     basis: { $ref: basis.schema.yaml }
     visibility: { $ref: visibility.schema.yaml }
 relations:
+  excludesTargets:
+    target: speckeeper.decision
+    via: /excludesTargets
+    cardinality: many
   refinesTargets:
     target: speckeeper.design-item
     via: /refinesTargets

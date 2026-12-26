@@ -230,10 +230,12 @@ const traceProject = (): { requirements: object[]; bindings: Binding[] } => ({
           values: [
             { subject: 'parse', property: 'max', value: 3 },
             { subject: 'parse', property: 'error', value: 'ParseError', language: 'go' },
+            { subject: 'parse.depth', property: 'max', value: 3, inCode: true },
             { subject: 'parse', property: 'default', value: false, dialect: 'sqlite' },
           ],
           rationale: 'An input that is not closed cannot be read in part.',
           dependsOnTargets: ['PARSE-2'],
+          excludesTargets: ['LEX-1'],
           basis: [
             { kind: 'standard', ref: 'https://example.com/grammar#section-2', note: 'The grammar closes every string.' },
             { kind: 'none', note: 'No record of the limit of 3 was found in the issues or the design notes.' },
@@ -268,7 +270,7 @@ function traceWith(contract: string, item: { id: string }) {
 
 const sorted = (result: { status: number | null; errors: string[] }) => ({ status: result.status, errors: [...result.errors].sort() });
 
-// @verifies TYPE-2-01, TYPE-3-01, TYPE-4-01, TYPE-8-01, TYPE-9-01, FR-003-01
+// @verifies TYPE-2-01, TYPE-3-01, TYPE-10-02, TYPE-4-01, TYPE-8-01, TYPE-9-01, FR-003-01
 describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () => {
   it('passes a project with a use case, design items derived from each source, a decision, an explanation and an external item', () => {
     const { requirements, bindings } = traceProject();
@@ -297,6 +299,10 @@ describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () =
     ['a visibility that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { visibility: 'internal' }), ['relation:FR-001', 'schema:PARSE-9']],
     ['a visibility of a decision that is not listed', 'decision', decision('PARSE-1-9', ['PARSE-1'], { visibility: 'internal' }), ['schema:PARSE-1-9']],
     ['an acceptance criterion of a design item with a kind that is not listed', 'design-item', designItem('PARSE-9', ['FR-001'], { acceptanceCriteria: [{ id: 'PARSE-9-01', description: 'd', kind: 'edge' }] }), ['relation:FR-001', 'schema:PARSE-9']],
+    ['a design item that excludes an ID that no Instance has', 'design-item', designItem('PARSE-9', ['FR-001'], { excludesTargets: ['PARSE-404'] }), ['relation:PARSE-9']],
+    ['a design item that excludes a requirement', 'design-item', designItem('PARSE-9', ['FR-001'], { excludesTargets: ['FR-001'] }), ['relation:PARSE-9']],
+    ['a decision that excludes a design item', 'decision', decision('PARSE-1-9', ['PARSE-1'], { excludesTargets: ['PARSE-2'] }), ['relation:PARSE-1-9']],
+    ['a value whose inCode is no truth value', 'design-item', designItem('PARSE-9', ['FR-001'], { values: [{ subject: 'parse', property: 'max', value: 3, inCode: 'yes' }] }), ['relation:FR-001', 'schema:PARSE-9']],
     ['a design item that satisfies a term', 'design-item', designItem('PARSE-9', ['TERM-001']), ['relation:PARSE-9']],
     ['a design item that satisfies a use case', 'design-item', designItem('PARSE-9', ['UC-001']), ['relation:PARSE-9']],
     ['a design item that satisfies an ID that no Instance has', 'design-item', designItem('PARSE-9', ['FR-999']), ['relation:PARSE-9']],
@@ -354,7 +360,7 @@ describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () =
   });
 });
 
-// @verifies TYPE-12-01, TYPE-1, COVER-12-02, COVER-15-03
+// @verifies TYPE-12-01, TYPE-1, COVER-12-02, COVER-15-03, TRACE-28-02
 describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }, () => {
   const derived = (kind: string) => ({
     ...requirement('FR-003'),
@@ -368,6 +374,32 @@ describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }
 
   it('passes a requirement with the kind of its acceptance criteria and derived, derivedRationale', () => {
     expect(validate([requirement('FR-001'), derived('robust')])).toEqual({ status: 0, errors: [] });
+  });
+
+  it('passes a requirement that excludes another one, and refuses one that is not there', () => {
+    expect(validate([requirement('FR-001'), { ...requirement('FR-004'), excludesTargets: ['FR-001'] }])).toEqual({ status: 0, errors: [] });
+    expect(validate([requirement('FR-001'), { ...requirement('FR-004'), excludesTargets: ['FR-404'] }])).toEqual({ status: 1, errors: ['relation:FR-004'] });
+  });
+
+  describe('the findings of a reader of two requirements', () => {
+    const found = (...relationFindings: object[]) => validate([requirement('FR-001'), { ...requirement('FR-004'), relationFindings }]);
+    const none = { target: 'FR-001', finding: 'none', note: 'Both use the same reader of dates.' };
+    const contradiction = { target: 'FR-001', finding: 'contradiction', note: 'The limits differ.' };
+
+    it('passes a contradiction with and without its resolution, and the finding of no relation', () => {
+      expect(found(none, contradiction, { ...contradiction, resolution: 'The limit of FR-001 was taken.' })).toEqual({ status: 0, errors: [] });
+    });
+
+    it.each<[string, object, string]>([
+      ['a target that no requirement is', { ...none, target: 'FR-404' }, 'relation:FR-004'],
+      ['a finding that is not listed', { ...none, finding: 'similar' }, 'schema:FR-004'],
+      ['no note', { target: 'FR-001', finding: 'none' }, 'schema:FR-004'],
+      ['a blank note', { ...none, note: ' ' }, 'schema:FR-004'],
+      ['a blank resolution', { ...contradiction, resolution: ' ' }, 'schema:FR-004'],
+      ['a resolution of no relation', { ...none, resolution: 'x' }, 'schema:FR-004'],
+    ])('negative control: a finding with %s', (_, finding, error) => {
+      expect(found(finding)).toEqual({ status: 1, errors: [error] });
+    });
   });
 
   it('passes a requirement that accepts input, and refuses another value of the field', () => {

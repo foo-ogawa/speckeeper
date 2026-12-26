@@ -2639,7 +2639,7 @@ x-agent:
 
 Judge declared review checks per target with an LLM and record the judgments.
 
-Runs the review checks declared in the config (review.checks) and in models (reviewChecks). Each target's packet is hashed; only targets whose record is missing or stale are judged. Records are written to review/<check>/<target>.yaml and checked by lint (REVIEW-001 to REVIEW-004). When no LLM credentials are available the run is skipped.
+Runs the review checks declared in the config (review.checks) and in models (reviewChecks). Each target's packet is hashed; only targets whose record is missing or stale are judged. Records are written to review/<check>/<target>.yaml and checked by lint (REVIEW-001 to REVIEW-004). When no LLM credentials are available the run is skipped. With ssot.verification, --emit also writes a packet for each requirement whose record of the verification is missing or stale (the check verification), which its author answers and no run judges.
 
 **Usage:**
 
@@ -2676,7 +2676,7 @@ speckeeper review --prune
 | `--allow-api-key` |  | No | `false` | Allow API-key billing for this run even when review.allowApiKey is false. |
 | `--max-targets` |  | No |  | Judge at most this many targets in this run. |
 | `--prune` |  | No | `false` | Remove records whose check is no longer declared or whose target is no longer selected. Other files under the review directory are kept. |
-| `--emit` |  | No |  | Write the packets of the targets to judge into this directory instead of calling the LLM. |
+| `--emit` |  | No |  | Write the packets of the targets to judge, and of the requirements to verify (ssot.verification), into this directory instead of calling the LLM. |
 | `--format` | -f | No | `"text"` | Output format: text, json. |
 
 #### Exit Codes
@@ -2721,7 +2721,7 @@ x-agent:
 
 Record externally produced review results whose packet hash is current.
 
-Reads <dir>/<check>/<target>.result.yaml written for packets from review --emit, validates each against the check's output schema, and records it when its packet hash equals the current one. Results for a different packet hash are rejected.
+Reads <dir>/<check>/<target>.result.yaml written for packets from review --emit, validates each against the check's output schema, and records it when its packet hash equals the current one. Results for a different packet hash are rejected. The result of a requirement to verify (the check verification) holds its packet hash, and the reason and the basis of a change of the requirement; its record has no signature.
 
 **Usage:**
 
@@ -5061,9 +5061,9 @@ Type: `object`
 | `uncommittedChanges` | `any` | Yes | The number of files with changes that the commit does not hold. |
 | `type` | `string` | Yes | The source type that the run was asked for, or all. |
 | `success` | `boolean` | Yes | False when the exit code is 1. |
-| `errors` | `integer` | Yes |  |
-| `warnings` | `integer` | Yes |  |
-| `issues` | `object[]` | Yes |  |
+| `errors` | `integer` | Yes | The number of issues of severity error: those that the text counts in its summary, and with --coverage one for each coverage below the threshold, which the text writes after it. |
+| `warnings` | `integer` | Yes | The number of issues of severity warning, counted as errors are. With --coverage and --strict, a coverage with items that are not covered is one. |
+| `issues` | `object[]` | Yes | The items that a coverage does not cover are no issues of their own: coverage lists all of them. |
 | `issues[].type` | `string` | Yes | What found it (ssot, the ID of a model, a source type). |
 | `issues[].severity` | `"error" \| "warning"` | Yes |  |
 | `issues[].code` | `string` | No | The code of a failure of ssot, as the text writes it before the message. |
@@ -5089,6 +5089,32 @@ Type: `object`
 | `coverage.transitive.transitive` | `integer` | Yes |  |
 | `coverage.transitive.percent` | `number` | Yes |  |
 | `coverage.transitive.uncovered` | `string[]` | Yes |  |
+| `verification` | `object` | No | The records of the verification of the requirements (projects with ssot.verification). |
+| `verification.level` | `"recorded" \| "signed" \| "audited"` | Yes | The level of ssot.verification. recorded asks for no signature, signed for that of the author, audited for that of an audit by another key too. |
+| `verification.unsigned` | `integer` | Yes | The number of the records, stale ones too, without a checked signature of their author. At the level recorded they are no failure. |
+| `verification.requirements` | `object[]` | Yes |  |
+| `verification.requirements[].id` | `string` | Yes |  |
+| `verification.requirements[].state` | `enum(6 values)` | Yes | missing, no record; damaged, a record changed by hand; stale, something is not what the record says; unsigned, no signature that is checked; unverified, no audit by another key than the author's, no passed test or no basis; verified, none of these. |
+| `verification.requirements[].file` | `string` | Yes |  |
+| `verification.requirements[].problem` | `string` | No |  |
+| `verification.requirements[].changes` | `object[]` | Yes |  |
+| `verification.requirements[].changes[].change` | `"changed" \| "added" \| "removed"` | Yes |  |
+| `verification.requirements[].changes[].kind` | `"commitments" \| "code" \| "tests" \| "heads"` | Yes |  |
+| `verification.requirements[].changes[].unit` | `string` | Yes |  |
+| `verification.requirements[].changes[].place` | `string` | No |  |
+| `verification.requirements[].sides` | `"requirement" \| "design" \| "code"[]` | Yes | What changed since the record: the requirement itself, its design, or the code with its tests. |
+| `verification.requirements[].linked` | `string[]` | Yes | The blocks and the tests tied to a promise that changed. |
+| `verification.removed` | `object[]` | Yes | The records whose requirement is not there any more. recorded is false while the reason of the removal is not recorded. |
+| `verification.removed[].id` | `string` | Yes |  |
+| `verification.removed[].file` | `string` | Yes |  |
+| `verification.removed[].recorded` | `boolean` | Yes |  |
+| `verification.readFirst` | `object` | Yes | The requirements that an audit reads first: those changed since the last audit together with their code, those changed without it, and the removed ones. |
+| `verification.readFirst.withCode` | `string[]` | Yes |  |
+| `verification.readFirst.alone` | `string[]` | Yes |  |
+| `verification.readFirst.removed` | `string[]` | Yes |  |
+| `verification.unseen` | `object` | Yes | The code that no record tells a change of: what is outside the blocks, and the imports that no name ties to one. |
+| `verification.unseen.places` | `integer` | Yes |  |
+| `verification.unseen.files` | `integer` | Yes |  |
 | `ssot` | `object` | No | What check counted of the SSOT Instances (projects with ssot). |
 | `ssot.mode` | `"markers" \| "results" \| "none"` | Yes | ssot.coverage.mode; none without ssot.coverage. A test then counts by its annotation, and no language is counted. |
 | `ssot.criteria` | `"error" \| "count" \| null` | Yes | ssot.coverage.criteria: whether an acceptance criterion without its test fails. Null with the mode none. |
@@ -5100,20 +5126,20 @@ Type: `object`
 | `ssot.requirementTrace.roles` | `Record<string, any>` | No |  |
 | `ssot.counts` | `object` | Yes | The numbers of the requirements, and their shares of all requirements. |
 | `ssot.counts.requirements` | `integer` | Yes |  |
-| `ssot.counts.implemented` | `object` | Yes | A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count. |
+| `ssot.counts.implemented` | `object` | Yes | A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count. |
 | `ssot.counts.implemented.count` | `integer` | Yes |  |
 | `ssot.counts.implemented.percent` | `any` | Yes |  |
-| `ssot.counts.tested` | `object` | Yes | A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count. |
+| `ssot.counts.tested` | `object` | Yes | A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count. |
 | `ssot.counts.tested.count` | `integer` | Yes |  |
 | `ssot.counts.tested.percent` | `any` | Yes |  |
 | `ssot.counts.verifiedOtherwise` | `integer` | Yes | Verified otherwise than by a test, and named by no test. They are not in tested. |
-| `ssot.counts.met` | `object` | Yes | A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count. |
+| `ssot.counts.met` | `object` | Yes | A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count. |
 | `ssot.counts.met.count` | `integer` | Yes |  |
 | `ssot.counts.met.percent` | `any` | Yes |  |
-| `ssot.counts.partial` | `object` | Yes | A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count. |
+| `ssot.counts.partial` | `object` | Yes | A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count. |
 | `ssot.counts.partial.count` | `integer` | Yes |  |
 | `ssot.counts.partial.percent` | `any` | Yes |  |
-| `ssot.counts.none` | `object` | Yes | A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count. |
+| `ssot.counts.none` | `object` | Yes | A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count. |
 | `ssot.counts.none.count` | `integer` | Yes |  |
 | `ssot.counts.none.percent` | `any` | Yes |  |
 | `ssot.coverage` | `object` | No | The counts by language; absent with the mode none. |
@@ -5241,13 +5267,16 @@ Type: `object`
       "description": "False when the exit code is 1."
     },
     "errors": {
-      "type": "integer"
+      "type": "integer",
+      "description": "The number of issues of severity error: those that the text counts in its summary, and with --coverage one for each coverage below the threshold, which the text writes after it."
     },
     "warnings": {
-      "type": "integer"
+      "type": "integer",
+      "description": "The number of issues of severity warning, counted as errors are. With --coverage and --strict, a coverage with items that are not covered is one."
     },
     "issues": {
       "type": "array",
+      "description": "The items that a coverage does not cover are no issues of their own: coverage lists all of them.",
       "items": {
         "type": "object",
         "description": "A failure or a warning of check.",
@@ -5390,6 +5419,193 @@ Type: `object`
         }
       }
     },
+    "verification": {
+      "type": "object",
+      "description": "The records of the verification of the requirements (projects with ssot.verification).",
+      "required": [
+        "level",
+        "unsigned",
+        "requirements",
+        "removed",
+        "readFirst",
+        "unseen"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "recorded",
+            "signed",
+            "audited"
+          ],
+          "description": "The level of ssot.verification. recorded asks for no signature, signed for that of the author, audited for that of an audit by another key too."
+        },
+        "unsigned": {
+          "type": "integer",
+          "description": "The number of the records, stale ones too, without a checked signature of their author. At the level recorded they are no failure."
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "state",
+              "file",
+              "changes",
+              "sides",
+              "linked"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "missing",
+                  "damaged",
+                  "stale",
+                  "unsigned",
+                  "unverified",
+                  "verified"
+                ],
+                "description": "missing, no record; damaged, a record changed by hand; stale, something is not what the record says; unsigned, no signature that is checked; unverified, no audit by another key than the author's, no passed test or no basis; verified, none of these."
+              },
+              "file": {
+                "type": "string"
+              },
+              "problem": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "change",
+                    "kind",
+                    "unit"
+                  ],
+                  "properties": {
+                    "change": {
+                      "type": "string",
+                      "enum": [
+                        "changed",
+                        "added",
+                        "removed"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "commitments",
+                        "code",
+                        "tests",
+                        "heads"
+                      ]
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "place": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "sides": {
+                "type": "array",
+                "description": "What changed since the record: the requirement itself, its design, or the code with its tests.",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "requirement",
+                    "design",
+                    "code"
+                  ]
+                }
+              },
+              "linked": {
+                "type": "array",
+                "description": "The blocks and the tests tied to a promise that changed.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "removed": {
+          "type": "array",
+          "description": "The records whose requirement is not there any more. recorded is false while the reason of the removal is not recorded.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "file",
+              "recorded"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "recorded": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "readFirst": {
+          "type": "object",
+          "description": "The requirements that an audit reads first: those changed since the last audit together with their code, those changed without it, and the removed ones.",
+          "required": [
+            "withCode",
+            "alone",
+            "removed"
+          ],
+          "properties": {
+            "withCode": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "alone": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "removed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "unseen": {
+          "type": "object",
+          "description": "The code that no record tells a change of: what is outside the blocks, and the imports that no name ties to one.",
+          "required": [
+            "places",
+            "files"
+          ],
+          "properties": {
+            "places": {
+              "type": "integer"
+            },
+            "files": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
     "ssot": {
       "type": "object",
       "description": "What check counted of the SSOT Instances (projects with ssot).",
@@ -5477,7 +5693,7 @@ Type: `object`
             },
             "implemented": {
               "type": "object",
-              "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+              "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
               "required": [
                 "count",
                 "percent"
@@ -5500,7 +5716,7 @@ Type: `object`
             },
             "tested": {
               "type": "object",
-              "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+              "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
               "required": [
                 "count",
                 "percent"
@@ -5527,7 +5743,7 @@ Type: `object`
             },
             "met": {
               "type": "object",
-              "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+              "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
               "required": [
                 "count",
                 "percent"
@@ -5550,7 +5766,7 @@ Type: `object`
             },
             "partial": {
               "type": "object",
-              "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+              "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
               "required": [
                 "count",
                 "percent"
@@ -5573,7 +5789,7 @@ Type: `object`
             },
             "none": {
               "type": "object",
-              "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+              "description": "A number and its share of all in percent, not rounded: 0 is none and 100 is all. Null when there is nothing to count.",
               "required": [
                 "count",
                 "percent"

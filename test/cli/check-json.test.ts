@@ -12,7 +12,7 @@
  *  - Question 4: are the commit, the changes and the places of the issues right? Method: a commit and a change after it, a folder without git; the paths of the
  *    issues as fields, also one with a space and a bracket.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,7 +23,7 @@ import { checkCommand, type CheckCommandOptions } from '../../src/cli/check.js';
 import { schemas } from '../../src/generated/schemas.js';
 import type { CheckReport } from '../../src/generated/types.js';
 import { VERSION } from '../../src/utils/version.js';
-import { writeSsotProject } from '../support/ssot-project.js';
+import { repoRoot, writeSsotProject } from '../support/ssot-project.js';
 
 /** The schema of the contract, which refuses fields that it does not declare */
 const closed = (schema: unknown): unknown =>
@@ -100,6 +100,10 @@ describe('CHECK-609: check --format json', { timeout: 60_000 }, () => {
     const { stdout, exit } = await run({ ...options, format: 'json' });
     return { report: contract.parse(JSON.parse(stdout)) as CheckReport, exit };
   };
+  /** The command as it is run, for a config that is code */
+  const cli = (...args: string[]) => spawnSync(process.execPath, [join(repoRoot, 'dist', 'speckeeper.bundle.mjs'), 'check', ...args], { cwd: directory, encoding: 'utf-8' });
+  /** A percentage as the text writes it */
+  const tenths = (percent: unknown): number => Math.floor((percent as number) * 10) / 10;
   const verdicts = (report: CheckReport) => Object.fromEntries(report.ssot!.requirements.map(({ id, verdict, verification }) => [id, [verdict, verification]]));
 
   beforeEach(() => {
@@ -131,9 +135,10 @@ describe('CHECK-609: check --format json', { timeout: 60_000 }, () => {
     const { counts, coverage } = report.ssot!;
     expect(text.stdout).toContain(`Requirements: ${counts.requirements}, implemented: ${counts.implemented.count}, tested: `);
     expect(text.stdout).toContain(
-      `with code: ${counts.implemented.count} (${counts.implemented.percent}%); with a test: ${counts.tested.count} (${counts.tested.percent}%); ` +
+      `with code: ${counts.implemented.count} (${tenths(counts.implemented.percent)}%); with a test: ${counts.tested.count} (${tenths(counts.tested.percent)}%); ` +
         `verified otherwise than by a test (not counted as with a test): ${counts.verifiedOtherwise}`,
     );
+    expect(counts.implemented.percent).toBe((counts.implemented.count * 100) / counts.requirements);
     expect(counts.met.count + counts.partial.count + counts.none.count).toBe(counts.requirements);
     if (coverage === undefined) return;
     const line = coverage.requirements.languages.map(({ language, met, total }) => `${language} ${met}/${total}`);
@@ -160,8 +165,8 @@ describe('CHECK-609: check --format json', { timeout: 60_000 }, () => {
     const { mode, criteria, evidence, counts, coverage, requirementTrace, requirements } = report.ssot!;
     expect({ mode, criteria, evidence, requirementTrace }).toEqual({ mode: 'markers', criteria: 'error', evidence: 'count', requirementTrace: { enforced: true } });
     expect(counts).toEqual({
-      requirements: 6, implemented: { count: 5, percent: 83.3 }, tested: { count: 2, percent: 33.3 }, verifiedOtherwise: 2,
-      met: { count: 3, percent: 50 }, partial: { count: 2, percent: 33.3 }, none: { count: 1, percent: 16.6 },
+      requirements: 6, implemented: { count: 5, percent: 500 / 6 }, tested: { count: 2, percent: 200 / 6 }, verifiedOtherwise: 2,
+      met: { count: 3, percent: 50 }, partial: { count: 2, percent: 200 / 6 }, none: { count: 1, percent: 100 / 6 },
     });
     // a kind that is not bound is told from one with nothing met
     expect(coverage!.decisions).toEqual({ bound: false, total: 0, languages: [], verification: {} });
@@ -247,6 +252,54 @@ describe('CHECK-609: check --format json', { timeout: 60_000 }, () => {
     const line = lineOf(readFileSync(join(directory, 'requirement.yaml'), 'utf-8'), 'id: FR-5');
     expect(line).toBeGreaterThan(1);
     expect(places('COVERAGE-006', 'FR-5')).toEqual([[{ file: 'requirement.yaml', line }]]);
+  });
+
+  it('gives a share that is 0 for none only and 100 for all only', async () => {
+    const many = Array.from({ length: 1500 }, (_, k) => requirement(`FR-${k + 1}`, [criterion(`FR-${k + 1}-01`, 'test')]));
+    writeSsotProject(directory, { requirement: many }, { ...FILES, 'src/a.ts': '// @implements FR-1\nexport const a = 1;\n', 'src/a.py': '', 'test/a.test.ts': '', 'test/test_a.py': '' });
+    configure({ ssot: { fragments: FRAGMENTS } });
+    const { counts } = (await json()).report.ssot!;
+    expect(counts.implemented.count).toBe(1);
+    expect(counts.implemented.percent).toBeCloseTo(1 / 15, 10);
+    expect(counts.tested).toEqual({ count: 0, percent: 0 });
+    expect((await run({})).stdout).toContain('with code: 1 (<0.1%); with a test: 0 (0%)');
+  });
+
+  it('is one JSON document when the config of the project writes to stdout, whose text goes to stderr', async () => {
+    rmSync(join(directory, 'speckeeper.config.yaml'), { force: true });
+    writeFileSync(join(directory, 'speckeeper.config.ts'), "console.log('from the config');\nprocess.stdout.write('and more\\n');\nexport default { models: [] };\n");
+    const { stdout, stderr, status } = cli('--format', 'json');
+    expect(JSON.parse(stdout)).toMatchObject({ type: 'all', success: true });
+    expect(stderr).toContain('from the config\nand more\n');
+    expect(status).toBe(0);
+    // the text is as it was
+    expect(cli().stdout).toContain('from the config\nand more\n');
+  });
+
+  it('says a coverage below the threshold as one error, lists every item that is not covered, and counts what the text counts', async () => {
+    rmSync(join(directory, 'speckeeper.config.yaml'), { force: true });
+    const covering = (covered: number) => `
+      const items = Array.from({ length: 20 }, (_, k) => ({ id: 'T-' + (k + 1) }));
+      const model = { id: 'req', name: 'Req', getCoverageChecker: () => ({ description: 'd', targetModel: 'test' }), getReviewChecks: () => [],
+        checkCoverage: () => ({ total: 20, covered: ${covered}, uncovered: 20 - ${covered}, coveragePercent: ${covered} * 5, uncoveredItems: items.slice(${covered}) }) };
+      export default { models: [model], specs: [{ model: { id: 'req', register() {} }, data: [{ id: 'R-1' }] }], sources: [{ type: 'annotation', paths: ['src/*.ts'], relation: 'implements' }] } as never;`;
+    const of = async (covered: number, ...options: string[]) => {
+      writeFileSync(join(directory, 'speckeeper.config.ts'), covering(covered));
+      const text = cli('--coverage', ...options);
+      const { stdout, status } = cli('--coverage', '--format', 'json', ...options);
+      expect(status).toBe(text.status);
+      const report = contract.parse(JSON.parse(stdout)) as CheckReport;
+      expect(report.issues.length).toBe(report.errors + report.warnings);
+      return {
+        exit: status, errors: report.errors, warnings: report.warnings, uncovered: report.coverage!.models[0]!.uncovered.length, summary: /Summary: .*/.exec(text.stdout)![0],
+        of: report.issues.filter((issue) => issue.type.startsWith('coverage')).map(({ severity, message }) => `${severity} ${message}`),
+      };
+    };
+    const summary = 'Summary: 0 errors, 1 warnings';
+    expect(await of(5)).toEqual({ exit: 1, errors: 1, warnings: 1, of: ['error [Req→test] 15 of 20 not covered: 25%, below the 80% threshold'], uncovered: 15, summary });
+    expect(await of(18)).toEqual({ exit: 0, errors: 0, warnings: 1, of: [], uncovered: 2, summary });
+    // with --strict an item that is not covered fails the run, and the JSON says why
+    expect(await of(18, '--strict')).toEqual({ exit: 1, errors: 0, warnings: 2, of: ['warning [Req→test] 2 of 20 not covered: 90%'], uncovered: 2, summary });
   });
 
   it('holds the coverage of the specs of the models with --coverage', async () => {

@@ -5,7 +5,7 @@
  * fragment, which characters are one operator, which line breaks end a statement).
  */
 import { canonicalJson, normalizeLineEndings, sha256 } from '../../utils/canonical.js';
-import type { Fragment, LeadingComment, ScanOptions } from './types.js';
+import type { Fragment, ImportedName, LeadingComment, ScanOptions } from './types.js';
 
 /** A comment of the source, with what decides whether it leads a fragment */
 // @implements FRAG-2
@@ -133,9 +133,19 @@ export function pushStatement(fragments: FoundFragment[], statement: FoundFragme
   }
 }
 
-/** What stands among the tokens for the layout that has a meaning: the end of a statement, and a deeper and a shallower indentation (Python) */
+/** A part of a source, by its offsets */
 // @implements FINGERPRINT-1
-export const MARKS = { end: 0, indent: 1, dedent: -1 } as const;
+interface Range {
+  start: number;
+  end: number;
+}
+
+/**
+ * What stands among the tokens for the layout that has a meaning: the end of a statement, a deeper and a shallower indentation (Python), and the place of the
+ * fragments that are inside another one (Python, whose class runs its statements in their order)
+ */
+// @implements FINGERPRINT-1
+export const MARKS = { end: 0, indent: 1, dedent: -1, inner: 2 } as const;
 // @implements FINGERPRINT-1
 type Mark = (typeof MARKS)[keyof typeof MARKS];
 
@@ -155,26 +165,28 @@ export class CodeTokens {
   /** True when the last token is an operator, which the next characters may go on */
   // @implements FINGERPRINT-1
   private open = false;
-  // @implements FINGERPRINT-1
-  private readonly carriageReturns: boolean;
 
   /**
    * `operators` holds the operators of more than one character, each with its shorter beginnings, of a reader that reads an operator character by
    * character: `a --b` and `a - -b` are other tokens. Without those that no code can hold apart (`>>` of a language with `A<B<C>>`), as
-   * nothing else tells the two. `closers` holds the brackets before which the end of a statement has no meaning.
+   * nothing else tells the two. `closers` holds the tokens before which the end of a statement has no meaning. `ordered`: the place of the fragments inside
+   * another one is a part of it.
    */
   // @implements FINGERPRINT-1
-  constructor(private readonly src: string, private readonly operators: ReadonlySet<string> = new Set(), private readonly closers = '') {
-    this.carriageReturns = src.includes('\r');
-  }
+  constructor(
+    private readonly src: string,
+    private readonly operators: ReadonlySet<string> = new Set(),
+    private readonly closers: readonly string[] = [],
+    private readonly ordered = false,
+  ) {}
 
   // @implements FINGERPRINT-1
   add(start: number, end: number, text = this.src.slice(start, end)): void {
-    if (this.closers !== '' && this.closers.includes(text) && this.texts[this.texts.length - 1] === MARKS.end) {
+    if (this.texts[this.texts.length - 1] === MARKS.end && this.closers.includes(text)) {
       this.texts.pop();
       this.starts.pop();
     }
-    this.texts.push(this.carriageReturns ? normalizeLineEndings(text) : text);
+    this.texts.push(text);
     this.starts.push(start);
     this.end = end;
     this.open = false;
@@ -202,11 +214,23 @@ export class CodeTokens {
     this.open = false;
   }
 
+  /** Add the end of a statement, once where a `;` and a line break both end it */
+  // @implements FINGERPRINT-1
+  endStatement(): void {
+    if (this.texts.length > 0 && this.texts[this.texts.length - 1] !== MARKS.end) this.mark();
+  }
+
   /** Take the last token back */
   // @implements FINGERPRINT-1
   drop(): void {
     this.texts.pop();
     this.starts.pop();
+  }
+
+  /** The text that the tokens are of */
+  // @implements FINGERPRINT-6
+  get source(): string {
+    return this.src;
   }
 
   /** The texts of all tokens */
@@ -215,9 +239,15 @@ export class CodeTokens {
     return this.texts;
   }
 
-  /** The hash of the tokens from `start` to `end` without those of the ranges `inner` (in order). Marks at the end of a range tell nothing */
+  /** The hash of the tokens of a range (`read`) */
   // @implements FINGERPRINT-1
-  fingerprint(start: number, end: number, inner: readonly { start: number; end: number }[]): string {
+  fingerprint(start: number, end: number, inner: readonly Range[]): string {
+    return sha256(canonicalJson(this.read(start, end, inner)));
+  }
+
+  /** The tokens from `start` to `end` without those of the ranges `inner` (in order). Marks at the end of a range tell nothing */
+  // @implements FINGERPRINT-1
+  read(start: number, end: number, inner: readonly Range[]): (string | Mark)[] {
     const { texts } = this;
     const read: (string | Mark)[] = [];
     let k = this.first(start);
@@ -226,9 +256,28 @@ export class CodeTokens {
       for (; k < to; k++) read.push(texts[k]!);
       k = Math.max(k, this.first(range.end));
       while (typeof texts[k] === 'number') k++;
+      if (this.ordered && range.start !== end && read[read.length - 1] !== MARKS.inner) read.push(MARKS.inner);
     }
     while (typeof read[read.length - 1] === 'number') read.pop();
-    return sha256(canonicalJson(read));
+    return read;
+  }
+
+  /** The number of the runs of tokens that the ranges (in order) leave between them */
+  // @implements FINGERPRINT-6
+  runsOutside(ranges: readonly Range[]): number {
+    let from = 0;
+    let runs = 0;
+    for (const range of [...ranges, { start: Infinity, end: Infinity }]) {
+      if (this.texts.slice(this.first(from), this.first(range.start)).some((text) => typeof text === 'string' && text !== ';')) runs++;
+      from = range.end;
+    }
+    return runs;
+  }
+
+  /** The texts of the tokens from `start` to `end`, without the marks */
+  // @implements VALUE-3
+  between(start: number, end: number): string[] {
+    return this.texts.slice(this.first(start), this.first(end)).filter((text) => typeof text === 'string');
   }
 
   /** The index of the first token at or after `offset` */
@@ -245,9 +294,25 @@ export class CodeTokens {
   }
 }
 
-/** A fragment as a reader finds it: with the offsets where its code begins and after its end, and without its fingerprint */
+/** A fragment as a reader finds it: with the offsets where its code begins and after its end, and without what is made of its tokens */
 // @implements FINGERPRINT-1
-export type FoundFragment = Omit<Fragment, 'fingerprint'> & { start: number; end: number };
+export type FoundFragment = Omit<Fragment, 'fingerprint' | 'tokens' | 'imports'> & Range;
+
+/** An import as a reader finds it, with the names that it binds; one that binds none that is known has none */
+// @implements FINGERPRINT-6
+export type FoundImport = Range & { names: ImportedName[] };
+
+/** The `#!` line of a file, which says what runs all of it; an attribute of Rust (`#![…]`) is none */
+// @implements FINGERPRINT-6
+const INTERPRETER_LINE = /^#!(?!\s*\[).*/;
+
+/** The names that tokens hold; of a qualified name of PHP (`A\B`) its first part */
+// @implements FINGERPRINT-6
+function namesIn(tokens: readonly (string | number)[]): Set<string> {
+  const names = new Set<string>();
+  for (const token of tokens) if (typeof token === 'string' && token !== '' && (isNameStart(token.charCodeAt(0)) || token.startsWith('$'))) names.add(token.split('\\', 1)[0]!);
+  return names;
+}
 
 /** A value that is made at the first call, and once */
 // @implements FINGERPRINT-1
@@ -258,11 +323,13 @@ function once<T>(make: () => T): () => T {
 
 /**
  * The fragments with their fingerprints, over the tokens that `tokens` gives. A fragment inside another one (a method of a class) has its own, so its
- * tokens are not in that of the other: a change of a method is a change of the method only.
+ * tokens are not in that of the other: a change of a method is a change of the method only. `imports` are those that the reader of the language tells, and
+ * `whole` the lines that it takes as said of the whole file.
  */
-// @implements FINGERPRINT-1, FINGERPRINT-2
-export function withFingerprints(found: readonly FoundFragment[], tokens: () => CodeTokens, options: ScanOptions): Fragment[] {
+// @implements FINGERPRINT-1, FINGERPRINT-2, FINGERPRINT-6
+export function withFingerprints(found: readonly FoundFragment[], tokens: () => CodeTokens, options: ScanOptions, imports: readonly FoundImport[] = [], whole: readonly string[] = []): Fragment[] {
   const code = once(tokens);
+  const ofFile = once(() => [...(INTERPRETER_LINE.exec(code().source)?.slice() ?? []), ...whole].map((from): ImportedName => ({ name: '', from: from.trim() })));
   const byStart = once(() => [...found].sort((a, b) => a.start - b.start || b.end - a.end));
   /** The outermost of the fragments of `among` from the index `from` that begin before `end` */
   const outermost = (among: readonly FoundFragment[], from: number, end: number): FoundFragment[] => {
@@ -272,11 +339,25 @@ export function withFingerprints(found: readonly FoundFragment[], tokens: () => 
     }
     return inner;
   };
-  options.file?.(() => code().fingerprint(0, Infinity, outermost(byStart().filter(({ kind }) => kind !== 'statement'), 0, Infinity)));
-  return found.map((fragment) => {
+  const innerOf = (fragment: FoundFragment): FoundFragment[] => outermost(byStart(), byStart().indexOf(fragment) + 1, fragment.end);
+  const fragments = found.map((fragment) => {
     const { start, end, ...rest } = fragment;
-    return { ...rest, fingerprint: once(() => code().fingerprint(start, end, outermost(byStart(), byStart().indexOf(fragment) + 1, end))) };
+    const importsOf = (): ImportedName[] => {
+      if (imports.length === 0) return ofFile();
+      const held = namesIn(code().read(start, end, innerOf(fragment)));
+      return [...ofFile(), ...imports.flatMap(({ names }) => names.filter(({ name }) => held.has(name)))];
+    };
+    return { ...rest, tokens: once(() => code().between(start, end)), fingerprint: once(() => code().fingerprint(start, end, innerOf(fragment))), imports: once(importsOf) };
   });
+  const unseen = (): number => {
+    const used = new Set(fragments.flatMap((fragment) => fragment.imports()));
+    const untold = imports.filter(({ names }) => !names.some((name) => used.has(name)));
+    const read = [...outermost(byStart(), 0, Infinity), ...imports].sort((a, b) => a.start - b.start);
+    return untold.length + code().runsOutside(read);
+  };
+  const declared = (): FoundFragment[] => outermost(byStart().filter(({ kind }) => kind !== 'statement'), 0, Infinity);
+  options.file?.(() => sha256(canonicalJson([ofFile(), code().read(0, Infinity, declared())])), unseen);
+  return fragments;
 }
 
 /**

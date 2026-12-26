@@ -53,6 +53,7 @@ const FILES = {
   '.github/workflows/ci.yml': 'on: push\njobs: {}\n',
   'test/a.test.ts': "// @verifies DS-1-01\ndescribe('orders', () => {\n  it('sums', () => {});\n});\n\nconst helper = 1;\n\n// @verifies DS-2\nit('DS-1', () => {});\n",
   'test/b.test.ts': "// @verifies FR-3-01\ndescribe('orders', () => {});\n",
+  'test/c.test.ts': "// @verifies DS-2\nit('DS-2 b', () => {});\n",
   'test/a_test.go': '// @verifies DS-2\nfunc TestTotal(t *testing.T) {}\n',
   'test/ATest.php': '<?php\nclass ATest extends TestCase {\n  // @verifies FR-1\n  public function testTotal() {}\n}\n',
 };
@@ -127,6 +128,8 @@ describe('IMPACT-706: impact from the code and from a test', { timeout: 60_000 }
   it.each([
     ['orders', ['test/a.test.ts:2 orders: FR-1', 'test/b.test.ts:2 orders: FR-3']], // two tests of one name: both
     ['orders > sums', ['test/a.test.ts:2 orders: FR-1', 'test/b.test.ts:2 orders: FR-3']],
+    ['test/a.test.ts > orders > DS-2 b', ['test/a.test.ts:2 orders: FR-1', 'test/b.test.ts:2 orders: FR-3']], // the outermost title that is a test, and not the test `DS-2 b`
+    ['none > DS-2 b', ['test/c.test.ts:2 DS-2 b: FR-1 FR-2']],
     ['TestTotal', ['test/a_test.go:2 TestTotal: FR-1 FR-2']],
     ['TestTotal/empty', ['test/a_test.go:2 TestTotal: FR-1 FR-2']],
     ['ATest.testTotal', ['test/ATest.php:4 ATest.testTotal: FR-1']],

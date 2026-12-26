@@ -7,7 +7,7 @@
  * at indentation 0 with the deeper lines that follow them, and the methods of an outermost class are the `def`s at the indentation of its body.
  */
 import {
-  CodeTokens, MARKS, isDigit, isNamePart, isNameStart, leadingComments, pushStatement, sourceComment, withFingerprints, type FoundFragment, type LeadingPiece,
+  CodeTokens, MARKS, isDigit, isNamePart, isNameStart, leadingComments, pushStatement, sourceComment, withFingerprints, type FoundFragment, type FoundImport, type LeadingPiece,
 } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
@@ -85,7 +85,7 @@ const CLAUSES = new Set(['elif', 'else', 'except', 'finally']);
 // @implements FRAG-7, FINGERPRINT-1
 function lex(source: string): { items: Item[]; code: CodeTokens } {
   const items: Item[] = [];
-  const code = new CodeTokens(source);
+  const code = new CodeTokens(source, undefined, undefined, true);
   /** The indentations of the open blocks */
   const indents = [0];
   const length = source.length;
@@ -210,7 +210,7 @@ function lex(source: string): { items: Item[]; code: CodeTokens } {
 
   /** The indentation of the logical line that begins, after the end of the one before it */
   const indentation = (indent: number): void => {
-    if (code.all().length > 0) code.mark();
+    code.endStatement();
     for (; indent < indents[indents.length - 1]!; indents.pop()) code.mark(MARKS.dedent);
     if (indent === indents[indents.length - 1]) return;
     indents.push(indent);
@@ -219,7 +219,9 @@ function lex(source: string): { items: Item[]; code: CodeTokens } {
 
   /** Push the token from `from` to `to`, which begins on the line `startLine` */
   const push = (kind: Token['kind'], from: number, to: number, startLine: number, tokenDepth: number, formatted = false): void => {
-    code.add(from, to);
+    // a `;` ends a statement as a line break does
+    if (tokenDepth === 0 && kind === 'op' && source[from] === ';') code.endStatement();
+    else code.add(from, to);
     const token: Token = { kind, text: source.slice(from, to), line: startLine, endLine: line, start: from, end: to, depth: tokenDepth, formatted };
     current!.tokens.push(token);
     current!.endLine = line;
@@ -398,6 +400,28 @@ function simpleRole(tokens: Token[]): { role: 'none' } | { role: 'declaration'; 
   return { role: 'statement' };
 }
 
+/** The names of `import a.b, c as d` (`a`, `d`) and of `from m import x as y, z` (`y`, `z`), each with what it is of; `*` binds none that is known */
+// @implements FRAG-7, FINGERPRINT-6
+function importedNames(tokens: Token[]): FoundImport['names'] {
+  const from = tokens[0]!.text === 'from';
+  const at = from ? tokens.findIndex((token) => token.text === 'import') : 0;
+  const module = from ? tokens.slice(1, at).map((token) => token.text).join('') : '';
+  const names: FoundImport['names'] = [];
+  let part: string[] = [];
+  for (const { text } of [...tokens.slice(at + 1), { text: ',' }]) {
+    if (text === '(' || text === ')') continue;
+    if (text !== ',') {
+      part.push(text);
+      continue;
+    }
+    const as = part.indexOf('as');
+    const path = (as < 0 ? part : part.slice(0, as)).join('');
+    if (path !== '' && path !== '*') names.push({ name: as < 0 ? (from ? path : path.split('.', 1)[0]!) : part[as + 1]!, from: `${module} ${path}`.trim() });
+    part = [];
+  }
+  return names;
+}
+
 /** The simple statements of a logical line that is not a compound statement, split at `;` */
 // @implements FRAG-7
 function simpleStatements(code: CodeLine): Token[][] {
@@ -501,6 +525,7 @@ export const pythonScanner: FragmentScanner = {
     };
 
     const fragments: FoundFragment[] = [];
+    const imports: FoundImport[] = [];
 
     // In a test file the tests are the outermost `def test_*` and the `def test_*` of a `class Test*`; the other fragments are its helpers
     /** True while the last fragment is a run of statements that the next statement may go on */
@@ -528,6 +553,7 @@ export const pythonScanner: FragmentScanner = {
         const { endLine } = last[last.length - 1]!;
         if (role.role === 'none') {
           run = false;
+          if (part[0]!.text === 'import' || part[0]!.text === 'from') imports.push({ start: part[0]!.start, end: endOf(part), names: importedNames(part) });
           return;
         }
         const leading = index === 0 ? commentsOf(start, head) : [];
@@ -546,6 +572,6 @@ export const pythonScanner: FragmentScanner = {
         run = true;
       });
     });
-    return withFingerprints(fragments, () => tokens, options);
+    return withFingerprints(fragments, () => tokens, options, imports);
   },
 };

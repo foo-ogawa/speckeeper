@@ -31,7 +31,7 @@
 | TEST-042 | Model-declared externalChecker and coverageChecker verification test | vitest | 2 |
 | TEST-043 | Machine-readable build artifact verification test (Entity JSON Schema, reference resolution graph) | vitest | 3 |
 | TEST-044 | Model-declared lint rule verification test | vitest | 1 |
-| TEST-045 | Check command source filtering verification test | vitest | 1 |
+| TEST-045 | Check command source filtering verification test | vitest | 2 |
 | TEST-050 | Scan diagnostic severity and opt-in deep validation verification test | vitest | 7 |
 | TEST-051 | Absent spec ID warning verification test | vitest | 3 |
 | TEST-070 | Common lint item verification test | vitest | 4 |
@@ -52,12 +52,12 @@
 | TEST-085 | Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches) | vitest | 6 |
 | TEST-086 | Check and impact with requirements written as SSOT Instances | vitest | 1 |
 | TEST-087 | Contracts of requirements and terms that the package ships | vitest | 1 |
-| TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 12 |
-| TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 16 |
+| TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 14 |
+| TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 17 |
 | TEST-090 | The languages of the files, the IDs of the fragments and the mark of a generated file | vitest | 5 |
 | TEST-091 | The lists of the annotations, the settings ssot and the requirements through the design items | vitest | 7 |
 | TEST-092 | check: the coverage by language and the ties of the test results | vitest | 9 |
-| TEST-093 | check: values, documents and use cases of the SSOT | vitest | 6 |
+| TEST-093 | check: values, documents and use cases of the SSOT | vitest | 7 |
 | TEST-094 | The text outside the embedoc marker blocks | vitest | 1 |
 | TEST-095 | The embed ssot_text of embedoc | vitest | 2 |
 | TEST-096 | review: the context ssot-trace | vitest | 2 |
@@ -102,6 +102,16 @@
 | TEST-135 | impact: from a place in the code and from the name of a test | vitest | 1 |
 | TEST-136 | check: the records and the methods of the acceptance criteria | vitest | 1 |
 | TEST-137 | check: the fields of a requirement (derived, acceptsInput, basis) | vitest | 3 |
+| TEST-138 | check: the items that exclude each other | vitest | 1 |
+| TEST-139 | check: the values that the code of an item holds | vitest | 1 |
+| TEST-140 | check: the pairs of requirements without a relation | vitest | 1 |
+| TEST-141 | The imports that a fragment uses | vitest | 1 |
+| TEST-142 | The records of the verification of the requirements | vitest | 6 |
+| TEST-143 | check: the contradictions that a reader found between two requirements | vitest | 1 |
+| TEST-144 | The packets of the verification, their answers, and the changes of a requirement | vitest | 3 |
+| TEST-145 | The JSON of a command when the code of the project writes to stdout | vitest | 2 |
+| TEST-146 | The roles, those that one must not hold together, and the checked signatures of the records | vitest | 3 |
+| TEST-147 | The levels of ssot.verification: which signatures check asks the records for | vitest | 1 |
 
 ---
 
@@ -875,11 +885,13 @@
 ### Verified Requirements
 
 - CHECK-602
+- PORTABILITY-004
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
+| PORTABILITY-004-01 | `a pattern of sources that also names folders` | - |
 | CHECK-602-02 | `CHECK-602-02 scans only the OpenAPI source when the type is openapi` | The type argument narrows the scanned sources to that type |
 | CHECK-607-02 | `check --coverage fails when it measures nothing or too little` | - |
 
@@ -1450,6 +1462,8 @@
 
 ### Verified Requirements
 
+- TRACE-28
+- TYPE-10
 - TYPE-1
 - TYPE-2
 - TYPE-3
@@ -1467,6 +1481,8 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
+| TRACE-28-02 | `the findings of a reader of two requirements` | - |
+| TYPE-10-02 | `a design item that excludes a requirement` | - |
 | TYPE-1-01 | `the basis and the confirmation of a requirement` | - |
 | TYPE-2-01 | `a design item derived from a requirement without satisfiesTargets` | - |
 | TYPE-3-01 | `a design item that satisfies a term` | - |
@@ -1497,6 +1513,7 @@
 
 ### Verified Requirements
 
+- TRACE-27
 - TRACE-1
 - TRACE-2
 - TRACE-4
@@ -1518,6 +1535,7 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
+| TRACE-27-01 | `a Contract as the implementation of what it promises` | - |
 | TRACE-1-01 | `passes, and counts the fragments by language and by trace and the requirements by state` | - |
 | TRACE-2-01 | `IDs that two items hold` | - |
 | TRACE-4-01 | `fails for an annotation in a JSDoc comment` | - |
@@ -1660,6 +1678,7 @@
 
 ### Verified Requirements
 
+- DOCS-14
 - VALUE-1
 - VALUE-2
 - DOCS-3
@@ -1671,6 +1690,8 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
+| DOCS-14-01 | `the text of a ssot_text block beside the one of the SSOT` | - |
+| FR-005-03 | `the text of a ssot_text block beside the one of the SSOT` | - |
 | VALUE-1-01 | `fails for two values of one subject and property that differ where they overlap` | - |
 | VALUE-2-01 | `fails for the name of an error that no fragment naming the item holds` | - |
 | DOCS-3-01 | `fails for a line outside the marker blocks` | - |
@@ -2425,6 +2446,7 @@
 |------------------------|---------|-------------|
 | FINGERPRINT-1-01 | `is the same after a change of %s only` | - |
 | FINGERPRINT-1-02 | `is another after a change of any one token, taken at random` | - |
+| FINGERPRINT-1-03 | `takes as the same code` | - |
 | FINGERPRINT-2-01 | `leaves out its methods, which have their own` | - |
 | FINGERPRINT-4-01 | `is that of its whole text, with the comments and the white space, but for the line endings` | - |
 
@@ -2610,5 +2632,239 @@
 | TRACE-16-02 | `counts apart the requirements without a basis and those whose basis is none, each with its ID` | - |
 | TRACE-20-02 | `derived, with requireUsecase` | - |
 | TRACE-25-01 | `acceptsInput` | - |
+
+---
+
+## TEST-138: check: the items that exclude each other
+
+### Test Source
+
+- **Path**: `test/core/ssot-exclusions.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TYPE-10
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TYPE-10-01 | `fails two items of %s where their languages and their databases meet` | - |
+
+---
+
+## TEST-139: check: the values that the code of an item holds
+
+### Test Source
+
+- **Path**: `test/core/ssot-code-values.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- VALUE-3
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| VALUE-3-01 | `fails after a change of the SSOT alone, and after one of the code of one language alone` | - |
+| VALUE-3-02 | `finds %j as a literal of its value` | - |
+
+---
+
+## TEST-140: check: the pairs of requirements without a relation
+
+### Test Source
+
+- **Path**: `test/core/relation-candidates.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-26
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-26-01 | `counts the pairs of code of two requirements once, with the first places and the number of the others, and none of tests and of wider code` | - |
+
+---
+
+## TEST-141: The imports that a fragment uses
+
+### Test Source
+
+- **Path**: `test/core/fragments/imports.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FINGERPRINT-6
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FINGERPRINT-6-01 | `are those whose names it holds, and the rest is counted` | - |
+| FINGERPRINT-6-02 | `are none that is not seen in a file whose code is all in fragments` | - |
+
+---
+
+## TEST-142: The records of the verification of the requirements
+
+### Test Source
+
+- **Path**: `test/review/verification.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- VERIFY-1
+- VERIFY-2
+- VERIFY-3
+- VERIFY-4
+- VERIFY-5
+- VERIFY-6
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| VERIFY-1-01 | `holds the promises, the blocks, the tests with their helpers, and the imports` | - |
+| VERIFY-2-01 | `fails for the requirement whose record is another after a change of %s, and names it` | - |
+| VERIFY-3-01 | `fails for a record that was changed by hand` | - |
+| VERIFY-4-01 | `fails for a requirement without a record, and for one without a signature` | - |
+| VERIFY-4-02 | `gives the state of each requirement in the JSON` | - |
+| VERIFY-5-01 | `reads the records in a folder outside the project` | - |
+| VERIFY-6-01 | `gives a signature one text to be over` | - |
+| FR-012-02 | `fails for the requirement whose record is another after a change of %s, and names it` | - |
+| FR-016-01 | `fails for the requirement whose record is another after a change of %s, and names it` | - |
+
+---
+
+## TEST-143: check: the contradictions that a reader found between two requirements
+
+### Test Source
+
+- **Path**: `test/core/ssot-contradictions.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-28
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-28-01 | `fails until the resolution is recorded, wherever the finding is written` | - |
+| FR-003-02 | `fails until the resolution is recorded, wherever the finding is written` | - |
+
+---
+
+## TEST-144: The packets of the verification, their answers, and the changes of a requirement
+
+### Test Source
+
+- **Path**: `test/review/verification-packets.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- VERIFY-7
+- VERIFY-8
+- REVIEW-1216
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| VERIFY-7-01 | `asks for the reason and a basis of a requirement that was made weaker` | - |
+| VERIFY-7-02 | `fails for a requirement that is gone, until the reason and the basis` | - |
+| VERIFY-8-01 | `writes a packet for each requirement without a current record` | - |
+| VERIFY-8-02 | `judges no requirement, and leaves the records and the requirements alone` | - |
+| REVIEW-1216-01 | `tells a change of the code from one of the requirement` | - |
+| CR-002-02 | `tells a change of the code from one of the requirement` | - |
+
+---
+
+## TEST-145: The JSON of a command when the code of the project writes to stdout
+
+### Test Source
+
+- **Path**: `test/utils/stdout.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- LINT-403
+- IMPACT-705
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| LINT-403-02 | `is the document alone in %s` | - |
+| IMPACT-705-02 | `is the document alone in %s` | - |
+
+---
+
+## TEST-146: The roles, those that one must not hold together, and the checked signatures of the records
+
+### Test Source
+
+- **Path**: `test/review/roles.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- ROLE-2
+- ROLE-3
+- ROLE-4
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| ROLE-2-01 | `takes the roles of the example` | - |
+| ROLE-2-02 | `negative control: refuses %s` | - |
+| ROLE-3-01 | `fails for one key that signed as two roles to be held apart` | - |
+| ROLE-3-02 | `fails for a record without the signature of a role, and names the roles` | - |
+| ROLE-3-03 | `says how many pairs the keys tell, and which they do not` | - |
+| ROLE-4-01 | `fails for the roles whose signatures are only written in the record` | - |
+
+---
+
+## TEST-147: The levels of ssot.verification: which signatures check asks the records for
+
+### Test Source
+
+- **Path**: `test/review/verification-levels.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- VERIFY-9
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| VERIFY-9-01 | `asks a record %s for what the level names` | - |
+| VERIFY-9-02 | `says before the other counts which signatures the level asks for` | - |
+| FR-022-02 | `asks a record %s for what the level names` | - |
 
 ---

@@ -51,17 +51,16 @@ export function codeAt(specs: SsotSpecs, inventory: SsotInventory, rootDir: stri
 }
 
 /**
- * The tests of a name: those of the whole name (the title, the name of the function, `Class.method`), or else those that a part of it names — a
- * title of the path that a runner writes (`outer > inner`), the function of a subtest of Go (`TestX/case`), a method or a function without its class or module.
+ * The tests of a name: those of the whole name (the title, the name of the function, `Class.method`), or else the first that finds some of: a title of the path that
+ * a runner writes, from the outermost (`file > outer > inner`), the function of a subtest of Go (`TestX/case`), a method or a function without its class or module.
  */
 // @implements IMPACT-706
 export function testsNamed(specs: SsotSpecs, inventory: SsotInventory, name: string): CodeMatch[] {
   const matchOf = matcher(specs);
   const tests = inventory.scanned.flatMap((source) => source.fragments.filter((fragment) => fragment.kind === 'test').map((fragment) => ({ path: source.path, fragment })));
-  const parts = new Set([...name.split(' > '), name.split('/', 1)[0]!]);
   const found = [
-    (test: string) => test === name,
-    (test: string) => parts.has(test) || test.endsWith(`.${name}`) || test.endsWith(`::${name}`),
+    ...[name, ...name.split(' > '), name.split('/', 1)[0]!].map((title) => (test: string) => test === title),
+    (test: string) => test.endsWith(`.${name}`) || test.endsWith(`::${name}`),
   ].map((named) => tests.filter(({ fragment }) => named(fragment.name)));
   return (found.find((each) => each.length > 0) ?? []).map(({ path, fragment }) => matchOf(path, fragment, true));
 }

@@ -5,6 +5,8 @@
  */
 
 import chalk from 'chalk';
+import { VERIFICATION_CHECK } from '../review/record.js';
+import { withStdoutOnStderr } from '../utils/stdout.js';
 import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, validateSpec, type SpecEntry } from '../core/model.js';
 import { parsePhase, runDesignLint } from '../core/design-lint.js';
@@ -60,7 +62,9 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
   console.error(chalk.blue('speckeeper lint'));
   console.error('');
   
-  const config = await loadConfig(options.config);
+  // With --format json, what the code of the project writes (its config, its models) is not in the document
+  const own = options.format === 'json' ? withStdoutOnStderr : <T>(work: () => Promise<T>): Promise<T> => work();
+  const config = await own(() => loadConfig(options.config));
 
   console.error(chalk.gray(`  Design: ${config.designDir || 'design'}/`));
 
@@ -88,10 +92,12 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
     console.error('');
 
     console.error(chalk.blue('  Running lint checks...'));
-    const review = resolveReviewSetup(config.review, models, config.rootDir) ?? undefined;
-    // The review gate reads the registry that the review command judges with (the SSOT Instances and fragments with `ssot`)
-    const reviewRegistry = review === undefined ? undefined : await loadReviewRegistry(config);
-    const result = await runModelLint(models, specs, { ...options, gatePhase, review, reviewRegistry });
+    const result = await own(async () => {
+      const review = resolveReviewSetup(config.review, models, config.rootDir, config.ssot?.verification !== undefined ? [VERIFICATION_CHECK] : []) ?? undefined;
+      // The review gate reads the registry that the review command judges with (the SSOT Instances and fragments with `ssot`)
+      const reviewRegistry = review === undefined ? undefined : await loadReviewRegistry(config);
+      return runModelLint(models, specs, { ...options, gatePhase, review, reviewRegistry });
+    });
     const locate = specLocator(specs, config.rootDir);
     for (const issue of result.issues) {
       const locations = locate(issue.specId);

@@ -686,7 +686,6 @@ text: |-
   - `check --format json` writes the same failures, counts and exit code as one JSON document, for CI and other tools. Its form is `CheckReport` in the [CLI reference](./docs/cli-reference.md#checkreport).
   - `convert` fails when the output file already exists.
 describesTargets:
-  - CHECK-609
   - CONVERSION-1104
   - UC-006
 ---
@@ -791,12 +790,24 @@ text: |-
   - `confirmation` は確認の状態です。決める人が文を見た後に `confirmed` にします。
   - 宣言のない欄は誤りです。値のない関係の欄（`dependsOnTargets` など）は省けます。
   - `derived: true` は、目的（ユースケース）から来ない要件の印です。`derivedRationale` に理由を書きます。設定に `requireUsecase: true` を書くと、`satisfiesTargets` でユースケースを指す要件か、理由のある `derived` の要件だけを認め、`derived` の要件の一覧を要約に出します。
+  - `excludesTargets` に、同時には成り立たない要件の ID を書きます（どちらか片方で足ります）。両方が `confirmed` になると失敗になります。設計と細かい決めにも書けます。その場合は、`appliesTo` の言語と DB が重なると失敗になります。
+  - `relationFindings` に、ほかの要件と文を読み比べた結果を書きます。`finding: contradiction`（矛盾）は、`resolution` に解消の内容を書くまで失敗になります。`finding: none` は、関係がないと決めた記録です。矛盾を見つけるのは読む人かエージェントで、`check` は文を読みません。
+
+    ```yaml
+    relationFindings:
+      - target: FR-002
+        finding: contradiction
+        note: 上限が、FR-002 では 10 件、この要件では 100 件になっている。
+        resolution: FR-002 を 100 件に直した。      # 書くまで check が失敗する
+    ```
   - `acceptsInput: true` は、外からの入力を受ける要件の印です。書いた要件には、正常でない入力の受け入れ条件（`kind: robust`）が 1 件以上必要です。
 describesTargets:
   - FR-029
   - FR-002
   - TRACE-20
   - TRACE-25
+  - TRACE-28
+  - TYPE-10
 ---
 id: README-303
 title: ssot の設定の始め方
@@ -821,22 +832,31 @@ text: |-
 
   試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
 
-  `check --format json` は、同じ判定を 1 つの JSON で出します。要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を、CI で読めます。
-
-  `impact <ID>` は、影響する要件と注釈の位置を出力します。`fragments` を書いた設定では、コードの場所と試験の名前からも、結ばれた要件を引けます。
-
-  ```bash
-  npx speckeeper impact src/order/total.ts:12   # その行のコードが結ばれた要件
-  npx speckeeper impact TestTotal               # 試験の題名（一番外の describe か it）か関数の名前
-  ```
-
   注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
 describesTargets:
   - FR-008
   - FR-009
   - FR-018
   - TRACE-24
+---
+id: README-352
+title: check の JSON の、要件ごとの判定
+text: |-
+  `check --format json` の JSON は、要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を持ちます。
+describesTargets:
   - CHECK-609
+---
+id: README-353
+title: impact で、ID・コードの場所・試験の名前から要件を引く
+text: |-
+  `impact <ID>` は、影響する要件と注釈の位置を出力します。`fragments` を書いた設定では、コードの場所と試験の名前からも、結ばれた要件を引けます。
+
+  ```bash
+  npx speckeeper impact src/order/total.ts:12   # その行のコードが結ばれた要件
+  npx speckeeper impact TestTotal               # 試験の題名（一番外の describe か it）か関数の名前
+  ```
+describesTargets:
+  - FR-018
   - IMPACT-706
 ---
 id: README-311
@@ -906,9 +926,9 @@ describesTargets:
   - DOCS-8
 ---
 id: README-321
-title: ssot の設定のすべての欄を使う例
+title: ssot の設定の主な欄を使う例
 text: |-
-  すべての検査を使う例です。
+  主な検査を使う例です。すべての欄は、例の下の表にあります。
 describesTargets:
   - TRACE-1
 ---
@@ -941,8 +961,11 @@ text: |-
   **`files`・`generated`・`vendored`・`testSupport`・`testData` の 1 行の欄（`ItemFileGlobs`）**
 
   `files` にファイルの glob を、`items` にそのファイルが属する項目の ID を書きます。
+
+  SSOT 自身のファイル（`ssot.config.yaml`・Instance・Contract）は、どの役にも数えません。設計の約束を Contract が実現している場合だけ、`files` の行に Contract か schema のファイルのパスをそのまま書くと、その設計の実装（言語 `file`）に数えます。glob で書いた場合は数えません。
 describesTargets:
   - TRACE-14
+  - TRACE-27
 ---
 id: README-326
 title: results の行の欄の見出し
@@ -1027,7 +1050,7 @@ text: |-
   | `with a failed or skipped result` | 結果に、失敗か skip がある（`mode: results` だけ） |
   | `with a test and no result` | `@verifies` の試験はあるが、結ばれた結果がない（`mode: results` だけ） |
   | `without a test` | 試験がない |
-  | `without a record` | 試験以外で確かめる項目で、記録がない |
+  | `without a record` | 試験以外の確かめ方に、必要な記録がない |
 describesTargets:
   - COVER-8
   - COVER-12
@@ -1067,6 +1090,89 @@ describesTargets:
   - TRACE-9
   - COVER-6
 ---
+id: README-345
+title: 値とコードの食い違いを見つける
+text: |-
+  `values: true` の設定では、設計と細かい決めの `values` に書いた値を比べます。同じ対象に違う値を書いた 2 件は失敗です。
+
+  `inCode: true` を付けた値は、コードとも照らします。その項目を `@implements` で指すコードに、同じ値の定数が言語ごとに必要です。値かコードの片方だけを変えると失敗になります。
+
+  ```yaml
+  values:
+    - { subject: order.lines, property: max, value: 100, inCode: true }
+  ```
+
+  - 数は書き方によらず値で比べます（`100`・`1_00`・`0x64`）。コメントの中の値は数えません。
+  - コードが計算する値、設定から読む値、別の項目のコードにある定数には、`inCode` を付けません。付けると、正しいコードでも失敗になります。
+  - 同じ値の別の定数が同じコードにあると、食い違いは見つかりません。
+describesTargets:
+  - VALUE-1
+  - VALUE-3
+---
+id: README-346
+title: 要件とコードの変更を記録と比べる
+text: |-
+  `verification` に段の名前を書くと、`check` が、要件ごとの記録（`review/verification/<要件の ID>.yaml`）と、今の要件・設計・コード・試験を比べます。記録のない要件と、記録の後に何かが変わった要件は失敗になり、要件・設計・コードのどれが変わったかが出ます。空白の変更と、コメント（`//go:build` などの指示を除く）の変更は数えません。
+
+  | 段 | 記録に求める署名 |
+  |---|---|
+  | `recorded` | 求めません。要約の最初の行に、署名を求めていないことと、署名のない記録の件数を出します |
+  | `signed` | 作った人の署名 |
+  | `audited` | 作った人の署名と、別の鍵の監査の署名 |
+
+  **署名を照らす機能は、まだありません。** どの記録も未署名と数えるので、`signed` と `audited` は、今は必ず失敗になります。今使えるのは `recorded` だけです。`recorded` の成功は、記録と今の中身が同じという意味で、誰かが確かめたという意味ではありません。
+
+  ```bash
+  npx speckeeper review --emit packets     # 記録がないか古い要件ごとに、読む物を書き出す
+  npx speckeeper review ingest packets     # 答えを受け取り、記録を書く
+  ```
+
+  `packets/verification/<要件の ID>.packet.md` を読み、食い違いを直してから、`<要件の ID>.result.yaml` に答えを書きます。書き出した後に中身が変わると、受け取りません。
+
+  ```yaml
+  packetHash: sha256:...                # packet に書いてある値
+  requirementChange:                    # 要件を変えたか、消した時だけ
+    reason: 上限を 200 に上げた
+    basis:
+      - { kind: decision, ref: docs/decisions.md, note: 上限を 200 にする決定 }
+  codeChange:                           # 要件と一緒にコードも変えた時だけ
+    reason: 新しい上限に合わせた
+  ```
+
+  - 要件の変更・受け入れ条件の削除・要件の削除は、理由と根拠を書くまで失敗になります。`basis` の `ref` がコードと試験のファイルだけの時は受け取りません。
+  - 要件が緩くなったかどうかは判定しません。変えた要件は、要約の `To be read first by an audit` に並びます。
+  - 記録のファイルを消して作り直すと、変えた理由は求められません。署名は付け直しになり、確かめる人が、差と git の履歴で見ます。
+  - `ingest` は、作った人が署名する文字列を、答えの横の `<要件の ID>.author.txt` に書きます。
+  - 関数や試験の外にあるコードの変更は、見つけられない所があります。その数を要約に出します。
+  - この設定では、`review` の検査の ID に `verification` を使えません。
+describesTargets:
+  - VERIFY-4
+  - VERIFY-7
+  - VERIFY-8
+  - VERIFY-9
+---
+id: README-347
+title: 作る役割と確かめる役割を分ける
+text: |-
+  同梱の `speckeeper.role` に、役割と、1 人が兼ねてはいけない役割を書き、`ssot.config.yaml` の `instances` に `speckeeper.role@1.0.0` で加えます。`signsAs` のある役割を書くと、`check` が、要件の記録に付いた署名の鍵を役割と比べます。決まった役割や組はありません。次の例は、必要な分だけ写して使います。
+describesTargets:
+  - ROLE-2
+---
+id: README-348
+title: 役割の検査の範囲
+text: |-
+  - `heldBy: human` は、人だけが担う役割です。
+  - `signsAs` は、記録に署名する役割だけに書きます。`author` は作成、`audit` は監査の署名です。
+  - 1 つの鍵が、兼ねてはいけない 2 つの役割の署名をした記録は失敗になります（`SIGNER-001`）。
+  - `signsAs` のある役割の署名が欠けた記録は失敗になります（`SIGNER-002`）。作成の署名は、それをする役割を書かなくても求めます。`ssot` の設定に `verification` がない時も失敗になります（`SIGNER-003`）。
+  - **署名を照らす機能は、まだありません。** 記録に書いてある署名は数えないので、`signsAs` のある役割を書くと、`verification` が `signed` か `audited` の設定では、今はどの要件も `SIGNER-002` の失敗になります。`recorded` では、役割を署名と比べません。
+  - 別の人かどうかは、鍵だけで決めます。名前やモデルが違っても、同じ鍵なら同じ人として数えます。1 人が鍵を 2 つ持っている場合は見つけられません。
+  - 両方が同じ種類の署名をする組（例の実装と試験）は、署名に役割の ID がある時だけ確かめられます。どちらかが署名しない組は確かめられません。確かめられない組を、要約の `told by no signature` に出します。
+  - 鍵からは人とエージェントを区別できないので、`heldBy` が守られたかは確かめません。
+describesTargets:
+  - ROLE-3
+  - ROLE-4
+---
 id: README-337
 title: カバレッジの設定の例
 text: "上の 2 つの例を使う設定です。"
@@ -1090,8 +1196,14 @@ text: |-
   外部から取り込んだ物（`speckeeper.external`）は要件への関係を持ちません。`vendored` の行には、その ID に加えて、使う目的の要件か設計の ID を並べます。
 
   設計を要件に結び終えるまで失敗にしない場合だけ、理由を書いて緩めます。
+
+  要約の `Pairs of requirements with something in common whose relation is not decided` は、共通の物を持つのに、関係を決めていない要件の組の数です。関係の書き忘れを探す手がかりで、失敗にはしません。`--verbose` を付けると、コードと値の組の一覧が出ます。
+
+  - 数えるのは、その 2 件だけに届くコードがある組と、同じ対象の値を持つ組です。同じ用語を持つ組は、数だけを出します。
+  - 関係（`dependsOnTargets` など）を書くか、関係がないと決めて `relationFindings` に `finding: none` を書くと、組は消えます。書くのは、どちらか片方の要件で足ります。
 describesTargets:
   - TRACE-10
+  - TRACE-26
 ---
 id: README-339
 title: 要件への到達を緩めた時の要約
@@ -1151,8 +1263,10 @@ text: |-
 
   - ない ID・欄・ファイル・region を指す印は、build の失敗になります。
   - 設定の `docs` に文書の glob を書くと、`check` は、印の外に見出し以外の文がある文書を失敗にします。
-  - 印の中身が古いことは `check` では分かりません。CI で `embedoc build` を実行し、差分がないことを確かめてください。
+  - `docs` の文書では、`ssot_text` の印の中の文が SSOT の今の文と違う場合も、`check` の失敗になります。`npx embedoc build` で直ります。
+  - `test_example` などほかの部品の中身が古いことは、`check` では分かりません。CI で `embedoc build` を実行し、差分がないことを確かめてください。
 describesTargets:
+  - DOCS-14
   - DOCS-1
   - DOCS-2
   - DOCS-3
@@ -1658,7 +1772,9 @@ text: |-
   | Element | Required | Description |
   |---------|----------|-------------|
   | `ID` | Required | Alphanumeric characters and underscores. Must start with a letter or underscore |
-  | `[Label]` | Optional | Display text enclosed in square brackets. May contain any characters. If omitted, the ID is used as the label |
+  | `[Label]` | Optional | Display text enclosed in square brackets. May contain any characters; a label with a `]` is written in double quotes (`ID["Orders [draft]"]`), as in Mermaid. If omitted, the ID is used as the label |
+
+  A label in double quotes is read without the quotes and holds no `"`. In a label without quotes, the first `]` is its end, as in Mermaid: scaffold warns when more text of the label follows (§8).
 describesTargets:
   - UC-001
 ---
@@ -1672,7 +1788,7 @@ describesTargets:
 id: SCAFFOLD-105
 title: The model level that a subgraph gives
 text: |-
-  Subgraphs determine the model level (L0–L3) for all nodes contained within them. The level is inferred from the subgraph label using keyword matching (case-insensitive).
+  Subgraphs determine the model level (L0–L3) for all nodes contained within them. The level is inferred from the subgraph label using keyword matching (case-insensitive). When the label has no keyword, or the subgraph has no label, the subgraph ID is matched the same way (`L1[Layer one]` gives L1). A title without brackets (`subgraph System Requirements`) is the ID, as in Mermaid.
 
   | Subgraph Label Pattern | Inferred Level |
   |------------------------|----------------|
@@ -1680,7 +1796,9 @@ text: |-
   | `L1`, `Requirements` | L1 |
   | `L2`, `Design`, `Architecture` | L2 |
   | `L3`, `Implementation`, `External` | L3 |
-  | (no subgraph) | L0 (default) |
+  | (no subgraph, or no keyword) | L0 (default) |
+
+  `L0` to `L3` match as words of their own (`Level L2`, not `L20`), and the other keywords anywhere in the text. A text with the keywords of several levels has the first of them in this table.
 describesTargets:
   - UC-001
   - TERM-004
@@ -1726,13 +1844,13 @@ title: What the artifact class controls
 text: |-
   The artifact class controls three things:
 
-  1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`)
-  2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`)
+  1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`, `acceptanceTest` → `AcceptanceTest`)
+  2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`). The model name and the file name have the same words: a word begins after a `-` or a `_` and at a capital letter that follows a small one
   3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file
 
   Any class name that follows the class name rule (§4.1) is valid — there is no fixed registry. All artifact classes use the same base template (schema, lint rule stubs, exporter stubs).
 
-  If a speckeeper-managed node has no artifact class assigned, scaffold derives a default class from the node ID (lowercased).
+  If a speckeeper-managed node has no artifact class assigned, the node ID stands for the class: the model name and the file name follow the same rules (`MyNode` → `MyNode`, `my-node.ts`; `FR` → `Fr`, `fr.ts`).
 describesTargets:
   - UC-001
 ---
@@ -1870,6 +1988,7 @@ text: |-
   | `implements` between speckeeper nodes | warning | `implements` used between speckeeper → speckeeper (recommend `refines` etc.) |
   | `verifiedBy` between speckeeper nodes | warning | `verifiedBy` used between speckeeper → speckeeper (should target external test nodes) |
   | `verifiedBy` target is not a test node | warning | The target of `verifiedBy` has no test class (§4.3), its ID is none of `UT`, `IT`, `DUT`, `E2ET` and does not contain `TEST`, and its label does not contain `test` |
+  | `]` in a label without quotes | warning | More text and another `]` follow the first `]` of a node label (§2.1). The label is read up to the first one |
   | No speckeeper-managed node declaration | error | No `class ... speckeeper` line exists |
 
   Edges between non-managed nodes are not validated.
@@ -2331,7 +2450,7 @@ describesTargets:
 id: SSOTDIR-104
 title: The Contracts that the package ships, and the generated files
 text: |-
-  `ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, and the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`) and external items, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf except the standard `Std.matches`; a check that needs the design of speckeeper belongs to `speckeeper.design`.
+  `ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`), external items and roles, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf except the standard `Std.matches`; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 
   One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
 

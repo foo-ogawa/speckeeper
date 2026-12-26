@@ -1,0 +1,73 @@
+# #region roles
+# ssot/roles.yaml
+id: ROLE-PLAN
+name: 計画
+description: 作業の範囲と順を決める。
+heldBy: agent
+---
+id: ROLE-REQUIREMENT
+name: 要件
+description: 依頼を要件に書く。
+heldBy: agent
+signsAs: author
+separatedFrom:
+  - { target: ROLE-AUDIT, note: その要件の試験が足りるかを見る者 }
+---
+id: ROLE-DESIGN
+name: 設計
+description: 要件を満たす設計を書く。
+heldBy: agent
+signsAs: author
+---
+id: ROLE-IMPLEMENTATION
+name: 実装
+description: 設計をコードに書く。
+heldBy: agent
+signsAs: author
+separatedFrom:
+  - { target: ROLE-AUDIT, note: その監査をする者 }
+  - { target: ROLE-TEST, note: 要件から試験を作る者 }
+---
+id: ROLE-TEST
+name: 試験
+description: 要件から試験を作る。
+heldBy: agent
+signsAs: author
+separatedFrom:
+  - { target: ROLE-IMPLEMENTATION, note: 実装の作者 }
+---
+id: ROLE-AUDIT
+name: 監査
+description: 要件・試験・コードを、作った者から独立して確かめる。
+heldBy: agent
+signsAs: audit
+separatedFrom:
+  - { target: ROLE-REQUIREMENT, note: 中身を作った者 }
+  - { target: ROLE-IMPLEMENTATION, note: 中身を作った者 }
+  - { target: ROLE-TEST, note: 中身を作った者 }
+---
+id: ROLE-UPDATE
+name: 記録の更新
+description: 監査の署名とひと組で、要件を検証済みにする。
+heldBy: agent
+signsAs: audit
+separatedFrom:
+  - { target: ROLE-REQUIREMENT, note: 中身を作った者 }
+  - { target: ROLE-IMPLEMENTATION, note: 中身を作った者 }
+  - { target: ROLE-TEST, note: 中身を作った者 }
+---
+id: ROLE-CONFIGURATION
+name: 構成管理
+description: 版と変更を管理する。
+heldBy: agent
+---
+id: ROLE-QUALITY
+name: 品質保証
+description: 決めた手順が守られたかを見る。
+heldBy: agent
+---
+id: ROLE-RELEASE
+name: 公開の承認
+description: 公開してよいかを決める。
+heldBy: human
+# #endregion

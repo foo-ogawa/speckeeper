@@ -10,7 +10,7 @@ export interface TraceItem {
   title: string;
   statement?: string;
   appliesTo?: { languages: string[]; dialects?: string[]; };
-  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; inCode?: boolean; }[];
   rationale?: string;
   dependsOnTargets?: string[];
 }
@@ -19,11 +19,12 @@ export interface DesignItem {
   title: string;
   statement: string;
   appliesTo: { languages: string[]; dialects?: string[]; };
-  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; }[];
+  values?: { subject: string; property: string; value: WireValue; language?: string; dialect?: string; inCode?: boolean; }[];
   rationale?: string;
   dependsOnTargets?: string[];
   derivedFrom: string;
   satisfiesTargets?: string[];
+  excludesTargets?: string[];
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
   acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; verificationMethods?: { all?: { method: string; evidence?: string[]; }[]; any?: { method: string; evidence?: string[]; }[]; }; [key: string]: WireValue | undefined; }[];

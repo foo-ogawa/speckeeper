@@ -176,6 +176,8 @@ function scanSwift(src: string, options: ScanOptions): Fragment[] {
   let pieces: LeadingPiece[] = [];
   let lastCodeLine = 0;
   let prev: Token | undefined;
+  /** An operand stood before the `;` that is the last token */
+  let operandBefore = false;
   let i = 0;
 
   // ---------------------------------------------------------------- items
@@ -345,7 +347,14 @@ function scanSwift(src: string, options: ScanOptions): Fragment[] {
    */
   const record = (t: Token): void => {
     const end = t.last + 1;
-    if (t.type === 'punct' && (t.text === '(' || t.text === '[') && t.firstOnLine && isOperand(prev)) tokens.mark();
+    // a `;` ends a statement as a line break does, and is no token
+    const separated = prev?.text === ';' && prev.type === 'punct';
+    if (t.type === 'punct' && t.text === ';') {
+      operandBefore = separated ? operandBefore : isOperand(prev);
+      return;
+    }
+    const begins = separated ? operandBefore : t.firstOnLine && isOperand(prev);
+    if (t.type === 'punct' && (t.text === '(' || t.text === '[') && begins) tokens.mark();
     if (t.type !== 'op' || PLACED_ANYWHERE.test(t.text)) {
       tokens.add(t.start, end);
       return;

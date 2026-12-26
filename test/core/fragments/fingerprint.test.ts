@@ -11,6 +11,9 @@
  *    bracket and no separator, another token of the same kind in its place, chosen at random from a fixed seed.
  *  - Question 3: are tokens apart that only their white space tells: `a b` and `ab`, `a - -b` and `a --b`? Method: both in each language. In Python and Rust
  *    `--` is no operator, so the two are the same tokens there: the case is another pair.
+ *  - Question 5: are two ways to write one code the same (a `;` and a line break, the separators of a type, the case of a reserved word), and are the comments that a
+ *    tool obeys part of the code (`//go:…`, the annotations of PHPUnit, the `#!` line)? Source: FINGERPRINT-1 and FINGERPRINT-6. Method: pairs of both kinds. Negative
+ *    controls: a comment of the same place that no tool obeys, and the same annotation in a file of no test.
  *  - Question 4: does a change of a method leave the fingerprint of its class, and a change of the class that of its method? Source: FR-012-02.
  *  - Criterion: the fingerprints are equal, or differ, as asked; each kind of case is also the negative control of the other.
  */
@@ -236,6 +239,70 @@ describe.each(Object.entries(LANGUAGES))('the fingerprint of a fragment of %s', 
     expect(count).toBeGreaterThan(5);
     // negative control: the same words with other white space between them are the same
     expect(print(path, tokens.replace(/ (?=[:=+*/])(?!:=|= )| (?=\))/g, '  '))).toBe(expected);
+  });
+});
+
+/** Two ways to write one code: by the last fragment of each */
+const ALIKE: [string, string, string, string][] = [
+  ['a `;;` on its own line', 'a.sh', 'case $x in a) b ;; c) d ;; esac', 'case $x in\na)\n  b\n  ;;\nc)\n  d\n  ;;\nesac'],
+  ['the `(` before a pattern', 'a.sh', 'case $x in a) b ;; esac', 'case $x in (a) b ;; esac'],
+  ['two statements on one line', 'a.py', 'def f():\n    a()\n    b()\n', 'def f():\n    a(); b()\n'],
+  ['a `;` at the end of a line', 'a.py', 'def f():\n    a()\n    b()\n', 'def f():\n    a();\n    b();\n'],
+  ['two statements on one line', 'a.swift', 'func f() {\n  a()\n  b()\n}', 'func f() { a(); b() }'],
+  ['a `;` at the end of a line', 'a.swift', 'func f() {\n  let x = a\n  (b)\n}', 'func f() {\n  let x = a;\n  (b);\n}'],
+  ['the separators of an interface', 'a.ts', 'interface A { a: string; b(): void; readonly [k: string]: unknown }', 'interface A {\n  a: string,\n  b(): void,\n  readonly [k: string]: unknown,\n}'],
+  ['the separators of a type', 'a.ts', 'type A = { a: string; b?: number };', 'type A = { a: string, b?: number };'],
+  ['the end of a mapped type', 'a.ts', 'type A = { [K in B]: C };', 'type A = { [K in B]: C; };'],
+  ['the case of the reserved words', 'a.php', '<?php\nfunction f() { return new A(NULL, true); }', '<?php\nFUNCTION f() { Return NEW A(null, TRUE); }'],
+];
+/** Two codes that differ in what a tool obeys, or in an order that has a meaning */
+const APART: [string, string, string, string][] = [
+  ['a directive of the compiler', 'a.go', '//go:noinline\nfunc f() {}', '//go:nosplit\nfunc f() {}'],
+  ['a directive that is gone', 'a.go', '//go:embed a.txt\nvar text string', 'var text string'],
+  ['the pattern of an embed, with a comment between', 'a.go', '//go:embed a.txt\n// The text.\nvar text string', '//go:embed b.txt\n// The text.\nvar text string'],
+  ['the name of an export of cgo', 'a.go', '//export A\nfunc f() {}', '//export B\nfunc f() {}'],
+  ['the data provider of a test', 'ATest.php', PHP_TEST('/** @dataProvider one */'), PHP_TEST('/** @dataProvider two */')],
+  ['the annotation that makes a method a test', 'ATest.php', PHP_TEST('/**\n   * Adds.\n   * @test\n   */'), PHP_TEST('/**\n   * Adds.\n   */')],
+  ['a row of the data of a test', 'ATest.php', PHP_TEST('/**\n   * @testWith [1, 2]\n   *           [3, 4]\n   */'), PHP_TEST('/**\n   * @testWith [1, 2]\n   *           [3, 5]\n   */')],
+  ['the order of a field and a method of a class', 'a.py', 'class A:\n    x = 1\n    def m(self): pass\n', 'class A:\n    def m(self): pass\n    x = 1\n'],
+  ['the case of a constant and of a member that is a reserved word', 'a.php', '<?php f(A::Print);', '<?php f(A::PRINT);'],
+  ['a statement between two others', 'a.swift', 'func f() { a; (b) }', 'func f() { a(b) }'],
+  ['the end of a clause', 'a.sh', 'case $x in a) b ;; esac', 'case $x in a) b ;& esac'],
+];
+function PHP_TEST(comment: string): string {
+  return `<?php\nclass ATest extends TestCase {\n  ${comment}\n  public function testA($a) { return $a; }\n}\n`;
+}
+/** The fingerprint of the innermost last fragment, or of the class of Python, whose order is asked for */
+const last = (path: string, content: string, test = path.endsWith('Test.php')): string => {
+  const { fragments } = scan(path, content, test);
+  return (path === 'a.py' && content.startsWith('class') ? fragments[0]! : fragments.at(-1)!).fingerprint();
+};
+
+// @verifies FINGERPRINT-1-01, FINGERPRINT-1-02, FINGERPRINT-1-03
+describe('two ways to write one code, and what a tool obeys', () => {
+  it.each(ALIKE)('takes as the same code: %s (%s)', (_what, path, a, b) => {
+    expect(last(path, b)).toBe(last(path, a));
+  });
+
+  it.each(APART)('tells apart: %s (%s)', (_what, path, a, b) => {
+    expect(last(path, a)).not.toBe(last(path, b));
+  });
+
+  it('negative control: takes a comment that no tool obeys for a comment, and an annotation of PHPUnit in a file of no test', () => {
+    expect(last('a.go', '// go:noinline\nfunc f() {}')).toBe(last('a.go', 'func f() {}'));
+    expect(last('a.go', '//nolint\nfunc f() {}')).toBe(last('a.go', 'func f() {}'));
+    expect(last('ATest.php', PHP_TEST('/** @param int $a @see B */'))).toBe(last('ATest.php', PHP_TEST('')));
+    expect(last('ATest.php', PHP_TEST('/** @testdox Adds */'))).toBe(last('ATest.php', PHP_TEST('')));
+    expect(last('ATest.php', PHP_TEST('/** @dataProvider one */'), false)).toBe(last('ATest.php', PHP_TEST(''), false));
+    // a method more beside the others is no other order
+    const methods = (more: string) => last('a.py', `class A:\n    x = 1\n    def m(self): pass\n${more}`);
+    expect(methods('    def n(self): pass\n')).toBe(methods(''));
+  });
+
+  it.each(Object.values(LANGUAGES).map(({ path, code }) => [path, code]))('reads the same fragments with the same values from CRLF: %s', (path, code) => {
+    const read = (content: string) => scan(path, content).fragments.map(({ name, line, endLine, kind, fingerprint }) => ({ name, line, endLine, kind, value: fingerprint() }));
+    const more = `${code}\n${path.endsWith('.sh') ? 'other() {\n  echo b\n}\n' : ''}`;
+    expect(read(more.replace(/\n/g, '\r\n'))).toEqual(read(more));
   });
 });
 

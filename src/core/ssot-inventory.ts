@@ -27,6 +27,7 @@ import {
   type Annotation,
   type FileFragments,
   type FragmentLanguage,
+  type ImportedName,
 } from './fragments/index.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
 import { reporterOf, type SsotIssueCode } from './ssot-issues.js';
@@ -76,6 +77,8 @@ export interface ScannedSource {
   /** The `targets` of the globs of `fragments` that select the file, when one has them: the languages that its fragments count for */
   targets?: FragmentLanguage[];
   fragments: AnnotatedFragment[];
+  /** The number of the places of its code that the values of its fragments do not tell a change of (`FileFragments.unseen`) */
+  unseen: () => number;
   /** The text of the file, whose lines `line` to `endLine` are a fragment: for the values and the review, which read no source again */
   content: string;
 }
@@ -101,6 +104,8 @@ export interface TracedFragment {
   text: string;
   /** Gives the hash of its content without what has no meaning (`Fragment.fingerprint`; of a whole file, `wholeFileFingerprint`) */
   fingerprint: () => string;
+  /** Gives the imports whose names it holds (`Fragment.imports`); a whole file has none */
+  imports: () => ImportedName[];
 }
 
 /** The fragments of the inventory that name an ID, each with its lines (a whole file with all of its lines), in the order of the inventory */
@@ -109,16 +114,16 @@ export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
   const fragments: TracedFragment[] = [];
   for (const source of inventory.scanned) {
     const lines = source.content.split('\n');
-    for (const { line, endLine, name, implements: implemented, verifies, fingerprint } of source.fragments) {
+    for (const { line, endLine, name, implements: implemented, verifies, fingerprint, imports } of source.fragments) {
       if (implemented.length + verifies.length === 0) continue;
-      fragments.push({ path: source.path, line, endLine, name, implements: implemented, verifies, text: lines.slice(line - 1, endLine).join('\n'), fingerprint });
+      fragments.push({ path: source.path, line, endLine, name, implements: implemented, verifies, text: lines.slice(line - 1, endLine).join('\n'), fingerprint, imports });
     }
   }
   for (const file of inventory.wholeFiles) {
     if (file.implements.length === 0) continue;
     const text = file.content.replace(/\r?\n$/, '');
     const lines = { line: 1, endLine: text.split('\n').length };
-    fragments.push({ path: file.path, ...lines, name: '<file>', implements: file.implements, verifies: [], text, fingerprint: () => wholeFileFingerprint(file.content) });
+    fragments.push({ path: file.path, ...lines, name: '<file>', implements: file.implements, verifies: [], text, fingerprint: () => wholeFileFingerprint(file.content), imports: () => [] });
   }
   return fragments;
 }
@@ -268,8 +273,8 @@ const REGISTRY_RECORD = /^([a-f0-9]{64}) (\S+)$/;
 // @implements TRACE-13
 const OUTPUT_PLACEHOLDER = /\{[^{}]*\}/g;
 
-// @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21
-export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string): Promise<SsotInventory> {
+// @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21, TRACE-27
+export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string, records?: string): Promise<SsotInventory> {
   const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], unchecked: [] };
   const error = reporterOf(inventory.issues);
   const ssotRoot = ssotRootOf(rootDir, settings);
@@ -359,6 +364,9 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     for (const id of line.items) if (!instanceIds.has(id)) error('SOURCE-011', `${at} names the ID "${id}" in items, which no Instance has`, id);
   }
 
+  // A Contract or a schema file that a line of files names by its path, not by a glob, is a file of that line: what the Contract promises has the Contract for
+  // its implementation. No line takes an Instance, which would be its own implementation, and no glob takes a Contract by chance.
+  const namesContract = (glob: RoleGlob, path: string): boolean => glob.role === 'files' && glob.pattern === path && glob.matches(path);
   // The SSOT itself: the files that the bindings of instances select, ssot.config.yaml, the speckeeper config, the Contract and schema files and
   // the files of the renderers of generate
   const configPath = projectPath(rootDir, join(ssotRoot, 'ssot.config.yaml'));
@@ -367,7 +375,10 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   if (configFile !== undefined) ssotFiles.add(projectPath(rootDir, configFile));
   for (const binding of ssotConfig.generate ?? []) ssotFiles.add(projectPath(rootDir, resolve(ssotRoot, binding.renderer)));
   const contractFolders = (ssotConfig.contracts ?? ['.']).map((folder) => projectPath(rootDir, resolve(ssotRoot, folder)));
-  const isSsotFile = (path: string): boolean => ssotFiles.has(path) || contractFolders.some((folder) => isContractFile(folder, path));
+  const isContract = (path: string): boolean => contractFolders.some((folder) => isContractFile(folder, path));
+  // The records of the verification are written by speckeeper, and compared with what they are of
+  const isRecord = (path: string): boolean => records !== undefined && posix.dirname(path) === records && path.endsWith('.yaml');
+  const isSsotFile = (path: string): boolean => ssotFiles.has(path) || isContract(path) || isRecord(path);
   // A file that a binding selects and that holds no Instance yet (a `select` that picks no value) is not in specs.files. Only ssot-contracts
   // resolves the bindings, and each question resolves them again, so it is asked only about a file that would otherwise be in no role.
   let engine: { resolveInstance: SsotEngine['resolveInstance']; ResolveError: SsotEngine['ResolveError']; source: ReturnType<SsotEngine['directorySource']> } | undefined;
@@ -396,8 +407,9 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   let vendoredFiles = 0;
 
   for (const [path, mode] of modes) {
-    if (isSsotFile(path)) continue;
-    const hits = globs.filter((glob) => glob.matches(path));
+    const contract = !ssotFiles.has(path) && isContract(path);
+    const hits = globs.filter((glob) => (contract ? namesContract(glob, path) : glob.matches(path)));
+    if (isSsotFile(path) && (!contract || hits.length === 0)) continue;
     for (const glob of hits) glob.selected++;
     for (const exclusion of exclusions) if (exclusion.matches(path)) exclusion.selected++;
     const given = new Set(hits.map((glob) => glob.role));
@@ -530,14 +542,15 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       // helpers. A shell test file is one test in any case, as it often has no functions, and fails without the annotation
       const endLine = content.replace(/\r?\n$/, '').split('\n').length;
       const ids = idsOfAnnotations(head.map(({ annotation }) => annotation));
+      const { fragments } = scanned;
       scanned.fragments = [
-        { line: 1, endLine, kind: 'test', name: head.length > 0 ? path : '<file>', leadingComments: [], titles: 'shared', ...ids, fingerprint: scanned.fileFingerprint },
-        ...scanned.fragments.filter((fragment) => fragment.kind !== 'statement'),
+        { line: 1, endLine, kind: 'test', name: head.length > 0 ? path : '<file>', leadingComments: [], titles: 'shared', ...ids, fingerprint: scanned.fileFingerprint, imports: () => [], tokens: () => fragments.flatMap((fragment) => fragment.tokens()) },
+        ...fragments.filter((fragment) => fragment.kind !== 'statement'),
       ];
     }
     for (const line of fileLines) line.fragments += scanned.fragments.length;
     const testFile = role !== 'sources';
-    inventory.scanned.push({ path, language: scanned.language, test: testFile, ...(targets === undefined ? {} : { targets }), fragments: scanned.fragments, content });
+    inventory.scanned.push({ path, language: scanned.language, test: testFile, ...(targets === undefined ? {} : { targets }), fragments: scanned.fragments, unseen: scanned.unseen, content });
     const count = counts.get(scanned.language) ?? { files: 0, implementations: 0, tests: 0, helpers: 0 };
     counts.set(scanned.language, count);
     count.files++;

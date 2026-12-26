@@ -5,9 +5,9 @@
  * `assessRecord` is the one staleness decision; the review command and the
  * lint gate both read it from the plan built here.
  */
-import { join } from 'node:path';
 import { z } from 'zod';
 import { relationsContext, ssotTraceContext } from './context.js';
+import { recordDir } from './verification.js';
 import { buildPacket, readPrompt, type Packet, type PacketSource } from './packet.js';
 import { compareStrings, type ReferenceGraphEdge } from '../core/model.js';
 import {
@@ -68,13 +68,15 @@ const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /**
  * Resolve the review section and every check declared in it or on a model.
- * Returns null when nothing declares a check and there is no review section.
+ * Returns null when nothing declares a check and there is no review section. `reserved` are the IDs of the checks that speckeeper declares
+ * itself for this project, which no declared check may have, as both would write their records into one folder.
  */
-// @implements REVIEW-1200
+// @implements REVIEW-1200, VERIFY-5, VERIFY-8
 export function resolveReviewSetup(
   config: ReviewConfigInput | undefined,
   models: ReviewModel[],
   rootDir: string,
+  reserved: readonly string[] = [],
 ): ReviewSetup | null {
   const declared: Array<{ check: ReviewCheck; modelId?: string }> = [
     ...(config?.checks ?? []).map(check => ({ check })),
@@ -105,6 +107,7 @@ export function resolveReviewSetup(
     if (!SAFE_ID.test(check.id)) {
       throw new ReviewConfigError(`${where}: the ID must match ${SAFE_ID}`);
     }
+    if (reserved.includes(check.id)) throw new ReviewConfigError(`${where}: the ID is that of the records of ssot.verification; give the check another one`);
     if (seen.has(check.id)) throw new ReviewConfigError(`${where} is declared more than once`);
     seen.add(check.id);
     if (!modelId && !check.select) {
@@ -140,7 +143,7 @@ export function resolveReviewSetup(
   return {
     config: config ?? {},
     rootDir,
-    dir: join(rootDir, config?.dir ?? 'review'),
+    dir: recordDir(config?.dir, rootDir),
     gate: {
       stale: config?.gate?.stale ?? 'error',
       openFindings: config?.gate?.openFindings ?? 'error',

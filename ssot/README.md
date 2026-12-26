@@ -38,7 +38,7 @@ The Contracts have no Leaf of their own: the checks and the ordering and groupin
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="SSOTDIR-104"-->
-`ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, and the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`) and external items, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf except the standard `Std.matches`; a check that needs the design of speckeeper belongs to `speckeeper.design`.
+`ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`), external items and roles, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf except the standard `Std.matches`; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 
 One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
 

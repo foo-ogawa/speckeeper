@@ -1,0 +1,4 @@
+contracts: [node_modules/speckeeper/ssot/standard]
+instances:
+  - files: [ssot/roles.yaml]
+    contract: speckeeper.role@1.0.0

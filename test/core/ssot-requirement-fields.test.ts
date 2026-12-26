@@ -80,13 +80,16 @@ describe('check: the fields of a requirement', { timeout: 60_000 }, () => {
       expect((await check([UC], required)).lines).toContain('Requirements that name none and are derived: 0');
     });
 
+    it('asks a requirement that names a use case for no rationale, derived or not', async () => {
+      expect(await check([{ ...UC, derived: true }, { ...UC, derived: true, derivedRationale: ' ' }], required)).toMatchObject({ errors: [], exit: undefined });
+    });
+
     it.each([
       ['without a use case and derived', {}, NO_USECASE],
       ['with derived: false', { derived: false, derivedRationale: 'x' }, NO_USECASE],
       ['with a rationale alone', { derivedRationale: 'x' }, NO_USECASE],
       ['derived without a rationale', { derived: true }, NO_WHY],
       ['derived with a blank rationale', { derived: true, derivedRationale: ' \n' }, NO_WHY],
-      ['derived without a rationale, though it names a use case', { ...UC, derived: true }, NO_WHY],
     ])('fails a requirement %s', async (_, fields, error) => {
       expect(await check([fields], required)).toMatchObject({ errors: [error], exit: 1 });
       // without the setting, nothing of it is said
