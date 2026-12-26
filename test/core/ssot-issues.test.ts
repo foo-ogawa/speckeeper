@@ -9,8 +9,8 @@
  *    no other code but those that `also` lists with the reason, and the exit code 1.
  *  - Question 2: does the right project pass, so that a code comes from the fault and not from the project? Method: the project with each of the
  *    settings that the samples start from. Criterion: no failure and no exit code.
- *  - Question 3: has each code a sample? Criterion: no code of `SSOT_ISSUES` is without one, so that a new check needs a new row of `SAMPLES`. The one code that no
- *    command can report yet (SIGNER-001 and VERIFY-006, which take checked signatures) has its samples in test/review/roles.test.ts and verification-levels.test.ts.
+ *  - Question 3: has each code a sample? Criterion: no code of `SSOT_ISSUES` is without one, so that a new check needs a new row of `SAMPLES`. The two codes that no
+ *    command can report yet (PROOF-012 and PROOF-013, which take checked signatures) have their samples in test/review/roles.test.ts.
  *  - Question 4: is the code written before the message, and is the message the same as without it? Criterion: the whole line of two failures,
  *    one with an ID and one without.
  *
@@ -19,7 +19,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { stringify } from 'yaml';
@@ -27,8 +27,8 @@ import { checkCommand } from '../../src/cli/check.js';
 import { checkSsotInventory } from '../../src/core/ssot-inventory.js';
 import { SSOT_ISSUES, type SsotIssueCode } from '../../src/core/ssot-issues.js';
 import { loadSsotSpecs } from '../../src/core/ssot-specs.js';
-import { recordPath, writeRecord } from '../../src/review/record.js';
-import { verificationRecord, verificationUnits } from '../../src/review/verification.js';
+import { evidenceState, writeEvidence, type AuditEvidence, type AuthoredEvidence } from '../../src/review/evidence.js';
+import { readStates, stateValue, type RequirementState } from '../../src/review/state.js';
 import { loadConfig } from '../../src/utils/config-loader.js';
 import { replaceInFile } from '../support/ssot-project.js';
 
@@ -44,7 +44,7 @@ interface Settings {
   docs?: string[];
   values?: boolean;
   requireUsecase?: boolean;
-  verification?: string;
+  verification?: { level: string };
   coverage?: { mode: string; criteria?: string; evidence?: string };
   results?: (string | object)[];
 }
@@ -70,7 +70,7 @@ interface Project {
   git: boolean;
   /** The files that are written after the commit of the files of git, by the hash of that commit; without it, nothing is committed */
   afterCommit?: Record<string, (head: string) => string>;
-  /** What happens between the files of git and the check: the records of the verification, which are made of what is there */
+  /** What happens between the files of git and the check: the evidence of the verification, which is made of what is there */
   before?: (directory: string) => Promise<void>;
 }
 
@@ -206,7 +206,7 @@ const addTest = (p: Project, title: string, annotation: string): void => {
 /** A second requirement, whose one criterion asks for a test when `method` is so */
 const addRequirement = (p: Project, method = 'test'): void =>
   void p.instances['fr.yaml']!.push({ id: 'FR-002', satisfiesTargets: ['UC-1'], acceptanceCriteria: [{ id: 'FR-002-01', verificationMethod: method }] });
-/** A role that signs the records as an audit */
+/** A role that signs the evidence as an audit */
 const addRole = (p: Project): void => void (p.instances['role.yaml'] = [{ id: 'READER', signsAs: 'audit' }]);
 /** A design item that satisfies no requirement */
 const addIdleDesign = (p: Project): void => void p.instances['design.yaml']!.push({ id: 'DS-9', appliesTo: { languages: ['ts'] }, derivedFrom: 'record' });
@@ -234,18 +234,41 @@ const UNRESULTED = { codes: ['COVERAGE-011', ...UNTESTED.codes], why: 'results t
 const NO_TEST_OF_FR = { codes: ['REQUIREMENT-002'], why: 'without a test, no test names the requirement' } satisfies Sample['also'];
 
 /** One row for each fault: a new code needs a new row, and so does a new place that reports a code */
-/** Records the requirement as it is, and then does `change` to the folder, where `file` is the record */
-const recorded = (p: Project, change: (directory: string, file: string) => void = () => {}): void => {
-  p.settings.verification = 'signed';
+/** The hands of a sample of the verification: the folder of the project, and what writes evidence of the state of now */
+interface Verified {
+  directory: string;
+  audit: (result: AuditEvidence['result'], answers?: string[]) => Promise<string>;
+  authored: (rest: Partial<Pick<AuthoredEvidence, 'from' | 'reason' | 'basis'>>, target?: string) => Promise<string>;
+}
+/** The project conforms, with an approved state and results that were taken in it; `change` comes after the approval and before the tests, and `last` after them */
+const verified = (p: Project, change: (hands: Verified) => unknown = () => {}, { last = () => {}, level = 'recorded', approve = true }: { last?: (hands: Verified) => unknown; level?: string; approve?: boolean } = {}): void => {
+  p.settings.verification = { level };
+  p.settings.results = [{ file: 'build/results.json', tests: ['test/**'], testedState: 'build/state.json' }];
+  p.results.push(['test/smoke.test.sh', 'exits', 'passed']);
   p.before = async (directory) => {
-    const config = await loadConfig(undefined, directory);
-    const specs = await loadSsotSpecs(directory, config.ssot!);
-    const [[id, units]] = [...verificationUnits(specs, await checkSsotInventory(specs, directory, config.ssot!, config.configFile))] as [[string, Parameters<typeof verificationRecord>[1]]];
-    const file = recordPath(join(directory, 'review'), 'verification', id);
-    writeRecord(file, verificationRecord(id, units, '2026-01-02T03:04:05.000Z'));
-    change(directory, file);
+    const now = async (): Promise<RequirementState> => {
+      const config = await loadConfig(undefined, directory);
+      const specs = await loadSsotSpecs(directory, config.ssot!);
+      const { states } = await readStates(specs, await checkSsotInventory(specs, directory, config.ssot!, config.configFile), { rootDir: directory, settings: config.ssot! });
+      return [...states.values()][0]!;
+    };
+    const common = async (target = 'FR-001') => ({ target, state: evidenceState(await now()), tool: '1.0.0', recordedAt: '2026-01-02T03:04:05.000Z' });
+    const dir = join(directory, 'review/evidence');
+    const hands: Verified = {
+      directory,
+      audit: async (result, answers = []) => writeEvidence(dir, { kind: 'audit', ...(await common()), result, answers }),
+      authored: async (rest, target) => writeEvidence(dir, { kind: 'authored', ...(await common(target)), from: [], ...rest }),
+    };
+    if (approve) await hands.audit('approved');
+    await change(hands);
+    const state = await now();
+    mkdirSync(join(directory, 'build'), { recursive: true });
+    writeFileSync(join(directory, 'build/state.json'), JSON.stringify({ verification: { blocks: [], requirements: [{ id: state.target, state: { test: stateValue(state, 'test') }, blocks: [] }] } }));
+    await last(hands);
   };
 };
+/** The name of an evidence file that is not there */
+const GONE = `authored-${'0'.repeat(16)}-${'0'.repeat(64)}.yaml`;
 
 const SAMPLES: Sample[] = [
   // The tracked files and their roles
@@ -461,37 +484,34 @@ const SAMPLES: Sample[] = [
   { code: 'VALUES-004', fault: 'a limit changed in the code alone', says: '[DS-1] VALUES-004 The max of order.lines is 10 in DS-1 (design.yaml), and no code of ts', change: (p) => { (item(p, 'DS-1').values as { inCode?: boolean }[])[0]!.inCode = true; edit(p, 'src/order.ts', '> 10', '> 20'); } },
   { code: 'VALUES-005', fault: 'inCode of a value of files', says: '[DS-1] VALUES-005 The max of order.lines in DS-1 (design.yaml) has inCode', change: (p) => { Object.assign((item(p, 'DS-1').values as object[])[0]!, { inCode: true, language: 'file' }); } },
 
-  // The records of the verification
-  { code: 'VERIFY-001', fault: 'a requirement without a record', says: '[FR-001] VERIFY-001', change: (p) => { p.settings.verification = 'signed'; } },
+  // The verification of the requirements by their evidence
   {
-    code: 'VERIFY-002', fault: 'a block of code that changed after the record', says: 'changed src/format.ts#format (DS-3) (src/format.ts:2)',
-    change: (p) => recorded(p, (directory) => writeFileSync(join(directory, 'src/format.ts'), lines('// @implements DS-3', "export const format = (sum: number): string => `${sum}`;"))),
+    code: 'PROOF-001', fault: 'results of a state before the last change of the code', says: 'build/state.json', base: 'traced',
+    change: (p) => verified(p, () => {}, { last: async ({ directory, audit }) => { writeFileSync(join(directory, 'src/format.ts'), lines('// @implements DS-3', "export const format = (sum: number): string => `${sum}`;")); await audit('approved'); } }),
   },
-  { code: 'VERIFY-003', fault: 'a record with a line written by hand', says: 'it is not written as speckeeper writes it', change: (p) => recorded(p, (_, file) => writeFileSync(file, `# seen\n${readFileSync(file, 'utf-8')}`)) },
-  { code: 'VERIFY-004', fault: 'a record without a signature', says: '[FR-001] VERIFY-004', change: (p) => recorded(p) },
+  { code: 'PROOF-002', fault: 'a requirement without an audit', says: '[FR-001] PROOF-002 The requirement awaits an audit, and none has approved it', change: (p) => verified(p, () => {}, { approve: false }) },
   {
-    code: 'VERIFY-005', fault: 'the setting without code to read', says: 'No code was read for the records', base: 'plain', change: (p) => { p.settings.verification = 'signed'; },
-    also: { codes: ['VERIFY-001'], why: 'there is no record either' },
+    code: 'PROOF-002', fault: 'a block of code that changed after the audit', says: 'changed src/format.ts#format (DS-3) (src/format.ts:2)',
+    change: (p) => verified(p, ({ directory }) => writeFileSync(join(directory, 'src/format.ts'), lines('// @implements DS-3', "export const format = (sum: number): string => `${sum}`;"))),
   },
-
-  // The roles and the signatures of the records
+  { code: 'PROOF-002', fault: 'an audit without the signature that the level asks for', says: 'has no signature that is checked, and the level signed asks for one', change: (p) => verified(p, () => {}, { level: 'signed' }) },
+  { code: 'PROOF-003', fault: 'a file that the tests read, which changed after the audit', says: 'data changed since the approved state', change: (p) => verified(p, ({ directory }) => writeFileSync(join(directory, 'test/data/expected.json'), '[]\n')) },
+  { code: 'PROOF-004', fault: 'a returned audit after the approval', says: 'no approval answers it: review/evidence/FR-001/audit-', change: (p) => verified(p, ({ audit }) => audit('returned')) },
+  { code: 'PROOF-005', fault: 'no evidence of who made it, at the level audited', says: '[FR-001] PROOF-005', change: (p) => verified(p, () => {}, { level: 'audited' }), also: { codes: ['PROOF-002'], why: 'no signature is checked, so the audit does not count either' } },
   {
-    code: 'SIGNER-002', fault: 'a record without the signature of a role', says: '[FR-001] SIGNER-002 The record has no checked signature as author, audit (READER)',
-    change: (p) => { recorded(p); addRole(p); },
+    code: 'PROOF-006', fault: 'a changed requirement whose new text is approved', says: 'the reason and the basis of FR-001 FR-001-01',
+    change: (p) => verified(p, async ({ directory, audit }) => { replaceInFile(directory, 'fr.yaml', 'verificationMethod: test', 'verificationMethod: test\n    description: Another.'); await audit('approved'); }),
   },
-  { code: 'SIGNER-003', fault: 'a role that signs, without the setting of the records', says: 'are to be signed (signsAs of READER)', change: (p) => addRole(p) },
-
-  // The changes of the requirements
+  { code: 'PROOF-007', fault: 'evidence of a requirement that is gone', says: '[FR-404] PROOF-007 The requirement was removed', change: (p) => verified(p, ({ authored }) => authored({}, 'FR-404')) },
+  { code: 'PROOF-008', fault: 'an evidence made of one that is not there', says: `names in from what is not there: ${GONE} (review/evidence/FR-001/authored-`, change: (p) => verified(p, ({ authored }) => authored({ from: [GONE] })) },
+  { code: 'PROOF-008', fault: 'an audit that answers what is not there', says: `names in answers what is not there: ${GONE} (review/evidence/FR-001/audit-`, change: (p) => verified(p, ({ audit }) => audit('approved', [GONE])) },
+  { code: 'PROOF-009', fault: 'a file that is none that was written', says: `its content is not that of its name (review/evidence/FR-001/${GONE})`, change: (p) => verified(p, ({ directory }) => writeFileSync(join(directory, 'review/evidence/FR-001', GONE), 'kind: audit\n')) },
+  { code: 'PROOF-010', fault: 'a level of strictness that the settings do not have', says: 'names the level "strict" in rigor, which is not one of ssot.rigor (none) (fr.yaml)', change: (p) => { item(p, 'FR-001').rigor = 'strict'; verified(p); } },
   {
-    code: 'CHANGE-001', fault: 'a requirement that was changed after the record', says: '[FR-001] CHANGE-001 The requirement was changed since its record',
-    change: (p) => recorded(p, (directory) => replaceInFile(directory, 'fr.yaml', 'verificationMethod: test', 'verificationMethod: test\n    description: Another.')),
-    also: { codes: ['VERIFY-002'], why: 'the record is not of the changed requirement' },
+    code: 'PROOF-011', fault: 'the setting without code to read', says: 'No code was read for the verification', base: 'plain', change: (p) => { p.settings.verification = { level: 'recorded' }; },
+    also: { codes: ['PROOF-001', 'PROOF-002'], why: 'nothing tells of what state the results are, and there is no evidence either' },
   },
-  {
-    code: 'CHANGE-002', fault: 'a record of a requirement that is gone', says: '[FR-404] CHANGE-002 The requirement was removed since its record',
-    change: (p) => recorded(p, (_, file) => writeRecord(join(dirname(file), 'FR-404.yaml'), verificationRecord('FR-404', { units: { commitments: { 'FR-404 statement': `sha256:${'0'.repeat(64)}` }, code: {}, tests: {}, heads: {} } }, 't'))),
-    also: { codes: ['VERIFY-004'], why: 'the record of the other requirement has no signature' },
-  },
+  { code: 'PROOF-014', fault: 'a role that signs, without the setting of the verification', says: 'is to be signed (signsAs of READER)', change: (p) => addRole(p) },
 
   // The documents
   { code: 'DOCUMENT-001', fault: 'a document that is tracked and gone', says: '(docs/guide.md:1)', base: 'traced', change: (p) => p.gone.push('docs/guide.md') },
@@ -562,7 +582,7 @@ describe('check: each kind of failure of ssot, by its code', { timeout: 60_000 }
   });
 
   it('has a sample for each code', () => {
-    const sampled = new Set<string>([...SAMPLES.map(({ code }) => code), 'SIGNER-001', 'VERIFY-006']);
+    const sampled = new Set<string>([...SAMPLES.map(({ code }) => code), 'PROOF-012', 'PROOF-013']);
     expect(Object.keys(SSOT_ISSUES).filter((code) => !sampled.has(code))).toEqual([]);
   });
 

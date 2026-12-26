@@ -106,12 +106,14 @@
 | TEST-139 | check: the values that the code of an item holds | vitest | 1 |
 | TEST-140 | check: the pairs of requirements without a relation | vitest | 1 |
 | TEST-141 | The imports that a fragment uses | vitest | 1 |
-| TEST-142 | The records of the verification of the requirements | vitest | 6 |
+| TEST-142 | What check says of the verification of the requirements: what is a change of one, its premises, the results of its tests and the settings | vitest | 7 |
 | TEST-143 | check: the contradictions that a reader found between two requirements | vitest | 1 |
-| TEST-144 | The packets of the verification, their answers, and the changes of a requirement | vitest | 3 |
+| TEST-144 | The packets of the verification, their answers, and the reason of a change of a requirement | vitest | 5 |
 | TEST-145 | The JSON of a command when the code of the project writes to stdout | vitest | 2 |
-| TEST-146 | The roles, those that one must not hold together, and the checked signatures of the records | vitest | 3 |
-| TEST-147 | The levels of ssot.verification: which signatures check asks the records for | vitest | 1 |
+| TEST-146 | The roles, those that one must not hold together, and the checked signatures of the evidence | vitest | 3 |
+| TEST-147 | What a requirement lacks under a policy: the state, the evidence and the signatures, without a project | vitest | 4 |
+| TEST-148 | The files of the evidence, the text of a signature and the values of a state | vitest | 2 |
+| TEST-149 | The evidence and the state in the commands check, review --emit and review ingest | vitest | 3 |
 
 ---
 
@@ -2770,36 +2772,40 @@
 
 ---
 
-## TEST-142: The records of the verification of the requirements
+## TEST-142: What check says of the verification of the requirements: what is a change of one, its premises, the results of its tests and the settings
 
 ### Test Source
 
-- **Path**: `test/review/verification.test.ts`
+- **Path**: `test/review/verification-check.test.ts`
 - **Framework**: vitest
 - **Result JSON**: `test-results/all.json`
 
 ### Verified Requirements
 
-- VERIFY-1
-- VERIFY-2
-- VERIFY-3
-- VERIFY-4
-- VERIFY-5
-- VERIFY-6
+- FINGERPRINT-10
+- FINGERPRINT-11
+- EVIDENCE-1
+- EVIDENCE-3
+- CONFORM-1
+- CONFORM-2
+- CONFORM-4
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| VERIFY-1-01 | `holds the promises, the blocks, the tests with their helpers, and the imports` | - |
-| VERIFY-2-01 | `fails for the requirement whose record is another after a change of %s, and names it` | - |
-| VERIFY-3-01 | `fails for a record that was changed by hand` | - |
-| VERIFY-4-01 | `fails for a requirement without a record, and for one without a signature` | - |
-| VERIFY-4-02 | `gives the state of each requirement in the JSON` | - |
-| VERIFY-5-01 | `reads the records in a folder outside the project` | - |
-| VERIFY-6-01 | `gives a signature one text to be over` | - |
-| FR-012-02 | `fails for the requirement whose record is another after a change of %s, and names it` | - |
-| FR-016-01 | `fails for the requirement whose record is another after a change of %s, and names it` | - |
+| FINGERPRINT-10-01 | `is told by the promises, the blocks, the tests with their helpers, and the heads of the files` | - |
+| FINGERPRINT-11-02 | `is one at the end of %s` | - |
+| EVIDENCE-1-03 | `reads and writes the evidence in a folder outside the project` | - |
+| EVIDENCE-3-03 | `count for the requirement whose state is the same, of a test of an item that two requirements share` | - |
+| CONFORM-1-01 | `fails for the requirement alone after a change of %s, and names what changed` | - |
+| CONFORM-2-01 | `gives the judgment of each requirement in the JSON in the form of the contract` | - |
+| CONFORM-2-02 | `fails the requirement of the strict level alone, of two that lack the same` | - |
+| CONFORM-4-02 | `asks for the tests and a judgment of the impact after a change of a file of testData` | - |
+| FR-012-02 | `fails for the requirement alone after a change of %s, and names what changed` | - |
+| FR-016-01 | `fails for the requirement alone after a change of %s, and names what changed` | - |
+| FR-054-01 | `fails the requirement of the strict level alone, of two that lack the same` | - |
+| FR-054-03 | `fails the requirement of the strict level alone, of two that lack the same` | - |
 
 ---
 
@@ -2824,30 +2830,35 @@
 
 ---
 
-## TEST-144: The packets of the verification, their answers, and the changes of a requirement
+## TEST-144: The packets of the verification, their answers, and the reason of a change of a requirement
 
 ### Test Source
 
-- **Path**: `test/review/verification-packets.test.ts`
+- **Path**: `test/review/evidence-packets.test.ts`
 - **Framework**: vitest
 - **Result JSON**: `test-results/all.json`
 
 ### Verified Requirements
 
-- VERIFY-7
-- VERIFY-8
+- EVIDENCE-2
+- CONFORM-1
+- CONFORM-2
+- CONFORM-4
 - REVIEW-1216
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| VERIFY-7-01 | `asks for the reason and a basis of a requirement that was made weaker` | - |
-| VERIFY-7-02 | `fails for a requirement that is gone, until the reason and the basis` | - |
-| VERIFY-8-01 | `writes a packet for each requirement without a current record` | - |
-| VERIFY-8-02 | `judges no requirement, and leaves the records and the requirements alone` | - |
-| REVIEW-1216-01 | `tells a change of the code from one of the requirement` | - |
-| CR-002-02 | `tells a change of the code from one of the requirement` | - |
+| EVIDENCE-2-03 | `are there for each evidence that a requirement lacks` | - |
+| EVIDENCE-2-04 | `refuses an answer when %s changed after its packet` | - |
+| EVIDENCE-2-05 | `takes its ID with the setting only` | - |
+| CONFORM-1-03 | `takes no basis that is only code of the project` | - |
+| CONFORM-2-03 | `ask for the signatures that they name when %s` | - |
+| CONFORM-4-03 | `is shown in one packet for the requirements with the same change` | - |
+| REVIEW-1216-01 | `is told from a change of the code and of the design, and settles neither` | - |
+| CR-002-02 | `is told from a change of the code and of the design, and settles neither` | - |
+| FR-022-02 | `ask for the signatures that they name when %s` | - |
 
 ---
 
@@ -2873,7 +2884,7 @@
 
 ---
 
-## TEST-146: The roles, those that one must not hold together, and the checked signatures of the records
+## TEST-146: The roles, those that one must not hold together, and the checked signatures of the evidence
 
 ### Test Source
 
@@ -2894,30 +2905,86 @@
 | ROLE-2-01 | `takes the roles of the example` | - |
 | ROLE-2-02 | `negative control: refuses %s` | - |
 | ROLE-3-01 | `fails for one key that signed as two roles to be held apart` | - |
-| ROLE-3-02 | `fails for a record without the signature of a role, and names the roles` | - |
+| ROLE-3-02 | `fails for a requirement without the signature of a role, and names the roles` | - |
 | ROLE-3-03 | `says how many pairs the keys tell, and which they do not` | - |
-| ROLE-4-01 | `fails for the roles whose signatures are only written in the record` | - |
+| ROLE-4-01 | `fails for the signatures that are only written in the evidence` | - |
 
 ---
 
-## TEST-147: The levels of ssot.verification: which signatures check asks the records for
+## TEST-147: What a requirement lacks under a policy: the state, the evidence and the signatures, without a project
 
 ### Test Source
 
-- **Path**: `test/review/verification-levels.test.ts`
+- **Path**: `test/review/conformance.test.ts`
 - **Framework**: vitest
 - **Result JSON**: `test-results/all.json`
 
 ### Verified Requirements
 
-- VERIFY-9
+- CONFORM-1
+- CONFORM-3
+- CONFORM-4
+- EVIDENCE-2
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| VERIFY-9-01 | `asks a record %s for what the level names` | - |
-| VERIFY-9-02 | `says before the other counts which signatures the level asks for` | - |
-| FR-022-02 | `asks a record %s for what the level names` | - |
+| CONFORM-1-02 | `is asked for at the level %s after an approved statement was changed, whoever approves the new one` | - |
+| CONFORM-3-01 | `stops the way over a state between with the result %s, until an approval answers it` | - |
+| CONFORM-4-01 | `takes a judgment from the approved state to the one of now, and none of two in a row` | - |
+| EVIDENCE-2-01 | `counts no audit of either of two who made it one after the other` | - |
+| EVIDENCE-2-06 | `is none at the level recorded, and one at signed when the audit that holds it counts` | - |
+| FR-050-04 | `asks for the tests of the state of now beside the audit, and says both` | - |
+| FR-050-06 | `judges the same evidence by another policy, and changes none of it` | - |
+
+---
+
+## TEST-148: The files of the evidence, the text of a signature and the values of a state
+
+### Test Source
+
+- **Path**: `test/review/evidence.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- EVIDENCE-1
+- FINGERPRINT-11
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| EVIDENCE-1-01 | `is a problem after a change of one letter, under another name, and in the folder of another requirement` | - |
+| EVIDENCE-1-02 | `of the kind %s changes with every field but the signature, and with the role` | - |
+| FINGERPRINT-11-01 | `are of the subject alone, for the tests, and for an audit` | - |
+
+---
+
+## TEST-149: The evidence and the state in the commands check, review --emit and review ingest
+
+### Test Source
+
+- **Path**: `test/review/conformance-check.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- EVIDENCE-2
+- EVIDENCE-3
+- CONFORM-2
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| EVIDENCE-2-02 | `an evidence of who made it names those before it that no other one names` | - |
+| EVIDENCE-3-01 | `count in another commit for a requirement whose state is the same` | - |
+| EVIDENCE-3-02 | `are not taken when one of them failed, whatever the audit says` | - |
+| FR-050-05 | `is changed and removed by no command` | - |
+| FR-054-02 | `fail the requirement that names one that is not there, and no other` | - |
 
 ---

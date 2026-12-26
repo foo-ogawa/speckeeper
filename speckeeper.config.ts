@@ -99,6 +99,8 @@ export default {
     testSupport: [
       { files: ['test/support/baseline.ts', 'test/support/global-setup.ts'], items: ['TESTABILITY-015'] },
       { files: ['test/support/ssot-project.ts'], items: ['TRACE-1'] },
+      { files: ['test/support/evidence.ts'], items: ['EVIDENCE-1', 'CONFORM-1'] },
+      { files: ['test/support/premises-project.ts', 'test/support/verification-project.ts'], items: ['FINGERPRINT-11', 'CONFORM-1'] },
       { files: ['test/design/design-data.ts'], items: ['TESTABILITY-013'] },
     ],
     testData: [

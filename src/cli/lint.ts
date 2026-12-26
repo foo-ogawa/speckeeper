@@ -5,7 +5,7 @@
  */
 
 import chalk from 'chalk';
-import { VERIFICATION_CHECK } from '../review/record.js';
+import { VERIFICATION_CHECK } from '../review/evidence-packets.js';
 import { withStdoutOnStderr } from '../utils/stdout.js';
 import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, validateSpec, type SpecEntry } from '../core/model.js';

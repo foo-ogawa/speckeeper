@@ -20,10 +20,11 @@ import type { SourceConfig } from '../core/config-api.js';
 import type { CheckReport } from '../generated/types.js';
 import { withStdoutOnStderr } from '../utils/stdout.js';
 import { checkReport, type CoverageReport } from './check-report.js';
-import { VERIFICATION_CHECK } from '../review/record.js';
 import { resolveReviewSetup, type ReviewModel } from '../review/checks.js';
-import { checkRoles, rolesSign } from '../review/roles.js';
-import { checkVerification } from '../review/verification.js';
+import { checkConformance, currentSignatures, evidenceDir } from '../review/conformance-check.js';
+import { VERIFICATION_CHECK } from '../review/evidence-packets.js';
+import { checkRoles } from '../review/roles.js';
+import { readStates, stateValue } from '../review/state.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
 import { formatLocations, specLocator, withSsotFiles } from './spec-files.js';
 
@@ -248,20 +249,20 @@ async function runCheck(type: string | undefined, options: CheckCommandOptions):
     // Run per-model externalChecker for models that still define one (legacy support)
     runLegacyChecks(models, specs, config.rootDir, results);
 
-    const level = config.ssot?.verification;
-    // with the setting, the ID of the check of the records is taken, as in the commands of the review
-    const reviewDir = level !== undefined ? resolveReviewSetup(config.review ?? {}, models as ReviewModel[], config.rootDir, [VERIFICATION_CHECK])!.dir : undefined;
-    const records = reviewDir === undefined ? undefined : projectPath(config.rootDir, join(reviewDir, VERIFICATION_CHECK));
+    // with the setting, the ID of the check of the verification is taken, as in the commands of the review
+    const reviewDir = config.ssot?.verification !== undefined ? resolveReviewSetup(config.review ?? {}, models as ReviewModel[], config.rootDir, [VERIFICATION_CHECK])!.dir : undefined;
+    const evidence = reviewDir === undefined ? undefined : projectPath(config.rootDir, evidenceDir(reviewDir));
     // The inventory of the sources (fragments, files, generated, vendored of `ssot`) only when the settings ask for it
-    const inventory = ssot !== undefined && takesInventory(config.ssot!) ? await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile, records) : undefined;
-    const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!, inventory);
-    const passed = (): Set<string> => new Set(ssotResult!.report().requirements.filter((requirement) => requirement.result === 'passed').map((requirement) => requirement.id));
-    const verification = level === undefined || reviewDir === undefined ? undefined : checkVerification(ssot!, inventory, { rootDir: config.rootDir, dir: reviewDir, level, passed, rolesSign: rolesSign(ssot!), markedDocuments: ssotResult!.markedDocuments });
-    const roles = ssot === undefined ? undefined : checkRoles(ssot, verification?.requirements, verification?.signatures ?? [], level);
-    // one key as the author and the audit is one failure: the roles say it (SIGNER-001) where they are to be held apart
-    const byRoles = new Set(roles?.issues.filter((issue) => issue.code === 'SIGNER-001').map((issue) => issue.specId));
-    const verificationIssues = (verification?.issues ?? []).filter((issue) => issue.code !== 'VERIFY-006' || !byRoles.has(issue.specId));
-    const ssotIssues = [...(ssotResult?.issues ?? []), ...verificationIssues, ...(roles?.issues ?? [])];
+    const inventory = ssot !== undefined && takesInventory(config.ssot!) ? await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile, evidence) : undefined;
+    const states = ssot === undefined || reviewDir === undefined ? undefined : await readStates(ssot, inventory, { rootDir: config.rootDir, settings: config.ssot! });
+    const testStates = states === undefined ? undefined : new Map([...states.states].map(([id, state]) => [id, stateValue(state, 'test')]));
+    const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!, inventory, testStates);
+    const verification = states === undefined ? undefined : checkConformance(ssot!, inventory, states, { rootDir: config.rootDir, reviewDir: reviewDir!, settings: config.ssot!, tested: ssotResult!.tested, markedDocuments: ssotResult!.markedDocuments });
+    const signed = verification?.requirements.filter(({ state }) => state !== undefined).map((judged) => ({
+      id: judged.id, level: judged.rule.level, signatures: currentSignatures(judged), audited: !judged.conformance.lacks.some((lack) => lack === 'audit' || lack === 'impact' || lack === 'returned'),
+    }));
+    const roles = ssot === undefined ? undefined : checkRoles(ssot, signed);
+    const ssotIssues = [...(ssotResult?.issues ?? []), ...(verification?.issues ?? []), ...(roles?.issues ?? [])];
     if (ssotIssues.length > 0) results.push({ type: 'ssot', success: !ssotIssues.some((issue) => issue.severity === 'error'), issues: ssotIssues });
 
     if (!json) outputCheckResults(results, specLocator(specs, config.rootDir));
@@ -370,7 +371,7 @@ async function runCheck(type: string | undefined, options: CheckCommandOptions):
     const failed = hasErrors || (options.strict === true && hasWarnings);
     if (failed) process.exitCode = 1;
     if (json) {
-      const run = { type: checkType, success: !failed, results: reported, coverage: coverageReport, ssot: ssotResult?.report(), verification };
+      const run = { type: checkType, success: !failed, results: reported, coverage: coverageReport, ssot: ssotResult?.report(), verification: verification?.json };
       return checkReport(run, config.rootDir, specLocator(ssot === undefined ? specs : withSsotFiles(specs, ssot, config.rootDir), config.rootDir));
     }
 

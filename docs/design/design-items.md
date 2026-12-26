@@ -111,15 +111,15 @@
 | FINGERPRINT-4 | The fingerprint of a file that is not read into fragments is the hash of its whole text | FINGERPRINT |
 | FINGERPRINT-5 | Requirements, design items and decisions have a fingerprint for each unit of their commitments | FINGERPRINT |
 | FINGERPRINT-6 | The imports that a fragment uses are tied to it by their names | FINGERPRINT |
-| VERIFY-1 | A verification record is one file for each requirement, with the values of its commitments, code, tests and imports | VERIFY |
-| VERIFY-2 | The state of a verification is decided in one place, from the record, the current content and the checked signatures | VERIFY |
-| VERIFY-3 | A record that was changed by hand fails | VERIFY |
-| VERIFY-4 | check compares the records of all requirements, only when ssot.verification is set | VERIFY |
-| VERIFY-5 | The folder of the records may be an absolute path outside the project | VERIFY |
-| VERIFY-6 | The form of the signatures and the text that they are over are fixed | VERIFY |
-| VERIFY-7 | A change or a removal of a requirement fails until its reason and a basis outside the code are recorded | VERIFY |
-| VERIFY-8 | The verification records are made from the answers to what --emit of review writes | VERIFY |
-| VERIFY-9 | The level that the user chooses decides which signatures a record needs | VERIFY |
+| FINGERPRINT-10 | The way in which the content is read has a number for each language, which is a part of the state of a requirement | FINGERPRINT |
+| FINGERPRINT-11 | The state of a requirement holds what it is made of and what it rests on, and has one value for the tests and one for an audit | FINGERPRINT |
+| EVIDENCE-1 | An evidence of the verification is one file that is written once and never changed | EVIDENCE |
+| EVIDENCE-2 | There are three kinds of evidence, made from the answers to what --emit of review writes | EVIDENCE |
+| EVIDENCE-3 | The results of the tests count for the state in which they were taken, requirement by requirement | EVIDENCE |
+| CONFORM-1 | Whether a requirement conforms is judged each time from its state, its evidence and the results of its tests | CONFORM |
+| CONFORM-2 | The settings decide which signature an audit needs and what each kind of change asks for, for each level of strictness | CONFORM |
+| CONFORM-3 | Of results that contradict each other, the bad one holds until an approval answers it | CONFORM |
+| CONFORM-4 | A change of the premises alone asks for a judgment of its impact from the approved state | CONFORM |
 | COVER-1 | A design item and a decision have an implementation fragment and a test in each language that they apply to | COVER |
 | COVER-2 | A requirement has an implementation and a test in each language, through the design items that satisfy it | COVER |
 | COVER-3 | An acceptance criterion verified by test has a test | COVER |
@@ -143,13 +143,13 @@
 | DOCS-5 | The embedding markers are read by the same rules as in embedoc | DOCS |
 | REVIEW-1214 | The review context ssot-trace gives the item, and the text of the fragments and the tests tied to it | REVIEW |
 | REVIEW-1215 | A record of a review with ssot-trace is stale when the text of the item, a fragment or a test changes | REVIEW |
-| REVIEW-1216 | The record of the review that settles a mismatch is another one for a change of the requirement and for a change of the code | REVIEW |
+| REVIEW-1216 | A change of the requirement and a change of the code are settled apart | REVIEW |
 | TYPE-10 | Items declared to exclude each other that are in force at the same time fail | TYPE |
 | VALUE-3 | A contradiction between the code and the SSOT includes a value or an error name of an item that the code does not agree with | VALUE |
 | ROLE-1 | The means to assign roles to agents has the form of the request and the form of handing over the result for each role | ROLE |
 | ROLE-2 | Roles, and the pairs of roles that one must not hold together, are Instances of the standard type speckeeper.role | ROLE |
 | ROLE-3 | check compares the fingerprints of the keys of the checked signatures with the declared roles | ROLE |
-| ROLE-4 | The check of the roles takes checked signatures only | ROLE |
+| ROLE-4 | The judgment and the check of the roles take checked signatures only | ROLE |
 | DOCS-6 | The reference of the API is generated from the types and the comments, and embedded | DOCS |
 | DOCS-7 | The code in the documents is embedded from regions of the test files and the source | DOCS |
 | TRACE-18 | The helpers of a test file are tied to the IDs that the tests of the same file verify | TRACE |
@@ -2135,7 +2135,7 @@ A file of files (YAML, SQL, a template, a Dockerfile and the like) is not read, 
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-The units of an item are its text (name and description of a requirement, statement of a design item and of a decision), each of its acceptance criteria, values, appliesTo, and acceptsInput of a requirement when it is true, and the sha256 of the canonical JSON of the value is computed for each unit. A unit without a field and empty values have no value. title, rationale, notes, basis, confirmation, priority, type and the relation fields, and evidence of an acceptance criterion (the record that is written after the verification), are no commitments and are left out. The other fields of an acceptance criterion are in, also those that are added later. The value does not change with the way the YAML is written (quotes, the order of the keys, folding, comments, and the line break at the end that the form of a block adds) or with the order of the lists whose order has no meaning (languages, dialects and values).
+The units of an item are its text (name and description of a requirement, statement of a design item and of a decision), each of its acceptance criteria, values, appliesTo, and of a requirement acceptsInput when it is true and rigor (the name of a level of strictness), and the sha256 of the canonical JSON of the value is computed for each unit. A unit without a field and empty values have no value. title, rationale, notes, basis, confirmation, priority, type and the relation fields, and evidence of an acceptance criterion (the record that is written after the verification), are no commitments and are left out. The other fields of an acceptance criterion are in, also those that are added later. The value does not change with the way the YAML is written (quotes, the order of the keys, folding, comments, and the line break at the end that the form of a block adds) or with the order of the lists whose order has no meaning (languages, dialects and values).
 
 ### Acceptance Criteria
 
@@ -2160,145 +2160,172 @@ What cannot be tied by a name is counted for each file, as places where the valu
 
 ---
 
-## VERIFY-1: A verification record is one file for each requirement, with the values of its commitments, code, tests and imports
+## FINGERPRINT-10: The way in which the content is read has a number for each language, which is a part of the state of a requirement
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: FINGERPRINT
 
-A record is written to `<folder of review>/verification/<ID of the requirement>.yaml`, one file for each requirement. The units of its values are the units of the commitments of the requirement and of the design items and decisions that reach it (FINGERPRINT-5), the fragments that name them, the fragments of the tests and of their helpers, each other file that a line gives to them by items (files, generated and vendored with the code, testData and the files of testSupport in no fragment language with the tests; a whole file is one unit), and the file header of each file of these fragments (the imports that they use and the lines that hold for the whole file; FINGERPRINT-6; one for each file). The name of the unit of a fragment has the IDs of the items that reach the requirement, so that a change of the item that it names is seen too. Line numbers are left out.
-
-The documents of docs that implement an item by a mark (`<!-- @implements <ID> -->`) are no units. The summary gives their number.
-
-It is written in the one place that writes the records of review (formatRecord), in a fixed order. The version of the tool and the time are written too, but do not make a record stale.
+The reader of each language, of a file that is not read into fragments and of the items of the SSOT has a number of its way of reading, in one list (READING of src/review/state.ts). The state of a requirement holds the numbers of what it is made of only. A number is raised with a change of the reading that gives the same content another fingerprint, so that what an upgrade of speckeeper changed is told from a change of the project, and only the requirements that have content of this language are concerned.
 
 ### Acceptance Criteria
 
-- **VERIFY-1-01**: The tests "holds the promises, the blocks, the tests with their helpers, and the imports of a requirement and of what reaches it", "fails for the requirement of the items of a file of %s that changed, is new or is gone, and names the file", "tells a change of a file whose bytes are no text, and passes over one that git tracks and the folder lacks" and "counts the documents that implement an item by a mark, whose changes no record tells" of test/review/verification.test.ts pass. [test]
+- **FINGERPRINT-10-01**: The test "is told by the promises, the blocks, the tests with their helpers, and the heads of the files" of test/review/verification-check.test.ts passes (a requirement has the numbers of its own languages only). [test]
 
 ---
 
-## VERIFY-2: The state of a verification is decided in one place, from the record, the current content and the checked signatures
+## FINGERPRINT-11: The state of a requirement holds what it is made of and what it rests on, and has one value for the tests and one for an audit
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: FINGERPRINT
 
-The state of a requirement is the first of these that holds. There is no record (missing), the record was changed by hand (damaged), something changed since the record (stale), the signature of the author is not checked (unsigned), a signature of an audit by a key other than those of the authors, a passed test or a basis is lacking (unverified), or none of these (verified). Only signatures that were checked (ROLE-4) are taken.
+A state is made of what a requirement is itself and of what it rests on. What it is itself is its subject, with a value for each unit. These are the units of the commitments of the requirement and of the design items and decisions that reach it (FINGERPRINT-5), the fragments that name them, the fragments of the tests and of their helpers, each other file that a line gives to them by items (files, generated, vendored, and the files of testSupport in no fragment language; a whole file is one unit), and the file header of each file of these fragments (the imports that they use and the lines that hold for the whole file; FINGERPRINT-6). The name of the unit of a fragment has the IDs of the items that reach the requirement, so that a change of the item that it names is seen too. Line numbers are left out.
 
-For a stale record, what changed is listed with its kind (commitment, code, test or file header), whether it was changed, added or removed, its name and its place. When a commitment changed, the fragments and the tests tied to that item are listed too. When one fragment alone changed, only that fragment is listed.
+What it rests on, its premises, has one value for each of eight kinds (code, items, packages, generators, config, risks, data and environment), made of the list of all that was reached and not of the values of other states, as the relations can go in a circle. A kind of which the requirement has nothing is null. This version reads two kinds. The items are those at the end of dependsOn, uses, refines and includes of the requirement and of the items that reach it, those at the end of satisfies of a requirement (its use cases), and those that these rest on in turn. The relations traces and relatedTo, and satisfies of a design item, say nothing of what a change means, so they are not followed. The data are the files of testData whose items reach the requirement. The other six kinds are null for every requirement, and a change of them is not told.
+
+Two values are made of a state. The one for the results of the tests leaves out risks, and the one for an audit leaves out environment. The documents of docs that implement an item by a mark (`<!-- @implements <ID> -->`) are in no state. The summary gives their number.
 
 ### Acceptance Criteria
 
-- **VERIFY-2-01**: The tests "fails for the requirement whose record is another after a change of %s, and names it", "takes a record as current after a change of %s" and "tells the state by the roles that are signed, and is verified with both, passed tests and a basis only" of test/review/verification.test.ts pass. [test]
+- **FINGERPRINT-11-01**: The test "are of the subject alone, for the tests, and for an audit" of test/review/evidence.test.ts passes (each kind of premise is changed one at a time). [test]
+- **FINGERPRINT-11-02**: The tests of "a change of what a requirement rests on" of test/review/verification-check.test.ts pass (a file of testData that is changed, new or gone, a file whose bytes are no text, a file that several requirements share, each relation, a circle, a use case, and what is not followed). [test]
 
 ---
 
-## VERIFY-3: A record that was changed by hand fails
+## EVIDENCE-1: An evidence of the verification is one file that is written once and never changed
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: EVIDENCE
 
-A record has to stay as speckeeper wrote it. A record is taken as changed by hand when writing it again gives another text than the file (order, layout or comments), when all of its fields but the signatures do not match its digest, when it is the record of another requirement, and when it does not have the form of a record. The line endings are not told apart, as they change with the settings of a checkout.
+An evidence is written to `<folder of review>/evidence/<ID of the requirement>/<kind>-<first 16 digits of the value of the subject>-<sha256 of the text of the file>.yaml`. It holds the state that it is of (the value for an audit, the numbers of the reading, the units of the subject one by one, and one value for each kind of the premises but the environment), what was found, the version of the tool, the commit and the time. The version, the commit and the time are for the people who read it, and nothing is judged by them. It is written in one place (formatEvidence), in a fixed order, so the same evidence is the same file, and a file that is there is not written again. A new result is a new file, so two branches do not touch the same file. No command changes or removes a file.
 
-The digest finds mistakes only, and does not tell who made the record. The signatures (VERIFY-6) tell that.
+A file counts as no evidence, and fails, when its text is not that of the hash in its name, when it does not have the form of an evidence, and when it is in the folder of another requirement. The line endings are not told apart, as they change with the settings of a checkout. This finds mistakes only, and does not tell who wrote the file. When a file is removed, the version control tells it. A good result that is gone is missing, and a bad result that is gone is not.
+
+An evidence has at most one signature, with the role (author or audit), the ID of that role (roleId; the ID of an Instance of speckeeper.role; it may be left out), the fingerprint of the key and the signature (the armor of ssh-keygen). No name is written. A signature is over the canonical JSON of the role, its ID when it is written, and the whole evidence but its signature. No fields are picked, so a field that is added is covered too, and a signature cannot be used again for another evidence or role. It depends on the file alone and not on the commit that is checked out, so it stays valid after a rebase and a merge. This design item does not include making or checking a signature.
+
+review.dir is a path relative to the root of the project, or an absolute path, which may be outside the project. speckeeper writes the files of the evidence, so the check of the inventory of the fragments does not ask to put them in a role. rebaseline and prune of review, and the check of review in lint, do not deal with them.
 
 ### Acceptance Criteria
 
-- **VERIFY-3-01**: The tests of test/review/verification.test.ts whose names begin with "fails for a record that was changed by hand" pass. [test]
+- **EVIDENCE-1-01**: The tests of "an evidence file" of test/review/evidence.test.ts pass (a file that is changed by one letter, renamed or moved is a problem, the line endings are not, and a file that is there is not written again). [test]
+- **EVIDENCE-1-02**: The tests of "the text that a signature is over" of test/review/evidence.test.ts pass. [test]
+- **EVIDENCE-1-03**: The tests "reads and writes the evidence in a folder outside the project, by an absolute path" and "asks for no role of the evidence in the inventory, and says nothing without the setting" of test/review/verification-check.test.ts pass. [test]
 
 ---
 
-## VERIFY-4: check compares the records of all requirements, only when ssot.verification is set
+## EVIDENCE-2: There are three kinds of evidence, made from the answers to what --emit of review writes
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: EVIDENCE
 
-When the config has `ssot.verification`, check compares the record of every requirement with the current content each time. At every level (VERIFY-9), each requirement that is missing, damaged or stale fails once (VERIFY-001 to VERIFY-003). The message of a stale one says which side changed, the requirement, the design or the code (the tests included). It fails when there is no code at all to compare (VERIFY-005). The summary has the number of each state and the number of the places where a record does not tell a change, and `--format json` has the state of each requirement too.
+The kinds are an audit of a state (approved or returned), a judgment of the impact of a change of the premises (unaffected or reaudit), and the evidence of who made a state (authored). The results of the tests are no files of the evidence (EVIDENCE-3).
 
-Until signatures can be checked, a requirement is unsigned and does not count as verified, also when its record has signatures written in it. speckeeper writes the record files, so the check of the inventory of the fragments does not ask to put them in a role. rebaseline and prune of review, and the check of review in lint, do not deal with these records.
+- An audit has in answers the names of the bad results that it settles, and in accepted what the requirement lacks and the audit accepts, with the reason and the basis. What is accepted counts only when the audit has the signature that the level asks for, and never at the level recorded. This version shows it nowhere and lets no other failure pass by it.
+- A judgment of an impact has in from the value of the approved state, and in changes what differs from it.
+- An evidence of who made a state has in from the names of the evidence of what the state was made of, and a reason, a basis and the numbers of the requests when a commitment of the requirement was changed. Two branches may each write one from the same start.
+
+At the level audited, an audit counts only when its key is none of those who made what it read. Those are told by the signatures of the evidence of the current subject and of every one that no other names in from, and from there back by from to the first approved state. So a maker stays one of them when from leaves the evidence out. Whether an earlier state is approved is told by the same rule, beginning with none, until no more is found.
+
+`review --emit` writes a packet of the check verification for each evidence that a requirement lacks, and `--force` those of an audit and of who made it for every requirement. A packet has what is to be read (the text of the requirement and of the items, the code and the tests that reach it, the paths of the other files, the items that it rests on, and what changed since the approved state), the bad results without an answer, and at its end the form of the answer, with answers and from filled in. The requirements whose premises changed in the same way share one packet of the kind impact, and each has its own answer.
+
+`review ingest` makes the evidence from the current content, and only when the value of the current content is packetHash of the answer. As an evidence stays for good, it writes none for an answer with an unknown field, with the name of a file that is not there, or without the reason and the basis that are asked for (CONFORM-1), and it goes on with the other answers. An answer that was taken before is written no second time. The evidence has no signature.
+
+No LLM judges this check. review without `--emit` and `--show-packet` does not deal with it. The ID verification is reserved only when ssot.verification is set, and a declaration of a check with the same ID is then an error of the config. The setting review is not needed.
 
 ### Acceptance Criteria
 
-- **VERIFY-4-01**: The tests "fails for a requirement without a record, and for one without a signature, and passes neither as verified", "is left alone by rebaseline, by prune and by lint" and "fails without code to record, and says nothing without the setting" of test/review/verification.test.ts pass. [test]
-- **VERIFY-4-02**: The test "gives the state of each requirement in the JSON, in the form of the contract" of test/review/verification.test.ts passes. [test]
+- **EVIDENCE-2-01**: The tests of the group "the level audited" of test/review/conformance.test.ts pass (makers in one line, in two branches, with a line left out, and after going back to an earlier state). [test]
+- **EVIDENCE-2-02**: The tests of "the forms of the answers" of test/review/conformance-check.test.ts pass. [test]
+- **EVIDENCE-2-03**: The tests "are there for each evidence that a requirement lacks, with what is to be read for it, and for no other" and "lists the other files of a requirement without their text, and what it rests on with it" of test/review/evidence-packets.test.ts pass. [test]
+- **EVIDENCE-2-04**: The tests of test/review/evidence-packets.test.ts whose names begin with "refuses an answer" pass. [test]
+- **EVIDENCE-2-05**: The tests of "the check of the verification in the review" of test/review/evidence-packets.test.ts pass. [test]
+- **EVIDENCE-2-06**: The tests of "an accepted gap" of test/review/conformance.test.ts pass. [test]
 
 ---
 
-## VERIFY-5: The folder of the records may be an absolute path outside the project
+## EVIDENCE-3: The results of the tests count for the state in which they were taken, requirement by requirement
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: EVIDENCE
 
-review.dir is a path relative to the root of the project, or an absolute path. An absolute path may be outside the project, and both the records of review and the verification records are written to it and read from it.
+When a line of results has testedState, the path of the output of `check --format json` that the job of the tests wrote before it ran them, the results of that line count for each requirement whose value for the tests in that file is the current one, whatever the commit is. They count for no other requirement, also when a test is of an item that two requirements share. The JSON lists each block once with its value, and for each requirement the places of its blocks in that list. They are used only to name what changed since the run.
+
+A requirement has passed tests when every test of it has results of its current state that all passed. When one of them failed or was skipped, the bad one is taken. The results of a line with testedCommit (COVER-14) are of the current state when they are of the current commit. The results of a line without either field tell nothing about the state. A line has only one of testedState and testedCommit, and testedState needs ssot.verification, which gives the states.
+
+When the file cannot be read or holds the state of no requirement, the results count as no result, and check fails with the reason (RESULT-009). Whether the job wrote the file before it ran the tests is the responsibility of the job, as with testedCommit.
 
 ### Acceptance Criteria
 
-- **VERIFY-5-01**: The test "reads the records in a folder outside the project, by an absolute path" of test/review/verification.test.ts passes. [test]
+- **EVIDENCE-3-01**: The test "count in another commit for a requirement whose state is the same" of test/review/conformance-check.test.ts passes. [test]
+- **EVIDENCE-3-02**: The test "are not taken when one of them failed, whatever the audit says" of test/review/conformance-check.test.ts passes. [test]
+- **EVIDENCE-3-03**: The tests of "the results of the tests" of test/review/verification-check.test.ts pass (an item that two requirements share, a test without a result, two runs, results of which nothing tells the state, results of a commit, and a file without states). [test]
 
 ---
 
-## VERIFY-6: The form of the signatures and the text that they are over are fixed
+## CONFORM-1: Whether a requirement conforms is judged each time from its state, its evidence and the results of its tests
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: CONFORM
 
-signatures of a record is a list of the role (author made it, audit audited it, and change approves a change of the requirement), the ID of that role (roleId; the ID of an Instance of speckeeper.role; it may be left out), the fingerprint of the key and the signature (the armor of ssh-keygen). No name is written.
+With ssot.verification, check judges every requirement each time, in one place (assessConformance), and writes the judgment nowhere. A requirement conforms when it lacks nothing. All that it lacks is reported, not the first only, one failure for each, and what another failure says already (a test that failed, a requirement without a test) is not said again.
 
-A signature is over the canonical JSON of the role (role), its ID when it is written (roleId), and the whole record but its signatures (record). No fields are picked, so a field that is added to the record is covered too. It holds the ID of the check, the ID of the requirement, the values of the units, all reasons and bases of the changes (VERIFY-7) and the role, so a signature cannot be used again for another requirement or another role, and does not match when only a reason changes. It depends on the file of the record alone and not on the commit that is checked out, so it stays valid after a rebase and a merge. This design item does not include making or checking a signature.
+- Passed tests of its current state (EVIDENCE-3). A requirement that is asked for no test lacks none. A test that passes after a change brings no audit back.
+- An audit that approved its current state, or a judgment of the impact of the change since then (CONFORM-4), and an answer to each bad result (CONFORM-3).
+- At the level audited, an evidence with a checked signature of who made its current subject.
+- A reason and a basis for each change of its own commitments. Of the versions of its commitments that an audit approved and the current one, each needs an evidence of who made it with a reason and a basis, but for one, as the first has no change to give a reason for. This holds at every level, an approval of the new text does not settle it, and going back to the first text asks for nothing. A change of the design items and decisions alone asks for no reason. Whether the requirement became weaker is not judged.
+- For a requirement that has evidence and is no longer in the SSOT, an evidence with the reason and the basis of its removal.
+- The files that its evidence names in from and in answers.
+
+The basis has the form of basis of a requirement, and the kind none is not accepted. It is not accepted either when every entry of the basis is the path of code (a file of files included), a test, a helper of the tests or a generated file of the project, or a folder whose tracked files are all such files. The path is compared after it is resolved from the root of the project, so another way to write it (`src//a.ts`, an absolute path, `file:`, a line after it) makes no difference. A path among other words, a glob, a list of lines (`src/a.ts:3,5`) and a path with a version (`src/a.ts@abc123`) are not read as a path, so they are accepted.
+
+When no code at all is there to compare, check fails. Without the setting, no evidence is read.
 
 ### Acceptance Criteria
 
-- **VERIFY-6-01**: The tests "gives a signature one text to be over, of the role and the whole record but its signatures" and "writes the signatures in one order, and takes no name for a key" of test/review/verification.test.ts pass. [test]
+- **CONFORM-1-01**: The tests of "a change of the state, with tests that passed after it" of test/review/conformance.test.ts and of "a change of a requirement, its design, its code or its tests" of test/review/verification-check.test.ts pass. [test]
+- **CONFORM-1-02**: The tests of "the reason of a change of the requirement" of test/review/conformance.test.ts and the test "needs a reason and a basis in the answer of who changed it, whoever approves the new text" of test/review/evidence-packets.test.ts pass. [test]
+- **CONFORM-1-03**: The tests "takes no basis that is only code of the project, in whatever way its path is written" and "is refused without a reason when the requirement is gone, and is no more a lack with it" of test/review/evidence-packets.test.ts pass. [test]
 
 ---
 
-## VERIFY-7: A change or a removal of a requirement fails until its reason and a basis outside the code are recorded
+## CONFORM-2: The settings decide which signature an audit needs and what each kind of change asks for, for each level of strictness
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: CONFORM
 
-A requirement whose own units of commitments (its text, its acceptance criteria and the like) were changed, added or removed since the record fails by CHANGE-001, and a requirement that has a record and is no longer in the SSOT fails by CHANGE-002. Both fail until the reason and the basis are in the record. A change of the design items and decisions alone is told apart as a change of the design, and asks for no reason. Whether the requirement became weaker is not judged.
+ssot.verification has a level and a policy. The level is the signature that an audit and a judgment of an impact need. recorded asks for none, signed for a checked one, and audited for a checked one by a key of none who made what was read (EVIDENCE-2). Each level asks for all that the ones before it ask for. Until signatures can be checked, signed and audited fail for every requirement. To make the choice of recorded visible, the first line of the summary has, at every level, the name of the level, what it asks for and the number of the audits and judgments without a checked signature.
 
-The reasons and the bases are added to changes of the record, the oldest first. An entry has the fields of a rebaseline of the records of review (from, to, changedInputs, reason, at, gitHead and gitDirty), with the side that changed (side) and the basis (basis). The basis has the form of basis of a requirement, and the kind none is not accepted. It is not accepted either when every entry of the basis is the path of code (a file of files included), a test, a helper of the tests or a generated file of the project, or a folder whose tracked files are all such files. The path is compared after it is resolved from the root of the project, so another way to write it (`src//a.ts`, an absolute path, `file:`, a line after it) makes no difference. A path among other words, a glob, a list of lines (`src/a.ts:3,5`) and a path with a version (`src/a.ts@abc123`) are not read as a path, so they are accepted. The record of a removed requirement has null in to, and no values.
+The policy says for each part of a state (subject, premises, data, environment and reading) what a change asks for, test (a run of the tests), audit (a new audit) or impact (a judgment of the impact). Without a value, subject asks for test and audit, premises, data and reading for test and impact, and environment for test. When a part has both audit and impact, audit holds. Each part has to have test, as the results of the tests count only when the value of the whole state is the same. The subject takes no impact, as a change of what was audited itself is settled only by a new audit, and the environment takes neither, as the state for an audit does not hold it. A setting that does not follow this is an error of the config (CONFIG-1).
 
-The summary and the JSON list the requirements that an audit reads first, in those whose code changed too, those that changed alone and those that are gone. Until the signatures of audits can be checked, they stay in the list after the reason is recorded.
+ssot.rigor has levels of strictness, whose names the user decides. A requirement names one in its field rigor. The values of verification that the level gives take the place of those of ssot.verification, and those that it does not give stay. The name of the level is a commitment of the requirement, and what the level asks for is not, so a change of the settings alone gives another judgment of the same evidence. A requirement that names a level that is not in the settings fails, with its file and the levels that there are, and the others are not concerned.
 
-When the file of a record is deleted and made again, the reason of a change is not asked for. It has to be signed again, and the person who verifies it sees the change in the diff and in the history of the version control.
+A failure says what is lacking and by what. An audit that is lacking after a change says which side changed, the requirement, the design or the code (the tests included), what changed with its name and its place, and, for a changed commitment, the fragments and the tests that are tied to that item. The changes are those since the approved state that differs least. The summary has the values of the policy and the number of the requirements for each lack, and the JSON has for each requirement its values, its blocks, what it lacks, and the level of strictness with what it was judged by.
 
 ### Acceptance Criteria
 
-- **VERIFY-7-01**: The tests "asks for the reason and a basis of a requirement that was made weaker, whether its code changed or not", "takes no basis that is only code of the project, in whatever way its path is written", "asks for no reason of a change of the design, and tells it from the requirement" and "fails for a criterion that is gone" of test/review/verification-packets.test.ts pass. [test]
-- **VERIFY-7-02**: The test "fails for a requirement that is gone, until the reason and the basis of its removal are recorded" of test/review/verification-packets.test.ts passes. [test]
+- **CONFORM-2-01**: The tests "gives the judgment of each requirement in the JSON in the form of the contract, with the values of the policy and each block once" and "says the level, what it asks for and the policy in the text, and counts the audits without a signature at every level" of test/review/verification-check.test.ts pass. [test]
+- **CONFORM-2-02**: The tests "fails the requirement of the strict level alone, of two that lack the same", "is another judgment of the same evidence after a change of the policy" and those whose names begin with "refuses" of test/review/verification-check.test.ts, and the test "fail the requirement that names one that is not there, and no other" of test/review/conformance-check.test.ts pass. [test]
+- **CONFORM-2-03**: The tests of "the levels of ssot.verification" of test/review/evidence-packets.test.ts pass. [test]
 
 ---
 
-## VERIFY-8: The verification records are made from the answers to what --emit of review writes
+## CONFORM-3: Of results that contradict each other, the bad one holds until an approval answers it
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: CONFORM
 
-In a project with ssot.verification, `review --emit` writes a packet of the check verification for each requirement without a record, each one of which something changed since its record, and each one that is gone. `--force` writes those with a current record too, and `--target` and `--check` write only what they select. A packet has the text of the requirement and of the items, the code and the tests that reach it, the paths of the other files that the record holds (generated, vendored, testData, and testSupport in no fragment language) without their text, what changed, and the form of the answer.
+A returned audit and a judgment that asks for a new audit hold for every state of the same subject, whatever the premises are, and with or without a signature. While one of them has no answer, no approval and no judgment of an impact counts for that subject, so a change of the premises alone does not lead around it. An approved audit that names it in answers and has the signature that the level asks for answers it. After a change of the subject a new audit is needed anyway, so the bad result does not hold for the new subject.
 
-An answer has only packetHash, and the reason and the basis when the requirement changed (VERIFY-7). `review ingest` makes the record from the current content only when the hash of the current content is packetHash, and writes the text that the author of the record signs (VERIFY-6) to a file beside the answer. It refuses an answer when something changed after the packet, when the record was changed by hand, when the answer has an unknown field, and when the file is no YAML, and goes on with the others. The records have no signature, so it reports how many it made and that check fails for them.
-
-No LLM judges this check. review without `--emit` and `--show-packet`, rebaseline, prune and lint do not deal with it. The ID verification is reserved only when ssot.verification is set, at every level, and a declaration of a check with the same ID is then an error of the config. The setting review is not needed.
+Neither the time nor the order of the files is read, as both can differ between two branches that are merged.
 
 ### Acceptance Criteria
 
-- **VERIFY-8-01**: The tests "writes a packet for each requirement without a current record, with the text of the signature, and for no other" and "lists the files that the record holds without their text, in the first packet and in later ones" and those whose names begin with "refuses an answer" of test/review/verification-packets.test.ts pass. [test]
-- **VERIFY-8-02**: The tests "judges no requirement, and leaves the records and the requirements alone in every other form of review", "takes the ID of its check with the setting only" and "refuses a check of the same ID with the setting, in %s" of test/review/verification-packets.test.ts pass. [test]
+- **CONFORM-3-01**: The tests of "a bad result on the way from the approved state" of test/review/conformance.test.ts pass, each with the evidence in several orders. [test]
 
 ---
 
-## VERIFY-9: The level that the user chooses decides which signatures a record needs
+## CONFORM-4: A change of the premises alone asks for a judgment of its impact from the approved state
 
-**Derived from**: requirement | **Area**: VERIFY
+**Derived from**: requirement | **Area**: CONFORM
 
-The value of ssot.verification is the name of one of these three levels. Each level asks for all that the ones before it ask for. Another value (true and false included) is an error of the config that names the three.
-
-- recorded: it only compares the records with the current content, and asks for no signature.
-- signed: it asks for a checked signature of the author. A record without one fails (VERIFY-004).
-- audited: it also asks for a checked signature of an audit by a key other than those of the authors. A record without a signature of an audit, and one that only a key of an author audited, fail (VERIFY-006).
-
-The levels signed and audited make a record without a signature fail (FR-022-02). To make the choice of recorded visible, the first line of the summary has, at every level, the name of the level, the signatures that it asks for, and the number of the records without the signature of the author. The JSON has the name of the level and the number too. An unsigned record does not count as verified at any level.
-
-One lack is one failure. In a project with roles that sign (ROLE-3), SIGNER-002 reports a lacking signature and SIGNER-001 one key that holds two roles that one must not hold together, and VERIFY-004 and VERIFY-006 do not report them again. Until signatures can be checked, signed and audited fail for every requirement that has a record.
+When the subject is the one that an audit approved and the premises, the data or the way of reading differ, a judgment of the impact is asked for, from this approved state to the current one. No evidence is made without an audit, and two judgments in a row do not add up, so the whole difference from what was approved is always the one that is judged. When several approved states have the same subject, the one that differs in the fewest kinds is taken. A change of the subject is settled by no judgment of an impact. This version says which kinds of premises changed, and not which file or item.
 
 ### Acceptance Criteria
 
-- **VERIFY-9-01**: The tests "asks a record %s for what the level names", "compares the records with what is there at every level" and "compares the roles with the signatures at the levels that ask for them, with one failure for one lack" of test/review/verification-levels.test.ts pass. [test]
-- **VERIFY-9-02**: The tests "says before the other counts which signatures the level asks for and how many records have none, and calls no unsigned record verified" and "refuses the value %s, and names the levels" of test/review/verification-levels.test.ts pass. [test]
+- **CONFORM-4-01**: The tests "takes a judgment from the approved state to the one of now, and none of two in a row" and "takes no judgment of the impact for a change of the code of the requirement" of test/review/conformance.test.ts pass. [test]
+- **CONFORM-4-02**: The test "asks for the tests and a judgment of the impact after a change of a file of testData, a new one and one that is gone, and for no audit" of test/review/verification-check.test.ts passes. [test]
+- **CONFORM-4-03**: The tests of "a judgment of the impact of a changed premise" of test/review/evidence-packets.test.ts pass. [test]
 
 ---
 
@@ -2606,15 +2633,15 @@ Proposed (unconfirmed). This version does not meet the level of NFR-001 yet
 
 ---
 
-## REVIEW-1216: The record of the review that settles a mismatch is another one for a change of the requirement and for a change of the code
+## REVIEW-1216: A change of the requirement and a change of the code are settled apart
 
 **Derived from**: requirement | **Area**: REVIEW
 
-The record of the review that settles a mismatch between a requirement and the code is another one for a change of the requirement and for a change of the code. A mismatch from a change on the side of the code is not settled by updating the text of the requirement.
+A mismatch between a requirement and the code is settled by an audit of the current content. The reason and the basis of a change of the requirement are written apart from it (CONFORM-1), and they settle the change of the requirement only. A mismatch from a change on the side of the code is not settled by updating the text of the requirement, as an audit is asked for as long as nobody approved the current code.
 
 ### Acceptance Criteria
 
-- **REVIEW-1216-01**: The test "tells a change of the code from one of the requirement, and does not settle the one by the other" of test/review/verification-packets.test.ts passes. [test]
+- **REVIEW-1216-01**: The test "is told from a change of the code and of the design, and settles neither" of test/review/evidence-packets.test.ts passes. [test]
 
 ---
 
@@ -2670,7 +2697,7 @@ Proposed (unconfirmed). This version has no implementation
 
 **Derived from**: requirement | **Area**: ROLE
 
-A role is one Instance of the standard type speckeeper.role, with its name, its description, who holds it (heldBy, agent, or human for people only), the roles that one must not hold with it (separatedFrom), and the kind of signature that it makes on the verification records (signsAs, author for who made it or audit for who audited it).
+A role is one Instance of the standard type speckeeper.role, with its name, its description, who holds it (heldBy, agent, or human for people only), the roles that one must not hold with it (separatedFrom), and the kind of signature that it makes on the evidence of the verification (signsAs, author for who made it or audit for who audited it).
 
 The user decides which roles there are and which pairs are kept apart. Neither the type nor the code has a default role or a default pair. It is enough to write a pair on one side.
 
@@ -2685,27 +2712,27 @@ The user decides which roles there are and which pairs are kept apart. Neither t
 
 **Derived from**: requirement | **Area**: ROLE
 
-When there is one or more Instances of a role, check compares the checked signatures of the verification record of each requirement with the roles. A record fails when one key signed it as two roles that one must not hold together (SIGNER-001), and when it lacks the signature of a role with signsAs, with the roles that are lacking (SIGNER-002). When one or more roles sign, the signature of the author is asked for also when no role makes it. When several roles make the same kind of signature, one signature of that kind is enough. A requirement that has no record, a record changed by hand or a stale one already fails for that (VERIFY-001 to VERIFY-003), so the lacking roles are not reported. It fails too when a role signs and the config has no `ssot.verification`, so that no record is read (SIGNER-003). At the level recorded (VERIFY-9), the config has chosen to ask for no signature, so the roles are not compared with the signatures, and the summary says so. At the level audited, the signature of an audit is asked for also when no role makes it.
+When there is one or more Instances of a role, check compares the checked signatures of the evidence of the current subject of each requirement with the roles. A requirement fails when one key signed its evidence as two roles that one must not hold together (PROOF-012), and when it lacks the signature of a role with signsAs, with the roles that are lacking (PROOF-013). When one or more roles sign, the signature of the author is asked for also when no role makes it. When several roles make the same kind of signature, one signature of that kind is enough. A requirement without an audit that counts already fails for that (CONFORM-1), so the lacking roles are not reported. It fails too when a role signs and the config has no `ssot.verification`, so that no evidence is read (PROOF-014). At the level recorded (CONFORM-2), the config has chosen to ask for no signature, so the roles are not compared with the signatures, and the summary says so.
 
-Who is who is told by the fingerprint of the key alone. Another name, agent, model or adapter is no sign of another one. A pair of roles that make the same kind of signature is checked only when the signature has the ID of the role (roleId of VERIFY-6). A signature with the ID of a role counts for that role only. A pair of which one does not sign, and a pair of the same kind with a signature without the ID of a role, cannot be checked from the records, so the summary gives their number and names. A key does not tell a person from an agent, so of the roles that only people hold just the number is given.
+Who is who is told by the fingerprint of the key alone. Another name, agent, model or adapter is no sign of another one. A pair of roles that make the same kind of signature is checked only when the signature has the ID of the role (roleId of EVIDENCE-1). A signature with the ID of a role counts for that role only. A pair of which one does not sign, and a pair of the same kind with a signature without the ID of a role, cannot be checked from the evidence, so the summary gives their number and names. A key does not tell a person from an agent, so of the roles that only people hold just the number is given.
 
 ### Acceptance Criteria
 
-- **ROLE-3-01**: The tests "fails for one key that signed as two roles to be held apart, written on %s", "fails for the key that holds both, whoever else signed" and "passes two keys, one key as two roles that may be one, and one key on two records" of test/review/roles.test.ts pass. [test]
-- **ROLE-3-02**: The tests "fails for a record without the signature of a role, and names the roles", "tells two roles of one kind of signature by the roles that the signatures name, and a role of another kind by its name when there is one", "asks no signature of a record that is %s, which fails for that" and "fails when the roles sign and no record is read" of test/review/roles.test.ts pass. [test]
+- **ROLE-3-01**: The tests "fails for one key that signed as two roles to be held apart, written on %s", "fails for the key that holds both, whoever else signed" and "passes two keys, one key as two roles that may be one, and one key on the evidence of two requirements" of test/review/roles.test.ts pass. [test]
+- **ROLE-3-02**: The tests "fails for a requirement without the signature of a role, and names the roles", "tells two roles of one kind of signature by the roles that the signatures name, and a role of another kind by its name when there is one", "asks no signature of a requirement without an audit that counts, which fails for that, and none at the level recorded", "takes the signatures of the evidence of what the requirement is now, whatever it rests on, and none of an earlier state" and "fails when the roles sign and no evidence is read" of test/review/roles.test.ts pass. [test]
 - **ROLE-3-03**: The tests "says how many pairs the keys tell, and which they do not" and "says nothing without a role" of test/review/roles.test.ts pass. [test]
 
 ---
 
-## ROLE-4: The check of the roles takes checked signatures only
+## ROLE-4: The judgment and the check of the roles take checked signatures only
 
 **Derived from**: requirement | **Area**: ROLE
 
-The check of the roles takes only the type of the checked signatures (CheckedSignature), and the signatures written in a record (the role and the fingerprint of the key) cannot be passed to it. Only one place (src/review/signatures.ts) makes a value of this type, and the state of a verification (VERIFY-2) takes the same one. What a record says is a statement of who wrote it, so it does not count as the signature of a role. Until signatures can be checked, the check runs with no checked signature, so at the levels signed and audited every current record of a project with roles that sign fails (SIGNER-002), also when signatures are written in it.
+The judgment of a requirement (CONFORM-1) and the check of the roles take only the type of the checked signatures (CheckedSignature), and the signature written in an evidence file (the role and the fingerprint of the key) cannot be passed to them. Only one place (src/review/signatures.ts) makes a value of this type. What a file says is a statement of who wrote it, so it does not count as the signature of a role. Until signatures can be checked, both run with no checked signature, so at the levels signed and audited every requirement fails, also when signatures are written in its evidence.
 
 ### Acceptance Criteria
 
-- **ROLE-4-01**: The tests "fails for the roles whose signatures are only written in the record" and "says nothing of the roles to a project without one" of test/review/roles.test.ts pass. [test]
+- **ROLE-4-01**: The tests "fails for the signatures that are only written in the evidence" and "says nothing of the roles to a project without one" of test/review/roles.test.ts pass. [test]
 
 ---
 
@@ -3208,7 +3235,7 @@ The files of the SSOT itself are not counted by the globs of the roles (TRACE-11
 
 **Derived from**: requirement | **Area**: TYPE
 
-Besides id and level, a use case requires only name, description, actor and mainFlow, and a term only term, definition and category, and the other fields may be left out. level may be left out with defaults of compose of the binding. An acceptance criterion of a requirement has the optional field kind (normal or robust) and verificationMethod (a list that includes analysis), and a requirement has the optional fields derived and derivedRationale. ssot-contracts validate fails for a value that is not in the list and for a required field that is missing.
+Besides id and level, a use case requires only name, description, actor and mainFlow, and a term only term, definition and category, and the other fields may be left out. level may be left out with defaults of compose of the binding. An acceptance criterion of a requirement has the optional field kind (normal or robust) and verificationMethod (a list that includes analysis), and a requirement has the optional fields derived, derivedRationale and rigor. ssot-contracts validate fails for a value that is not in the list and for a required field that is missing.
 
 ### Acceptance Criteria
 

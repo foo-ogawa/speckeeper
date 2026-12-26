@@ -16,8 +16,8 @@ export function buildReviewRegistry(specEntries: SpecEntry[] | undefined, fragme
   return { models, graph: buildReferenceGraph(content), specs, fragments };
 }
 
-/** What the review of a project reads: the registry, and with `ssot` the Instances and the inventory of the sources, which the records of the verification are made of */
-// @implements REVIEW-1214, VERIFY-8
+/** What the review of a project reads: the registry, and with `ssot` the Instances and the inventory of the sources, which the states of the requirements are read from */
+// @implements REVIEW-1214, EVIDENCE-2
 export interface ReviewProject {
   registry: ReviewRegistry;
   ssot?: SsotSpecs;
@@ -32,7 +32,7 @@ export const loadReviewRegistry = async (config: LoadedConfig): Promise<ReviewRe
  * The registry of a project: config.specs, and with `ssot` the SSOT Instances (as `impact` reads them) and the fragments of the inventory of
  * the sources, which the context `ssot-trace` reads.
  */
-// @implements REVIEW-1214, VERIFY-8
+// @implements REVIEW-1214, EVIDENCE-2
 export async function loadReviewProject(config: LoadedConfig): Promise<ReviewProject> {
   if (config.ssot === undefined) return { registry: buildReviewRegistry(config.specs) };
   const ssot = await loadSsotSpecs(config.rootDir, config.ssot);

@@ -27,6 +27,6 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:2bae6704f09a5ddb81430db0d7058da11c4fab56a0026403165273edc2a72150";
+export const digest = "sha256:e71e5bab16aee220ca711f571beb15b542a15562c91c0828f458e90771c38140";
 export const className = "Explanation";
 export const methods = [{"method":"hasBody","behavior":"hasBody","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.explanation","version":"1.0.0","digest":"sha256:87a1cc8fbe55f584214caee0e64e4544a53266ebacb73cc5ec0cf175454052f9"},"relations":[],"path":"ssot/standard/explanation.contract.yaml#/behaviors/hasBody"},{"method":"dependsOnNoCycle","behavior":"dependsOnNoCycle","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.trace-item","version":"1.0.0","digest":"sha256:2e33dfbca120f5a0f622e737f47d2ae1421d89f925ce8bef5d813ad3969831f9"},"relations":["dependsOnClosure"],"path":"ssot/standard/trace-item.contract.yaml#/behaviors/dependsOnNoCycle"},{"method":"describesKnownTargets","behavior":"describesKnownTargets","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"speckeeper.explanation","version":"1.0.0","digest":"sha256:87a1cc8fbe55f584214caee0e64e4544a53266ebacb73cc5ec0cf175454052f9"},"relations":["describesRequirements","describesDesignItems","describesDecisions","describesExternals","describesUseCases","describesTerms"],"path":"ssot/standard/explanation.contract.yaml#/behaviors/describesKnownTargets"}];

@@ -31,17 +31,21 @@ All projects:
 - The summary shows the number of pairs of requirements that have the same code, the same subject of a value or the same term, and whose relation is not decided. A pair disappears when you write the relation, or write that there is none. It is not a failure. `check --verbose` lists the pairs by code and by value.
 - In a project with `ssot.values: true`, `inCode: true` in a line of `values` checks whether the code that implements the item has a constant with the same value. Without one, the check fails. The files of `ssot.files` and the documents are not checked, and `inCode` on a value of these only is a failure (`VALUES-005`).
 - The path of a Contract or schema file, written as it is in a line of `ssot.files`, counts as the implementation of the design items in `items`.
-- With the name of a level in `ssot.verification`, `check` compares the verification record of each requirement with the current requirement, design items, code and tests. A requirement without a record, and a requirement that changed after the record, are failures at every level.
-  - `recorded` requires no signature. The first line of the summary shows the number of records without one.
-  - `signed` also requires the signature of the author, and `audited` the signature of an audit with another key too (`VERIFY-004`, `VERIFY-006`).
-  - **Signatures cannot be verified yet.** Every record counts as unsigned, so `signed` and `audited` always fail for now. Only `recorded` can be used.
-  - To make a record, read the files that `review --emit <dir>` writes, write the answers, and run `review ingest <dir>`.
-  - A changed requirement, a deleted acceptance criterion and a deleted requirement fail until the answer has the reason and a basis other than code and tests (`CHANGE-001`, `CHANGE-002`).
+- With `ssot.verification`, `check` asks for two things of each requirement: an audit that approved it as it is now, with its design items, code and tests, and tests that passed in that state. After a change, the earlier audit (`PROOF-002`) and the earlier results (`PROOF-001`) no longer count, and the failure names what changed.
+  - `verification: { level: recorded }` requires no signature. The first line of the summary shows the number of audits without one. `signed` requires a checked signature of each audit, and `audited` one with a key of nobody who made what was audited.
+  - **Signatures cannot be checked yet.** Every audit counts as unsigned, so `signed` and `audited` always fail for now. Only `recorded` can be used.
+  - To write an audit, read the files that `review --emit <dir>` writes, fill in the answers, and run `review ingest <dir>`. Each answer becomes a new file in `review/evidence/<ID>/`. No command changes or removes one, and a file that was changed by hand fails (`PROOF-009`).
+  - When only an item that the requirement depends on or a file of `testData` changed, a judgment of the impact is enough, and one judgment can be made for several requirements (`PROOF-003`).
+  - A bad result holds until an approval answers it (`PROOF-004`).
+  - A changed or removed requirement fails until a reason and a basis other than code and tests are written, also when the new text is approved (`PROOF-006`, `PROOF-007`).
+  - `policy` decides what a change of each part asks for. With `ssot.rigor` and the field `rigor` of a requirement, a requirement can ask for more or for less than the others.
+  - Changes of the code that the linked code calls, of external packages, of generators, of configuration files and of the environment are not found yet.
   - In a project with this setting, a check of `review` cannot have the ID `verification`.
+- With `testedState` in a line of `ssot.results`, the results count for each requirement whose state is the one in which they were taken, in another commit too. The state is the output of `check --format json` before the run of the tests.
 - The new standard type `speckeeper.role` holds the roles, and the pairs of roles that one person must not hold together.
-  - `check` fails a verification record that lacks the signature of a role that signs (`signsAs`) (`SIGNER-002`), and a config without the setting to read the records (`SIGNER-003`).
-  - In a project whose `ssot.verification` is `recorded`, the roles are not compared with the signatures.
-  - Until signatures can be verified, the signatures written in a record do not count. A record that one key signed in two roles that must not be held together (`SIGNER-001`) fails once they can be.
+  - `check` fails a requirement whose evidence lacks the signature of a role that signs (`signsAs`) (`PROOF-013`), and a config without the setting to read the evidence (`PROOF-014`).
+  - At the level `recorded` of `ssot.verification`, the roles are not compared with the signatures.
+  - Until signatures can be checked, the signatures written in the evidence do not count. A requirement whose evidence one key signed in two roles that must not be held together (`PROOF-012`) fails once they can be.
   - A project without roles behaves as before.
 
 ### Fixes

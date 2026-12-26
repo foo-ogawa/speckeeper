@@ -39,11 +39,15 @@ import {
   type AdapterFactory,
 } from '../review/judge.js';
 import { buildJudgeSchema } from '../review/output.js';
-import { listCheckFiles, signedText, VERIFICATION_CHECK, writeRecord, type JudgmentRecord } from '../review/record.js';
+import { evidenceDir, judgeRequirements } from '../review/conformance-check.js';
+import { evidenceOf, VERIFICATION_CHECK, verificationPackets, type VerificationPacket } from '../review/evidence-packets.js';
+import { writeEvidence, type Evidence } from '../review/evidence.js';
+import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
 import { loadReviewProject, type ReviewProject } from '../review/registry.js';
-import type { VerificationLevel } from '../review/verification.js';
-import { answerRecord, verificationTargets, type VerificationTarget } from '../review/verification-packets.js';
+import { readStates, type ProjectStates } from '../review/state.js';
 import type { ReviewAdapterName, ReviewRegistry } from '../review/types.js';
+import type { SsotSettings } from '../core/ssot-specs.js';
+import { canonicalJson } from '../utils/canonical.js';
 
 // @implements REVIEW-1204
 const EXIT_API_KEY_REFUSED = 13;
@@ -123,18 +127,19 @@ async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironm
 
   if (opts.prune) return prune(plan, setup, opts.dryRun ?? false, json);
 
-  // The records of the verification are made of the answers of the author, so no run judges them: their packets are shown and written only
+  // The evidence of the verification is made of the answers of those who audit and make, so no run judges it: its packets are shown and written only
   const shown = opts.showPacket || opts.showPrompt;
-  const requirements = shown || opts.emit !== undefined ? verificationOf(context) : [];
-  if (requirements.length === 0 && context.verification !== undefined && opts.check?.includes(VERIFICATION_CHECK)) {
-    throw new ReviewConfigError(`The check "${VERIFICATION_CHECK}" is not judged: write its packets with --emit <dir>, and record the answers with "speckeeper review ingest <dir>"`);
+  const packets = shown || opts.emit !== undefined ? packetsOf(context) : [];
+  if (packets.length === 0 && context.verification !== undefined && opts.check?.includes(VERIFICATION_CHECK)) {
+    throw new ReviewConfigError(`The check "${VERIFICATION_CHECK}" is not judged: write its packets with --emit <dir>, and take the answers with "speckeeper review ingest <dir>"`);
   }
-  const chosen = selectPlanned<PlannedTarget | VerificationTarget>([...plan.targets, ...requirements], opts.check, opts.target);
-  const selected = chosen.filter((t): t is PlannedTarget => !('due' in t));
-  const asked = chosen.filter((t): t is VerificationTarget => 'due' in t);
+  const chosen = selectPlanned<PlannedTarget | VerificationPacket>([...plan.targets, ...packets], opts.check, opts.target);
+  const selected = chosen.filter((t): t is PlannedTarget => !('kind' in t));
+  const asked = chosen.filter((t): t is VerificationPacket => 'kind' in t && (t.due || opts.force === true));
 
   if (shown) {
-    process.stdout.write(chosen.map(t => t.packet.text).join('\n---\n\n'));
+    // the requirements that share a packet have it once
+    process.stdout.write([...new Set([...selected, ...asked].map(t => t.packet.text))].join('\n---\n\n'));
     return 0;
   }
 
@@ -142,11 +147,7 @@ async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironm
   const maxTargets = opts.maxTargets !== undefined ? Number(opts.maxTargets) : undefined;
   const toRun = maxTargets !== undefined ? ordered.slice(0, maxTargets) : ordered;
 
-  if (opts.emit) {
-    for (const t of asked) if (t.problem !== undefined) console.error(chalk.yellow(`  The record of ${t.target.id} was changed by hand (${t.problem}): put it back before it can be renewed`));
-    const due = asked.filter(t => t.problem === undefined && (opts.force || t.due));
-    return emit([...toRun, ...due].slice(0, maxTargets), opts.emit, environment.cwd, json);
-  }
+  if (opts.emit) return emit([...toRun, ...asked].slice(0, maxTargets), opts.emit, environment.cwd, json);
   if (opts.dryRun) return dryRun(selected, toRun, plan.targets, opts.force ?? false, json);
 
   if (toRun.length === 0) {
@@ -229,8 +230,15 @@ export interface ReviewIngestOptions {
   config?: string;
 }
 
+/** Whether two pieces of evidence say the same, whenever and with what they were written */
+// @implements EVIDENCE-2
+function sameFinding(a: Evidence, b: Evidence): boolean {
+  const said = ({ recordedAt: _recordedAt, commit: _commit, tool: _tool, signature: _signature, ...rest }: Evidence): string => canonicalJson(rest);
+  return said(a) === said(b);
+}
+
 /** Record results produced outside speckeeper for packets from `review --emit` */
-// @implements REVIEW-1210
+// @implements REVIEW-1210, EVIDENCE-2
 export async function reviewIngestCommand(
   dir: string,
   opts: ReviewIngestOptions,
@@ -241,11 +249,13 @@ export async function reviewIngestCommand(
     const { setup, registry } = context;
     const plan = await planReview(setup, registry);
     const byKey = new Map(plan.targets.map(t => [`${t.check.id}/${t.target.id}`, t]));
-    const requirements = new Map(verificationOf(context).map(t => [t.target.id, t]));
+    const packets = new Map(packetsOf(context).map(t => [`${t.answer}.result.yaml`, t]));
     const ResultFileSchema = z.object({ packetHash: z.string(), output: z.unknown() }).strict();
 
     let recorded = 0;
-    let unsigned = 0;
+    let evidence = 0;
+    /** Answers that were taken before: what they say is there, and a second file would say it again */
+    let already = 0;
     const rejected: string[] = [];
     const resultDir = resolve(environment.cwd, dir);
     if (!existsSync(resultDir)) throw new ReviewConfigError(`review ingest: ${resultDir} does not exist`);
@@ -257,18 +267,17 @@ export async function reviewIngestCommand(
         rejected.push(`${path}: it is no YAML: ${(error as Error).message.split('\n', 1)[0]}`);
         continue;
       }
-      const requirement = check === VERIFICATION_CHECK ? requirements.get(target) : undefined;
-      if (requirement !== undefined) {
-        const at = (environment.now?.() ?? new Date()).toISOString();
-        const { ssot, inventory } = context.verification!;
-        const git = gitState(setup.rootDir, [ssot.items.get(target)?.file ?? relative(setup.rootDir, requirement.recordFile)]);
-        const answer = answerRecord(requirement, result, { at, git, rootDir: setup.rootDir, inventory });
+      const packet = packets.get(`${check}/${target}.result.yaml`);
+      if (packet !== undefined) {
+        const { inventory } = context.verification!;
+        const commit = gitState(setup.rootDir, []).gitHead ?? undefined;
+        const answer = evidenceOf(packet, result, { recordedAt: (environment.now?.() ?? new Date()).toISOString(), commit, rootDir: setup.rootDir, inventory });
         if ('problem' in answer) rejected.push(`${path}: ${answer.problem}`);
+        else if (packet.judged.evidence.some(({ evidence: there }) => sameFinding(there, answer.evidence))) already++;
         else {
-          writeRecord(requirement.recordFile, answer.record);
-          writeFileSync(join(resultDir, check, `${target}.author.txt`), signedText(answer.record, { role: 'author' }), 'utf-8');
+          writeEvidence(evidenceDir(setup.dir), answer.evidence);
           recorded++;
-          unsigned++;
+          evidence++;
         }
         continue;
       }
@@ -299,10 +308,8 @@ export async function reviewIngestCommand(
     }
 
     console.log(`  ✓ Recorded ${recorded} result(s)`);
-    const toBeSigned = context.verification?.level === 'recorded'
-      ? ', which the level recorded does not ask for: check counts them as unsigned'
-      : ': check fails for each until it is signed (VERIFY-004, or SIGNER-002 where roles sign)';
-    if (unsigned > 0) console.log(chalk.yellow(`  ⚠ ${unsigned} of them are records of a verification without a signature${toBeSigned}. The text for the signature of the author is in ${join(dir, VERIFICATION_CHECK, '<ID>.author.txt')}`));
+    if (evidence > 0) console.log(chalk.yellow(`  ⚠ ${evidence} of them are evidence without a signature, which counts at the level recorded only (ssot.verification)`));
+    if (already > 0) console.log(chalk.gray(`  ${already} answer(s) were taken before, and are written no second time`));
     for (const reason of rejected) console.log(chalk.red(`  ✗ ${reason}`));
     return rejected.length > 0 ? 1 : 0;
   } catch (error) {
@@ -392,20 +399,22 @@ interface ReviewContext {
   designDir: string;
   /** The config file the project uses, when one is found */
   configFile?: string;
-  /** What the records of the verification are made of, with `ssot.verification` */
-  verification?: { level: VerificationLevel } & Required<Pick<ReviewProject, 'ssot'>> & Pick<ReviewProject, 'inventory'>;
+  /** What the packets of the verification are made of, with `ssot.verification` */
+  verification?: { settings: SsotSettings; states: ProjectStates } & Required<Pick<ReviewProject, 'ssot'>> & Pick<ReviewProject, 'inventory'>;
 }
 
-/** The requirements as targets of the check `verification`; none without `ssot.verification` */
-// @implements VERIFY-8
-const verificationOf = ({ verification, registry, setup }: ReviewContext): VerificationTarget[] =>
-  verification === undefined ? [] : verificationTargets(verification.ssot, verification.inventory, registry, setup.dir);
+/** The packets of the check `verification`; none without `ssot.verification` */
+// @implements EVIDENCE-2
+function packetsOf({ verification, registry, setup }: ReviewContext): VerificationPacket[] {
+  if (verification === undefined) return [];
+  const { settings, states, ssot: specs, inventory } = verification;
+  return verificationPackets(judgeRequirements(specs, states, settings, evidenceDir(setup.dir)), { specs, inventory, registry });
+}
 
 // @implements REVIEW-1200
 async function loadReviewContext(configPath: string | undefined, cwd: string): Promise<ReviewContext> {
   const config = await loadConfig(configPath, cwd);
-  const level = config.ssot?.verification;
-  const verifies = level !== undefined;
+  const verifies = config.ssot?.verification !== undefined;
   const setup = resolveReviewSetup(config.review ?? (verifies ? {} : undefined), (config.models ?? []) as ReviewModel[], config.rootDir, verifies ? [VERIFICATION_CHECK] : []);
   if (!setup) throw new ReviewConfigError('No review checks are declared (config review.checks or a model\'s reviewChecks)');
   const configFile = configPath ?? findConfigFile(cwd) ?? undefined;
@@ -413,7 +422,7 @@ async function loadReviewContext(configPath: string | undefined, cwd: string): P
   return {
     setup,
     registry,
-    ...(verifies ? { verification: { level, ssot: ssot!, inventory } } : {}),
+    ...(verifies ? { verification: { settings: config.ssot!, states: await readStates(ssot!, inventory, { rootDir: config.rootDir, settings: config.ssot! }), ssot: ssot!, inventory } } : {}),
     designDir: config.designDir ?? 'design',
     ...(configFile ? { configFile } : {}),
   };
@@ -473,21 +482,20 @@ function prune(plan: ReviewPlan, setup: ReviewSetup, dryRun: boolean, json: bool
   return 0;
 }
 
-// @implements REVIEW-1210, VERIFY-8
-function emit(toRun: (PlannedTarget | VerificationTarget)[], dir: string, cwd: string, json: boolean): number {
+// @implements REVIEW-1210, EVIDENCE-2
+function emit(toRun: (PlannedTarget | VerificationPacket)[], dir: string, cwd: string, json: boolean): number {
   const root = resolve(cwd, dir);
   mkdirSync(root, { recursive: true });
   const packets = toRun.map(t => {
-    const packet = `${t.check.id}/${t.target.id}.packet.md`;
-    const result = `${t.check.id}/${t.target.id}.result.yaml`;
+    const [packet, answer] = 'kind' in t ? [t.file, t.answer] : [`${t.check.id}/${t.target.id}.packet.md`, `${t.check.id}/${t.target.id}`];
     mkdirSync(join(root, t.check.id), { recursive: true });
     writeFileSync(join(root, packet), t.packet.text, 'utf-8');
-    return { check: t.check.id, target: t.target.id, packetHash: t.packet.hash, packet, result };
+    return { check: t.check.id, ...('kind' in t ? { kind: t.kind } : {}), target: t.target.id, packetHash: t.packet.hash, packet, result: `${answer}.result.yaml` };
   });
   writeFileSync(join(root, 'index.yaml'), stringifyYaml({
     resultFormat: 'Write each result to its `result` path as YAML: `packetHash` (copied from this index) and `output` (the JSON object the packet asks for). Then run `speckeeper review ingest <dir>`.',
-    ...(toRun.some(t => 'due' in t)
-      ? { verificationFormat: `The result of the check "${VERIFICATION_CHECK}" holds \`packetHash\` and no \`output\`, with the reasons that its packet asks for.` }
+    ...(toRun.some(t => 'kind' in t)
+      ? { verificationFormat: `The result of the check "${VERIFICATION_CHECK}" is the YAML of the form at the end of its packet, and holds no \`output\`. Several requirements may share one packet: each has its own \`result\`.` }
       : {}),
     packets,
   }, { lineWidth: 0 }), 'utf-8');

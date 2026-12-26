@@ -2639,7 +2639,7 @@ x-agent:
 
 Judge declared review checks per target with an LLM and record the judgments.
 
-Runs the review checks declared in the config (review.checks) and in models (reviewChecks). Each target's packet is hashed; only targets whose record is missing or stale are judged. Records are written to review/<check>/<target>.yaml and checked by lint (REVIEW-001 to REVIEW-004). When no LLM credentials are available the run is skipped. With ssot.verification, --emit also writes a packet for each requirement whose record of the verification is missing or stale (the check verification), which its author answers and no run judges.
+Runs the review checks declared in the config (review.checks) and in models (reviewChecks). Each target's packet is hashed; only targets whose record is missing or stale are judged. Records are written to review/<check>/<target>.yaml and checked by lint (REVIEW-001 to REVIEW-004). When no LLM credentials are available the run is skipped. With ssot.verification, --emit also writes a packet for each evidence that a requirement lacks (the check verification): an audit, a judgment of the impact of a change, or who made it. No run judges these.
 
 **Usage:**
 
@@ -2676,7 +2676,7 @@ speckeeper review --prune
 | `--allow-api-key` |  | No | `false` | Allow API-key billing for this run even when review.allowApiKey is false. |
 | `--max-targets` |  | No |  | Judge at most this many targets in this run. |
 | `--prune` |  | No | `false` | Remove records whose check is no longer declared or whose target is no longer selected. Other files under the review directory are kept. |
-| `--emit` |  | No |  | Write the packets of the targets to judge, and of the requirements to verify (ssot.verification), into this directory instead of calling the LLM. |
+| `--emit` |  | No |  | Write the packets of the targets to judge, and of the evidence that the requirements lack (ssot.verification), into this directory instead of calling the LLM. |
 | `--format` | -f | No | `"text"` | Output format: text, json. |
 
 #### Exit Codes
@@ -2721,7 +2721,7 @@ x-agent:
 
 Record externally produced review results whose packet hash is current.
 
-Reads <dir>/<check>/<target>.result.yaml written for packets from review --emit, validates each against the check's output schema, and records it when its packet hash equals the current one. Results for a different packet hash are rejected. The result of a requirement to verify (the check verification) holds its packet hash, and the reason and the basis of a change of the requirement; its record has no signature.
+Reads <dir>/<check>/<target>.result.yaml written for packets from review --emit, validates each against the check's output schema, and records it when its packet hash equals the current one. Results for a different packet hash are rejected. The answer to a packet of the verification is written as a new evidence file under review/evidence/<ID>/, without a signature. No file that is there is changed or removed.
 
 **Usage:**
 
@@ -5089,30 +5089,34 @@ Type: `object`
 | `coverage.transitive.transitive` | `integer` | Yes |  |
 | `coverage.transitive.percent` | `number` | Yes |  |
 | `coverage.transitive.uncovered` | `string[]` | Yes |  |
-| `verification` | `object` | No | The records of the verification of the requirements (projects with ssot.verification). |
-| `verification.level` | `"recorded" \| "signed" \| "audited"` | Yes | The level of ssot.verification. recorded asks for no signature, signed for that of the author, audited for that of an audit by another key too. |
-| `verification.unsigned` | `integer` | Yes | The number of the records, stale ones too, without a checked signature of their author. At the level recorded they are no failure. |
-| `verification.requirements` | `object[]` | Yes |  |
+| `verification` | `object` | No | Whether each requirement conforms (projects with ssot.verification). |
+| `verification.level` | `"recorded" \| "signed" \| "audited"` | Yes | What the signature of the evidence of an audit has to be. recorded asks for none, signed for one that is checked, audited for one by a key of none who made what the audit read. |
+| `verification.policy` | `object` | Yes | What a change of each part of the state of a requirement asks for: a run of the tests, a new audit, or a judgment of its impact. |
+| `verification.policy.subject` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.policy.premises` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.policy.data` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.policy.environment` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.policy.reading` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.unsigned` | `integer` | Yes | The number of the audits and the judgments without a checked signature. At the level recorded they are no failure. |
+| `verification.blocks` | `object[]` | Yes | The blocks of code, the tests and the heads of their files that are tied to a requirement, each once. |
+| `verification.blocks[].block` | `string` | Yes |  |
+| `verification.blocks[].hash` | `string` | Yes |  |
+| `verification.requirements` | `object[]` | Yes | Each requirement, and each that is not in the SSOT any more and has evidence. |
 | `verification.requirements[].id` | `string` | Yes |  |
-| `verification.requirements[].state` | `enum(6 values)` | Yes | missing, no record; damaged, a record changed by hand; stale, something is not what the record says; unsigned, no signature that is checked; unverified, no audit by another key than the author's, no passed test or no basis; verified, none of these. |
-| `verification.requirements[].file` | `string` | Yes |  |
-| `verification.requirements[].problem` | `string` | No |  |
-| `verification.requirements[].changes` | `object[]` | Yes |  |
-| `verification.requirements[].changes[].change` | `"changed" \| "added" \| "removed"` | Yes |  |
-| `verification.requirements[].changes[].kind` | `"commitments" \| "code" \| "tests" \| "heads"` | Yes |  |
-| `verification.requirements[].changes[].unit` | `string` | Yes |  |
-| `verification.requirements[].changes[].place` | `string` | No |  |
-| `verification.requirements[].sides` | `"requirement" \| "design" \| "code"[]` | Yes | What changed since the record: the requirement itself, its design, or the code with its tests. |
-| `verification.requirements[].linked` | `string[]` | Yes | The blocks and the tests tied to a promise that changed. |
-| `verification.removed` | `object[]` | Yes | The records whose requirement is not there any more. recorded is false while the reason of the removal is not recorded. |
-| `verification.removed[].id` | `string` | Yes |  |
-| `verification.removed[].file` | `string` | Yes |  |
-| `verification.removed[].recorded` | `boolean` | Yes |  |
-| `verification.readFirst` | `object` | Yes | The requirements that an audit reads first: those changed since the last audit together with their code, those changed without it, and the removed ones. |
-| `verification.readFirst.withCode` | `string[]` | Yes |  |
-| `verification.readFirst.alone` | `string[]` | Yes |  |
-| `verification.readFirst.removed` | `string[]` | Yes |  |
-| `verification.unseen` | `object` | Yes | The code that no record tells a change of: what is outside the blocks, and the imports that no name ties to one. |
+| `verification.requirements[].state` | `object,null` | Yes | The values of what the requirement is now, for the results of its tests and for an audit; null for one that is gone. |
+| `verification.requirements[].blocks` | `integer[]` | Yes | The places of its blocks in the list blocks. |
+| `verification.requirements[].conforms` | `boolean` | Yes |  |
+| `verification.requirements[].lacks` | `enum(10 values)[]` | Yes | test, a passed test of what it is now; audit, an audit of it; impact, a judgment of the impact of a change of what it rests on; returned, an answer to a bad result; authored, who made it; change-reason and removal-reason, why it was changed or removed; from-missing and answers-missing, a file that its evidence names; rigor, a level that the settings have. |
+| `verification.requirements[].rigor` | `object` | No | The level of strictness that it names, with what it is judged by. |
+| `verification.requirements[].rigor.name` | `string` | Yes |  |
+| `verification.requirements[].rigor.level` | `"recorded" \| "signed" \| "audited"` | Yes | What the signature of the evidence of an audit has to be. recorded asks for none, signed for one that is checked, audited for one by a key of none who made what the audit read. |
+| `verification.requirements[].rigor.policy` | `object` | Yes | What a change of each part of the state of a requirement asks for: a run of the tests, a new audit, or a judgment of its impact. |
+| `verification.requirements[].rigor.policy.subject` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.requirements[].rigor.policy.premises` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.requirements[].rigor.policy.data` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.requirements[].rigor.policy.environment` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.requirements[].rigor.policy.reading` | `"test" \| "audit" \| "impact"[]` | Yes |  |
+| `verification.unseen` | `object` | Yes | The code that no state tells a change of: what is outside the blocks, and the imports that no name ties to one. |
 | `verification.unseen.places` | `integer` | Yes |  |
 | `verification.unseen.files` | `integer` | Yes |  |
 | `ssot` | `object` | No | What check counted of the SSOT Instances (projects with ssot). |
@@ -5421,13 +5425,13 @@ Type: `object`
     },
     "verification": {
       "type": "object",
-      "description": "The records of the verification of the requirements (projects with ssot.verification).",
+      "description": "Whether each requirement conforms (projects with ssot.verification).",
       "required": [
         "level",
+        "policy",
         "unsigned",
+        "blocks",
         "requirements",
-        "removed",
-        "readFirst",
         "unseen"
       ],
       "properties": {
@@ -5438,159 +5442,260 @@ Type: `object`
             "signed",
             "audited"
           ],
-          "description": "The level of ssot.verification. recorded asks for no signature, signed for that of the author, audited for that of an audit by another key too."
+          "description": "What the signature of the evidence of an audit has to be. recorded asks for none, signed for one that is checked, audited for one by a key of none who made what the audit read."
+        },
+        "policy": {
+          "type": "object",
+          "description": "What a change of each part of the state of a requirement asks for: a run of the tests, a new audit, or a judgment of its impact.",
+          "required": [
+            "subject",
+            "premises",
+            "data",
+            "environment",
+            "reading"
+          ],
+          "properties": {
+            "subject": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "test",
+                  "audit",
+                  "impact"
+                ]
+              }
+            },
+            "premises": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "test",
+                  "audit",
+                  "impact"
+                ]
+              }
+            },
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "test",
+                  "audit",
+                  "impact"
+                ]
+              }
+            },
+            "environment": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "test",
+                  "audit",
+                  "impact"
+                ]
+              }
+            },
+            "reading": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "test",
+                  "audit",
+                  "impact"
+                ]
+              }
+            }
+          }
         },
         "unsigned": {
           "type": "integer",
-          "description": "The number of the records, stale ones too, without a checked signature of their author. At the level recorded they are no failure."
+          "description": "The number of the audits and the judgments without a checked signature. At the level recorded they are no failure."
+        },
+        "blocks": {
+          "type": "array",
+          "description": "The blocks of code, the tests and the heads of their files that are tied to a requirement, each once.",
+          "items": {
+            "type": "object",
+            "required": [
+              "block",
+              "hash"
+            ],
+            "properties": {
+              "block": {
+                "type": "string"
+              },
+              "hash": {
+                "type": "string"
+              }
+            }
+          }
         },
         "requirements": {
           "type": "array",
+          "description": "Each requirement, and each that is not in the SSOT any more and has evidence.",
           "items": {
             "type": "object",
             "required": [
               "id",
               "state",
-              "file",
-              "changes",
-              "sides",
-              "linked"
+              "blocks",
+              "conforms",
+              "lacks"
             ],
             "properties": {
               "id": {
                 "type": "string"
               },
               "state": {
-                "type": "string",
-                "enum": [
-                  "missing",
-                  "damaged",
-                  "stale",
-                  "unsigned",
-                  "unverified",
-                  "verified"
+                "type": [
+                  "object",
+                  "null"
                 ],
-                "description": "missing, no record; damaged, a record changed by hand; stale, something is not what the record says; unsigned, no signature that is checked; unverified, no audit by another key than the author's, no passed test or no basis; verified, none of these."
-              },
-              "file": {
-                "type": "string"
-              },
-              "problem": {
-                "type": "string"
-              },
-              "changes": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "change",
-                    "kind",
-                    "unit"
-                  ],
-                  "properties": {
-                    "change": {
-                      "type": "string",
-                      "enum": [
-                        "changed",
-                        "added",
-                        "removed"
-                      ]
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "commitments",
-                        "code",
-                        "tests",
-                        "heads"
-                      ]
-                    },
-                    "unit": {
-                      "type": "string"
-                    },
-                    "place": {
-                      "type": "string"
-                    }
+                "description": "The values of what the requirement is now, for the results of its tests and for an audit; null for one that is gone.",
+                "required": [
+                  "test",
+                  "audit"
+                ],
+                "properties": {
+                  "test": {
+                    "type": "string"
+                  },
+                  "audit": {
+                    "type": "string"
                   }
                 }
               },
-              "sides": {
+              "blocks": {
                 "type": "array",
-                "description": "What changed since the record: the requirement itself, its design, or the code with its tests.",
+                "description": "The places of its blocks in the list blocks.",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "conforms": {
+                "type": "boolean"
+              },
+              "lacks": {
+                "type": "array",
+                "description": "test, a passed test of what it is now; audit, an audit of it; impact, a judgment of the impact of a change of what it rests on; returned, an answer to a bad result; authored, who made it; change-reason and removal-reason, why it was changed or removed; from-missing and answers-missing, a file that its evidence names; rigor, a level that the settings have.",
                 "items": {
                   "type": "string",
                   "enum": [
-                    "requirement",
-                    "design",
-                    "code"
+                    "authored",
+                    "change-reason",
+                    "removal-reason",
+                    "from-missing",
+                    "answers-missing",
+                    "rigor",
+                    "test",
+                    "returned",
+                    "audit",
+                    "impact"
                   ]
                 }
               },
-              "linked": {
-                "type": "array",
-                "description": "The blocks and the tests tied to a promise that changed.",
-                "items": {
-                  "type": "string"
+              "rigor": {
+                "type": "object",
+                "description": "The level of strictness that it names, with what it is judged by.",
+                "required": [
+                  "name",
+                  "level",
+                  "policy"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "recorded",
+                      "signed",
+                      "audited"
+                    ],
+                    "description": "What the signature of the evidence of an audit has to be. recorded asks for none, signed for one that is checked, audited for one by a key of none who made what the audit read."
+                  },
+                  "policy": {
+                    "type": "object",
+                    "description": "What a change of each part of the state of a requirement asks for: a run of the tests, a new audit, or a judgment of its impact.",
+                    "required": [
+                      "subject",
+                      "premises",
+                      "data",
+                      "environment",
+                      "reading"
+                    ],
+                    "properties": {
+                      "subject": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "test",
+                            "audit",
+                            "impact"
+                          ]
+                        }
+                      },
+                      "premises": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "test",
+                            "audit",
+                            "impact"
+                          ]
+                        }
+                      },
+                      "data": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "test",
+                            "audit",
+                            "impact"
+                          ]
+                        }
+                      },
+                      "environment": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "test",
+                            "audit",
+                            "impact"
+                          ]
+                        }
+                      },
+                      "reading": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "test",
+                            "audit",
+                            "impact"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
-              }
-            }
-          }
-        },
-        "removed": {
-          "type": "array",
-          "description": "The records whose requirement is not there any more. recorded is false while the reason of the removal is not recorded.",
-          "items": {
-            "type": "object",
-            "required": [
-              "id",
-              "file",
-              "recorded"
-            ],
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "file": {
-                "type": "string"
-              },
-              "recorded": {
-                "type": "boolean"
-              }
-            }
-          }
-        },
-        "readFirst": {
-          "type": "object",
-          "description": "The requirements that an audit reads first: those changed since the last audit together with their code, those changed without it, and the removed ones.",
-          "required": [
-            "withCode",
-            "alone",
-            "removed"
-          ],
-          "properties": {
-            "withCode": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "alone": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "removed": {
-              "type": "array",
-              "items": {
-                "type": "string"
               }
             }
           }
         },
         "unseen": {
           "type": "object",
-          "description": "The code that no record tells a change of: what is outside the blocks, and the imports that no name ties to one.",
+          "description": "The code that no state tells a change of: what is outside the blocks, and the imports that no name ties to one.",
           "required": [
             "places",
             "files"

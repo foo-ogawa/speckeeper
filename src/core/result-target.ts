@@ -1,6 +1,6 @@
 /**
- * What the test results of an entry of `results` are of: the commit or the artifact that a file beside them names, for `testedCommit` and
- * `testedArtifact` of the entry. Results of another commit or artifact, and results of which nothing tells it, count as no result.
+ * What the test results of an entry of `results` are of: the commit, the artifact or the state of the requirements that a file beside them names, for `testedCommit`,
+ * `testedArtifact` and `testedState` of the entry. Results of another commit, artifact or state, and results of which nothing tells it, count as no result.
  *
  * It tells whether the results are of what is checked. It does not tell whether the artifact was built from the sources, nor who wrote the file
  * beside the results: the job that ran the tests writes both.
@@ -56,6 +56,44 @@ export function readWorkingTree(rootDir: string, except: readonly string[]): Wor
     tree.changes = tree.changes.filter((path) => !written.has(path));
   }
   return tree;
+}
+
+/** The states of the requirements when the tests of an entry ran, as `check --format json` wrote them */
+// @implements EVIDENCE-3
+export interface TestedState {
+  file: string;
+  /** The requirements whose state is now what it was then: the results count for these */
+  current: ReadonlySet<string>;
+  /** The blocks of a requirement then, with their hashes: only for the names of what changed since */
+  blocks: (requirement: string) => Record<string, string> | undefined;
+}
+
+/** The part of the output of `check --format json` that holds the states */
+// @implements EVIDENCE-3
+interface WrittenStates {
+  verification?: { blocks?: { block: string; hash: string }[]; requirements?: { id: string; state: { test: string } | null; blocks: number[] }[] };
+}
+
+/** The states in the file `testedState` of an entry, compared with those of now (`states`, the value for the tests of each requirement), or the failure of a file that holds none */
+// @implements EVIDENCE-3
+export function readTestedState(rootDir: string, file: string, results: string, states: ReadonlyMap<string, string>): TestedState | { code: SsotIssueCode; message: string } {
+  const unknown = (reason: string) => ({ code: 'RESULT-009', message: `Nothing tells what the results of ${results} are of (${reason}): they count as no result` }) as const;
+  let written: WrittenStates['verification'];
+  try {
+    written = (JSON.parse(readFileSync(resolve(rootDir, file), 'utf-8')) as WrittenStates).verification;
+  } catch {
+    return unknown(`${file} cannot be read as the output of check --format json`);
+  }
+  const requirements = new Map((written?.requirements ?? []).map((requirement) => [requirement.id, requirement]));
+  if (requirements.size === 0) return unknown(`${file} holds the state of no requirement`);
+  return {
+    file,
+    current: new Set([...states].filter(([id, state]) => requirements.get(id)?.state?.test === state).map(([id]) => id)),
+    blocks: (id) => {
+      const of = requirements.get(id);
+      return of === undefined ? undefined : Object.fromEntries(of.blocks.flatMap((index) => { const at = written!.blocks?.[index]; return at === undefined ? [] : [[at.block, at.hash]]; }));
+    },
+  };
 }
 
 // @implements COVER-14

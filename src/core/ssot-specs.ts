@@ -12,15 +12,15 @@ import type { GlobalScanResult } from './global-scanner.js';
 import type { Relation, SpecEntry } from './model.js';
 import { reachOfAll, trackedFiles, type SsotInventory } from './ssot-inventory.js';
 import {
-  asksForTest, checkSsotCoverage, reachingItems, recordedCriteria, requirementResults, takesCoverage, takesRequirementResults, tieSsotTests, verifiedWithoutTest,
-  type IsRecorded, type SsotCoverage,
+  asksForTest, checkSsotCoverage, currentResults, reachingItems, recordedCriteria, requirementResults, takesCoverage, takesRequirementResults, tieSsotTests, verifiedWithoutTest,
+  type CurrentResult, type IsRecorded, type SsotCoverage,
 } from './ssot-coverage.js';
 import { checkContradictions, checkExclusions, checkRobustCriteria, checkSsotRules, readDocuments, takesRules, type SsotDocument } from './ssot-rules.js';
 import { candidateLines, relationCandidates } from './relation-candidates.js';
-import { readWorkingTree, targetProblem, type WorkingTree } from './result-target.js';
+import { readTestedState, readWorkingTree, targetProblem, type TestedState, type WorkingTree } from './result-target.js';
 import { reporterOf, type SsotIssueCode } from './ssot-issues.js';
 import { shareOf, type RequirementReport, type SsotReport } from './ssot-report.js';
-import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
+import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, RELATION_FIELDS, RELATION_TYPES, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
 
 /** Globs (relative to the folder of the speckeeper config) of the sources that are read fragment by fragment */
 // @implements TRACE-8, TRACE-9, COVER-6
@@ -68,6 +68,12 @@ export interface TestResultFiles {
    * the commit and the working tree are not looked at
    */
   testedArtifact?: { sha256: string; file: string };
+  /**
+   * The path of a file with the output of `check --format json` that the job of the tests wrote before it ran them: the state of each requirement at that
+   * time. The results then count for the requirements whose state is the same now, whatever the commit is, and for no other. It needs `verification`. An
+   * entry has either `testedState` or `testedCommit`
+   */
+  testedState?: string;
 }
 
 /** A result file of `results` as the check read it */
@@ -79,6 +85,8 @@ export interface ResultFile {
   tests?: string[];
   /** The report; absent when the file cannot be read, is no report, or is of something else than what is checked (`targetProblem`) */
   report?: TestReport;
+  /** What tells that the results are of what is there now: the commit, which is of every requirement, or the states of a run; absent when nothing does */
+  of?: 'commit' | TestedState;
 }
 
 // @implements TRACE-1, CONFIG-1
@@ -147,12 +155,49 @@ export interface SsotSettings {
    */
   coverage?: CoverageSettings;
   /**
-   * Each requirement has a record of its verification in the folder `verification` of `review.dir`, and is, with its design, its code and its tests, what the
-   * record says; a requirement without one, and one that is another by now, fails. `recorded` asks for no signature and counts the records without one, `signed`
-   * asks for the signature of the author, and `audited` for that of an audit by another key too. speckeeper checks no signature yet, so `signed` and `audited`
-   * fail for every record today. The ID `verification` is no ID of a check of `review` then. Without the field, no record is read
+   * Each requirement conforms: there is evidence (`evidence` of `review.dir`) of an audit of what it is now, with its design, its code, its tests and what it rests on, and
+   * its tests have passed in that state. `level` is what the signature of the evidence of an audit has to be, and `policy` what each kind of change asks for. speckeeper
+   * checks no signature yet, so every requirement fails at `signed` and `audited` today. The ID `verification` is no ID of a check of `review` then. Without the field, no
+   * evidence is read
    */
-  verification?: 'recorded' | 'signed' | 'audited';
+  verification?: VerificationSettings & { level: VerificationLevel };
+  /** The levels of strictness that a requirement may name (`rigor`), by the names that the project gives them. It needs `verification` */
+  rigor?: Record<string, RigorSettings>;
+}
+
+/** What the signature of the evidence of an audit has to be: `recorded`, none is asked for; `signed`, one that is checked; `audited`, one by a key of none who made what is audited */
+// @implements CONFORM-2
+export type VerificationLevel = 'recorded' | 'signed' | 'audited';
+
+/** What a change asks for: a run of the tests, a new audit, or a judgment of its impact by an audit */
+// @implements CONFORM-2
+export type Asked = 'test' | 'audit' | 'impact';
+
+/** What a change of each part of the state of a requirement asks for */
+// @implements CONFORM-2
+export interface VerificationPolicy {
+  /** The requirement, its design, its code and its tests */
+  subject: Asked[];
+  /** What they rest on, but for the next two */
+  premises: Asked[];
+  /** The files that the tests read (`testData`) */
+  data: Asked[];
+  /** The environment of the tests, which no audit reads */
+  environment: Asked[];
+  /** The way in which speckeeper reads them */
+  reading: Asked[];
+}
+
+// @implements CONFORM-2
+export interface VerificationSettings {
+  level?: VerificationLevel;
+  policy?: Partial<VerificationPolicy>;
+}
+
+/** A level of strictness: what it says takes the place of the same value of `verification`, and what it does not say stays */
+// @implements CONFORM-2
+export interface RigorSettings {
+  verification?: VerificationSettings;
 }
 
 // @implements COVER-4, COVER-6, COVER-10
@@ -193,9 +238,24 @@ const RESULT_FILES: SettingShape = {
     tests: GLOBS,
     testedCommit: 'string',
     testedArtifact: { fields: { sha256: 'string', file: 'string' }, required: ['sha256', 'file'] },
+    testedState: 'string',
   } satisfies Record<keyof TestResultFiles, SettingShape>,
   required: ['file', 'tests'],
 };
+
+/** What a part of the policy may ask for. Each asks for the tests: their results count for one state only, so none could be left out */
+// @implements CONFIG-1, CONFORM-2
+const asked = (...of: Asked[]): SettingShape => ({ list: { in: of }, holds: 'test' });
+// @implements CONFIG-1, CONFORM-2
+const VERIFICATION_FIELDS = {
+  level: { in: ['recorded', 'signed', 'audited'] },
+  policy: {
+    fields: {
+      // a change of what is audited itself is settled by no judgment of an impact, and the evidence of an audit does not hold the environment
+      subject: asked('test', 'audit'), premises: asked('test', 'audit', 'impact'), data: asked('test', 'audit', 'impact'), environment: asked('test'), reading: asked('test', 'audit', 'impact'),
+    } satisfies Record<keyof VerificationPolicy, SettingShape>,
+  },
+} satisfies Record<keyof VerificationSettings, SettingShape>;
 
 /** The form of `ssot`: each field of `SsotSettings` */
 // @implements CONFIG-1
@@ -211,7 +271,8 @@ const SETTINGS_SHAPE: SettingShape = {
     testData: { list: ITEM_FILES },
     requireRequirementTrace: { oneOf: [{ is: true }, { fields: { enforce: { is: false }, reason: 'text' }, required: ['enforce', 'reason'], label: "{ enforce: false, reason: '<why>' }" }] },
     values: 'boolean',
-    verification: { in: ['recorded', 'signed', 'audited'] },
+    verification: { fields: VERIFICATION_FIELDS, required: ['level'], label: '{ level: recorded }, or the level signed or audited' },
+    rigor: { value: { fields: { verification: { fields: VERIFICATION_FIELDS } } satisfies Record<keyof RigorSettings, SettingShape> } },
     docs: GLOBS,
     requireUsecase: 'boolean',
     // the value of `mode` is checked by the coverage (`ssot-coverage.ts`)
@@ -233,7 +294,17 @@ const SETTINGS_SHAPE: SettingShape = {
  */
 // @implements CONFIG-1
 export function ssotSettingsErrors(settings: unknown): string[] {
-  return settingErrors(settings, SETTINGS_SHAPE, 'ssot');
+  const errors = settingErrors(settings, SETTINGS_SHAPE, 'ssot');
+  if (errors.length > 0) return errors;
+  const { results = [], rigor, verification } = settings as SsotSettings;
+  // what the form of one field does not tell: a field that would do nothing without another one, or beside it
+  if (rigor !== undefined && verification === undefined) errors.push('ssot.rigor is there without ssot.verification: write the level of the requirements that name none');
+  results.forEach((entry, index) => {
+    if (typeof entry === 'string' || entry.testedState === undefined) return;
+    if (entry.testedCommit !== undefined) errors.push(`ssot.results[${index}] has testedCommit and testedState: write one of them`);
+    if (verification === undefined) errors.push(`ssot.results[${index}] has testedState without ssot.verification, which gives the states`);
+  });
+  return errors;
 }
 
 // @implements TRACE-1
@@ -366,12 +437,6 @@ export interface SsotIssue {
   specId?: string;
 }
 
-// @implements TYPE-6
-export const RELATION_TYPES = ['implements', 'satisfies', 'refines', 'verifies', 'verifiedBy', 'dependsOn', 'uses', 'includes', 'traces', 'relatedTo'] as const;
-/** The fields of an Instance that hold its relations: `<type>Targets` of each type, and `relationNotes` */
-// @implements TYPE-6
-const RELATION_FIELDS: ReadonlySet<string> = new Set([...RELATION_TYPES.map((type) => `${type}Targets`), 'relationNotes']);
-
 // @implements TRACE-1
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : typeof value === 'string' ? [value] : [];
@@ -491,9 +556,10 @@ export function withSsotSpecs(specEntries: SpecEntry[] | undefined, ssot: SsotSp
  * `inventory` is the result of `checkSsotInventory`, when the settings ask for it: its issues are added, and the IDs that the fragments
  * name and no Instance join `scanned`, once for each ID and place.
  * With `coverage` of the settings, the coverage by language (`checkSsotCoverage`) is added: its mode is the first line of the summary. `report` gives
- * what the summary counts, and the verdict of each requirement, as data.
+ * what the summary counts, and the verdict of each requirement, as data. `states` are the values of the requirements for their tests (`verification`): `tested` then tells
+ * of each requirement what the results say that were taken in this state.
  */
-// @implements TRACE-2, TRACE-5, TRACE-22, COVER-9, SCOPE-005, CHECK-609
+// @implements TRACE-2, TRACE-5, TRACE-22, COVER-9, SCOPE-005, CHECK-609, EVIDENCE-3
 export function checkSsotSpecs(
   specs: SsotSpecs,
   matches: GlobalScanResult,
@@ -501,7 +567,8 @@ export function checkSsotSpecs(
   rootDir: string,
   settings: SsotSettings,
   inventory?: SsotInventory,
-): { issues: SsotIssue[]; summary: string; details: string[]; markedDocuments: number; report: () => SsotReport } {
+  states?: ReadonlyMap<string, string>,
+): { issues: SsotIssue[]; summary: string; details: string[]; markedDocuments: number; report: () => SsotReport; tested: ReadonlyMap<string, TestedRequirement> } {
   // the documents of docs, read once for the check of the documents and the coverage; the IDs of their implementation marks are annotations
   const documents = settings.docs === undefined ? undefined : readDocuments(rootDir, settings, inventory?.tracked);
   const known = new Set(idsOf(specs));
@@ -523,7 +590,7 @@ export function checkSsotSpecs(
   checkExclusions(specs, error);
   checkContradictions(specs, error);
   issues.push(...(inventory?.issues ?? []));
-  const resultFiles = readResultFiles(rootDir, settings);
+  const resultFiles = readResultFiles(rootDir, settings, states);
   issues.push(...(documents?.issues ?? []));
   const tests = tieSsotTests(specs, rootDir, settings, inventory, resultFiles.files);
   issues.push(...tests.issues);
@@ -535,9 +602,11 @@ export function checkSsotSpecs(
   // With fragments, the results that tie to the tests tell the results of a requirement; without them, the IDs in the names of the results do
   const reaching = reachingItems(specs);
   const { passed, failed } = takesRequirementResults(settings) ? requirementResults(specs, tests) : readResults(specs, reaching, resultFiles.files);
+  const outcomes = states === undefined ? undefined : currentResults(specs, tests);
+  const tested = new Map<string, TestedRequirement>();
 
   let implemented = 0;
-  let tested = 0;
+  let withTest = 0;
   // Of the requirements that are verified otherwise than by a test, those that no test names itself: a test of what satisfies one is none of it
   let otherwise = 0;
   let testedOtherwise = 0;
@@ -566,15 +635,21 @@ export function checkSsotSpecs(
     const hasTest = reached.tested.has(id);
     const withoutTest = verifiedWithoutTest(specs.items.get(id)!.criteria, isRecorded) && !reached.testedItself.has(id);
     const readsResults = (settings.results ?? []).length > 0;
+    const outcome = outcomes?.get(id) ?? 'none';
+    const before = runsBefore(resultFiles.files, id);
+    // a test of an item that two requirements share may have passed in the state of the other one only
+    const none = !passed.has(id) || (before.length > 0 && outcome === 'none');
     facts.push({
       id, implementation: reached.implemented.has(id), test: hasTest && !withoutTest, testRequired: asks, withoutTest,
-      result: !readsResults ? null : failed.has(id) ? 'failed' : passed.has(id) ? 'passed' : 'none',
+      result: !readsResults ? null : failed.has(id) ? 'failed' : none ? 'none' : 'passed',
     });
     if (withoutTest) {
       otherwise++;
       if (hasTest) testedOtherwise++;
     }
-    if (hasTest) tested++;
+    // one that needs no test, or whose test a record stands for, lacks none
+    tested.set(id, { outcome: outcome === 'none' && !asks ? 'passed' : outcome, said: outcome === 'failed' || !hasTest, before });
+    if (hasTest) withTest++;
     else if (asks) {
       notTested++;
       if (!said?.test.has(id)) error('REQUIREMENT-002', 'No test names the requirement', id);
@@ -583,14 +658,15 @@ export function checkSsotSpecs(
       failing++;
       // with fragments, the error of the test itself says it (`tieSsotTests`)
       if (!takesRequirementResults(settings)) error('REQUIREMENT-003', 'A test of the requirement failed or was skipped', id);
-    } else if (readsResults && hasTest && asks && !passed.has(id) && !saidByResults(id)) {
+    } else if (readsResults && states === undefined && hasTest && asks && !passed.has(id) && !saidByResults(id)) {
+      // with the states, the check of the verification says it
       error('REQUIREMENT-004', 'No test result names the requirement', id);
     }
   }
 
   const discrepancies = unknown.length + notImplemented + notTested + failing;
   const summary =
-    `Requirements: ${specs.requirements.length}, implemented: ${implemented}, tested: ${tested}, discrepancies: ${discrepancies} ` +
+    `Requirements: ${specs.requirements.length}, implemented: ${implemented}, tested: ${withTest}, discrepancies: ${discrepancies} ` +
     `(unknown IDs ${unknown.length}, not implemented ${notImplemented}, not tested ${notTested}, failing ${failing}; a requirement can count twice)`;
   // the forgotten relations are looked for with the fragments, whose IDs tie the requirements
   const candidates = inventory === undefined || settings.fragments === undefined ? undefined : candidateLines(specs, relationCandidates(specs, inventory));
@@ -600,7 +676,7 @@ export function checkSsotSpecs(
       : []),
     ...(coverage === undefined ? [] : [coverage.head]),
     summary,
-    ratioLine(specs.requirements.length, implemented, tested - testedOtherwise, otherwise),
+    ratioLine(specs.requirements.length, implemented, withTest - testedOtherwise, otherwise),
     ...(inventory?.summary ?? []),
     ...tests.summary,
     ...(coverage?.summary ?? []),
@@ -619,15 +695,28 @@ export function checkSsotSpecs(
       evidence: coverage?.counts === undefined ? null : (settings.coverage!.evidence ?? 'count'),
       requirementTrace: typeof trace === 'object' ? { enforced: false, reason: trace.reason, unreached: unreachedTotal(inventory), roles } : { enforced: true },
       counts: {
-        requirements: all, implemented: shareOf(implemented, all), tested: shareOf(tested - testedOtherwise, all), verifiedOtherwise: otherwise,
+        requirements: all, implemented: shareOf(implemented, all), tested: shareOf(withTest - testedOtherwise, all), verifiedOtherwise: otherwise,
         met: having('met'), partial: having('partial'), none: having('none'),
       },
       ...(coverage?.counts === undefined ? {} : { coverage: coverage.counts }),
       requirements,
     };
   };
-  return { issues, summary: lines.join('\n  '), details: candidates?.details ?? [], markedDocuments: (documents?.documents ?? []).filter(({ marks }) => marks.length > 0).length, report };
+  return { issues, summary: lines.join('\n  '), details: candidates?.details ?? [], markedDocuments: (documents?.documents ?? []).filter(({ marks }) => marks.length > 0).length, report, tested };
 }
+
+/** What the results say of the tests of a requirement in its state of now */
+// @implements EVIDENCE-3
+export interface TestedRequirement {
+  outcome: CurrentResult;
+  /** Another failure says already that it has no test, or that a test failed */
+  said: boolean;
+  /** The runs of its tests in an earlier state */
+  before: TestedState[];
+}
+
+// @implements EVIDENCE-3
+const runsBefore = (files: readonly ResultFile[], id: string): TestedState[] => files.flatMap(({ of }) => (of === undefined || of === 'commit' || of.current.has(id) ? [] : [of]));
 
 /** What the check found of a requirement, as its errors tell it */
 // @implements CHECK-609
@@ -736,8 +825,8 @@ function requirementsReached(
  * errors of a pattern that matches no file, of a file that is no report, and of an entry whose results are not of what is checked: its files are
  * not read, so neither a success nor a failure of them counts
  */
-// @implements COVER-5, TRACE-22, COVER-14
-function readResultFiles(rootDir: string, settings: SsotSettings): { files: ResultFile[]; issues: SsotIssue[] } {
+// @implements COVER-5, TRACE-22, COVER-14, EVIDENCE-3
+function readResultFiles(rootDir: string, settings: SsotSettings, states?: ReadonlyMap<string, string>): { files: ResultFile[]; issues: SsotIssue[] } {
   const files: ResultFile[] = [];
   const issues: SsotIssue[] = [];
   const error = reporterOf(issues);
@@ -747,12 +836,15 @@ function readResultFiles(rootDir: string, settings: SsotSettings): { files: Resu
   });
   let read: WorkingTree | undefined;
   const written = (): string[] =>
-    entries.flatMap(({ entry, matched }) => [...matched, ...(typeof entry === 'string' ? [] : [entry.testedCommit, entry.testedArtifact?.sha256, entry.testedArtifact?.file].filter((path) => path !== undefined))]);
+    entries.flatMap(({ entry, matched }) => [...matched, ...(typeof entry === 'string' ? [] : [entry.testedCommit, entry.testedArtifact?.sha256, entry.testedArtifact?.file, entry.testedState].filter((path) => path !== undefined))]);
   const tree = (): WorkingTree => (read ??= readWorkingTree(rootDir, written()));
   for (const { entry, pattern, matched } of entries) {
     if (matched.length === 0) error('RESULT-001', `No test result file matches: ${pattern}`);
-    const problem = matched.length === 0 || typeof entry === 'string' ? undefined : targetProblem(rootDir, entry, tree);
+    const state = matched.length === 0 || typeof entry === 'string' || entry.testedState === undefined ? undefined : readTestedState(rootDir, entry.testedState, pattern, states ?? new Map());
+    const stateProblem = state !== undefined && 'code' in state ? state : undefined;
+    const problem = matched.length === 0 || typeof entry === 'string' ? undefined : (targetProblem(rootDir, entry, tree) ?? stateProblem);
     if (problem !== undefined) error(problem.code, problem.message);
+    const of = state !== undefined && !('code' in state) ? state : typeof entry !== 'string' && entry.testedCommit !== undefined ? ('commit' as const) : undefined;
     for (const file of matched) {
       let report: TestReport | undefined;
       try {
@@ -760,7 +852,7 @@ function readResultFiles(rootDir: string, settings: SsotSettings): { files: Resu
       } catch {
         error('RESULT-002', `Test result file not readable: ${file}`);
       }
-      files.push({ file, ...(typeof entry === 'string' ? {} : { tests: entry.tests }), ...(report === undefined ? {} : { report }) });
+      files.push({ file, ...(typeof entry === 'string' ? {} : { tests: entry.tests }), ...(report === undefined ? {} : { report }), ...(of === undefined ? {} : { of }) });
     }
   }
   return { files, issues };

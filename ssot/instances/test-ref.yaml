@@ -3195,37 +3195,44 @@ testCasePatterns:
 ---
 id: TEST-142
 level: L3
-description: "The records of the verification of the requirements"
+description: "What check says of the verification of the requirements: what is a change of one, its premises, the results of its tests and the settings"
 source:
-  path: test/review/verification.test.ts
+  path: test/review/verification-check.test.ts
   framework: vitest
   resultPath: test-results/all.json
 verifiesRequirements:
-  - VERIFY-1
-  - VERIFY-2
-  - VERIFY-3
-  - VERIFY-4
-  - VERIFY-5
-  - VERIFY-6
+  - FINGERPRINT-10
+  - FINGERPRINT-11
+  - EVIDENCE-1
+  - EVIDENCE-3
+  - CONFORM-1
+  - CONFORM-2
+  - CONFORM-4
 testCasePatterns:
-  - acceptanceCriteriaId: VERIFY-1-01
-    pattern: "holds the promises, the blocks, the tests with their helpers, and the imports"
-  - acceptanceCriteriaId: VERIFY-2-01
-    pattern: "fails for the requirement whose record is another after a change of %s, and names it"
-  - acceptanceCriteriaId: VERIFY-3-01
-    pattern: "fails for a record that was changed by hand"
-  - acceptanceCriteriaId: VERIFY-4-01
-    pattern: "fails for a requirement without a record, and for one without a signature"
-  - acceptanceCriteriaId: VERIFY-4-02
-    pattern: "gives the state of each requirement in the JSON"
-  - acceptanceCriteriaId: VERIFY-5-01
-    pattern: "reads the records in a folder outside the project"
-  - acceptanceCriteriaId: VERIFY-6-01
-    pattern: "gives a signature one text to be over"
+  - acceptanceCriteriaId: FINGERPRINT-10-01
+    pattern: "is told by the promises, the blocks, the tests with their helpers, and the heads of the files"
+  - acceptanceCriteriaId: FINGERPRINT-11-02
+    pattern: "is one at the end of %s"
+  - acceptanceCriteriaId: EVIDENCE-1-03
+    pattern: "reads and writes the evidence in a folder outside the project"
+  - acceptanceCriteriaId: EVIDENCE-3-03
+    pattern: "count for the requirement whose state is the same, of a test of an item that two requirements share"
+  - acceptanceCriteriaId: CONFORM-1-01
+    pattern: "fails for the requirement alone after a change of %s, and names what changed"
+  - acceptanceCriteriaId: CONFORM-2-01
+    pattern: "gives the judgment of each requirement in the JSON in the form of the contract"
+  - acceptanceCriteriaId: CONFORM-2-02
+    pattern: "fails the requirement of the strict level alone, of two that lack the same"
+  - acceptanceCriteriaId: CONFORM-4-02
+    pattern: "asks for the tests and a judgment of the impact after a change of a file of testData"
   - acceptanceCriteriaId: FR-012-02
-    pattern: "fails for the requirement whose record is another after a change of %s, and names it"
+    pattern: "fails for the requirement alone after a change of %s, and names what changed"
   - acceptanceCriteriaId: FR-016-01
-    pattern: "fails for the requirement whose record is another after a change of %s, and names it"
+    pattern: "fails for the requirement alone after a change of %s, and names what changed"
+  - acceptanceCriteriaId: FR-054-01
+    pattern: "fails the requirement of the strict level alone, of two that lack the same"
+  - acceptanceCriteriaId: FR-054-03
+    pattern: "fails the requirement of the strict level alone, of two that lack the same"
 ---
 id: TEST-143
 level: L3
@@ -3244,28 +3251,36 @@ testCasePatterns:
 ---
 id: TEST-144
 level: L3
-description: "The packets of the verification, their answers, and the changes of a requirement"
+description: "The packets of the verification, their answers, and the reason of a change of a requirement"
 source:
-  path: test/review/verification-packets.test.ts
+  path: test/review/evidence-packets.test.ts
   framework: vitest
   resultPath: test-results/all.json
 verifiesRequirements:
-  - VERIFY-7
-  - VERIFY-8
+  - EVIDENCE-2
+  - CONFORM-1
+  - CONFORM-2
+  - CONFORM-4
   - REVIEW-1216
 testCasePatterns:
-  - acceptanceCriteriaId: VERIFY-7-01
-    pattern: "asks for the reason and a basis of a requirement that was made weaker"
-  - acceptanceCriteriaId: VERIFY-7-02
-    pattern: "fails for a requirement that is gone, until the reason and the basis"
-  - acceptanceCriteriaId: VERIFY-8-01
-    pattern: "writes a packet for each requirement without a current record"
-  - acceptanceCriteriaId: VERIFY-8-02
-    pattern: "judges no requirement, and leaves the records and the requirements alone"
+  - acceptanceCriteriaId: EVIDENCE-2-03
+    pattern: "are there for each evidence that a requirement lacks"
+  - acceptanceCriteriaId: EVIDENCE-2-04
+    pattern: "refuses an answer when %s changed after its packet"
+  - acceptanceCriteriaId: EVIDENCE-2-05
+    pattern: "takes its ID with the setting only"
+  - acceptanceCriteriaId: CONFORM-1-03
+    pattern: "takes no basis that is only code of the project"
+  - acceptanceCriteriaId: CONFORM-2-03
+    pattern: "ask for the signatures that they name when %s"
+  - acceptanceCriteriaId: CONFORM-4-03
+    pattern: "is shown in one packet for the requirements with the same change"
   - acceptanceCriteriaId: REVIEW-1216-01
-    pattern: "tells a change of the code from one of the requirement"
+    pattern: "is told from a change of the code and of the design, and settles neither"
   - acceptanceCriteriaId: CR-002-02
-    pattern: "tells a change of the code from one of the requirement"
+    pattern: "is told from a change of the code and of the design, and settles neither"
+  - acceptanceCriteriaId: FR-022-02
+    pattern: "ask for the signatures that they name when %s"
 ---
 id: TEST-145
 level: L3
@@ -3285,7 +3300,7 @@ testCasePatterns:
 ---
 id: TEST-146
 level: L3
-description: "The roles, those that one must not hold together, and the checked signatures of the records"
+description: "The roles, those that one must not hold together, and the checked signatures of the evidence"
 source:
   path: test/review/roles.test.ts
   framework: vitest
@@ -3302,25 +3317,77 @@ testCasePatterns:
   - acceptanceCriteriaId: ROLE-3-01
     pattern: "fails for one key that signed as two roles to be held apart"
   - acceptanceCriteriaId: ROLE-3-02
-    pattern: "fails for a record without the signature of a role, and names the roles"
+    pattern: "fails for a requirement without the signature of a role, and names the roles"
   - acceptanceCriteriaId: ROLE-3-03
     pattern: "says how many pairs the keys tell, and which they do not"
   - acceptanceCriteriaId: ROLE-4-01
-    pattern: "fails for the roles whose signatures are only written in the record"
+    pattern: "fails for the signatures that are only written in the evidence"
 ---
 id: TEST-147
 level: L3
-description: "The levels of ssot.verification: which signatures check asks the records for"
+description: "What a requirement lacks under a policy: the state, the evidence and the signatures, without a project"
 source:
-  path: test/review/verification-levels.test.ts
+  path: test/review/conformance.test.ts
   framework: vitest
   resultPath: test-results/all.json
 verifiesRequirements:
-  - VERIFY-9
+  - CONFORM-1
+  - CONFORM-3
+  - CONFORM-4
+  - EVIDENCE-2
 testCasePatterns:
-  - acceptanceCriteriaId: VERIFY-9-01
-    pattern: "asks a record %s for what the level names"
-  - acceptanceCriteriaId: VERIFY-9-02
-    pattern: "says before the other counts which signatures the level asks for"
-  - acceptanceCriteriaId: FR-022-02
-    pattern: "asks a record %s for what the level names"
+  - acceptanceCriteriaId: CONFORM-1-02
+    pattern: "is asked for at the level %s after an approved statement was changed, whoever approves the new one"
+  - acceptanceCriteriaId: CONFORM-3-01
+    pattern: "stops the way over a state between with the result %s, until an approval answers it"
+  - acceptanceCriteriaId: CONFORM-4-01
+    pattern: "takes a judgment from the approved state to the one of now, and none of two in a row"
+  - acceptanceCriteriaId: EVIDENCE-2-01
+    pattern: "counts no audit of either of two who made it one after the other"
+  - acceptanceCriteriaId: EVIDENCE-2-06
+    pattern: "is none at the level recorded, and one at signed when the audit that holds it counts"
+  - acceptanceCriteriaId: FR-050-04
+    pattern: "asks for the tests of the state of now beside the audit, and says both"
+  - acceptanceCriteriaId: FR-050-06
+    pattern: "judges the same evidence by another policy, and changes none of it"
+---
+id: TEST-148
+level: L3
+description: "The files of the evidence, the text of a signature and the values of a state"
+source:
+  path: test/review/evidence.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - EVIDENCE-1
+  - FINGERPRINT-11
+testCasePatterns:
+  - acceptanceCriteriaId: EVIDENCE-1-01
+    pattern: "is a problem after a change of one letter, under another name, and in the folder of another requirement"
+  - acceptanceCriteriaId: EVIDENCE-1-02
+    pattern: "of the kind %s changes with every field but the signature, and with the role"
+  - acceptanceCriteriaId: FINGERPRINT-11-01
+    pattern: "are of the subject alone, for the tests, and for an audit"
+---
+id: TEST-149
+level: L3
+description: "The evidence and the state in the commands check, review --emit and review ingest"
+source:
+  path: test/review/conformance-check.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - EVIDENCE-2
+  - EVIDENCE-3
+  - CONFORM-2
+testCasePatterns:
+  - acceptanceCriteriaId: EVIDENCE-2-02
+    pattern: "an evidence of who made it names those before it that no other one names"
+  - acceptanceCriteriaId: EVIDENCE-3-01
+    pattern: "count in another commit for a requirement whose state is the same"
+  - acceptanceCriteriaId: EVIDENCE-3-02
+    pattern: "are not taken when one of them failed, whatever the audit says"
+  - acceptanceCriteriaId: FR-050-05
+    pattern: "is changed and removed by no command"
+  - acceptanceCriteriaId: FR-054-02
+    pattern: "fail the requirement that names one that is not there, and no other"

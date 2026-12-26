@@ -68,6 +68,7 @@ export interface NonFunctionalRequirement {
   derived?: boolean;
   derivedRationale?: string;
   acceptsInput?: boolean;
+  rigor?: string;
   relationFindings?: { target: string; finding: string; note: string; resolution?: string; }[];
   excludesTargets?: string[];
   basis: { kind: string; ref?: string; note: string; }[];

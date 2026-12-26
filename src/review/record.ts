@@ -1,6 +1,5 @@
 /**
- * Records: one YAML file per (check, target) under the review directory. A judgment record is what a judge found; the record of a verification
- * (`VERIFICATION_CHECK`) is what a requirement, its code and its tests were. Both are written here, each in one fixed order (`formatRecord`).
+ * Judgment records: one YAML file per (check, target) under the review directory.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,8 +9,8 @@ import { compareStrings } from '../core/model.js';
 import { canonicalJson, sha256 } from '../utils/canonical.js';
 import { normalizeWhitespace, ReviewFindingSchema, type ReviewFinding } from './output.js';
 
-// @implements REVIEW-1208
-const hashString = z.string().regex(/^sha256:[0-9a-f]{64}$/);
+// @implements REVIEW-1208, EVIDENCE-1
+export const hashString = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 
 /** The adapter and model(s) a record was judged with */
 // @implements REVIEW-1208
@@ -96,107 +95,6 @@ const JudgmentRecordSchema = z.object({
 // @implements REVIEW-1208
 export type JudgmentRecord = z.infer<typeof JudgmentRecordSchema>;
 
-/** The ID of the check of the records of the verification: the name of their folder */
-// @implements VERIFY-1
-export const VERIFICATION_CHECK = 'verification';
-
-/** Unit → hash */
-// @implements VERIFY-1
-const unitHashes = z.record(z.string(), hashString);
-
-/** What a verification is of: the promises of the items, the blocks of code, the tests, and what the heads of their files say of them (imports, `#!`) */
-// @implements VERIFY-1
-const VerificationUnitsSchema = z.object({ commitments: unitHashes, code: unitHashes, tests: unitHashes, heads: unitHashes }).strict();
-
-// @implements VERIFY-1
-export type VerificationUnits = z.infer<typeof VerificationUnitsSchema>;
-
-/** What a signature stands for: that its author made what the record is of, that an audit read it, or that a change of the requirement is accepted */
-// @implements VERIFY-6
-const SignatureRoleSchema = z.enum(['author', 'audit', 'change']);
-
-// @implements VERIFY-6
-export type SignatureRole = z.infer<typeof SignatureRoleSchema>;
-
-/** What one signs as: the kind of the signature and, when the SSOT has roles (`speckeeper.role`), the ID of the one that is held; it tells two roles of one kind */
-// @implements VERIFY-6
-export interface SignedAs {
-  role: SignatureRole;
-  roleId?: string;
-}
-
-/** Where the decision to change a requirement is written: as `basis` of a requirement (`basis.schema.yaml`), without the kind `none` */
-// @implements VERIFY-7
-const BasisSchema = z.object({ kind: z.enum(['decision', 'record', 'standard']), ref: z.string().trim().min(1), note: z.string().trim().min(1) }).strict();
-
-/**
- * A change that a record was renewed for, in the form of a rebaseline: of the requirement (its promises and those of its design), with where the decision
- * is written, or of the code with its tests, which has its own reason. `to` is null for a requirement that was removed.
- */
-// @implements VERIFY-7
-const RecordedChangeSchema = RebaselineSchema.extend({ side: z.enum(['requirement', 'code']), to: hashString.nullable(), basis: z.array(BasisSchema).min(1).optional() });
-
-// @implements VERIFY-7
-export type RecordedChange = z.infer<typeof RecordedChangeSchema>;
-
-/** The answer to the packet of a requirement: what it answers, and why each side changed that did */
-// @implements VERIFY-7, VERIFY-8
-export const VerificationAnswerSchema = z.object({
-  packetHash: z.string(),
-  requirementChange: z.object({ reason: z.string().trim().min(1), basis: z.array(BasisSchema).min(1) }).strict().optional(),
-  codeChange: z.object({ reason: z.string().trim().min(1) }).strict().optional(),
-}).strict();
-
-// @implements VERIFY-7, VERIFY-8
-export type VerificationAnswer = z.infer<typeof VerificationAnswerSchema>;
-
-// @implements VERIFY-1, VERIFY-6
-export const VerificationRecordSchema = z.object({
-  check: z.literal(VERIFICATION_CHECK),
-  target: z.string(),
-  /** The version that wrote the record; like the time, it is no reason for a record to be stale */
-  tool: z.string(),
-  recordedAt: z.string(),
-  /** `verificationDigest` */
-  digest: hashString,
-  units: VerificationUnitsSchema,
-  /** The changes of the requirement that the record was renewed for, the oldest first, with those of the code at the same time */
-  changes: z.array(RecordedChangeSchema).optional(),
-  /** Each over `signedText` of its role; the fingerprint of the key, and no name */
-  signatures: z.array(z.object({
-    role: SignatureRoleSchema,
-    /** `SignedAs`: the role of the SSOT, for a signature that names one */
-    roleId: z.string().trim().min(1).optional(),
-    key: z.string().regex(/^SHA256:[A-Za-z0-9+/]{43}$/),
-    signature: z.string().regex(/^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n$/),
-  }).strict()),
-}).strict();
-
-// @implements VERIFY-1
-export type VerificationRecord = z.infer<typeof VerificationRecordSchema>;
-
-/** The hash of what a requirement is: what a packet asks to answer for */
-// @implements VERIFY-8
-export function unitsHash(target: string, units: VerificationUnits): string {
-  return sha256(canonicalJson({ check: VERIFICATION_CHECK, target, units }));
-}
-
-/** The hash of all that a record says but its signatures: with it, a value that was changed by hand is found */
-// @implements VERIFY-3
-export function verificationDigest({ digest: _digest, signatures: _signatures, ...said }: VerificationRecord): string {
-  return sha256(canonicalJson(said));
-}
-
-/**
- * The text that a signature is over: what one signs as, and all of the record but its signatures, so that no field of a record is without them, also one that is
- * added. A signature is then none of another record or role. The text is of the file alone, and not of the commit that is checked out, so a rebase or a merge
- * changes nothing. A change of this form makes every signature a wrong one.
- */
-// @implements VERIFY-6
-export function signedText({ signatures: _signatures, ...record }: VerificationRecord, { role, roleId }: SignedAs): string {
-  return canonicalJson({ role, roleId, record });
-}
-
 // @implements REVIEW-1208
 export function recordPath(dir: string, checkId: string, targetId: string): string {
   return join(dir, checkId, `${targetId}.yaml`);
@@ -242,44 +140,14 @@ export function listCheckFiles(dir: string, suffix: string): Array<{ check: stri
   return files.sort((a, b) => compareStrings(a.path, b.path));
 }
 
-/** Write a record as `formatRecord` gives it */
-// @implements REVIEW-1208, VERIFY-1
-export function writeRecord(path: string, record: JudgmentRecord | VerificationRecord): void {
-  const text = formatRecord(record);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text, 'utf-8');
-}
-
 /**
- * The text of a record, with a fixed key order and sorted lists, so that the same
- * record always produces the same file and a change shows as a small diff.
+ * Write a record with a fixed key order and sorted lists, so that the same
+ * judgment always produces the same file and a change shows as a small diff.
  */
-// @implements REVIEW-1208, VERIFY-1
-export function formatRecord(record: JudgmentRecord | VerificationRecord): string {
-  return stringifyYaml('units' in record ? orderVerification(record) : orderJudgment(record), { lineWidth: 0 });
-}
-
-// @implements VERIFY-1
-function orderVerification(record: VerificationRecord): Record<string, unknown> {
-  const { check, target, tool, recordedAt, digest, units, changes = [], signatures } = VerificationRecordSchema.parse(record);
-  return {
-    check, target, tool, recordedAt, digest,
-    units: { commitments: sortedRecord(units.commitments), code: sortedRecord(units.code), tests: sortedRecord(units.tests), heads: sortedRecord(units.heads) },
-    ...(changes.length === 0 ? {} : {
-      changes: changes.map(({ side, from, to, changedInputs, reason, basis, at, gitHead, gitDirty }) => ({
-        side, from, to, changedInputs: changedInputs.map(({ input, from: before, to: after }) => ({ input, from: before, to: after })), reason,
-        ...(basis === undefined ? {} : { basis: basis.map(({ kind, ref, note }) => ({ kind, ref, note })) }), at, gitHead, gitDirty,
-      })),
-    }),
-    signatures: [...signatures].sort((a, b) => compareStrings(a.role, b.role) || compareStrings(a.roleId ?? '', b.roleId ?? '') || compareStrings(a.key, b.key))
-      .map(({ role, roleId, key, signature }) => ({ role, ...(roleId === undefined ? {} : { roleId }), key, signature })),
-  };
-}
-
 // @implements REVIEW-1208
-function orderJudgment(record: JudgmentRecord): Record<string, unknown> {
+export function writeRecord(path: string, record: JudgmentRecord): void {
   const valid = JudgmentRecordSchema.parse(record);
-  return {
+  const ordered = {
     check: valid.check,
     target: valid.target,
     packetHash: valid.packetHash,
@@ -310,6 +178,8 @@ function orderJudgment(record: JudgmentRecord): Record<string, unknown> {
     findings: [...valid.findings].sort(compareFindings).map(orderFinding),
     ...(valid.rebaselined && valid.rebaselined.length > 0 ? { rebaselined: valid.rebaselined } : {}),
   };
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, stringifyYaml(ordered, { lineWidth: 0 }), 'utf-8');
 }
 
 /**
@@ -393,8 +263,8 @@ function orderFinding(f: RecordedFinding): Record<string, unknown> {
   };
 }
 
-// @implements REVIEW-1208
-function sortedRecord<T>(record: Record<string, T>): Record<string, T> {
+// @implements REVIEW-1208, EVIDENCE-1
+export function sortedRecord<T>(record: Record<string, T>): Record<string, T> {
   return Object.fromEntries(Object.keys(record).sort(compareStrings).map(key => [key, record[key]]));
 }
 

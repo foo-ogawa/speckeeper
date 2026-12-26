@@ -453,6 +453,7 @@ instances:
       resolution: Changed FR-002 to 100.      # check fails until this is written
   ```
 - `acceptsInput: true` marks a requirement that takes input from outside. Such a requirement needs at least one acceptance criterion for input that is not normal (`kind: robust`).
+- `rigor` names the level of strictness of its verification, one of `rigor` in the `ssot` settings.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/ssot/requirements.yaml" region="requirement"-->
@@ -694,7 +695,8 @@ An unknown field and a value of another form in `ssot` of the speckeeper config 
 | `docs` | `string[]` | Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside its marker blocks that is not a heading, blank or an implementation mark (`@implements` in an HTML comment) fails, and so does a block of `ssot_text` whose text is not the one of the SSOT. The generated files and the front matter are not read. A pattern that begins with `!` takes the documents that it matches out, as in the globs of the other roles. |
 | `requireUsecase` | `boolean` | Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets`, or is `derived` and says why in its `derivedRationale` |
 | `coverage` | `CoverageSettings` | The coverage by language: each design item, decision and requirement has, in each language it applies to, an implementation fragment and a test, and each acceptance criterion verified by test has a test. Without it, the coverage is not counted. |
-| `verification` | `'recorded' \| 'signed' \| 'audited'` | Each requirement has a record of its verification in the folder `verification` of `review.dir`, and is, with its design, its code and its tests, what the record says; a requirement without one, and one that is another by now, fails. `recorded` asks for no signature and counts the records without one, `signed` asks for the signature of the author, and `audited` for that of an audit by another key too. speckeeper checks no signature yet, so `signed` and `audited` fail for every record today. The ID `verification` is no ID of a check of `review` then. Without the field, no record is read |
+| `verification` | `VerificationSettings & { level: VerificationLevel }` | Each requirement conforms: there is evidence (`evidence` of `review.dir`) of an audit of what it is now, with its design, its code, its tests and what it rests on, and its tests have passed in that state. `level` is what the signature of the evidence of an audit has to be, and `policy` what each kind of change asks for. speckeeper checks no signature yet, so every requirement fails at `signed` and `audited` today. The ID `verification` is no ID of a check of `review` then. Without the field, no evidence is read |
+| `rigor` | `Record<string, RigorSettings>` | The levels of strictness that a requirement may name (`rigor`), by the names that the project gives them. It needs `verification` |
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-324"-->
@@ -735,6 +737,7 @@ The files of the SSOT itself (`ssot.config.yaml`, the Instances, the Contracts) 
 | `tests` (required) | `string[]` | Globs of the test files whose results the file holds |
 | `testedCommit` | `string` | The path of a file that the run of the tests wrote beside the results, with one line: the full hash of the commit (`git rev-parse HEAD`). The results count only when that commit is HEAD and the working tree has no change that is not committed (the result files aside); else they count as no result, and the check fails with the reason. Without the field, results of any commit count |
 | `testedArtifact` | `{ sha256: string; file: string }` | As `testedCommit`, for tests that run against an artifact (a device, an image): `file` is the path of the artifact and `sha256` that of the file beside the results with its hash, as `sha256sum` writes it. The results count only when the artifact that is there has that hash; the commit and the working tree are not looked at |
+| `testedState` | `string` | The path of a file with the output of `check --format json` that the job of the tests wrote before it ran them: the state of each requirement at that time. The results then count for the requirements whose state is the same now, whatever the commit is, and for no other. It needs `verification`. An entry has either `testedState` or `testedCommit` |
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-327"-->
@@ -994,51 +997,115 @@ values:
 - When the same code has another constant of the same value, a difference is not found.
 <!--@embedoc:end-->
 
-#### Compare changes of requirements and code with the records
+#### Verify the requirements with evidence
 
 <!--@embedoc:ssot_text id="README-346"-->
-With the name of a level in `verification`, `check` compares the record of each requirement (`review/verification/<ID of the requirement>.yaml`) with the current requirement, design items, code and tests. A requirement without a record, and one where something changed after the record, are failures, and the output shows which of the requirement, the design items and the code changed. Changes of white space and of comments (directives such as `//go:build` aside) do not count. A file that is linked by `items` (`files`, `generated`, `vendored`, `testData`, and the files of `testSupport` that are not read as code) is compared as a whole, comments included.
-
-| Level | Signatures that the record needs |
-|---|---|
-| `recorded` | None. The first line of the summary says that no signature is required, and shows the number of records without one |
-| `signed` | The signature of the author |
-| `audited` | The signature of the author, and the signature of an audit with another key |
-
-**Signatures cannot be verified yet.** Every record counts as unsigned, so `signed` and `audited` always fail for now. Only `recorded` can be used. A pass in `recorded` means that the current content is the same as in the record, not that anyone verified it.
-
-```bash
-npx speckeeper review --emit packets     # writes what to read, for each requirement whose record is missing or stale
-npx speckeeper review ingest packets     # takes the answers and writes the records
-```
-
-Read `packets/verification/<ID of the requirement>.packet.md`, fix what does not agree, and then write the answer in `<ID of the requirement>.result.yaml`. An answer is not accepted when the content changed after the packet was written.
+With `verification`, each requirement has to conform: an audit has approved what it is now, and its tests have passed in that state. What a requirement is now is its text with the design items that reach it, and the code and the tests that are linked to them. When one of these changes, the earlier audit and the earlier results of the tests no longer count, and `check` says what changed. Changes of white space and of comments (directives such as `//go:build` aside) do not count. A file that is linked by `items` is compared as a whole, comments included.
 
 ```yaml
-packetHash: sha256:...                # the value written in the packet
-requirementChange:                    # only when the requirement was changed or deleted
-  reason: Raised the limit to 200
-  basis:
-    - { kind: decision, ref: docs/decisions.md, note: The decision to set the limit to 200 }
-codeChange:                           # only when the code was changed together with the requirement
-  reason: Adjusted to the new limit
+ssot:
+  verification: { level: recorded }
+  results:
+    - { file: build/results.json, tests: ['test/**'], testedState: build/state.json }
 ```
 
-- A changed requirement, a deleted acceptance criterion and a deleted requirement fail until the reason and the basis are written. A `basis` whose `ref` names only code (the files of `ssot.files` included), tests or generated files is not accepted, and neither is a folder that has only such files. A line after the path (`src/a.ts:3`), an absolute path and `file:` make no difference. A path among other words, a glob (`src/*.ts`), a list of lines (`src/a.ts:3,5`), a path with a version (`src/a.ts@abc123`) and a folder that has other files too are accepted: whoever verifies the record has to read the basis.
-- Whether a requirement became weaker is not judged. The changed requirements are listed in the summary under `To be read first by an audit`.
-- `priority`, `confirmation` and `type` of a requirement are not compared, and neither are the fields that explain it (`rationale`, `notes` and `basis`).
-- When a requirement and its record are deleted together, `check` does not fail. Look for this in the git history.
-- When the file of a record is deleted and made again, the reason of the change is not asked for. The record has to be signed again, and the person who verifies it looks at the diff and the git history.
-- `ingest` writes the string that the author signs to `<ID of the requirement>.author.txt`, next to the answer.
-- Some changes of code outside functions and tests cannot be found. The summary shows their number.
-- A change of a document that names an item with `<!-- @implements <ID> -->` is not found. The summary shows the number of these documents.
+| Level | What an audit needs to count |
+|---|---|
+| `recorded` | No signature. The first line of the summary shows the number of audits without one |
+| `signed` | A checked signature |
+| `audited` | A checked signature with a key of nobody who made what was audited. Who made it is told by signed evidence too |
+
+**Signatures cannot be checked yet.** Every audit counts as unsigned, so `signed` and `audited` always fail for now. Only `recorded` can be used. A pass in `recorded` means that somebody wrote an approval of the current content. It does not tell who.
+
+```bash
+npx speckeeper review --emit packets     # writes what to read, for each evidence that is missing
+npx speckeeper review ingest packets     # takes the answers and writes the evidence
+```
+
+Read each packet in `packets/verification/`, fill in the form at its end, and write it to the path `result` that `packets/index.yaml` names. An answer is not accepted when the content changed after the packet was written.
+
+| Packet | When it is written | What you answer |
+|---|---|---|
+| `audit` | There is no approval of the current content | `approved`, or `returned` with a `note` |
+| `impact` | Only what the requirement rests on changed since the approval | `unaffected`, or `reaudit` when a new audit is needed |
+| `authored` | An approved requirement was changed or removed, or, with `audited`, nobody signed as its maker | The `reason` and the `basis` of the change |
+
+- Each answer becomes a new file in `review/evidence/<ID of the requirement>/`. Commit these files. No command changes or removes one, and a file that was changed by hand is a failure and does not count. The judgment is made anew by every `check` and is written nowhere.
+- A `returned` audit and a `reaudit` hold until an approval names them in `answers`. The form of the next audit has the names filled in. A later approval alone does not settle them.
+- A requirement that was changed after an approval, and one that was removed, fail until the reason and the basis are written, also when the new text is approved. A `basis` whose `ref` names only code (the files of `ssot.files` included), tests or generated files is not accepted, and neither is a folder that has only such files. A line after the path (`src/a.ts:3`), an absolute path and `file:` make no difference. A path among other words, a glob (`src/*.ts`), a list of lines (`src/a.ts:3,5`), a path with a version (`src/a.ts@abc123`) and a folder that has other files too are accepted: whoever audits the requirement has to read the basis.
+- Whether a requirement became weaker is not judged. `priority`, `confirmation` and `type` of a requirement are not compared, and neither are the fields that explain it (`rationale`, `notes` and `basis`).
 - With this setting, a check of `review` cannot have the ID `verification`.
+
+`check` cannot tell that a file was removed. A removed approval is missing, but a removed `returned` audit no longer fails. Let the CI compare with the branch that is merged into:
+
+```bash
+test -z "$(git diff --name-only --diff-filter=DM "$BASE"...HEAD -- review/evidence)"
+```
+<!--@embedoc:end-->
+
+##### Take the results of the tests with their state
+
+<!--@embedoc:ssot_text id="README-349"-->
+With `verification`, the results of the tests count for a requirement only when they were taken in its current state. Let the job write the state before it runs the tests, and name the file in `testedState`:
+
+```bash
+rm -f build/results.json                                        # leave no earlier result
+npx speckeeper check --format json > build/state.json || true   # the state is written whether check passes or fails
+npx vitest run --reporter=json --outputFile=build/results.json
+```
+
+- The results count for each requirement whose state is the same now, in another commit too. For the others, `check` says that their tests are to be run again, and what changed since the run.
+- Without the first line, the results of an earlier run look like those of the current state when the test tool fails before it starts.
+- With `testedCommit` instead, the results of the current commit count for every requirement. A line has one of the two.
+- The results of a line without either are not counted for the verification, as nothing tells what they are of.
+<!--@embedoc:end-->
+
+##### What a change asks for
+
+<!--@embedoc:ssot_text id="README-350"-->
+`policy` decides what a change of each part asks for: a run of the tests (`test`), a new audit (`audit`), or a judgment of what the change means (`impact`). These are the values without it:
+
+```yaml
+verification:
+  level: recorded
+  policy:
+    subject:     [test, audit]     # the requirement, its design, its code and its tests
+    premises:    [test, impact]    # what these rest on
+    data:        [test, impact]    # the files of testData
+    environment: [test]            # the environment of the tests
+    reading:     [test, impact]    # the way in which speckeeper reads the content, after an upgrade
+```
+
+With `rigor`, a requirement can ask for more or for less. The names and the values of the levels are yours. What a level does not say stays as in `verification`.
+
+```yaml
+rigor:
+  strict: { verification: { policy: { premises: [test, audit], data: [test, audit] } } }
+```
+
+```yaml
+id: FR-012
+rigor: strict                      # in the requirement
+```
+
+- A requirement that names a level that is not in the settings fails.
+- A change of these settings changes no evidence. Only the judgment is another. A change of `rigor` in a requirement is a change of the requirement.
+- Every part needs `test`. `subject` takes no `impact`, and `environment` neither `audit` nor `impact`.
+
+A requirement rests on the items that it or its design names in `dependsOnTargets`, `usesTargets`, `refinesTargets` and `includesTargets`, on its use cases, and on the files of `testData` that are linked to it. `tracesTargets` and `relatedToTargets` do not count, so write `dependsOnTargets` for what a change should reach.
+
+**This version does not find these changes** of what a requirement rests on. Link the code to the requirement too when a change of it has to be seen:
+
+- code that the linked code calls or imports
+- external packages and lock files, generators and their inputs, configuration files, and the environment of the tests
+- code outside functions and tests, as far as it is in no linked block. The summary shows the number of these places
+- a document that names an item with `<!-- @implements <ID> -->`. The summary shows the number of these documents
 <!--@embedoc:end-->
 
 #### Separate the roles that make from the roles that verify
 
 <!--@embedoc:ssot_text id="README-347"-->
-Write the roles, and the roles that one person must not hold together, with the shipped `speckeeper.role`, and add them to `instances` of `ssot.config.yaml` as `speckeeper.role@1.0.0`. With a role that has `signsAs`, `check` compares the keys of the signatures on the records of the requirements with the roles. No role and no pair is fixed. Copy only what you need from this example:
+Write the roles, and the roles that one person must not hold together, with the shipped `speckeeper.role`, and add them to `instances` of `ssot.config.yaml` as `speckeeper.role@1.0.0`. With a role that has `signsAs`, `check` compares the keys of the signatures on the evidence of the requirements with the roles. No role and no pair is fixed. Copy only what you need from this example:
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-roles/ssot/roles.yaml" region="roles"-->
@@ -1119,10 +1186,10 @@ heldBy: human
 
 <!--@embedoc:ssot_text id="README-348"-->
 - `heldBy: human` is a role that only a person holds.
-- Write `signsAs` only for a role that signs records: `author` for the signature of the author, `audit` for that of the audit.
-- A record that one key signed in two roles that must not be held together is a failure (`SIGNER-001`).
-- A record that lacks the signature of a role with `signsAs` is a failure (`SIGNER-002`). The signature of the author is required even when no role for it is written. A role with `signsAs` is also a failure when the `ssot` settings have no `verification` (`SIGNER-003`).
-- **Signatures cannot be verified yet.** The signatures written in a record do not count, so with a role that has `signsAs`, every requirement fails with `SIGNER-002` for now when `verification` is `signed` or `audited`. With `recorded`, the roles are not compared with the signatures.
+- Write `signsAs` only for a role that signs evidence: `author` for the signature of who made it, `audit` for that of an audit.
+- A requirement whose evidence one key signed in two roles that must not be held together is a failure (`PROOF-012`).
+- A requirement whose evidence lacks the signature of a role with `signsAs` is a failure (`PROOF-013`). The signature of the author is required even when no role for it is written. A role with `signsAs` is also a failure when the `ssot` settings have no `verification` (`PROOF-014`).
+- **Signatures cannot be checked yet.** The signatures written in an evidence file do not count, so every requirement fails for now when the level of `verification` is `signed` or `audited`. With `recorded`, the roles are not compared with the signatures.
 - Only the key tells whether two signers are different persons. Different names or models with the same key count as one person. One person with two keys cannot be found.
 - A pair whose roles both give the same kind of signature (the implementation and the test in the example) can be checked only when the signatures hold the ID of the role. A pair in which one role does not sign cannot be checked. The summary shows the pairs that cannot be checked under `told by no signature`.
 - A key does not tell a person from an agent, so whether `heldBy` was kept is not checked.

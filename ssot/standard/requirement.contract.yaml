@@ -13,6 +13,7 @@ authority: |
   excludesTargets holds the IDs of the requirements that cannot hold at the same time (it is enough to write it on either side). It is a contradiction when both are confirmed (check of speckeeper looks at this).
   relationFindings is the record of the results of comparing the text with other requirements (a contradiction, or no relation). The form of one entry is defined in one place, relation-finding.schema.yaml.
   A contradiction without a record of its resolution fails check of speckeeper.
+  rigor names the level of strictness of the verification (a level of ssot.rigor of the settings of speckeeper). It can be omitted, and a requirement that omits it is verified by ssot.verification alone.
   level is fixed to L1, and can be omitted when the binding has compose: { defaults: true }.
 schema:
   required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]
@@ -26,6 +27,7 @@ schema:
     derived: { type: boolean }
     derivedRationale: { type: string }
     acceptsInput: { type: boolean }
+    rigor: { type: string, minLength: 1 }
     relationFindings: { type: array, items: { $ref: relation-finding.schema.yaml } }
     excludesTargets: { type: array, uniqueItems: true, items: { type: string } }
     basis: { $ref: basis.schema.yaml }

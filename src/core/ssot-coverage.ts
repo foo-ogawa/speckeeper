@@ -69,6 +69,8 @@ interface TiedResult {
   passed: boolean;
   failed: boolean;
   child: string;
+  /** What tells that it is of what is there now (`ResultFile`) */
+  of?: ResultFile['of'];
 }
 
 /** A test fragment with the languages it counts for and the results tied to it */
@@ -177,18 +179,30 @@ export function tieSsotTests(specs: SsotSpecs, rootDir: string, settings: SsotSe
   if (tied) tests.summary.push(tieResults(rootDir, resultFiles, tests.units, inventory?.scanned ?? [], counted, error));
   const runs = languageRuns(settings.coverage?.languageNames);
   const reaching = reachingItems(specs);
+  // By the IDs of the items, the outcome of the results that count for one: all of them, but for those of a state, which count for the requirements that are in it still
+  const outcomesOf = (unit: TestUnit): ((item: string) => LanguageOutcomes) => {
+    const ofAll = outcomeIn(unit, runs);
+    if (!unit.results.some(({ of }) => typeof of === 'object')) return () => ofAll;
+    return (item) => {
+      const requirements = requirementsOfItem(specs, item);
+      return outcomeIn({ ...unit, results: unit.results.filter(({ of }) => typeof of !== 'object' || requirements.some((id) => of.current.has(id))) }, runs);
+    };
+  };
   // The languages that an item applies to: its own, or those of what reaches a requirement; none when it is not known
   const languagesOf = (id: string): string[] => [id, ...(reaching.get(id) ?? [])].flatMap((each) => specs.items.get(each)?.languages ?? []);
   for (const unit of tests.units) {
-    const { split, of } = tied ? outcomeIn(unit, runs) : NO_OUTCOME;
+    const outcomeOf = tied ? outcomesOf(unit) : () => NO_OUTCOME;
+    let split = false;
     const failedIds = new Set<string>();
     const failedIn = new Set<FragmentLanguage>();
     for (const id of unit.fragment.verifies) {
       const item = specs.criteria.get(id) ?? id;
+      const { split: apart, of } = outcomeOf(item);
+      split ||= apart;
       const named = unit.fragment.verifiedIn.get(id) ?? unit.languages;
       // The languages of the annotation or the glob are those that a success counts for. A failure is one in any language that the item applies to,
       // when the results are told apart by the language, and one in a language that it does not apply to is none of it
-      const applies = split ? languagesOf(item).filter(isFragmentLanguage) : [];
+      const applies = apart ? languagesOf(item).filter(isFragmentLanguage) : [];
       for (const each of new Set([id, item])) {
         for (const language of named) {
           add(tests.verified, each, language);
@@ -223,6 +237,35 @@ export function requirementResults(specs: SsotSpecs, tests: SsotTests): { passed
   const having = (map: LanguagesOfIds): Set<string> =>
     new Set(specs.requirements.map(({ id }) => id).filter((id) => [id, ...(reaching.get(id) ?? [])].some((each) => map.has(each))));
   return { passed: having(tests.passed), failed: having(tests.failed) };
+}
+
+/** What the results say of the tests of a requirement in its state of now: all of its tests passed, one did not, or a test has no result of this state */
+// @implements EVIDENCE-3
+export type CurrentResult = 'passed' | 'failed' | 'none';
+
+/**
+ * What the results say of each requirement that were taken in its state of now: of the commit that is checked out (`testedCommit`), or of a state that is the same
+ * (`testedState`). Results of which nothing tells it say nothing here. A result that failed or was skipped comes before one that passed in the same state.
+ */
+// @implements EVIDENCE-3
+export function currentResults(specs: SsotSpecs, tests: SsotTests): Map<string, CurrentResult> {
+  const outcomes = new Map<string, CurrentResult>();
+  for (const { fragment, results } of tests.units) {
+    for (const id of new Set(fragment.verifies.flatMap((name) => requirementsOfItem(specs, specs.criteria.get(name) ?? name)))) {
+      const own = results.filter(({ of }) => of === 'commit' || of?.current.has(id));
+      const outcome = own.length === 0 ? 'none' : own.every(({ passed }) => passed) ? 'passed' : 'failed';
+      const before = outcomes.get(id) ?? outcome;
+      outcomes.set(id, [before, outcome].includes('failed') ? 'failed' : [before, outcome].includes('none') ? 'none' : 'passed');
+    }
+  }
+  return outcomes;
+}
+
+/** The requirements that an item is, or reaches (`reachOfAll`) */
+// @implements EVIDENCE-3
+function requirementsOfItem(specs: SsotSpecs, item: string): string[] {
+  const reach = reachOfAll(specs, [item]);
+  return reach.kind === 'requirement' ? reach.requirements : [];
 }
 
 /**
@@ -768,8 +811,9 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
   let untied = 0;
   const reported = new Set<string>();
   const leftovers: Leftover[] = [];
-  for (const { file, tests, report } of resultFiles) {
+  for (const { file, tests, report, of: stated } of resultFiles) {
     if (report === undefined) continue; // reported by the check of the result files
+    const of = stated === undefined ? {} : { of: stated };
     const inTests = tests?.map(globMatcher);
     const inEntry = (path: string): boolean => inTests === undefined || inTests.some((matches) => matches(path));
     const testFiles = testFilesOf(testPaths.filter(inEntry), rootDir);
@@ -801,7 +845,7 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
       if (candidates.size === 0) {
         // a result of no other test of its file is one of each call of shared tests there
         const calls = path === undefined ? [] : (shared.get(path) ?? []);
-        for (const unit of calls) unit.results.push({ passed: result.passed, failed, child: result.path!.join(' > ') });
+        for (const unit of calls) unit.results.push({ passed: result.passed, failed, child: result.path!.join(' > '), ...of });
         if (calls.length > 0) {
           tied++;
           continue;
@@ -827,14 +871,14 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
         continue;
       }
       const [unit, child] = [...found][0]!;
-      unit.results.push({ passed: result.passed, failed, child });
+      unit.results.push({ passed: result.passed, failed, child, ...of });
       tied++;
     }
     // A file or a package that failed outside its tests (a hook of the file, `TestMain`): none of its tests passed for sure
     for (const [whole, reason] of failures) {
       if (explained.has(whole)) continue;
       const within = units.filter((unit) => (report.format !== 'go' ? unit.path : unit.language === 'go' ? `package ${goPackageOf(unit.path, context)}` : undefined) === whole);
-      for (const unit of within) unit.results.push({ passed: false, failed: true, child: '' });
+      for (const unit of within) unit.results.push({ passed: false, failed: true, child: '', ...of });
       // and one in which no test is known is a failure that ties to none
       if (within.length === 0) leftovers.push({ file, key: whole, failed: true, title: whole, ...(reason === undefined ? {} : { reason }), anyFile: false, inScope: (unit) => unit.path === whole });
     }

@@ -17,6 +17,12 @@ export const DESIGN_CONTRACT = 'speckeeper.design-item';
 // @implements TRACE-6, TRACE-19
 export const DECISION_CONTRACT = 'speckeeper.decision';
 
+// @implements TYPE-6
+export const RELATION_TYPES = ['implements', 'satisfies', 'refines', 'verifies', 'verifiedBy', 'dependsOn', 'uses', 'includes', 'traces', 'relatedTo'] as const;
+/** The fields of an Instance that hold its relations: `<type>Targets` of each type, and `relationNotes` */
+// @implements TYPE-6
+export const RELATION_FIELDS: ReadonlySet<string> = new Set([...RELATION_TYPES.map((type) => `${type}Targets`), 'relationNotes']);
+
 /** The folder of ssot.config.yaml */
 // @implements TRACE-1
 export function ssotRootOf(rootDir: string, settings: SsotSettings): string {

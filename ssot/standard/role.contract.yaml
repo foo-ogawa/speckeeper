@@ -5,10 +5,10 @@ authority: |
   One of the roles that make, verify and approve an artifact, and the roles that one person must not hold together with it. The user writes in the Instances which roles exist and which pairs are separated. This type has no default pairs.
   heldBy is who holds the role. human is held only by a person. agent may be held by an agent. A signing key does not tell a person from an agent, so check of speckeeper does not check heldBy.
   separatedFrom is the list of the roles that the holder of this role must not hold, and it is enough to write a pair on either side. note describes the other role in words that show why the two are a pair.
-  signsAs is written only for a role that signs the verification records (review/verification). author signs as the author, and audit signs as the auditor. Several roles may give the same signature, and one signature is enough for a record.
+  signsAs is written only for a role that signs the evidence of the verification (review/evidence). author signs as the one who made what is verified, and audit signs as the auditor. Several roles may give the same signature, and one signature is enough for a requirement.
   When there is a role that signs, the signature of the author is required even when no role gives it.
-  With signsAs, check of speckeeper fails, when ssot.verification of the settings is signed or audited, for a record without that signature and for a record that has the signatures of two roles that must not be held together with the same key.
-  Only the fingerprint of the key decides whether two holders are different. A pair whose roles both give the same signature can be verified only when the signatures hold the ID of the role. A pair in which either role does not sign, and a pair without the IDs of the roles, cannot be verified from the records, and the summary of check shows their number.
+  With signsAs, check of speckeeper fails, when the level of ssot.verification of the settings is signed or audited, for a requirement whose evidence lacks that signature and for one whose evidence has the signatures of two roles that must not be held together with the same key.
+  Only the fingerprint of the key decides whether two holders are different. A pair whose roles both give the same signature can be verified only when the signatures hold the ID of the role. A pair in which either role does not sign, and a pair without the IDs of the roles, cannot be verified from the evidence, and the summary of check shows their number.
   A field that the schema does not declare is an error (additionalProperties: false; the fields that a child Contract adds are part of the declaration).
 schema:
   type: object

@@ -19,7 +19,7 @@
  *    that hold them have the same files with the same content after each command, `init --force` too.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
@@ -207,7 +207,7 @@ const COMMANDS: [command: string, line: string, stdin?: string][] = [
   ['init', 'init --force'],
 ];
 
-// @verifies CR-002-01, SCOPE-003-01, SCOPE-004-01, SCOPE-004-02, SCOPE-004-03
+// @verifies CR-002-01, FR-050-05, SCOPE-003-01, SCOPE-004-01, SCOPE-004-02, SCOPE-004-03
 describe('no command changes a requirement whose code differs from the record, the code or an external source', { timeout: 180_000 }, () => {
   it('runs every command of cli-contract.yaml', () => {
     const contract = parse(readFileSync(join(repoRoot, 'cli-contract.yaml'), 'utf8')) as { command_sets: Record<string, { commands: object }> };
@@ -219,7 +219,7 @@ describe('no command changes a requirement whose code differs from the record, t
     for (const part of ['app', 'ssot', 'scaffold']) cpSync(join(fixtures, part), directory, { recursive: true });
     writeTrace(directory, ['contracts'], [{ files: ['instances/items.yaml'], contract: 'baseline.item@1.0.0' }]);
     symlinkSync(join(repoRoot, 'node_modules', 'zod'), join(directory, 'node_modules', 'zod'));
-    replaceInFile(directory, 'speckeeper.config.ts', "projectName: 'baseline',", `projectName: 'baseline',\n  ${SETTINGS.replace(/ }$/, ", verification: 'recorded' }")},`);
+    replaceInFile(directory, 'speckeeper.config.ts', "projectName: 'baseline',", `projectName: 'baseline',\n  ${SETTINGS.replace(/ }$/, ", verification: { level: 'recorded' } }")},`);
     replaceInFile(directory, 'speckeeper.config.ts', 'checks: [', `checks: [${CHECK}, `);
     write(directory, 'infra/template.yaml', 'AWSTemplateFormatVersion: "2010-09-09"\nResources:\n  Queue: { Type: AWS::SQS::Queue }\n');
     write(directory, 'infra/main.tf', 'resource "aws_sqs_queue" "queue" {}\n');
@@ -235,8 +235,11 @@ describe('no command changes a requirement whose code differs from the record, t
     const owned = others();
     expect(Object.values(owned).flatMap(Object.keys)).toEqual(expect.arrayContaining(['total.ts', 'orders.yaml', 'schema.sql', 'template.yaml', 'main.tf']));
 
+    // each evidence file that a command wrote stays as it is
+    const evidence = () => (existsSync(join(directory, 'review/evidence')) ? Object.fromEntries(tree(join(directory, 'review/evidence'))) : {});
+    let written = evidence();
     for (const [command, line, stdin] of COMMANDS) {
-      if (line === 'review ingest verification-packets') answerPackets(directory, 'verification-packets', {});
+      if (line === 'review ingest verification-packets') answerPackets(directory, 'verification-packets', { result: 'returned', answers: [] });
       const { exit, stdout, stderr } = await run(directory, line, stdin);
       // the example has findings (exit 1) and the mock judge gives no valid answer; no command ends for a wrong invocation
       expect(stderr, `${command} (exit ${exit})\n${stdout}`).not.toMatch(/^error: |Failed to load|unknown/im);
@@ -245,6 +248,9 @@ describe('no command changes a requirement whose code differs from the record, t
       if (command === 'init') expect(contents(['requirements.yaml'])).toEqual({ 'requirements.yaml': REQUIREMENTS });
       else expect(contents(Object.keys(before)), command).toEqual(before);
       expect(others(), command).toEqual(owned);
+      expect(evidence(), command).toMatchObject(written);
+      written = evidence();
     }
+    expect(Object.keys(written).length).toBeGreaterThan(0);
   });
 });

@@ -432,6 +432,8 @@ describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }
   it('passes a requirement that accepts input, and refuses another value of the field', () => {
     expect(validate([requirement('FR-001'), { ...derived('robust'), acceptsInput: true }])).toEqual({ status: 0, errors: [] });
     expect(validate([requirement('FR-001'), { ...derived('robust'), acceptsInput: 'yes' }])).toEqual({ status: 1, errors: ['schema:FR-003'] });
+    expect(validate([requirement('FR-001'), { ...derived('robust'), rigor: 'strict' }])).toEqual({ status: 0, errors: [] });
+    expect(validate([requirement('FR-001'), { ...derived('robust'), rigor: '' }])).toEqual({ status: 1, errors: ['schema:FR-003'] });
   });
 
   it('negative control: a kind outside normal and robust', () => {

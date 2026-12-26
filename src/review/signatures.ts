@@ -1,15 +1,15 @@
 /**
- * The check of the signatures of the records of the verification. speckeeper checks none yet, so there is no checked signature: what a record says of its own signatures counts for
- * nothing. This is the one place that gives them: the state of a requirement (`assessVerification`) and the check of the roles (`checkRoles`) take no other.
+ * The check of the signatures of the evidence. speckeeper checks none yet, so there is no checked signature: what an evidence file says of its own signature counts for
+ * nothing. This is the one place that gives them: the judgment of a requirement (`assessConformance`) and the check of the roles (`checkRoles`) take no other.
  */
-import type { SignatureRole, VerificationRecord } from './record.js';
+import type { NamedEvidence, SignatureRole } from './evidence.js';
 
 // @implements ROLE-4
 declare const checked: unique symbol;
 
 /**
- * A signature that was checked: it is over the text of the record of `target` for this role (`signedText`), by this key, and the key may sign for the role. Only `checkedSignatures`
- * makes one. The mark `checked`, which no other module can write, keeps the entry of a record, which says the same of itself, from being taken for one.
+ * A signature that was checked: it is over the text of an evidence of `target` for this role (`evidenceText`), by this key, and the key may sign for the role. Only `checkedSignatures`
+ * makes one. The mark `checked`, which no other module can write, keeps what a file says of its signature from being taken for one.
  */
 // @implements ROLE-4
 export interface CheckedSignature {
@@ -22,8 +22,8 @@ export interface CheckedSignature {
   key: string;
 }
 
-/** The signatures of a record that are right */
-// @implements ROLE-4, VERIFY-2
-export function checkedSignatures(_record: VerificationRecord): readonly CheckedSignature[] {
-  return [];
+/** The signatures of the evidence that are right, by the names of the files */
+// @implements ROLE-4, EVIDENCE-1
+export function checkedSignatures(_evidence: readonly NamedEvidence[]): ReadonlyMap<string, CheckedSignature> {
+  return new Map();
 }

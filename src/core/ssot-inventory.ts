@@ -61,7 +61,7 @@ export interface SsotInventory {
    * coverage and the values (`ssot-rules.ts`)
    */
   wholeFiles: WholeFile[];
-  /** The other files that are not read fragment by fragment, with the IDs of the `items` of their lines: for the records of the verification */
+  /** The other files that are not read fragment by fragment, with the IDs of the `items` of their lines: for the states of the requirements */
   itemFiles: ItemFile[];
 }
 
@@ -93,7 +93,7 @@ export interface WholeFile {
 }
 
 /** A file of `generated`, `vendored` or `testData`, or one of `testSupport` in no fragment language */
-// @implements VERIFY-1
+// @implements FINGERPRINT-11
 export interface ItemFile {
   path: string;
   role: 'generated' | 'vendored' | 'testData' | 'testSupport';
@@ -111,6 +111,8 @@ export interface TracedFragment {
   endLine: number;
   /** The name of the fragment (`<file>` for a whole file) */
   name: string;
+  /** The language that it is read by; a whole file has none */
+  language?: FragmentLanguage;
   implements: string[];
   verifies: string[];
   text: string;
@@ -128,7 +130,7 @@ export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
     const lines = source.content.split('\n');
     for (const { line, endLine, name, implements: implemented, verifies, fingerprint, imports } of source.fragments) {
       if (implemented.length + verifies.length === 0) continue;
-      fragments.push({ path: source.path, line, endLine, name, implements: implemented, verifies, text: lines.slice(line - 1, endLine).join('\n'), fingerprint, imports });
+      fragments.push({ path: source.path, line, endLine, name, language: source.language, implements: implemented, verifies, text: lines.slice(line - 1, endLine).join('\n'), fingerprint, imports });
     }
   }
   for (const file of inventory.wholeFiles) {
@@ -140,18 +142,19 @@ export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
   return fragments;
 }
 
-/** A block of the records of the verification: a fragment without its text */
-// @implements VERIFY-1
-export type RecordedFragment = Omit<TracedFragment, 'text' | 'endLine'>;
+/** A block that is tied to a requirement: a fragment without its text */
+// @implements FINGERPRINT-11
+export type TiedFragment = Omit<TracedFragment, 'text' | 'endLine'>;
 
 /**
- * What the records of the verification hold: the fragments, and each of the other files that a line gives to items as one block, whose text no other check
- * reads. What is made or taken for the code implements the items of its line, and what the tests read belongs to their tests.
+ * The blocks that are tied to the items: the fragments, and each of the other files that a line gives to items as one block, whose text no other check
+ * reads. What is made or taken for the code implements the items of its line, and a helper of the tests belongs to their tests. The files that the tests read
+ * (`testData`) are none: a requirement rests on them.
  */
-// @implements VERIFY-1
-export function recordedFragments(inventory: SsotInventory): RecordedFragment[] {
-  const files = inventory.itemFiles.map(({ path, role, items, fingerprint }): RecordedFragment => {
-    const ofTests = role === 'testData' || role === 'testSupport';
+// @implements FINGERPRINT-11
+export function tiedFragments(inventory: SsotInventory): TiedFragment[] {
+  const files = inventory.itemFiles.filter(({ role }) => role !== 'testData').map(({ path, role, items, fingerprint }): TiedFragment => {
+    const ofTests = role === 'testSupport';
     return { path, line: 1, name: '<file>', implements: ofTests ? [] : items, verifies: ofTests ? items : [], fingerprint, imports: () => [] };
   });
   return [...tracedFragments(inventory), ...files];
@@ -303,7 +306,7 @@ const REGISTRY_RECORD = /^([a-f0-9]{64}) (\S+)$/;
 const OUTPUT_PLACEHOLDER = /\{[^{}]*\}/g;
 
 // @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21, TRACE-27
-export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string, records?: string): Promise<SsotInventory> {
+export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string, evidence?: string): Promise<SsotInventory> {
   const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], itemFiles: [], unchecked: [] };
   const error = reporterOf(inventory.issues);
   const ssotRoot = ssotRootOf(rootDir, settings);
@@ -405,9 +408,9 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   for (const binding of ssotConfig.generate ?? []) ssotFiles.add(projectPath(rootDir, resolve(ssotRoot, binding.renderer)));
   const contractFolders = (ssotConfig.contracts ?? ['.']).map((folder) => projectPath(rootDir, resolve(ssotRoot, folder)));
   const isContract = (path: string): boolean => contractFolders.some((folder) => isContractFile(folder, path));
-  // The records of the verification are written by speckeeper, and compared with what they are of
-  const isRecord = (path: string): boolean => records !== undefined && posix.dirname(path) === records && path.endsWith('.yaml');
-  const isSsotFile = (path: string): boolean => ssotFiles.has(path) || isContract(path) || isRecord(path);
+  // The evidence of the verification is written by speckeeper, and compared with what it is of
+  const isEvidence = (path: string): boolean => evidence !== undefined && path.startsWith(`${evidence}/`) && path.endsWith('.yaml');
+  const isSsotFile = (path: string): boolean => ssotFiles.has(path) || isContract(path) || isEvidence(path);
   // A file that a binding selects and that holds no Instance yet (a `select` that picks no value) is not in specs.files. Only ssot-contracts
   // resolves the bindings, and each question resolves them again, so it is asked only about a file that would otherwise be in no role.
   let engine: { resolveInstance: SsotEngine['resolveInstance']; ResolveError: SsotEngine['ResolveError']; source: ReturnType<SsotEngine['directorySource']> } | undefined;
@@ -482,7 +485,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     if (role === 'vendored' || role === 'testData') {
       if (role === 'vendored') vendoredFiles++;
       oneFragment();
-      // it is read for the records only; one that git tracks and the folder lacks is gone
+      // it is read for the states of the requirements only; one that git tracks and the folder lacks is gone
       if (existsSync(join(rootDir, path))) itemFile(role);
       continue;
     }
@@ -697,7 +700,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
 }
 
 /** The hash of a whole file: of its text (`wholeFileFingerprint`), or of its bytes when they are no text, as two of them may be read as one text */
-// @implements VERIFY-1, FINGERPRINT-4
+// @implements FINGERPRINT-4, FINGERPRINT-11
 function fileFingerprint(path: string): string {
   const bytes = readFileSync(path);
   const text = bytes.toString('utf-8');

@@ -108,22 +108,21 @@ export const SSOT_ISSUES = {
   'VALUES-004': { severity: 'error', meaning: 'the code of an item does not hold a value that the item says it holds' },
   'VALUES-005': { severity: 'error', meaning: 'an item says that code holds a value that is of files or documents only' },
 
-  // The records of the verification of the requirements
-  'VERIFY-001': { severity: 'error', meaning: 'a requirement has no record of its verification' },
-  'VERIFY-002': { severity: 'error', meaning: 'a requirement, its design, its code or its tests are not what the record says' },
-  'VERIFY-003': { severity: 'error', meaning: 'a record of a verification was changed by hand' },
-  'VERIFY-004': { severity: 'error', meaning: 'a record of a verification has no signature that is checked' },
-  'VERIFY-005': { severity: 'error', meaning: 'there is no code for the records of the verification' },
-  'VERIFY-006': { severity: 'error', meaning: 'a record of a verification has no checked signature of an audit by another key than those of its authors' },
-
-  // The roles and the signatures of the records
-  'SIGNER-001': { severity: 'error', meaning: 'one key signed a record as two roles that one must not hold together' },
-  'SIGNER-002': { severity: 'error', meaning: 'a record has no checked signature of a role that signs' },
-  'SIGNER-003': { severity: 'error', meaning: 'the roles sign the records, and no record is read' },
-
-  // The changes of the requirements since the records of their verification
-  'CHANGE-001': { severity: 'error', meaning: 'a requirement was changed since its record without a reason and a basis' },
-  'CHANGE-002': { severity: 'error', meaning: 'a requirement was removed since its record without a reason and a basis' },
+  // The evidence of the verification of the requirements, and what each lacks
+  'PROOF-001': { severity: 'error', meaning: 'the tests of a requirement have no passed result of what it is now' },
+  'PROOF-002': { severity: 'error', meaning: 'no audit that counts approved what a requirement is now' },
+  'PROOF-003': { severity: 'error', meaning: 'what a requirement rests on changed since it was approved, and no judgment of the impact is there' },
+  'PROOF-004': { severity: 'error', meaning: 'a bad result of an audit has no answer' },
+  'PROOF-005': { severity: 'error', meaning: 'no evidence with a checked signature tells who made what a requirement is now' },
+  'PROOF-006': { severity: 'error', meaning: 'an approved requirement was changed without a reason and a basis' },
+  'PROOF-007': { severity: 'error', meaning: 'a requirement with evidence was removed without a reason and a basis' },
+  'PROOF-008': { severity: 'error', meaning: 'an evidence names an evidence file that is not there' },
+  'PROOF-009': { severity: 'error', meaning: 'an evidence file is not what was written under its name' },
+  'PROOF-010': { severity: 'error', meaning: 'a requirement names a level of strictness that the settings do not have' },
+  'PROOF-011': { severity: 'error', meaning: 'there is no code for the verification' },
+  'PROOF-012': { severity: 'error', meaning: 'one key signed the evidence of a requirement as two roles that one must not hold together' },
+  'PROOF-013': { severity: 'error', meaning: 'the evidence of a requirement has no checked signature of a role that signs' },
+  'PROOF-014': { severity: 'error', meaning: 'the roles sign the evidence, and none is read' },
 
   // The documents of docs
   'DOCUMENT-001': { severity: 'error', meaning: 'a document cannot be read' },

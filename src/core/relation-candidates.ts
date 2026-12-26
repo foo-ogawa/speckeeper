@@ -8,8 +8,8 @@
  * - `term`: both name a term of the SSOT (`speckeeper.term`) in their name, description or acceptance criteria. A weak clue, which is only counted.
  */
 import { reachOfAll, type SsotInventory } from './ssot-inventory.js';
-import { REQUIREMENT_CONTRACTS } from './ssot-names.js';
-import { RELATION_TYPES, type SsotItem, type SsotSpecs } from './ssot-specs.js';
+import { RELATION_TYPES, REQUIREMENT_CONTRACTS } from './ssot-names.js';
+import type { SsotItem, SsotSpecs } from './ssot-specs.js';
 
 // @implements TRACE-26
 const TERM_CONTRACT = 'speckeeper.term';
