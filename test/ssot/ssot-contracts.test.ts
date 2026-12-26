@@ -192,8 +192,9 @@ describe('the templates of the documents hold no rule', () => {
   it('every template only writes the values of its input, in their order', () => {
     const templates = readdirSync(join(repoRoot, 'ssot', 'renderers')).filter((file) => file.endsWith('.hbs'));
     expect(templates.length).toBeGreaterThan(0);
-    expect(ids().length).toBeGreaterThan(0);
-    expect(templates.flatMap((file) => rulesIn(readFileSync(join(repoRoot, 'ssot', 'renderers', file), 'utf8'), ids()).map((rule) => `${file}: ${rule}`))).toEqual([]);
+    const itemIds = ids();
+    expect(itemIds.length).toBeGreaterThan(0);
+    expect(templates.flatMap((file) => rulesIn(readFileSync(join(repoRoot, 'ssot', 'renderers', file), 'utf8'), itemIds).map((rule) => `${file}: ${rule}`))).toEqual([]);
   });
 
   it.each([
