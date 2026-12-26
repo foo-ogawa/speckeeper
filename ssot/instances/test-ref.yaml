@@ -128,6 +128,8 @@ testCasePatterns:
   - acceptanceCriteriaId: COMMON-105-10
     pattern: COMMON-105-10.*skips package.json
     description: Skip existing package.json test
+  - acceptanceCriteriaId: FR-035-01
+    pattern: "creates design/_models/ directory"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -181,6 +183,8 @@ testCasePatterns:
     pattern: TRANSPARENCY-007-02 lint names the file and the line of a spec that a YAML file holds
   - acceptanceCriteriaId: TRANSPARENCY-007-03
     pattern: TRANSPARENCY-007-03 lint names the field of a spec written in TypeScript, which has no file
+  - acceptanceCriteriaId: FR-030-01
+    pattern: "LINT-400-01 verifies (ID uniqueness|reference integrity|orphan elements and the phase gate|circular references)"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -306,6 +310,8 @@ testCasePatterns:
     pattern: "IMPACT-701-03 follows relations in both directions by default"
   - acceptanceCriteriaId: FR-018-01
     pattern: FR-018-01 lists the code and the tests of a requirement
+  - acceptanceCriteriaId: FR-032-01
+    pattern: "IMPACT-700-04 displays impacted specs, components, and documents with their model type"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -371,6 +377,8 @@ testCasePatterns:
     pattern: COMMON-104-01.*model types the config registers
     description: Element types are the models the config registers
   - acceptanceCriteriaId: COMMON-112-01
+    pattern: "the ID follows the model prefix and the existing elements"
+  - acceptanceCriteriaId: FR-035-02
     pattern: "the ID follows the model prefix and the existing elements"
 implementsTargets: []
 satisfiesTargets: []
@@ -542,6 +550,12 @@ testCasePatterns:
     pattern: "transitively covers target when all sources are covered"
   - acceptanceCriteriaId: CHECK-608-01
     pattern: "matches DDL table via lookup key instead of spec ID"
+  - acceptanceCriteriaId: FR-031-01
+    pattern: "scans (OpenAPI|DDL) source and returns matches"
+  - acceptanceCriteriaId: FR-031-02
+    pattern: "CHECK-1004, CHECK-1005, CHECK-1006: runDeepValidation \\(OpenAPI\\)"
+  - acceptanceCriteriaId: FR-031-02
+    pattern: "CHECK-1011, CHECK-1012, CHECK-1013: runDeepValidation \\(DDL\\)"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -688,6 +702,8 @@ testCasePatterns:
   - acceptanceCriteriaId: TRANSPARENCY-007-03
     pattern: throws on schema validation failure with helpful message
     description: Error message carries the offending field name
+  - acceptanceCriteriaId: FR-039-02
+    pattern: "EXTENSIBILITY-005: loadYamlDir"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -730,6 +746,10 @@ testCasePatterns:
     pattern: "fails without a success line when the config has a syntax error"
   - acceptanceCriteriaId: LINT-403-01
     pattern: "writes the whole -f json report into a pipe when lint fails"
+  - acceptanceCriteriaId: FR-039-02
+    pattern: "a command run in a folder below the config file"
+  - acceptanceCriteriaId: FR-040-01
+    pattern: "a command run in a folder below the config file"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -962,6 +982,10 @@ testCasePatterns:
   - acceptanceCriteriaId: EXTENSIBILITY-004-02
     pattern: EXTENSIBILITY-004-02 lets each model class define its own output functions
     description: Each model defines its own renderers
+  - acceptanceCriteriaId: FR-043-01
+    pattern: "BUILD-301-04 selects the renderer matching the requested format"
+  - acceptanceCriteriaId: FR-043-02
+    pattern: "FR-043-02 returns the same text when it is called twice with the same input"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1027,6 +1051,8 @@ testCasePatterns:
   - acceptanceCriteriaId: CONVERSION-1104-04
     pattern: CONVERSION-1104-04 prints the YAML and leaves no output file behind
     description: dry-run previews without writing
+  - acceptanceCriteriaId: FR-035-03
+    pattern: "CONVERSION-1104-01 writes YAML carrying the model id and every spec of the module"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1097,6 +1123,8 @@ testCasePatterns:
   - acceptanceCriteriaId: EXPORT-800-01
     pattern: EXPORT-800-01.*aggregated JSON
     description: Aggregated JSON for machine processing is written on every build
+  - acceptanceCriteriaId: FR-033-01
+    pattern: "BUILD-302-01 keeps markdown exporters in docsDir"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1121,6 +1149,8 @@ testCasePatterns:
   - acceptanceCriteriaId: COMMON-104-03
     pattern: COMMON-104-03 runs the declared rules and reports the violated ones only
     description: Rules declared in the model definition run against the specs
+  - acceptanceCriteriaId: FR-039-01
+    pattern: "COMMON-104-03 runs the declared rules and reports the violated ones only"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1150,6 +1180,8 @@ testCasePatterns:
     description: The type argument narrows the scanned sources to that type
   - acceptanceCriteriaId: CHECK-607-02
     pattern: "check --coverage fails when it measures nothing or too little"
+  - acceptanceCriteriaId: FR-031-03
+    pattern: "fails when transitive coverage is below the default 80% threshold"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1344,6 +1376,10 @@ testCasePatterns:
   - acceptanceCriteriaId: MODEL-200-03
     pattern: MODEL-200-03 associates a reference with a component and an entity
     description: A reference associates with related components and entities
+  - acceptanceCriteriaId: FR-042-01
+    pattern: "MODEL-200-01 provides a .* interface that targets its external SSOT"
+  - acceptanceCriteriaId: FR-042-02
+    pattern: "MODEL-200-02 carries the file path and the identifier of the referenced target"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1534,6 +1570,14 @@ testCasePatterns:
   - acceptanceCriteriaId: SCOPE-005-01
     pattern: SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user
     description: No output and no page for the user names the standard or the tool that the level of the verification is compared with
+  - acceptanceCriteriaId: NFR-003-02
+    pattern: "PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines"
+  - acceptanceCriteriaId: NFR-003-03
+    pattern: "COMPATIBILITY-008: TypeScript compatibility"
+  - acceptanceCriteriaId: NFR-004-01
+    pattern: "TESTABILITY-015-01 CI runs both configured suites"
+  - acceptanceCriteriaId: NFR-004-01
+    pattern: "TESTABILITY-018: the sources are checked by the rules of eslint"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1570,6 +1614,8 @@ relationNotes: []
 testCasePatterns:
   - acceptanceCriteriaId: IMPACT-704-01
     pattern: "outputs ExternalInsight JSON to stdout"
+  - acceptanceCriteriaId: FR-041-01
+    pattern: "outputs ExternalInsight JSON to stdout"
 ---
 id: TEST-064
 level: L3
@@ -1583,6 +1629,8 @@ testCasePatterns:
   - acceptanceCriteriaId: DRIFT-500-01
     pattern: DRIFT-500-01 detects a hand-edited entity JSON Schema under specs/
     description: A hand-edited machine-readable artifact is detected as drift
+  - acceptanceCriteriaId: FR-033-02
+    pattern: "DRIFT-500-01 detects a hand-edited markdown document under docs/"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1648,6 +1696,14 @@ testCasePatterns:
     pattern: "the LLM commands end a configuration error with the exit 2 the contract declares"
   - acceptanceCriteriaId: LLM-1106-01
     pattern: "a task whose input is all in its prompt gets no tool"
+  - acceptanceCriteriaId: FR-037-01
+    pattern: "LLM-1101-02 requires source, target, relation type and confidence on every proposed link"
+  - acceptanceCriteriaId: FR-037-01
+    pattern: "LLM-1103-01 narrows the prompt to the specs named on the command line"
+  - acceptanceCriteriaId: FR-037-01
+    pattern: "LLM-1211-01 audit-requirements executes its task"
+  - acceptanceCriteriaId: FR-037-01
+    pattern: "LLM-1102-02 reports an explanation that has no findings"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1678,6 +1734,10 @@ testCasePatterns:
   - acceptanceCriteriaId: PERFORMANCE-001-03
     pattern: PERFORMANCE-001-03 builds within the budget from an empty output directory
     description: A cold build stays within the declared budget
+  - acceptanceCriteriaId: NFR-006-01
+    pattern: "PERFORMANCE-001: command performance at the declared scale"
+  - acceptanceCriteriaId: NFR-006-02
+    pattern: "PERFORMANCE-001: command performance at the declared scale"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1897,6 +1957,10 @@ testCasePatterns:
   - acceptanceCriteriaId: REVIEW-1212-02
     pattern: REVIEW-1212-02 needs --reason and leaves targets without a record alone
     description: needs --reason and leaves targets without a record alone
+  - acceptanceCriteriaId: FR-036-01
+    pattern: "REVIEW-1208 judgment record store"
+  - acceptanceCriteriaId: FR-036-02
+    pattern: "RELIABILITY-016, REVIEW-1209 review gate in lint"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1953,6 +2017,16 @@ testCasePatterns:
   - acceptanceCriteriaId: SSOT-1300-02
     pattern: SSOT-1300-02 each export is the one of ssot-contracts
     description: speckeeper/ssot exports the functions, sources and ResolveError of the engine
+  - acceptanceCriteriaId: FR-038-01
+    pattern: "speckeeper ssot resolve gives what ssot-contracts resolve gives"
+  - acceptanceCriteriaId: FR-038-01
+    pattern: "speckeeper ssot validate gives what ssot-contracts validate gives"
+  - acceptanceCriteriaId: FR-038-01
+    pattern: "speckeeper ssot generate gives what ssot-contracts generate gives"
+  - acceptanceCriteriaId: FR-038-01
+    pattern: "speckeeper ssot impact gives what ssot-contracts impact gives"
+  - acceptanceCriteriaId: FR-038-02
+    pattern: "speckeeper/ssot is the library of the engine"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -2629,6 +2703,8 @@ verifiesRequirements:
 testCasePatterns:
   - acceptanceCriteriaId: CHECK-606-01
     pattern: "detects annotations in different comment styles"
+  - acceptanceCriteriaId: FR-031-01
+    pattern: "runGlobalScan with annotation source"
 ---
 id: TEST-112
 level: L3
@@ -2786,6 +2862,8 @@ verifiesRequirements:
 testCasePatterns:
   - acceptanceCriteriaId: SSOT-1302-02
     pattern: "the machine-readable design in the packed package"
+  - acceptanceCriteriaId: NFR-003-01
+    pattern: "runs its bin, and loads every entry of exports"
 ---
 id: TEST-121
 level: L3
@@ -2796,7 +2874,9 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - DEPLOYABILITY-013
-testCasePatterns: []
+testCasePatterns:
+  - acceptanceCriteriaId: NFR-005-02
+    pattern: "the update of the lockfiles for npm audit"
 ---
 id: TEST-122
 level: L3
@@ -2888,7 +2968,9 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - DOCS-7
-testCasePatterns: []
+testCasePatterns:
+  - acceptanceCriteriaId: FR-034-01
+    pattern: "gives the files, the levels and the checker bindings that the document tells"
 ---
 id: TEST-129
 level: L3

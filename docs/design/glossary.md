@@ -10,9 +10,9 @@
 - **Design Artifact**: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
 - **Drift**: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
 - **ER**: Entity relationship. A data modeling technique
-- **External SSOT**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+- **External SSOT**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
 - **External SSOT Reference**: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
-- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
+- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
 - **IaC**: Infrastructure definition through code
 - **Model**: A unit of design information defined in TypeScript. Inherits from Model base class and has schema, lint rules, renderers, etc.
 - **Reconciliation**: Checks to bridge gaps between design and external SSOT/implementation (design consistency, external SSOT consistency, implementation existence verification)
@@ -143,7 +143,7 @@ Entity relationship. A data modeling technique
 
 ### Definition
 
-Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
 
 ---
 
@@ -163,7 +163,7 @@ Minimal interface for referencing external SSOT from TS models (ID, path, corres
 
 ### Definition
 
-A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
+A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
 
 ---
 

@@ -392,7 +392,7 @@ To reduce model definition verbosity by extracting common patterns into reusable
 
 **Derived from**: record | **Area**: MODEL
 
-Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
+Can define references to external SSOT (OpenAPI, DDL, IaC, etc.). A reference names its target, and the built-in scanners read OpenAPI and DDL only
 
 ### Rationale
 
@@ -516,7 +516,7 @@ Each model can define lintRules to verify model-specific constraints
 
 ### Rationale
 
-To verify model-specific constraints (layer violations, required attributes, etc.)
+To verify model-specific constraints (required attributes, etc.)
 
 ### Acceptance Criteria
 
@@ -549,7 +549,7 @@ To detect divergence between TS models and artifacts and maintain SSOT principle
 
 **Derived from**: record | **Area**: CHECK
 
-Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, IaC, etc.)
+Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, and any format that a project adds a scanner for)
 
 ### Acceptance Criteria
 
@@ -1640,7 +1640,7 @@ speckeeper does not generate implementation code. API contracts and DB connectio
 
 **Derived from**: record | **Area**: SCOPE
 
-Treat API specs, DB definitions, IaC definitions as external SSOT, speckeeper only references and verifies
+Treat API specs, DB definitions, IaC definitions as external SSOT, speckeeper only references them, and verifies API specs and DB definitions
 
 ### Acceptance Criteria
 
@@ -2919,7 +2919,7 @@ scaffold takes the flowcharts out of the mermaid code blocks of a Markdown file,
 
 **Derived from**: record | **Area**: COMMON
 
-scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
+scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type or the edge has no label. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
 
 ### Acceptance Criteria
 
@@ -2931,11 +2931,11 @@ scaffold turns the label of an edge into a relation type, in upper or lower case
 
 **Derived from**: record | **Area**: COMMON
 
-scaffold takes the level of a model, L0 to L3, from the words of the title of the innermost subgraph that holds the node (in upper or lower case). When no word of the title matches, the words of the ID of the subgraph decide, and when there is no subgraph or no word of either matches, it is L0. The ID prefix of the model is the ID of the node in the same upper and lower case.
+scaffold takes the level of a model, L0 to L3, from the words of the title of the innermost subgraph that holds the node (in upper or lower case). When no word of the title matches, the words of the ID of the subgraph decide, and when there is no subgraph or no word of either matches, it is L0. The ID prefix of the model is the ID of the node in the same upper and lower case. A model of several nodes takes the level and the ID prefix of the first of them.
 
 ### Acceptance Criteria
 
-- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts and "the level of the nodes of a subgraph (section 3 of the specification)" of test/scaffold/mermaid-parser.test.ts pass. [test]
+- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts "the level of the nodes of a subgraph (section 3 of the specification)" of test/scaffold/mermaid-parser.test.ts, and "the complete example of the specification of scaffold" of test/docs/scaffold-spec.test.ts pass. [test]
 
 ---
 

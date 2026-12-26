@@ -197,15 +197,15 @@ scaffold takes the flowcharts out of the mermaid code blocks of a Markdown file,
 
 #### COMMON-109: scaffold turns the label of an edge into a relation type, and warns for an edge that does not fit
 
-scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
+scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type or the edge has no label. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
 
 - **COMMON-109-01**: The tests "category helpers", "normalizeLabel" and "resolveEdges" of test/scaffold/edge-vocabulary.test.ts pass. [test]
 
 #### COMMON-110: scaffold takes the level of a model from the title of its subgraph
 
-scaffold takes the level of a model, L0 to L3, from the words of the title of the innermost subgraph that holds the node (in upper or lower case). When no word of the title matches, the words of the ID of the subgraph decide, and when there is no subgraph or no word of either matches, it is L0. The ID prefix of the model is the ID of the node in the same upper and lower case.
+scaffold takes the level of a model, L0 to L3, from the words of the title of the innermost subgraph that holds the node (in upper or lower case). When no word of the title matches, the words of the ID of the subgraph decide, and when there is no subgraph or no word of either matches, it is L0. The ID prefix of the model is the ID of the node in the same upper and lower case. A model of several nodes takes the level and the ID prefix of the first of them.
 
-- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts and "the level of the nodes of a subgraph (section 3 of the specification)" of test/scaffold/mermaid-parser.test.ts pass. [test]
+- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts "the level of the nodes of a subgraph (section 3 of the specification)" of test/scaffold/mermaid-parser.test.ts, and "the complete example of the specification of scaffold" of test/docs/scaffold-spec.test.ts pass. [test]
 
 #### COMMON-111: scaffold writes the data files of the specs in the form of --format
 
@@ -233,20 +233,20 @@ The entry of the package exports the type and the schema of the priority (must, 
 
 #### MODEL-200: External SSOT Reference
 
-Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
+Can define references to external SSOT (OpenAPI, DDL, IaC, etc.). A reference names its target, and the built-in scanners read OpenAPI and DDL only
 
 - **MODEL-200-01**: Provides basic interfaces for APIRef/TableRef/IaCRef/BatchRef [test]
 - **MODEL-200-02**: Can set file path and identifier for referenced target [test]
 - **MODEL-200-03**: Can associate with related components and entities [test]
 
-| Reference | Target | Main Consistency Checks |
+| Reference | Target | What `check` compares |
 |-----------|--------|------------------------|
 | `APIRef` | OpenAPI | operationId existence, Entity consistency |
-| `TableRef` | DDL/Prisma | Table existence, column consistency |
-| `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
-| `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
+| `TableRef` | DDL, or a Prisma schema | Of a DDL, table existence and column consistency; a Prisma schema is not read |
+| `IaCRef` | CloudFormation/Terraform | Nothing: the reference names the resource, and no built-in scanner reads the template |
+| `BatchRef` | Step Functions/EventBridge | Nothing: the reference names the definition, and no built-in scanner reads it |
 
-> [External SSOT Validation](../README.md#external-ssot-validation-check)
+> [External SSOT Validation](../README.md#external-ssot-validation-check). A project can compare another format with a [custom scanner](../README.md#custom-scanners)
 
 #### MODEL-201: External SSOT Path Configuration
 
@@ -434,7 +434,7 @@ Detect if artifacts (docs/, specs/) have been manually edited
 
 #### CHECK-600: External SSOT Consistency Check
 
-Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, IaC, etc.)
+Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, and any format that a project adds a scanner for)
 
 - **CHECK-600-01**: Existence check (referenced items exist in external artifacts) [test]
 - **CHECK-600-02**: Type check (expected type/class/category matches) [test]

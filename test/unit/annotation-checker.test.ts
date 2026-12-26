@@ -113,7 +113,7 @@ describe('createAnnotationScanner', () => {
   });
 });
 
-// @verifies CHECK-606-01
+// @verifies CHECK-606-01, FR-031-01
 describe('runGlobalScan with annotation source', () => {
   it('scans annotation files and returns matches', () => {
     writeFileSync(join(tempDir, 'handler.ts'), '// @verifies FR-001\nfunction foo() {}');

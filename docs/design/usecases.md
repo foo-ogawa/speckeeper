@@ -43,9 +43,9 @@
 3. Define components and relationships
 4. DSL builder validates input
 5. Run speckeeper build
-6. Mermaid C4 diagram is generated in docs/architecture/
+6. The documents of the exporters of the models are generated in docs/
 7. Run speckeeper lint
-8. Layer violations, boundary crossings, etc. are verified
+8. References, the levels of the relations, etc. are verified
 
 ---
 
@@ -59,7 +59,7 @@
 2. IDE displays type completion
 3. Define entities and relations
 4. Run speckeeper build
-5. Mermaid ER diagram is generated in docs/data-model/
+5. The documents of the exporters of the models are generated in docs/
 6. Common vocabulary JSON is generated in specs/schemas/
 
 ---

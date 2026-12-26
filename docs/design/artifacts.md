@@ -10,7 +10,7 @@
 
 | ID | Name | Location | Purpose | Drift Target |
 |----|------|----------|---------|--------------|
-| ART-002 | Human-readable artifacts | `docs/` | Markdown/Mermaid (for review) | Yes |
+| ART-002 | Human-readable artifacts | `docs/` | Markdown (for review) | Yes |
 
 ## Machine-readable artifacts
 
@@ -43,7 +43,7 @@ YAML specifications and their Contracts (source of truth) = requirement/design d
 
 ### Purpose
 
-Markdown/Mermaid (for review)
+Markdown (for review)
 
 ---
 

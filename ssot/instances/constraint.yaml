@@ -4,7 +4,7 @@ name: Do not remove a mismatch by rewriting requirements to fit the implementati
 description: A mismatch between requirements and code is not resolved by generating or updating the requirements from the content of the implementation. A requirement is changed only by an operation that directly changes the source of the requirements. A report of a mismatch distinguishes whether the requirement side or the code side changed.
 type: constraint
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:28 JST"
@@ -12,6 +12,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:28 JST"
     note: The same instruction. The basis for distinguishing which side changed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Combines CR-002 (the constraint not to write back from the implementation to the requirements) and FR-025 (distinguishing the direction of a change).
 acceptanceCriteria:
   - id: CR-002-01
@@ -29,14 +32,45 @@ name: Do not aim at certification to a standard or at a statement of conformity
 description: speckeeper does not aim at obtaining certification to a standard or at stating conformity. The organization and the review by an authority that certification needs are outside the scope of speckeeper.
 type: constraint
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
     note: An instruction that something like certification to a standard is not needed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: CR-003-01
     description: Confirm that the documents and the output of speckeeper contain no text that states that certification to a standard was obtained or that states conformity.
     verificationMethod: inspection
 satisfiesTargets:
   - UC-014
+---
+id: CR-004
+level: L1
+name: Do not create implementation code, and do not rewrite external sources
+description: speckeeper does not create the user's implementation code, and does not rewrite the definitions of APIs, DBs and infrastructure.
+type: constraint
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/design/constraints.md:44
+    note: Stated in docs/design/constraints.md:44, 48, 59 and 63 to 65, and docs/framework_requirements_spec.md:208 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: CR-004-01
+    description: The commands of speckeeper do not create or change the code under src/ of the user.
+    verificationMethod: review
+    evidence:
+      - SCOPE-003
+  - id: CR-004-02
+    description: The commands of speckeeper do not create or change files of OpenAPI, DDL, Prisma, CloudFormation or Terraform.
+    verificationMethod: review
+    evidence:
+      - SCOPE-004
+satisfiesTargets:
+  - UC-006

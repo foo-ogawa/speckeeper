@@ -132,14 +132,14 @@ describesTargets:
 id: DOC-200
 title: External SSOT Reference
 text: |-
-  | Reference | Target | Main Consistency Checks |
+  | Reference | Target | What `check` compares |
   |-----------|--------|------------------------|
   | `APIRef` | OpenAPI | operationId existence, Entity consistency |
-  | `TableRef` | DDL/Prisma | Table existence, column consistency |
-  | `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
-  | `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
+  | `TableRef` | DDL, or a Prisma schema | Of a DDL, table existence and column consistency; a Prisma schema is not read |
+  | `IaCRef` | CloudFormation/Terraform | Nothing: the reference names the resource, and no built-in scanner reads the template |
+  | `BatchRef` | Step Functions/EventBridge | Nothing: the reference names the definition, and no built-in scanner reads it |
 
-  > [External SSOT Validation](../README.md#external-ssot-validation-check)
+  > [External SSOT Validation](../README.md#external-ssot-validation-check). A project can compare another format with a [custom scanner](../README.md#custom-scanners)
 describesTargets:
   - MODEL-200
 ---
@@ -1540,6 +1540,27 @@ text: |-
 describesTargets:
   - UC-012
 ---
+id: README-523
+title: A custom scanner for a format without a built-in one
+text: |-
+  In the same way, a project can compare its design with a format that no built-in scanner reads. This example ([its files](https://github.com/foo-ogawa/speckeeper/tree/main/test/docs/readme/cloudformation)) compares the design with the logical IDs of the resources of a CloudFormation template. The model names the logical ID of a spec with `lookupKeys`, by the `type` of the source:
+describesTargets:
+  - UC-012
+---
+id: README-524
+title: The scanner of the resources of a CloudFormation template
+text: |-
+  The scanner reads the template with the package `yaml`, which the project adds to its dependencies. The short forms of the functions (`!Ref`, `!Sub`, `!GetAtt`) are read:
+describesTargets:
+  - UC-012
+---
+id: README-525
+title: The result of the check of a CloudFormation template
+text: |-
+  A spec whose resource is not in the template, or is there under another name, is a warning (`Spec ID "INFRA-002" not found`), and `check --strict` fails. Only the names are compared, not the types and the properties of the resources.
+describesTargets:
+  - UC-012
+---
 id: README-521
 title: The output of check
 text: "The output of `check` for the sources of [Source configuration](#source-configuration) (an entity, a requirement and a use case that no source names):"
@@ -1854,7 +1875,7 @@ text: |-
 
   1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`, `acceptanceTest` → `AcceptanceTest`)
   2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`). The model name and the file name have the same words: a word begins after a `-` or a `_` and at a capital letter that follows a small one
-  3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file
+  3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file, with the level and the ID prefix of the first of them
 
   Any class name that follows the class name rule (§4.1) is valid — there is no fixed registry. All artifact classes use the same base template (schema, lint rule stubs, exporter stubs).
 
@@ -1895,7 +1916,7 @@ text: |-
   | `-.->` | Dotted unidirectional | forward |
   | `==>` | Thick unidirectional | forward |
 
-  Labels (`|...|`) are optional, but since scaffold determines the type of generated code based on labels, **labeling is strongly recommended**. Edges without labels are excluded from scaffold generation.
+  Labels (`|...|`) are optional, but scaffold takes the relation type from the label, so **labeling is strongly recommended**. An edge without a label at a speckeeper-managed node is not left out: scaffold warns and takes it as `relatedTo` (§8).
 describesTargets:
   - UC-001
 ---
@@ -1991,7 +2012,7 @@ text: |-
 
   | Rule | Severity | Condition |
   |------|----------|-----------|
-  | Invalid label | warning | Edge label involving a speckeeper-managed node cannot be normalized to a RelationType |
+  | Invalid label, or no label | warning | The label of an edge involving a speckeeper-managed node cannot be normalized to a RelationType, or the edge has no label. The edge is taken as `relatedTo` |
   | Arrow direction mismatch | warning | `relatedTo` written with `-->`, or `refines` etc. written with `<-->` |
   | `implements` between speckeeper nodes | warning | `implements` used between speckeeper → speckeeper (recommend `refines` etc.) |
   | `verifiedBy` between speckeeper nodes | warning | `verifiedBy` used between speckeeper → speckeeper (should target external test nodes) |
@@ -2024,7 +2045,7 @@ text: |-
 
   **_models/**
   - `term.ts` — TERM (level: L0)
-  - `entity.ts` — CDM, LDM (levels: L0, L2). Contains the checker binding comment for `implements → DDL`
+  - `entity.ts` — CDM, LDM (level: L0, that of CDM, the first of them). Contains the checker binding comment for `implements → DDL`
   - `system-requirement.ts` — SR (level: L1)
   - `requirement.ts` — FR, NFR (level: L1). Contains the checker binding comment for `verifiedBy → UT (Unit Test)`
   - `use-case.ts` — UC (level: L1). Contains the checker binding comment for `implements → API (API Spec)`
@@ -2065,14 +2086,14 @@ describesTargets:
 id: SPEC-102
 title: Background and purpose of the framework
 text: |-
-  To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents/diagrams are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
+  To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
 
   Specifically:
 
   - **Requirements definition** is maintained as structured data in TypeScript, generating Markdown
-  - **Logical architecture** is modeled in TypeScript, generating **Mermaid C4**
-  - **Conceptual model** (main entities/relations) is modeled in TypeScript, generating **Mermaid erDiagram**
-  - **Screen specifications** (screen list/transitions/forms/states) are modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
+  - **Logical architecture** is maintained as structured data in TypeScript
+  - **Conceptual model** (main entities/relations) is maintained as structured data in TypeScript
+  - **Screen specifications** (screen list/transitions/forms/states) are maintained as structured data in TypeScript
   - **API specifications** (OpenAPI), **DB definitions** (DDL), etc. are directly managed as external SSOT, with **consistency checks** against TS models
 
   Design artifacts (API specifications, screen specifications, DB schemas, etc.) and requirements are linked by ID, establishing a state where **artifact existence and consistency** can be mechanically checked.
@@ -2085,16 +2106,16 @@ id: SPEC-103
 title: Goals of the framework
 text: |-
   - Requirements definition and design core can be managed with **TypeScript** as the source of truth (Single Source of Truth)
-  - **Logical architecture** can be modeled in TypeScript, generating **Mermaid C4 diagrams**
-  - **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript, generating **Mermaid erDiagram**
-  - **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
-  - Generated Markdown/Mermaid is **always reproducible from TS**, and CI fails if manual edits are mixed in
-  - **Consistency can be automatically checked** between **external SSOT** (OpenAPI, DDL, IaC, etc.) and TS models
+  - **Logical architecture** can be modeled in TypeScript
+  - **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript
+  - **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript. speckeeper draws no diagram by itself: a project that needs one writes its template in an exporter ([Diagrams](model-guide.md#diagrams))
+  - The generated documents are **always reproducible from TS**, and CI fails if manual edits are mixed in
+  - **Consistency can be automatically checked** between **external SSOT** (OpenAPI and DDL) and TS models. A project adds a scanner for another format ([Custom scanners](../README.md#custom-scanners))
   - Traceability from requirements → design artifacts (HLD: API specs/logical architecture/conceptual model/screen specs, LLD: schemas, etc.) can be reliably linked by ID
   - **TBD allowance/prohibition** gates can be enforced according to phase (REQ/HLD/LLD/OPS)
   - Requirements in areas prone to omission, such as monitoring requirements (CloudWatch) and data model requirements, can be **made mandatory through types** and inspected
   - Object types for modeling targets (monitoring, conceptual model, screen specifications, security, etc.) are **extensible by designers**
-  - **Existing artifact formats** (OpenAPI, DDL, Terraform, etc.) can be leveraged, coexisting with the ecosystem
+  - **Existing artifact formats** (OpenAPI, DDL, etc.) can be leveraged, coexisting with the ecosystem
 describesTargets:
   - TERM-001
   - TERM-002
@@ -2167,8 +2188,8 @@ text: |-
   ┌────────────────────────────────┐  ┌────────────────────────────────┐
   │ 3a) Generated artifacts (docs/)│  │ 3b) External SSOT               │
   │   - Markdown (updated by embedoc) │  │   - OpenAPI (YAML/JSON)        │
-  │   - Mermaid diagrams           │  │   - DDL / Prisma               │
-  │   → Texts come from ssot/      │  │   - CloudFormation / Terraform │
+  │   → Texts come from ssot/      │  │   - DDL                        │
+  │                                │  │   - Others by a custom scanner │
   └────────────────────────────────┘  └────────────────────────────────┘
                                 ↓
   ┌─────────────────────────────────────────────────────────────────┐
@@ -2253,7 +2274,7 @@ text: |-
   - Define project-specific spec entities (Requirement, Entity, UseCase, RetryPolicy, Runbook, etc.)
   - Type-safe validation with Zod schemas
   - Validation through custom lint rules
-  - Automatic documentation generation (Markdown, Mermaid diagrams)
+  - Automatic documentation generation (Markdown, and other text that you write in an exporter, such as a [diagram](#diagrams))
   - Consistency checking with external SSOT (OpenAPI, DDL, etc.)
   - Traceability through model relations
 describesTargets:
@@ -2334,6 +2355,20 @@ text: |-
 describesTargets:
   - TERM-004
   - FR-002
+---
+id: GUIDE-111
+title: Diagrams
+text: |-
+  speckeeper draws no diagram by itself. A project that needs one writes its template in an exporter of the model. This example ([its files](https://github.com/foo-ogawa/speckeeper/tree/main/test/docs/readme/diagram)) writes the components and their relations as a Mermaid flowchart:
+describesTargets:
+  - TERM-015
+---
+id: GUIDE-112
+title: The file of a diagram
+text: |-
+  `speckeeper build` writes `docs/architecture.mmd` from the current specs, and `speckeeper drift --fail-on-drift` fails while the file is out of date:
+describesTargets:
+  - TERM-015
 ---
 id: GUIDE-109
 title: The example of a coverage checker

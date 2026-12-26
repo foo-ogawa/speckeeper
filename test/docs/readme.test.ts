@@ -7,6 +7,10 @@
  *    a temporary folder in which `speckeeper` is this package, and the commands of the README (the regions of `commands.sh`, the steps of the
  *    workflows) run there with the built CLI. Criterion: the exit codes, the outputs that the README shows line by line, and for the
  *    annotations and the checks a negative control (the same project with one mistake fails, naming the file and the line).
+ *  - Question: can a project add what speckeeper does not have, a diagram of its design and the comparison with a CloudFormation template, without a
+ *    change of speckeeper? Source: the documents say so. Method: an exporter with the template of a diagram, and a custom scanner with
+ *    `lookupKeys`, in example projects. Criterion: the text of the diagram, also after a design element is added; the check with `--strict` passes for
+ *    a template with short forms (`!Ref`, `!Sub`, `!GetAtt`) and fails when a resource is missing or has another name.
  *  - Question: do the TypeScript examples pass the type check against the published types? Method: `tsc` on the projects. Criterion: no error.
  *  - Question: is the whole text of the README written by embedoc? Source: the requirement FR-027. Method: the README as the check of `ssot.docs` reads
  *    it (`readEmbeds`). Criterion: no line outside the marker blocks but the headings. Negative control: a paragraph written by hand is reported.
@@ -42,7 +46,7 @@ function emptyProject(): string {
   mkdirSync(join(folder, 'node_modules', 'speckeeper'), { recursive: true });
   for (const name of ['package.json', 'dist']) symlinkSync(join(repoRoot, name), join(folder, 'node_modules', 'speckeeper', name));
   cpSync(join(repoRoot, 'ssot', 'standard'), join(folder, 'node_modules', 'speckeeper', 'ssot', 'standard'), { recursive: true });
-  for (const name of ['zod', 'vitest', 'typescript', 'embedoc', '@types']) symlinkSync(join(repoRoot, 'node_modules', name), join(folder, 'node_modules', name));
+  for (const name of ['zod', 'yaml', 'vitest', 'typescript', 'embedoc', '@types']) symlinkSync(join(repoRoot, 'node_modules', name), join(folder, 'node_modules', name));
   const npx = join(folder, 'node_modules', '.bin', 'npx');
   writeFileSync(npx, `#!/bin/sh\ntool=$1; shift\n[ "$tool" = speckeeper ] && exec node "${repoRoot}/dist/speckeeper.bundle.mjs" "$@"\nexec "${repoRoot}/node_modules/.bin/$tool" "$@"\n`);
   chmodSync(npx, 0o755);
@@ -172,6 +176,51 @@ describe('the examples of the validation of the README', { timeout: 120_000 }, (
     expect(output).toContain('Spec ID "FR-001" not found');
     expect(output).not.toContain('Spec ID "user" not found');
     expect(status).toBe(0);
+  });
+
+  it('writes a diagram with the exporter that a project adds, and shows an added design element in it', async () => {
+    const folder = example('diagram');
+    const diagram = () => readFileSync(join(folder, 'docs/architecture.mmd'), 'utf-8');
+    const [, drawn] = /^```mermaid\n([\s\S]*)```$/.exec(await region('outputs.md', 'diagram'))!;
+
+    succeeds(folder, 'npx speckeeper lint\nnpx speckeeper build');
+    expect(diagram()).toBe(drawn);
+
+    const design = join(folder, 'component.ts');
+    writeFileSync(design, readFileSync(design, 'utf-8').replace("description: 'Stores the orders' },", "description: 'Stores the orders', relations: [{ type: 'dependsOn', target: 'COMP-DB' }] },\n    { id: 'COMP-DB', name: 'Order database', description: 'Holds the orders' },"));
+    expect(run(folder, 'npx speckeeper drift --fail-on-drift').status).toBe(1);
+    succeeds(folder, 'npx speckeeper build\nnpx speckeeper drift --fail-on-drift');
+    expect(diagram()).toContain('  COMP-DB["Order database"]\n');
+    expect(diagram()).toContain('  COMP-API -->|dependsOn| COMP-DB\n');
+  });
+
+  it('compares the design with the resources of a CloudFormation template that has short forms, by the scanner that a project adds', () => {
+    const folder = example('cloudformation');
+    expect(readFileSync(join(folder, 'infra/template.yaml'), 'utf-8')).toMatch(/!Sub [\s\S]*!GetAtt [\s\S]*!Ref /);
+
+    const { status, output } = run(folder, 'npx speckeeper check --strict');
+
+    expect(output).toContain('All checks passed');
+    // the parser says nothing of the short forms
+    expect(output).not.toMatch(/warning:|unresolved tag/i);
+    expect(status).toBe(0);
+  });
+
+  it.each([
+    ['has no such resource', (template: string) => template.replace(/ {2}OrderWorker:\n(?: {4}.*\n)+/, '')],
+    ['has the resource by another name', (template: string) => template.replace('  OrderWorker:', '  OrdersWorker:')],
+  ])('fails with --strict when the CloudFormation template %s', (_, change) => {
+    const folder = example('cloudformation');
+    const file = join(folder, 'infra/template.yaml');
+    const template = readFileSync(file, 'utf-8');
+    writeFileSync(file, change(template));
+    expect(readFileSync(file, 'utf-8')).not.toBe(template);
+
+    const { status, output } = run(folder, 'npx speckeeper check --strict');
+
+    expect(output).toContain('Spec ID "INFRA-002" not found');
+    expect(output).not.toContain('Spec ID "INFRA-001" not found');
+    expect(status).toBe(1);
   });
 
   it('lints a spec of the custom model by its rules', () => {
@@ -364,7 +413,7 @@ describe('the example of the coverage of the README', { timeout: 120_000 }, () =
 it('the TypeScript examples of the README pass the type check', { timeout: 120_000 }, async () => {
   const folder = emptyProject();
   cpSync(await quickStart(), join(folder, 'quick-start'), { recursive: true, filter: (path) => !path.endsWith('node_modules') });
-  for (const name of ['validation', 'runbook', 'review', 'ssot', 'ssot-coverage']) addExample(join(folder, name), name);
+  for (const name of ['validation', 'runbook', 'diagram', 'cloudformation', 'review', 'ssot', 'ssot-coverage']) addExample(join(folder, name), name);
   writeFileSync(
     join(folder, 'tsconfig.json'),
     JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', strict: true, noEmit: true, skipLibCheck: true, types: ['node'] }, include: ['**/*.ts'] }),

@@ -36,7 +36,7 @@ function installLocalSpeckeeper(): void {
 }
 
 // @verifies COMMON-105-01, COMMON-105-02, COMMON-105-03, COMMON-105-04, COMMON-105-05, COMMON-105-06, COMMON-105-07, COMMON-105-08
-// @verifies COMMON-105-09, COMMON-105-10, DEPLOYABILITY-012
+// @verifies COMMON-105-09, COMMON-105-10, DEPLOYABILITY-012, FR-035-01
 describe('COMMON-105: Project Initialization', () => {
   beforeEach(() => {
     // Clean up test directory

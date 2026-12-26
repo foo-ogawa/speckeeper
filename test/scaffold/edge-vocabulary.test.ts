@@ -14,7 +14,7 @@ function makeNode(id: string, classes: string[], label?: string): MermaidNode {
 function makeEdge(
   sourceId: string,
   targetId: string,
-  rawLabel: string,
+  rawLabel: string | undefined,
   direction: 'forward' | 'bidirectional' = 'forward',
 ): MermaidEdge {
   return { sourceId, targetId, rawLabel, direction };
@@ -133,6 +133,18 @@ describe('resolveEdges', () => {
     expect(resolved[0].normalizedLabel).toBe('relatedTo');
     expect(diagnostics).toHaveLength(1);
     expect(diagnostics[0].severity).toBe('warning');
+  });
+
+  it('keeps an edge without a label at a speckeeper node as relatedTo, with a warning, and only that of such a node', () => {
+    const nodes = new Map<string, MermaidNode>();
+    nodes.set('FR', makeNode('FR', ['speckeeper']));
+    nodes.set('API', makeNode('API', ['openapi']));
+    nodes.set('DB', makeNode('DB', []));
+
+    const { resolved, diagnostics } = resolveEdges([makeEdge('FR', 'API', undefined), makeEdge('API', 'DB', undefined)], nodes, 'speckeeper');
+
+    expect(resolved.map(({ sourceId, targetId, normalizedLabel }) => [sourceId, targetId, normalizedLabel])).toEqual([['FR', 'API', 'relatedTo'], ['API', 'DB', '']]);
+    expect(diagnostics.map(({ severity, context }) => [severity, context])).toEqual([['warning', 'FR → API']]);
   });
 
   it('warns when implements is speckeeper→speckeeper', () => {

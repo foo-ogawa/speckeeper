@@ -265,7 +265,7 @@ level: L0
 term: External SSOT
 englishTerm: External SSOT
 category: core
-definition: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+definition: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -379,7 +379,7 @@ id: TERM-012
 level: L0
 term: ID Linkage
 category: core
-definition: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
+definition: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

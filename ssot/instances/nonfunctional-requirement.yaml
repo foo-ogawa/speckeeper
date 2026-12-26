@@ -4,7 +4,7 @@ name: Tracing and verification are possible at the same level as DO-178C and LOB
 description: speckeeper makes verification possible at the same level as the tracing of requirements, code and tests and the independence of verification that DO-178C requires, and as the tracing of requirements, code and tests and the coverage reports that LOBSTER provides. Certification to the standard is not sought.
 type: non-functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:12 JST"
@@ -15,6 +15,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:20 JST"
     note: A reply that something like certification to the standard is not needed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: NFR-001-01
     description: Make a comparison table that lists the IDs of the corresponding requirements of speckeeper for each item of tracing and independence of verification of DO-178C and for each item of the features of tracing and coverage of LOBSTER, and confirm that no item is without a counterpart.
@@ -29,14 +32,122 @@ name: The checks can run without human judgment, and a machine can decide whethe
 description: The checks of this document (links, coverage, contradictions, fingerprints and signatures) can run without human judgment and return a result from which a machine can decide whether they pass or fail.
 type: non-functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
     note: An instruction to introduce fingerprints and to check by machine
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: NFR-002-01
     description: The checks can run without interactive input. They return a result of failure when there is even one failure, and otherwise a result of success, in a machine-readable form.
     verificationMethod: test
 satisfiesTargets:
+  - UC-010
+---
+id: NFR-003
+level: L1
+name: Install with npm, and run on the stated versions of Node.js and TypeScript
+description: speckeeper can be installed with npm, and works with Node.js 22.5.0 or later and TypeScript 5.0 or later.
+type: non-functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:46
+    note: Stated in README.md:46, 754 and 755 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: NFR-003-01
+    description: In a project where it was installed with npm install speckeeper, speckeeper --help works.
+    verificationMethod: test
+  - id: NFR-003-02
+    description: It works with Node.js 22.5.0 or later.
+    verificationMethod: test
+  - id: NFR-003-03
+    description: It passes the type check with TypeScript 5.0 or later.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: NFR-004
+level: L1
+name: For every change, verify speckeeper itself with tests and checks (a rule for the development)
+description: For every change, speckeeper itself is verified with tests and checks. This is a rule for the development of speckeeper, and not a feature that a user asks for.
+type: non-functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:764
+    note: Stated as a step of the development, and not as a promise to users, in README.md:764, 767 and 770, docs/framework_requirements_spec.md:103, 107 and 110, and docs/design/nonfunctional-requirements.md:168, 180, 198 and 234 of the published version 0.21.1
+  - kind: record
+    ref: bdf672e
+    note: The public documents do not state that code is generated from the contracts in advance. Only the record of this commit states it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this rule for the development a requirement
+acceptanceCriteria:
+  - id: NFR-004-01
+    description: npm test, npm run lint and npm run ci end without a failure.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: NFR-005
+level: L1
+name: Limit the external packages that are used, and update versions with vulnerabilities (a rule for the development)
+description: The external packages that are used are limited, and a version with a vulnerability is updated. This is a rule for the development of speckeeper, and not a feature that a user asks for.
+type: non-functional
+priority: should
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/design/constraints.md:18
+    note: The limit on the packages is stated in docs/design/constraints.md:18, 22 and 23, and docs/framework_requirements_spec.md:813 of the published version 0.21.1
+  - kind: record
+    ref: bdcc9ca
+    note: The public documents do not state the update for a vulnerability. Only the records of this commit and of commit 8407587 state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this rule for the development a requirement
+acceptanceCriteria:
+  - id: NFR-005-01
+    description: The number of dependencies is less than 20.
+    verificationMethod: inspection
+    evidence:
+      - package.json
+  - id: NFR-005-02
+    description: An update for a vulnerability of a dependency adds no new vulnerability.
+    verificationMethod: test
+derived: true
+derivedRationale: A rule for the development of speckeeper. It serves no use case of a user
+---
+id: NFR-006
+level: L1
+name: For a design of about 500 items, finish the commands within the set times
+description: For a design of about 500 items, lint, build and drift finish within 1 minute, and check finishes within 2 minutes.
+type: non-functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:954
+    note: Stated in docs/framework_requirements_spec.md:954, 956 and 957 of the published version 0.21.1, which also says that the time of check depends on the number of files that it reads. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: NFR-006-01
+    description: With 500 requirements, lint, build and drift each finish within 60 seconds.
+    verificationMethod: test
+  - id: NFR-006-02
+    description: With 1,000 files, check finishes within 120 seconds.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-006
   - UC-010

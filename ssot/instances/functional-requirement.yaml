@@ -4,11 +4,14 @@ name: Keep requirements, specifications and explanations as an SSOT in YAML
 description: The requirements, specifications and explanations of the target repository can be kept as a single source of truth (SSOT) written in YAML. Each item of the SSOT is uniquely identified by its ID.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
     note: An instruction to make all specifications, requirements and explanations an SSOT in YAML that speckeeper handles
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-001-01
     description: "When items of each kind (requirements, specifications and explanations) are written in YAML and the check runs, each item is read with its ID."
@@ -25,7 +28,7 @@ name: Define relations between the items of the SSOT
 description: Relations between the items of the SSOT (between requirements, between a requirement and a specification, and so on) can be defined in the SSOT. Relations can also be made at the level of requirements.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
@@ -33,6 +36,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
     note: An instruction to make relations at the level of requirements
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-002-01
     description: When a relation between two requirements is written and the check runs, the relation is read, and the IDs of both its ends can be retrieved.
@@ -46,7 +52,7 @@ name: Verify that the SSOT contains no contradiction
 description: "The SSOT is checked for contradictions. Contradictions that are decidable from the form (for example, the ID that a relation refers to does not exist, or a relation links items in a combination that its type does not allow) are detected by machine and fail the check. For contradictions in meaning between the texts of requirements, the result of reading them in a review is recorded in the SSOT as a relation at the level of requirements, and the check fails while a relation of contradiction remains unresolved."
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
@@ -60,6 +66,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
     note: An instruction to verify that the SSOT contains no contradiction. The basis for recording and checking the contradictions in the meaning of the texts
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Combines FR-003 (detection of the contradictions that are decidable from the form) and FR-004 (recording of the contradictions in the meaning of the texts).
 acceptanceCriteria:
   - id: FR-003-01
@@ -77,7 +86,7 @@ name: Provide a form in which the text of human-readable Markdown can reference 
 description: The content of the SSOT is provided in a form that can be referenced, so that human-readable Markdown documents can reference the content of the items of the SSOT through embedoc. In addition, text in human-readable Markdown documents that corresponds to the content of an item of the SSOT is checked to be written as a reference to the SSOT through embedoc, and the check fails when there is hand-written text that is not a reference, or the result of a reference that differs from the current content of the SSOT. Machine-readable documents are not covered.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
@@ -85,6 +94,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
     note: The same instruction, and an instruction to strengthen the checks of speckeeper. The basis for checking that the text is written as references
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Combines FR-005 (providing a form that can be referenced through embedoc) and FR-006 (checking that the text is written as references).
 acceptanceCriteria:
   - id: FR-005-01
@@ -111,11 +123,14 @@ name: Link source code to the SSOT by references to its IDs
 description: A relation between source code and an item of the SSOT can be made by writing the ID of the item in the source code. The relation is made in the direction in which the source code refers to the ID of the SSOT.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
     note: An instruction to make relations by references from the source code to the IDs of the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-007-01
     description: When the ID of an item of the SSOT is written in source code and the check runs, the relation between that place in the source code and the item is read.
@@ -129,11 +144,14 @@ name: Detect contradictions between source code and the SSOT
 description: When there is a contradiction between the source code and the SSOT, the check fails. Examples of a contradiction are a reference to an ID that does not exist, and a reference to an item of a kind that may not be referenced.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
     note: An instruction to verify that there is no contradiction between the source and the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-008-01
     description: When source code refers to an ID that does not exist, the check fails and reports the file, the position and the ID.
@@ -147,7 +165,7 @@ name: For each requirement, check the coverage, that is, whether linked code and
 description: For all requirements, the check verifies that both linked source code and a test that verifies the requirement exist, and fails when a requirement lacks either of them. It reports the coverage rate and the list of requirements without a link.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
@@ -158,6 +176,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
     note: A reply that accepts the policy for tracing requirements, code and tests
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Combines FR-009 (coverage from requirements to code) and FR-010 (coverage from requirements to tests).
 acceptanceCriteria:
   - id: FR-009-01
@@ -178,7 +199,7 @@ name: Fail for a fragment of code that is linked to no requirement
 description: The check verifies that every fragment of the source code is linked to at least one requirement, and fails when there is even one fragment that is linked to no requirement.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
@@ -186,6 +207,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
     note: An instruction that all of the source code is linked to some requirement. This is read to mean that a link to one or more requirements is enough
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Drops FR-013 (the check that each fragment belongs to exactly one requirement) and makes a link to one or more requirements enough.
 acceptanceCriteria:
   - id: FR-011-01
@@ -203,11 +227,14 @@ name: Handle source code in units of fragments that are finer than a file
 description: The unit of links and of recorded fingerprints can be a fragment, such as a function, instead of a file. The boundaries of the fragments are decided by syntax tree analysis where necessary.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
     note: An instruction to handle source code in units such as fragments instead of files, and to analyze the syntax tree where necessary
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-012-01
     description: When one file has two fragments and each is linked to a different requirement, the check reports the two fragments as separate links.
@@ -224,7 +251,7 @@ name: Turn the data of the requirements into packets and record their fingerprin
 description: The data of the requirements can be turned into packets, one for each requirement, and the fingerprint of the content of each packet can be recorded. By comparing the fingerprints, it can be determined that the content of a requirement changed after the fingerprint was recorded.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
@@ -232,6 +259,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
     note: An instruction to introduce fingerprints of the requirements
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-014-01
     description: When the text of a requirement is changed by one character after the fingerprint of the requirement is recorded, the recorded fingerprint and the current fingerprint are judged to be different.
@@ -248,7 +278,7 @@ name: Turn the fragments of code linked to a requirement into a packet and recor
 description: The fragments of source code linked to a requirement can be turned into a packet for each requirement, and the fingerprint of their content as it was when it was verified can be recorded.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
@@ -256,6 +286,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
     note: An instruction to introduce fingerprints of the verified code
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-015-01
     description: When the content of a fragment linked to a requirement is changed after the fingerprint of the fragment is recorded, the recorded fingerprint and the current fingerprint are judged to be different.
@@ -269,7 +302,7 @@ name: Fail when the fingerprint of a requirement or of verified code differs fro
 description: The recorded fingerprints of the requirements and of the verified code are compared by machine with the fingerprints of the current content. When either of them differs, the check fails until a review of the related code and requirement is recorded.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
@@ -280,6 +313,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-25 23:54 JST"
     note: An instruction to verify that there is no contradiction between the source and the SSOT. This requirement covers the agreement of the content
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-016-01
     description: When the text of a requirement is changed and the check runs, the check fails and reports that requirement and the linked fragments of code.
@@ -299,7 +335,7 @@ name: Link test code to requirements too, and record its fingerprints
 description: Test code is also handled as source code. It is linked to requirements fragment by fragment, its fingerprints are recorded, and the check fails for a test fragment without a link and for a fingerprint mismatch.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
@@ -307,6 +343,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
     note: A reply to the report that the check fails until the related code and tests are reviewed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Drops CR-001 (the constraint that limits fingerprints to the code of the product) and covers test code too.
 acceptanceCriteria:
   - id: FR-017-01
@@ -324,7 +363,7 @@ name: The relations between requirements, code and tests can be traced in both d
 description: With a query of the tool, the linked code and tests can be traced from a requirement, and the linked requirements can be traced from code or a test. Output of a trace table in HTML is not mandatory.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
@@ -332,6 +371,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:12 JST"
     note: An instruction that asks for verification at the same level as DO-178C and LOBSTER (tracing in both directions)
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-018-01
     description: When a query names the ID of a requirement, the list of the linked fragments of code and tests is shown.
@@ -348,11 +390,14 @@ name: Check by signatures that the author and the verifier are different
 description: The signatures of the author and of the verifier (including an audit agent) of an artifact are recorded, and the check fails when the author and the verifier are the same, or when the signature of the verifier is missing.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
     note: An instruction to confirm, for example by the signature of an audit agent, that the author and the verifier are different
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-019-01
     description: When the same signer is recorded as the author and the verifier and the check runs, the check fails and reports that record.
@@ -369,11 +414,14 @@ name: Sign the record of the verified fingerprints and commit it to the reposito
 description: The record of the verified fingerprints (the fingerprints of the packets of the requirements and of the code) can be signed, and committed to the repository to keep it.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
     note: An instruction to sign, with the verified fingerprints included, and to commit
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-020-01
     description: When a record of the fingerprints is made, a signed record is created as a file in the repository and can be committed.
@@ -387,11 +435,14 @@ name: Record the audit result of an audit agent, with its signature, in a commit
 description: The audit result of an audit agent can be recorded, with the signature of the audit agent, in either a commit or a PR.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
     note: An instruction that an audit agent signs its audit result and records it in a commit or a PR
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-021-01
     description: The audit result is recorded in a commit or a PR with the signature of the audit agent.
@@ -405,7 +456,7 @@ name: Verify the recorded signatures by machine
 description: The signatures on the records of the fingerprints and on the audit results are verified by machine, and the check fails when a signature is missing, when a signature does not match the content of the record, or when the signer is unknown.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
@@ -413,6 +464,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:25 JST"
     note: An instruction to sign and commit, and to record the signature
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-022-01
     description: When the content of a record is changed after it was signed and the check runs, the check fails.
@@ -429,7 +483,7 @@ name: Make it possible to assign separate agents to roles such as making, verify
 description: Roles such as making, verifying and auditing, and the agents that take each role, can be defined, and a mechanism is provided to assign each role to an agent and run it. For each record of verification, the check verifies that the signatures of all the defined roles are present, and fails when a role is missing.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
@@ -437,6 +491,9 @@ basis:
   - kind: decision
     ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
     note: The same instruction. The basis for providing the means to form the organization
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Combines FR-023 (definition of the roles and the check that they are kept) and FR-024 (providing the mechanism to form the organization).
 acceptanceCriteria:
   - id: FR-023-01
@@ -454,11 +511,14 @@ name: Write the requirements and specifications of what speckeeper itself verifi
 description: The requirements and specifications of what speckeeper verifies are kept as the SSOT of speckeeper itself, and are covered by the check of speckeeper on itself.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:32 JST"
     note: An instruction to write the requirements and specifications of what is verified in the SSOT of speckeeper itself too
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-026-01
     description: When the check of speckeeper runs in the repository of speckeeper, the requirements and specifications of speckeeper are read, and the check passes.
@@ -472,11 +532,14 @@ name: Reference the full text of the README of speckeeper from the SSOT through 
 description: The full text of the README of speckeeper is generated by references to the items of the SSOT through embedoc, and the README contains no hand-written text.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:32 JST"
     note: An instruction that all of the README of speckeeper references the SSOT through embedoc too. This is read to cover all of the text of the README
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 notes: Drops FR-028 (the proposal to write only the requirements and specifications of the README as references) and covers the full text.
 acceptanceCriteria:
   - id: FR-027-01
@@ -491,7 +554,7 @@ name: Separate the requirements that the owner instructed from the derived desig
 description: The requirements that the owner instructed, and the design derived from requirements or from the implementation, are held in the SSOT as different kinds and are also kept in different locations (different files or different areas). An item of the requirement kind must have an instruction of the owner as its basis. The check fails when an item without an instruction of the owner in its basis is placed in the requirement kind, or when one location holds an item of the kind that belongs in the other.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:42 JST"
@@ -499,7 +562,10 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 00:42 JST"
     note: The same instruction. The basis for separating them by location
-notes: Combines FR-029 (separation by kind) and FR-030 (separation by location).
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-029 (separation by kind) and an earlier proposal (separation by location).
 acceptanceCriteria:
   - id: FR-029-01
     description: When an item without an instruction of the owner in its basis is written as the requirement kind, the check fails and reports the ID of that item.
@@ -512,3 +578,348 @@ acceptanceCriteria:
     verificationMethod: test
 satisfiesTargets:
   - UC-010
+---
+id: FR-030
+level: L1
+name: Find inconsistencies in the design with one command (lint)
+description: One command (lint) finds duplicate IDs, references to targets that do not exist, cycles, and undecided items that remain in the design.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:168
+    note: Stated in README.md:168, 355 to 362 and 364 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-030-01
+    description: lint reports each of these cases - an ID is duplicated, the ID of a reference target does not exist, one-way relations form a cycle, and an undecided item remains after the phase in which it must be decided.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-031
+level: L1
+name: Verify with check that the design and the external sources agree
+description: check verifies that the design does not differ from the definitions of the API and the DB and from the annotations of the code, and that tests cover the requirements.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:169
+    note: Stated in README.md:169, 170, 366, 368, 372 to 374, 378, 412, 421 to 423, 476, 498, 536 and 557 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-031-01
+    description: An ID of the design that is in a definition of the API, in a definition of the DB or in an annotation of the code is treated as found.
+    verificationMethod: test
+  - id: FR-031-02
+    description: For a design that is set to be compared, a difference in the method of the API, in the columns of a table and in a type is reported.
+    verificationMethod: test
+  - id: FR-031-03
+    description: When the ratio of the requirements that tests cover is below the threshold that was set, the exit code is 1.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-006
+  - UC-012
+---
+id: FR-032
+level: L1
+name: Analyze the impact of a change from the relations between the elements (impact)
+description: The relations between the elements are written with their types, and the impact of a change of one element is analyzed (impact).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:172
+    note: Stated in README.md:172, 588, 601 and 603 to 612 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-032-01
+    description: When impact runs with the ID of an element that has relations, the elements at the other end of the relations are shown with their kinds.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-033
+level: L1
+name: Generate documents from the design (build), and detect manual edits of them (drift)
+description: Documents and data are generated from the design (build), and manual edits of the generated documents are found (drift).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:167
+    note: Stated in README.md:167 and 171 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-033-01
+    description: When build runs, the files of the documents and of the data are generated from the design.
+    verificationMethod: test
+  - id: FR-033-02
+    description: When a generated document is changed by hand and drift runs, the change is detected.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+  - UC-011
+---
+id: FR-034
+level: L1
+name: Create a skeleton of the design from a Mermaid diagram (scaffold)
+description: A skeleton of the design is created from a Mermaid diagram (scaffold).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:37
+    note: Stated in README.md:37, 56, 89 to 93, 101 to 104 and 174 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-034-01
+    description: When scaffold runs on a diagram that has elements with the mark of what is managed, the skeleton files of the design are created.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-035
+level: L1
+name: Start a project, add an element and convert to YAML with commands (init, new, convert)
+description: Commands create the skeleton of a new project (init), create an element with an ID (new), and convert TypeScript to YAML (convert).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:166
+    note: Stated in README.md:156, 166, 173 and 175 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-035-01
+    description: When init runs, the skeleton of a new project is created.
+    verificationMethod: test
+  - id: FR-035-02
+    description: When new runs, an element whose ID was decided automatically is created.
+    verificationMethod: test
+  - id: FR-035-03
+    description: When convert runs on the content of a design that is written in TypeScript, a YAML file is created.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-036
+level: L1
+name: Let an LLM judge the design from defined viewpoints, and decide pass or fail from the records (review)
+description: An LLM judges the items of the design one by one from defined viewpoints, and the judgments are recorded (review). Whether they pass is decided from the records without calling the LLM.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:187
+    note: Stated in README.md:187, 260, 264, 295, 299, 303, 312 to 314, 318, 320, 324, 326, 330 to 333 and 335 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-036-01
+    description: When review runs, a record of the judgment of each target remains.
+    verificationMethod: test
+  - id: FR-036-02
+    description: lint reports a target whose record is missing or stale, and a target that has an unresolved finding, without calling the LLM.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-037
+level: L1
+name: Have commands that let an LLM help with requirements
+description: There are commands that let an LLM give findings on the quality of the requirements, candidates for relations, explanations of an impact, and proposals of acceptance criteria.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:183
+    note: Stated in README.md:183 to 186, 189, 196 and 242 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-037-01
+    description: Each of the four - findings on the quality of the requirements, candidates for relations, explanations of an impact, and proposals of acceptance criteria - can be output with its own command.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-038
+level: L1
+name: Validate, generate and analyze the impact of SSOT Contracts from speckeeper too
+description: The validation and the generation of SSOT Contracts, and the analysis of the impact of their changes, can be done from speckeeper too.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:41
+    note: Stated in README.md:41, 200, 204 to 207, 209 and 217 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-038-01
+    description: The commands for validation, generation, resolution and impact analysis give the same exit codes and the same JSON as the ssot-contracts commands of the same names.
+    verificationMethod: test
+  - id: FR-038-02
+    description: The same four can be called as a library from the user's own program.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-039
+level: L1
+name: Let users define their own kinds of requirements and design
+description: Users can define and add kinds of requirements and design, and write the content in TypeScript, YAML or JSON.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:38
+    note: Stated in README.md:33, 38, 110, 362, 620, 642 and 659 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-039-01
+    description: A user can add and use a kind of their own, with the fields that it has and its rules of the check.
+    verificationMethod: test
+  - id: FR-039-02
+    description: The content is read, whether it is written in TypeScript, YAML or JSON.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-040
+level: L1
+name: Search for the config in the folders above
+description: When a command runs in a folder below, the config is searched for in the folders above, and the result is the same.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:177
+    note: Stated in README.md:177 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-040-01
+    description: When a command runs in a folder below the config file, the result is the same as when it runs in the folder of the config file.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-041
+level: L1
+name: Output the relations of the design in JSON for external analysis tools (insights)
+description: The relations of the design are output in JSON that external analysis tools read (insights).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/cli-reference.md:365
+    note: Stated in docs/cli-reference.md:365, 367, 382, 383 and 388 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-041-01
+    description: When insights runs, JSON with the relations of the design is written to standard output, and the exit code is 0.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-042
+level: L1
+name: Write references to external sources in the design
+description: References to the definitions of APIs, tables, infrastructure and batches that are managed in external files can be written in the design.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:392
+    note: Stated in docs/framework_requirements_spec.md:55 and 392, and docs/design/functional-requirements.md:232 to 234 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-042-01
+    description: A form of reference is provided for each of an API, a table, infrastructure and a batch.
+    verificationMethod: test
+  - id: FR-042-02
+    description: A reference can hold the location of the file that it refers to, and the name in that file.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-006
+---
+id: FR-043
+level: L1
+name: Call the output that a model defines from the user's own program
+description: The output of text and tables that a model defines can be called from the user's own program.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:409
+    note: Stated in docs/framework_requirements_spec.md:409, 411 to 415, 420 and 428 to 430 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-043-01
+    description: When a model defines an output, and an external program calls it with a format, the text in that format is returned.
+    verificationMethod: test
+  - id: FR-043-02
+    description: When it is called twice with the same input, the same text is returned.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-015
+---
+id: FR-048
+level: L1
+name: Detect dependencies across the layers of the components that are not allowed
+description: Dependencies between components that cross the layers and are not allowed are detected.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: An instruction to require the detection of dependencies across the layers of the components that are not allowed
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-048-01
+    description: When a component depends on another component across the layers in a way that is not allowed, the check detects the dependency and reports the two components.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013

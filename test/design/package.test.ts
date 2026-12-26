@@ -56,10 +56,12 @@ beforeAll(() => {
 
 const bin = () => join(folder, 'node_modules', 'speckeeper', (JSON.parse(readFileSync(join(folder, 'node_modules', 'speckeeper', 'package.json'), 'utf8')) as { bin: { speckeeper: string } }).bin.speckeeper);
 
-// @verifies DEPLOYABILITY-010, CHECK-1018
+// @verifies DEPLOYABILITY-010, CHECK-1018, NFR-003-01
 describe('the packed package with its declared dependencies', { timeout: 120_000 }, () => {
   it('runs its bin, and loads every entry of exports', () => {
     expect(run(folder, process.execPath, bin(), '--version')).toEqual({ status: 0, output: `${manifest.version}\n` });
+    const help = run(folder, process.execPath, bin(), '--help');
+    expect([help.status, help.output]).toEqual([0, expect.stringContaining('Usage: speckeeper')]);
 
     const entries = Object.keys(manifest.exports).map((entry) => `speckeeper${entry.slice(1)}`);
     expect(entries.length).toBeGreaterThan(1);

@@ -12,14 +12,14 @@ Version: 0.1
 ## 1. Background and Purpose
 
 <!--@embedoc:ssot_text id="SPEC-102"-->
-To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents/diagrams are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
+To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
 
 Specifically:
 
 - **Requirements definition** is maintained as structured data in TypeScript, generating Markdown
-- **Logical architecture** is modeled in TypeScript, generating **Mermaid C4**
-- **Conceptual model** (main entities/relations) is modeled in TypeScript, generating **Mermaid erDiagram**
-- **Screen specifications** (screen list/transitions/forms/states) are modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
+- **Logical architecture** is maintained as structured data in TypeScript
+- **Conceptual model** (main entities/relations) is maintained as structured data in TypeScript
+- **Screen specifications** (screen list/transitions/forms/states) are maintained as structured data in TypeScript
 - **API specifications** (OpenAPI), **DB definitions** (DDL), etc. are directly managed as external SSOT, with **consistency checks** against TS models
 
 Design artifacts (API specifications, screen specifications, DB schemas, etc.) and requirements are linked by ID, establishing a state where **artifact existence and consistency** can be mechanically checked.
@@ -33,16 +33,16 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 
 <!--@embedoc:ssot_text id="SPEC-103"-->
 - Requirements definition and design core can be managed with **TypeScript** as the source of truth (Single Source of Truth)
-- **Logical architecture** can be modeled in TypeScript, generating **Mermaid C4 diagrams**
-- **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript, generating **Mermaid erDiagram**
-- **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
-- Generated Markdown/Mermaid is **always reproducible from TS**, and CI fails if manual edits are mixed in
-- **Consistency can be automatically checked** between **external SSOT** (OpenAPI, DDL, IaC, etc.) and TS models
+- **Logical architecture** can be modeled in TypeScript
+- **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript
+- **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript. speckeeper draws no diagram by itself: a project that needs one writes its template in an exporter ([Diagrams](model-guide.md#diagrams))
+- The generated documents are **always reproducible from TS**, and CI fails if manual edits are mixed in
+- **Consistency can be automatically checked** between **external SSOT** (OpenAPI and DDL) and TS models. A project adds a scanner for another format ([Custom scanners](../README.md#custom-scanners))
 - Traceability from requirements → design artifacts (HLD: API specs/logical architecture/conceptual model/screen specs, LLD: schemas, etc.) can be reliably linked by ID
 - **TBD allowance/prohibition** gates can be enforced according to phase (REQ/HLD/LLD/OPS)
 - Requirements in areas prone to omission, such as monitoring requirements (CloudWatch) and data model requirements, can be **made mandatory through types** and inspected
 - Object types for modeling targets (monitoring, conceptual model, screen specifications, security, etc.) are **extensible by designers**
-- **Existing artifact formats** (OpenAPI, DDL, Terraform, etc.) can be leveraged, coexisting with the ecosystem
+- **Existing artifact formats** (OpenAPI, DDL, etc.) can be leveraged, coexisting with the ecosystem
 <!--@embedoc:end-->
 
 <!--@embedoc:thematic_break-->
@@ -67,12 +67,12 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 
 <!--@embedoc:ssot_output file="ssot/generated/term-spec-terms.md"-->
 - **TS-SSOT**: A policy where TypeScript is the source of truth and generated artifacts are regeneratable derivatives
-- **External SSOT (External SSOT)**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+- **External SSOT (External SSOT)**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
 - **External SSOT Reference (External SSOT Reference)**: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
 - **Model (Model)**: A unit of design information defined in TypeScript. Inherits from Model base class and has schema, lint rules, renderers, etc.
 - **Design Artifact (Artifact)**: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
 - **Concretization Slot (Concretization slot)**: Items to be filled in subsequent phases (allows TBD while having a deadline phase)
-- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
+- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
 - **Drift (drift)**: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
 - **Reconciliation (Reconciliation)**: Checks to bridge gaps between design and external SSOT/implementation (design consistency, external SSOT consistency, implementation existence verification)
 - **User-defined Model (User-defined Model)**: Project-specific models defined by users inheriting from the Model base class. The standard way to use speckeeper
@@ -86,7 +86,7 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 
 <!--@embedoc:ssot_output file="ssot/generated/actor-list-human.md"-->
 - 👤 **Requirements Engineer**: PO/PM/Business representative. Defines requirements and acceptance criteria in TS models and generates documentation
-- 👤 **Design Engineer**: Architect/Development lead. Defines logical architecture and concept models in TS models and generates C4/ER diagrams
+- 👤 **Design Engineer**: Architect/Development lead. Defines logical architecture and concept models in TS models and generates documentation
 - 👤 **Implementation Engineer**: App/Infrastructure developer. Defines screen specifications and process flows, checks consistency with external SSOT
 - 👤 **Operations Engineer**: SRE/Operations staff. Manages observability requirements, Runbook and monitoring configuration consistency
 - 👤 **Reviewer**: Quality/Security staff. Performs design reviews and verifies consistency check results
@@ -152,8 +152,8 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
 │ 3a) Generated artifacts (docs/)│  │ 3b) External SSOT               │
 │   - Markdown (updated by embedoc) │  │   - OpenAPI (YAML/JSON)        │
-│   - Mermaid diagrams           │  │   - DDL / Prisma               │
-│   → Texts come from ssot/      │  │   - CloudFormation / Terraform │
+│   → Texts come from ssot/      │  │   - DDL                        │
+│                                │  │   - Others by a custom scanner │
 └────────────────────────────────┘  └────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -252,7 +252,7 @@ src/  # Application implementation code (not managed by speckeeper)
 | Category | Location | Purpose | Drift target |
 | --- | --- | --- | --- |
 | **SSOT** | `ssot/` | YAML specifications and their Contracts (source of truth) = requirement/design definitions | - |
-| **Human-readable artifacts** | `docs/` | Markdown/Mermaid (for review) | Yes |
+| **Human-readable artifacts** | `docs/` | Markdown (for review) | Yes |
 | **Machine-readable artifacts** | `specs/` | JSON/JSON Schema for consistency checking | Yes |
 | **Implementation code** | `src/` | Application implementation (not managed by speckeeper) | - |
 <!--@embedoc:end-->
@@ -484,15 +484,15 @@ scaffold takes the flowcharts out of the mermaid code blocks of a Markdown file,
 
 #### COMMON-109: scaffold turns the label of an edge into a relation type, and warns for an edge that does not fit
 
-scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
+scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type or the edge has no label. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
 
 - **COMMON-109-01**: The tests "category helpers", "normalizeLabel" and "resolveEdges" of test/scaffold/edge-vocabulary.test.ts pass. [test]
 
 #### COMMON-110: scaffold takes the level of a model from the title of its subgraph
 
-scaffold takes the level of a model, L0 to L3, from the words of the title of the innermost subgraph that holds the node (in upper or lower case). When no word of the title matches, the words of the ID of the subgraph decide, and when there is no subgraph or no word of either matches, it is L0. The ID prefix of the model is the ID of the node in the same upper and lower case.
+scaffold takes the level of a model, L0 to L3, from the words of the title of the innermost subgraph that holds the node (in upper or lower case). When no word of the title matches, the words of the ID of the subgraph decide, and when there is no subgraph or no word of either matches, it is L0. The ID prefix of the model is the ID of the node in the same upper and lower case. A model of several nodes takes the level and the ID prefix of the first of them.
 
-- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts and "the level of the nodes of a subgraph (section 3 of the specification)" of test/scaffold/mermaid-parser.test.ts pass. [test]
+- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts "the level of the nodes of a subgraph (section 3 of the specification)" of test/scaffold/mermaid-parser.test.ts, and "the complete example of the specification of scaffold" of test/docs/scaffold-spec.test.ts pass. [test]
 
 #### COMMON-111: scaffold writes the data files of the specs in the form of --format
 
@@ -520,20 +520,20 @@ The entry of the package exports the type and the schema of the priority (must, 
 
 #### MODEL-200: External SSOT Reference
 
-Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
+Can define references to external SSOT (OpenAPI, DDL, IaC, etc.). A reference names its target, and the built-in scanners read OpenAPI and DDL only
 
 - **MODEL-200-01**: Provides basic interfaces for APIRef/TableRef/IaCRef/BatchRef [test]
 - **MODEL-200-02**: Can set file path and identifier for referenced target [test]
 - **MODEL-200-03**: Can associate with related components and entities [test]
 
-| Reference | Target | Main Consistency Checks |
+| Reference | Target | What `check` compares |
 |-----------|--------|------------------------|
 | `APIRef` | OpenAPI | operationId existence, Entity consistency |
-| `TableRef` | DDL/Prisma | Table existence, column consistency |
-| `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
-| `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
+| `TableRef` | DDL, or a Prisma schema | Of a DDL, table existence and column consistency; a Prisma schema is not read |
+| `IaCRef` | CloudFormation/Terraform | Nothing: the reference names the resource, and no built-in scanner reads the template |
+| `BatchRef` | Step Functions/EventBridge | Nothing: the reference names the definition, and no built-in scanner reads it |
 
-> [External SSOT Validation](../README.md#external-ssot-validation-check)
+> [External SSOT Validation](../README.md#external-ssot-validation-check). A project can compare another format with a [custom scanner](../README.md#custom-scanners)
 
 #### MODEL-201: External SSOT Path Configuration
 
@@ -721,7 +721,7 @@ Detect if artifacts (docs/, specs/) have been manually edited
 
 #### CHECK-600: External SSOT Consistency Check
 
-Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, IaC, etc.)
+Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, and any format that a project adds a scanner for)
 
 - **CHECK-600-01**: Existence check (referenced items exist in external artifacts) [test]
 - **CHECK-600-02**: Type check (expected type/class/category matches) [test]

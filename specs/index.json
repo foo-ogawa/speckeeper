@@ -473,6 +473,10 @@
       "model": "constraint"
     },
     {
+      "id": "CR-004",
+      "model": "constraint"
+    },
+    {
       "id": "DEPLOYABILITY-010",
       "model": "design-item"
     },
@@ -749,6 +753,66 @@
       "model": "functional-requirement"
     },
     {
+      "id": "FR-030",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-031",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-032",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-033",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-034",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-035",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-036",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-037",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-038",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-039",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-040",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-041",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-042",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-043",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-048",
+      "model": "functional-requirement"
+    },
+    {
       "id": "FRAG-1",
       "model": "design-item"
     },
@@ -902,6 +966,22 @@
     },
     {
       "id": "NFR-002",
+      "model": "nonfunctional-requirement"
+    },
+    {
+      "id": "NFR-003",
+      "model": "nonfunctional-requirement"
+    },
+    {
+      "id": "NFR-004",
+      "model": "nonfunctional-requirement"
+    },
+    {
+      "id": "NFR-005",
+      "model": "nonfunctional-requirement"
+    },
+    {
+      "id": "NFR-006",
       "model": "nonfunctional-requirement"
     },
     {

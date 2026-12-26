@@ -36,7 +36,7 @@ function createMockConfig(models: ReturnType<typeof createMockModel>[], specData
   };
 }
 
-// @verifies IMPACT-700-01, IMPACT-700-02, IMPACT-700-03, IMPACT-700-04, IMPACT-701-03
+// @verifies IMPACT-700-01, IMPACT-700-02, IMPACT-700-03, IMPACT-700-04, IMPACT-701-03, FR-032-01
 describe('IMPACT-700: impactCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let errorSpy: ReturnType<typeof vi.spyOn>;

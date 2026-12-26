@@ -131,7 +131,7 @@ id: CONT-004
 level: L2
 name: Generators
 type: container
-description: Markdown, Mermaid, JSON Schema generation engine
+description: Runs the exporters of the models, which write Markdown, JSON or Mermaid text
 technology:
   name: TypeScript
 boundaryId: BND-002

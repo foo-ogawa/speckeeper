@@ -270,7 +270,7 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper init` | Initialize a new speckeeper project with starter templates |
 | `speckeeper build` | Generate human-readable (docs/) and machine-readable (specs/) artifacts from TS models |
 | `speckeeper lint` | Validate TS model consistency and integrity |
-| `speckeeper check [type]` | Check consistency with external SSOT (OpenAPI/DDL/IaC) |
+| `speckeeper check [type]` | Check consistency with external SSOT (OpenAPI, DDL, annotations and custom scanners) |
 | `speckeeper drift` | Detect differences between generated docs/specs/ and committed files |
 | `speckeeper impact <id>` | Analyze the change impact scope of a specified ID, place in the code or test |
 | `speckeeper insights` | Export spec relation edges as ExternalInsight JSON |
@@ -1713,6 +1713,57 @@ export default defineConfig({
 ```
 <!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="README-523"-->
+In the same way, a project can compare its design with a format that no built-in scanner reads. This example ([its files](https://github.com/foo-ogawa/speckeeper/tree/main/test/docs/readme/cloudformation)) compares the design with the logical IDs of the resources of a CloudFormation template. The model names the logical ID of a spec with `lookupKeys`, by the `type` of the source:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/cloudformation/design/resource.ts" region="lookup-keys"-->
+```typescript
+// design/resource.ts, in class ResourceModel extends Model<typeof ResourceSchema>
+protected lookupKeys: LookupKeyConfig<Resource> = {
+  cloudformation: (spec) => spec.logicalId,
+};
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-524"-->
+The scanner reads the template with the package `yaml`, which the project adds to its dependencies. The short forms of the functions (`!Ref`, `!Sub`, `!GetAtt`) are read:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/cloudformation/speckeeper.config.ts" region="config"-->
+```typescript
+// speckeeper.config.ts
+import { parse } from 'yaml';
+import { defineConfig, mergeSpecs } from 'speckeeper';
+import type { SourceScanner } from 'speckeeper';
+import resources from './design/resource';
+
+// Finds the logical IDs of the resources of a template. The short forms (!Ref, !Sub, !GetAtt) are read as their plain values
+const cloudFormationScanner: SourceScanner = {
+  findSpecIds(content, logicalIds, filePath) {
+    const template = parse(String(content), { logLevel: 'error' }) as { Resources?: Record<string, unknown> };
+    return logicalIds
+      .filter((id) => Object.hasOwn(template.Resources ?? {}, id))
+      .map((specId) => ({ specId, location: `${filePath}:${specId}` }));
+  },
+};
+
+const design = mergeSpecs(resources);
+
+export default defineConfig({
+  models: design.models,
+  specs: design.specs,
+  sources: [
+    { type: 'cloudformation', paths: ['infra/**/*.yaml'], relation: 'implements', scanner: cloudFormationScanner },
+  ],
+});
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-525"-->
+A spec whose resource is not in the template, or is there under another name, is a warning (`Spec ID "INFRA-002" not found`), and `check --strict` fails. Only the names are compared, not the types and the properties of the resources.
+<!--@embedoc:end-->
+
 <!--@embedoc:ssot_text id="README-521"-->
 The output of `check` for the sources of [Source configuration](#source-configuration) (an entity, a requirement and a use case that no source names):
 <!--@embedoc:end-->
@@ -1914,9 +1965,9 @@ export class RunbookModel extends Model<typeof RunbookSchema> {
 | `externalRefSourceSchema` | Where an external SSOT target lives. |
 | `externalRefSchema` | Fields every external SSOT reference shares. |
 | `apiRefSchema` | Reference to an OpenAPI operation |
-| `tableRefSchema` | Reference to a table in a DDL or Prisma schema |
-| `iacRefSchema` | Reference to a resource in a CloudFormation or Terraform template |
-| `batchRefSchema` | Reference to a batch definition (Step Functions, EventBridge, ...) |
+| `tableRefSchema` | Reference to a table in a DDL or Prisma schema; the built-in scanners read the DDL only |
+| `iacRefSchema` | Reference to a resource in a CloudFormation or Terraform template; no built-in scanner reads the template |
+| `batchRefSchema` | Reference to a batch definition (Step Functions, EventBridge, ...); no built-in scanner reads the definition |
 | `requireField` | Require a string field to be non-empty. |
 | `arrayMinLength` | Require an array field to have at least `min` elements. |
 | `idFormat` | Require the `id` field to match a prefix-based format. |

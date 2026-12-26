@@ -1023,7 +1023,7 @@ describe('REVIEW-1213 review rules', () => {
   });
 });
 
-// @verifies REVIEW-1208-01, REVIEW-1208-02, REVIEW-1208-03, REVIEW-1208-04, REVIEW-1208-05
+// @verifies REVIEW-1208-01, REVIEW-1208-02, REVIEW-1208-03, REVIEW-1208-04, REVIEW-1208-05, FR-036-01
 describe('REVIEW-1208 judgment record store', () => {
   const finding = (code: string, extra: Partial<RecordedFinding> = {}): RecordedFinding => ({
     fingerprint: findingFingerprint('c', 't', { code, severity: 'warning', message: 'm', subject: 'REQ-001' }),
@@ -1131,7 +1131,7 @@ describe('REVIEW-1208 judgment record store', () => {
 // Gate
 // ============================================================================
 
-// @verifies REVIEW-1209-01, REVIEW-1209-02, REVIEW-1209-03, REVIEW-1209-04, RELIABILITY-016-01
+// @verifies REVIEW-1209-01, REVIEW-1209-02, REVIEW-1209-03, REVIEW-1209-04, RELIABILITY-016-01, FR-036-02
 describe('RELIABILITY-016, REVIEW-1209 review gate in lint', () => {
   async function gate(review: ReviewConfigInput = {}, env: Record<string, string> = {}) {
     const saved = { ...process.env };

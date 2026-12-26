@@ -44,19 +44,19 @@ export const apiRefSchema = externalRefSchema.extend({
   sourceType: z.literal('openapi').default('openapi'),
 });
 
-/** Reference to a table in a DDL or Prisma schema */
+/** Reference to a table in a DDL or Prisma schema; the built-in scanners read the DDL only */
 // @implements MODEL-200
 export const tableRefSchema = externalRefSchema.extend({
   sourceType: z.literal('ddl').default('ddl'),
 });
 
-/** Reference to a resource in a CloudFormation or Terraform template */
+/** Reference to a resource in a CloudFormation or Terraform template; no built-in scanner reads the template */
 // @implements MODEL-200
 export const iacRefSchema = externalRefSchema.extend({
   sourceType: z.literal('iac').default('iac'),
 });
 
-/** Reference to a batch definition (Step Functions, EventBridge, ...) */
+/** Reference to a batch definition (Step Functions, EventBridge, ...); no built-in scanner reads the definition */
 // @implements MODEL-200
 export const batchRefSchema = externalRefSchema.extend({
   sourceType: z.literal('batch').default('batch'),

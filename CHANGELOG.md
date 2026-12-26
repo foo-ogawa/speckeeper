@@ -121,13 +121,15 @@ All projects:
   - An ID in an argument, a subtest name or a data set name does not count, as before (`test_login[FR-001]`, `TestLogin/FR-001`, `testLogin with data set "FR-001"`).
   - When a test with an ID in its title failed or was skipped, an ID that passed in the previous version can become `failed`.
 - `docs/scaffold-mermaid-spec.md` described checker functions that do not exist. It now describes writing `sources` in the config. The options of `scaffold` (`-F`, `--format`), the level constraints of each relation type, and an example that did not fit these constraints are corrected too.
+- The documents and the help no longer promise features that never had an implementation: the generation of diagrams (C4, ER and state diagrams), the comparison with CloudFormation, Terraform, Prisma, Step Functions and EventBridge, and a check of layer violations. The behavior does not change.
+- The repository and the package now have the file `LICENSE` (MIT, as `package.json` and the README already said).
 - Outdated descriptions in `docs/` now match the current behavior. The example of `model-guide.md` uses `deepValidation` instead of the deprecated `externalChecker`, and the diagram of the overall flow and the links of `framework_requirements_spec.md` and the places of the models in `model_entity_catalog.md` are corrected.
 
 ## 0.21.1
 
-- `speckeeper ssot compile-behaviors` is removed. Go to the folder that you gave with `--root`, and pass the other arguments to `npx ssot-contracts compile-behaviors`.
+- Removed `speckeeper ssot compile-behaviors`. Move to the folder that you passed as `--root` and run `npx ssot-contracts compile-behaviors` with the other arguments.
 
 ## 0.21.0
 
 - `speckeeper ssot compile-behaviors` can generate the check code for JavaScript, Go, Rust, Python and PHP.
-- `verifyTests` can match annotations in Go, Rust, Python and PHP, and read the test results of each requirement from JUnit XML.
+- `verifyTests` matches annotations in Go, Rust, Python and PHP tests and reads the test results of each requirement from JUnit XML.

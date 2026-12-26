@@ -84,7 +84,7 @@ function locationOfCommon100(): string {
   return `${file}[${index}]`;
 }
 
-// @verifies SSOT-1300-01
+// @verifies SSOT-1300-01, FR-038-01
 describe('SSOT-1300, SSOT-1300-01 speckeeper ssot resolve gives what ssot-contracts resolve gives', { timeout: 120_000 }, () => {
   it('SSOT-1300-01 resolve --contract prints the resolved Contract', () => same(['resolve', '--contract', 'speckeeper.functional-requirement@1.0.0'], 0));
   it('SSOT-1300-01 resolve --instance prints the composed documents of the Instance file', () => same(['resolve', '--instance', 'ssot/instances/relation.yaml'], 0));
@@ -95,7 +95,7 @@ describe('SSOT-1300, SSOT-1300-01 speckeeper ssot resolve gives what ssot-contra
   });
 });
 
-// @verifies SSOT-1300-01
+// @verifies SSOT-1300-01, FR-038-01
 describe('SSOT-1300-01 speckeeper ssot validate gives what ssot-contracts validate gives', { timeout: 300_000 }, () => {
   it('SSOT-1300-01 validate reports the design of this repository', () => same(['validate'], 0));
   it('SSOT-1300-01 validate --strict fails the run for the violations of severity warning (exit 1)', () => same(['validate', '--strict'], 1));
@@ -135,7 +135,7 @@ describe('SSOT-1300-01 the choice of the Behaviors generated in advance, and the
   });
 });
 
-// @verifies SSOT-1300-01
+// @verifies SSOT-1300-01, FR-038-01
 describe('SSOT-1300-01 speckeeper ssot generate gives what ssot-contracts generate gives', { timeout: 120_000 }, () => {
   it('SSOT-1300-01 generate writes the same files', async () => {
     // The roots are given without symbolic links (the temporary directory of macOS is reached through one): ssot-contracts judges
@@ -162,7 +162,7 @@ describe('SSOT-1300-01 speckeeper ssot generate gives what ssot-contracts genera
   it('SSOT-1300-01 generate --renderer --check runs one Renderer Contract', () => same(['generate', '--renderer', 'actor-list-human', '--check'], 0));
 });
 
-// @verifies SSOT-1300-01
+// @verifies SSOT-1300-01, FR-038-01
 describe('SSOT-1300-01 speckeeper ssot impact gives what ssot-contracts impact gives', { timeout: 120_000 }, () => {
   it('SSOT-1300-01 impact --target lists the affected Instances', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-100'], 0));
   it('SSOT-1300-01 impact --relation follows the given Relation', async () => {
@@ -180,7 +180,7 @@ describe('SSOT-1300-01 speckeeper ssot impact gives what ssot-contracts impact g
   });
 });
 
-// @verifies SSOT-1300-02
+// @verifies SSOT-1300-02, FR-038-02
 describe('SSOT-1300-02 speckeeper/ssot is the library of the engine', () => {
   const exported = [
     'checkValue',

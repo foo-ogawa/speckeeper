@@ -22,7 +22,7 @@ level: L3
 name: Human-readable artifacts
 category: human-readable
 location: docs/
-purpose: Markdown/Mermaid (for review)
+purpose: Markdown (for review)
 driftTarget: true
 generatedFrom: ART-001
 implementsTargets: []
