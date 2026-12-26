@@ -62,7 +62,8 @@
 - `verifyTests`・`parseTestResults` は、JUnit XML の試験の題名に書いた ID（`FR-001 stores the order`、`adds the order [FR-001]`）も読みます。前の版は、関数名の形（`test_fr_001`）の ID だけを読み、題名の ID を `notFound` にしていました。
   - 引数・副試験名・データセット名の中の ID は、前の版と同じく数えません（`test_login[FR-001]`、`TestLogin/FR-001`、`testLogin with data set "FR-001"`）。
   - 題名に ID を書いた試験が失敗か skip だと、前の版で合格だった ID が `failed` に替わる事があります。
-- `docs/scaffold-mermaid-spec.md` の、存在しない checker の関数を使う説明を、設定の `sources` に書く説明に直しました。
+- `docs/scaffold-mermaid-spec.md` の、存在しない checker の関数を使う説明を、設定の `sources` に書く説明に直しました。`scaffold` の option（`-F`・`--format`）、関係の種別ごとの水準の制約、その制約に合わない例も直しました。
+- `docs/` の古い説明を、今の動きに合わせました。`model-guide.md` の例を、非推奨の `externalChecker` から `deepValidation` に替え、`framework_requirements_spec.md` の全体の流れの図とリンク、`model_entity_catalog.md` のモデルの置き場を直しました。
 
 ## 0.21.1
 

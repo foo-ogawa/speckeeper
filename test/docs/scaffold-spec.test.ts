@@ -7,11 +7,15 @@
  *    bindings that it tells? Source: the text of the document below the example (the explanation SCAFFOLD-120). Method: the built CLI scaffolds the
  *    file of the examples into a temporary folder; the list is read from the text itself. Criterion: the same files, the same level of each node,
  *    and in each model exactly the bindings of the text.
+ *  - Question: do the relations of the complete example satisfy the level constraints that the document tells of the labels (§6.2)? Source: the
+ *    table of the labels, and `speckeeper lint`. Method: the scaffolded project, with one spec for each managed node, the relations of its edges
+ *    and a model of its level, is linted by the built CLI. Criterion: no issue; with one edge against the constraint
+ *    (`CDM refines LDM`, L0 to L2) lint fails and names it.
  *  - Question: does scaffold read the lines of each other example as the document says? Source: the text around each example. Method: the lines of
  *    the region alone as a flowchart, through the parser of scaffold. Criterion: the labels, the subgraphs, the levels and the classes of the nodes.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createMarkdownHelper } from 'embedoc';
@@ -24,7 +28,9 @@ import type { ParsedFlowchart } from '../../src/scaffold/types.ts';
 const repoRoot = join(import.meta.dirname, '..', '..');
 const examples = join(repoRoot, 'test/docs/readme/scaffold/examples.md');
 const output = mkdtempSync(join(tmpdir(), 'speckeeper-scaffold-spec-'));
-afterAll(() => rmSync(output, { recursive: true, force: true }));
+const project = mkdtempSync(join(tmpdir(), 'speckeeper-scaffold-lint-'));
+afterAll(() => [output, project].forEach((folder) => rmSync(folder, { recursive: true, force: true })));
+const cli = join(repoRoot, 'dist/speckeeper.bundle.mjs');
 
 const context = (params: Record<string, string>) => ({ params, filePath: 'docs/scaffold-mermaid-spec.md', markdown: createMarkdownHelper() });
 
@@ -45,7 +51,7 @@ describe('the complete example of the specification of scaffold', () => {
     const filesOf = (lines: string[]) => lines.flatMap((line) => [...line.matchAll(/`([a-z-]+\.ts)`/g)].map(([, file]) => file!));
     const flowchart = parseMarkdownFlowchart(readFileSync(examples, 'utf-8'))!;
 
-    const { status, stderr } = spawnSync('node', [join(repoRoot, 'dist/speckeeper.bundle.mjs'), 'scaffold', '--source', examples, '--output', output], { encoding: 'utf8' });
+    const { status, stderr } = spawnSync('node', [cli, 'scaffold', '--source', examples, '--output', output], { encoding: 'utf8' });
 
     expect(status, stderr).toBe(0);
     expect(readdirSync(join(output, '_models')).sort()).toEqual(filesOf(models!).sort());
@@ -61,12 +67,65 @@ describe('the complete example of the specification of scaffold', () => {
   });
 });
 
+/** Lints a project with a spec and a model for each managed node of the flowchart, at its level, that has the edges between the managed nodes as relations */
+function lint({ nodes, edges }: ParsedFlowchart): { status: number | null; output: string } {
+  const managed = [...nodes.values()].filter(({ classes }) => classes.includes('speckeeper'));
+  const ids = new Set(managed.map(({ id }) => id));
+  const specs = managed.map(({ id, subgraph }) => {
+    const relations = edges.filter((edge) => edge.sourceId === id && ids.has(edge.targetId)).map((edge) => ({ type: edge.rawLabel, target: `${edge.targetId}-001` }));
+    return `defineSpecs([model('${id}', '${inferLevelFromSubgraph(subgraph)}'), [{ id: '${id}-001', relations: ${JSON.stringify(relations)} }]])`;
+  });
+  mkdirSync(join(project, 'node_modules', 'speckeeper'), { recursive: true });
+  for (const name of ['package.json', 'dist']) {
+    const link = join(project, 'node_modules', 'speckeeper', name);
+    rmSync(link, { force: true });
+    symlinkSync(join(repoRoot, name), link);
+  }
+  rmSync(join(project, 'node_modules', 'zod'), { force: true });
+  symlinkSync(join(repoRoot, 'node_modules', 'zod'), join(project, 'node_modules', 'zod'));
+  writeFileSync(join(project, 'package.json'), '{ "type": "module" }\n');
+  writeFileSync(
+    join(project, 'speckeeper.config.ts'),
+    `import { z } from 'zod';
+import { defineConfig, defineSpecs, mergeSpecs, Model, RelationSchema, type ModelLevel } from 'speckeeper';
+const schema = z.object({ id: z.string(), relations: z.array(RelationSchema) });
+const model = (node: string, level: ModelLevel) =>
+  new (class extends Model<typeof schema> { id = node.toLowerCase(); name = node; idPrefix = node; schema = schema; modelLevel = level; })();
+const design = mergeSpecs(${specs.join(', ')});
+export default defineConfig({ models: design.models, specs: design.specs });
+`,
+  );
+  const { status, stdout, stderr } = spawnSync('node', [cli, 'lint'], { cwd: project, encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } });
+  return { status, output: stdout + stderr };
+}
+
+// @verifies DOCS-7-01, IMPACT-701
+describe('the relations of the complete example of the specification of scaffold', () => {
+  const flowchart = parseMarkdownFlowchart(readFileSync(examples, 'utf-8'))!;
+
+  it('satisfy the level constraints of lint', () => {
+    const { status, output: result } = lint(flowchart);
+
+    expect(result).toContain('No issues found');
+    expect(status).toBe(0);
+  });
+
+  it('fail lint with a relation from the more abstract level', () => {
+    const edges = flowchart.edges.map((edge) => (edge.sourceId === 'CDM' && edge.targetId === 'LDM' ? { ...edge, rawLabel: 'refines' } : edge));
+
+    const { status, output: result } = lint({ ...flowchart, edges });
+
+    expect(result).toContain('"CDM-001" to "LDM-001"');
+    expect(status).toBe(1);
+  });
+});
+
 // @verifies DOCS-7-01, COMMON-108, COMMON-110
 describe('the examples of the lines of a flowchart in the specification of scaffold', () => {
   it('takes the first label of a node that an edge declares', async () => {
     const { nodes } = await flowchartOf('node-declaration');
 
-    expect([...nodes.values()].map(({ id, label }) => [id, label])).toEqual([['SR', undefined], ['FR', 'Functional Requirement'], ['AT', 'Acceptance Test']]);
+    expect([...nodes.values()].map(({ id, label }) => [id, label])).toEqual([['AT', undefined], ['FR', 'Functional Requirement'], ['SR', 'System Requirement']]);
   });
 
   it('gives the nodes of each subgraph its level', async () => {

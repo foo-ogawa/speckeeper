@@ -54,8 +54,8 @@ Nodes may first appear within edge definitions. When the same ID appears multipl
 
 <!--@embedoc:test_example file="test/docs/readme/scaffold/examples.md" region="node-declaration" fence="none"-->
 ```
-SR -->|refines| FR[Functional Requirement]   %% FR label defined here
-FR -->|includes| AT[Acceptance Test]          %% FR already defined, label ignored
+AT -->|refines| FR[Functional Requirement]   %% FR label defined here
+FR -->|satisfies| SR[System Requirement]     %% FR already defined, label ignored
 ```
 <!--@embedoc:end-->
 
@@ -230,12 +230,12 @@ Edges **between non-managed nodes only** may use any free-form label text.
 
 | Label | Arrow | Description |
 |-------|-------|-------------|
-| `refines` | `-->` | Refines higher-level into lower-level. Lint checks reference existence + level constraint (source.level > target.level) |
-| `relatedTo` | `<-->` | Bidirectional association. Lint checks bidirectional reference existence |
+| `refines` | `-->` | The lower-level source refines the higher-level target. Lint checks target existence + level constraint (source.level > target.level, target L0 or L1) |
+| `relatedTo` | `<-->` | Bidirectional association. Lint checks target existence |
 | `uses` | `-->` | Reference / dependency. Lint checks target existence |
-| `dependsOn` | `-->` | Dependency. Lint checks target existence |
-| `satisfies` | `-->` | Satisfies a requirement. Lint checks target existence |
-| `includes` | `-->` | Parent contains child. Lint checks target existence |
+| `dependsOn` | `-->` | Dependency. Lint checks target existence + level constraint (source.level >= target.level) |
+| `satisfies` | `-->` | Satisfies a requirement. Lint checks target existence + level constraint (source.level >= target.level, target L0 or L1) |
+| `includes` | `-->` | Parent contains child. Lint checks target existence + level constraint (source.level = target.level) |
 | `traces` | `-->` | Derives target from source. Lint checks target existence |
 
 **Category B: Check (speckeeper → external)**
@@ -364,16 +364,16 @@ flowchart TB
 
   TERM <-->|relatedTo| SR
   TERM <-->|relatedTo| CDM
-  SR -->|refines| FR
-  SR -->|refines| NFR
-  FR -->|refines| UC
+  FR -->|satisfies| SR
+  NFR -->|satisfies| SR
+  FR -->|satisfies| UC
   FR <-->|relatedTo| CDM
   UC -->|uses| CDM
 
-  CDM -->|refines| LDM
-  FR -->|includes| AT
-  UC -->|includes| AT
-  NFR -->|includes| AT
+  CDM -->|traces| LDM
+  AT -->|refines| FR
+  AT -->|refines| UC
+  AT -->|refines| NFR
 
   UC -->|implements| API[API Spec]
   LDM -->|implements| DDL[DDL]
@@ -424,13 +424,14 @@ From this diagram, scaffold generates the following:
 
 <!--@embedoc:ssot_text id="SCAFFOLD-121"-->
 ```
-speckeeper scaffold --source <path> [--output <dir>] [--force] [--dry-run]
+speckeeper scaffold --source <path> [--output <dir>] [--force] [--dry-run] [--format <ts|yaml>]
 ```
 
 | Option | Required | Default | Description |
 |--------|----------|---------|-------------|
 | `--source`, `-s` | Required | - | Path to the Markdown file containing a mermaid flowchart |
 | `--output`, `-o` | Optional | `design/` | Output directory |
-| `--force`, `-f` | Optional | false | Overwrite existing files |
+| `--force`, `-F` | Optional | false | Overwrite existing files |
 | `--dry-run` | Optional | false | Print generated content to stdout without writing files |
+| `--format` | Optional | `ts` | Format of the spec data files: `ts`, or `yaml`, which writes `<class>.yaml` and an `index.ts` that loads them. The model files are TypeScript in both |
 <!--@embedoc:end-->

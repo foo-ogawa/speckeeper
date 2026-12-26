@@ -4,8 +4,8 @@
 
 # #region node-declaration
 ```
-SR -->|refines| FR[Functional Requirement]   %% FR label defined here
-FR -->|includes| AT[Acceptance Test]          %% FR already defined, label ignored
+AT -->|refines| FR[Functional Requirement]   %% FR label defined here
+FR -->|satisfies| SR[System Requirement]     %% FR already defined, label ignored
 ```
 # #endregion
 
@@ -78,16 +78,16 @@ flowchart TB
 
   TERM <-->|relatedTo| SR
   TERM <-->|relatedTo| CDM
-  SR -->|refines| FR
-  SR -->|refines| NFR
-  FR -->|refines| UC
+  FR -->|satisfies| SR
+  NFR -->|satisfies| SR
+  FR -->|satisfies| UC
   FR <-->|relatedTo| CDM
   UC -->|uses| CDM
 
-  CDM -->|refines| LDM
-  FR -->|includes| AT
-  UC -->|includes| AT
-  NFR -->|includes| AT
+  CDM -->|traces| LDM
+  AT -->|refines| FR
+  AT -->|refines| UC
+  AT -->|refines| NFR
 
   UC -->|implements| API[API Spec]
   LDM -->|implements| DDL[DDL]

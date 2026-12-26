@@ -139,7 +139,7 @@ text: |-
   | `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
   | `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
 
-  > [External SSOT Reference Details](model-guide.md#10-external-ssot-reference)
+  > [External SSOT Validation](../README.md#external-ssot-validation-check)
 describesTargets:
   - MODEL-200
 ---
@@ -1737,12 +1737,12 @@ text: |-
 
   | Label | Arrow | Description |
   |-------|-------|-------------|
-  | `refines` | `-->` | Refines higher-level into lower-level. Lint checks reference existence + level constraint (source.level > target.level) |
-  | `relatedTo` | `<-->` | Bidirectional association. Lint checks bidirectional reference existence |
+  | `refines` | `-->` | The lower-level source refines the higher-level target. Lint checks target existence + level constraint (source.level > target.level, target L0 or L1) |
+  | `relatedTo` | `<-->` | Bidirectional association. Lint checks target existence |
   | `uses` | `-->` | Reference / dependency. Lint checks target existence |
-  | `dependsOn` | `-->` | Dependency. Lint checks target existence |
-  | `satisfies` | `-->` | Satisfies a requirement. Lint checks target existence |
-  | `includes` | `-->` | Parent contains child. Lint checks target existence |
+  | `dependsOn` | `-->` | Dependency. Lint checks target existence + level constraint (source.level >= target.level) |
+  | `satisfies` | `-->` | Satisfies a requirement. Lint checks target existence + level constraint (source.level >= target.level, target L0 or L1) |
+  | `includes` | `-->` | Parent contains child. Lint checks target existence + level constraint (source.level = target.level) |
   | `traces` | `-->` | Derives target from source. Lint checks target existence |
 
   **Category B: Check (speckeeper → external)**
@@ -1861,15 +1861,16 @@ id: SCAFFOLD-121
 title: The options of scaffold
 text: |-
   ```
-  speckeeper scaffold --source <path> [--output <dir>] [--force] [--dry-run]
+  speckeeper scaffold --source <path> [--output <dir>] [--force] [--dry-run] [--format <ts|yaml>]
   ```
 
   | Option | Required | Default | Description |
   |--------|----------|---------|-------------|
   | `--source`, `-s` | Required | - | Path to the Markdown file containing a mermaid flowchart |
   | `--output`, `-o` | Optional | `design/` | Output directory |
-  | `--force`, `-f` | Optional | false | Overwrite existing files |
+  | `--force`, `-F` | Optional | false | Overwrite existing files |
   | `--dry-run` | Optional | false | Print generated content to stdout without writing files |
+  | `--format` | Optional | `ts` | Format of the spec data files: `ts`, or `yaml`, which writes `<class>.yaml` and an `index.ts` that loads them. The model files are TypeScript in both |
 describesTargets:
   - UC-001
 ---
@@ -1937,47 +1938,57 @@ title: The overall pipeline of the expected workflow
 text: |-
   ```
   ┌─────────────────────────────────────────────────────────────────┐
-  │ 1) SSOT (design/ YAML spec data + TypeScript models)             │
-  │    - requirements.yaml  : Requirements (requests/acceptance criteria/TBD slots) │
-  │    - architecture.yaml  : Logical architecture (component/boundary/layer) │
-  │    - concept-model.yaml : Conceptual model (entity/relation + rules) │
-  │    - usecases.yaml      : Use cases/actors                       │
-  │    - glossary.yaml      : Glossary/abbreviations                 │
-  │    - artifacts.yaml     : Artifacts/directory structure          │
-  │    - cli-commands.yaml  : CLI command specifications             │
-  │    - test-refs.yaml     : Test definitions/requirement linkage   │
-  │    - index.ts           : Model and spec registration            │
-  │    - _models/           : Model definitions (schema/Lint/output) │
+  │ 1) SSOT (ssot/: YAML Instances and their Contracts)             │
+  │    ssot/instances/ (one file per model)                         │
+  │    - *-requirement, constraint  : Requirements                  │
+  │    - design-item                : Design items                  │
+  │    - usecase, actor             : Use cases/actors              │
+  │    - container, boundary, layer,                                │
+  │      actor-component, relation,                                 │
+  │      external-system            : Logical architecture          │
+  │    - entity                     : Conceptual model              │
+  │    - term                       : Glossary/abbreviations        │
+  │    - artifact, directory-entry  : Artifacts/directory structure │
+  │    - cli-command                : CLI command specifications    │
+  │    - test-ref                   : Test definitions/linkage      │
+  │    - explanation                : Texts of the documents        │
+  │    ssot/contracts/, ssot/standard/ : Schemas, relations, checks │
+  │    ssot/renderers/   : Templates of the generated documents     │
+  │    ssot.config.yaml  : Bindings and the list of the outputs     │
   └─────────────────────────────────────────────────────────────────┘
                                 ↓ npm run ci
   ┌─────────────────────────────────────────────────────────────────┐
-  │ 2) CI Pipeline (3 phases)                                        │
+  │ 2) CI Pipeline (3 phases)                                       │
   ├─────────────────────────────────────────────────────────────────┤
-  │ Phase 1: ci:validate (Validation)                                │
-  │   ① tsc --noEmit        : Type checking                          │
-  │   ② eslint src/         : Source code quality                    │
-  │   ③ eslint design/      : Design file quality                    │
-  │   ④ tsup                : Build (dist/ generation)               │
-  │   ⑤ speckeeper lint        : Model consistency (references/ID/phase gates) │
-  │   ⑥ vitest run          : Unit tests                             │
+  │ Phase 1: ci:validate (Validation)                               │
+  │   ① tsc --noEmit            : Type checking                     │
+  │   ② eslint                  : Source code quality               │
+  │   ③ tsup                    : Build (dist/ generation)          │
+  │   ④ esbuild.bundle.mjs      : Bundle of the CLI                 │
+  │   ⑤ ssot-contracts validate : Design consistency and coverage   │
+  │      - TestRef → acceptance criteria (testCasePatterns)         │
+  │      - Container → design items (implementsDesignItems)         │
+  │   ⑥ vitest run              : Tests                             │
   ├─────────────────────────────────────────────────────────────────┤
-  │ Phase 2: ci:generate (Generation)                                │
-  │   ⑦ embedoc build       : docs/ marker update                    │
+  │ Phase 2: ci:generate (Generation)                               │
+  │   ⑦ compile-contracts.mjs   : Code compiled from the Contracts  │
+  │   ⑧ ssot-contracts generate : docs/design/, ssot/generated/,    │
+  │                               docs/directory-entries.md, specs/ │
+  │   ⑨ embedoc build           : Marker sections of README.md,     │
+  │                               docs/ and ssot/README.md          │
   ├─────────────────────────────────────────────────────────────────┤
-  │ Phase 3: ci:verify (Reconciliation)                              │
-  │   ⑧ speckeeper check            : External SSOT consistency      │
-  │   ⑨ speckeeper check --coverage : Coverage verification          │
-  │      - TestRef → Requirement (acceptanceCriteria)                │
-  │      - Requirement → UseCase (satisfies)                         │
-  │      - Component → Requirement (implements)                      │
-  │      - Entity → Artifact (traces)                                │
+  │ Phase 3: ci:verify (Reconciliation)                             │
+  │   ⑩ ssot-contracts generate --check,                            │
+  │      compile-contracts.mjs --check : No drift from the SSOT     │
+  │   ⑪ git diff --exit-code    : README.md, docs/, ssot/, specs/   │
+  │                               are committed as generated        │
   └─────────────────────────────────────────────────────────────────┘
              ↓ Reference                        ↓ Consistency check
   ┌────────────────────────────────┐  ┌────────────────────────────────┐
   │ 3a) Generated artifacts (docs/)│  │ 3b) External SSOT               │
   │   - Markdown (updated by embedoc) │  │   - OpenAPI (YAML/JSON)        │
   │   - Mermaid diagrams           │  │   - DDL / Prisma               │
-  │   → Manual edits outside markers │  │   - CloudFormation / Terraform │
+  │   → Texts come from ssot/      │  │   - CloudFormation / Terraform │
   └────────────────────────────────┘  └────────────────────────────────┘
                                 ↓
   ┌─────────────────────────────────────────────────────────────────┐
@@ -2104,7 +2115,7 @@ describesTargets:
 id: GUIDE-104
 title: Where the examples of the model definitions come from
 text: |-
-  Below are examples of models of the example project that the tests of speckeeper run against (`test/fixtures/project`).
+  Below are examples of models of the example projects that the tests of speckeeper run (`test/docs/readme/validation` and `test/fixtures/project`).
 describesTargets:
   - TERM-015
 ---
@@ -2145,9 +2156,9 @@ describesTargets:
   - FR-002
 ---
 id: GUIDE-109
-title: The example of a model with a checker and a coverage checker
+title: The example of a coverage checker
 text: |-
-  An example implementing both an external SSOT checker and a coverage checker:
+  An example of a coverage checker. The existence of the tests is checked by a source of the type `annotation` (see [Source configuration](../README.md#source-configuration)):
 describesTargets:
   - TERM-015
 ---
@@ -2181,7 +2192,7 @@ describesTargets:
 id: CATALOG-103
 title: The registered models
 text: |-
-  Models defined in `design/_models/` and registered in speckeeper:
+  Models defined as Contracts in `ssot/contracts/` and `ssot/standard/`:
 describesTargets:
   - SSOT-1301
   - TERM-004
@@ -2233,7 +2244,7 @@ text: |-
   | `ssot/behaviors/` | `validate` と `generate` が読み込む事前生成済みの Behavior | `npm run ssot:generate`（`scripts/compile-contracts.mjs`）で生成 |
   | `ssot/renderers/` | Renderer Contracts and Handlebars templates (the layout of every generated Markdown document) | hand |
   | `ssot/models/model-summary.yaml`, `model-catalog.yaml` | The list of models that `docs/model_entity_catalog.md` shows (checked against the Contracts by `test/ssot/ssot-contracts.test.ts`) | hand |
-  | `ssot/models/design.yaml` | The Instance of the whole design: it holds only `coverageThreshold`; its Contract takes every Instance of each model through a Relation with `all: true` | hand |
+  | `ssot/models/design.yaml` | The Instance of the whole design: it holds `coverageThreshold` and `areas` (the areas of the IDs of the design items: their order, their groups and the titles of their sections); its Contract takes every Instance of each model through a Relation with `all: true` | hand |
   | `ssot/generated/` | Sections written by `generate`; the `ssot_output` embed (`embeds/ssot-output.ts`) places them into `docs/` | generated |
   | `docs/design/`, `docs/directory-entries.md`, `specs/` | Written by `generate` | generated |
   | `ssot.config.yaml` | Binds the Instance files to their Contracts and lists the files `generate` writes | hand |
@@ -2260,20 +2271,20 @@ text: |-
 
   An Instance file under `ssot/instances/` that no binding of `ssot.config.yaml` selects takes part in no check; `test/ssot/ssot-contracts.test.ts` fails for it. A relation is written in its `<type>Targets`; `relationNotes` is optional and holds a note for some relations only, and a note whose type and target are not in the `<type>Targets` of its type is a violation (`relationNotesAgree`). A field that the Contract of an item does not declare is a violation of its schema.
 
-  The Contracts have no Leaf of their own: the checks and the ordering and grouping of the documents are written in the Behaviors, with the standard Leaves `Std.cycleClosingEdges` (the search for the relations that close a cycle), `Std.anyMatches` (the patterns that are data) and `Std.jsonText` (the quoted defaults in a message). Orders that need a comparison of strings are those of UTF-16 code units.
+  The Contracts have no Leaf of their own: the checks and the ordering and grouping of the documents are written in the Behaviors, with the standard Leaves `Std.matches` (a value against a pattern), `Std.cycleClosingEdges` (the search for the relations that close a cycle), `Std.anyMatches` (the patterns that are data) and `Std.jsonText` (the quoted defaults in a message). Orders that need a comparison of strings are those of UTF-16 code units.
 describesTargets:
   - SSOT-1301
 ---
 id: SSOTDIR-104
 title: The Contracts that the package ships, and the generated files
 text: |-
-  `ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, and the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`) and external items, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf; a check that needs the design of speckeeper belongs to `speckeeper.design`.
+  `ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, and the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`) and external items, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf except the standard `Std.matches`; a check that needs the design of speckeeper belongs to `speckeeper.design`.
 
   One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
 
   `behaviors` の指定がある場合、`speckeeper ssot validate` と `speckeeper ssot generate` はそのディレクトリの生成物を使う。読み込めない場合や契約と一致しない場合は終了コード 2 を返す。指定を省くと従来どおり実行時に生成する。CI は `npm run ssot:check` で生成物の差分を検査する。
 
-  CI validates, and fails when `generate --check` or `npm run docs` changes `docs/`, `ssot/` or `specs/`.
+  CI validates, and fails when `generate --check` finds a difference or `npm run docs` changes `README.md`, `docs/`, `ssot/` or `specs/`.
 describesTargets:
   - SSOT-1301
   - SSOT-1302

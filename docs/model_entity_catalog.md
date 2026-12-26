@@ -22,7 +22,7 @@ This document is a catalog of models defined in speckeeper and registered in the
 ## 2. Registered Models
 
 <!--@embedoc:ssot_text id="CATALOG-103"-->
-Models defined in `design/_models/` and registered in speckeeper:
+Models defined as Contracts in `ssot/contracts/` and `ssot/standard/`:
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_output file="ssot/generated/models-full-table.md"-->

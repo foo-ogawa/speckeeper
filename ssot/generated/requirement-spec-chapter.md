@@ -246,7 +246,7 @@ Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
 | `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
 | `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
 
-> [External SSOT Reference Details](model-guide.md#10-external-ssot-reference)
+> [External SSOT Validation](../README.md#external-ssot-validation-check)
 
 #### MODEL-201: External SSOT Path Configuration
 

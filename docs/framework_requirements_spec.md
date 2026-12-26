@@ -103,47 +103,57 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 <!--@embedoc:ssot_text id="SPEC-105"-->
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ 1) SSOT (design/ YAML spec data + TypeScript models)             │
-│    - requirements.yaml  : Requirements (requests/acceptance criteria/TBD slots) │
-│    - architecture.yaml  : Logical architecture (component/boundary/layer) │
-│    - concept-model.yaml : Conceptual model (entity/relation + rules) │
-│    - usecases.yaml      : Use cases/actors                       │
-│    - glossary.yaml      : Glossary/abbreviations                 │
-│    - artifacts.yaml     : Artifacts/directory structure          │
-│    - cli-commands.yaml  : CLI command specifications             │
-│    - test-refs.yaml     : Test definitions/requirement linkage   │
-│    - index.ts           : Model and spec registration            │
-│    - _models/           : Model definitions (schema/Lint/output) │
+│ 1) SSOT (ssot/: YAML Instances and their Contracts)             │
+│    ssot/instances/ (one file per model)                         │
+│    - *-requirement, constraint  : Requirements                  │
+│    - design-item                : Design items                  │
+│    - usecase, actor             : Use cases/actors              │
+│    - container, boundary, layer,                                │
+│      actor-component, relation,                                 │
+│      external-system            : Logical architecture          │
+│    - entity                     : Conceptual model              │
+│    - term                       : Glossary/abbreviations        │
+│    - artifact, directory-entry  : Artifacts/directory structure │
+│    - cli-command                : CLI command specifications    │
+│    - test-ref                   : Test definitions/linkage      │
+│    - explanation                : Texts of the documents        │
+│    ssot/contracts/, ssot/standard/ : Schemas, relations, checks │
+│    ssot/renderers/   : Templates of the generated documents     │
+│    ssot.config.yaml  : Bindings and the list of the outputs     │
 └─────────────────────────────────────────────────────────────────┘
                               ↓ npm run ci
 ┌─────────────────────────────────────────────────────────────────┐
-│ 2) CI Pipeline (3 phases)                                        │
+│ 2) CI Pipeline (3 phases)                                       │
 ├─────────────────────────────────────────────────────────────────┤
-│ Phase 1: ci:validate (Validation)                                │
-│   ① tsc --noEmit        : Type checking                          │
-│   ② eslint src/         : Source code quality                    │
-│   ③ eslint design/      : Design file quality                    │
-│   ④ tsup                : Build (dist/ generation)               │
-│   ⑤ speckeeper lint        : Model consistency (references/ID/phase gates) │
-│   ⑥ vitest run          : Unit tests                             │
+│ Phase 1: ci:validate (Validation)                               │
+│   ① tsc --noEmit            : Type checking                     │
+│   ② eslint                  : Source code quality               │
+│   ③ tsup                    : Build (dist/ generation)          │
+│   ④ esbuild.bundle.mjs      : Bundle of the CLI                 │
+│   ⑤ ssot-contracts validate : Design consistency and coverage   │
+│      - TestRef → acceptance criteria (testCasePatterns)         │
+│      - Container → design items (implementsDesignItems)         │
+│   ⑥ vitest run              : Tests                             │
 ├─────────────────────────────────────────────────────────────────┤
-│ Phase 2: ci:generate (Generation)                                │
-│   ⑦ embedoc build       : docs/ marker update                    │
+│ Phase 2: ci:generate (Generation)                               │
+│   ⑦ compile-contracts.mjs   : Code compiled from the Contracts  │
+│   ⑧ ssot-contracts generate : docs/design/, ssot/generated/,    │
+│                               docs/directory-entries.md, specs/ │
+│   ⑨ embedoc build           : Marker sections of README.md,     │
+│                               docs/ and ssot/README.md          │
 ├─────────────────────────────────────────────────────────────────┤
-│ Phase 3: ci:verify (Reconciliation)                              │
-│   ⑧ speckeeper check            : External SSOT consistency      │
-│   ⑨ speckeeper check --coverage : Coverage verification          │
-│      - TestRef → Requirement (acceptanceCriteria)                │
-│      - Requirement → UseCase (satisfies)                         │
-│      - Component → Requirement (implements)                      │
-│      - Entity → Artifact (traces)                                │
+│ Phase 3: ci:verify (Reconciliation)                             │
+│   ⑩ ssot-contracts generate --check,                            │
+│      compile-contracts.mjs --check : No drift from the SSOT     │
+│   ⑪ git diff --exit-code    : README.md, docs/, ssot/, specs/   │
+│                               are committed as generated        │
 └─────────────────────────────────────────────────────────────────┘
            ↓ Reference                        ↓ Consistency check
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
 │ 3a) Generated artifacts (docs/)│  │ 3b) External SSOT               │
 │   - Markdown (updated by embedoc) │  │   - OpenAPI (YAML/JSON)        │
 │   - Mermaid diagrams           │  │   - DDL / Prisma               │
-│   → Manual edits outside markers │  │   - CloudFormation / Terraform │
+│   → Texts come from ssot/      │  │   - CloudFormation / Terraform │
 └────────────────────────────────┘  └────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -507,7 +517,7 @@ Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
 | `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
 | `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
 
-> [External SSOT Reference Details](model-guide.md#10-external-ssot-reference)
+> [External SSOT Validation](../README.md#external-ssot-validation-check)
 
 #### MODEL-201: External SSOT Path Configuration
 

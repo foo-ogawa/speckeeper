@@ -52,38 +52,48 @@ The speckeeper model system is designed with the following structure:
 ## Model Definition Examples
 
 <!--@embedoc:ssot_text id="GUIDE-104"-->
-Below are examples of models of the example project that the tests of speckeeper run against (`test/fixtures/project`).
+Below are examples of models of the example projects that the tests of speckeeper run (`test/docs/readme/validation` and `test/fixtures/project`).
 <!--@embedoc:end-->
 
-### CLICommand Model (with External SSOT Checker)
+### Entity Model (with Deep Validation)
 
-<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/cli-command.ts" start="22" end="44" lang="typescript" title="design/_models/cli-command.ts (excerpt)" no_source="true"-->
-**design/_models/cli-command.ts (excerpt)**
+<!--@embedoc:ssot_text id="README-515"-->
+A model can define `deepValidation` to check the structure and the types of the matched source objects. Without it, `check` still checks the existence of every spec ID in all configured sources.
+<!--@embedoc:end-->
 
+<!--@embedoc:test_example file="test/docs/readme/validation/design/_models/entity.ts" region="deep-validation"-->
 ```typescript
-class CLICommandModel extends Model<typeof CLICommandSchema> {
-  readonly id = 'cli-command';
-  readonly name = 'CLICommand';
-  readonly idPrefix = 'CMD';
-  readonly schema = CLICommandSchema;
-  readonly description = 'Defines CLI command specifications';
-  protected modelLevel: ModelLevel = 'L3';
+// design/_models/entity.ts, in class EntityModel extends Model<typeof EntitySchema>
+protected deepValidation: DeepValidationConfig<Entity> = {
+  ddl: {
+    mapper: (spec) => ({
+      tableName: spec.tableName,
+      columns: spec.columns.map((c) => ({ name: c.name, type: c.type })),
+      checkTypes: true,
+    }),
+  },
+  openapi: {
+    mapper: (spec) => ({
+      path: spec.apiPath,
+      method: spec.httpMethod,
+      responseProperties: spec.fields.map((f) => ({ name: f.name, type: f.type })),
+    }),
+  },
+};
+```
+<!--@embedoc:end-->
 
-  protected externalChecker: ExternalChecker<CLICommand> = {
-    targetType: 'typescript',
-    sourcePath: () => PROGRAM_PATH,
-    check: (spec, externalData): CheckResult => {
-      const declared = String(externalData).includes(`.command('${spec.name}')`);
-      return {
-        success: declared,
-        errors: declared
-          ? []
-          : [{ message: `Command '${spec.name}' is not defined in ${PROGRAM_PATH}`, specId: spec.id, field: 'name' }],
-        warnings: [],
-      };
-    },
-  };
-}
+<!--@embedoc:ssot_text id="README-518"-->
+By default, the scan searches for the `id` of each spec. When the external identifier differs (for example, the entity `"user"` and the DDL table `"users"`), define `lookupKeys` on the model per source type:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/validation/design/_models/entity.ts" region="lookup-keys"-->
+```typescript
+// design/_models/entity.ts, in class EntityModel extends Model<typeof EntitySchema>
+protected lookupKeys: LookupKeyConfig<Entity> = {
+  ddl: (spec) => spec.tableName,
+  openapi: (spec) => spec.schemaName ?? spec.id,
+};
 ```
 <!--@embedoc:end-->
 
@@ -119,7 +129,7 @@ All models extend the `Model` base class from `src/core/model.ts`.
 
 ### Type Definitions
 
-<!--@embedoc:code_snippet file="src/core/model.ts" start="24" end="88" lang="typescript" title="src/core/model.ts (Type Definitions)" no_source="true"-->
+<!--@embedoc:code_snippet file="src/core/model.ts" start="24" end="166" lang="typescript" title="src/core/model.ts (Type Definitions)" no_source="true"-->
 **src/core/model.ts (Type Definitions)**
 
 ```typescript
@@ -187,6 +197,84 @@ export interface CheckResult {
     line: number;
     relationType: 'verifiedBy' | 'implements' | 'traces';
   }>;
+}
+
+// ============================================================================
+// Deep Validation (replaces per-model externalChecker)
+// ============================================================================
+
+/** OpenAPI deep validation mapping */
+// @implements CHECK-1004, CHECK-1005
+export interface OpenAPIValidationMapping {
+  path: string;
+  method?: string;
+  parameters?: Array<{ name: string; in?: string; type?: string }>;
+  responseProperties?: Array<{ name: string; type?: string }>;
+}
+
+/** DDL deep validation mapping */
+// @implements CHECK-1011, CHECK-1012
+export interface DDLValidationMapping {
+  tableName: string;
+  columns?: Array<{ name: string; type?: string }>;
+  checkTypes?: boolean;
+}
+
+/**
+ * A non-functional requirement or guardrail the external SSOT must satisfy
+ * (encryption required, PII classification, ...).
+ *
+ * `holds` reads the matched external object, so a constraint declared for a
+ * source type whose match carries no object is reported as a failure rather
+ * than passed over.
+ */
+// @implements CHECK-601
+export interface ExternalConstraint<T, TContext = unknown> {
+  /** Identifier of the constraint, reported with the violation */
+  id: string;
+  /** What the constraint requires */
+  description: string;
+  /** Severity of a violation; a guardrail fails the check unless declared otherwise */
+  severity?: 'error' | 'warning';
+  /** True when the constraint is satisfied */
+  holds: (spec: T, context: TContext) => boolean;
+}
+
+/**
+ * Deep validation rule for a specific source type.
+ *
+ * The mapper extracts expected structure from a spec for detailed comparison
+ * against the matched source object (type category); the constraints assert
+ * non-functional properties of that object (constraint category). A rule must
+ * declare at least one of the two.
+ */
+// @implements CHECK-600, CHECK-601
+export interface DeepValidationRule<T, TMapping = unknown> {
+  mapper?: (spec: T) => TMapping;
+  constraints?: ExternalConstraint<T>[];
+}
+
+/**
+ * Deep validation configuration keyed by source type.
+ * Models define this to enable Level 2/3 checks beyond existence.
+ */
+// @implements CHECK-600, CHECK-601
+export interface DeepValidationConfig<T> {
+  openapi?: DeepValidationRule<T, OpenAPIValidationMapping>;
+  ddl?: DeepValidationRule<T, DDLValidationMapping>;
+  [sourceType: string]: DeepValidationRule<T, unknown> | undefined;
+}
+
+/**
+ * Lookup key configuration keyed by source type.
+ * When a model's spec ID differs from the external identifier
+ * (e.g. entity ID "user" vs DDL table name "users"),
+ * define a mapper per source type to derive the external key.
+ * If not defined for a source type, spec.id is used as-is.
+ */
+// @implements CHECK-608
+export interface LookupKeyConfig<T> {
+  [sourceType: string]: ((spec: T) => string) | undefined;
 }
 ```
 <!--@embedoc:end-->
@@ -277,92 +365,13 @@ Each relation type allows only some levels for its source and target, and `speck
 ### TestRef Model (with Coverage Checker)
 
 <!--@embedoc:ssot_text id="GUIDE-109"-->
-An example implementing both an external SSOT checker and a coverage checker:
+An example of a coverage checker. The existence of the tests is checked by a source of the type `annotation` (see [Source configuration](../README.md#source-configuration)):
 <!--@embedoc:end-->
 
-<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/test-ref.ts" start="73" end="240" lang="typescript" title="design/_models/test-ref.ts (excerpt)" no_source="true"-->
+<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/test-ref.ts" start="152" end="239" lang="typescript" title="design/_models/test-ref.ts (excerpt)" no_source="true"-->
 **design/_models/test-ref.ts (excerpt)**
 
 ```typescript
-class TestRefModel extends Model<typeof TestRefSchema> {
-  readonly id = 'test-ref';
-  readonly name = 'TestRef';
-  readonly idPrefix = 'TEST';
-  readonly schema = TestRefSchema;
-  readonly description = 'Test reference (association between test code and requirements)';
-  readonly externalSsotType = 'Test Code';
-  protected modelLevel: ModelLevel = 'L3';
-
-  protected externalChecker: ExternalChecker<TestRef> = {
-    targetType: 'test',
-    sourcePath: (spec) => spec.source.path,
-    check: (spec): CheckResult => {
-      const errors: CheckResult['errors'] = [];
-      const warnings: CheckResult['warnings'] = [];
-
-      const verified = verifyTests({
-        path: spec.source.path,
-        specIds: spec.verifiesRequirements,
-        testCasePatterns: spec.testCasePatterns,
-        resultPath: spec.source.resultPath,
-      });
-
-      if (verified.files.length === 0) {
-        errors.push({
-          message: `Test file(s) not found: ${spec.source.path}`,
-          specId: spec.id,
-          field: 'source.path',
-        });
-        return { success: false, errors, warnings };
-      }
-
-      for (const reqId of verified.unmentionedSpecIds) {
-        warnings.push({
-          message: `Requirement '${reqId}' not mentioned in test file(s)`,
-          specId: spec.id,
-          field: 'verifiesRequirements',
-        });
-      }
-
-      for (const pattern of verified.unmatchedPatterns) {
-        errors.push({
-          message: `Test case pattern not matched for '${pattern.acceptanceCriteriaId}': ${pattern.pattern}`,
-          specId: spec.id,
-          field: 'testCasePatterns',
-        });
-      }
-
-      if (verified.results && !verified.results.found) {
-        warnings.push({
-          message: `Test result file not readable: ${spec.source.resultPath}`,
-          specId: spec.id,
-          field: 'source.resultPath',
-        });
-      } else if (verified.results) {
-        for (const reqId of verified.results.failed) {
-          errors.push({
-            message: `Test for requirement '${reqId}' failed`,
-            specId: spec.id,
-            field: 'verifiesRequirements',
-          });
-        }
-        for (const reqId of verified.results.notFound) {
-          warnings.push({
-            message: `No test result found for requirement '${reqId}'`,
-            specId: spec.id,
-            field: 'verifiesRequirements',
-          });
-        }
-      }
-
-      return {
-        success: errors.length === 0,
-        errors,
-        warnings,
-      };
-    },
-  };
-
   /**
    * Coverage Checker
    * 
@@ -451,7 +460,6 @@ class TestRefModel extends Model<typeof TestRefSchema> {
       };
     },
   };
-}
 ```
 <!--@embedoc:end-->
 
