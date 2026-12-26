@@ -9,6 +9,7 @@ import type { CoverageChecker, CoverageResult } from '../model.js';
  * Coverage rate (%) of the built-in coverage checks. It is not rounded, so that a
  * threshold sees every uncovered item; 100 when there is nothing to cover.
  */
+// @implements CHECK-607
 export function coveragePercentOf(covered: number, total: number): number {
   return total > 0 ? (covered * 100) / total : 100;
 }
@@ -17,6 +18,7 @@ export function coveragePercentOf(covered: number, total: number): number {
 // Relation-based coverage checker
 // ---------------------------------------------------------------------------
 
+// @implements COMMON-107, CHECK-604
 export interface RelationCoverageConfig {
   targetModel: string;
   description: string;
@@ -24,6 +26,8 @@ export interface RelationCoverageConfig {
   targetPrefix?: string;
 }
 
+/** A coverage checker that counts the specs of another model that the relations of the specs of this model name. */
+// @implements COMMON-107, CHECK-604
 export function relationCoverage<T extends { id: string; relations?: Array<{ type: string; target: string }> }>(
   config: RelationCoverageConfig,
 ): CoverageChecker<T> {

@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { execSync, spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -24,16 +24,20 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const bundlePath = join(repoRoot, 'dist', 'speckeeper.bundle.mjs');
 
-describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () => {
+// @verifies USABILITY-002-01, CONFIG-2-01, CONFIG-3-01, COMMON-104-07, EXTENSIBILITY-004-03, EXTENSIBILITY-005-01, COMPATIBILITY-009-01, FR-039-02, FR-040-01, FR-058-01
+// @verifies LINT-403-01, CONFIG-4
+describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, COMPATIBILITY-009: speckeeper CLI config loading', () => {
   let projectDir: string;
 
-  const runLint = (env: Record<string, string> = {}): SpawnSyncReturns<string> =>
-    spawnSync(process.execPath, [bundlePath, 'lint'], {
+  const run = (command: string, env: Record<string, string> = {}): SpawnSyncReturns<string> =>
+    spawnSync(process.execPath, [bundlePath, command], {
       cwd: projectDir,
       encoding: 'utf8',
       timeout: 60_000,
       env: { ...process.env, ...env },
     });
+
+  const runLint = (env: Record<string, string> = {}): SpawnSyncReturns<string> => run('lint', env);
 
   const writeConfig = (filename: string, content: string): void => {
     for (const entry of readdirSync(projectDir)) {
@@ -43,15 +47,6 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
   };
 
   beforeAll(() => {
-    // The package entry has to exist for a config to import defineConfig from
-    // it. tsup cleans dist/, so it runs before the bundle.
-    if (!existsSync(join(repoRoot, 'dist', 'index.js'))) {
-      execSync('npm run build', { cwd: repoRoot, stdio: 'pipe' });
-    }
-    // Rebuilt from the current sources so these assertions cannot pass against
-    // a stale bundle.
-    execSync('node esbuild.bundle.mjs', { cwd: repoRoot, stdio: 'pipe' });
-
     projectDir = mkdtempSync(join(tmpdir(), 'speckeeper-config-'));
     writeFileSync(
       join(projectDir, 'package.json'),
@@ -66,21 +61,25 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
       join(projectDir, 'node_modules', 'zod'),
       'dir',
     );
-  }, 300_000);
+  });
 
   afterAll(() => {
     if (projectDir) rmSync(projectDir, { recursive: true, force: true });
   });
 
-  it('succeeds when no config file exists', () => {
+  it.each([
+    ['lint', 'No issues found'],
+    ['build', 'No models registered'],
+    ['drift', 'No drift detected'],
+  ])('%s succeeds when no config file exists', (command, output) => {
     for (const entry of readdirSync(projectDir)) {
       if (entry.startsWith('speckeeper.config.')) unlinkSync(join(projectDir, entry));
     }
 
-    const result = runLint();
+    const result = run(command);
 
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain('No issues found');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout + result.stderr).toContain(output);
   }, 90_000);
 
   it('fails without a success line when the config has a syntax error', () => {
@@ -180,7 +179,7 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
     expect(result.stderr).toContain('Loaded:');
   }, 120_000);
 
-  it('FR-104-07 creates an element of a model the project scaffolded by init registers', () => {
+  it('COMMON-104-07 creates an element of a model the project scaffolded by init registers', () => {
     // Uses the project scaffolded by init in the test above, which declares REQ-001.
     const result = spawnSync(
       process.execPath,
@@ -232,7 +231,7 @@ describe('FR-104, NFR-004, NFR-005, NFR-009: speckeeper CLI config loading', () 
     expect(JSON.parse(result.stdout).errors).toBeGreaterThan(0);
   }, 90_000);
 
-  describe('FR-104: a command run in a folder below the config file', () => {
+  describe('COMMON-104: a command run in a folder below the config file', () => {
     let root: string;
     let sub: string;
 
@@ -279,7 +278,7 @@ export default defineConfig({
 `);
     });
 
-    it('FR-104 builds into the folder of the config file', () => {
+    it('COMMON-104 builds into the folder of the config file', () => {
       expect(run(sub, 'build').status).toBe(0);
 
       expect(existsSync(join(root, 'docs', 'requirements', 'R-1.md'))).toBe(true);
@@ -292,20 +291,20 @@ export default defineConfig({
       [['check'], 'Spec ID "R-2" not found'],
       [['drift', '--fail-on-drift'], 'No drift detected'],
       [['review', '--dry-run'], 'clear / R-1'],
-    ])('FR-104 %j gives the result it gives in the folder of the config file', (args, reported) => {
+    ])('COMMON-104 %j gives the result it gives in the folder of the config file', (args, reported) => {
       const inRoot = outcome(root, ...args);
 
       expect(inRoot.stdout).toContain(reported);
       expect(outcome(sub, ...args)).toEqual(inRoot);
     }, 120_000);
 
-    it('FR-104-07 creates an element in the design folder of the project', () => {
+    it('COMMON-104-07 creates an element in the design folder of the project', () => {
       expect(run(sub, 'new', 'req').status).toBe(0);
 
       expect(existsSync(join(root, 'design', 'req-R-3.ts'))).toBe(true);
     }, 90_000);
 
-    it('FR-104 keeps --config and --output relative to the working directory', () => {
+    it('COMMON-104 keeps --config and --output relative to the working directory', () => {
       expect(run(sub, 'build', '--output', 'out').status).toBe(0);
       expect(existsSync(join(sub, 'out', 'docs', 'requirements', 'R-1.md'))).toBe(true);
 

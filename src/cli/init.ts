@@ -9,14 +9,18 @@ import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from '../utils/version.js';
 
+// @implements COMMON-105
 export interface InitOptions {
   force?: boolean;
   format?: string;
 }
 
+// @implements COMMON-105
 const __filename = fileURLToPath(import.meta.url);
+// @implements COMMON-105
 const __dirname = dirname(__filename);
 
+// @implements COMMON-105, EXTENSIBILITY-005
 export async function runInit(options: InitOptions = {}): Promise<void> {
   const cwd = process.cwd();
   
@@ -89,6 +93,7 @@ export async function runInit(options: InitOptions = {}): Promise<void> {
 /**
  * Recursively copy template directory
  */
+// @implements COMMON-105
 function copyTemplateDir(
   srcDir: string,
   destDir: string,
@@ -144,6 +149,7 @@ function copyTemplateDir(
   }
 }
 
+// @implements COMMON-105, EXTENSIBILITY-005
 function writeYamlInitFiles(cwd: string, force: boolean): void {
   const designDir = join(cwd, 'design');
   if (!existsSync(designDir)) {

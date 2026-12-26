@@ -1,0 +1,30 @@
+id: speckeeper.decision
+version: 1.0.0
+typeName: Decision
+extends: speckeeper.trace-item@1.0.0
+authority: |
+  A decision (a commitment about a detail of one design item, which corresponds to L3). refinesTargets links it to one design item (speckeeper.design-item).
+  basis is the list of what the item is based on (optional). The meaning and the form of kind are defined in one place, basis.schema.yaml.
+  visibility is an optional mark. Its meaning and form are defined in one place, visibility.schema.yaml (shared with design-item).
+schema:
+  required: [statement, appliesTo, refinesTargets]
+  properties:
+    refinesTargets: { type: array, minItems: 1, maxItems: 1, items: { type: string } }
+    basis: { $ref: basis.schema.yaml }
+    visibility: { $ref: visibility.schema.yaml }
+relations:
+  refinesTargets:
+    target: speckeeper.design-item
+    via: /refinesTargets
+    cardinality: many
+behaviors:
+  hasBody:
+    kind: invariant
+    description: statement is not only white space.
+    modifiers: [override]
+    source: |
+      @behavior static hasBody(self: Self): Verdict {
+        return /\S/u.test(self.statement)
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "statement must not be empty" };
+      }

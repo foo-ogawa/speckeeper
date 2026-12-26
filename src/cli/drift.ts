@@ -19,6 +19,7 @@ import {
 // Types
 // ============================================================================
 
+// @implements DRIFT-500
 export interface DriftCommandOptions {
   config?: string;
   /** Rewrite drifted and missing files with their generated content */
@@ -27,12 +28,14 @@ export interface DriftCommandOptions {
   failOnDrift?: boolean;
 }
 
+// @implements DRIFT-500
 export interface DriftResult {
   file: string;
   status: 'ok' | 'drifted' | 'missing';
 }
 
 /** A checked file together with the two contents it was compared on */
+// @implements DRIFT-500
 interface DriftComparison extends DriftResult {
   expected: string;
   /** Content on disk; null when the file is missing */
@@ -43,6 +46,7 @@ interface DriftComparison extends DriftResult {
 // Drift Command
 // ============================================================================
 
+// @implements DRIFT-500
 export async function driftCommand(options: DriftCommandOptions): Promise<void> {
   console.error(chalk.blue('speckeeper drift'));
   console.error('');
@@ -97,10 +101,12 @@ export async function driftCommand(options: DriftCommandOptions): Promise<void> 
 // Helpers
 // ============================================================================
 
+// @implements DRIFT-500
 function normalizeContent(content: string): string {
   return content.trim().replace(/\r\n/g, '\n');
 }
 
+// @implements DRIFT-500
 function outputDriftResults(results: DriftComparison[], options: DriftCommandOptions): void {
   if (options.format === 'json') {
     const summary = {
@@ -164,6 +170,7 @@ function outputDriftResults(results: DriftComparison[], options: DriftCommandOpt
  * Line diff from `before` to `after` over their longest common subsequence:
  * each line is prefixed with ' ' (kept), '-' (only in before) or '+' (only in after).
  */
+// @implements DRIFT-500
 function diffLines(before: string, after: string): string[] {
   const a = before === '' ? [] : normalizeContent(before).split('\n');
   const b = normalizeContent(after).split('\n');

@@ -1,0 +1,109 @@
+id: speckeeper.usecase
+version: 1.0.0
+typeName: UseCase
+extends: speckeeper.element@1.0.0
+authority: |
+  A use case (model usecase; a business flow). Only the name, the description, the user (actor) and the main flow (mainFlow) are required, and the other fields can be omitted.
+  A functional requirement that satisfies a use case is written only in satisfiesTargets on the side of the functional requirement (satisfyingFunctionalRequirements looks it up from the other side).
+  level is fixed to L0, and can be omitted when the binding has compose: { defaults: true }.
+schema:
+  required: [name, description, actor, mainFlow]
+  properties:
+    level: { const: L0, default: L0 }
+    name: { type: string }
+    description: { type: string }
+    actor: { type: string }
+    phase: { type: string, enum: [REQ, HLD, LLD, IMPL, OPS, CI] }
+    secondaryActors: { type: array, items: { type: string } }
+    preconditions: { type: array, items: { type: string } }
+    postconditions: { type: array, items: { type: string } }
+    relatedScreens: { type: array, items: { type: string } }
+    relatedProcessFlows: { type: array, items: { type: string } }
+    mainFlow:
+      type: array
+      items:
+        type: object
+        required: [stepNumber, type, description]
+        properties:
+          stepNumber: { type: number }
+          type: { type: string, enum: [user_action, system_response, alternative, include, extend] }
+          description: { type: string }
+          actorId: { type: string }
+          screenId: { type: string }
+          notes: { type: string }
+          condition: { type: string }
+          errorCaseId: { type: string }
+          includedUseCaseId: { type: string }
+          extensionPoint: { type: string }
+    alternativeFlows:
+      type: array
+      items:
+        type: object
+        required: [id, name, branchPoint, condition, steps]
+        properties:
+          id: { type: string }
+          name: { type: string }
+          branchPoint: { type: number }
+          condition: { type: string }
+          rejoinsAt: { type: number }
+          steps:
+            type: array
+            items:
+              type: object
+              required: [stepNumber, type, description]
+              properties:
+                stepNumber: { type: number }
+                type: { type: string, enum: [user_action, system_response, alternative, include, extend] }
+                description: { type: string }
+    exceptions:
+      type: array
+      items:
+        type: object
+        required: [id, trigger, description, steps]
+        properties:
+          id: { type: string }
+          trigger: { type: string }
+          description: { type: string }
+          errorCaseId: { type: string }
+          steps:
+            type: array
+            items:
+              type: object
+              required: [stepNumber, type, description]
+              properties:
+                stepNumber: { type: number }
+                type: { type: string, enum: [user_action, system_response, alternative, include, extend] }
+                description: { type: string }
+inverseRelations:
+  satisfyingFunctionalRequirements:
+    source: speckeeper.functional-requirement
+    relation: satisfiesTargets
+behaviors:
+  mainFlowMin1:
+    kind: invariant
+    description: mainFlow has at least one entry (speckeeper's mainFlow-min-1).
+    source: |
+      @behavior static mainFlowMin1(self: Self): Verdict {
+        return self.mainFlow.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "mainFlow must have at least 1 item(s)" };
+      }
+  hasActor:
+    kind: invariant
+    description: actor is not empty (speckeeper's has-actor).
+    source: |
+      @behavior static hasActor(self: Self): Verdict {
+        return Std.matches(self.actor, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "actor must not be empty" };
+      }
+  satisfiedByFunctionalRequirement:
+    kind: invariant
+    severity: warning
+    description: The use case is referenced by satisfies of some functional requirement (the coverageChecker of speckeeper's functional requirements). Non-functional requirements and constraints are not among the items that reference it.
+    source: |
+      @behavior static satisfiedByFunctionalRequirement(self: Self, satisfyingFunctionalRequirements: FunctionalRequirement[]): Verdict {
+        return satisfyingFunctionalRequirements.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "no FunctionalRequirement satisfies the use case" };
+      }

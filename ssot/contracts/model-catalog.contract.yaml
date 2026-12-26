@@ -2,8 +2,8 @@ id: speckeeper.model-catalog
 version: 1.0.0
 typeName: ModelCatalog
 authority: |
-  model の一覧の集約の Instance（ID は models）。文書の一覧表は、段階（L0 から L3）の順に model を並べる。
-  ssot/models に手で保守する Instance にする。
+  The Instance that collects the list of the models (its ID is models). The table in the documents lists the models in the order of their levels (L0 to L3).
+  It is an Instance in ssot/models that is maintained by hand.
 schema:
   type: object
   required: [id, models]
@@ -19,10 +19,10 @@ relations:
 behaviors:
   modelTable:
     kind: operation
-    description: model を段階の順に並べる（embedoc の models の full-table の入力）。
+    description: Lists the models in the order of their levels (the input of full-table of embedoc's models).
     source: |
-      @behavior static modelTable(self: Self, models: ModelSummary[]): ModelTable {
-        const rows: ModelRow[] = models.map((m) => ({
+      @behavior static modelTable(self: Self, models: ModelSummary[]): { models: { id: string; name: string; idPrefix: string; level?: string; description: string; externalSsotType: string; hasLint: boolean; hasExporter: boolean; hasExternalChecker: boolean; hasCoverageChecker: boolean }[] } {
+        const rows = models.map((m) => ({
           id: m.id,
           name: m.name,
           idPrefix: m.idPrefix,
@@ -34,6 +34,12 @@ behaviors:
           hasExternalChecker: m.hasExternalChecker,
           hasCoverageChecker: m.hasCoverageChecker,
         }));
-        const sorted: ModelRow[] = SpeckeeperDocs.modelsByLevel(rows);
+        // The models in the order of the levels (L0 to L3, a model without a level last); the models of a level keep their order.
+        const levels: string[] = ["L0", "L1", "L2", "L3"];
+        const sorted = [
+          ...rows.filter((r) => r.level != null && !levels.includes(r.level ?? "")),
+          ...levels.map((level) => rows.filter((r) => r.level === level)).reduce((all, group) => [...all, ...group], [] as { id: string; name: string; idPrefix: string; level?: string; description: string; externalSsotType: string; hasLint: boolean; hasExporter: boolean; hasExternalChecker: boolean; hasCoverageChecker: boolean }[]),
+          ...rows.filter((r) => r.level == null),
+        ];
         return { models: sorted };
       }

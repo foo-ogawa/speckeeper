@@ -1,25 +1,27 @@
 /**
  * The design of speckeeper is written in ssot-contracts (ssot/README.md): the Instances in ssot/instances are the source of truth, `validate` checks
- * them, and `generate` writes docs/design, docs/directory-entries.md, specs/ and the sections of the other documents.
+ * them, and `generate` writes docs/design, docs/directory-entries.md and the sections of the other documents.
  *
- * Test design (RULE-WORKER-16):
+ * Test design:
  *  - Question 1: does `ssot-contracts validate` fail the run for a violation that `speckeeper lint` failed it for? Source: the CI step that replaces
  *    `speckeeper lint`. Method: the design passes (exit code 0), and the same design with one error-severity violation (REL-A001 `to` equal to `from`,
  *    the check relation-from-to-different) fails (exit code 1) with a violation of the Behavior relationFromToDifferent for REL-A001.
- *  - Question 2: are the Instances, which are edited by hand, kept consistent? Sources: the aggregate Instance (the IDs of every model) is generated
- *    from the Instances; an Instance that it does not list, and a relation held in two forms that disagree, are violations. Method: each is introduced
- *    into a copy of the design and `validate` fails with the Behavior that guards it; the unchanged copy passes.
+ *  - Question 2: are the Instances, which are edited by hand, kept consistent? Sources: the checks of the whole design take the Instances of the bound
+ *    files (`all: true`), so an Instance file that no binding selects takes part in no check; a relation held in two forms that disagree is a violation.
+ *    Method: the files of ssot/instances are compared with the bindings (negative control: an unbound file is reported), and the disagreement is introduced
+ *    into a copy of the design.
  *  - Question 3: does the list of models that the documents show (ssot/models/model-summary.yaml, kept by hand) follow what the Contracts define?
  *    Method: derive the level and the kinds of checks of each model from its resolved Contract and compare. Negative control: a changed field is reported.
- *  - Question 4: are the files that `generate` writes up to date, and does every entity Instance have the file of its JSON Schema? Method:
- *    `generate --check` exits with 0; the bindings are compared with the entity Instances. Negative control: an entity Instance without a binding is reported.
+ *  - Question 4: are the files that `generate` writes up to date? Method: `generate --check` exits with 0, and it reports one file for each
+ *    binding of ssot.config.yaml, all unchanged.
+ *  - Question 5: do the Contracts, and not the templates, decide the order and the groups of the items of the documents? Source: the design item DOCS-12.
+ *    Method: each document takes the value of an operation; the expressions of each template are the values and the blocks each, if and unless of one value,
+ *    and its text holds the ID of no item. Negative control: a comparison, a helper that selects and an ID are reported.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { parse, parseAllDocuments, stringify } from 'yaml';
-// @ts-expect-error ssot/aggregate.mjs is a script without type declarations.
-import { aggregate } from '../../ssot/aggregate.mjs';
+import { parse, parseAllDocuments } from 'yaml';
 import { project, repoRoot, replaceInFile, ssot, validateReport } from '../support/ssot-project.ts';
 
 const config = (): { instances: { files: string[]; contract: string }[]; generate: { renderer: string; input: { contract: string; operation?: string }; output: string }[] } =>
@@ -28,6 +30,7 @@ const config = (): { instances: { files: string[]; contract: string }[]; generat
 const errorsOf = (report: { violations: { severity: string; behavior?: string; instance: string; kind: string }[] }) =>
   report.violations.filter((v) => v.severity === 'error').map((v) => `${v.kind}:${v.behavior ?? ''}:${v.instance}`);
 
+// @verifies SSOT-1301-01
 describe('ssot-contracts validate gives the result of speckeeper lint, check and check --coverage', { timeout: 180_000 }, () => {
   it('the design of this repository passes (exit code 0, no schema, identity, relation violation, no error)', () => {
     const { status, report } = validateReport();
@@ -47,32 +50,31 @@ describe('ssot-contracts validate gives the result of speckeeper lint, check and
   });
 });
 
+// @verifies SSOT-1301-01
 describe('the Instances, edited by hand, are kept consistent', { timeout: 180_000 }, () => {
-  it('the aggregate Instance is what the Instances of the models give, and no Instance of a model is left out of it', () => {
-    expect(readFileSync(join(repoRoot, 'ssot', 'models', 'design.yaml'), 'utf8')).toBe(aggregate(repoRoot));
+  /** The files of ssot/instances that no binding of the configuration selects. */
+  function unboundInstanceFiles(files: string[]): string[] {
+    const bound = config().instances.flatMap((binding) => binding.files);
+    return files.map((file) => `ssot/instances/${file}`).filter((file) => !bound.includes(file));
+  }
+  const instanceFiles = (): string[] => readdirSync(join(repoRoot, 'ssot', 'instances'));
+
+  it('every Instance file is bound, so that the checks of the whole design see it', () => {
+    expect(instanceFiles().length).toBeGreaterThan(0);
+    expect(unboundInstanceFiles(instanceFiles())).toEqual([]);
   });
 
-  it('negative control: an Instance that the aggregate Instance does not list fails the run, and listing it fixes it', () => {
-    const added = project((directory) => {
-      const file = join(directory, 'ssot', 'instances', 'term.yaml');
-      const terms = readFileSync(file, 'utf8');
-      const first = parseAllDocuments(terms)[0]!.toJSON() as { id: string };
-      const copy = stringify({ ...first, id: 'TERM-NEW' }, { lineWidth: 0 });
-      // The Instance is appended after the existing ones.
-      replaceInFile(directory, 'ssot/instances/term.yaml', terms, `${terms}${terms.endsWith('\n') ? '' : '\n'}---\n${copy}`);
-    });
-    const { status, report } = validateReport(added);
-    expect(status).toBe(1);
-    expect(errorsOf(report)).toEqual(['invariant:memberOfDesign:TERM-NEW']);
+  it('negative control: an Instance file that no binding selects is reported', () => {
+    expect(unboundInstanceFiles([...instanceFiles(), 'stray.yaml'])).toEqual(['ssot/instances/stray.yaml']);
   });
 
   it('negative control: a relation whose two forms disagree fails the run with the violation of relationNotesAgree', () => {
     const edited = project((directory) =>
-      replaceInFile(directory, 'ssot/instances/functional-requirement.yaml', 'relationNotes:\n  - type: satisfies\n    target: UC-001', 'relationNotes:\n  - type: satisfies\n    target: UC-002'),
+      replaceInFile(directory, 'ssot/instances/container.yaml', 'relationNotes:\n  - type: dependsOn\n    target: CONT-007', 'relationNotes:\n  - type: dependsOn\n    target: CONT-002'),
     );
     const { status, report } = validateReport(edited);
     expect(status).toBe(1);
-    expect(errorsOf(report)).toEqual(['invariant:relationNotesAgree:FR-100']);
+    expect(errorsOf(report)).toEqual(['invariant:relationNotesAgree:CONT-006']);
   });
 });
 
@@ -85,15 +87,22 @@ interface Resolved {
 /** The behaviors that belong to the checks of external files (`check`), and the model whose coverage check each behavior is (`check --coverage`). */
 const EXTERNAL_BEHAVIORS = new Set(['cmdSpecMatchesImplementation', 'testSourceHasNoError', 'testSourceHasNoWarning']);
 const COVERAGE_OWNER: Record<string, string> = {
-  implementedByContainer: 'container',
+  designItemsImplementedByContainer: 'container',
   satisfiedByFunctionalRequirement: 'functional-requirement',
   documentedInArtifact: 'entity',
   testsCoverAcceptanceCriteria: 'test-ref',
 };
 
-/** The contract of each model of speckeeper, from the binding of its Instance file. */
+/**
+ * The contract of each model of speckeeper: the Contract of the binding of its Instance file, or, for a model that this repository has no
+ * Instance of, the shipped Contract of the same name (ssot/standard/<model>.contract.yaml is speckeeper.<model>).
+ */
 function contractOfModels(): Map<string, string> {
   const models = new Map<string, string>();
+  for (const file of readdirSync(join(repoRoot, 'ssot', 'standard'))) {
+    const match = /^([a-z-]+)\.contract\.yaml$/.exec(file);
+    if (match) models.set(match[1] as string, `speckeeper.${match[1] as string}`);
+  }
   for (const binding of config().instances) {
     const match = /^ssot\/instances\/([a-z-]+)\.yaml$/.exec(binding.files[0] ?? '');
     if (match) models.set(match[1] as string, binding.contract.replace(/@.*$/, ''));
@@ -135,6 +144,7 @@ function modelDrift(summaries: Record<string, unknown>[], contracts: Map<string,
   return differences;
 }
 
+// @verifies SSOT-1301-01
 describe('the list of models in the documents follows the Contracts', { timeout: 180_000 }, () => {
   const summaries = (): Record<string, unknown>[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'models', 'model-summary.yaml'), 'utf8')).map((d) => d.toJSON() as Record<string, unknown>);
 
@@ -149,27 +159,49 @@ describe('the list of models in the documents follows the Contracts', { timeout:
   });
 });
 
+// @verifies SSOT-1301-01
 describe('the files ssot-contracts generate writes are up to date', { timeout: 180_000 }, () => {
   it('generate --check reports no difference', () => {
     const result = ssot(['generate', '--check']);
     expect(result.status).toBe(0);
-    const files = (JSON.parse(result.stdout) as { files: { path: string; status: string }[] }).files;
+    const { files } = JSON.parse(result.stdout) as { files: { path: string; status: string }[] };
     expect(files).toHaveLength(config().generate.length);
     expect(files.filter((f) => f.status !== 'unchanged')).toEqual([]);
   });
+});
 
-  /** The entity IDs that have no binding writing specs/schemas/entities/<ID>.json (the bindings name the entities: one binding writes one file). */
-  function entitiesWithoutBinding(entityIds: string[], outputs: string[]): string[] {
-    return entityIds.filter((id) => !outputs.includes(`specs/schemas/entities/${id}.json`));
+// @verifies DOCS-12-01
+describe('the templates of the documents hold no rule', () => {
+  /** What a template may hold: a value of the input, and the blocks that repeat or leave out text by one value of it, without a value to compare it with */
+  const EXPRESSION = /^\{\{(?:#(?:each|if|unless) @?[A-Za-z.]+|\/(?:each|if|unless)|else|@?[A-Za-z.]+)\}\}$|^\{\{\{json [A-Za-z]+\}\}\}$/;
+  const instances = (file: string): { id?: string }[] => parseAllDocuments(readFileSync(join(repoRoot, file), 'utf8')).map((document) => document.toJSON() as { id?: string });
+  const ids = (): string[] => config().instances.flatMap(({ files }) => files.filter((file) => file.startsWith('ssot/instances/')).flatMap(instances)).flatMap(({ id }) => (id === undefined ? [] : [id]));
+
+  /** The expressions of a template that may hold a rule, and the IDs of items in its text */
+  function rulesIn(template: string, itemIds: string[]): string[] {
+    const expressions = template.match(/\{\{+[^}]*\}+/g) ?? [];
+    return [...expressions.filter((expression) => !EXPRESSION.test(expression)), ...itemIds.filter((id) => new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(template))];
   }
-  const entityIds = (): string[] => parseAllDocuments(readFileSync(join(repoRoot, 'ssot', 'instances', 'entity.yaml'), 'utf8')).map((d) => (d.toJSON() as { id: string }).id);
 
-  it('every entity Instance has a binding that writes the file of its JSON Schema', () => {
-    expect(entityIds().length).toBeGreaterThan(0);
-    expect(entitiesWithoutBinding(entityIds(), config().generate.map((g) => g.output))).toEqual([]);
+  it('every generated document takes the value of an operation of a Contract', () => {
+    const { generate } = config();
+    expect(generate.length).toBeGreaterThan(0);
+    expect(generate.filter(({ input }) => input.operation === undefined).map(({ output }) => output)).toEqual([]);
   });
 
-  it('negative control: an entity Instance without a binding is reported', () => {
-    expect(entitiesWithoutBinding([...entityIds(), 'E-999'], config().generate.map((g) => g.output))).toEqual(['E-999']);
+  it('every template only writes the values of its input, in their order', () => {
+    const templates = readdirSync(join(repoRoot, 'ssot', 'renderers')).filter((file) => file.endsWith('.hbs'));
+    expect(templates.length).toBeGreaterThan(0);
+    const itemIds = ids();
+    expect(itemIds.length).toBeGreaterThan(0);
+    expect(templates.flatMap((file) => rulesIn(readFileSync(join(repoRoot, 'ssot', 'renderers', file), 'utf8'), itemIds).map((rule) => `${file}: ${rule}`))).toEqual([]);
+  });
+
+  it.each([
+    ['a value to compare with', '{{#if (eq phase "REQ")}}\n{{/if}}', '{{#if (eq phase "REQ")}}'],
+    ['a helper that selects', '{{#each (sort specs "id")}}{{/each}}', '{{#each (sort specs "id")}}'],
+    ['the ID of an item', '- UC-001 comes first\n', 'UC-001'],
+  ])('negative control: %s is reported', (_, template, rule) => {
+    expect(rulesIn(template, ids())).toEqual([rule]);
   });
 });

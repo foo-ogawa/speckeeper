@@ -9,6 +9,9 @@
 | UC-010 | Check Design Consistency | UC-ACTOR-SYS-001 |
 | UC-011 | Detect Drift | UC-ACTOR-SYS-001 |
 | UC-012 | Check Contract Consistency | UC-ACTOR-SYS-001 |
+| UC-013 | Find mismatches caused by a change, and what is still not implemented or not verified, before release | UC-ACTOR-003 |
+| UC-014 | Show a third party later that someone other than the author verified the work | UC-ACTOR-005 |
+| UC-015 | Give the readers of the documents the same content as the current specifications | UC-ACTOR-001 |
 
 ---
 
@@ -40,9 +43,9 @@
 3. Define components and relationships
 4. DSL builder validates input
 5. Run speckeeper build
-6. Mermaid C4 diagram is generated in docs/architecture/
+6. The documents of the exporters of the models are generated in docs/
 7. Run speckeeper lint
-8. Layer violations, boundary crossings, etc. are verified
+8. References, the levels of the relations, etc. are verified
 
 ---
 
@@ -56,8 +59,8 @@
 2. IDE displays type completion
 3. Define entities and relations
 4. Run speckeeper build
-5. Mermaid ER diagram is generated in docs/data-model/
-6. Common vocabulary JSON is generated in specs/schemas/
+5. The documents of the exporters of the models are generated in docs/
+6. The JSON of the exporters of the models is generated in specs/
 
 ---
 
@@ -83,7 +86,7 @@
 1. Run speckeeper lint
 2. Verify ID uniqueness
 3. Verify reference integrity
-4. Verify layer dependency direction
+4. Verify the levels of the relations
 5. Display verification results to stdout
 
 ---
@@ -110,5 +113,43 @@
 1. Run speckeeper check with the contract definitions configured as sources
 2. Compare implementation and contract definition
 3. Report if violations exist
+
+---
+
+## UC-013: Find mismatches caused by a change, and what is still not implemented or not verified, before release
+
+**Actor**: UC-ACTOR-003
+
+### Main Flow
+
+1. A developer changes a requirement, code or a test
+2. A developer or CI runs the check
+3. Shows, with their positions and IDs, the places that do not match, the places that need a review, the requirements without code or without a test, and the code that is linked to no requirement
+4. The developer fixes or reviews the places shown, and runs the check again
+
+---
+
+## UC-014: Show a third party later that someone other than the author verified the work
+
+**Actor**: UC-ACTOR-005
+
+### Main Flow
+
+1. A party other than the author verifies the content of the change and records the result
+2. A person responsible for quality or CI runs the check
+3. Shows the content without a record of verification, the content that changed after it was recorded, and the content that its author verified (this version does not have this check)
+4. The person responsible for quality uses the remaining records to explain that the content was verified
+
+---
+
+## UC-015: Give the readers of the documents the same content as the current specifications
+
+**Actor**: UC-ACTOR-001
+
+### Main Flow
+
+1. A person who maintains the documents fixes the text of an item of the SSOT
+2. A person who maintains the documents generates the documents again
+3. All the documents that embed the item have the fixed text
 
 ---

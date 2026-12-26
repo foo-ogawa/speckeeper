@@ -1,0 +1,92 @@
+id: speckeeper.requirement
+version: 1.0.0
+typeName: Requirement
+extends: speckeeper.element@1.0.0
+authority: |
+  The common parent of the requirements. The three models with different ID prefixes (functional requirement, non-functional requirement and constraint) extend it.
+  Each child implements the form of the ID (reqIdFormat) for its prefix. The parent is abstract, so it has no Instances.
+  basis is the list of what the requirement is based on, and is required. It has at least one entry whose kind is decision (a record of the person who decided) (basisHasDecision). The meaning and the form of kind are defined in one place, basis.schema.yaml.
+  confirmation is the state of the confirmation (unconfirmed: not confirmed yet, confirmed: confirmed). It may be changed from unconfirmed to confirmed only after the person who decides has seen the text.
+  The form of one entry of acceptanceCriteria is defined in one place, acceptance-criterion.schema.yaml.
+  level is fixed to L1, and can be omitted when the binding has compose: { defaults: true }.
+schema:
+  required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]
+  properties:
+    level: { const: L1, default: L1 }
+    name: { type: string, minLength: 1 }
+    description: { type: string }
+    type: { type: string, enum: [functional, non-functional, constraint] }
+    priority: { type: string, enum: [must, should, could] }
+    rationale: { type: string }
+    derived: { type: boolean }
+    derivedRationale: { type: string }
+    basis: { $ref: basis.schema.yaml }
+    confirmation: { type: string, enum: [unconfirmed, confirmed] }
+    acceptanceCriteria: { type: array, minItems: 1, items: { $ref: acceptance-criterion.schema.yaml } }
+    category: { type: string }
+    parentId: { type: string }
+    notes: { type: string }
+    examples:
+      type: array
+      items:
+        type: object
+        required: [code]
+        properties:
+          language: { type: string }
+          code: { type: string }
+          description: { type: string }
+    seeAlso:
+      type: array
+      items:
+        type: object
+        required: [label, href]
+        properties:
+          label: { type: string }
+          href: { type: string }
+behaviors:
+  basisHasDecision:
+    kind: invariant
+    description: basis has at least one entry whose kind is decision (a record of the person who decided).
+    source: |
+      @behavior static basisHasDecision(self: Self): Verdict {
+        return self.basis.some((b) => b.kind === "decision")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "basis has no record of the person who decided it (kind decision)" };
+      }
+  acceptanceCriteriaMin1:
+    kind: invariant
+    description: acceptanceCriteria has at least one entry (speckeeper's acceptanceCriteria-min-1).
+    source: |
+      @behavior static acceptanceCriteriaMin1(self: Self): Verdict {
+        return self.acceptanceCriteria.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "acceptanceCriteria must have at least 1 item(s)" };
+      }
+  acceptanceCriteriaIdFormat:
+    kind: invariant
+    severity: warning
+    description: The ID of each acceptance criterion has the form that continues the ID of its parent (speckeeper's acceptanceCriteria-id-format).
+    source: |
+      @behavior static acceptanceCriteriaIdFormat(self: Self): Verdict {
+        const ids: string[] = self.acceptanceCriteria.map((a) => a.id);
+        return ids.filter((id) => !id.startsWith(self.id + "-")).length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "acceptanceCriteria IDs should follow parent ID pattern" };
+      }
+  reqIdFormat:
+    kind: invariant
+    severity: warning
+    description: The ID has the form {prefix}-NNN or {prefix}-NNNN (speckeeper's req-id-format; the child defines the prefix).
+    modifiers: [abstract]
+    source: |
+      @behavior static reqIdFormat(self: Self): Verdict;
+  hasRationale:
+    kind: invariant
+    severity: info
+    description: rationale is not empty (speckeeper's has-rationale).
+    source: |
+      @behavior static hasRationale(self: Self): Verdict {
+        return Std.matches(self.rationale ?? "", "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "rationale must not be empty" };
+      }

@@ -19,7 +19,7 @@ id: UC-ACTOR-002
 level: L0
 name: Design Engineer
 type: human
-description: Architect/Development lead. Defines logical architecture and concept models in TS models and generates C4/ER diagrams
+description: Architect/Development lead. Defines logical architecture and concept models in TS models and generates documentation
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

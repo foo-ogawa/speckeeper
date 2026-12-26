@@ -249,7 +249,7 @@ export const resolvedDsl: Record<string, unknown> = {
   "artifacts": {
     "spec-definitions": {
       "type": "source",
-      "description": "The design specifications of speckeeper: the ssot-contracts Instances of the 17 models (ssot/README.md). The aggregate Instance that indexes their IDs is generated.",
+      "description": "The design specifications of speckeeper: the ssot-contracts Instances of the 17 models (ssot/README.md).",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
@@ -274,31 +274,26 @@ export const resolvedDsl: Record<string, unknown> = {
     },
     "ssot-contracts-definitions": {
       "type": "source",
-      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Leaves, Renderer Contracts and templates, the list of models, the generation of the aggregate Instance, and the configuration that binds them (ssot/README.md).",
+      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Renderer Contracts and templates, the list of models, and the configuration that binds them (ssot/README.md); ssot/standard holds the Contracts that the package ships.",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
         "ssot.config.yaml",
+        "ssot/standard/**/*",
         "ssot/contracts/**/*",
-        "ssot/leaves/**/*",
         "ssot/renderers/**/*",
-        "ssot/models/**/*",
-        "ssot/aggregate.mjs"
-      ],
-      "exclude_patterns": [
-        "ssot/models/design.yaml"
+        "ssot/models/**/*"
       ]
     },
     "ssot-contracts-generated": {
       "type": "generated-code",
-      "description": "What ssot-contracts writes from the design: the aggregate Instance, the sections placed into docs/ by the ssot_output embed, docs/design, docs/directory-entries.md and specs/.",
+      "description": "What ssot-contracts writes from the design: the sections placed into docs/ by the ssot_output embed, docs/design and docs/directory-entries.md; and the Behaviors that scripts/compile-contracts.mjs writes from the Contracts (ssot/behaviors).",
       "authority": "generated",
       "path_patterns": [
-        "ssot/models/design.yaml",
         "ssot/generated/**/*",
+        "ssot/behaviors/**/*",
         "docs/design/**/*.md",
-        "docs/directory-entries.md",
-        "specs/**/*.json"
+        "docs/directory-entries.md"
       ]
     },
     "speckeeper-source-code": {
@@ -309,7 +304,43 @@ export const resolvedDsl: Record<string, unknown> = {
         "src/**/*.ts"
       ],
       "exclude_patterns": [
-        "src/generated/**"
+        "src/generated/**",
+        "src/ssot/generated/**",
+        "src/scaffold/generated/**"
+      ]
+    },
+    "lint-contracts": {
+      "type": "source",
+      "description": "The Contracts of the common checks of `speckeeper lint`, shipped in the package",
+      "authority": "canonical",
+      "change_control": "approval-required",
+      "path_patterns": [
+        "contracts/**/*.yaml"
+      ]
+    },
+    "lint-contracts-generated": {
+      "type": "generated-code",
+      "description": "The checks that ssot-contracts generates from contracts/ (`npm run ssot:generate`; `npm run ssot:check` reports a difference)",
+      "authority": "generated",
+      "path_patterns": [
+        "src/ssot/generated/**/*"
+      ]
+    },
+    "scaffold-renderers": {
+      "type": "source",
+      "description": "The Renderer Contracts and templates of the files `speckeeper scaffold` writes",
+      "authority": "canonical",
+      "change_control": "approval-required",
+      "path_patterns": [
+        "renderers/**/*"
+      ]
+    },
+    "scaffold-renderers-generated": {
+      "type": "generated-code",
+      "description": "The renderers that ssot-contracts generates from renderers/ (`npm run ssot:generate`; `npm run ssot:check` reports a difference)",
+      "authority": "generated",
+      "path_patterns": [
+        "src/scaffold/generated/**/*"
       ]
     },
     "generated-typescript": {
@@ -350,7 +381,8 @@ export const resolvedDsl: Record<string, unknown> = {
         "components.yaml",
         "agent-contracts.config.yaml",
         "cli-contracts.config.yaml",
-        "tsup.config.ts"
+        "tsup.config.ts",
+        "scripts/**/*.mjs"
       ]
     },
     "package-manifest": {
@@ -377,6 +409,10 @@ export const resolvedDsl: Record<string, unknown> = {
       "path_patterns": [
         "docs/**/*.md",
         "README.md"
+      ],
+      "exclude_patterns": [
+        "docs/design/**/*.md",
+        "docs/directory-entries.md"
       ]
     },
     "scaffold-templates": {

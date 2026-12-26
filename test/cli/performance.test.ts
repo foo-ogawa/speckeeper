@@ -10,8 +10,8 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { execFileSync, execSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { acceptanceCriterion, repoRoot } from '../design/design-data.ts';
@@ -95,17 +95,13 @@ function timeCommand(projectDir: string, args: string[]): { seconds: number; std
   return { seconds, stdout };
 }
 
-describe('NFR-001: command performance at the declared scale', () => {
+// @verifies PERFORMANCE-001-01, PERFORMANCE-001-02, PERFORMANCE-001-03, NFR-006-01, NFR-006-02
+describe('PERFORMANCE-001: command performance at the declared scale', () => {
   let projectDir: string;
   let requirementCount: number;
   let fileCount: number;
 
   beforeAll(() => {
-    if (!existsSync(join(repoRoot, 'dist', 'index.js'))) {
-      execSync('npm run build', { cwd: repoRoot, stdio: 'pipe' });
-    }
-    execSync('node esbuild.bundle.mjs', { cwd: repoRoot, stdio: 'pipe' });
-
     projectDir = mkdtempSync(join(tmpdir(), 'speckeeper-perf-'));
     writeFileSync(
       join(projectDir, 'package.json'),
@@ -118,10 +114,10 @@ describe('NFR-001: command performance at the declared scale', () => {
     execFileSync(process.execPath, [bundlePath, 'init'], { cwd: projectDir, stdio: 'pipe' });
 
     // The largest declared scale covers every case below.
-    requirementCount = Math.max(scale('NFR-001-01', 'requirements'), scale('NFR-001-03', 'requirements'));
-    const entityCount = scale('NFR-001-03', 'entities');
-    const screenCount = scale('NFR-001-03', 'screens');
-    fileCount = scale('NFR-001-02', 'files');
+    requirementCount = Math.max(scale('PERFORMANCE-001-01', 'requirements'), scale('PERFORMANCE-001-03', 'requirements'));
+    const entityCount = scale('PERFORMANCE-001-03', 'entities');
+    const screenCount = scale('PERFORMANCE-001-03', 'screens');
+    fileCount = scale('PERFORMANCE-001-02', 'files');
 
     const design = join(projectDir, 'design');
     writeFileSync(join(design, 'requirements.ts'), requirementSource(requirementCount));
@@ -169,8 +165,8 @@ describe('NFR-001: command performance at the declared scale', () => {
     expect(written).toBeGreaterThan(requirementCount);
   }, 300_000);
 
-  it('NFR-001-01 runs lint, build and drift within the budget at the declared requirement scale', () => {
-    const budget = budgetSeconds('NFR-001-01');
+  it('PERFORMANCE-001-01 runs lint, build and drift within the budget at the declared requirement scale', () => {
+    const budget = budgetSeconds('PERFORMANCE-001-01');
 
     for (const command of ['lint', 'build', 'drift']) {
       const { seconds } = timeCommand(projectDir, [command]);
@@ -178,15 +174,15 @@ describe('NFR-001: command performance at the declared scale', () => {
     }
   }, 300_000);
 
-  it('NFR-001-02 runs check within the budget at the declared file scale', () => {
-    const budget = budgetSeconds('NFR-001-02');
+  it('PERFORMANCE-001-02 runs check within the budget at the declared file scale', () => {
+    const budget = budgetSeconds('PERFORMANCE-001-02');
     const { seconds } = timeCommand(projectDir, ['check', 'all']);
 
     expect(seconds, `check took ${seconds.toFixed(2)}s over ${fileCount} files`).toBeLessThan(budget);
   }, 300_000);
 
-  it('NFR-001-03 builds within the budget from an empty output directory', () => {
-    const budget = budgetSeconds('NFR-001-03');
+  it('PERFORMANCE-001-03 builds within the budget from an empty output directory', () => {
+    const budget = budgetSeconds('PERFORMANCE-001-03');
     rmSync(join(projectDir, 'docs'), { recursive: true, force: true });
     rmSync(join(projectDir, 'specs'), { recursive: true, force: true });
 

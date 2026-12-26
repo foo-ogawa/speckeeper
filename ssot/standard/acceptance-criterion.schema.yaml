@@ -1,0 +1,14 @@
+description: >-
+  One acceptance criterion (an item of the field acceptanceCriteria of speckeeper.requirement and speckeeper.design-item).
+  verificationMethod is how it is verified (analysis: by measurement); kind tells a criterion of the normal use (normal) from one of a fault or an
+  input outside the normal use (robust). evidence is the record of the verification of a criterion that is verified otherwise than by a test:
+  paths of files of the repository (relative to the folder of the speckeeper config) and IDs of other items of the SSOT (not of the item of the
+  criterion). A criterion verified by test needs its test, with evidence or without.
+type: object
+required: [id, description]
+properties:
+  id: { type: string }
+  description: { type: string }
+  verificationMethod: { type: string, enum: [test, review, demo, inspection, analysis] }
+  kind: { type: string, enum: [normal, robust] }
+  evidence: { type: array, items: { type: string, minLength: 1 } }

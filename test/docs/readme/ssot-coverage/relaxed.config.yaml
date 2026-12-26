@@ -1,0 +1,12 @@
+# #region relaxed
+# speckeeper.config.yaml
+ssot:
+  requireRequirementTrace:
+    enforce: false
+    reason: The design items of the existing code are being linked to requirements (until 2026-06)
+  # #endregion
+  fragments:
+    - sources: ['src/**']
+      tests: ['test/**/*.test.ts', 'scripts/*.sh']
+  testSupport:
+    - { files: ['test/total-suite.ts'], items: [DS-2] }

@@ -1,0 +1,39 @@
+# Design Items
+
+{{#each this}}
+{{#each groups}}
+## {{heading}}
+
+| ID | Title | Area |
+|----|-------|------|
+{{#each specs}}
+| {{id}} | {{title}} | {{area}} |
+{{/each}}
+
+{{/each}}
+---
+
+{{#each specs}}
+## {{id}}: {{title}}
+
+**Derived from**: {{derivedFrom}} | **Area**: {{area}}
+
+{{statement}}
+
+{{#if rationale}}
+### Rationale
+
+{{rationale}}
+
+{{/if}}
+{{#if acceptanceCriteria.length}}
+### Acceptance Criteria
+
+{{#each acceptanceCriteria}}- **{{id}}**: {{description}}{{#if verificationMethod}} [{{verificationMethod}}]{{/if}}{{#unless @last}}
+{{/unless}}{{/each}}{{/if}}{{#unless @last}}
+
+---
+
+{{/unless}}
+{{/each}}
+{{/each}}

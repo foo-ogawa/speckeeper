@@ -1,0 +1,435 @@
+{
+  "--help": [
+    {
+      "run": "check --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper check [options] [type]",
+        "",
+        "Check external SSOT conformance (including custom models).",
+        "",
+        "Arguments:",
+        "  type                 Source type to scan: the type of a configured source",
+        "                       (built in: openapi, ddl, annotation), or all, the",
+        "                       default.",
+        "",
+        "Options:",
+        "  -c, --config <path>  Path to config file.",
+        "  --strict             Treat warnings as errors. (default: false)",
+        "  -v, --verbose        Show detailed output. (default: false)",
+        "  --coverage           Check if all testable acceptance criteria are covered by",
+        "                       TestRefs. (default: false)",
+        "  -h, --help           display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "check --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "check --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"check\",",
+        "  \"active_options\": [],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "all sources": [
+    {
+      "run": "check",
+      "exit": 0,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   all",
+        "",
+        "",
+        "  ⚠ [API-001] Parameter \"cursor\" not found in operation \"API-001\"",
+        "  ⚠ [TBL-001] Column \"currency\" not found in table \"orders\"",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 0 errors, 9 warnings",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--verbose": [
+    {
+      "run": "check --verbose",
+      "exit": 0,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   all",
+        "",
+        "  Registered models: usecase, requirement, api, table",
+        "  Sources: 4 configured",
+        "",
+        "  ⚠ [API-001] Parameter \"cursor\" not found in operation \"API-001\"",
+        "  ⚠ [TBL-001] Column \"currency\" not found in table \"orders\"",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 0 errors, 9 warnings",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--strict": [
+    {
+      "run": "check --strict",
+      "exit": 1,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   all",
+        "",
+        "",
+        "  ⚠ [API-001] Parameter \"cursor\" not found in operation \"API-001\"",
+        "  ⚠ [TBL-001] Column \"currency\" not found in table \"orders\"",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 0 errors, 9 warnings",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "openapi": [
+    {
+      "run": "check openapi",
+      "exit": 0,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   openapi",
+        "",
+        "",
+        "  ⚠ [API-001] Parameter \"cursor\" not found in operation \"API-001\"",
+        "  ⚠ [UC-001] Spec ID \"UC-001\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-001] Spec ID \"REQ-001\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-004] Spec ID \"REQ-004\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] Spec ID \"TBL-001\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 0 errors, 12 warnings",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "ddl": [
+    {
+      "run": "check ddl",
+      "exit": 0,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   ddl",
+        "",
+        "",
+        "  ⚠ [TBL-001] Column \"currency\" not found in table \"orders\"",
+        "  ⚠ [UC-001] Spec ID \"UC-001\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-001] Spec ID \"REQ-001\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-004] Spec ID \"REQ-004\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-001] Spec ID \"API-001\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 0 errors, 12 warnings",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "annotation": [
+    {
+      "run": "check annotation",
+      "exit": 0,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   annotation",
+        "",
+        "",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-001] Spec ID \"API-001\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] Spec ID \"TBL-001\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 0 errors, 9 warnings",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "a type no source has": [
+    {
+      "run": "check nope",
+      "exit": 1,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   nope",
+        "",
+        "",
+        "  ✗ No source of type \"nope\" is configured, so nothing would be checked (configured: openapi, ddl, annotation)",
+        "  ⚠ [UC-001] Spec ID \"UC-001\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-001] Spec ID \"REQ-001\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-004] Spec ID \"REQ-004\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-001] Spec ID \"API-001\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] Spec ID \"TBL-001\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 1 errors, 12 warnings",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--coverage": [
+    {
+      "run": "check --coverage",
+      "exit": 1,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   all",
+        "",
+        "",
+        "  ⚠ [API-001] Parameter \"cursor\" not found in operation \"API-001\"",
+        "  ⚠ [TBL-001] Column \"currency\" not found in table \"orders\"",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "",
+        "  Summary: 0 errors, 9 warnings",
+        "",
+        "  Coverage checks...",
+        "",
+        "  Coverage: Requirement → usecase",
+        "  Use cases that a requirement satisfies",
+        "  ─────────────────────────────────────",
+        "  Total:     2",
+        "  Covered:   1",
+        "  Uncovered: 1",
+        "  Coverage:  50%",
+        "",
+        "  Uncovered items:",
+        "    - UC-002",
+        "",
+        "  Transitive coverage (via satisfies)",
+        "  ─────────────────────────────────────",
+        "  Total:     11",
+        "  Covered:   5  (4 direct + 1 transitive)",
+        "  Uncovered: 6",
+        "  Coverage:  45%",
+        "",
+        "  Uncovered items:",
+        "    - UC-002 (usecase)",
+        "    - UC-002 (usecase)",
+        "    - REQ-002 (requirement)",
+        "    - REQ-003 (requirement)",
+        "    - REQ-005 (requirement)",
+        "    - API-002 (api)",
+        "",
+        "  ─────────────────────────────────────",
+        "  ✗ Transitive coverage 45% is below the 60% threshold (5/11)",
+        "  ✗ 2 coverage check(s) below 60%",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "check --config missing.ts",
+      "exit": 1,
+      "stdout": [
+        "speckeeper check",
+        "",
+        ""
+      ],
+      "stderr": [
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ],
+  "requirements of ssot.config.yaml": [
+    {
+      "run": "check",
+      "exit": 1,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   all",
+        "",
+        "",
+        "  ⚠ [API-001] Parameter \"cursor\" not found in operation \"API-001\"",
+        "  ⚠ [TBL-001] Column \"currency\" not found in table \"orders\"",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "  ✗ [FR-101] No test names the requirement",
+        "  ✗ [FR-102] No implementation names the requirement",
+        "  ✗ [FR-102] No test names the requirement",
+        "",
+        "  Summary: 3 errors, 9 warnings",
+        "  Requirements: 2, implemented: 1, tested: 0, discrepancies: 3 (unknown IDs 0, not implemented 1, not tested 2, failing 0; a requirement can count twice)",
+        "  Of all 2 requirements, with code: 1 (50%); with a test: 0 (0%); verified otherwise than by a test (not counted as with a test): 0",
+        ""
+      ],
+      "stderr": []
+    },
+    {
+      "run": "check --coverage",
+      "exit": 1,
+      "stdout": [
+        "speckeeper check",
+        "",
+        "  Design: design/",
+        "  Type:   all",
+        "",
+        "",
+        "  ⚠ [API-001] Parameter \"cursor\" not found in operation \"API-001\"",
+        "  ⚠ [TBL-001] Column \"currency\" not found in table \"orders\"",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [UC-002] Spec ID \"UC-002\" not found in any configured source",
+        "  ⚠ [REQ-002] Spec ID \"REQ-002\" not found in any configured source",
+        "  ⚠ [REQ-003] Spec ID \"REQ-003\" not found in any configured source",
+        "  ⚠ [REQ-005] Spec ID \"REQ-005\" not found in any configured source",
+        "  ⚠ [API-002] Spec ID \"API-002\" not found in any configured source",
+        "  ⚠ [TBL-001] orders: columns are reviewed by hand",
+        "  ✗ [FR-101] No test names the requirement",
+        "  ✗ [FR-102] No implementation names the requirement",
+        "  ✗ [FR-102] No test names the requirement",
+        "",
+        "  Summary: 3 errors, 9 warnings",
+        "  Requirements: 2, implemented: 1, tested: 0, discrepancies: 3 (unknown IDs 0, not implemented 1, not tested 2, failing 0; a requirement can count twice)",
+        "  Of all 2 requirements, with code: 1 (50%); with a test: 0 (0%); verified otherwise than by a test (not counted as with a test): 0",
+        "",
+        "  Coverage checks...",
+        "",
+        "  Coverage: Requirement → usecase",
+        "  Use cases that a requirement satisfies",
+        "  ─────────────────────────────────────",
+        "  Total:     2",
+        "  Covered:   1",
+        "  Uncovered: 1",
+        "  Coverage:  50%",
+        "",
+        "  Uncovered items:",
+        "    - UC-002",
+        "",
+        "  Transitive coverage (via satisfies)",
+        "  ─────────────────────────────────────",
+        "  Total:     11",
+        "  Covered:   5  (4 direct + 1 transitive)",
+        "  Uncovered: 6",
+        "  Coverage:  45%",
+        "",
+        "  Uncovered items:",
+        "    - UC-002 (usecase)",
+        "    - UC-002 (usecase)",
+        "    - REQ-002 (requirement)",
+        "    - REQ-003 (requirement)",
+        "    - REQ-005 (requirement)",
+        "    - API-002 (api)",
+        "",
+        "  ─────────────────────────────────────",
+        "  ✗ Transitive coverage 45% is below the 60% threshold (5/11)",
+        "  ✗ 2 coverage check(s) below 60%",
+        ""
+      ],
+      "stderr": []
+    }
+  ]
+}

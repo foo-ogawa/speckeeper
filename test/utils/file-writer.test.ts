@@ -1,7 +1,7 @@
 /**
  * File Writer Tests
  * 
- * FR-301: Markdown rendering functionality - File output verification
+ * BUILD-301: Markdown rendering functionality - File output verification
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -17,7 +17,8 @@ import {
   checkBatchDrift,
 } from '../../src/utils/file-writer.js';
 
-describe('FR-300, FR-301: file-writer', () => {
+// @verifies BUILD-300-01, BUILD-300-02, DRIFT-500-01, BUILD-304
+describe('BUILD-300, BUILD-301: file-writer', () => {
   const testDir = join(process.cwd(), '.test-file-writer');
   
   beforeEach(() => {

@@ -6,6 +6,10 @@
 version: "1.0"
 
 targets:
+  - pattern: "./README.md"
+    comment_style: html
+  - pattern: "./ssot/*.md"
+    comment_style: html
   - pattern: "./docs/**/*.md"
     comment_style: html
     exclude:

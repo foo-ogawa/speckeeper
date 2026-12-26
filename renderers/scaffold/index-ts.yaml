@@ -1,0 +1,12 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: scaffold-index-ts
+description: The entry of the design that scaffold writes (index.ts).
+renderer:
+  engine: handlebars
+  template:
+    $ref: index.ts.hbs
+output:
+  mediaType: text/typescript
+input:
+  type: object

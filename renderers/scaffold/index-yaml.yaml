@@ -1,0 +1,12 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: scaffold-index-yaml
+description: The entry of the design that scaffold --format yaml writes (index.ts).
+renderer:
+  engine: handlebars
+  template:
+    $ref: index-yaml.ts.hbs
+output:
+  mediaType: text/typescript
+input:
+  type: object

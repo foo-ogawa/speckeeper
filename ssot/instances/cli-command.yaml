@@ -26,9 +26,9 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-300
-  - FR-301
-  - FR-302
+  - BUILD-300
+  - BUILD-301
+  - BUILD-302
 examples:
   - speckeeper build
   - speckeeper build --output ./dist
@@ -97,9 +97,9 @@ parameters:
     default: text
 subCommands: []
 relatedRequirements:
-  - FR-400
-  - FR-401
-  - FR-402
+  - LINT-400
+  - LINT-401
+  - LINT-402
 examples:
   - speckeeper lint
   - speckeeper lint --phase LLD
@@ -165,7 +165,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-500
+  - DRIFT-500
 examples:
   - speckeeper drift
   - speckeeper drift --update
@@ -195,7 +195,7 @@ relationNotes: []
 id: CMD-CHECK
 level: L3
 name: check
-description: Check consistency with external SSOT (OpenAPI/DDL/IaC)
+description: Check consistency with external SSOT (OpenAPI, DDL, annotations and custom scanners)
 componentId: COMP-CLI
 globalParameters: []
 parameters:
@@ -231,10 +231,10 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-600
-  - FR-601
-  - FR-602
-  - FR-603
+  - CHECK-600
+  - CHECK-601
+  - CHECK-602
+  - CHECK-603
 examples:
   - speckeeper check
   - speckeeper check openapi
@@ -286,7 +286,7 @@ parameters:
     default: ts
 subCommands: []
 relatedRequirements:
-  - FR-105
+  - COMMON-105
 examples:
   - speckeeper init
   - speckeeper init --force
@@ -340,7 +340,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-104
+  - COMMON-104
 examples:
   - speckeeper new requirement --name "User Login"
   - speckeeper new entity --dry-run
@@ -405,7 +405,7 @@ parameters:
     default: ts
 subCommands: []
 relatedRequirements:
-  - FR-106
+  - COMMON-106
 examples:
   - speckeeper scaffold --source requirements.md
   - speckeeper scaffold -s spec.md --dry-run
@@ -496,7 +496,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1100
+  - LLM-1100
 examples:
   - speckeeper audit-requirements
   - speckeeper audit-requirements --adapter openai --show-prompt
@@ -595,7 +595,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1101
+  - LLM-1101
 examples:
   - speckeeper propose-trace-links
   - speckeeper propose-trace-links --adapter claude --report-format json
@@ -688,7 +688,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1102
+  - LLM-1102
 examples:
   - speckeeper impact FR-001 --format json | speckeeper explain-impact
   - speckeeper impact ENT-ORDER --format json | speckeeper explain-impact --adapter claude
@@ -791,7 +791,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1103
+  - LLM-1103
 examples:
   - speckeeper propose-acceptance-criteria
   - speckeeper propose-acceptance-criteria FR-001 FR-002
@@ -929,13 +929,13 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1200
-  - FR-1202
-  - FR-1203
-  - FR-1204
-  - FR-1206
-  - FR-1207
-  - FR-1210
+  - REVIEW-1200
+  - REVIEW-1202
+  - REVIEW-1203
+  - REVIEW-1204
+  - REVIEW-1206
+  - REVIEW-1207
+  - REVIEW-1210
 examples:
   - speckeeper review
   - speckeeper review --dry-run
@@ -987,7 +987,7 @@ parameters:
     required: false
 subCommands: []
 relatedRequirements:
-  - FR-1210
+  - REVIEW-1210
 examples:
   - speckeeper review ingest review-packets
 exitCodes:
@@ -1043,7 +1043,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1212
+  - REVIEW-1212
 examples:
   - speckeeper review rebaseline --reason "fix a typo in the prompt" --check req-verifiability
 exitCodes:
@@ -1090,7 +1090,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1104
+  - CONVERSION-1104
 examples:
   - speckeeper convert design/glossary.ts
   - speckeeper convert design/requirements.ts --output reqs.yaml
@@ -1161,8 +1161,8 @@ parameters:
     default: text
 subCommands: []
 relatedRequirements:
-  - FR-700
-  - FR-701
+  - IMPACT-700
+  - IMPACT-701
 examples:
   - speckeeper impact REQ-001
   - speckeeper impact ENT-ORDER --depth 5
@@ -1215,8 +1215,8 @@ parameters:
     required: false
 subCommands: []
 relatedRequirements:
-  - FR-701
-  - FR-800
+  - IMPACT-701
+  - EXPORT-800
 examples:
   - speckeeper insights
   - speckeeper insights --format json
@@ -1257,10 +1257,10 @@ parameters:
     default: yaml
 subCommands: []
 relatedRequirements:
-  - FR-1100
-  - FR-1101
-  - FR-1102
-  - FR-1103
+  - LLM-1100
+  - LLM-1101
+  - LLM-1102
+  - LLM-1103
 examples:
   - speckeeper agents
   - speckeeper agents --format json
@@ -1324,7 +1324,7 @@ parameters:
     default: yaml
 subCommands: []
 relatedRequirements:
-  - NFR-014
+  - TESTABILITY-014
 examples:
   - speckeeper extract --all
   - speckeeper extract --all --format json
@@ -1373,7 +1373,7 @@ parameters:
     required: false
 subCommands: []
 relatedRequirements:
-  - FR-1300
+  - SSOT-1300
 examples:
   - speckeeper ssot resolve --contract speckeeper.functional-requirement@1.0.0
   - speckeeper ssot resolve --instance ssot/instances/relation.yaml
@@ -1422,7 +1422,7 @@ parameters:
     default: "false"
 subCommands: []
 relatedRequirements:
-  - FR-1300
+  - SSOT-1300
 examples:
   - speckeeper ssot validate
   - speckeeper ssot validate --strict
@@ -1478,7 +1478,7 @@ parameters:
     required: false
 subCommands: []
 relatedRequirements:
-  - FR-1300
+  - SSOT-1300
 examples:
   - speckeeper ssot generate
   - speckeeper ssot generate --check
@@ -1533,9 +1533,9 @@ parameters:
     required: false
 subCommands: []
 relatedRequirements:
-  - FR-1300
+  - SSOT-1300
 examples:
-  - speckeeper ssot impact --target speckeeper.functional-requirement:FR-100
+  - speckeeper ssot impact --target speckeeper.design-item:COMMON-101
 exitCodes:
   - code: 0
     description: The affected Instances were listed

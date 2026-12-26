@@ -4,17 +4,22 @@ import { taskRegistry } from "../generated/dsl/tasks.js";
 import type { AgentTaskResult, AuditConfig, AuditOptions, AuditRunResult, TaskId } from "./types.js";
 
 /** A configuration or input the command cannot run with */
+// @implements LLM-1105
 export const EXIT_INPUT_ERROR = 2;
+// @implements LLM-1211
 export const EXIT_RUNTIME_MISSING = 11;
+// @implements LLM-1211
 export const EXIT_ADAPTER_ERROR = 12;
 
 /** The LLM runtime every LLM feature runs on */
+// @implements LLM-1211
 export type LlmRuntime = typeof import("@aaac/runtime");
 
 /**
  * Load the LLM runtime. It is an optional peer dependency, so a missing
  * runtime is an error with exit code 11 rather than a crash.
  */
+// @implements LLM-1211
 export async function loadRuntime(): Promise<LlmRuntime> {
   try {
     return await import("@aaac/runtime");
@@ -30,6 +35,7 @@ export async function loadRuntime(): Promise<LlmRuntime> {
   }
 }
 
+// @implements LLM-1211, LLM-1106
 export async function runAgentTask(
   userRequest: string,
   taskId: TaskId,
@@ -79,6 +85,7 @@ export async function runAgentTask(
 }
 
 /** A task's output, validated against the result handoff its DSL task declares */
+// @implements LLM-1211
 function parseTaskResult(taskId: TaskId, data: unknown): AgentTaskResult {
   const handoff = taskRegistry[taskId].result_handoff;
   const parsed = handoffSchemas[handoff].parse(data);

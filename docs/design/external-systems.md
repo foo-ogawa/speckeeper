@@ -3,8 +3,8 @@
 | ID | Name | Type | Description |
 |----|------|------|-------------|
 | EXT-001 | OpenAPI Specification | system | External SSOT managing API specifications. speckeeper references via APIRef |
-| EXT-002 | Database Schema | system | External SSOT managing DB definitions via DDL/Prisma. speckeeper references via TableRef |
-| EXT-003 | Infrastructure as Code | system | IaC definitions like Terraform/CloudFormation. speckeeper references via IaCRef |
+| EXT-002 | Database Schema | system | External SSOT managing DB definitions via DDL/Prisma. speckeeper references via TableRef and reads the DDL |
+| EXT-003 | Infrastructure as Code | system | IaC definitions like Terraform/CloudFormation. speckeeper references via IaCRef and does not read their content |
 | EXT-004 | GitHub/GitLab | system | Repository managing source code and documentation |
 
 ---
@@ -21,7 +21,7 @@ External SSOT managing API specifications. speckeeper references via APIRef
 
 **Type**: system
 
-External SSOT managing DB definitions via DDL/Prisma. speckeeper references via TableRef
+External SSOT managing DB definitions via DDL/Prisma. speckeeper references via TableRef and reads the DDL
 
 ---
 
@@ -29,7 +29,7 @@ External SSOT managing DB definitions via DDL/Prisma. speckeeper references via 
 
 **Type**: system
 
-IaC definitions like Terraform/CloudFormation. speckeeper references via IaCRef
+IaC definitions like Terraform/CloudFormation. speckeeper references via IaCRef and does not read their content
 
 ---
 

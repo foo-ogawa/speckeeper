@@ -1,0 +1,12 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: scaffold-specs-ts
+description: The file with the data of the specifications that scaffold writes (<name>.ts).
+renderer:
+  engine: handlebars
+  template:
+    $ref: specs.ts.hbs
+output:
+  mediaType: text/typescript
+input:
+  type: object

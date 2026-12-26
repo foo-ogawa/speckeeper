@@ -39,8 +39,9 @@ attributes:
     required: false
 implementsTargets: []
 satisfiesTargets: []
-refinesTargets:
-  - FR-104
+refinesDesignItems:
+  - COMMON-104
+refinesTargets: []
 verifiesTargets: []
 verifiedByTargets: []
 dependsOnTargets: []
@@ -50,9 +51,6 @@ tracesTargets:
   - ART-001
 relatedToTargets: []
 relationNotes:
-  - type: refines
-    target: FR-104
-    description: Refines model definition requirement
   - type: traces
     target: ART-001
 isAggregateRoot: false
@@ -99,8 +97,9 @@ attributes:
     required: false
 implementsTargets: []
 satisfiesTargets: []
-refinesTargets:
-  - FR-104
+refinesDesignItems:
+  - COMMON-104
+refinesTargets: []
 verifiesTargets: []
 verifiedByTargets: []
 dependsOnTargets: []
@@ -110,9 +109,6 @@ tracesTargets:
   - ART-001
 relatedToTargets: []
 relationNotes:
-  - type: refines
-    target: FR-104
-    description: Refines model definition requirement
   - type: traces
     target: ART-001
 isAggregateRoot: false
@@ -314,8 +310,9 @@ attributes:
     type: string
     description: Related component ID
     required: false
-implementsTargets:
-  - FR-200
+implementsDesignItems:
+  - MODEL-200
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -327,9 +324,6 @@ tracesTargets:
   - ART-003
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-200
-    description: Implements external SSOT reference requirement
   - type: traces
     target: ART-003
 isAggregateRoot: false
@@ -364,8 +358,9 @@ attributes:
     type: string
     description: Corresponding concept entity ID
     required: false
-implementsTargets:
-  - FR-200
+implementsDesignItems:
+  - MODEL-200
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -378,9 +373,6 @@ tracesTargets:
   - ART-003
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-200
-    description: Implements external SSOT reference requirement
   - type: dependsOn
     target: E-020
     description: Depends on Entity

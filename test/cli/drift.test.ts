@@ -76,7 +76,8 @@ function mockDisk(exporterOutput: string): void {
     String(path).endsWith('index.json') ? REFERENCE_GRAPH_JSON : exporterOutput) as never);
 }
 
-describe('FR-500: driftCommand', () => {
+// @verifies DRIFT-500-01, DRIFT-500-02, DRIFT-500-03
+describe('DRIFT-500: driftCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -91,8 +92,8 @@ describe('FR-500: driftCommand', () => {
     mockedBatchWriteFiles.mockReset();
   });
 
-  describe('FR-500-01 orchestration: no drift when generated content matches file', () => {
-    it('FR-500-01 outputs "No drift detected" when generated and actual content match', async () => {
+  describe('DRIFT-500-01 orchestration: no drift when generated content matches file', () => {
+    it('DRIFT-500-01 outputs "No drift detected" when generated and actual content match', async () => {
       const exporter = createMockExporter({
         single: () => '# Expected Content',
       });
@@ -108,8 +109,8 @@ describe('FR-500: driftCommand', () => {
     });
   });
 
-  describe('FR-500-01 orchestration: drift detected when content differs', () => {
-    it('FR-500-01 reports drifted files when generated and actual content differ', async () => {
+  describe('DRIFT-500-01 orchestration: drift detected when content differs', () => {
+    it('DRIFT-500-01 reports drifted files when generated and actual content differ', async () => {
       const exporter = createMockExporter({
         single: () => '# Expected Content',
       });
@@ -125,8 +126,8 @@ describe('FR-500: driftCommand', () => {
     });
   });
 
-  describe('FR-500-02 orchestration: failOnDrift triggers exit(1) when drift exists', () => {
-    it('FR-500-02 exits with code 1 when drift detected and failOnDrift is set', async () => {
+  describe('DRIFT-500-02 orchestration: failOnDrift triggers exit(1) when drift exists', () => {
+    it('DRIFT-500-02 exits with code 1 when drift detected and failOnDrift is set', async () => {
       const exporter = createMockExporter({
         single: () => '# Expected Content',
       });
@@ -139,8 +140,8 @@ describe('FR-500: driftCommand', () => {
     });
   });
 
-  describe('FR-500-03 orchestration: drift output prompts to regenerate and commit', () => {
-    it('FR-500-03 outputs a message prompting to regenerate and commit when drift is detected', async () => {
+  describe('DRIFT-500-03 orchestration: drift output prompts to regenerate and commit', () => {
+    it('DRIFT-500-03 outputs a message prompting to regenerate and commit when drift is detected', async () => {
       const exporter = createMockExporter({
         single: () => '# Expected Content',
       });
@@ -154,7 +155,7 @@ describe('FR-500: driftCommand', () => {
       expect(output).toContain('Regenerate the artifacts with "speckeeper build" and commit the result.');
     });
 
-    it('FR-500-03 does not prompt to regenerate when no drift is detected', async () => {
+    it('DRIFT-500-03 does not prompt to regenerate when no drift is detected', async () => {
       const exporter = createMockExporter({
         single: () => '# Expected Content',
       });
@@ -200,7 +201,7 @@ describe('FR-500: driftCommand', () => {
     });
   });
 
-  describe('FR-500-01 --format and --update', () => {
+  describe('DRIFT-500-01 --format and --update', () => {
     function driftedConfig(): void {
       const exporter = createMockExporter({ single: () => '# Title\nnew line' });
       mockedLoadConfig.mockResolvedValue(createMockConfig([createMockModel({ exporters: [exporter] })]) as never);
@@ -210,7 +211,7 @@ describe('FR-500: driftCommand', () => {
     const stdout = (): string => logSpy.mock.calls.map(c => String(c[0])).join('\n');
     const exporterFile = join(process.cwd(), 'docs', 'output', 'test-file.md');
 
-    it('FR-500-01 --format json prints only a JSON document on stdout', async () => {
+    it('DRIFT-500-01 --format json prints only a JSON document on stdout', async () => {
       driftedConfig();
 
       await driftCommand({ format: 'json' });
@@ -224,7 +225,7 @@ describe('FR-500: driftCommand', () => {
       });
     });
 
-    it('FR-500-01 --format diff prints the line changes from the file on disk to the generated content', async () => {
+    it('DRIFT-500-01 --format diff prints the line changes from the file on disk to the generated content', async () => {
       driftedConfig();
 
       await driftCommand({ format: 'diff' });
@@ -238,7 +239,7 @@ describe('FR-500: driftCommand', () => {
       ].join('\n'));
     });
 
-    it('FR-500-01 --update rewrites the drifted files with their generated content', async () => {
+    it('DRIFT-500-01 --update rewrites the drifted files with their generated content', async () => {
       driftedConfig();
 
       await driftCommand({ update: true });
@@ -247,7 +248,7 @@ describe('FR-500: driftCommand', () => {
       expect(stdout()).toContain('Rewrote 1 file(s)');
     });
 
-    it('FR-500-01 does not write anything without --update', async () => {
+    it('DRIFT-500-01 does not write anything without --update', async () => {
       driftedConfig();
 
       await driftCommand({});

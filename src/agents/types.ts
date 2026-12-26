@@ -5,6 +5,7 @@ import type {
   TraceLinkResult,
 } from "../generated/dsl/handoffs.js";
 
+// @implements LLM-1211
 export type TaskId =
   | "audit-requirement-quality"
   | "propose-trace-links"
@@ -12,14 +13,17 @@ export type TaskId =
   | "propose-acceptance-criteria";
 
 /** The result handoff of an LLM command's task */
+// @implements LLM-1211
 export type AgentTaskResult = RequirementAuditResult | TraceLinkResult | ImpactExplainResult | AcceptanceCriteriaResult;
 
+// @implements LLM-1211
 export interface AuditConfig {
   adapter?: string;
   model?: string;
   temperature?: number;
 }
 
+// @implements LLM-1211
 export interface AuditOptions {
   /** Minimum severity that causes a non-zero exit: warning, error or critical */
   failOn?: string;
@@ -27,6 +31,7 @@ export interface AuditOptions {
   showPrompt?: boolean;
 }
 
+// @implements LLM-1211
 export interface AuditRunResult {
   taskId: TaskId;
   /** The task's result, validated against its result handoff */

@@ -23,7 +23,8 @@ function createMockModel(id = 'functional-requirement') {
   };
 }
 
-describe('FR-700, FR-701: SpeckeeperInsightProvider', () => {
+// @verifies IMPACT-700-02, IMPACT-704-01
+describe('IMPACT-700, IMPACT-701: SpeckeeperInsightProvider', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -63,7 +64,7 @@ describe('FR-700, FR-701: SpeckeeperInsightProvider', () => {
     });
   });
 
-  it('maps RELATION_CONSTRAINTS propagation per relation type', async () => {
+  it('maps propagation per relation type', async () => {
     const model = createMockModel();
     mockedLoadConfig.mockResolvedValue({
       specs: [
@@ -195,6 +196,7 @@ describe('FR-700, FR-701: SpeckeeperInsightProvider', () => {
   });
 });
 
+// @verifies IMPACT-704-01
 describe('filterInsight', () => {
   it('returns insight unchanged when no filters are provided', () => {
     const insight = {
@@ -208,6 +210,7 @@ describe('filterInsight', () => {
   });
 });
 
+// @verifies IMPACT-704-01
 describe('findRelationLocation', () => {
   let tempDir: string;
 

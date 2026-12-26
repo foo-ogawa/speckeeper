@@ -8,8 +8,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { parseMarkdownFlowchart } from '../../src/scaffold/mermaid-parser.js';
 import { resolveEdges } from '../../src/scaffold/edge-vocabulary.js';
-import { generateAllModelFiles } from '../../src/scaffold/model-generator.js';
-import { generateModelsIndex } from '../../src/scaffold/index-generator.js';
+import { generateAllModelFiles, generateModelsIndex } from '../../src/scaffold/model-generator.js';
 import type { MermaidNode } from '../../src/scaffold/types.js';
 
 const README_PATH = join(__dirname, 'fixtures/app-skelton-example.md');
@@ -20,6 +19,7 @@ function loadFlowchart() {
   return parseMarkdownFlowchart(markdown)!;
 }
 
+// @verifies COMMON-106-01, COMMON-106-03, COMMON-106-05, CHECK-605-01, IMPACT-702-05
 describe('scaffold integration with app-skelton README.md', () => {
   const flowchart = loadFlowchart();
 
@@ -208,6 +208,7 @@ describe('scaffold integration with app-skelton README.md', () => {
   });
 });
 
+// @verifies COMMON-113, TESTABILITY-014-02
 describe('scaffold on the command line', () => {
   const repoRoot = join(__dirname, '..', '..');
 

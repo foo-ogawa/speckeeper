@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { baseSpecSchema } from '../../../src/core/dsl/schema.js';
 import { ImplementsRelationSchema, VerifiedByRelationSchema } from '../../../src/core/dsl/relation-schemas.js';
 
-describe('FR-107, FR-701: baseSpecSchema', () => {
+// @verifies COMMON-107-03, IMPACT-701-01
+describe('COMMON-107, IMPACT-701: baseSpecSchema', () => {
   it('parses valid base spec', () => {
     const result = baseSpecSchema.safeParse({
       id: 'FR-001',
@@ -46,7 +47,8 @@ describe('FR-107, FR-701: baseSpecSchema', () => {
   });
 });
 
-describe('FR-703: ImplementsRelationSchema', () => {
+// @verifies IMPACT-703-01, IMPACT-703-03
+describe('IMPACT-703: ImplementsRelationSchema', () => {
   it('parses valid implements relation', () => {
     const result = ImplementsRelationSchema.safeParse({
       target: 'API-001',
@@ -65,6 +67,7 @@ describe('FR-703: ImplementsRelationSchema', () => {
   });
 });
 
+// @verifies IMPACT-703-01, IMPACT-703-03
 describe('VerifiedByRelationSchema', () => {
   it('parses valid verifiedBy relation', () => {
     const result = VerifiedByRelationSchema.safeParse({

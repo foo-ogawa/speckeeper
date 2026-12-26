@@ -7,15 +7,35 @@ technology:
   name: TypeScript + Commander
 boundaryId: BND-003
 layerId: LAYER-001
-implementsTargets:
-  - FR-300
-  - FR-400
-  - FR-500
-  - FR-600
-  - FR-700
-  - FR-105
-  - FR-602
-  - FR-1300
+implementsDesignItems:
+  - BUILD-300
+  - LINT-400
+  - DRIFT-500
+  - CHECK-600
+  - IMPACT-700
+  - COMMON-105
+  - CHECK-602
+  - SSOT-1300
+  - TYPE-1
+  - TYPE-2
+  - TYPE-3
+  - TYPE-4
+  - TYPE-5
+  - TYPE-6
+  - TYPE-7
+  - TYPE-8
+  - TYPE-9
+  - TYPE-11
+  - TYPE-12
+  - COMMON-112
+  - COMMON-113
+  - CONFIG-4
+  - LINT-403
+  - LINT-404
+  - IMPACT-704
+  - IMPACT-705
+  - SSOT-1301
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -25,31 +45,7 @@ usesTargets: []
 includesTargets: []
 tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: implements
-    target: FR-300
-    description: Implements build command
-  - type: implements
-    target: FR-400
-    description: Implements lint command
-  - type: implements
-    target: FR-500
-    description: Implements drift command
-  - type: implements
-    target: FR-600
-    description: Implements check command
-  - type: implements
-    target: FR-700
-    description: Implements impact command
-  - type: implements
-    target: FR-105
-    description: Implements init command for project initialization
-  - type: implements
-    target: FR-602
-    description: Implements check command invocation
-  - type: implements
-    target: FR-1300
-    description: Implements the ssot commands of the SSOT Contracts engine
+relationNotes: []
 external: false
 ---
 id: CONT-002
@@ -61,9 +57,11 @@ technology:
   name: TypeScript + Zod
 boundaryId: BND-002
 layerId: LAYER-003
-implementsTargets:
-  - FR-104
-  - FR-100
+implementsDesignItems:
+  - COMMON-104
+  - COMMON-101
+  - COMMON-102
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -73,13 +71,7 @@ usesTargets: []
 includesTargets: []
 tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: implements
-    target: FR-104
-    description: Implements model definition requirement
-  - type: implements
-    target: FR-100
-    description: Implements common model structure definitions
+relationNotes: []
 external: false
 ---
 id: CONT-003
@@ -91,29 +83,30 @@ technology:
   name: TypeScript
 boundaryId: BND-002
 layerId: LAYER-003
-implementsTargets:
-  - FR-104
-  - FR-107
-  - FR-703
-  - FR-1000
-  - FR-1001
-  - FR-1002
-  - FR-1003
-  - FR-1004
-  - FR-1005
-  - FR-1006
-  - FR-1007
-  - FR-1008
-  - FR-1009
-  - FR-1010
-  - FR-1011
-  - FR-1012
-  - FR-1013
-  - FR-1014
-  - FR-1015
-  - FR-1016
-  - FR-1017
-  - FR-1018
+implementsDesignItems:
+  - COMMON-104
+  - COMMON-107
+  - IMPACT-703
+  - CHECK-1000
+  - CHECK-1001
+  - CHECK-1002
+  - CHECK-1003
+  - CHECK-1004
+  - CHECK-1005
+  - CHECK-1006
+  - CHECK-1007
+  - CHECK-1008
+  - CHECK-1009
+  - CHECK-1010
+  - CHECK-1011
+  - CHECK-1012
+  - CHECK-1013
+  - CHECK-1014
+  - CHECK-1015
+  - CHECK-1016
+  - CHECK-1017
+  - CHECK-1018
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -125,72 +118,6 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-104
-    description: Implements model definition requirement
-  - type: implements
-    target: FR-107
-    description: Implements core-provided model factories (lint, exporter, schema, checker)
-  - type: implements
-    target: FR-703
-    description: Implements edge type-specific relation schemas
-  - type: implements
-    target: FR-1000
-    description: Implements external checker validation logic
-  - type: implements
-    target: FR-1001
-    description: Implements OpenAPI YAML/JSON parsing
-  - type: implements
-    target: FR-1002
-    description: Implements OpenAPI spec ID verification
-  - type: implements
-    target: FR-1003
-    description: Implements OpenAPI missing spec ID warning
-  - type: implements
-    target: FR-1004
-    description: Implements OpenAPI method check
-  - type: implements
-    target: FR-1005
-    description: Implements OpenAPI parameter/response check
-  - type: implements
-    target: FR-1006
-    description: Implements OpenAPI mismatch warnings
-  - type: implements
-    target: FR-1007
-    description: Implements OpenAPI file not found error
-  - type: implements
-    target: FR-1008
-    description: Implements OpenAPI parse failure error
-  - type: implements
-    target: FR-1009
-    description: Implements SQL DDL parsing
-  - type: implements
-    target: FR-1010
-    description: Implements SQL table existence check
-  - type: implements
-    target: FR-1011
-    description: Implements SQL column existence check
-  - type: implements
-    target: FR-1012
-    description: Implements SQL type consistency check
-  - type: implements
-    target: FR-1013
-    description: Implements SQL checker warnings
-  - type: implements
-    target: FR-1014
-    description: Implements SQL file not found error
-  - type: implements
-    target: FR-1015
-    description: Implements SQL parse failure graceful degradation
-  - type: implements
-    target: FR-1016
-    description: Implements checker pattern consistency
-  - type: implements
-    target: FR-1017
-    description: Implements source path fallback
-  - type: implements
-    target: FR-1018
-    description: Implements minimal new dependencies constraint
   - type: dependsOn
     target: CONT-002
     description: Depends on type definitions
@@ -200,16 +127,24 @@ id: CONT-004
 level: L2
 name: Generators
 type: container
-description: Markdown, Mermaid, JSON Schema generation engine
+description: Runs the exporters of the models, which write Markdown, JSON or Mermaid text
 technology:
   name: TypeScript
 boundaryId: BND-002
 layerId: LAYER-002
-implementsTargets:
-  - FR-300
-  - FR-301
-  - FR-302
-  - FR-800
+implementsDesignItems:
+  - BUILD-300
+  - BUILD-301
+  - BUILD-302
+  - EXPORT-800
+  - DOCS-1
+  - DOCS-2
+  - DOCS-7
+  - DOCS-9
+  - DOCS-6
+  - DOCS-11
+  - DOCS-12
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -221,18 +156,6 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-300
-    description: Implements build functionality
-  - type: implements
-    target: FR-301
-    description: Implements Markdown rendering
-  - type: implements
-    target: FR-302
-    description: Implements machine-readable artifact generation
-  - type: implements
-    target: FR-800
-    description: Implements artifact export functionality
   - type: dependsOn
     target: CONT-002
     description: Depends on type definitions
@@ -247,13 +170,16 @@ technology:
   name: TypeScript
 boundaryId: BND-002
 layerId: LAYER-002
-implementsTargets:
-  - FR-400
-  - FR-701
-  - FR-702
-  - FR-102
-  - FR-401
-  - FR-402
+implementsDesignItems:
+  - LINT-400
+  - IMPACT-701
+  - IMPACT-702
+  - COMMON-102
+  - LINT-401
+  - LINT-402
+  - LINT-405
+  - BUILD-303
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -265,24 +191,6 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-400
-    description: Implements lint functionality
-  - type: implements
-    target: FR-701
-    description: Implements relation validation
-  - type: implements
-    target: FR-702
-    description: Implements verifiedBy/verifies relation types
-  - type: implements
-    target: FR-102
-    description: Implements phase gate validation
-  - type: implements
-    target: FR-401
-    description: Implements common lint items
-  - type: implements
-    target: FR-402
-    description: Implements custom lint rule support
   - type: dependsOn
     target: CONT-002
     description: Depends on type definitions
@@ -297,14 +205,69 @@ technology:
   name: TypeScript
 boundaryId: BND-002
 layerId: LAYER-002
-implementsTargets:
-  - FR-600
-  - FR-603
-  - FR-605
-  - FR-200
-  - FR-601
-  - FR-604
-  - FR-1019
+implementsDesignItems:
+  - CHECK-600
+  - CHECK-603
+  - CHECK-605
+  - CHECK-606
+  - CHECK-607
+  - CHECK-608
+  - MODEL-200
+  - CHECK-601
+  - CHECK-604
+  - TRACE-1
+  - TRACE-2
+  - TRACE-3
+  - TRACE-4
+  - TRACE-5
+  - TRACE-6
+  - TRACE-7
+  - TRACE-8
+  - TRACE-9
+  - TRACE-10
+  - TRACE-11
+  - TRACE-12
+  - TRACE-13
+  - TRACE-14
+  - TRACE-15
+  - TRACE-16
+  - TRACE-17
+  - TRACE-18
+  - TRACE-19
+  - TRACE-20
+  - TRACE-21
+  - TRACE-22
+  - TRACE-23
+  - FRAG-1
+  - FRAG-2
+  - FRAG-3
+  - FRAG-4
+  - FRAG-5
+  - FRAG-6
+  - FRAG-7
+  - FRAG-8
+  - FRAG-9
+  - FRAG-10
+  - COVER-1
+  - COVER-2
+  - COVER-3
+  - COVER-4
+  - COVER-5
+  - COVER-6
+  - COVER-7
+  - COVER-8
+  - COVER-9
+  - COVER-10
+  - COVER-11
+  - COVER-12
+  - COVER-13
+  - VALUE-1
+  - VALUE-2
+  - DOCS-3
+  - DOCS-4
+  - DOCS-5
+  - DOCS-8
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -316,27 +279,6 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-600
-    description: Implements external SSOT consistency check
-  - type: implements
-    target: FR-603
-    description: Implements external checker functionality
-  - type: implements
-    target: FR-605
-    description: Implements model-integrated check architecture
-  - type: implements
-    target: FR-200
-    description: Implements external SSOT reference validation
-  - type: implements
-    target: FR-601
-    description: Implements three-category check classification
-  - type: implements
-    target: FR-604
-    description: Implements coverage verification
-  - type: implements
-    target: FR-1019
-    description: Implements checker documentation accuracy
   - type: dependsOn
     target: CONT-007
     description: Depends on utilities
@@ -351,9 +293,14 @@ technology:
   name: TypeScript
 boundaryId: BND-002
 layerId: LAYER-004
-implementsTargets:
-  - FR-101
-  - FR-201
+implementsDesignItems:
+  - COMMON-101
+  - MODEL-201
+  - CONFIG-1
+  - CONFIG-2
+  - CONFIG-3
+  - BUILD-304
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -363,13 +310,7 @@ usesTargets: []
 includesTargets: []
 tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: implements
-    target: FR-101
-    description: Implements ID management utilities
-  - type: implements
-    target: FR-201
-    description: Implements external SSOT path configuration
+relationNotes: []
 external: false
 ---
 id: CONT-008
@@ -381,8 +322,13 @@ technology:
   name: TypeScript
 boundaryId: BND-002
 layerId: LAYER-002
-implementsTargets:
-  - FR-106
+implementsDesignItems:
+  - COMMON-106
+  - COMMON-108
+  - COMMON-109
+  - COMMON-110
+  - COMMON-111
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -394,9 +340,6 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-106
-    description: Implements artifact class-based scaffold generation from mermaid flowcharts
   - type: dependsOn
     target: CONT-002
     description: Depends on type definitions for generated models
@@ -411,20 +354,23 @@ technology:
   name: TypeScript
 boundaryId: BND-002
 layerId: LAYER-002
-implementsTargets:
-  - FR-1200
-  - FR-1201
-  - FR-1202
-  - FR-1203
-  - FR-1204
-  - FR-1205
-  - FR-1206
-  - FR-1207
-  - FR-1208
-  - FR-1209
-  - FR-1210
-  - FR-1212
-  - FR-1213
+implementsDesignItems:
+  - REVIEW-1200
+  - REVIEW-1201
+  - REVIEW-1202
+  - REVIEW-1203
+  - REVIEW-1204
+  - REVIEW-1205
+  - REVIEW-1206
+  - REVIEW-1207
+  - REVIEW-1208
+  - REVIEW-1209
+  - REVIEW-1210
+  - REVIEW-1212
+  - REVIEW-1213
+  - REVIEW-1214
+  - REVIEW-1215
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -437,45 +383,6 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes:
-  - type: implements
-    target: FR-1200
-    description: Implements review check declaration
-  - type: implements
-    target: FR-1201
-    description: Implements context providers
-  - type: implements
-    target: FR-1202
-    description: Implements packet hashing
-  - type: implements
-    target: FR-1203
-    description: Implements judging through the LLM runtime
-  - type: implements
-    target: FR-1204
-    description: Implements the credential policy
-  - type: implements
-    target: FR-1205
-    description: Implements the review output schema
-  - type: implements
-    target: FR-1206
-    description: Implements incremental target selection
-  - type: implements
-    target: FR-1207
-    description: Implements the finding verifier
-  - type: implements
-    target: FR-1208
-    description: Implements the judgment record store
-  - type: implements
-    target: FR-1209
-    description: Implements the review gate
-  - type: implements
-    target: FR-1210
-    description: Implements packet emit and result ingest
-  - type: implements
-    target: FR-1212
-    description: Implements record rebaseline
-  - type: implements
-    target: FR-1213
-    description: Implements review rules
   - type: dependsOn
     target: CONT-010
     description: Judges packets through the LLM runtime
@@ -493,12 +400,16 @@ technology:
   name: TypeScript + @aaac/runtime
 boundaryId: BND-002
 layerId: LAYER-002
-implementsTargets:
-  - FR-1100
-  - FR-1101
-  - FR-1102
-  - FR-1103
-  - FR-1211
+implementsDesignItems:
+  - LLM-1100
+  - LLM-1101
+  - LLM-1102
+  - LLM-1103
+  - LLM-1211
+  - LLM-1105
+  - LLM-1106
+  - LLM-1107
+implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
 verifiesTargets: []
@@ -508,20 +419,5 @@ usesTargets: []
 includesTargets: []
 tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: implements
-    target: FR-1100
-    description: Implements LLM requirement audit
-  - type: implements
-    target: FR-1101
-    description: Implements LLM trace link proposal
-  - type: implements
-    target: FR-1102
-    description: Implements LLM impact explanation
-  - type: implements
-    target: FR-1103
-    description: Implements LLM acceptance criteria proposal
-  - type: implements
-    target: FR-1211
-    description: Implements the single LLM runtime
+relationNotes: []
 external: false

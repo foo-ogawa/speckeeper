@@ -4,6 +4,7 @@ import type { LintIssue } from "../cli/lint.js";
 import { EXIT_INPUT_ERROR } from "./orchestrator.js";
 
 /** The project config; one that cannot be loaded is a configuration error */
+// @implements LLM-1105
 async function loadProjectConfig(configPath: string | undefined): Promise<SpeckeeperConfig> {
   try {
     return await loadConfig(configPath);
@@ -12,6 +13,7 @@ async function loadProjectConfig(configPath: string | undefined): Promise<Specke
   }
 }
 
+// @implements LLM-1100, LLM-1101, LLM-1103
 export interface SpecSummary {
   id: string;
   name?: string;
@@ -21,6 +23,7 @@ export interface SpecSummary {
   [key: string]: unknown;
 }
 
+// @implements LLM-1100, LLM-1101, LLM-1103
 function extractSpecSummaries(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   models: any[],
@@ -49,6 +52,7 @@ function extractSpecSummaries(
   return summaries;
 }
 
+// @implements LLM-1100, LLM-1101, LLM-1103
 function formatSpecForContext(spec: SpecSummary): string {
   const lines: string[] = [];
   lines.push(`### ${spec.id} (${spec.modelType})`);
@@ -63,6 +67,7 @@ function formatSpecForContext(spec: SpecSummary): string {
   return lines.join("\n");
 }
 
+// @implements LLM-1100
 function runLintForContext(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   models: any[],
@@ -96,6 +101,7 @@ function runLintForContext(
   return issues;
 }
 
+// @implements LLM-1100
 export async function buildAuditRequirementsContext(
   configPath: string | undefined,
 ): Promise<string> {
@@ -135,6 +141,7 @@ export async function buildAuditRequirementsContext(
   return sections.join("\n\n");
 }
 
+// @implements LLM-1101
 export async function buildProposeTraceLinksContext(
   configPath: string | undefined,
 ): Promise<string> {
@@ -187,6 +194,7 @@ export async function buildProposeTraceLinksContext(
   return sections.join("\n\n");
 }
 
+// @implements LLM-1102
 export function buildExplainImpactContext(
   stdinJson: string,
   sourceCommand?: string,
@@ -203,6 +211,7 @@ export function buildExplainImpactContext(
   return sections.join("\n\n");
 }
 
+// @implements LLM-1103, LLM-1105
 export async function buildProposeAcceptanceCriteriaContext(
   configPath: string | undefined,
   targetSpecIds?: string[],

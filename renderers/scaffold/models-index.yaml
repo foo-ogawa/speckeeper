@@ -1,0 +1,12 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: scaffold-models-index
+description: The list of the models that scaffold writes (_models/index.ts).
+renderer:
+  engine: handlebars
+  template:
+    $ref: models-index.ts.hbs
+output:
+  mediaType: text/typescript
+input:
+  type: object

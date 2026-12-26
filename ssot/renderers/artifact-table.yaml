@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: artifact-table
-description: 成果物の表（embedoc の model_data artifact table と同じ出力）。
+description: The table of the artifacts (the same output as embedoc's model_data artifact table).
 renderer:
   engine: handlebars
   template:

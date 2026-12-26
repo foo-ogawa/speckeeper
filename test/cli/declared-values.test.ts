@@ -1,5 +1,5 @@
 /**
- * NFR-014: values outside what cli-contract.yaml declares
+ * TESTABILITY-014: values outside what cli-contract.yaml declares
  *
  * The contract declares the values an option or an argument takes (an enum, an
  * integer and its minimum). An invocation that gives another value is rejected
@@ -12,8 +12,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
-import { createCheckedProgram } from '../../src/cli/declared-values.js';
-import type { CommandHandlers } from '../../src/generated/program.js';
+import { endInvalidArguments } from '../../src/cli/usage-error.js';
+import { createProgram, type CommandHandlers } from '../../src/generated/program.js';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
 
@@ -27,6 +27,7 @@ interface ValueSchema {
 interface Declared {
   name: string;
   required?: boolean;
+  repeatable?: boolean;
   variadic?: boolean;
   schema?: ValueSchema;
 }
@@ -48,6 +49,8 @@ const contractCommands = Object.entries(
 /** One option or argument whose values the contract restricts, with a value it declares and ones it does not */
 interface Case {
   title: string;
+  /** How the rejection names the option or argument */
+  label: string;
   argv: (value: string) => string[];
   declared: string[];
   undeclared: string[];
@@ -63,6 +66,9 @@ function cases(): Case[] {
     const fill = (index: number, value: string): string[] =>
       args.flatMap((a, i) => (i === index ? [value] : a.required ? [a.schema?.enum?.[0] ?? 'x'] : []));
     const exit = command.exits['2'] !== undefined ? 2 : 1;
+    // The other required options
+    const required = (tested: Declared): string[] =>
+      (command.options ?? []).flatMap(o => (o.required && o !== tested ? [`--${o.name}`, 'x'] : []));
 
     const restricted = (schema: ValueSchema | undefined): ValueSchema | undefined => {
       const values = schema?.items ?? schema;
@@ -81,6 +87,7 @@ function cases(): Case[] {
       if (!schema) return;
       all.push({
         title: `${id} <${argument.name}>`,
+        label: `argument '${argument.name}'`,
         argv: value => [...path, ...fill(index, value)],
         ...values(schema),
         exit,
@@ -91,7 +98,8 @@ function cases(): Case[] {
       if (!schema) continue;
       all.push({
         title: `${id} --${option.name}`,
-        argv: value => [...path, ...fill(-1, ''), `--${option.name}`, value],
+        label: `--${option.name}`,
+        argv: value => [...path, ...fill(-1, ''), ...required(option), `--${option.name}`, value],
         ...values(schema),
         exit,
       });
@@ -106,19 +114,21 @@ class Exited extends Error {
   }
 }
 
-/** Parses an invocation with handlers that only record that they ran */
-async function invoke(argv: string[]): Promise<{ ran: string[]; exit?: number; stderr: string }> {
+/** Parses an invocation with handlers that only record that they ran, and the options the last one was given */
+async function invoke(argv: string[]): Promise<{ ran: string[]; options?: unknown; exit?: number; stderr: string }> {
   const ran: string[] = [];
+  let options: unknown;
   const handlers = new Proxy({}, {
-    get: (_target, name) => async () => { ran.push(String(name)); },
+    // The program resolves the handlers, so the proxy must not look like a promise (no `then`)
+    get: (_target, name) => (name === 'then' ? undefined : async (...args: unknown[]) => { ran.push(String(name)); options = args.at(-2); }),
   }) as CommandHandlers;
   const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
   vi.spyOn(process, 'exit').mockImplementation((code?: string | number | null) => {
     throw new Exited(code === null || code === undefined ? undefined : Number(code));
   });
   try {
-    await createCheckedProgram(handlers, '0.0.0').parseAsync(argv, { from: 'user' });
-    return { ran, stderr: stderr.mock.calls.map(c => String(c[0])).join('') };
+    await createProgram(handlers, '0.0.0', { onUsageError: endInvalidArguments }).parse(['node', 'speckeeper', ...argv]);
+    return { ran, options, stderr: stderr.mock.calls.map(c => String(c[0])).join('') };
   } catch (error) {
     if (!(error instanceof Exited)) throw error;
     return { ran, exit: error.code, stderr: stderr.mock.calls.map(c => String(c[0])).join('') };
@@ -127,6 +137,7 @@ async function invoke(argv: string[]): Promise<{ ran: string[]; exit?: number; s
   }
 }
 
+// @verifies TESTABILITY-014-02, CHECK-602-02
 describe('values the project decides', () => {
   it.each([
     [['check', 'annotation'], 'the type of a configured source, such as the built-in annotation'],
@@ -139,6 +150,7 @@ describe('values the project decides', () => {
   });
 });
 
+// @verifies COMMON-113-01
 describe('options the contract does not declare', () => {
   it.each([
     [['build', '--watch']],
@@ -153,32 +165,59 @@ describe('options the contract does not declare', () => {
   });
 });
 
-describe('NFR-014: every value the contract restricts is checked before the command runs', () => {
+// @verifies COMMON-113-01, CONFIG-2
+describe('invocations that leave out or combine what the contract constrains', () => {
+  it.each([
+    [['ssot', 'resolve']],
+    [['ssot', 'resolve', '--contract', 'a', '--instance', 'b']],
+    [['ssot', 'impact']],
+  ])('%j ends with exit 2 and the JSON of the usage error', async (argv) => {
+    const result = await invoke(argv);
+    expect(result.ran).toEqual([]);
+    expect(result.exit).toBe(2);
+    expect(JSON.parse(result.stderr)).toEqual({ errors: [{ code: 'usage', message: expect.any(String) }] });
+  });
+
+  it('extract without a command ID ends with exit 2 and its own JSON', async () => {
+    const result = await invoke(['extract']);
+    expect(result.exit).toBe(2);
+    expect(result.stderr).toBe('{"code":"INVALID_ARGS","message":"Specify command IDs or use --all"}\n');
+  });
+
+  it('insights --config is relative to --project-root, not to the working directory', async () => {
+    const result = await invoke(['insights', '--project-root', 'test/fixtures/cli-baseline/app', '--config', 'speckeeper.config.ts']);
+    expect(result.exit, result.stderr).toBeUndefined();
+    expect(result.ran).toEqual(['insights']);
+  });
+});
+
+// @verifies TESTABILITY-014-02
+describe('TESTABILITY-014: every value the contract restricts is checked before the command runs', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
   const all = cases();
 
-  it('NFR-014-02 the contract restricts values the check covers', () => {
+  it('TESTABILITY-014-02 the contract restricts values the check covers', () => {
     // Guards against a table that silently shrinks to nothing
     expect(all.length).toBeGreaterThanOrEqual(20);
   });
 
   it.each(all.map(c => [c.title, c] as const))(
-    'NFR-014-02 %s rejects a value it does not declare with the input-error exit',
+    'TESTABILITY-014-02 %s rejects a value it does not declare with the input-error exit',
     async (_title, c) => {
       for (const value of c.undeclared) {
         const result = await invoke(c.argv(value));
         expect(result.ran, `${c.argv(value).join(' ')}`).toEqual([]);
         expect(result.exit, `${c.argv(value).join(' ')}`).toBe(c.exit);
-        expect(result.stderr).toContain(`'${value}'`);
+        expect(result.stderr).toContain(c.label);
       }
     },
   );
 
   it.each(all.map(c => [c.title, c] as const))(
-    'NFR-014-02 %s passes every value it declares to the command',
+    'TESTABILITY-014-02 %s passes every value it declares to the command',
     async (_title, c) => {
       for (const value of c.declared) {
         const result = await invoke(c.argv(value));
@@ -200,34 +239,67 @@ function speckeeper(args: string[], options: { cwd?: string; input?: string } = 
 
 const impactJson = JSON.stringify({ target: 'FR-100', targetType: 'functional-requirement', impactedNodes: [] });
 
-describe('NFR-014: the CLI rejects a value outside what the contract declares', () => {
-  it('NFR-014-02 impact --depth abc ends with exit 1 and names --depth', () => {
+// @verifies COMMON-113-01
+describe('several values after one repeated option', () => {
+  const repeated = contractCommands.flatMap(([id, command]) =>
+    (command.options ?? []).filter(o => o.repeatable).map(o => {
+      const required = (command.options ?? []).flatMap(other => (other.required && other !== o ? [`--${other.name}`, 'x'] : []));
+      return [`${id} --${o.name}`, o.name, [...id.split('.'), ...required, `--${o.name}`]] as const;
+    }),
+  );
+
+  it('the contract declares the repeated options the cases cover', () => {
+    expect(repeated.map(([title]) => title)).toEqual([
+      'review --check', 'review --target', 'review.rebaseline --check', 'review.rebaseline --target',
+      'ssot.validate --contract', 'ssot.generate --renderer', 'ssot.impact --relation',
+    ]);
+  });
+
+  it.each(repeated)('%s takes the values that follow it, and those of each time it is given', async (_title, name, argv) => {
+    for (const values of [['a', 'b', `--${name}`, 'c'], ['a', `--${name}`, 'b', `--${name}`, 'c']]) {
+      const result = await invoke([...argv, ...values]);
+      expect(result.exit, result.stderr).toBeUndefined();
+      expect(result.options).toMatchObject({ [name]: ['a', 'b', 'c'] });
+    }
+  });
+
+  it('a value written after = takes no value that follows it', async () => {
+    const result = await invoke(['review', '--target=a', 'b']);
+    expect(result.ran).toEqual([]);
+    expect(result.exit).toBe(1);
+    expect(result.stderr).toBe('error: too many arguments\n');
+  });
+});
+
+// @verifies TESTABILITY-014-02
+describe('TESTABILITY-014: the CLI rejects a value outside what the contract declares', () => {
+  it('TESTABILITY-014-02 impact --depth abc ends with exit 1 and names --depth', () => {
     const result = speckeeper(['impact', 'FR-100', '--depth', 'abc']);
     expect(result.stderr).toContain('--depth');
     expect(result.stdout).not.toContain('No impacted elements found');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 impact --depth below the declared minimum ends with exit 1', () => {
+  it('TESTABILITY-014-02 impact --depth below the declared minimum ends with exit 1', () => {
     const result = speckeeper(['impact', 'FR-100', '--depth', '0']);
     expect(result.stderr).toContain('--depth');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 impact --direction outside the enum ends with exit 1 and lists the declared values', () => {
+  it('TESTABILITY-014-02 impact --direction outside the enum ends with exit 1 and lists the declared values', () => {
     const result = speckeeper(['impact', 'FR-100', '--direction', 'sideways']);
     expect(result.stderr).toContain('upstream, downstream, both');
     expect(result.stderr).not.toContain('Direction: sideways');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 lint --format outside the enum ends with exit 1', () => {
+  it('TESTABILITY-014-02 lint --format outside the enum ends with exit 1', () => {
     const result = speckeeper(['lint', '--format', 'xml']);
     expect(result.stderr).toContain('text, json, github');
     expect(result.status).toBe(1);
   }, 150_000);
 
-  it('NFR-014-02 init --format outside the enum ends with exit 1 and writes nothing', () => {
+  it('TESTABILITY-014-02 init --format outside the enum ends with exit 1 and writes nothing', () => {
     const dir = mkdtempSync(join(tmpdir(), 'speckeeper-init-'));
     try {
       const result = speckeeper(['init', '--format', 'xml'], { cwd: dir });
@@ -239,21 +311,21 @@ describe('NFR-014: the CLI rejects a value outside what the contract declares', 
     }
   }, 150_000);
 
-  it('NFR-014-02 audit-requirements --report-format outside the enum ends with the input-error exit 2', () => {
+  it('TESTABILITY-014-02 audit-requirements --report-format outside the enum ends with the input-error exit 2', () => {
     const result = speckeeper(['audit-requirements', '--show-prompt', '--report-format', 'bogus']);
     expect(result.stderr).toContain('json, text, yaml');
     expect(result.stdout).toBe('');
     expect(result.status).toBe(2);
   }, 150_000);
 
-  it('NFR-014-02 explain-impact --fail-on outside the enum ends with the input-error exit 2', () => {
+  it('TESTABILITY-014-02 explain-impact --fail-on outside the enum ends with the input-error exit 2', () => {
     const result = speckeeper(['explain-impact', '--show-prompt', '--fail-on', 'bogus'], { input: impactJson });
     expect(result.stderr).toContain('warning, error, critical');
     expect(result.stdout).toBe('');
     expect(result.status).toBe(2);
   }, 150_000);
 
-  it('NFR-014-02 review --concurrency that is not an integer ends with exit 1 before reading the config', () => {
+  it('TESTABILITY-014-02 review --concurrency that is not an integer ends with exit 1 before reading the config', () => {
     const dir = mkdtempSync(join(tmpdir(), 'speckeeper-review-'));
     try {
       const result = speckeeper(['review', '--concurrency', '1.5'], { cwd: dir });

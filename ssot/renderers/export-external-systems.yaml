@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-external-systems
-description: docs/design/external-systems.md。
+description: docs/design/external-systems.md.
 renderer:
   engine: handlebars
   template:

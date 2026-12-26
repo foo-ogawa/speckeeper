@@ -1,0 +1,217 @@
+{
+  "--help": [
+    {
+      "run": "ssot validate --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper ssot validate [options]",
+        "",
+        "Validate every Instance against its resolved Schema and all invariants.",
+        "",
+        "Options:",
+        "  -r, --root <dir>         Directory that holds the Contract and Instance files.",
+        "                           (default: \".\")",
+        "  -c, --contract <ref...>  Restrict validation to the Instances of this Contract",
+        "                           and its descendants (<id> or <id>@<version>).",
+        "  --strict                 Make a violation of severity warning fail the run",
+        "                           (exit code 1) as an error does. (default: false)",
+        "  -h, --help               display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "ssot validate --no-such-option",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "ssot validate --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"ssot.validate\",",
+        "  \"active_options\": [",
+        "    \"root\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "valid": [
+    {
+      "run": "ssot validate",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"valid\": true,",
+        "  \"summary\": {",
+        "    \"errors\": 0,",
+        "    \"warnings\": 0,",
+        "    \"infos\": 0,",
+        "    \"instances\": 2,",
+        "    \"schemaViolations\": 0,",
+        "    \"identityViolations\": 0,",
+        "    \"relationViolations\": 0,",
+        "    \"invariantViolations\": 0",
+        "  },",
+        "  \"violations\": []",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "violations": [
+    {
+      "run": "ssot validate",
+      "exit": 1,
+      "stdout": [
+        "{",
+        "  \"valid\": false,",
+        "  \"summary\": {",
+        "    \"errors\": 2,",
+        "    \"warnings\": 0,",
+        "    \"infos\": 0,",
+        "    \"instances\": 1,",
+        "    \"schemaViolations\": 0,",
+        "    \"identityViolations\": 0,",
+        "    \"relationViolations\": 1,",
+        "    \"invariantViolations\": 1",
+        "  },",
+        "  \"violations\": [",
+        "    {",
+        "      \"contract\": \"baseline.item@1.0.0\",",
+        "      \"instance\": \"ITEM-1\",",
+        "      \"file\": \"instances/items.yaml\",",
+        "      \"kind\": \"relation\",",
+        "      \"severity\": \"error\",",
+        "      \"relation\": \"dependsOn\",",
+        "      \"path\": \"/dependsOn/0\",",
+        "      \"reason\": \"no Instance of 'baseline.item' has the ID 'ITEM-9'\"",
+        "    },",
+        "    {",
+        "      \"contract\": \"baseline.item@1.0.0\",",
+        "      \"instance\": \"ITEM-1\",",
+        "      \"file\": \"instances/items.yaml\",",
+        "      \"kind\": \"invariant\",",
+        "      \"severity\": \"error\",",
+        "      \"behavior\": \"hasTitle\",",
+        "      \"reason\": \"title must not be empty\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--strict --contract": [
+    {
+      "run": "ssot validate --strict --contract baseline.item",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"valid\": true,",
+        "  \"summary\": {",
+        "    \"errors\": 0,",
+        "    \"warnings\": 0,",
+        "    \"infos\": 0,",
+        "    \"instances\": 2,",
+        "    \"schemaViolations\": 0,",
+        "    \"identityViolations\": 0,",
+        "    \"relationViolations\": 0,",
+        "    \"invariantViolations\": 0",
+        "  },",
+        "  \"violations\": []",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown Contract": [
+    {
+      "run": "ssot validate --contract baseline.nope",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "{",
+        "  \"errors\": [",
+        "    {",
+        "      \"code\": \"unknown-contract\",",
+        "      \"message\": \"no Contract 'baseline.nope' under the root directory\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ]
+    }
+  ],
+  "--root of a directory that does not exist": [
+    {
+      "run": "ssot validate --root missing",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "{",
+        "  \"errors\": [",
+        "    {",
+        "      \"code\": \"config-unreadable\",",
+        "      \"message\": \"ssot.config.yaml cannot be read: ENOENT: no such file or directory, open '<PROJECT>/missing/ssot.config.yaml'\",",
+        "      \"path\": \"ssot.config.yaml\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ]
+    }
+  ],
+  "a config of the wrong form": [
+    {
+      "run": "ssot validate",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "{",
+        "  \"errors\": [",
+        "    {",
+        "      \"code\": \"config-format\",",
+        "      \"message\": \"Instance does not have required property \\\"instances\\\".\",",
+        "      \"path\": \"ssot.config.yaml#\"",
+        "    },",
+        "    {",
+        "      \"code\": \"config-format\",",
+        "      \"message\": \"Instance type \\\"number\\\" is invalid. Expected \\\"array\\\".\",",
+        "      \"path\": \"ssot.config.yaml#/contracts\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ]
+    }
+  ]
+}

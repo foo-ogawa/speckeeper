@@ -1,0 +1,167 @@
+id: speckeeper.spec-set
+version: 1.0.0
+typeName: SpecSet
+authority: |
+  The whole design that `speckeeper lint` judges: every element (speckeeper.spec), every relation between them, every concretization
+  slot and the phase the gate runs against. Each invariant is one lint rule, and each of its items is one diagnostic. The relations are
+  those of the reference graph, in its order (by source, type and target), and the elements are in the order of its nodes (by ID and
+  model), so the elements that share an ID are next to each other. `at` is the position of a value in its list, which an item names
+  so that the lint command finds the element the diagnostic is about. The keys of the records carry the prefix "#".
+schema:
+  type: object
+  required: [id, edges, slots, phase, gate]
+  additionalProperties: false
+  properties:
+    id: { type: string }
+    edges:
+      type: array
+      items:
+        type: object
+        required: [at, from, type, to]
+        additionalProperties: false
+        properties:
+          at: { type: integer }
+          from: { type: string }
+          type: { type: string }
+          to: { type: string }
+    # The concretization slots of every element.
+    slots:
+      type: array
+      items:
+        type: object
+        required: [at, id, field, mustDecideBy, deadline, unresolved]
+        additionalProperties: false
+        properties:
+          at: { type: integer }
+          id: { type: string }
+          field: { type: string }
+          mustDecideBy: { type: string }
+          # The position of mustDecideBy in the order of the phases.
+          deadline: { type: integer }
+          unresolved: { type: boolean }
+    # The gate phase and its position in the order of the phases; -1 when the run has no gate.
+    phase: { type: string }
+    gate: { type: integer }
+relations:
+  specs:
+    target: speckeeper.spec
+    all: true
+    cardinality: many
+behaviors:
+  idUnique:
+    kind: invariant
+    code: id-unique
+    description: Every element has an ID no other element uses; one item for each ID that several elements declare, naming their models.
+    source: |
+      @behavior static idUnique(self: Self, specs: Spec[]): VerdictWithItems {
+        const found = specs.reduce((run, spec) => {
+          const continued: boolean = spec.at > 0 && (specs[spec.at - 1]?.id ?? "") === spec.id;
+          const models: string = continued ? run.models + ", " + spec.model : spec.model;
+          const count: Int = continued ? run.count + 1 : 1;
+          const last: boolean = spec.at + 1 >= specs.length || (specs[spec.at + 1]?.id ?? "") !== spec.id;
+          const items: VerdictItem[] = last && count > 1
+            ? run.items.concat([{ path: `/specs/${spec.at as Int}`, reason: `ID "${spec.id}" is declared ${count as Int} times (${models}); every element must have a unique id` }])
+            : run.items;
+          return { models: models, count: count, items: items };
+        }, { models: "", count: 0 as Int, items: [] as VerdictItem[] });
+        return { valid: found.items.length === 0, reason: "several elements declare the same ID", items: found.items };
+      }
+  refExists:
+    kind: invariant
+    code: ref-exists
+    description: Every relation target resolves to a declared element.
+    source: |
+      @behavior static refExists(self: Self, specs: Spec[]): VerdictWithItems {
+        const declared: Record<string, boolean> = Object.fromEntries(specs.map((s) => ["#" + s.id, true]));
+        const items: VerdictItem[] = self.edges
+          .filter((edge) => !(declared["#" + edge.to] ?? false))
+          .map((edge) => ({
+            path: `/edges/${edge.at as Int}`,
+            reason: "Relation '" + edge.type + "' of \"" + edge.from + "\" targets \"" + edge.to + "\", which is not declared by any model",
+          }));
+        return { valid: items.length === 0, reason: "a relation targets an element that no model declares", items: items };
+      }
+  relationLevel:
+    kind: invariant
+    code: relation-level
+    description: >-
+      Every relation joins levels its type allows. A relation to an element that does not exist, or of a type without constraints,
+      is not judged; an element whose model has no level is judged only for a reference to itself. An ID that several elements
+      declare has the level of the last of them.
+    source: |
+      @behavior static relationLevel(self: Self, specs: Spec[]): VerdictWithItems {
+        const levels: Record<string, string> = Object.fromEntries(specs.map((s) => ["#" + s.id, s.level]));
+        const declared: Record<string, boolean> = Object.fromEntries(specs.map((s) => ["#" + s.id, true]));
+        const types: string[] = ["implements", "satisfies", "refines", "verifies", "verifiedBy", "dependsOn", "uses", "includes", "traces", "relatedTo"];
+        const items: VerdictItem[] = self.edges
+          .filter((edge) => (declared["#" + edge.to] ?? false) && types.includes(edge.type))
+          .map((edge) => {
+            const source: string = levels["#" + edge.from] ?? "";
+            const target: string = levels["#" + edge.to] ?? "";
+            const sourceRank: Int = source === "L0" ? 0 : source === "L1" ? 1 : source === "L2" ? 2 : source === "L3" ? 3 : -1;
+            const targetRank: Int = target === "L0" ? 0 : target === "L1" ? 1 : target === "L2" ? 2 : target === "L3" ? 3 : -1;
+            const type: string = edge.type;
+            const allowed: string[] = type === "implements" ? ["L1"]
+              : type === "satisfies" || type === "refines" || type === "verifies" ? ["L0", "L1"]
+              : type === "verifiedBy" ? ["L2", "L3"]
+              : [] as string[];
+            const problem: string = edge.from === edge.to ? "Self-reference is not allowed: " + edge.from + " → " + edge.to
+              : source === "" || target === "" ? ""
+              : allowed.length > 0 && !allowed.includes(target) ? "'" + type + "' relation target must be " + allowed.join(" or ") + ", but target is " + target
+              : (type === "implements" || type === "refines") && sourceRank <= targetRank ? "'" + type + "' requires source (" + source + ") to be more concrete than target (" + target + ")"
+              : (type === "satisfies" || type === "dependsOn") && sourceRank < targetRank ? "'" + type + "' requires source (" + source + ") to be same or more concrete than target (" + target + ")"
+              : type === "includes" && sourceRank !== targetRank ? "'" + type + "' requires source (" + source + ") and target (" + target + ") to be same level"
+              : "";
+            return { path: `/edges/${edge.at as Int}`, reason: problem === "" ? "" : "Relation '" + type + "' of \"" + edge.from + "\" to \"" + edge.to + "\": " + problem };
+          })
+          .filter((item) => item.reason !== "");
+        return { valid: items.length === 0, reason: "a relation does not satisfy the level constraints of its type", items: items };
+      }
+  acyclic:
+    kind: invariant
+    code: relation-cycle
+    description: >-
+      No cycle runs through one-way relations (traces and relatedTo link both ways): one item for each relation that closes a cycle,
+      naming the path of that cycle.
+    source: |
+      @behavior static acyclic(self: Self, specs: Spec[]): VerdictWithItems {
+        const declared: Record<string, boolean> = Object.fromEntries(specs.map((s) => ["#" + s.id, true]));
+        const types: string[] = ["implements", "satisfies", "refines", "verifies", "verifiedBy", "dependsOn", "uses", "includes"];
+        const oneWay = self.edges.filter((edge) => (declared["#" + edge.to] ?? false) && types.includes(edge.type));
+        const closing = Std.cycleClosingEdges(oneWay.map((edge) => ({ from: edge.from, to: edge.to })));
+        const positions: Record<string, Int> = Object.fromEntries(oneWay.map((edge) => [edge.from + "\n" + edge.to, edge.at]));
+        const items: VerdictItem[] = closing.map((cycle) => ({
+          path: `/edges/${(positions[cycle.from + "\n" + cycle.to] ?? 0) as Int}`,
+          reason: "Circular reference detected: " + cycle.path.join(" → "),
+        }));
+        return { valid: items.length === 0, reason: "relations close a cycle", items: items };
+      }
+  noOrphan:
+    kind: invariant
+    code: orphan
+    severity: info
+    description: Every element takes part in at least one relation.
+    source: |
+      @behavior static noOrphan(self: Self, specs: Spec[]): VerdictWithItems {
+        const declared: Record<string, boolean> = Object.fromEntries(specs.map((s) => ["#" + s.id, true]));
+        const sources: Record<string, boolean> = Object.fromEntries(self.edges.map((edge) => ["#" + edge.from, true]));
+        const targets: Record<string, boolean> = Object.fromEntries(self.edges.map((edge) => ["#" + edge.to, true]));
+        const items: VerdictItem[] = specs
+          .filter((spec) => !(sources["#" + spec.id] ?? false) && !((targets["#" + spec.id] ?? false) && (declared["#" + spec.id] ?? false)))
+          .map((spec) => ({ path: `/specs/${spec.at as Int}`, reason: "\"" + spec.id + "\" (" + spec.model + ") takes part in no relation" }));
+        return { valid: items.length === 0, reason: "an element takes part in no relation", items: items };
+      }
+  phaseDecided:
+    kind: invariant
+    code: phase-tbd
+    description: Once the gate reaches the phase by which a concretization slot must be decided, the slot holds no TBD.
+    source: |
+      @behavior static phaseDecided(self: Self): VerdictWithItems {
+        const items: VerdictItem[] = self.slots
+          .filter((slot) => slot.unresolved && slot.deadline <= self.gate)
+          .map((slot) => ({
+            path: `/slots/${slot.at as Int}`,
+            reason: "\"" + slot.id + "\" leaves " + slot.field + " unresolved; it must be decided by phase " + slot.mustDecideBy + " and the gate is at " + self.phase,
+          }));
+        return { valid: items.length === 0, reason: "a slot is unresolved past its phase", items: items };
+      }

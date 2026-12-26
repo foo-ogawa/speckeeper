@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { isTypeContainedBy } from '../../../src/core/dsl/type-compat.js';
 
+// @verifies CHECK-1005-03, CHECK-1012-02, CHECK-1012-03
 describe('isTypeContainedBy', () => {
   describe('numeric hierarchy', () => {
     it('INT contains SMALLINT', () => {
@@ -243,6 +244,7 @@ describe('isTypeContainedBy', () => {
   });
 });
 
+// @verifies CHECK-1012-02, CHECK-1012-03
 describe('isTypeContainedBy: lengths and digits across type names', () => {
   it.each([
     ['CHAR(100)', 'VARCHAR(10)'],

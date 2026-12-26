@@ -13,6 +13,7 @@ import { resolveJudgeSignature } from './judge.js';
 import type { JudgeSignature } from './record.js';
 import type { ReviewRegistry } from './types.js';
 
+// @implements REVIEW-1209, RELIABILITY-016
 export const REVIEW_LINT_RULES = {
   /** A declared target has no record, or its record is stale */
   stale: 'REVIEW-001',
@@ -24,6 +25,7 @@ export const REVIEW_LINT_RULES = {
   judgeChange: 'REVIEW-004',
 } as const;
 
+// @implements REVIEW-1209, RELIABILITY-016
 export async function runReviewGate(setup: ReviewSetup, registry: ReviewRegistry): Promise<LintResult[]> {
   const runtime = setup.gate.judgeChange === 'ignore' ? undefined : await loadRuntime();
   const adapter = setup.config.adapter ?? 'claude';
@@ -84,6 +86,7 @@ export async function runReviewGate(setup: ReviewSetup, registry: ReviewRegistry
   return results;
 }
 
+// @implements REVIEW-1209
 function describeJudge(judge: JudgeSignature): string {
   return [judge.adapter, judge.model, judge.verifyModel && `verify ${judge.verifyModel}`].filter(Boolean).join(' / ');
 }

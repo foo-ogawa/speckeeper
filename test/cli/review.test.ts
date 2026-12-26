@@ -21,7 +21,7 @@ import { resolveReviewSetup } from '../../src/review/checks.js';
 import { carryOverStatus, findingFingerprint, readRecord, writeRecord, type RecordedFinding } from '../../src/review/record.js';
 import type { HostInfo } from '../../src/review/judge.js';
 import { AdapterError } from '@aaac/runtime';
-import { runDesignLint, COMMON_LINT_RULES } from '../../src/core/design-lint.js';
+import { runDesignLint } from '../../src/core/design-lint.js';
 
 vi.mock('../../src/utils/config-loader.js', () => ({ loadConfig: vi.fn(), findConfigFile: vi.fn(() => null) }));
 
@@ -217,8 +217,9 @@ afterEach(() => {
 // Declaration
 // ============================================================================
 
-describe('FR-1200 review check declaration', () => {
-  it('FR-1200-01 plans checks declared in config review.checks and in a model\'s reviewChecks', async () => {
+// @verifies REVIEW-1200-01, REVIEW-1200-02, REVIEW-1200-03
+describe('REVIEW-1200 review check declaration', () => {
+  it('REVIEW-1200-01 plans checks declared in config review.checks and in a model\'s reviewChecks', async () => {
     useProject({
       models: [requirementModel([verifiability])],
       specs: design(),
@@ -242,7 +243,7 @@ describe('FR-1200 review check declaration', () => {
     ]);
   });
 
-  it('FR-1200-02 defaults a model check to one target per spec, and a select() target may span several specs', async () => {
+  it('REVIEW-1200-02 defaults a model check to one target per spec, and a select() target may span several specs', async () => {
     const pair: ReviewCheck = {
       ...verifiability,
       id: 'req-pair',
@@ -257,7 +258,7 @@ describe('FR-1200 review check declaration', () => {
     expect(run.filter(r => r.check === 'req-pair').map(r => r.target)).toEqual(['REQ-001-vs-REQ-002']);
   });
 
-  it('FR-1200-02 rejects a config check without select() and a target naming an unknown spec', async () => {
+  it('REVIEW-1200-02 rejects a config check without select() and a target naming an unknown spec', async () => {
     const run = async (review: ReviewConfigInput) => {
       useProject({ models: [], specs: design(), review });
       return reviewCommand({ dryRun: true }, environment(fakeJudge(noFindings)));
@@ -269,7 +270,7 @@ describe('FR-1200 review check declaration', () => {
     expect(stderr()).toContain('no spec has the ID "REQ-404"');
   });
 
-  it('FR-1200-03 lets defineReviewOutput add only extra fields, and records them under extra', async () => {
+  it('REVIEW-1200-03 lets defineReviewOutput add only extra fields, and records them under extra', async () => {
     expect(() => defineReviewOutput({ findingExtra: { severity: z.string() } })).toThrow('redefines a common finding field');
     expect(() => defineReviewOutput({ extra: { findings: z.array(z.string()) } })).toThrow('redefines a common output field');
 
@@ -294,8 +295,9 @@ describe('FR-1200 review check declaration', () => {
 // Context providers
 // ============================================================================
 
-describe('FR-1201 review context provider', () => {
-  it('FR-1201-01 accepts an async provider and hashes the files it reports', async () => {
+// @verifies REVIEW-1201-01, REVIEW-1201-02
+describe('REVIEW-1201 review context provider', () => {
+  it('REVIEW-1201-01 accepts an async provider and hashes the files it reports', async () => {
     writeFileSync(join(project.dir, 'glossary.md'), 'Report: a document.\n');
     const provider: ContextProvider = {
       id: 'glossary',
@@ -319,7 +321,7 @@ describe('FR-1201 review context provider', () => {
     expect(run.find(r => r.target === 'REQ-001')!.reasons).toEqual(['file:glossary.md changed']);
   });
 
-  it('FR-1201-02 the relations provider follows the impact traversal with depth, relation types and an edge filter, in a stable order', async () => {
+  it('REVIEW-1201-02 the relations provider follows the impact traversal with depth, relation types and an edge filter, in a stable order', async () => {
     const specs = design({
       requirements: [
         {
@@ -358,8 +360,9 @@ describe('FR-1201 review context provider', () => {
 // Packet
 // ============================================================================
 
-describe('NFR-017, FR-1202 review packet hash', () => {
-  it('FR-1202-01 NFR-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is', async () => {
+// @verifies REVIEW-1202-01, REVIEW-1202-02, REVIEW-1202-03, RELIABILITY-017-01
+describe('RELIABILITY-017, REVIEW-1202 review packet hash', () => {
+  it('REVIEW-1202-01 RELIABILITY-017-01 the same specs and config give the same hash regardless of order, line endings, concurrency and where the checkout is', async () => {
     writeFileSync(join(project.dir, 'prompt-lf.md'), 'Report vague criteria.\nBe brief.\n');
     writeFileSync(join(project.dir, 'prompt-crlf.md'), 'Report vague criteria.\r\nBe brief.\r\n');
     const hashOf = async (promptFile: string, specs: SpecEntry[]) => {
@@ -390,7 +393,7 @@ describe('NFR-017, FR-1202 review packet hash', () => {
     expect(await fromCheckout('a')).toEqual(await fromCheckout('b'));
   });
 
-  it('FR-1202-02 --show-packet prints the packet without calling the LLM', async () => {
+  it('REVIEW-1202-02 --show-packet prints the packet without calling the LLM', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const judge = fakeJudge(noFindings);
 
@@ -403,7 +406,7 @@ describe('NFR-017, FR-1202 review packet hash', () => {
     expect(judge.createAdapter).not.toHaveBeenCalled();
   });
 
-  it('FR-1202-03 records the judge signature apart from the packet hash, which does not depend on the model', async () => {
+  it('REVIEW-1202-03 records the judge signature apart from the packet hash, which does not depend on the model', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
 
     await reviewCommand({ model: 'claude-model-a', target: ['REQ-001'] }, environment(fakeJudge(noFindings)));
@@ -421,8 +424,9 @@ describe('NFR-017, FR-1202 review packet hash', () => {
 // Judge execution
 // ============================================================================
 
-describe('FR-1203 review judge execution', () => {
-  it('FR-1203-01 creates each adapter without tools and with an empty temporary working directory', async () => {
+// @verifies REVIEW-1203-01, REVIEW-1203-02, REVIEW-1203-03, REVIEW-1203-04
+describe('REVIEW-1203 review judge execution', () => {
+  it('REVIEW-1203-01 creates each adapter without tools and with an empty temporary working directory', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const judge = fakeJudge(noFindings);
 
@@ -440,7 +444,7 @@ describe('FR-1203 review judge execution', () => {
     }
   });
 
-  it('FR-1203-02 corrects a malformed answer once, and reports a target whose answer stays malformed', async () => {
+  it('REVIEW-1203-02 corrects a malformed answer once, and reports a target whose answer stays malformed', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const judge = fakeJudge(({ target, followUp }) => {
       if (target === 'REQ-001') return followUp ? { findings: [] } : 'not json at all';
@@ -456,7 +460,7 @@ describe('FR-1203 review judge execution', () => {
     expect(stdout()).toContain('req-verifiability / REQ-002: the answer did not match the output schema after one correction');
   });
 
-  it('FR-1203-03 stops starting calls after an adapter error and keeps the records already written', async () => {
+  it('REVIEW-1203-03 stops starting calls after an adapter error and keeps the records already written', async () => {
     useProject({
       models: [requirementModel([verifiability])],
       specs: design({ requirements: ['REQ-001', 'REQ-002', 'REQ-003'].map(id => ({ id, description: id })) }),
@@ -471,7 +475,7 @@ describe('FR-1203 review judge execution', () => {
     expect(stdout()).toContain('429 rate limit exceeded');
   });
 
-  it('FR-1203-04 records no usage when the runtime reports none', async () => {
+  it('REVIEW-1203-04 records no usage when the runtime reports none', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
 
     await reviewCommand({ target: ['REQ-001'] }, environment(fakeJudge(noFindings, null)));
@@ -479,7 +483,7 @@ describe('FR-1203 review judge execution', () => {
     expect(readRecord(recordFile('req-verifiability', 'REQ-001'))!.usage).toBeUndefined();
   });
 
-  it('FR-1203-03 starts no verifier call once the adapter call of another target failed', async () => {
+  it('REVIEW-1203-03 starts no verifier call once the adapter call of another target failed', async () => {
     useProject({
       models: [requirementModel([{ ...verifiability, verify: { prompt: 'Check the finding.' } }])],
       specs: design(),
@@ -502,7 +506,7 @@ describe('FR-1203 review judge execution', () => {
     expect(existsSync(recordFile('req-verifiability', 'REQ-002'))).toBe(false);
   });
 
-  it('FR-1203-04 stores the token usage the runtime reports', async () => {
+  it('REVIEW-1203-04 stores the token usage the runtime reports', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
 
     await reviewCommand({ target: ['REQ-001'] }, environment(fakeJudge(noFindings, { inputTokens: 1234, outputTokens: 56 })));
@@ -515,12 +519,13 @@ describe('FR-1203 review judge execution', () => {
 // Credentials
 // ============================================================================
 
-describe('FR-1204 review credential policy', () => {
+// @verifies REVIEW-1204-01, REVIEW-1204-02, REVIEW-1204-03, REVIEW-1204-04
+describe('REVIEW-1204 review credential policy', () => {
   beforeEach(() => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
   });
 
-  it('FR-1204-01 skips with exit 0 and touches no record when CI has no credentials', async () => {
+  it('REVIEW-1204-01 skips with exit 0 and touches no record when CI has no credentials', async () => {
     const judge = fakeJudge(noFindings);
 
     expect(await reviewCommand({}, environment(judge, { CI: 'true' }))).toBe(0);
@@ -530,7 +535,7 @@ describe('FR-1204 review credential policy', () => {
     expect(existsSync(join(project.dir, 'review'))).toBe(false);
   });
 
-  it('FR-1204-04 finds an expired login before judging, says how to log in again, and skips', async () => {
+  it('REVIEW-1204-04 finds an expired login before judging, says how to log in again, and skips', async () => {
     const expired = () => new AdapterError('authentication', 'Claude Code returned an error result: Failed to authenticate: OAuth session expired and could not be refreshed.');
     const judge = fakeJudge(noFindings, undefined, expired);
 
@@ -547,7 +552,7 @@ describe('FR-1204 review credential policy', () => {
     expect(await reviewCommand({ requireJudge: true }, environment(fakeJudge(noFindings, undefined, expired), {}))).toBe(14);
   });
 
-  it('FR-1204-04 tells how to log in again when the login is rejected while judging', async () => {
+  it('REVIEW-1204-04 tells how to log in again when the login is rejected while judging', async () => {
     const judge = fakeJudge(() => new AdapterError('authentication', 'Failed to authenticate. API Error: 401'));
 
     expect(await reviewCommand({ concurrency: '1' }, environment(judge, {}))).toBe(12);
@@ -557,12 +562,12 @@ describe('FR-1204 review credential policy', () => {
     expect(stdout()).toContain('run `claude` and enter `/login`');
   });
 
-  it('FR-1204-02 --require-judge turns an unavailable judge into exit 14', async () => {
+  it('REVIEW-1204-02 --require-judge turns an unavailable judge into exit 14', async () => {
     expect(await reviewCommand({ requireJudge: true }, environment(fakeJudge(noFindings), { CI: '1' }))).toBe(14);
     expect(await reviewCommand({ requireJudge: true }, environment(fakeJudge(noFindings), { OPENAI_API_KEY: '' }), )).toBe(0);
   });
 
-  it('FR-1204-03 refuses API-key billing with exit 13 when allowApiKey is false, unless --allow-api-key is given', async () => {
+  it('REVIEW-1204-03 refuses API-key billing with exit 13 when allowApiKey is false, unless --allow-api-key is given', async () => {
     project.review = { allowApiKey: false };
     const judge = fakeJudge(noFindings);
 
@@ -578,8 +583,9 @@ describe('FR-1204 review credential policy', () => {
 // Output schema
 // ============================================================================
 
-describe('FR-1203 a judge that does not start or answer', () => {
-  it('FR-1203-05 stops a judge that does not answer within the limit, keeps the records written, and exits 12', async () => {
+// @verifies REVIEW-1203-05, REVIEW-1203-06, REVIEW-1203-07
+describe('REVIEW-1203 a judge that does not start or answer', () => {
+  it('REVIEW-1203-05 stops a judge that does not answer within the limit, keeps the records written, and exits 12', async () => {
     useProject({
       models: [requirementModel([verifiability])],
       specs: design({ requirements: ['REQ-001', 'REQ-002'].map(id => ({ id, description: id })) }),
@@ -596,7 +602,7 @@ describe('FR-1203 a judge that does not start or answer', () => {
     expect(hung.aborted).toBe(true);
   });
 
-  it('FR-1203-05 stops before judging when the judge does not answer the check call', async () => {
+  it('REVIEW-1203-05 stops before judging when the judge does not answer the check call', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design(), review: { timeoutSeconds: 0.2 } });
     const judge = fakeJudge(noFindings, undefined, () => HANG);
 
@@ -607,14 +613,14 @@ describe('FR-1203 a judge that does not start or answer', () => {
     expect(existsSync(join(project.dir, 'review'))).toBe(false);
   });
 
-  it('FR-1203-05 rejects a time limit that is not a positive number', async () => {
+  it('REVIEW-1203-05 rejects a time limit that is not a positive number', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design(), review: { timeoutSeconds: 0 } });
 
     expect(await reviewCommand({ dryRun: true }, environment(fakeJudge(noFindings)))).toBe(1);
     expect(stderr()).toContain('review.timeoutSeconds must be a positive number');
   });
 
-  it('FR-1203-06 stops before judging when Node runs as x64 on Apple silicon, and says how to fix it', async () => {
+  it('REVIEW-1203-06 stops before judging when Node runs as x64 on Apple silicon, and says how to fix it', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const rosetta: HostInfo = { platform: 'darwin', arch: 'x64', appleSilicon: true };
     const judge = fakeJudge(noFindings);
@@ -635,7 +641,7 @@ describe('FR-1203 a judge that does not start or answer', () => {
     }
   });
 
-  it('FR-1203-07 runs the configured Claude Code executable, also on Apple silicon with an x64 Node', async () => {
+  it('REVIEW-1203-07 runs the configured Claude Code executable, also on Apple silicon with an x64 Node', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design(), review: { claudeExecutable: 'tools/claude' } });
     const judge = fakeJudge(noFindings);
 
@@ -648,8 +654,9 @@ describe('FR-1203 a judge that does not start or answer', () => {
   });
 });
 
+// @verifies REVIEW-1210-01, REVIEW-1203-04, REVIEW-1206-02
 describe('review --emit and ingest paths, and the token estimate', () => {
-  it('FR-1210-01 writes and reads an absolute --emit directory where it points, not under the project', async () => {
+  it('REVIEW-1210-01 writes and reads an absolute --emit directory where it points, not under the project', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const outside = mkdtempSync(join(tmpdir(), 'speckeeper-emit-'));
     try {
@@ -669,7 +676,7 @@ describe('review --emit and ingest paths, and the token estimate', () => {
     }
   });
 
-  it('FR-1210-01 reads a relative ingest directory from the working directory, as --emit writes it', async () => {
+  it('REVIEW-1210-01 reads a relative ingest directory from the working directory, as --emit writes it', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({ emit: 'packets', target: ['REQ-001'] }, environment(fakeJudge(noFindings)));
     const [entry] = (YAML.parse(readFileSync(join(project.dir, 'packets', 'index.yaml'), 'utf-8')) as {
@@ -681,7 +688,7 @@ describe('review --emit and ingest paths, and the token estimate', () => {
     expect(existsSync(recordFile('req-verifiability', 'REQ-001'))).toBe(true);
   });
 
-  it('FR-1203-04 records the cached input too, and --dry-run estimates from the whole usage', async () => {
+  it('REVIEW-1203-04 records the cached input too, and --dry-run estimates from the whole usage', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const cached = { inputTokens: 4, outputTokens: 400, cacheReadTokens: 3000, cacheCreationTokens: 600 };
     await reviewCommand({ target: ['REQ-001'] }, environment(fakeJudge(noFindings, cached)));
@@ -693,7 +700,7 @@ describe('review --emit and ingest paths, and the token estimate', () => {
     expect(JSON.parse(stdout())).toMatchObject({ estimatedTokens: 4004, approximatedTargets: 0 });
   });
 
-  it('FR-1206-02 estimates a check without records from the text, counting a non-ASCII character as a token, and says so', async () => {
+  it('REVIEW-1206-02 estimates a check without records from the text, counting a non-ASCII character as a token, and says so', async () => {
     const japanese = 'システムは帳票を出力する。'.repeat(40);
     useProject({
       models: [requirementModel([verifiability])],
@@ -718,7 +725,8 @@ describe('review --emit and ingest paths, and the token estimate', () => {
   });
 });
 
-describe('FR-1205 review output schema', () => {
+// @verifies REVIEW-1205-01, REVIEW-1205-02, REVIEW-1205-03
+describe('REVIEW-1205 review output schema', () => {
   beforeEach(() => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
   });
@@ -731,21 +739,21 @@ describe('FR-1205 review output schema', () => {
     return { exit, followUps: judge.calls.filter(c => c.followUp).length };
   }
 
-  it('FR-1205-01 accepts the lint severities and rejects any other', async () => {
+  it('REVIEW-1205-01 accepts the lint severities and rejects any other', async () => {
     for (const severity of ['error', 'warning', 'info']) {
       expect((await judgeWith({ severity })).exit).toBe(0);
     }
     expect(await judgeWith({ severity: 'critical' })).toEqual({ exit: 1, followUps: 1 });
   });
 
-  it('FR-1205-02 treats an unknown spec ID or field path in subject or evidence as a schema mismatch', async () => {
+  it('REVIEW-1205-02 treats an unknown spec ID or field path in subject or evidence as a schema mismatch', async () => {
     expect((await judgeWith({ subject: 'REQ-001#acceptanceCriteria[0].description', evidence: ['UC-001'] })).exit).toBe(0);
     expect(await judgeWith({ evidence: ['UC-404'] })).toEqual({ exit: 1, followUps: 1 });
     expect(await judgeWith({ subject: 'REQ-404' })).toEqual({ exit: 1, followUps: 1 });
     expect(await judgeWith({ subject: 'REQ-001#acceptanceCriteria[5]' })).toEqual({ exit: 1, followUps: 1 });
   });
 
-  it('FR-1205-03 accepts a quote found in the context after collapsing whitespace, and rejects one that is not there', async () => {
+  it('REVIEW-1205-03 accepts a quote found in the context after collapsing whitespace, and rejects one that is not there', async () => {
     expect((await judgeWith({ location: { quote: 'The   system\n exports reports.' } })).exit).toBe(0);
     expect(await judgeWith({ location: { quote: 'The system deletes reports.' } })).toEqual({ exit: 1, followUps: 1 });
   });
@@ -755,8 +763,9 @@ describe('FR-1205 review output schema', () => {
 // Incremental selection
 // ============================================================================
 
-describe('FR-1206 incremental review selection', () => {
-  it('FR-1206-01 skips an unchanged target without calling the LLM', async () => {
+// @verifies REVIEW-1206-01, REVIEW-1206-02, REVIEW-1206-03
+describe('REVIEW-1206 incremental review selection', () => {
+  it('REVIEW-1206-01 skips an unchanged target without calling the LLM', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({}, environment(fakeJudge(noFindings)));
 
@@ -767,7 +776,7 @@ describe('FR-1206 incremental review selection', () => {
     expect(stdout()).toContain('Every selected target has a current record');
   });
 
-  it('FR-1206-02 --dry-run gives the changed inputs with the relation path, and estimates tokens from recorded usage', async () => {
+  it('REVIEW-1206-02 --dry-run gives the changed inputs with the relation path, and estimates tokens from recorded usage', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({}, environment(fakeJudge(noFindings, { inputTokens: 300, outputTokens: 100 })));
 
@@ -784,7 +793,7 @@ describe('FR-1206 incremental review selection', () => {
     expect(result.estimatedTokens).toBe(800);
   });
 
-  it('FR-1206-02 lists the skipped targets with their reasons and averages recorded usage over every record of the check', async () => {
+  it('REVIEW-1206-02 lists the skipped targets with their reasons and averages recorded usage over every record of the check', async () => {
     useProject({
       models: [requirementModel([verifiability])],
       specs: design({ requirements: ['REQ-001', 'REQ-002', 'REQ-003'].map(id => ({ id, description: id })) }),
@@ -811,7 +820,7 @@ describe('FR-1206 incremental review selection', () => {
     expect(forced.skip.map(r => [r.target, r.reasons])).toEqual([['REQ-001', ['beyond --max-targets']], ['REQ-003', ['beyond --max-targets']]]);
   });
 
-  it('FR-1206-02 names the relation the context followed to a changed spec, not one the context leaves out', async () => {
+  it('REVIEW-1206-02 names the relation the context followed to a changed spec, not one the context leaves out', async () => {
     const specs = (uc: string) => design({
       requirements: [{
         id: 'REQ-001',
@@ -837,7 +846,7 @@ describe('FR-1206 incremental review selection', () => {
       .toEqual(['spec:UC-001 changed (REQ-001 -satisfies-> UC-001)']);
   });
 
-  it('FR-1206-03 --max-targets splits a run in a stable order without judging a target twice', async () => {
+  it('REVIEW-1206-03 --max-targets splits a run in a stable order without judging a target twice', async () => {
     useProject({
       models: [requirementModel([verifiability])],
       specs: design({ requirements: ['REQ-003', 'REQ-001', 'REQ-002'].map(id => ({ id, description: id })) }),
@@ -856,8 +865,9 @@ describe('FR-1206 incremental review selection', () => {
 // Verifier
 // ============================================================================
 
-describe('FR-1207 review verifier', () => {
-  it('FR-1207-01 keeps a false positive with its text, status and the verifier rationale', async () => {
+// @verifies REVIEW-1207-01
+describe('REVIEW-1207 review verifier', () => {
+  it('REVIEW-1207-01 keeps a false positive with its text, status and the verifier rationale', async () => {
     useProject({
       models: [requirementModel([{ ...verifiability, verify: { prompt: 'Check the finding against the context.' } }])],
       specs: design(),
@@ -894,8 +904,9 @@ describe('FR-1207 review verifier', () => {
 // Records
 // ============================================================================
 
-describe('FR-1207 verifier verdicts across judgments', () => {
-  it('FR-1207-01 decides the verifier false positive again on the next judgment', async () => {
+// @verifies REVIEW-1207-01
+describe('REVIEW-1207 verifier verdicts across judgments', () => {
+  it('REVIEW-1207-01 decides the verifier false positive again on the next judgment', async () => {
     useProject({
       models: [requirementModel([{ ...verifiability, verify: { prompt: 'Check the finding.' } }])],
       specs: design(),
@@ -916,14 +927,15 @@ describe('FR-1207 verifier verdicts across judgments', () => {
   });
 });
 
-describe('FR-1213 review rules', () => {
+// @verifies REVIEW-1213-01, REVIEW-1213-02, REVIEW-1213-03, REVIEW-1213-04
+describe('REVIEW-1213 review rules', () => {
   const rules = [
     { code: 'AC-VAGUE', severity: 'warning' as const, description: 'A criterion without a number or a decision rule' },
     { code: 'AC-NO-ERROR', severity: 'error' as const, description: 'No criterion for the error case' },
   ];
   const withRules: ReviewCheck = { ...verifiability, rules };
 
-  it('FR-1213-01 lists the rules in the packet and makes the record stale when a rule changes', async () => {
+  it('REVIEW-1213-01 lists the rules in the packet and makes the record stale when a rule changes', async () => {
     useProject({ models: [requirementModel([withRules])], specs: design() });
     await reviewCommand({ showPacket: true, target: ['REQ-001'] }, environment(fakeJudge(noFindings)));
     expect(stdout()).toContain('## Rules');
@@ -940,7 +952,7 @@ describe('FR-1213 review rules', () => {
     expect((JSON.parse(stdout()) as { run: Array<{ reasons: string[] }> }).run[0].reasons).toEqual(['rules changed', 'schema changed']);
   });
 
-  it('FR-1213-01 rejects empty rules, a malformed rule and a code declared twice', async () => {
+  it('REVIEW-1213-01 rejects empty rules, a malformed rule and a code declared twice', async () => {
     const run = async (badRules: unknown) => {
       useProject({ models: [requirementModel([{ ...verifiability, rules: badRules as never }])], specs: design() });
       return reviewCommand({ dryRun: true }, environment(fakeJudge(noFindings)));
@@ -952,7 +964,7 @@ describe('FR-1213 review rules', () => {
     expect(stderr()).toContain('rule code "AC-VAGUE" is declared twice');
   });
 
-  it('FR-1213-02 treats a code that is not a declared rule as a schema mismatch', async () => {
+  it('REVIEW-1213-02 treats a code that is not a declared rule as a schema mismatch', async () => {
     useProject({ models: [requirementModel([withRules])], specs: design() });
     const judge = fakeJudge(({ target, followUp }) => ({
       findings: target === 'REQ-001'
@@ -966,7 +978,7 @@ describe('FR-1213 review rules', () => {
     expect(existsSync(recordFile('req-verifiability', 'REQ-002'))).toBe(false);
   });
 
-  it('FR-1213-03 records the severity of the rule, not one the judge gives', async () => {
+  it('REVIEW-1213-03 records the severity of the rule, not one the judge gives', async () => {
     useProject({ models: [requirementModel([withRules])], specs: design() });
     const judge = fakeJudge(({ target }) => ({
       findings: target === 'REQ-001'
@@ -982,7 +994,7 @@ describe('FR-1213 review rules', () => {
     expect(judge.calls[0].prompt).not.toContain('"severity"');
   });
 
-  it('FR-1213-03 an ingested result takes its severity from the rule as well', async () => {
+  it('REVIEW-1213-03 an ingested result takes its severity from the rule as well', async () => {
     useProject({ models: [requirementModel([withRules])], specs: design() });
     await reviewCommand({ emit: 'packets', target: ['REQ-001'] }, environment(fakeJudge(noFindings)));
     const [entry] = (YAML.parse(readFileSync(join(project.dir, 'packets', 'index.yaml'), 'utf-8')) as {
@@ -998,7 +1010,7 @@ describe('FR-1213 review rules', () => {
     expect(readRecord(recordFile('req-verifiability', 'REQ-001'))!.findings.map(f => f.severity)).toEqual(['error']);
   });
 
-  it('FR-1213-04 a check without rules lets the judge choose the code and the severity', async () => {
+  it('REVIEW-1213-04 a check without rules lets the judge choose the code and the severity', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const judge = fakeJudge(({ target }) => ({
       findings: target === 'REQ-001' ? [{ code: 'ANYTHING', severity: 'info', message: 'm' }] : [],
@@ -1011,7 +1023,8 @@ describe('FR-1213 review rules', () => {
   });
 });
 
-describe('FR-1208 judgment record store', () => {
+// @verifies REVIEW-1208-01, REVIEW-1208-02, REVIEW-1208-03, REVIEW-1208-04, REVIEW-1208-05, FR-036-01
+describe('REVIEW-1208 judgment record store', () => {
   const finding = (code: string, extra: Partial<RecordedFinding> = {}): RecordedFinding => ({
     fingerprint: findingFingerprint('c', 't', { code, severity: 'warning', message: 'm', subject: 'REQ-001' }),
     code,
@@ -1022,7 +1035,7 @@ describe('FR-1208 judgment record store', () => {
     ...extra,
   });
 
-  it('FR-1208-01 writes records with a fixed key order and sorted lists', async () => {
+  it('REVIEW-1208-01 writes records with a fixed key order and sorted lists', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const answer: Answer = ({ target }) => ({
       findings: target === 'REQ-001'
@@ -1044,7 +1057,7 @@ describe('FR-1208 judgment record store', () => {
     expect(parsed.findings[1].evidence).toEqual(['REQ-002', 'UC-001']);
   });
 
-  it('FR-1208-02 makes the fingerprint from check, target, code, subject or quote, and sorted evidence, never the message', () => {
+  it('REVIEW-1208-02 makes the fingerprint from check, target, code, subject or quote, and sorted evidence, never the message', () => {
     const base = { code: 'C', severity: 'warning' as const, message: 'one wording', subject: 'REQ-001', evidence: ['A', 'B'] };
     const fp = findingFingerprint('check', 'target', base);
 
@@ -1056,7 +1069,7 @@ describe('FR-1208 judgment record store', () => {
     expect(findingFingerprint('c', 't', quoted)).toBe(findingFingerprint('c', 't', { ...quoted, location: { quote: 'exports reports' } }));
   });
 
-  it('FR-1208-03 a dismissed finding needs a statusNote', () => {
+  it('REVIEW-1208-03 a dismissed finding needs a statusNote', () => {
     const path = join(project.dir, 'review', 'c', 't.yaml');
     const record = {
       check: 'c',
@@ -1076,7 +1089,7 @@ describe('FR-1208 judgment record store', () => {
     expect(() => readRecord(path)).toThrow('a dismissed finding needs a statusNote');
   });
 
-  it('FR-1208-04 stores per-input hashes for the prompt, the schema, each spec and each file', async () => {
+  it('REVIEW-1208-04 stores per-input hashes for the prompt, the schema, each spec and each file', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({ target: ['REQ-001'] }, environment(fakeJudge(noFindings)));
 
@@ -1087,7 +1100,7 @@ describe('FR-1208 judgment record store', () => {
     expect(inputHashes.files).toEqual({});
   });
 
-  it('FR-1208-05 carries a status over only for a one-to-one fingerprint match', () => {
+  it('REVIEW-1208-05 carries a status over only for a one-to-one fingerprint match', () => {
     const dismissed = finding('C', { status: 'dismissed', statusNote: 'ok' });
     expect(carryOverStatus([dismissed], [finding('C')])).toEqual([dismissed]);
 
@@ -1097,7 +1110,7 @@ describe('FR-1208 judgment record store', () => {
     expect(carryOverStatus([dismissed], [finding('D')])[0].status).toBe('open');
   });
 
-  it('FR-1208-05 keeps a person\'s dismissal across a re-judgment of a changed target', async () => {
+  it('REVIEW-1208-05 keeps a person\'s dismissal across a re-judgment of a changed target', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     const answer: Answer = ({ target }) => ({
       findings: target === 'REQ-001' ? [{ code: 'C', severity: 'error', message: 'first wording', subject: 'REQ-001' }] : [],
@@ -1118,7 +1131,8 @@ describe('FR-1208 judgment record store', () => {
 // Gate
 // ============================================================================
 
-describe('NFR-016, FR-1209 review gate in lint', () => {
+// @verifies REVIEW-1209-01, REVIEW-1209-02, REVIEW-1209-03, REVIEW-1209-04, RELIABILITY-016-01, FR-036-02
+describe('RELIABILITY-016, REVIEW-1209 review gate in lint', () => {
   async function gate(review: ReviewConfigInput = {}, env: Record<string, string> = {}) {
     const saved = { ...process.env };
     for (const key of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'OPENAI_API_KEY', 'GEMINI_API_KEY']) {
@@ -1135,7 +1149,7 @@ describe('NFR-016, FR-1209 review gate in lint', () => {
   const codes = (results: Awaited<ReturnType<typeof gate>>) =>
     results.filter(r => r.ruleId.startsWith('REVIEW-')).map(r => `${r.ruleId} ${r.severity} ${r.specId ?? '-'}`);
 
-  it('FR-1209-01 NFR-016-01 evaluates missing, stale and open-finding records with no credential and no LLM', async () => {
+  it('REVIEW-1209-01 RELIABILITY-016-01 evaluates missing, stale and open-finding records with no credential and no LLM', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     expect(codes(await gate())).toEqual(['REVIEW-001 error REQ-001', 'REVIEW-001 error REQ-002']);
 
@@ -1155,7 +1169,7 @@ describe('NFR-016, FR-1209 review gate in lint', () => {
     expect(results.find(r => r.specId === 'REQ-002')!.message).toContain('spec:REQ-002 changed');
   });
 
-  it('FR-1209-02 lets the gate severities be error, warning or off', async () => {
+  it('REVIEW-1209-02 lets the gate severities be error, warning or off', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({ target: ['REQ-001'] }, environment(fakeJudge(() => ({
       findings: [{ code: 'B', severity: 'warning', message: 'minor' }],
@@ -1166,7 +1180,7 @@ describe('NFR-016, FR-1209 review gate in lint', () => {
     expect(codes(await gate({ gate: { stale: 'off', openFindings: 'off', blocking: ['warning'] } }))).toEqual([]);
   });
 
-  it('FR-1209-03 warns on records whose check or target is gone, and review --prune removes them', async () => {
+  it('REVIEW-1209-03 warns on records whose check or target is gone, and review --prune removes them', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({}, environment(fakeJudge(noFindings)));
     project.specs = design({ requirements: [{ id: 'REQ-001', description: 'The system exports reports.', acceptanceCriteria: [{ id: 'REQ-001-01', description: 'Reports export quickly' }], relations: [{ type: 'satisfies', target: 'UC-001' }] }] });
@@ -1182,7 +1196,7 @@ describe('NFR-016, FR-1209 review gate in lint', () => {
     expect(existsSync(recordFile('req-verifiability', 'REQ-001'))).toBe(true);
   });
 
-  it('FR-1209-03 review --prune and lint leave the other YAML files of the review directory', async () => {
+  it('REVIEW-1209-03 review --prune and lint leave the other YAML files of the review directory', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({}, environment(fakeJudge(noFindings)));
     const others = [
@@ -1205,7 +1219,7 @@ describe('NFR-016, FR-1209 review gate in lint', () => {
     expect(others.filter(path => !existsSync(path))).toEqual([]);
   });
 
-  it('FR-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn', async () => {
+  it('REVIEW-1209-04 judgeChange ignore, warning and stale treat a record judged by another model in turn', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     await reviewCommand({ target: ['REQ-001'] }, environment(fakeJudge(noFindings), {
       CLAUDE_CODE_OAUTH_TOKEN: 't',
@@ -1228,23 +1242,15 @@ describe('NFR-016, FR-1209 review gate in lint', () => {
     expect(rejudge.calls.map(c => c.target)).toEqual(['REQ-001']);
     expect(readRecord(recordFile('req-verifiability', 'REQ-001'))!.judge).toEqual({ adapter: 'claude', model: 'claude-new' });
   });
-
-  it('FR-1209-01 lists the review rule IDs among the common lint items', () => {
-    expect(COMMON_LINT_RULES).toMatchObject({
-      stale: 'REVIEW-001',
-      openFindings: 'REVIEW-002',
-      orphanRecord: 'REVIEW-003',
-      judgeChange: 'REVIEW-004',
-    });
-  });
 });
 
 // ============================================================================
 // Emit and ingest
 // ============================================================================
 
-describe('FR-1210 manual review emit and ingest', () => {
-  it('FR-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current', async () => {
+// @verifies REVIEW-1210-01
+describe('REVIEW-1210 manual review emit and ingest', () => {
+  it('REVIEW-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
     expect(await reviewCommand({ emit: 'packets' }, environment(fakeJudge(noFindings)))).toBe(0);
 
@@ -1279,28 +1285,46 @@ describe('FR-1210 manual review emit and ingest', () => {
 // Rebaseline
 // ============================================================================
 
+// @verifies REVIEW-1212-02, REVIEW-1210, REVIEW-1206
 describe('review subcommands on the command line', () => {
-  it('FR-1212-02 hands review rebaseline and review ingest the options written after them', async () => {
+  it('REVIEW-1212-02 hands review rebaseline and review ingest the options written after them', async () => {
     const { createProgram } = await import('../../src/generated/program.js');
     const received: Record<string, unknown> = {};
     const handlers = new Proxy({}, {
-      get: (_target, name: string) => async (...args: unknown[]) => { received[name] = args.slice(0, -1); },
+      get: (_target, name: string) => (name === 'then' ? undefined : async (...args: unknown[]) => { received[name] = args.slice(0, -1); }),
     });
 
-    await createProgram(handlers as never, '0.0.0').parseAsync([
+    await createProgram(handlers as never, '0.0.0').parse([
       'node', 'speckeeper', 'review', 'rebaseline', '--reason', 'typo', '--dry-run', '--check', 'c1', '--target', 'T1',
     ]);
-    await createProgram(handlers as never, '0.0.0').parseAsync(['node', 'speckeeper', 'review', 'ingest', 'out', '-c', 'my.config.ts']);
-    await createProgram(handlers as never, '0.0.0').parseAsync(['node', 'speckeeper', 'review', '--dry-run', '--check', 'c1']);
+    await createProgram(handlers as never, '0.0.0').parse(['node', 'speckeeper', 'review', 'ingest', 'out', '-c', 'package.json']);
+    await createProgram(handlers as never, '0.0.0').parse(['node', 'speckeeper', 'review', '--dry-run', '--check', 'c1']);
 
     expect(received.reviewRebaseline).toEqual([{ reason: 'typo', dryRun: true, check: ['c1'], target: ['T1'] }]);
-    expect(received.reviewIngest).toEqual(['out', { config: 'my.config.ts' }]);
+    expect(received.reviewIngest).toEqual(['out', { config: 'package.json' }]);
     expect(received.review).toMatchObject([{ dryRun: true, check: ['c1'] }]);
+  });
+
+  it('REVIEW-1212-02 judges every check named by a repeated --check, and no other', async () => {
+    const { createProgram } = await import('../../src/generated/program.js');
+    const checks = ['first', 'second', 'third'].map(id => ({ ...verifiability, id }));
+    useProject({ models: [requirementModel(checks)], specs: design() });
+    const handlers = {
+      review: async (options: Parameters<typeof reviewCommand>[0]) => { await reviewCommand(options, environment(fakeJudge(noFindings))); },
+    };
+
+    await createProgram(handlers as never, '0.0.0').parse([
+      'node', 'speckeeper', 'review', '--dry-run', '--format', 'json', '--check', 'first', '--check', 'second',
+    ]);
+
+    const run = (JSON.parse(stdout()) as { run: Array<{ check: string }> }).run;
+    expect([...new Set(run.map(r => r.check))]).toEqual(['first', 'second']);
   });
 });
 
-describe('FR-1212 review rebaseline', () => {
-  it('FR-1212-01 replaces the hashes, keeps the findings, and records the change without a personal identity', async () => {
+// @verifies REVIEW-1212-01, REVIEW-1212-02
+describe('REVIEW-1212 review rebaseline', () => {
+  it('REVIEW-1212-01 replaces the hashes, keeps the findings, and records the change without a personal identity', async () => {
     execFileSync('git', ['init', '-q'], { cwd: project.dir });
     execFileSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'init'], { cwd: project.dir });
     writeFileSync(join(project.dir, 'prompt.md'), 'Report vague criteria.\n');
@@ -1338,7 +1362,7 @@ describe('FR-1212 review rebaseline', () => {
     expect(codes(await runDesignLint(project.specs, { review: setup })).filter(c => c.endsWith('REQ-001'))).toEqual(['REVIEW-002 error REQ-001']);
   });
 
-  it('FR-1212-02 needs --reason and leaves targets without a record alone', async () => {
+  it('REVIEW-1212-02 needs --reason and leaves targets without a record alone', async () => {
     useProject({ models: [requirementModel([verifiability])], specs: design() });
 
     expect(await reviewRebaselineCommand({ reason: '  ' }, { cwd: project.dir })).toBe(1);

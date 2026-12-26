@@ -5,15 +5,15 @@
 - **CLI**: Command line interface
 - **Concretization Slot**: Items to be filled in subsequent phases (allows TBD while having a deadline phase)
 - **DDL**: Data definition language. A language for defining database schemas
-- **Design Artifact**: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
-- **Drift**: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
 - **DSL**: Domain-specific language. A programming language specialized for a particular domain
 - **DTO**: Data transfer object. A structure for passing data between systems
+- **Design Artifact**: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
+- **Drift**: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
 - **ER**: Entity relationship. A data modeling technique
-- **External SSOT**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+- **External SSOT**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
 - **External SSOT Reference**: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
+- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
 - **IaC**: Infrastructure definition through code
-- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
 - **Model**: A unit of design information defined in TypeScript. Inherits from Model base class and has schema, lint rules, renderers, etc.
 - **Reconciliation**: Checks to bridge gaps between design and external SSOT/implementation (design consistency, external SSOT consistency, implementation existence verification)
 - **SSOT**: The single authoritative source of information. The canonical location for data and design
@@ -81,26 +81,6 @@ Data definition language. A language for defining database schemas
 
 ---
 
-## TERM-010: Design Artifact
-
-**Category**: core
-
-### Definition
-
-Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
-
----
-
-## TERM-013: Drift
-
-**Category**: process
-
-### Definition
-
-A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
-
----
-
 ## TERM-A003: DSL
 
 **Category**: acronym
@@ -125,6 +105,26 @@ Data transfer object. A structure for passing data between systems
 
 ---
 
+## TERM-010: Design Artifact
+
+**Category**: core
+
+### Definition
+
+Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
+
+---
+
+## TERM-013: Drift
+
+**Category**: process
+
+### Definition
+
+A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
+
+---
+
 ## TERM-A009: ER
 
 **Category**: acronym
@@ -143,7 +143,7 @@ Entity relationship. A data modeling technique
 
 ### Definition
 
-Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
 
 ---
 
@@ -157,6 +157,16 @@ Minimal interface for referencing external SSOT from TS models (ID, path, corres
 
 ---
 
+## TERM-012: ID Linkage
+
+**Category**: core
+
+### Definition
+
+A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
+
+---
+
 ## TERM-A007: IaC
 
 **Category**: acronym
@@ -166,16 +176,6 @@ Minimal interface for referencing external SSOT from TS models (ID, path, corres
 ### Definition
 
 Infrastructure definition through code
-
----
-
-## TERM-012: ID Linkage
-
-**Category**: core
-
-### Definition
-
-A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
 
 ---
 

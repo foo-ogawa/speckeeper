@@ -1,0 +1,32 @@
+# #region design
+# ssot/design.yaml
+id: DS-1
+title: The function that calculates the total
+statement: total takes a list of the prices of the lines and returns their sum.
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [ts] }
+# #endregion
+---
+id: DS-2
+title: The Go function that calculates the total
+statement: Total takes a list of the prices of the lines and returns their sum.
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [go] }
+---
+id: DS-3
+title: Run the checks for every change
+statement: CI runs the checks for every proposed change.
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [file] }
+---
+id: DS-4
+title: Describe in a document how to use the total
+statement: A document for the users describes how to use the calculation of the total.
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [doc] }
+values:
+  - { subject: total, property: default, value: 0 }

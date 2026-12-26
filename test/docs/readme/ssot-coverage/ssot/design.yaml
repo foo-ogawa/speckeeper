@@ -1,0 +1,28 @@
+id: DS-1
+title: The functions of the total in Go and Rust
+statement: Go and Rust each have a function that returns the sum of the prices of the lines.
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [go, rust] }
+---
+id: DS-2
+title: The function of the total in TypeScript
+statement: TypeScript has a function that returns the sum of the prices of the lines.
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [ts] }
+---
+# #region evidence
+# ssot/design.yaml
+id: DS-3
+title: The color of the displayed amount
+statement: The color of the displayed amount can be told from the background.
+derivedFrom: requirement
+satisfiesTargets: [FR-001]
+appliesTo: { languages: [ts] }
+acceptanceCriteria:
+  - id: DS-3-01
+    description: On the screen, the characters of the amount can be told from the background.
+    verificationMethod: inspection        # test, review, demo, inspection or analysis
+    evidence: [docs/inspection-color.md]  # optional: files with the record of the verification, or IDs of other items of the SSOT
+# #endregion

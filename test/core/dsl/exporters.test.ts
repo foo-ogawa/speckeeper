@@ -8,7 +8,8 @@ interface TestSpec {
   priority: string;
 }
 
-describe('FR-107: markdownExporter', () => {
+// @verifies COMMON-107-02
+describe('COMMON-107: markdownExporter', () => {
   const exporter = markdownExporter<TestSpec>({
     outputDir: 'test-output',
     single: {

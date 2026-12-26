@@ -3,7 +3,7 @@
  */
 export { defineReviewOutput } from './output.js';
 export type { ReviewOutputDefinition, ReviewFinding } from './output.js';
-export { relationsContext } from './context.js';
+export { relationsContext, ssotTraceContext } from './context.js';
 export type { RelationsContextOptions } from './context.js';
 export type {
   ContextProvider,

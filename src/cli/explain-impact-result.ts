@@ -11,6 +11,7 @@ import {
 } from "../agents/index.js";
 import type { AuditConfig, AuditOptions } from "../agents/index.js";
 
+// @implements LLM-1102
 export interface CommandExplainImpactOptions {
   adapter?: string;
   model?: string;
@@ -21,6 +22,7 @@ export interface CommandExplainImpactOptions {
   logFile?: string;
 }
 
+// @implements LLM-1102
 export async function commandExplainImpact(
   opts: CommandExplainImpactOptions,
 ): Promise<void | string> {
@@ -77,6 +79,7 @@ export async function commandExplainImpact(
   }
 }
 
+// @implements LLM-1102
 function readStdin(): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];

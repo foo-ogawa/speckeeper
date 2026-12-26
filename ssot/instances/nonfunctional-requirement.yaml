@@ -1,500 +1,216 @@
 id: NFR-001
 level: L1
-name: Command Execution Time
-description: lint/build/drift within 1 minute for typical requirement scale (~500 items), check within 2 minutes (depends on file count)
+name: Tracing and verification are possible at the same level as DO-178C and LOBSTER
+description: speckeeper makes verification possible at the same level as the tracing of requirements, code and tests and the independence of verification that DO-178C requires, and as the tracing of requirements, code and tests and the coverage reports that LOBSTER provides. Certification to the standard is not sought.
 type: non-functional
-priority: should
-category: performance
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:12 JST"
+    note: An instruction that asks for verification at the same level as DO-178C and LOBSTER
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: A reply that broadly accepts the policy for tracing, signatures and fingerprints
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:20 JST"
+    note: A reply that something like certification to the standard is not needed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: NFR-001-01
-    description: lint/build/drift within 60 seconds for 500 requirements scale
-    verificationMethod: test
-  - id: NFR-001-02
-    description: check within 120 seconds for 1000 files scale
-    verificationMethod: test
-  - id: NFR-001-03
-    description: build within 5 seconds for 1000 requirements, 100 entities, 50 screens
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
+    description: Make a comparison table that lists the IDs of the corresponding requirements of speckeeper for each item of tracing and independence of verification of DO-178C and for each item of the features of tracing and coverage of LOBSTER, and confirm that no item is without a counterpart.
+    verificationMethod: analysis
+satisfiesTargets:
+  - UC-013
+  - UC-014
 ---
 id: NFR-002
 level: L1
-name: Node.js Compatibility
-description: Works on Node.js (LTS)
+name: The checks can run without human judgment, and a machine can decide whether they pass or fail
+description: The checks of this document (links, coverage, contradictions, fingerprints and signatures) can run without human judgment and return a result from which a machine can decide whether they pass or fail.
 type: non-functional
 priority: must
-category: portability
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to introduce fingerprints and to check by machine
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: NFR-002-01
-    description: Verified on Node.js 22 LTS
+    description: The checks can run without interactive input. They return a result of failure when there is even one failure, and otherwise a result of success, in a machine-readable form.
     verificationMethod: test
-  - id: NFR-002-02
-    description: Verified on Node.js 24 LTS
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
+satisfiesTargets:
+  - UC-010
 ---
 id: NFR-003
 level: L1
-name: Multi-OS Support
-description: Avoid OS dependencies and work on Linux/macOS
+name: Install with npm, and run on the stated versions of Node.js and TypeScript
+description: speckeeper can be installed with npm, and works with Node.js 22.5.0 or later and TypeScript 5.0 or later.
 type: non-functional
 priority: must
-category: portability
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:46
+    note: Stated in README.md:46, 754 and 755 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
   - id: NFR-003-01
-    description: Verified on Linux (Ubuntu)
+    description: In a project where it was installed with npm install speckeeper, speckeeper --help works.
     verificationMethod: test
   - id: NFR-003-02
-    description: Verified on macOS
+    description: It works with Node.js 22.5.0 or later.
     verificationMethod: test
-  - id: NFR-003-04
-    description: Eliminate OS-dependent code such as path separators
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
+  - id: NFR-003-03
+    description: It passes the type check with TypeScript 5.0 or later.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
 ---
 id: NFR-004
 level: L1
-name: User-defined Models
-description: Users can define custom models by inheriting from Model base class
+name: For every change, verify speckeeper itself with tests and checks (a rule for the development)
+description: For every change, speckeeper itself is verified with tests and checks. This is a rule for the development of speckeeper, and not a feature that a user asks for.
 type: non-functional
 priority: must
-category: extensibility
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:764
+    note: Stated as a step of the development, and not as a promise to users, in README.md:764, 767 and 770, docs/framework_requirements_spec.md:103, 107 and 110, and docs/design/nonfunctional-requirements.md:168, 180, 198 and 234 of the published version 0.21.1
+  - kind: record
+    ref: bdf672e
+    note: The public documents do not state that code is generated from the contracts in advance. Only the record of this commit states it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this rule for the development a requirement
 acceptanceCriteria:
   - id: NFR-004-01
-    description: Can define new models by inheriting from Model base class
+    description: npm test, npm run lint and npm run ci end without a failure.
     verificationMethod: test
-  - id: NFR-004-02
-    description: Can define model-specific schema, lint rules, and renderers
-    verificationMethod: test
-  - id: NFR-004-03
-    description: Models registered in speckeeper.config.ts become targets of lint/build/check
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
+satisfiesTargets:
+  - UC-013
 ---
 id: NFR-005
 level: L1
-name: Input Format Diversity
-description: Allow YAML/JSON input to lower participation barriers for non-developers
+name: Limit the external packages that are used, and update versions with vulnerabilities (a rule for the development)
+description: The external packages that are used are limited, and a version with a vulnerability is updated. This is a rule for the development of speckeeper, and not a feature that a user asks for.
 type: non-functional
 priority: should
-category: extensibility
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/design/constraints.md:18
+    note: The limit on the packages is stated in docs/design/constraints.md:18, 22 and 23, and docs/framework_requirements_spec.md:813 of the published version 0.21.1
+  - kind: record
+    ref: bdcc9ca
+    note: The public documents do not state the update for a vulnerability. Only the records of this commit and of commit 8407587 state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this rule for the development a requirement
 acceptanceCriteria:
   - id: NFR-005-01
-    description: Support TypeScript DSL input
-    verificationMethod: test
+    description: The number of dependencies is less than 20.
+    verificationMethod: inspection
+    evidence:
+      - package.json
   - id: NFR-005-02
-    description: Support YAML format input
-    verificationMethod: demo
-  - id: NFR-005-03
-    description: Support JSON format input
-    verificationMethod: demo
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
+    description: An update for a vulnerability of a dependency adds no new vulnerability.
+    verificationMethod: test
+derived: true
+derivedRationale: A rule for the development of speckeeper. It serves no use case of a user
 ---
 id: NFR-006
 level: L1
-name: Rule Extensibility
-description: Allow adding lint and check rules via plugin mechanism
+name: For a design of about 500 items, finish the commands within the set times
+description: For a design of about 500 items, lint, build and drift finish within 1 minute, and check finishes within 2 minutes.
 type: non-functional
-priority: should
-category: extensibility
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:954
+    note: Stated in docs/framework_requirements_spec.md:954, 956 and 957 of the published version 0.21.1, which also says that the time of check depends on the number of files that it reads. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
   - id: NFR-006-01
-    description: Custom lint rules can be added
-    verificationMethod: demo
+    description: With 500 requirements, lint, build and drift each finish within 60 seconds.
+    verificationMethod: test
   - id: NFR-006-02
-    description: Custom check rules (external SSOT verification) can be added
-    verificationMethod: demo
-  - id: NFR-006-03
-    description: Rules are defined under Model._models/
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
----
-id: NFR-007
-level: L1
-name: Error Message Clarity
-description: Output errors showing requirement ID, file, and field name, providing messages that clearly show "why it failed"
-type: non-functional
-priority: must
-category: transparency
-acceptanceCriteria:
-  - id: NFR-007-01
-    description: Errors include requirement ID/specification ID
+    description: With 1,000 files, check finishes within 120 seconds.
     verificationMethod: test
-  - id: NFR-007-02
-    description: Errors include file path and line number (when possible)
-    verificationMethod: test
-  - id: NFR-007-03
-    description: Errors include problematic field name
-    verificationMethod: test
-  - id: NFR-007-04
-    description: Provide hints for fixes
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
----
-id: NFR-008
-level: L1
-name: TypeScript Compatibility
-description: Type checking passes on TypeScript 5.0+
-type: non-functional
-priority: must
-category: compatibility
-acceptanceCriteria:
-  - id: NFR-008-01
-    description: Compiles successfully on TypeScript 5.0
-    verificationMethod: test
-  - id: NFR-008-02
-    description: No type errors in strict mode
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
----
-id: NFR-009
-level: L1
-name: ESM Support
-description: Provided in ES Modules format
-type: non-functional
-priority: must
-category: compatibility
-acceptanceCriteria:
-  - id: NFR-009-01
-    description: Can be imported via import statement
-    verificationMethod: test
-  - id: NFR-009-02
-    description: Tree-shaking works
-    verificationMethod: inspection
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
----
-id: NFR-010
-level: L1
-name: npm Distribution
-description: Can be distributed as npm package
-type: non-functional
-priority: must
-category: deployability
-acceptanceCriteria:
-  - id: NFR-010-01
-    description: Can publish package via npm publish
-    verificationMethod: demo
-  - id: NFR-010-02
-    description: Can install via npm install speckeeper
-    verificationMethod: demo
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes: []
+satisfiesTargets:
+  - UC-006
+  - UC-010
 ---
 id: NFR-011
 level: L1
-name: CLI Test Infrastructure
-description: All CLI commands have comprehensive test coverage with traceability to specifications
+name: Keep the published functions and types as they are until the changelog announces a change
+description: The published functions and types change neither their names nor their usage until the changelog announces it.
 type: non-functional
 priority: must
-category: testability
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:package.json:9
+    note: exports of package.json:9 of the published version 0.21.1 has the entries. No text of the published version promises to keep the names
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
 acceptanceCriteria:
   - id: NFR-011-01
-    description: All child requirements (NFR-012~NFR-015) are satisfied
-    verificationMethod: review
-implementsTargets: []
+    description: Every function and type that the entries of the published version 0.21.1 export can be used from the same entries in the same way, except for what the changelog announces.
+    verificationMethod: test
 satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
+  - UC-001
 ---
 id: NFR-012
 level: L1
-name: CLI Command Test Coverage
-description: Each CLI command (lint, check, build, impact, drift, new) has a corresponding test file in test/cli/ with requirement ID references
+name: Run on Linux and macOS
+description: speckeeper works on Linux and macOS.
 type: non-functional
 priority: must
-category: testability
-parentId: NFR-011
-rationale: To prevent regression bugs in CLI commands that directly affect all users and CI pipelines
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:971
+    note: Stated in docs/framework_requirements_spec.md:971 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
 acceptanceCriteria:
   - id: NFR-012-01
-    description: Test files exist in test/cli/ for each CLI command (lint, check, build, impact, drift, new)
+    description: The tests pass on Linux and on macOS.
     verificationMethod: test
-  - id: NFR-012-02
-    description: describe/it block names contain corresponding requirement IDs (FR-xxx)
-    verificationMethod: test
-  - id: NFR-012-03
-    description: CLI module statement coverage reaches 60% or above (from 0%)
-    verificationMethod: test
-implementsTargets: []
 satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
+  - UC-001
 ---
 id: NFR-013
 level: L1
-name: Test-Specification Traceability
-description: TestRef definitions in design/test-refs.yaml provide bidirectional traceability between tests and specifications
+name: Write the texts of the public repository in English, and link to public repositories only (a rule for the development)
+description: The texts in the public repository are written in English, and their links go to public repositories only. This is a rule for the development of speckeeper, and not a feature that a user asks for.
 type: non-functional
 priority: must
-category: testability
-parentId: NFR-011
-rationale: To ensure all acceptance criteria are covered by test cases and maintain spec-test traceability
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 13:18 JST"
+    note: An instruction to correct the links to private repositories and the Japanese text mixed into the README of a public repository
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: NFR-013-01
-    description: TestRef definitions (TEST-020~025) exist in design/test-refs.yaml for each CLI test file
+    description: The check of the texts of the repository finds no Japanese text outside the list of exceptions, and no link to a repository outside the list of public ones.
     verificationMethod: test
-  - id: NFR-013-02
-    description: TestRefs are linked to corresponding command IDs via implementsCommand
-    verificationMethod: test
-  - id: NFR-013-03
-    description: speckeeper check succeeds for all TestRefs
-    verificationMethod: test
-  - id: NFR-013-04
-    description: speckeeper check --coverage achieves 100% for target acceptance criteria
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-604
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-604
-    description: Refines coverage verification for CLI tests
----
-id: NFR-014
-level: L1
-name: CLI Definition-Implementation Consistency
-description: CLI command definitions in design/cli-commands.yaml match cli-contract.yaml and generated code in src/generated/
-type: non-functional
-priority: must
-category: testability
-parentId: NFR-011
-rationale: To ensure specification, DSL contract, and generated implementation stay synchronized
-acceptanceCriteria:
-  - id: NFR-014-01
-    description: All command definitions in design/cli-commands.yaml match cli-contract.yaml and generated code (parameters, subcommands, exit codes)
-    verificationMethod: test
-  - id: NFR-014-02
-    description: The CLI rejects an option or argument value outside the values cli-contract.yaml declares for it (enum, integer, minimum) before the command runs, and ends with the contract's input-error exit (2 where the command declares it, 1 otherwise)
-    verificationMethod: test
-implementsTargets: []
 satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
----
-id: NFR-015
-level: L1
-name: CLI Backward Compatibility
-description: Existing public APIs and CLI behavior are not changed by test additions
-type: non-functional
-priority: must
-category: testability
-parentId: NFR-011
-rationale: To ensure test strengthening does not introduce regressions
-acceptanceCriteria:
-  - id: NFR-015-01
-    description: All existing tests continue to pass (no regression)
-    verificationMethod: test
-  - id: NFR-015-02
-    description: No changes to existing public API or CLI behavior
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
----
-id: NFR-016
-level: L1
-name: Lint Without Network or LLM Credentials
-description: lint uses no network access and no LLM credentials, including the review gate
-type: non-functional
-priority: must
-category: reliability
-rationale: The review gate runs in CI, where LLM credentials are not expected
-acceptanceCriteria:
-  - id: NFR-016-01
-    description: lint evaluates REVIEW-001 to REVIEW-004 from records and packets only, with credential variables unset
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
----
-id: NFR-017
-level: L1
-name: Deterministic Review Packets
-description: Packets built from the same specs and config hash identically regardless of OS, time, and concurrency
-type: non-functional
-priority: must
-category: reliability
-rationale: A record is current only while its packet hash matches; a hash that varied by environment would make records stale for no reason
-acceptanceCriteria:
-  - id: NFR-017-01
-    description: Building a packet twice, in a different order, and from CRLF prompt files gives the same hash
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
+  - UC-015

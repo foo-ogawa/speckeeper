@@ -2,9 +2,9 @@ id: speckeeper.model-summary
 version: 1.0.0
 typeName: ModelSummary
 authority: |
-  speckeeper の model（17 個）の一覧（文書の一覧表 embedoc の models の full-table の入力）。
-  ssot/models に手で保守する Instance にする。Contract から導ける欄（level・hasLint・hasExternalChecker・hasCoverageChecker）は、
-  Contract の定義と一致することを試験が検査する（Contract を変えて一覧がずれると失敗する）。
+  The list of the models of speckeeper (17 models), which is the input of the table in the documents (full-table of embedoc's models).
+  They are Instances in ssot/models that are maintained by hand. For the fields that can be derived from the Contracts (level, hasLint, hasExternalChecker and hasCoverageChecker),
+  a test checks that they agree with the definitions of the Contracts (it fails when a change of a Contract makes the list differ).
 schema:
   type: object
   required: [id, name, idPrefix, description, externalSsotType, hasLint, hasExporter, hasExternalChecker, hasCoverageChecker]

@@ -1,0 +1,7 @@
+# #region explanation
+# ssot/explanations.yaml
+id: TX-1
+title: How to use the total
+text: Pass a list of the prices of the lines, and their sum is returned.
+describesTargets: [DS-1]
+# #endregion

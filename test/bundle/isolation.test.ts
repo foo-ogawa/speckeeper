@@ -1,19 +1,16 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execSync, execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, cpSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, cpSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 const BUNDLE_PATH = join(__dirname, "..", "..", "dist", "speckeeper.bundle.mjs");
 
+// @verifies DEPLOYABILITY-011-01, LLM-1100-03, LLM-1211-02
 describe("bundle-isolation", () => {
   let tempDir: string;
 
   beforeAll(() => {
-    if (!existsSync(BUNDLE_PATH)) {
-      execSync("node esbuild.bundle.mjs", { cwd: join(__dirname, "..", "..") });
-    }
-
     tempDir = mkdtempSync(join(tmpdir(), "speckeeper-test-"));
     cpSync(BUNDLE_PATH, join(tempDir, "speckeeper.bundle.mjs"));
 
@@ -54,7 +51,7 @@ describe("bundle-isolation", () => {
     expect(output.length).toBeGreaterThan(100);
   }, 30_000);
 
-  it("FR-1211-02 an LLM command exits 11 when the optional @aaac/runtime is not installed", () => {
+  it("LLM-1211-02 an LLM command exits 11 when the optional @aaac/runtime is not installed", () => {
     const run = spawnSync("node", ["speckeeper.bundle.mjs", "audit-requirements", "--adapter", "mock"], {
       cwd: tempDir,
       encoding: "utf8",

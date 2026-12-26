@@ -5,7 +5,7 @@
 | build | Generate human-readable (docs/) and machine-readable (specs/) artifacts from TS models |
 | lint | Validate TS model consistency and integrity |
 | drift | Detect differences between generated docs/specs/ and committed files |
-| check | Check consistency with external SSOT (OpenAPI/DDL/IaC) |
+| check | Check consistency with external SSOT (OpenAPI, DDL, annotations and custom scanners) |
 | init | Initialize a new speckeeper project with starter templates |
 | new | Create a new element with auto-generated ID |
 | scaffold | Generate _models/ from a mermaid flowchart definition |
@@ -138,7 +138,7 @@ speckeeper drift --fail-on-drift
 
 ## CMD-CHECK: check
 
-Check consistency with external SSOT (OpenAPI/DDL/IaC)
+Check consistency with external SSOT (OpenAPI, DDL, annotations and custom scanners)
 
 ### Usage
 
@@ -880,7 +880,7 @@ speckeeper ssot.impact [options]
 ### Examples
 
 ```bash
-speckeeper ssot impact --target speckeeper.functional-requirement:FR-100
+speckeeper ssot impact --target speckeeper.design-item:COMMON-101
 ```
 
 ### Exit Codes

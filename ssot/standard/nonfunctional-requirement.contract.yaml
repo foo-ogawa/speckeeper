@@ -1,0 +1,21 @@
+id: speckeeper.nonfunctional-requirement
+version: 1.0.0
+typeName: NonFunctionalRequirement
+extends: speckeeper.requirement@1.0.0
+authority: |
+  A non-functional requirement (model nonfunctional-requirement, ID prefix NFR). It does not have the coverage check of the parent (coverageChecker) (the parent has no coverage check, and only the children that need it have one).
+schema:
+  properties:
+    id: { type: string }
+behaviors:
+  reqIdFormat:
+    kind: invariant
+    severity: warning
+    description: The ID has the form NFR-NNN or NFR-NNNN (speckeeper's req-id-format).
+    modifiers: [override]
+    source: |
+      @behavior static reqIdFormat(self: Self): Verdict {
+        return Std.matches(self.id, "^NFR-\\d{3,4}$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Requirement ID should follow naming convention (NFR-NNN or NFR-NNNN)" };
+      }

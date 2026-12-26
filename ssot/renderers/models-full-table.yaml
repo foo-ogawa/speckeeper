@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: models-full-table
-description: model の一覧表（embedoc の models full-table と同じ出力）。
+description: The table of the models (the same output as embedoc's models full-table).
 renderer:
   engine: handlebars
   template:

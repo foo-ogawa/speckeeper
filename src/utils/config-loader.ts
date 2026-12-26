@@ -3,11 +3,13 @@ import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import type { Phase } from '../types/common.js';
+import type { SsotSettings } from '../core/ssot-specs.js';
 
 // ============================================================================
 // Configuration Types
 // ============================================================================
 
+// @implements COMMON-104, MODEL-201
 export interface SpeckeeperConfig {
   // Project info
   projectName?: string;
@@ -59,6 +61,9 @@ export interface SpeckeeperConfig {
   // Custom model definitions
   models?: unknown[];
   
+  /** Read the requirements of ssot.config.yaml as specs for `check` and `impact` */
+  ssot?: SsotSettings;
+
   // Spec data entries (from design/index.ts via mergeSpecs())
   specs?: import('../core/model.js').SpecEntry[];
   
@@ -73,12 +78,16 @@ export interface SpeckeeperConfig {
 }
 
 /** A loaded config, with the folder its relative paths are resolved against */
+// @implements CONFIG-2
 export type LoadedConfig = SpeckeeperConfig & {
   /** The folder of the config file when it is found by searching; the working directory otherwise */
   rootDir: string;
+  /** The absolute path of the config file that was loaded; absent when there is none */
+  configFile?: string;
 };
 
 // Default configuration
+// @implements USABILITY-002
 const defaultConfig: SpeckeeperConfig = {
   srcDir: 'src',
   designDir: 'design',  // Directory for requirements/design TS models
@@ -90,6 +99,7 @@ const defaultConfig: SpeckeeperConfig = {
 // Configuration Loading
 // ============================================================================
 
+// @implements CONFIG-2, CONFIG-3
 const CONFIG_FILES = [
   'speckeeper.config.yaml',
   'speckeeper.config.yml',
@@ -98,6 +108,7 @@ const CONFIG_FILES = [
   'speckeeper.config.js',
 ];
 
+// @implements CONFIG-2
 export function findConfigFile(startDir: string = process.cwd()): string | null {
   let currentDir = startDir;
   
@@ -120,6 +131,7 @@ export function findConfigFile(startDir: string = process.cwd()): string | null 
  * A config file that does not yield a plain object carries no settings, so it is
  * rejected instead of collapsing into the defaults.
  */
+// @implements CONFIG-3, USABILITY-002
 function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: string): LoadedConfig {
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(
@@ -127,7 +139,7 @@ function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: strin
     );
   }
 
-  return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>), rootDir };
+  return { ...defaultConfig, ...(parsed as Partial<SpeckeeperConfig>), rootDir, configFile: resolvedPath };
 }
 
 /**
@@ -142,6 +154,7 @@ function mergeOverDefaults(parsed: unknown, resolvedPath: string, rootDir: strin
  * the config file found above `cwd`, and `cwd` itself when `configPath` names the
  * file or there is none.
  */
+// @implements CONFIG-2, CONFIG-3
 export async function loadConfig(
   configPath?: string,
   cwd: string = process.cwd()

@@ -40,14 +40,18 @@ import {
 } from '../review/judge.js';
 import { buildJudgeSchema } from '../review/output.js';
 import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
-import { buildReviewRegistry } from '../review/registry.js';
+import { loadReviewRegistry } from '../review/registry.js';
 import type { ReviewAdapterName, ReviewRegistry } from '../review/types.js';
 
+// @implements REVIEW-1204
 const EXIT_API_KEY_REFUSED = 13;
 /** Upper limit of one judge call when review.timeoutSeconds is not set */
+// @implements REVIEW-1203
 const DEFAULT_TIMEOUT_SECONDS = 600;
+// @implements REVIEW-1204
 const EXIT_JUDGE_UNAVAILABLE = 14;
 
+// @implements REVIEW-1206
 export interface ReviewCommandOptions {
   config?: string;
   check?: string[];
@@ -69,6 +73,7 @@ export interface ReviewCommandOptions {
 }
 
 /** What the command reaches outside the project; tests substitute it */
+// @implements REVIEW-1203
 export interface ReviewEnvironment {
   env: NodeJS.ProcessEnv;
   cwd: string;
@@ -80,11 +85,14 @@ export interface ReviewEnvironment {
   now?: () => Date;
 }
 
+// @implements REVIEW-1203
 const defaultEnvironment = (): ReviewEnvironment => ({ env: process.env, cwd: process.cwd(), loadRuntime });
 
+// @implements REVIEW-1203
 const ADAPTERS: ReviewAdapterName[] = ['claude', 'openai', 'gemini', 'mock'];
 
 /** Run the review command; returns the exit code */
+// @implements REVIEW-1203
 export async function reviewCommand(
   opts: ReviewCommandOptions,
   environment: ReviewEnvironment = defaultEnvironment(),
@@ -98,6 +106,7 @@ export async function reviewCommand(
   }
 }
 
+// @implements REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1206
 async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironment): Promise<number> {
   const context = await loadReviewContext(opts.config, environment.cwd);
   const { setup, registry } = context;
@@ -201,11 +210,13 @@ async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironm
 // review ingest / review rebaseline
 // ============================================================================
 
+// @implements REVIEW-1210
 export interface ReviewIngestOptions {
   config?: string;
 }
 
 /** Record results produced outside speckeeper for packets from `review --emit` */
+// @implements REVIEW-1210
 export async function reviewIngestCommand(
   dir: string,
   opts: ReviewIngestOptions,
@@ -257,6 +268,7 @@ export async function reviewIngestCommand(
   }
 }
 
+// @implements REVIEW-1212
 export interface ReviewRebaselineOptions {
   config?: string;
   reason?: string;
@@ -266,6 +278,7 @@ export interface ReviewRebaselineOptions {
 }
 
 /** Accept stale records as current: new packet and input hashes, findings kept, the change recorded */
+// @implements REVIEW-1212
 export async function reviewRebaselineCommand(
   opts: ReviewRebaselineOptions,
   environment: Pick<ReviewEnvironment, 'cwd' | 'now'> = { cwd: process.cwd() },
@@ -328,6 +341,7 @@ export async function reviewRebaselineCommand(
 // Helpers
 // ============================================================================
 
+// @implements REVIEW-1200
 interface ReviewContext {
   setup: ReviewSetup;
   registry: ReviewRegistry;
@@ -337,6 +351,7 @@ interface ReviewContext {
   configFile?: string;
 }
 
+// @implements REVIEW-1200
 async function loadReviewContext(configPath: string | undefined, cwd: string): Promise<ReviewContext> {
   const config = await loadConfig(configPath, cwd);
   const setup = resolveReviewSetup(config.review, (config.models ?? []) as ReviewModel[], config.rootDir);
@@ -344,12 +359,13 @@ async function loadReviewContext(configPath: string | undefined, cwd: string): P
   const configFile = configPath ?? findConfigFile(cwd) ?? undefined;
   return {
     setup,
-    registry: buildReviewRegistry(config.specs),
+    registry: await loadReviewRegistry(config),
     designDir: config.designDir ?? 'design',
     ...(configFile ? { configFile } : {}),
   };
 }
 
+// @implements REVIEW-1203
 function parseAdapter(name: string): ReviewAdapterName {
   const adapter = ADAPTERS.find(a => a === name);
   if (!adapter) throw new ReviewConfigError(`Unknown adapter "${name}". Available: ${ADAPTERS.join(', ')}`);
@@ -357,6 +373,7 @@ function parseAdapter(name: string): ReviewAdapterName {
 }
 
 /** The planned targets --check and --target select; an unknown ID is an error */
+// @implements REVIEW-1206
 function selectPlanned(plan: ReviewPlan, checks: string[] | undefined, targets: string[] | undefined): PlannedTarget[] {
   const checkIds = new Set(plan.targets.map(t => t.check.id));
   for (const id of checks ?? []) {
@@ -370,6 +387,7 @@ function selectPlanned(plan: ReviewPlan, checks: string[] | undefined, targets: 
   return byCheck.filter(t => !targets || targets.includes(t.target.id));
 }
 
+// @implements REVIEW-1204
 function skipJudge(reason: string, requireJudge: boolean): number {
   if (requireJudge) {
     console.error(chalk.red(`review: ${reason}, and --require-judge was given`));
@@ -380,14 +398,17 @@ function skipJudge(reason: string, requireJudge: boolean): number {
 }
 
 /** Text ending in exactly one period */
+// @implements REVIEW-1204
 function sentence(text: string): string {
   return `${text.replace(/\.+$/, '')}.`;
 }
 
+// @implements REVIEW-1206
 function report(json: boolean, data: unknown, text: string): void {
   console.log(json ? JSON.stringify(data, null, 2) : text);
 }
 
+// @implements REVIEW-1209
 function prune(plan: ReviewPlan, setup: ReviewSetup, dryRun: boolean, json: boolean): number {
   const paths = plan.orphans.map(o => relative(setup.rootDir, o.path));
   if (!dryRun) for (const orphan of plan.orphans) rmSync(orphan.path);
@@ -398,6 +419,7 @@ function prune(plan: ReviewPlan, setup: ReviewSetup, dryRun: boolean, json: bool
   return 0;
 }
 
+// @implements REVIEW-1210
 function emit(toRun: PlannedTarget[], dir: string, cwd: string, json: boolean): number {
   const root = resolve(cwd, dir);
   const packets = toRun.map(t => {
@@ -415,6 +437,7 @@ function emit(toRun: PlannedTarget[], dir: string, cwd: string, json: boolean): 
   return 0;
 }
 
+// @implements REVIEW-1206
 function dryRun(
   selected: PlannedTarget[],
   toRun: PlannedTarget[],
@@ -455,6 +478,7 @@ function dryRun(
  * text when the check has no recorded usage. Returns how many targets were
  * estimated from the text.
  */
+// @implements REVIEW-1206
 function estimateTokens(toRun: PlannedTarget[], all: PlannedTarget[]): { tokens: number; approximated: number } {
   const average = new Map<string, number>();
   for (const checkId of new Set(toRun.map(t => t.check.id))) {
@@ -473,6 +497,7 @@ function estimateTokens(toRun: PlannedTarget[], all: PlannedTarget[]): { tokens:
   return { tokens: Math.round(tokens), approximated };
 }
 
+// @implements REVIEW-1206
 function totalTokens(usage: NonNullable<JudgmentRecord['usage']>): number {
   return usage.inputTokens + usage.outputTokens + (usage.cacheReadTokens ?? 0) + (usage.cacheCreationTokens ?? 0);
 }
@@ -481,6 +506,7 @@ function totalTokens(usage: NonNullable<JudgmentRecord['usage']>): number {
  * Rough token count of a text: about four ASCII characters a token, and about
  * one token for each other character (CJK text runs close to one a character).
  */
+// @implements REVIEW-1206
 function textTokens(text: string): number {
   let ascii = 0;
   let other = 0;
@@ -492,13 +518,15 @@ function textTokens(text: string): number {
 }
 
 /** Prompt and context files a target's packet was built from, relative to the project root */
+// @implements REVIEW-1212
 function inputPaths(t: PlannedTarget): string[] {
   const prompts = [t.check.check.prompt, t.check.check.verify?.prompt]
     .flatMap(p => (p !== undefined && typeof p !== 'string' ? [p.file] : []));
-  return [...prompts, ...Object.keys(t.packet.inputHashes.files)];
+  return [...prompts, ...t.packet.files];
 }
 
 /** HEAD, and whether any of the paths has uncommitted changes; null outside a git work tree */
+// @implements REVIEW-1212
 function gitState(cwd: string, paths: string[]): { gitHead: string | null; gitDirty: boolean | null } {
   try {
     const gitHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();

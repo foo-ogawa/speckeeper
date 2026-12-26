@@ -1,7 +1,7 @@
 /**
  * Runs ssot-contracts on the design of this repository (ssot.config.yaml, ssot/) or on a copy of it with one change, for the tests that check what
- * `validate` and `generate` report. The Leaves read src/, test/ and cli-contract.yaml of the working directory, so every run has the repository as
- * its working directory and only the root (`--root`) of the Contracts and Instances differs.
+ * `validate` and `generate` report. The Leaves read src/ and test/ of the working directory, so every run has the repository as its working
+ * directory and only the root (`--root`) of the Contracts and Instances differs. The root holds cli-contract.yaml, which the configuration binds.
  */
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -41,6 +41,8 @@ export function project(change: (directory: string) => void = () => {}): string 
   const directory = mkdtempSync(join(tmpdir(), 'speckeeper-ssot-'));
   cpSync(join(repoRoot, 'ssot'), join(directory, 'ssot'), { recursive: true });
   cpSync(join(repoRoot, 'ssot.config.yaml'), join(directory, 'ssot.config.yaml'));
+  cpSync(join(repoRoot, 'cli-contract.yaml'), join(directory, 'cli-contract.yaml'));
+  cpSync(join(repoRoot, 'test'), join(directory, 'test'), { recursive: true });
   symlinkSync(join(repoRoot, 'node_modules'), join(directory, 'node_modules'));
   change(directory);
   return directory;

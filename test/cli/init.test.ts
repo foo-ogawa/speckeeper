@@ -1,5 +1,5 @@
 /**
- * FR-105: Project Initialization tests
+ * COMMON-105: Project Initialization tests
  * 
  * Tests for the speckeeper init command that generates starter templates
  */
@@ -35,7 +35,9 @@ function installLocalSpeckeeper(): void {
   });
 }
 
-describe('FR-105: Project Initialization', () => {
+// @verifies COMMON-105-01, COMMON-105-02, COMMON-105-03, COMMON-105-04, COMMON-105-05, COMMON-105-06, COMMON-105-07, COMMON-105-08
+// @verifies COMMON-105-09, COMMON-105-10, DEPLOYABILITY-012, FR-035-01
+describe('COMMON-105: Project Initialization', () => {
   beforeEach(() => {
     // Clean up test directory
     if (existsSync(testDir)) {
@@ -51,7 +53,7 @@ describe('FR-105: Project Initialization', () => {
     }
   });
 
-  describe('FR-105-01: speckeeper init creates design/ directory structure', () => {
+  describe('COMMON-105-01: speckeeper init creates design/ directory structure', () => {
     it('creates design/ directory', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -65,7 +67,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-02: speckeeper init generates speckeeper.config.ts', () => {
+  describe('COMMON-105-02: speckeeper init generates speckeeper.config.ts', () => {
     it('creates speckeeper.config.ts file', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -87,7 +89,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-03: speckeeper init generates package.json', () => {
+  describe('COMMON-105-03: speckeeper init generates package.json', () => {
     it('creates package.json with type: module', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -117,7 +119,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-04: speckeeper init generates tsconfig.json', () => {
+  describe('COMMON-105-04: speckeeper init generates tsconfig.json', () => {
     it('creates tsconfig.json file', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -140,7 +142,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-05: speckeeper init generates basic model definitions', () => {
+  describe('COMMON-105-05: speckeeper init generates basic model definitions', () => {
     it('creates requirement.ts model', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -183,7 +185,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-06: speckeeper init generates sample specification files', () => {
+  describe('COMMON-105-06: speckeeper init generates sample specification files', () => {
     it('creates design/index.ts', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -201,7 +203,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-07: Generated project passes speckeeper lint', () => {
+  describe('COMMON-105-07: Generated project passes speckeeper lint', () => {
     it('speckeeper lint succeeds on generated project', { timeout: 120_000 }, () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -218,7 +220,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-08: Generated project passes typecheck', () => {
+  describe('COMMON-105-08: Generated project passes typecheck', () => {
     it('tsc --noEmit succeeds on generated project', { timeout: 120_000 }, () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
       
@@ -235,7 +237,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-09: speckeeper init --force overwrites existing files', () => {
+  describe('COMMON-105-09: speckeeper init --force overwrites existing files', () => {
     it('overwrites speckeeper.config.ts with --force', () => {
       // First init
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
@@ -269,7 +271,7 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-10: speckeeper init skips package.json if exists (without --force)', () => {
+  describe('COMMON-105-10: speckeeper init skips package.json if exists (without --force)', () => {
     it('does not overwrite existing package.json without --force', () => {
       // Create existing package.json
       const packagePath = join(testDir, 'package.json');
@@ -299,8 +301,8 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-03: the generated package.json asks for the version of this CLI', () => {
-    it('FR-105-03 depends on the speckeeper that ran init', () => {
+  describe('COMMON-105-03: the generated package.json asks for the version of this CLI', () => {
+    it('COMMON-105-03 depends on the speckeeper that ran init', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
 
       const { version } = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8'));
@@ -309,8 +311,8 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-07: a project generated with --format yaml', () => {
-    it('FR-105-07 passes speckeeper lint', { timeout: 120_000 }, () => {
+  describe('COMMON-105-07: a project generated with --format yaml', () => {
+    it('COMMON-105-07 passes speckeeper lint', { timeout: 120_000 }, () => {
       execSync(`node ${speckeeperCmd} init --format yaml`, { cwd: testDir });
       expect(existsSync(join(testDir, 'design/requirements.ts'))).toBe(false);
 
@@ -321,8 +323,8 @@ describe('FR-105: Project Initialization', () => {
     });
   });
 
-  describe('FR-105-09: speckeeper init exits 1 when it initializes nothing', () => {
-    it('FR-105-09 exits 1 in an initialized folder without --force', () => {
+  describe('COMMON-105-09: speckeeper init exits 1 when it initializes nothing', () => {
+    it('COMMON-105-09 exits 1 in an initialized folder without --force', () => {
       execSync(`node ${speckeeperCmd} init`, { cwd: testDir });
 
       const result = spawnSync(process.execPath, [speckeeperCmd, 'init'], { cwd: testDir, encoding: 'utf-8' });
@@ -331,7 +333,7 @@ describe('FR-105: Project Initialization', () => {
       expect(result.stderr).toContain('already initialized');
     });
 
-    it('FR-105-09 exits 1 when the package has no templates', () => {
+    it('COMMON-105-09 exits 1 when the package has no templates', () => {
       // The published layout without dist/templates
       const packageDir = join(testDir, 'package');
       mkdirSync(join(packageDir, 'dist'), { recursive: true });

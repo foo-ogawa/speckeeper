@@ -1,5 +1,5 @@
 /**
- * FR-200: core-provided external SSOT reference interfaces.
+ * MODEL-200: core-provided external SSOT reference interfaces.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -9,7 +9,7 @@ import {
   batchRefSchema,
   externalRefSchema,
 } from '../../../src/core/dsl/external-refs.js';
-import { runDesignLint, COMMON_LINT_RULES } from '../../../src/core/design-lint.js';
+import { runDesignLint } from '../../../src/core/design-lint.js';
 import { inferModelIdFromSpecId } from '../../../src/core/relation.js';
 import type { SpecEntry } from '../../../src/core/model.js';
 
@@ -29,16 +29,17 @@ function minimalRef(id: string) {
   };
 }
 
-describe('FR-200, FR-200-01: basic interfaces for APIRef / TableRef / IaCRef / BatchRef', () => {
+// @verifies MODEL-200-01, FR-042-01
+describe('MODEL-200, MODEL-200-01: basic interfaces for APIRef / TableRef / IaCRef / BatchRef', () => {
   for (const ref of REFS) {
-    it(`FR-200-01 provides a ${ref.name} interface that targets its external SSOT`, () => {
+    it(`MODEL-200-01 provides a ${ref.name} interface that targets its external SSOT`, () => {
       const parsed = ref.schema.parse(minimalRef(ref.id));
       expect(parsed.id).toBe(ref.id);
       expect(parsed.sourceType).toBe(ref.sourceType);
     });
   }
 
-  it('FR-200-01 gives each reference an id its model prefix resolves', () => {
+  it('MODEL-200-01 gives each reference an id its model prefix resolves', () => {
     expect(inferModelIdFromSpecId('API-ORDERS-GET')).toBe('api-ref');
     expect(inferModelIdFromSpecId('TBL-ORDERS')).toBe('table-ref');
     expect(inferModelIdFromSpecId('IAC-ORDERS-QUEUE')).toBe('iac-ref');
@@ -46,8 +47,9 @@ describe('FR-200, FR-200-01: basic interfaces for APIRef / TableRef / IaCRef / B
   });
 });
 
-describe('FR-200-02: file path and identifier of the referenced target', () => {
-  it('FR-200-02 carries the file path and the identifier of the referenced target', () => {
+// @verifies MODEL-200-02, FR-042-02
+describe('MODEL-200-02: file path and identifier of the referenced target', () => {
+  it('MODEL-200-02 carries the file path and the identifier of the referenced target', () => {
     const parsed = apiRefSchema.parse({
       ...minimalRef('API-ORDERS-GET'),
       source: { path: 'api/orders.yaml', identifier: 'listOrders' },
@@ -57,7 +59,7 @@ describe('FR-200-02: file path and identifier of the referenced target', () => {
     expect(parsed.source.identifier).toBe('listOrders');
   });
 
-  it('FR-200-02 rejects a reference with no path or no identifier', () => {
+  it('MODEL-200-02 rejects a reference with no path or no identifier', () => {
     const noPath = apiRefSchema.safeParse({
       ...minimalRef('API-ORDERS-GET'),
       source: { identifier: 'listOrders' },
@@ -78,7 +80,8 @@ describe('FR-200-02: file path and identifier of the referenced target', () => {
   });
 });
 
-describe('FR-200-03: association with related components and entities', () => {
+// @verifies MODEL-200-03
+describe('MODEL-200-03: association with related components and entities', () => {
   const withAssociations = {
     ...minimalRef('API-ORDERS-GET'),
     relations: [
@@ -87,32 +90,33 @@ describe('FR-200-03: association with related components and entities', () => {
     ],
   };
 
-  it('FR-200-03 associates a reference with a component and an entity', () => {
+  it('MODEL-200-03 associates a reference with a component and an entity', () => {
     const parsed = apiRefSchema.parse(withAssociations);
     expect(parsed.relations?.map(r => r.target)).toEqual(['COMP-ORDER-API', 'ENT-ORDER']);
     expect(inferModelIdFromSpecId('COMP-ORDER-API')).toBe('component');
     expect(inferModelIdFromSpecId('ENT-ORDER')).toBe('entity');
   });
 
-  it('FR-200-03 checks those associations for reference integrity', async () => {
+  it('MODEL-200-03 checks those associations for reference integrity', async () => {
     const declared: SpecEntry[] = [
       { model: { id: 'api-ref', register: () => {} }, data: [apiRefSchema.parse(withAssociations)] },
       { model: { id: 'component', register: () => {} }, data: [{ id: 'COMP-ORDER-API' }] },
       { model: { id: 'entity', register: () => {} }, data: [{ id: 'ENT-ORDER' }] },
     ];
     expect(
-      (await runDesignLint(declared)).filter(r => r.ruleId === COMMON_LINT_RULES.refExists),
+      (await runDesignLint(declared)).filter(r => r.ruleId === 'ref-exists'),
     ).toEqual([]);
 
     const missingEntity = declared.slice(0, 2);
     const dangling = (await runDesignLint(missingEntity)).filter(
-      r => r.ruleId === COMMON_LINT_RULES.refExists,
+      r => r.ruleId === 'ref-exists',
     );
     expect(dangling).toHaveLength(1);
     expect(dangling[0].message).toContain('ENT-ORDER');
   });
 });
 
+// @verifies MODEL-200-01
 describe('external reference base', () => {
   it('shares id, name, description and relations across every reference kind', () => {
     const parsed = externalRefSchema.parse(minimalRef('API-ORDERS-GET'));

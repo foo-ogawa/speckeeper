@@ -1,0 +1,8 @@
+# #region config
+# embedoc.config.yaml
+version: "1.0"
+targets:
+  - pattern: "./docs/**/*.md"
+    comment_style: html
+renderers_dir: ./embeds
+# #endregion

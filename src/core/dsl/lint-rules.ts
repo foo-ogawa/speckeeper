@@ -9,6 +9,7 @@ import type { LintRule } from '../model.js';
 /**
  * Require a string field to be non-empty.
  */
+// @implements COMMON-107
 export function requireField<T>(
   field: keyof T & string,
   severity: 'error' | 'warning' | 'info' = 'warning',
@@ -27,6 +28,7 @@ export function requireField<T>(
 /**
  * Require an array field to have at least `min` elements.
  */
+// @implements COMMON-107
 export function arrayMinLength<T>(
   field: keyof T & string,
   min: number,
@@ -49,6 +51,7 @@ export function arrayMinLength<T>(
  * Default pattern: `{prefix}-{NNN}` (e.g. `FR-001`).
  * Override with `opts.pattern` for custom formats.
  */
+// @implements COMMON-107
 export function idFormat<T>(
   prefix: string,
   opts?: { digits?: number; pattern?: RegExp },
@@ -70,6 +73,7 @@ export function idFormat<T>(
 /**
  * Require child element IDs to follow parent ID (e.g. `FR-001-01`).
  */
+// @implements COMMON-107
 export function childIdFormat<T>(
   arrayField: keyof T & string,
   idField: string,

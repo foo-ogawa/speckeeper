@@ -11,20 +11,21 @@ import type { ReviewCheck } from '../review/types.js';
 import {
   type ModelLevel,
   type Relation,
-  type RelationValidationError,
 } from './relation.js';
 
 // Re-export relation types
-export type { ModelLevel, Relation, RelationValidationError };
-export { RELATION_TYPES, RELATION_CONSTRAINTS, RelationSchema, RelationsFieldSchema } from './relation.js';
+export type { ModelLevel, Relation };
+export { RELATION_TYPES, RelationSchema, RelationsFieldSchema } from './relation.js';
 
 // ============================================================================
 // Type Definitions
 // ============================================================================
 
+// #region type-definitions
 /**
  * Lint rule definition
  */
+// @implements LINT-402
 export interface LintRule<T> {
   id: string;
   severity: 'error' | 'warning' | 'info';
@@ -35,6 +36,7 @@ export interface LintRule<T> {
 /**
  * Lint result
  */
+// @implements LINT-402
 export interface LintResult {
   ruleId: string;
   severity: 'error' | 'warning' | 'info';
@@ -45,6 +47,7 @@ export interface LintResult {
 /**
  * Exporter definition
  */
+// @implements BUILD-300
 export interface Exporter<T> {
   format: 'markdown' | 'json' | 'mermaid';
   single?: (spec: T) => string;
@@ -61,6 +64,7 @@ export interface Exporter<T> {
 /**
  * External checker definition
  */
+// @implements CHECK-603
 export interface ExternalChecker<T> {
   targetType: string; // 'openapi' | 'ddl' | 'cli' etc.
   sourcePath: (spec: T) => string;
@@ -70,6 +74,7 @@ export interface ExternalChecker<T> {
 /**
  * Check result
  */
+// @implements CHECK-603
 export interface CheckResult {
   success: boolean;
   errors: { message: string; field?: string; specId?: string }[];
@@ -88,6 +93,7 @@ export interface CheckResult {
 // ============================================================================
 
 /** OpenAPI deep validation mapping */
+// @implements CHECK-1004, CHECK-1005
 export interface OpenAPIValidationMapping {
   path: string;
   method?: string;
@@ -96,6 +102,7 @@ export interface OpenAPIValidationMapping {
 }
 
 /** DDL deep validation mapping */
+// @implements CHECK-1011, CHECK-1012
 export interface DDLValidationMapping {
   tableName: string;
   columns?: Array<{ name: string; type?: string }>;
@@ -110,6 +117,7 @@ export interface DDLValidationMapping {
  * source type whose match carries no object is reported as a failure rather
  * than passed over.
  */
+// @implements CHECK-601
 export interface ExternalConstraint<T, TContext = unknown> {
   /** Identifier of the constraint, reported with the violation */
   id: string;
@@ -129,6 +137,7 @@ export interface ExternalConstraint<T, TContext = unknown> {
  * non-functional properties of that object (constraint category). A rule must
  * declare at least one of the two.
  */
+// @implements CHECK-600, CHECK-601
 export interface DeepValidationRule<T, TMapping = unknown> {
   mapper?: (spec: T) => TMapping;
   constraints?: ExternalConstraint<T>[];
@@ -138,6 +147,7 @@ export interface DeepValidationRule<T, TMapping = unknown> {
  * Deep validation configuration keyed by source type.
  * Models define this to enable Level 2/3 checks beyond existence.
  */
+// @implements CHECK-600, CHECK-601
 export interface DeepValidationConfig<T> {
   openapi?: DeepValidationRule<T, OpenAPIValidationMapping>;
   ddl?: DeepValidationRule<T, DDLValidationMapping>;
@@ -151,13 +161,16 @@ export interface DeepValidationConfig<T> {
  * define a mapper per source type to derive the external key.
  * If not defined for a source type, spec.id is used as-is.
  */
+// @implements CHECK-608
 export interface LookupKeyConfig<T> {
   [sourceType: string]: ((spec: T) => string) | undefined;
 }
+// #endregion
 
 /**
  * Coverage result
  */
+// @implements CHECK-604
 export interface CoverageResult {
   /** Total target count */
   total: number;
@@ -179,6 +192,7 @@ export interface CoverageResult {
  * Verify cross-model consistency (coverage).
  * Example: Whether TestRef covers acceptanceCriteria of Requirement
  */
+// @implements CHECK-604
 export interface CoverageChecker<T> {
   /** Target model ID for coverage (e.g. 'requirement') */
   targetModel: string;
@@ -199,6 +213,7 @@ export interface CoverageChecker<T> {
  * Render context
  * Simplified version compatible with embedoc's EmbedContext
  */
+// @implements BUILD-301
 export interface RenderContext {
   /** Parameters (filter conditions other than format, etc.) */
   params: Record<string, string | undefined>;
@@ -214,6 +229,7 @@ export interface RenderContext {
  * 
  * Model-specific rendering called from embeds
  */
+// @implements BUILD-301
 export interface Renderer<T> {
   /** Format ID ('table', 'list', 'detail', 'spec-chapter', etc.) */
   format: string;
@@ -230,6 +246,7 @@ export interface Renderer<T> {
  * 
  * @template TSchema - Zod schema type
  */
+// @implements COMMON-104, EXTENSIBILITY-004
 export abstract class Model<TSchema extends ZodType> {
   /** Singleton instance storage (per subclass) */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -239,6 +256,7 @@ export abstract class Model<TSchema extends ZodType> {
    * Get singleton instance of the model
    * Usage: RequirementModel.instance
    */
+  // @implements COMMON-104, EXTENSIBILITY-004
   static get instance(): Model<ZodType> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const ctor = this as unknown as new () => any;
@@ -248,6 +266,7 @@ export abstract class Model<TSchema extends ZodType> {
     return this._instances.get(ctor)!;
   }
 
+  // #region model-properties
   /** Model ID ('requirement', 'usecase', etc.) */
   abstract readonly id: string;
   
@@ -267,6 +286,7 @@ export abstract class Model<TSchema extends ZodType> {
   readonly externalSsotType?: string;
   
   /** Spec instance type */
+  // @implements COMMON-104, EXTENSIBILITY-004
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   protected get specType(): z.infer<TSchema> { return undefined as any; }
   
@@ -296,11 +316,13 @@ export abstract class Model<TSchema extends ZodType> {
   
   /** Renderers (for embeds, override in subclass) */
   protected renderers: Renderer<z.infer<TSchema>>[] = [];
+  // #endregion
   
   /**
    * Get model level
    * Returns modelLevel set in _models/
    */
+  // @implements COMMON-104, EXTENSIBILITY-004
   get level(): ModelLevel | undefined {
     return this.modelLevel;
   }
@@ -308,6 +330,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Execute schema validation
    */
+  // @implements COMMON-104, EXTENSIBILITY-004
   validate(spec: unknown): z.infer<TSchema> {
     return this.schema.parse(spec);
   }
@@ -315,6 +338,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Schema validation (safe version, returns error object on failure)
    */
+  // @implements COMMON-104, EXTENSIBILITY-004
   safeParse(spec: unknown): { success: true; data: z.infer<TSchema> } | { success: false; error: z.ZodError } {
     return this.schema.safeParse(spec);
   }
@@ -322,6 +346,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Execute lint
    */
+  // @implements LINT-402
   lint(spec: z.infer<TSchema>): LintResult[] {
     const specId = (spec as { id?: string }).id;
     return this.lintRules
@@ -337,6 +362,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Execute lint for multiple specs
    */
+  // @implements LINT-402
   lintAll(specs: z.infer<TSchema>[]): LintResult[] {
     return specs.flatMap(spec => this.lint(spec));
   }
@@ -344,6 +370,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Export in specified format (single spec)
    */
+  // @implements BUILD-300
   exportSingle(spec: z.infer<TSchema>, format: string): string | null {
     const exporter = this.exporters.find(e => e.format === format);
     if (!exporter?.single) return null;
@@ -353,6 +380,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Export in specified format (index)
    */
+  // @implements BUILD-300
   exportIndex(specs: z.infer<TSchema>[], format: string): string | null {
     const exporter = this.exporters.find(e => e.format === format);
     if (!exporter?.index) return null;
@@ -362,6 +390,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get exporter output directory
    */
+  // @implements BUILD-300
   getOutputDir(format: string): string | null {
     const exporter = this.exporters.find(e => e.format === format);
     return exporter?.outputDir ?? null;
@@ -370,6 +399,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get filename
    */
+  // @implements BUILD-300
   getFilename(spec: z.infer<TSchema>, format: string): string | null {
     const exporter = this.exporters.find(e => e.format === format);
     if (!exporter?.filename) return null;
@@ -379,6 +409,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Check consistency with external SSOT
    */
+  // @implements CHECK-603
   check(spec: z.infer<TSchema>, externalData: unknown): CheckResult {
     if (!this.externalChecker) {
       return { success: true, errors: [], warnings: [] };
@@ -389,6 +420,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get external SSOT path
    */
+  // @implements CHECK-1017
   getExternalSourcePath(spec: z.infer<TSchema>): string | null {
     if (!this.externalChecker) return null;
     return this.externalChecker.sourcePath(spec);
@@ -399,6 +431,7 @@ export abstract class Model<TSchema extends ZodType> {
    * @param specs - Array of spec instances for this model
    * @param registry - Registry of all models
    */
+  // @implements CHECK-604
   checkCoverage(
     specs: z.infer<TSchema>[],
     registry: Record<string, Map<string, unknown>>
@@ -410,6 +443,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get coverage checker
    */
+  // @implements CHECK-604
   getCoverageChecker(): CoverageChecker<z.infer<TSchema>> | undefined {
     return this.coverageChecker;
   }
@@ -417,6 +451,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get deep validation config
    */
+  // @implements CHECK-600, CHECK-601
   getDeepValidation(): DeepValidationConfig<z.infer<TSchema>> | undefined {
     return this.deepValidation;
   }
@@ -424,6 +459,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get lookup key config
    */
+  // @implements CHECK-608
   getLookupKeys(): LookupKeyConfig<z.infer<TSchema>> | undefined {
     return this.lookupKeys;
   }
@@ -432,6 +468,7 @@ export abstract class Model<TSchema extends ZodType> {
    * Resolve the lookup key for a spec and source type.
    * Returns the lookup key if an override is defined, otherwise spec.id.
    */
+  // @implements CHECK-608
   resolveLookupKey(spec: z.infer<TSchema>, sourceType: string): string {
     const mapper = this.lookupKeys?.[sourceType];
     if (mapper) return mapper(spec);
@@ -441,6 +478,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get lint rules
    */
+  // @implements LINT-402
   getLintRules(): LintRule<z.infer<TSchema>>[] {
     return this.lintRules;
   }
@@ -448,6 +486,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get review checks
    */
+  // @implements REVIEW-1200
   getReviewChecks(): ReviewCheck[] {
     return this.reviewChecks;
   }
@@ -455,6 +494,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get exporters
    */
+  // @implements BUILD-300
   getExporters(): Exporter<z.infer<TSchema>>[] {
     return this.exporters;
   }
@@ -470,6 +510,7 @@ export abstract class Model<TSchema extends ZodType> {
    * @param ctx - Render context
    * @returns Rendered result (Markdown string), null if no matching renderer
    */
+  // @implements BUILD-301
   render(format: string, specs: z.infer<TSchema>[], ctx: RenderContext): string | null {
     const renderer = this.renderers.find(r => r.format === format);
     if (!renderer) return null;
@@ -479,6 +520,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get list of available formats
    */
+  // @implements COMPATIBILITY-010, BUILD-301
   getAvailableFormats(): string[] {
     return this.renderers.map(r => r.format);
   }
@@ -486,6 +528,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Get renderers
    */
+  // @implements COMPATIBILITY-010, BUILD-301
   getRenderers(): Renderer<z.infer<TSchema>>[] {
     return this.renderers;
   }
@@ -493,6 +536,7 @@ export abstract class Model<TSchema extends ZodType> {
   /**
    * Check if renderer exists for specific format
    */
+  // @implements COMPATIBILITY-010, BUILD-301
   hasRenderer(format: string): boolean {
     return this.renderers.some(r => r.format === format);
   }
@@ -501,6 +545,7 @@ export abstract class Model<TSchema extends ZodType> {
    * Register spec instances for this model.
    * Stores specs in the global specStore keyed by this model's id.
    */
+  // @implements COMMON-101
   register(specs: z.infer<TSchema>[]): void {
     if (!specStore.has(this.id)) {
       specStore.set(this.id, new Map());
@@ -516,62 +561,8 @@ export abstract class Model<TSchema extends ZodType> {
 // Spec Store
 // ============================================================================
 
+// @implements COMMON-101
 const specStore = new Map<string, Map<string, unknown>>();
-
-/**
- * Get the global spec store (model ID → spec ID → spec data)
- */
-export function getSpecStore(): Map<string, Map<string, unknown>> {
-  return specStore;
-}
-
-/**
- * Reset the spec store (clears all registered specs)
- */
-export function resetSpecStore(): void {
-  specStore.clear();
-}
-
-/**
- * Get specs for a given model ID from specStore
- */
-export function getSpecs(modelId: string): unknown[] {
-  const map = specStore.get(modelId);
-  if (!map) return [];
-  return Array.from(map.values());
-}
-
-/**
- * Get all spec IDs across all models
- */
-export function getAllSpecIds(): Set<string> {
-  const ids = new Set<string>();
-  for (const map of specStore.values()) {
-    for (const id of map.keys()) {
-      ids.add(id);
-    }
-  }
-  return ids;
-}
-
-/**
- * Find which model type a spec ID belongs to
- */
-export function findModelTypeBySpecId(specId: string): string | null {
-  for (const [modelId, map] of specStore) {
-    if (map.has(specId)) return modelId;
-  }
-  return null;
-}
-
-/**
- * Get a spec by ID (searches all models)
- */
-export function getSpecById(specId: string): { modelId: string; spec: unknown } | null {
-  const modelId = findModelTypeBySpecId(specId);
-  if (!modelId) return null;
-  return { modelId, spec: specStore.get(modelId)!.get(specId) };
-}
 
 // ============================================================================
 // SpecModule: Common interface for spec data files
@@ -582,6 +573,7 @@ export function getSpecById(specId: string): { modelId: string; spec: unknown } 
  * Uses structural typing (not nominal Model<any>) so that
  * compiled dist/ Model instances are compatible with src/ types.
  */
+// @implements EXTENSIBILITY-005
 export interface SpecEntry {
   model: { id: string; register: (data: unknown[]) => void };
   data: unknown[];
@@ -591,6 +583,7 @@ export interface SpecEntry {
  * Common export interface for spec data files.
  * Each spec file exports a SpecModule via defineSpecs().
  */
+// @implements EXTENSIBILITY-005
 export interface SpecModule {
   entries: SpecEntry[];
 }
@@ -598,6 +591,7 @@ export interface SpecModule {
 /**
  * Aggregated result from mergeSpecs().
  */
+// @implements EXTENSIBILITY-005
 export interface MergedDesign {
   models: SpecEntry['model'][];
   specs: SpecEntry[];
@@ -614,6 +608,7 @@ export interface MergedDesign {
  * );
  * ```
  */
+// @implements EXTENSIBILITY-005
 export function defineSpecs(...entries: [SpecEntry['model'], unknown[]][]): SpecModule {
   return {
     entries: entries.map(([model, data]) => ({ model, data })),
@@ -630,6 +625,7 @@ export function defineSpecs(...entries: [SpecEntry['model'], unknown[]][]): Spec
  * export default mergeSpecs(requirements, usecases, glossary);
  * ```
  */
+// @implements EXTENSIBILITY-005
 export function mergeSpecs(...modules: SpecModule[]): MergedDesign {
   const modelMap = new Map<string, SpecEntry['model']>();
   const allSpecs: SpecEntry[] = [];
@@ -651,6 +647,7 @@ export function mergeSpecs(...modules: SpecModule[]): MergedDesign {
  * Build a registry (modelId -> Map<specId, spec>) from config.specs.
  * Pure function — no global state.
  */
+// @implements COMMON-101
 export function buildRegistryFromConfig(
   specs: SpecEntry[] | undefined
 ): Record<string, Map<string, unknown>> {
@@ -672,6 +669,7 @@ export function buildRegistryFromConfig(
  * Get specs for a model ID from config.specs.
  * Pure function — no global state.
  */
+// @implements COMMON-101
 export function getSpecsFromConfig(
   specs: SpecEntry[] | undefined,
   modelId: string
@@ -686,6 +684,7 @@ export function getSpecsFromConfig(
  * Find which model type a spec ID belongs to, from config.specs.
  * Pure function — no global state.
  */
+// @implements COMMON-101
 export function findModelTypeFromConfig(
   specs: SpecEntry[] | undefined,
   specId: string
@@ -704,6 +703,7 @@ export function findModelTypeFromConfig(
 /**
  * One spec in the reference graph.
  */
+// @implements IMPACT-701, BUILD-302
 export interface ReferenceGraphNode {
   /** Spec ID */
   id: string;
@@ -714,6 +714,7 @@ export interface ReferenceGraphNode {
 /**
  * One declared relation in the reference graph.
  */
+// @implements IMPACT-701, BUILD-302
 export interface ReferenceGraphEdge {
   /** Spec ID declaring the relation */
   from: string;
@@ -729,12 +730,14 @@ export interface ReferenceGraphEdge {
  * Reference graph across every model: the spec ID list plus the relations
  * declared between them.
  */
+// @implements IMPACT-701, BUILD-302
 export interface ReferenceGraph {
   nodes: ReferenceGraphNode[];
   edges: ReferenceGraphEdge[];
 }
 
 /** Locale-independent string ordering, so generated output is byte-stable everywhere */
+// @implements BUILD-302, REVIEW-1208
 export function compareStrings(a: string, b: string): number {
   if (a < b) return -1;
   if (a > b) return 1;
@@ -746,6 +749,7 @@ export function compareStrings(a: string, b: string): number {
  * Pure function — no global state. Nodes and edges are sorted so that
  * repeated builds produce identical output.
  */
+// @implements IMPACT-701, BUILD-302
 export function buildReferenceGraph(specs: SpecEntry[] | undefined): ReferenceGraph {
   const nodes: ReferenceGraphNode[] = [];
   const edges: ReferenceGraphEdge[] = [];
@@ -781,8 +785,10 @@ export function buildReferenceGraph(specs: SpecEntry[] | undefined): ReferenceGr
  * - `downstream`: the specs that declare relations to the start spec (edges followed to → from)
  * - `both`: either way
  */
+// @implements IMPACT-700
 export type ReferenceDirection = 'upstream' | 'downstream' | 'both';
 
+// @implements IMPACT-700
 export interface ReferenceTraversalOptions {
   /** Maximum number of edges from the start spec (1 = directly related only) */
   depth: number;
@@ -794,6 +800,7 @@ export interface ReferenceTraversalOptions {
 /**
  * One spec reached by a traversal.
  */
+// @implements IMPACT-700
 export interface ReachedSpec {
   id: string;
   /** ID of the model this spec belongs to */
@@ -812,6 +819,7 @@ export interface ReachedSpec {
  * unresolved or external ID) are not reported. The start spec itself is never
  * reported.
  */
+// @implements IMPACT-700
 export function traverseReferenceGraph(
   graph: ReferenceGraph,
   startId: string,
@@ -856,6 +864,7 @@ export function traverseReferenceGraph(
 // ============================================================================
 
 /** File extension written for each exporter format */
+// @implements BUILD-300
 const EXPORTER_FILE_EXTENSIONS: Record<Exporter<never>['format'], string> = {
   markdown: 'md',
   json: 'json',
@@ -863,6 +872,7 @@ const EXPORTER_FILE_EXTENSIONS: Record<Exporter<never>['format'], string> = {
 };
 
 /** Absolute paths of the output trees a build writes into */
+// @implements BUILD-300, SCOPE-003
 export interface ExporterOutputRoots {
   /** Human-readable artifacts root (docsDir) */
   docs: string;
@@ -871,8 +881,10 @@ export interface ExporterOutputRoots {
 }
 
 /** The exporter fields that determine where its output lands */
+// @implements BUILD-300
 export type ExporterLocation = Pick<Exporter<never>, 'format' | 'target' | 'outputDir' | 'outputFile'>;
 
+// @implements BUILD-300
 function resolveExporterRoot(exporter: ExporterLocation, roots: ExporterOutputRoots): string {
   return exporter.target === 'specs' ? roots.specs : roots.docs;
 }
@@ -880,6 +892,7 @@ function resolveExporterRoot(exporter: ExporterLocation, roots: ExporterOutputRo
 /**
  * Directory holding the per-spec files of an exporter
  */
+// @implements BUILD-300
 export function getExporterOutputDir(exporter: ExporterLocation, roots: ExporterOutputRoots): string {
   const root = resolveExporterRoot(exporter, roots);
   return exporter.outputDir ? join(root, exporter.outputDir) : root;
@@ -888,6 +901,7 @@ export function getExporterOutputDir(exporter: ExporterLocation, roots: Exporter
 /**
  * Path of the file a `single` exporter writes for one spec
  */
+// @implements BUILD-300
 export function getExporterSinglePath(
   exporter: ExporterLocation,
   roots: ExporterOutputRoots,
@@ -900,6 +914,7 @@ export function getExporterSinglePath(
 /**
  * Path of the file an `index` exporter writes for all specs of a model
  */
+// @implements BUILD-300
 export function getExporterIndexPath(exporter: ExporterLocation, roots: ExporterOutputRoots): string {
   if (exporter.outputFile) {
     return join(resolveExporterRoot(exporter, roots), exporter.outputFile);
@@ -913,6 +928,7 @@ export function getExporterIndexPath(exporter: ExporterLocation, roots: Exporter
 // ============================================================================
 
 /** One artifact file, with the content derived from the specs */
+// @implements BUILD-300, DRIFT-500
 export interface PlannedOutputFile {
   /** Absolute path of the file */
   path: string;
@@ -921,9 +937,11 @@ export interface PlannedOutputFile {
 }
 
 /** Why a model produces no artifact file */
+// @implements BUILD-300
 export type ModelOutputSkipReason = 'no-exporters' | 'no-specs';
 
 /** What one model produces */
+// @implements BUILD-300
 export interface PlannedModelOutput {
   /** Display name of the model */
   name: string;
@@ -932,6 +950,7 @@ export interface PlannedModelOutput {
 }
 
 /** Every artifact file the specs produce */
+// @implements BUILD-300, DRIFT-500
 export interface BuildOutputPlan {
   /** Every file, in write order */
   files: PlannedOutputFile[];
@@ -940,6 +959,7 @@ export interface BuildOutputPlan {
 }
 
 /** The model surface an artifact plan reads */
+// @implements BUILD-300
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type BuildableModel = Pick<Model<any>, 'id' | 'name' | 'getExporters' | 'getFilename'>;
 
@@ -948,6 +968,7 @@ export type BuildableModel = Pick<Model<any>, 'id' | 'name' | 'getExporters' | '
  * exporter plus the cross-model reference graph. `build` writes this set and
  * `drift` compares it against the files on disk, so both see the same files.
  */
+// @implements BUILD-300, BUILD-302, DRIFT-500, EXPORT-800, PERFORMANCE-001
 export function planBuildOutputs(
   models: BuildableModel[],
   specs: SpecEntry[] | undefined,
@@ -1007,22 +1028,27 @@ export function planBuildOutputs(
 // ============================================================================
 
 /** Single-model shorthand: `{ model, specs }` */
+// @implements EXTENSIBILITY-005
 interface YamlSingleModelFormat {
   model: string;
   specs: unknown[];
 }
 
 /** Multi-model entries: `{ entries: [{ model, specs }, ...] }` */
+// @implements EXTENSIBILITY-005
 interface YamlMultiModelFormat {
   entries: YamlSingleModelFormat[];
 }
 
+// @implements EXTENSIBILITY-005
 type YamlSpecFormat = YamlSingleModelFormat | YamlMultiModelFormat;
 
+// @implements EXTENSIBILITY-005
 function isMultiModelFormat(data: YamlSpecFormat): data is YamlMultiModelFormat {
   return 'entries' in data && Array.isArray((data as YamlMultiModelFormat).entries);
 }
 
+// @implements EXTENSIBILITY-005
 function resolveModel(
   modelId: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1045,6 +1071,7 @@ function resolveModel(
  * TypeScript declares it. A rejected spec comes with one `path: message` per
  * issue and the name to report it by.
  */
+// @implements EXTENSIBILITY-005, LINT-405
 export function validateSpec(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   model: Pick<Model<any>, 'safeParse'>,
@@ -1060,6 +1087,7 @@ export function validateSpec(
   };
 }
 
+// @implements EXTENSIBILITY-005
 function validateSpecs(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   model: Model<any>,
@@ -1089,6 +1117,7 @@ function validateSpecs(
  * @param yamlPath - Path to the .yaml / .yml / .json file
  * @param models - Array of Model instances to resolve `model` field against
  */
+// @implements EXTENSIBILITY-005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function loadYamlSpecs(yamlPath: string, models: Model<any>[]): SpecModule {
   const ext = extname(yamlPath).toLowerCase();
@@ -1124,6 +1153,7 @@ export function loadYamlSpecs(yamlPath: string, models: Model<any>[]): SpecModul
  * @param dirPath - Directory to scan (typically `design/`)
  * @param models - Array of Model instances
  */
+// @implements EXTENSIBILITY-005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function loadYamlDir(dirPath: string, models: Model<any>[]): SpecModule[] {
   const YAML_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);

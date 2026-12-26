@@ -1,11 +1,12 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
+// @implements TESTABILITY-018
 export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    ignores: ['dist/**', 'node_modules/**', 'src/generated/**', 'ssot/behaviors/**', 'esbuild.bundle.mjs', 'scripts/**'],
+    ignores: ['dist/**', 'node_modules/**', 'src/generated/**', 'src/ssot/generated/**', 'src/scaffold/generated/**', 'ssot/behaviors/**', 'esbuild.bundle.mjs', 'scripts/**'],
   },
   {
     rules: {

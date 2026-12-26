@@ -9,14 +9,20 @@
 import type { CommandHandlers } from '../generated/program.js';
 
 /** The options of each command as the generated program hands them over. */
+// @implements SSOT-1300
 type SsotResolveOptions = Parameters<CommandHandlers['ssotResolve']>[0];
+// @implements SSOT-1300
 type SsotValidateOptions = Parameters<CommandHandlers['ssotValidate']>[0];
+// @implements SSOT-1300
 type SsotGenerateOptions = Parameters<CommandHandlers['ssotGenerate']>[0];
+// @implements SSOT-1300
 type SsotImpactOptions = Parameters<CommandHandlers['ssotImpact']>[0];
 
+// @implements SSOT-1300
 type Engine = typeof import('ssot-contracts');
 
 /** What a command ends with: an exit code and the JSON body of the stream the contract assigns to it. */
+// @implements SSOT-1300
 interface CliResult {
   exitCode: number;
   stdout?: unknown;
@@ -24,12 +30,11 @@ interface CliResult {
 }
 
 /** The directory of the Contracts and Instances: `--root`, the current directory when it is not given. */
+// @implements SSOT-1300
 const rootOf = (options: { root?: string }): string => options.root ?? '.';
 
-/** An invocation outside what the contract declares for the command (the usage error of the contract: exit code 2). */
-const usage = (message: string): CliResult => ({ exitCode: 2, stderr: { errors: [{ code: 'usage', message }] } });
-
 /** Runs a command on the engine, with an input or resolution error of the engine as exit code 2. */
+// @implements SSOT-1300
 async function guarded(run: (engine: Engine) => CliResult | Promise<CliResult>): Promise<CliResult> {
   const engine = await import('ssot-contracts');
   try {
@@ -41,16 +46,16 @@ async function guarded(run: (engine: Engine) => CliResult | Promise<CliResult>):
 }
 
 /** Writes the JSON of each stream of the result and sets the exit code of the process. */
+// @implements SSOT-1300
 function report(result: CliResult): void {
   if (result.stdout !== undefined) process.stdout.write(`${JSON.stringify(result.stdout, null, 2)}\n`);
   if (result.stderr !== undefined) process.stderr.write(`${JSON.stringify(result.stderr, null, 2)}\n`);
   process.exitCode = result.exitCode;
 }
 
+// @implements SSOT-1300
 export async function ssotResolve(options: SsotResolveOptions): Promise<void> {
   const { contract, instance } = options;
-  if (contract === undefined && instance === undefined) return report(usage('one of --contract and --instance is required'));
-  if (contract !== undefined && instance !== undefined) return report(usage('--contract and --instance cannot be given together'));
   report(
     await guarded((engine) => {
       const source = engine.directorySource(rootOf(options));
@@ -62,6 +67,7 @@ export async function ssotResolve(options: SsotResolveOptions): Promise<void> {
   );
 }
 
+// @implements SSOT-1300
 export async function ssotValidate(options: SsotValidateOptions): Promise<void> {
   report(
     await guarded(async (engine) => {
@@ -72,6 +78,7 @@ export async function ssotValidate(options: SsotValidateOptions): Promise<void> 
   );
 }
 
+// @implements SSOT-1300
 export async function ssotGenerate(options: SsotGenerateOptions): Promise<void> {
   report(
     await guarded(async (engine) => {
@@ -82,8 +89,7 @@ export async function ssotGenerate(options: SsotGenerateOptions): Promise<void> 
   );
 }
 
+// @implements SSOT-1300
 export async function ssotImpact(options: SsotImpactOptions): Promise<void> {
-  const { target } = options;
-  if (target === undefined) return report(usage("required option '--target <ref>' not specified"));
-  report(await guarded((engine) => ({ exitCode: 0, stdout: engine.impact(engine.directorySource(rootOf(options)), { ...options, target }) })));
+  report(await guarded((engine) => ({ exitCode: 0, stdout: engine.impact(engine.directorySource(rootOf(options)), options) })));
 }

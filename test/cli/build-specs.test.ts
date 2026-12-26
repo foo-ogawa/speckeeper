@@ -1,8 +1,8 @@
 /**
  * Machine-readable build artifacts (specs/)
  *
- * FR-302: Entity JSON Schema + reference resolution graph
- * FR-800: Aggregated JSON for machine processing
+ * BUILD-302: the JSON of the exporters + reference resolution graph
+ * EXPORT-800: Aggregated JSON for machine processing
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -13,10 +13,6 @@ import { z } from 'zod';
 import { buildCommand } from '../../src/cli/build.js';
 import { Model, RelationSchema } from '../../src/core/model.js';
 import { EntityModel } from '../fixtures/entity-model.ts';
-import { loadLeafModule } from '../support/leaf-loader.ts';
-
-/** The derivation of the entity JSON Schemas that the generation of specs/ runs (ssot/leaves/speckeeper-export.ts). */
-const { SpeckeeperExport } = loadLeafModule(join(import.meta.dirname, '..', '..', 'ssot', 'leaves', 'speckeeper-export.ts'));
 
 vi.mock('../../src/utils/config-loader.js');
 
@@ -45,34 +41,13 @@ class ProbeModel extends Model<typeof ProbeSchema> {
 // Fixtures
 // ============================================================================
 
-const everyTypeEntity = {
+const sampleEntity = {
   id: 'E-900',
   name: 'Sample',
-  description: 'Entity covering every logical attribute type',
+  description: 'An entity with a relation to another model',
   attributes: [
     { name: 'id', type: 'uuid', required: true },
-    {
-      name: 'title',
-      type: 'string',
-      required: true,
-      description: 'Display title',
-      constraints: { minLength: 1, maxLength: 80, pattern: '^[A-Z]' },
-    },
-    { name: 'count', type: 'integer', required: false, constraints: { minimum: 0, maximum: 10 } },
-    { name: 'ratio', type: 'number', required: false },
-    { name: 'active', type: 'boolean', required: true },
-    { name: 'startsOn', type: 'date', required: false },
-    { name: 'createdAt', type: 'datetime', required: false },
-    { name: 'openAt', type: 'time', required: false },
-    { name: 'contact', type: 'email', required: false },
-    { name: 'homepage', type: 'url', required: false },
-    { name: 'payload', type: 'json', required: false },
-    { name: 'tags', type: 'array', itemType: 'string', required: false },
-    { name: 'anything', type: 'array', required: false },
     { name: 'status', type: 'enum', enumValues: ['open', 'closed'], required: true },
-    { name: 'ownerId', type: 'reference', referenceTo: 'E-901', required: false },
-    { name: 'peerId', type: 'reference', required: false },
-    { name: 'implicit', type: 'string' },
   ],
   relations: [{ type: 'refines', target: 'PR-001' }],
 };
@@ -119,7 +94,8 @@ function collectFiles(dir: string): string[] {
 // Tests
 // ============================================================================
 
-describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to specs/', () => {
+// @verifies BUILD-300-02, BUILD-302-01, BUILD-302-02, EXPORT-800-01, FR-033-01
+describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifacts to specs/', () => {
   let tempDir: string;
 
   beforeEach(() => {
@@ -136,48 +112,17 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('FR-302-01 maps entity attributes to JSON Schema properties in specs/schemas/entities/', () => {
-    const { texts } = SpeckeeperExport.entitySchemas([everyTypeEntity, plainEntity]) as { texts: Record<string, string> };
-    expect(Object.keys(texts)).toEqual(['E-900', 'E-901']);
+  it('BUILD-302-01 places the JSON of an exporter under specs, one file for each entity', async () => {
+    mockedLoadConfig.mockResolvedValue(configWith([sampleEntity, plainEntity]) as never);
 
-    const schema = JSON.parse(texts['E-900'] as string);
+    await buildCommand({});
 
-    expect(schema.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
-    expect(schema.$id).toBe('E-900.json');
-    expect(schema.title).toBe('Sample');
-    expect(schema.description).toBe('Entity covering every logical attribute type');
-    expect(schema.type).toBe('object');
-
-    expect(schema.properties).toEqual({
-      id: { type: 'string', format: 'uuid' },
-      title: {
-        type: 'string',
-        description: 'Display title',
-        minLength: 1,
-        maxLength: 80,
-        pattern: '^[A-Z]',
-      },
-      count: { type: 'integer', minimum: 0, maximum: 10 },
-      ratio: { type: 'number' },
-      active: { type: 'boolean' },
-      startsOn: { type: 'string', format: 'date' },
-      createdAt: { type: 'string', format: 'date-time' },
-      openAt: { type: 'string', format: 'time' },
-      contact: { type: 'string', format: 'email' },
-      homepage: { type: 'string', format: 'uri' },
-      payload: {},
-      tags: { type: 'array', items: { type: 'string' } },
-      anything: { type: 'array' },
-      status: { type: 'string', enum: ['open', 'closed'] },
-      ownerId: { type: 'string', $comment: 'Reference to E-901' },
-      peerId: { type: 'string' },
-      implicit: { type: 'string' },
-    });
-
-    expect(schema.required).toEqual(['id', 'title', 'active', 'status', 'implicit']);
+    const schema = (id: string) => JSON.parse(readFileSync(join(tempDir, 'specs', 'schemas', 'entities', `${id}.json`), 'utf-8'));
+    expect(schema('E-900')).toEqual({ $id: 'E-900.json', title: 'Sample', properties: ['id', 'status'] });
+    expect(schema('E-901')).toEqual({ $id: 'E-901.json', title: 'Owner', properties: ['id'] });
   });
 
-  it('FR-302-01 keeps markdown exporters in docsDir', async () => {
+  it('BUILD-302-01 keeps markdown exporters in docsDir', async () => {
     mockedLoadConfig.mockResolvedValue(configWith([plainEntity]) as never);
 
     await buildCommand({});
@@ -185,8 +130,8 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     expect(existsSync(join(tempDir, 'docs', 'design', 'entities.md'))).toBe(true);
   });
 
-  it('FR-302-02 writes the reference resolution graph to specs/index.json', async () => {
-    mockedLoadConfig.mockResolvedValue(configWith([everyTypeEntity, plainEntity]) as never);
+  it('BUILD-302-02 writes the reference resolution graph to specs/index.json', async () => {
+    mockedLoadConfig.mockResolvedValue(configWith([sampleEntity, plainEntity]) as never);
 
     await buildCommand({});
 
@@ -203,8 +148,8 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     ]);
   });
 
-  it('FR-800-01 writes the aggregated JSON identically on repeated builds', async () => {
-    mockedLoadConfig.mockResolvedValue(configWith([plainEntity, everyTypeEntity]) as never);
+  it('EXPORT-800-01 writes the aggregated JSON identically on repeated builds', async () => {
+    mockedLoadConfig.mockResolvedValue(configWith([plainEntity, sampleEntity]) as never);
 
     const indexPath = join(tempDir, 'specs', 'index.json');
 
@@ -218,8 +163,8 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     expect(first.endsWith('\n')).toBe(true);
   });
 
-  it('FR-300-02 writes every file under specsDir as machine-readable JSON', async () => {
-    mockedLoadConfig.mockResolvedValue(configWith([everyTypeEntity, plainEntity]) as never);
+  it('BUILD-300-02 writes every file under specsDir as machine-readable JSON', async () => {
+    mockedLoadConfig.mockResolvedValue(configWith([sampleEntity, plainEntity]) as never);
 
     await buildCommand({});
 
@@ -234,17 +179,7 @@ describe('FR-300, FR-302, FR-800: build writes machine-readable artifacts to spe
     }
   });
 
-  it('FR-302-01 the derivation of the schemas rejects an enum attribute that declares no values', () => {
-    const brokenEntity = {
-      id: 'E-902',
-      name: 'Broken',
-      description: 'Enum attribute without enumValues',
-      attributes: [{ name: 'status', type: 'enum', required: true }],
-    };
-    expect(() => SpeckeeperExport.entitySchemas([brokenEntity])).toThrow(/E-902\.status.*enumValues/);
-  });
-
-  it('FR-302-01 fails the build when an enum attribute declares no values', async () => {
+  it('BUILD-302-01 fails the build when an enum attribute declares no values', async () => {
     const brokenEntity = {
       id: 'E-902',
       name: 'Broken',

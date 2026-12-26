@@ -251,13 +251,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-100
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-100
-    description: Concept referenced in common requirements
+relationNotes: []
 synonyms: []
 relatedTerms: []
 translations: []
@@ -269,7 +265,7 @@ level: L0
 term: External SSOT
 englishTerm: External SSOT
 category: core
-definition: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
+definition: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -278,17 +274,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-200
-  - FR-600
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-200
-    description: Concept used in external SSOT reference requirement
-  - type: traces
-    target: FR-600
-    description: Concept used in external SSOT consistency check requirement
+relationNotes: []
 synonyms: []
 relatedTerms: []
 translations: []
@@ -309,13 +297,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-200
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-200
-    description: Concept defined in external SSOT reference requirement
+relationNotes: []
 synonyms: []
 relatedTerms: []
 translations: []
@@ -395,7 +379,7 @@ id: TERM-012
 level: L0
 term: ID Linkage
 category: core
-definition: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
+definition: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

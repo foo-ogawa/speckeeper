@@ -1,0 +1,203 @@
+{
+  "--help": [
+    {
+      "run": "explain-impact --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper explain-impact [options]",
+        "",
+        "LLM-based explanation of impact analysis output.",
+        "",
+        "Options:",
+        "  -a, --adapter <name>    SDK adapter to use for LLM execution.",
+        "  --model <name>          LLM model override.",
+        "  --fail-on <level>       Minimum severity that causes a non-zero exit.",
+        "                          (default: \"error\")",
+        "  -o, --output <file>     Write result to a file instead of stdout.",
+        "  --report-format <fmt>   Output format for the report. (default: \"json\")",
+        "  -l, --log-file <value>  Write agent progress log to this file path.",
+        "  --show-prompt           Output the constructed prompt without calling the LLM",
+        "                          API. (default: false)",
+        "  -h, --help              display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "explain-impact --no-such-option",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "explain-impact --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"explain-impact\",",
+        "  \"active_options\": [",
+        "    \"fail-on\",",
+        "    \"report-format\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [",
+        "      \"network\"",
+        "    ],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"network\": [",
+        "      {",
+        "        \"description\": \"LLM API calls to configured provider\",",
+        "        \"idempotent\": true,",
+        "        \"source\": \"command:explain-impact\"",
+        "      }",
+        "    ],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--show-prompt": [
+    {
+      "run": "explain-impact --show-prompt",
+      "exit": 0,
+      "stdout": [
+        "# Impact Explanation Request",
+        "",
+        "## Impact Output",
+        "",
+        "```json",
+        "{\"target\":\"REQ-001\",\"targetType\":\"requirement\",\"impactedNodes\":[{\"id\":\"UC-001\",\"type\":\"usecase\",\"depth\":1,\"impactType\":\"direct\"}]}",
+        "```",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "mock adapter": [
+    {
+      "run": "explain-impact --adapter mock",
+      "exit": 1,
+      "stdout": [
+        "{",
+        "  \"error\": \"[\\n  {\\n    \\\"code\\\": \\\"custom\\\",\\n    \\\"message\\\": \\\"Could not extract structured result from agent output\\\",\\n    \\\"path\\\": []\\n  }\\n]\",",
+        "  \"status\": \"validation_error\"",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "mock adapter, text report to a file": [
+    {
+      "run": "explain-impact --adapter mock --report-format text --output report.txt",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [],
+      "files": {
+        "report.txt": [
+          "[",
+          "  {",
+          "    \"code\": \"custom\",",
+          "    \"message\": \"Could not extract structured result from agent output\",",
+          "    \"path\": []",
+          "  }",
+          "]",
+          ""
+        ]
+      }
+    }
+  ],
+  "no input": [
+    {
+      "run": "explain-impact",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "Error: No input received on stdin.",
+        "Usage: speckeeper impact FR-001 --format json | speckeeper explain-impact",
+        ""
+      ]
+    }
+  ],
+  "input that is not JSON": [
+    {
+      "run": "explain-impact --show-prompt",
+      "exit": 0,
+      "stdout": [
+        "# Impact Explanation Request",
+        "",
+        "## Impact Output",
+        "",
+        "```json",
+        "not json",
+        "",
+        "```",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--adapter outside the enum": [
+    {
+      "run": "explain-impact --adapter other",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: option '-a, --adapter <name>' argument is invalid. Allowed choices are claude, openai, gemini, mock.",
+        ""
+      ]
+    }
+  ],
+  "--fail-on outside the enum": [
+    {
+      "run": "explain-impact --fail-on other",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: option '--fail-on <level>' argument is invalid. Allowed choices are warning, error, critical.",
+        ""
+      ]
+    }
+  ],
+  "--report-format outside the enum": [
+    {
+      "run": "explain-impact --report-format other",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: option '--report-format <fmt>' argument is invalid. Allowed choices are json, text, yaml.",
+        ""
+      ]
+    }
+  ],
+  "without @aaac/runtime": [
+    {
+      "run": "explain-impact --adapter mock",
+      "exit": 11,
+      "stdout": [],
+      "stderr": [
+        "@aaac/runtime is not installed. Install it to use this command, or inspect the prompt without calling the LLM.",
+        "  npm install --save-dev @aaac/runtime",
+        ""
+      ]
+    }
+  ]
+}

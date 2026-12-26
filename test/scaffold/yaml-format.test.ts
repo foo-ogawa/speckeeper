@@ -1,7 +1,7 @@
 /**
  * Scaffold YAML format tests
  *
- * NFR-005: Verify scaffold generates YAML spec data files when format=yaml
+ * EXTENSIBILITY-005: Verify scaffold generates YAML spec data files when format=yaml
  */
 import { describe, it, expect } from 'vitest';
 import type { MermaidNode } from '../../src/scaffold/types.js';
@@ -15,6 +15,7 @@ function makeNode(id: string, classes: string[], opts?: Partial<MermaidNode>): M
   return { id, label: opts?.label ?? id, classes, subgraph: opts?.subgraph, ...opts } as MermaidNode;
 }
 
+// @verifies COMMON-111-01
 describe('generateSpecDataFile with format=yaml', () => {
   it('generates YAML spec data file', () => {
     const node = makeNode('FR', ['speckeeper', 'requirement']);
@@ -33,6 +34,7 @@ describe('generateSpecDataFile with format=yaml', () => {
   });
 });
 
+// @verifies COMMON-111-01
 describe('generateDesignIndex with format=yaml', () => {
   it('generates loadYamlDir-based index.ts for yaml format', () => {
     const nodes = [makeNode('FR', ['speckeeper', 'requirement'])];
@@ -52,6 +54,7 @@ describe('generateDesignIndex with format=yaml', () => {
   });
 });
 
+// @verifies COMMON-111-01
 describe('generateAllModelFiles with format=yaml', () => {
   it('generates YAML spec files and loadYamlDir index', () => {
     const nodes = [

@@ -1,0 +1,18 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: list
+description: The list of items.
+renderer:
+  engine: handlebars
+  template:
+    $ref: list.md.hbs
+output:
+  mediaType: text/markdown
+input:
+  type: array
+  items:
+    type: object
+    required: [id, title]
+    properties:
+      id: { type: string }
+      title: { type: string }

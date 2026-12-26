@@ -1,0 +1,12 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: scaffold-model
+description: The definition of a model that scaffold writes (_models/<name>.ts).
+renderer:
+  engine: handlebars
+  template:
+    $ref: model.ts.hbs
+output:
+  mediaType: text/typescript
+input:
+  type: object

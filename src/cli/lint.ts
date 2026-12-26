@@ -9,13 +9,17 @@ import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, validateSpec, type SpecEntry } from '../core/model.js';
 import { parsePhase, runDesignLint } from '../core/design-lint.js';
 import { resolveReviewSetup, type ReviewSetup } from '../review/checks.js';
+import { loadReviewRegistry } from '../review/registry.js';
+import type { ReviewRegistry } from '../review/types.js';
 import type { Phase } from '../types/common.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
+import { formatLocations, specLocator, type SpecLocation } from './spec-files.js';
 
 // ============================================================================
 // Types
 // ============================================================================
 
+// @implements LINT-400, LINT-403, COMMON-102
 export interface LintCommandOptions {
   config?: string;
   /** Phase the phase gate runs against; rejected when it is not a known phase */
@@ -25,16 +29,21 @@ export interface LintCommandOptions {
   format?: string;
 }
 
+// @implements LINT-402
 export type LintSeverity = 'error' | 'warning' | 'info';
 
+// @implements LINT-402, TRANSPARENCY-007
 export interface LintIssue {
   rule: string;
   severity: LintSeverity;
   message: string;
   specId?: string;
   modelType?: string;
+  /** Where the spec is written; only for a spec that a YAML / JSON file holds */
+  locations?: SpecLocation[];
 }
 
+// @implements LINT-400
 export interface LintResult {
   issues: LintIssue[];
   errors: number;
@@ -46,6 +55,7 @@ export interface LintResult {
 // Lint Command
 // ============================================================================
 
+// @implements LINT-400
 export async function lintCommand(options: LintCommandOptions): Promise<void> {
   console.error(chalk.blue('speckeeper lint'));
   console.error('');
@@ -79,7 +89,14 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
 
     console.error(chalk.blue('  Running lint checks...'));
     const review = resolveReviewSetup(config.review, models, config.rootDir) ?? undefined;
-    const result = await runModelLint(models, specs, { ...options, gatePhase, review });
+    // The review gate reads the registry that the review command judges with (the SSOT Instances and fragments with `ssot`)
+    const reviewRegistry = review === undefined ? undefined : await loadReviewRegistry(config);
+    const result = await runModelLint(models, specs, { ...options, gatePhase, review, reviewRegistry });
+    const locate = specLocator(specs, config.rootDir);
+    for (const issue of result.issues) {
+      const locations = locate(issue.specId);
+      if (locations.length > 0) issue.locations = locations;
+    }
 
     console.error('');
     outputLintResults(result, options);
@@ -103,6 +120,7 @@ export async function lintCommand(options: LintCommandOptions): Promise<void> {
  * configured phase. An unknown name throws rather than running a gate that can
  * never match.
  */
+// @implements COMMON-102
 function resolveGatePhase(optionPhase: string | undefined, configPhase: Phase | undefined): Phase | undefined {
   if (optionPhase !== undefined) return parsePhase(optionPhase, '--phase');
   if (configPhase !== undefined) return parsePhase(configPhase, 'lint.phaseGate.currentPhase');
@@ -110,8 +128,10 @@ function resolveGatePhase(optionPhase: string | undefined, configPhase: Phase | 
 }
 
 /** Options a lint run needs on top of the resolved gate phase and review setup */
-type LintRunOptions = LintCommandOptions & { gatePhase?: Phase; review?: ReviewSetup };
+// @implements LINT-400, REVIEW-1209
+type LintRunOptions = LintCommandOptions & { gatePhase?: Phase; review?: ReviewSetup; reviewRegistry?: ReviewRegistry };
 
+// @implements LINT-400, LINT-401, LINT-402, LINT-405
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function runModelLint(models: any[], specs: SpecEntry[] | undefined, options: LintRunOptions): Promise<LintResult> {
   const issues: LintIssue[] = [];
@@ -146,7 +166,7 @@ async function runModelLint(models: any[], specs: SpecEntry[] | undefined, optio
     }
   }
 
-  for (const result of await runDesignLint(specs, { phase: options.gatePhase, review: options.review, models })) {
+  for (const result of await runDesignLint(specs, { phase: options.gatePhase, review: options.review, reviewRegistry: options.reviewRegistry, models })) {
     issues.push({
       rule: result.ruleId,
       severity: result.severity,
@@ -175,6 +195,7 @@ async function runModelLint(models: any[], specs: SpecEntry[] | undefined, optio
 // Output
 // ============================================================================
 
+// @implements LINT-403, TRANSPARENCY-007
 function outputLintResults(result: LintResult, options: LintCommandOptions): void {
   if (options.format === 'json') {
     console.log(JSON.stringify(result, null, 2));
@@ -202,6 +223,7 @@ function outputLintResults(result: LintResult, options: LintCommandOptions): voi
     const prefix = issue.specId ? `[${issue.specId}] ` : '';
     console.log(color(`  ${icon} ${prefix}${issue.message}`));
     console.log(chalk.gray(`    Rule: ${issue.rule}`));
+    if (issue.locations) console.log(chalk.gray(`    File: ${formatLocations(issue.locations)}`));
   }
   
   console.log('');
@@ -209,6 +231,7 @@ function outputLintResults(result: LintResult, options: LintCommandOptions): voi
 }
 
 /** The message of a GitHub Actions workflow command, on one line */
+// @implements LINT-403
 function escapeWorkflowData(data: string): string {
   return data.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 }

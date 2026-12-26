@@ -1,5 +1,5 @@
 /**
- * FR-104: Model definition - modelLevel tests
+ * COMMON-104: Model definition - modelLevel tests
  * 
  * Test functionality for setting modelLevel on model classes and enabling relation constraint validation
  */
@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { Model, RelationSchema } from '../../src/core/model.js';
-import { runDesignLint, COMMON_LINT_RULES } from '../../src/core/design-lint.js';
+import { runDesignLint } from '../../src/core/design-lint.js';
 import type { ModelLevel, LintRule, Exporter } from '../../src/core/model.js';
 
 // ============================================================================
@@ -76,54 +76,55 @@ class TestNoLevelModel extends Model<typeof TestL0Schema> {
 // Tests
 // ============================================================================
 
-describe('FR-104: Model definition - modelLevel', () => {
-  describe('FR-104-08: modelLevel configuration', () => {
-    it('FR-104-08: Can set modelLevel to L0 on model class', () => {
+// @verifies COMMON-104-01, COMMON-104-08, COMMON-104-09
+describe('COMMON-104: Model definition - modelLevel', () => {
+  describe('COMMON-104-08: modelLevel configuration', () => {
+    it('COMMON-104-08: Can set modelLevel to L0 on model class', () => {
       const model = new TestL0Model();
       expect(model.level).toBe('L0');
     });
 
-    it('FR-104-08: Can set modelLevel to L1 on model class', () => {
+    it('COMMON-104-08: Can set modelLevel to L1 on model class', () => {
       const model = new TestL1Model();
       expect(model.level).toBe('L1');
     });
 
-    it('FR-104-08: Can set modelLevel to L2 on model class', () => {
+    it('COMMON-104-08: Can set modelLevel to L2 on model class', () => {
       const model = new TestL2Model();
       expect(model.level).toBe('L2');
     });
 
-    it('FR-104-08: Returns undefined when modelLevel is not set', () => {
+    it('COMMON-104-08: Returns undefined when modelLevel is not set', () => {
       const model = new TestNoLevelModel();
       expect(model.level).toBeUndefined();
     });
   });
 
-  describe('FR-104-09: level property retrieval', () => {
-    it('FR-104-09: Can retrieve L0 level via level property', () => {
+  describe('COMMON-104-09: level property retrieval', () => {
+    it('COMMON-104-09: Can retrieve L0 level via level property', () => {
       const model = new TestL0Model();
       expect(model.level).toBe('L0');
     });
 
-    it('FR-104-09: Can retrieve L1 level via level property', () => {
+    it('COMMON-104-09: Can retrieve L1 level via level property', () => {
       const model = new TestL1Model();
       expect(model.level).toBe('L1');
     });
 
-    it('FR-104-09: Can retrieve L2 level via level property', () => {
+    it('COMMON-104-09: Can retrieve L2 level via level property', () => {
       const model = new TestL2Model();
       expect(model.level).toBe('L2');
     });
 
-    it('FR-104-09: level returns ModelLevel type (L0/L1/L2/L3)', () => {
+    it('COMMON-104-09: level returns ModelLevel type (L0/L1/L2/L3)', () => {
       const model = new TestL1Model();
       const level = model.level;
       expect(['L0', 'L1', 'L2', 'L3', undefined]).toContain(level);
     });
   });
 
-  describe('FR-104-08: the modelLevel of a model drives the relation level check of lint', () => {
-    it('FR-104-08 reports a relation whose target level the modelLevel of the models does not allow', async () => {
+  describe('COMMON-104-08: the modelLevel of a model drives the relation level check of lint', () => {
+    it('COMMON-104-08 reports a relation whose target level the modelLevel of the models does not allow', async () => {
       const l0 = new TestL0Model();
       const l1 = new TestL1Model();
       const l2 = new TestL2Model();
@@ -140,11 +141,11 @@ describe('FR-104: Model definition - modelLevel', () => {
         },
       ], { models: [l0, l1, l2] });
 
-      const violations = results.filter(result => result.ruleId === COMMON_LINT_RULES.relationLevel);
+      const violations = results.filter(result => result.ruleId === 'relation-level');
       expect(violations.map(violation => violation.message)).toEqual([expect.stringContaining('"L0-001"')]);
     });
 
-    it('FR-104-08 leaves relations of a model without modelLevel unchecked', async () => {
+    it('COMMON-104-08 leaves relations of a model without modelLevel unchecked', async () => {
       const l0 = new TestL0Model();
       const noLevel = new TestNoLevelModel();
       const results = await runDesignLint([
@@ -152,7 +153,7 @@ describe('FR-104: Model definition - modelLevel', () => {
         { model: noLevel, data: [{ id: 'NL-001', name: 'Unlevelled', relations: [{ type: 'implements', target: 'L0-001' }] }] },
       ], { models: [l0, noLevel] });
 
-      expect(results.filter(result => result.ruleId === COMMON_LINT_RULES.relationLevel)).toEqual([]);
+      expect(results.filter(result => result.ruleId === 'relation-level')).toEqual([]);
     });
   });
 });

@@ -1,128 +1,135 @@
 # Requirements Specification for Framework Managing Requirements and Design in TypeScript with Markdown Generation (Draft)
 
+<!--@embedoc:ssot_text id="SPEC-101"-->
 Created: 2026-02-03  
 Version: 0.1
-
----
+<!--@embedoc:end-->
 
 ## 1. Background and Purpose
 
-To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents/diagrams are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
+<!--@embedoc:ssot_text id="SPEC-102"-->
+To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
 
 Specifically:
 
 - **Requirements definition** is maintained as structured data in TypeScript, generating Markdown
-- **Logical architecture** is modeled in TypeScript, generating **Mermaid C4**
-- **Conceptual model** (main entities/relations) is modeled in TypeScript, generating **Mermaid erDiagram**
-- **Screen specifications** (screen list/transitions/forms/states) are modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
+- **Logical architecture** is maintained as structured data in TypeScript
+- **Conceptual model** (main entities/relations) is maintained as structured data in TypeScript
+- **Screen specifications** (screen list/transitions/forms/states) are maintained as structured data in TypeScript
 - **API specifications** (OpenAPI), **DB definitions** (DDL), etc. are directly managed as external SSOT, with **consistency checks** against TS models
 
 Design artifacts (API specifications, screen specifications, DB schemas, etc.) and requirements are linked by ID, establishing a state where **artifact existence and consistency** can be mechanically checked.
-
----
+<!--@embedoc:end-->
 
 ## 2. Goals (Desired State)
 
+<!--@embedoc:ssot_text id="SPEC-103"-->
 - Requirements definition and design core can be managed with **TypeScript** as the source of truth (Single Source of Truth)
-- **Logical architecture** can be modeled in TypeScript, generating **Mermaid C4 diagrams**
-- **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript, generating **Mermaid erDiagram**
-- **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
-- Generated Markdown/Mermaid is **always reproducible from TS**, and CI fails if manual edits are mixed in
-- **Consistency can be automatically checked** between **external SSOT** (OpenAPI, DDL, IaC, etc.) and TS models
+- **Logical architecture** can be modeled in TypeScript
+- **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript
+- **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript. speckeeper draws no diagram by itself: a project that needs one writes its template in an exporter ([Diagrams](model-guide.md#diagrams))
+- The generated documents are **always reproducible from TS**, and CI fails if manual edits are mixed in
+- **Consistency can be automatically checked** between **external SSOT** (OpenAPI and DDL) and TS models. A project adds a scanner for another format ([Custom scanners](../README.md#custom-scanners))
 - Traceability from requirements → design artifacts (HLD: API specs/logical architecture/conceptual model/screen specs, LLD: schemas, etc.) can be reliably linked by ID
 - **TBD allowance/prohibition** gates can be enforced according to phase (REQ/HLD/LLD/OPS)
 - Requirements in areas prone to omission, such as monitoring requirements (CloudWatch) and data model requirements, can be **made mandatory through types** and inspected
 - Object types for modeling targets (monitoring, conceptual model, screen specifications, security, etc.) are **extensible by designers**
-- **Existing artifact formats** (OpenAPI, DDL, Terraform, etc.) can be leveraged, coexisting with the ecosystem
-
----
+- **Existing artifact formats** (OpenAPI, DDL, etc.) can be leveraged, coexisting with the ecosystem
+<!--@embedoc:end-->
 
 ## 3. Non-Goals (Not Covered by This Framework)
 
+<!--@embedoc:ssot_text id="SPEC-104"-->
 - Automatic "creation" of requirements (text generation) is not the primary purpose (input is done by humans)
 - Formal verification of all logic specifications (model checking with TLA+/Alloy, etc.) is not a mandatory requirement (future extension is possible)
 - Completely replacing requirements management tools (Jama/DOORS, etc.)
   - However, **export to ReqIF, etc.** will be considered in the future (for audit, baseline, collaboration with external partners)
 - Complete management of review/approval workflows and audit trails (substituted by PR-based operations)
-
----
+<!--@embedoc:end-->
 
 ## 4. Terms and Definitions
 
 <!--@embedoc:ssot_output file="ssot/generated/term-spec-terms.md"-->
 - **TS-SSOT**: A policy where TypeScript is the source of truth and generated artifacts are regeneratable derivatives
-- **External SSOT（External SSOT）**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them but checks consistency against them
-- **External SSOT Reference（External SSOT Reference）**: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
-- **Model（Model）**: A unit of design information defined in TypeScript. Inherits from Model base class and has schema, lint rules, renderers, etc.
-- **Design Artifact（Artifact）**: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
-- **Concretization Slot（Concretization slot）**: Items to be filled in subsequent phases (allows TBD while having a deadline phase)
-- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts, implementation, and IaC to connect design and implementation
-- **Drift（drift）**: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
-- **Reconciliation（Reconciliation）**: Checks to bridge gaps between design and external SSOT/implementation (design consistency, external SSOT consistency, implementation existence verification)
-- **User-defined Model（User-defined Model）**: Project-specific models defined by users inheriting from the Model base class. The standard way to use speckeeper
+- **External SSOT (External SSOT)**: Artifacts managed by existing tools/formats (OpenAPI, DDL, IaC, etc.). This framework does not generate them. Its built-in scanners check consistency against OpenAPI and DDL
+- **External SSOT Reference (External SSOT Reference)**: Minimal interface for referencing external SSOT from TS models (ID, path, correspondence, etc.)
+- **Model (Model)**: A unit of design information defined in TypeScript. Inherits from Model base class and has schema, lint rules, renderers, etc.
+- **Design Artifact (Artifact)**: Design artifacts to satisfy requirements such as monitoring, Runbook, Dashboard, data schema, etc.
+- **Concretization Slot (Concretization slot)**: Items to be filled in subsequent phases (allows TBD while having a deadline phase)
+- **ID Linkage**: A mechanism that ensures componentId/entityId/requirementId from TS models appear in external SSOT, generated artifacts and implementation to connect design and implementation
+- **Drift (drift)**: A state where docs//specs/ that should have been generated from TS have differences due to manual edits, etc.
+- **Reconciliation (Reconciliation)**: Checks to bridge gaps between design and external SSOT/implementation (design consistency, external SSOT consistency, implementation existence verification)
+- **User-defined Model (User-defined Model)**: Project-specific models defined by users inheriting from the Model base class. The standard way to use speckeeper
 <!--@embedoc:end-->
-
----
 
 ## 5. Stakeholders
 
 <!--@embedoc:ssot_output file="ssot/generated/actor-list-human.md"-->
 - 👤 **Requirements Engineer**: PO/PM/Business representative. Defines requirements and acceptance criteria in TS models and generates documentation
-- 👤 **Design Engineer**: Architect/Development lead. Defines logical architecture and concept models in TS models and generates C4/ER diagrams
+- 👤 **Design Engineer**: Architect/Development lead. Defines logical architecture and concept models in TS models and generates documentation
 - 👤 **Implementation Engineer**: App/Infrastructure developer. Defines screen specifications and process flows, checks consistency with external SSOT
 - 👤 **Operations Engineer**: SRE/Operations staff. Manages observability requirements, Runbook and monitoring configuration consistency
 - 👤 **Reviewer**: Quality/Security staff. Performs design reviews and verifies consistency check results
 <!--@embedoc:end-->
 
----
-
 ## 6. Expected Workflow (Standard)
 
 ### 6.1 Overall Pipeline
 
+<!--@embedoc:ssot_text id="SPEC-105"-->
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ 1) SSOT (design/ YAML spec data + TypeScript models)             │
-│    - requirements.yaml  : Requirements (requests/acceptance criteria/TBD slots) │
-│    - architecture.yaml  : Logical architecture (component/boundary/layer) │
-│    - concept-model.yaml : Conceptual model (entity/relation + rules) │
-│    - usecases.yaml      : Use cases/actors                       │
-│    - glossary.yaml      : Glossary/abbreviations                 │
-│    - artifacts.yaml     : Artifacts/directory structure          │
-│    - cli-commands.yaml  : CLI command specifications             │
-│    - test-refs.yaml     : Test definitions/requirement linkage   │
-│    - index.ts           : Model and spec registration            │
-│    - _models/           : Model definitions (schema/Lint/output) │
+│ 1) SSOT (ssot/: YAML Instances and their Contracts)             │
+│    ssot/instances/ (one file per model)                         │
+│    - *-requirement, constraint  : Requirements                  │
+│    - design-item                : Design items                  │
+│    - usecase, actor             : Use cases/actors              │
+│    - container, boundary, layer,                                │
+│      actor-component, relation,                                 │
+│      external-system            : Logical architecture          │
+│    - entity                     : Conceptual model              │
+│    - term                       : Glossary/abbreviations        │
+│    - artifact, directory-entry  : Artifacts/directory structure │
+│    - cli-command                : CLI command specifications    │
+│    - test-ref                   : Test definitions/linkage      │
+│    - explanation                : Texts of the documents        │
+│    ssot/contracts/, ssot/standard/ : Schemas, relations, checks │
+│    ssot/renderers/   : Templates of the generated documents     │
+│    ssot.config.yaml  : Bindings and the list of the outputs     │
 └─────────────────────────────────────────────────────────────────┘
                               ↓ npm run ci
 ┌─────────────────────────────────────────────────────────────────┐
-│ 2) CI Pipeline (3 phases)                                        │
+│ 2) CI Pipeline (3 phases)                                       │
 ├─────────────────────────────────────────────────────────────────┤
-│ Phase 1: ci:validate (Validation)                                │
-│   ① tsc --noEmit        : Type checking                          │
-│   ② eslint src/         : Source code quality                    │
-│   ③ eslint design/      : Design file quality                    │
-│   ④ tsup                : Build (dist/ generation)               │
-│   ⑤ speckeeper lint        : Model consistency (references/ID/phase gates) │
-│   ⑥ vitest run          : Unit tests                             │
+│ Phase 1: ci:validate (Validation)                               │
+│   ① tsc --noEmit            : Type checking                     │
+│   ② eslint                  : Source code quality               │
+│   ③ tsup                    : Build (dist/ generation)          │
+│   ④ esbuild.bundle.mjs      : Bundle of the CLI                 │
+│   ⑤ ssot-contracts validate : Design consistency and coverage   │
+│      - TestRef → acceptance criteria (testCasePatterns)         │
+│      - Container → design items (implementsDesignItems)         │
+│   ⑥ vitest run              : Tests                             │
 ├─────────────────────────────────────────────────────────────────┤
-│ Phase 2: ci:generate (Generation)                                │
-│   ⑦ embedoc build       : docs/ marker update                    │
+│ Phase 2: ci:generate (Generation)                               │
+│   ⑦ compile-contracts.mjs   : Code compiled from the Contracts  │
+│   ⑧ ssot-contracts generate : docs/design/, ssot/generated/,    │
+│                               docs/directory-entries.md         │
+│   ⑨ embedoc build           : Marker sections of README.md,     │
+│                               docs/ and ssot/README.md          │
 ├─────────────────────────────────────────────────────────────────┤
-│ Phase 3: ci:verify (Reconciliation)                              │
-│   ⑧ speckeeper check            : External SSOT consistency      │
-│   ⑨ speckeeper check --coverage : Coverage verification          │
-│      - TestRef → Requirement (acceptanceCriteria)                │
-│      - Requirement → UseCase (satisfies)                         │
-│      - Component → Requirement (implements)                      │
-│      - Entity → Artifact (traces)                                │
+│ Phase 3: ci:verify (Reconciliation)                             │
+│   ⑩ ssot-contracts generate --check,                            │
+│      compile-contracts.mjs --check : No drift from the SSOT     │
+│   ⑪ git diff --exit-code    : README.md, docs/ and ssot/        │
+│                               are committed as generated        │
 └─────────────────────────────────────────────────────────────────┘
            ↓ Reference                        ↓ Consistency check
 ┌────────────────────────────────┐  ┌────────────────────────────────┐
 │ 3a) Generated artifacts (docs/)│  │ 3b) External SSOT               │
 │   - Markdown (updated by embedoc) │  │   - OpenAPI (YAML/JSON)        │
-│   - Mermaid diagrams           │  │   - DDL / Prisma               │
-│   → Manual edits outside markers │  │   - CloudFormation / Terraform │
+│   → Texts come from ssot/      │  │   - DDL                        │
+│                                │  │   - Others by a custom scanner │
 └────────────────────────────────┘  └────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
@@ -132,6 +139,7 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 │    - Declare which requirement is implemented via relations      │
 └─────────────────────────────────────────────────────────────────┘
 ```
+<!--@embedoc:end-->
 
 ### 6.2 Phase-based Work
 
@@ -154,25 +162,39 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
    - **UC-012** Check Contract Consistency: CI/CD system verifies consistency between implementation and contract
 <!--@embedoc:end-->
 
----
-
 ## 7. Main Artifacts (Repository Artifacts)
 
 ### 7.1 Directory Structure
 
 <!--@embedoc:ssot_output file="ssot/generated/artifact-directory-tree.md"-->
 ```
-design/  # YAML spec data and TypeScript models (source of truth) = upstream SSOT
-├── _models/  # Model definitions (schemas, lint rules, exporters)
-├── requirements.yaml  # Requirement definitions
-├── usecases.yaml  # Use case and actor definitions
-├── architecture.yaml  # Logical architecture (C4 System/Container)
-├── concept-model.yaml  # Concept model (Entity/Relation)
-├── glossary.yaml  # Glossary
-├── artifacts.yaml  # Artifact and directory structure definitions
-├── cli-commands.yaml  # CLI command specifications
-├── test-refs.yaml  # Test definitions and requirement linkage
-└── index.ts  # Design entry point (model and spec registration)
+ssot/  # YAML specifications and their Contracts (source of truth) = upstream SSOT
+├── instances/  # Specifications (one file for each model)
+│   ├── functional-requirement.yaml  # Functional requirements
+│   ├── nonfunctional-requirement.yaml  # Non-functional requirements
+│   ├── constraint.yaml  # Constraints
+│   ├── design-item.yaml  # Design items
+│   ├── usecase.yaml  # Use cases
+│   ├── actor.yaml  # Actors
+│   ├── actor-component.yaml  # Actors in the architecture
+│   ├── external-system.yaml  # External systems
+│   ├── container.yaml  # Containers
+│   ├── boundary.yaml  # System boundaries
+│   ├── layer.yaml  # Architecture layers
+│   ├── relation.yaml  # Relations between components
+│   ├── entity.yaml  # Concept model (entities)
+│   ├── term.yaml  # Glossary
+│   ├── artifact.yaml  # Artifacts
+│   ├── directory-entry.yaml  # Directory structure
+│   ├── cli-command.yaml  # CLI command specifications
+│   ├── test-ref.yaml  # Test definitions and requirement linkage
+│   └── explanation.yaml  # Texts of the documents
+├── contracts/  # Contracts of the models (schemas, relations, checks)
+├── standard/  # Contracts that the package ships
+├── renderers/  # Renderer Contracts and templates of the generated documents
+├── models/  # The whole design and the list of the models
+├── behaviors/  # Behaviors generated from the Contracts
+└── generated/  # Generated sections that embedoc puts into docs/
 
 docs/  # Human-readable documents (generated; embedoc updates marker sections)
 ├── framework_requirements_spec.md  # Framework requirements specification (sections auto-updated via embedoc)
@@ -185,27 +207,31 @@ docs/  # Human-readable documents (generated; embedoc updates marker sections)
 
 specs/  # Machine-readable artifacts (JSON Schema for consistency checking)
 ├── schemas/  # JSON Schema
-│   └── entities/  # Entity JSON Schema (E-001.json, etc.)
+│   └── entities/  # What the exporter of the entity model writes, for example a JSON Schema (E-001.json, etc.)
 └── index.json  # Aggregated data (reference graph for all models)
 
 src/  # Application implementation code (not managed by speckeeper)
 ```
 <!--@embedoc:end-->
 
-> **Note**: See constraint requirement CR-003. speckeeper does not generate implementation code.
+<!--@embedoc:ssot_text id="SPEC-106"-->
+> **Note**: See constraint requirement SCOPE-003. speckeeper does not generate implementation code.
+<!--@embedoc:end-->
 
 ### 7.2 Artifact Classification
 
 <!--@embedoc:ssot_output file="ssot/generated/artifact-table.md"-->
 | Category | Location | Purpose | Drift target |
 | --- | --- | --- | --- |
-| **SSOT** | `design/` | TypeScript models (source of truth) = requirement/design definitions | - |
-| **Human-readable artifacts** | `docs/` | Markdown/Mermaid (for review) | Yes |
+| **SSOT** | `ssot/` | YAML specifications and their Contracts (source of truth) = requirement/design definitions | - |
+| **Human-readable artifacts** | `docs/` | Markdown (for review) | Yes |
 | **Machine-readable artifacts** | `specs/` | JSON/JSON Schema for consistency checking | Yes |
 | **Implementation code** | `src/` | Application implementation (not managed by speckeeper) | - |
 <!--@embedoc:end-->
 
+<!--@embedoc:ssot_text id="SPEC-107"-->
 > **Note**: speckeeper does not generate implementation code. Implementation code is generated from external SSOT by micro-contracts (API contracts) or ORM (DB connections).
+<!--@embedoc:end-->
 
 ### 7.3 CI Definition
 
@@ -217,54 +243,52 @@ src/  # Application implementation code (not managed by speckeeper)
   - `check` (External SSOT consistency check)
 <!--@embedoc:end-->
 
----
-
 ## 8. Functional Requirements
 
+<!--@embedoc:ssot_text id="SPEC-108"-->
 This chapter defines the **common system functionality** that the speckeeper framework (`src/`) should implement.
 
 > **Note**: For specific field definitions and usage examples of individual models (Requirement, Entity, Screen, etc.),
 > see **[Model Definition Examples](model-guide.md)**.
+<!--@embedoc:end-->
 
 <!--@embedoc:ssot_output file="ssot/generated/requirement-spec-chapter.md"-->
 ### 8.1 Common Requirements (All Models)
 
-Defines common requirements that apply to all models.
-
-#### FR-101: ID Management
+#### COMMON-101: ID Management
 
 All model elements have a unique `id` and provide ID-based reference and consistency checking
 
-- **FR-101-01**: All model elements have a unique id [test]
-- **FR-101-02**: id follows conventions (e.g., REQ-OBS-001, ENT-ORDER, COMP-API) [test]
-- **FR-101-03**: References are expressed by ID and reference integrity checking is provided [test]
-- **FR-101-04**: ID changes detect all reference locations via reference integrity check (lint) [test]
+- **COMMON-101-01**: All model elements have a unique id [test]
+- **COMMON-101-02**: id follows conventions (e.g., REQ-OBS-001, ENT-ORDER, COMP-API) [test]
+- **COMMON-101-03**: References are expressed by ID and reference integrity checking is provided [test]
+- **COMMON-101-04**: ID changes detect all reference locations via reference integrity check (lint) [test]
 
 **Impact of ID Changes**
 - ID changes detect all reference locations via reference integrity check (lint)
 - **Change Impact Analysis CLI**: `speckeeper impact {ID}` lists the impact scope
 
-#### FR-102: Phase Management
+#### COMMON-102: Phase Management
 
 Set phase (REQ/HLD/LLD/OPS) on models and verify phase gates
 
-- **FR-102-01**: Phase can be handled as REQ | HLD | LLD | OPS [test]
-- **FR-102-02**: Can set phase in model definition and verify phase gate [test]
-- **FR-102-03**: TBD is allowed/prohibited at specified phase [test]
+- **COMMON-102-01**: Phase can be handled as REQ | HLD | LLD | OPS [test]
+- **COMMON-102-02**: Can set phase in model definition and verify phase gate [test]
+- **COMMON-102-03**: TBD is allowed/prohibited at specified phase [test]
 
-#### FR-104: Model Definition
+#### COMMON-104: Model Definition
 
 Define and register project-specific models in TypeScript
 
-- **FR-104-01**: Can define models by inheriting from Model base class [test]
-- **FR-104-02**: Can define runtime validation with Zod schema [test]
-- **FR-104-03**: Can define model-specific lint rules [test]
-- **FR-104-04**: Can define model-specific renderers (text output functions) [test]
-- **FR-104-05**: Can define external SSOT consistency checkers (optional) [test]
-- **FR-104-06**: Can register as models: [...] in speckeeper.config.ts [demo]
-- **FR-104-07**: Registered models become targets of lint/build/drift/check [test]
-- **FR-104-08**: Can set modelLevel on models to enable relation constraint verification [test]
-- **FR-104-09**: Can get model level (L0/L1/L2/L3) via Model.level property [test]
+- **COMMON-104-01**: Can define models by inheriting from Model base class [test]
+- **COMMON-104-02**: Can define runtime validation with Zod schema [test]
+- **COMMON-104-03**: Can define model-specific lint rules [test]
+- **COMMON-104-04**: Can define model-specific renderers (text output functions) [test]
+- **COMMON-104-05**: Can define external SSOT consistency checkers (optional) [test]
+- **COMMON-104-06**: Can register as models: [...] in speckeeper.config.ts [demo]
+- **COMMON-104-07**: Registered models become targets of lint/build/drift/check [test]
+- **COMMON-104-08**: Can set modelLevel on models to enable relation constraint verification [test]
+- **COMMON-104-09**: Can get model level (L0/L1/L2/L3) via Model.level property [test]
 
 **Model Definition Components**
 
@@ -342,20 +366,20 @@ class RunbookModel extends Model<typeof RunbookSchema> {
 
 > [Model definition examples](model-guide.md)
 
-#### FR-105: Project Initialization
+#### COMMON-105: Project Initialization
 
 Initialize a new speckeeper project with starter templates and basic model definitions
 
-- **FR-105-01**: speckeeper init creates design/ directory structure [test]
-- **FR-105-02**: speckeeper init generates speckeeper.config.ts with default settings [test]
-- **FR-105-03**: speckeeper init generates package.json with type: module and dependencies [test]
-- **FR-105-04**: speckeeper init generates tsconfig.json for TypeScript support [test]
-- **FR-105-05**: speckeeper init generates basic model definitions in design/_models/ [test]
-- **FR-105-06**: speckeeper init generates sample specification files [test]
-- **FR-105-07**: Generated project passes speckeeper lint without errors [test]
-- **FR-105-08**: Generated project passes typecheck without errors [test]
-- **FR-105-09**: speckeeper init --force overwrites existing files [test]
-- **FR-105-10**: speckeeper init skips package.json if it already exists (without --force) [test]
+- **COMMON-105-01**: speckeeper init creates design/ directory structure [test]
+- **COMMON-105-02**: speckeeper init generates speckeeper.config.ts with default settings [test]
+- **COMMON-105-03**: speckeeper init generates package.json with type: module and dependencies [test]
+- **COMMON-105-04**: speckeeper init generates tsconfig.json for TypeScript support [test]
+- **COMMON-105-05**: speckeeper init generates basic model definitions in design/_models/ [test]
+- **COMMON-105-06**: speckeeper init generates sample specification files [test]
+- **COMMON-105-07**: Generated project passes speckeeper lint without errors [test]
+- **COMMON-105-08**: Generated project passes typecheck without errors [test]
+- **COMMON-105-09**: speckeeper init --force overwrites existing files [test]
+- **COMMON-105-10**: speckeeper init skips package.json if it already exists (without --force) [test]
 
 **Generated Files**
 
@@ -387,32 +411,116 @@ npx speckeeper init
 npx speckeeper init --force
 ```
 
+#### COMMON-106: Artifact Class-Based Scaffold
+
+Scaffold generates model files from a common base template based on artifact class specified in mermaid flowchart, replacing fixed node-to-template mappings
+
+- **COMMON-106-01**: Scaffold recognizes artifact class on mermaid flowchart nodes and generates model files from a common base template [test]
+- **COMMON-106-02**: Artifact class is used for: (1) aggregating same-class nodes into one model file, (2) deriving model/file names from class name, (3) selecting checker bindings for external nodes [test]
+- **COMMON-106-03**: Multiple nodes with same artifact class are aggregated into a single model file [test]
+- **COMMON-106-04**: Nodes without artifact class are generated with base template using node ID as model name [test]
+- **COMMON-106-05**: Model name is PascalCase of node ID/class name, file name is kebab-case (e.g., class "requirement" → Model "Requirement", file "requirement.ts") [test]
+- **COMMON-106-06**: NODE_ALIAS (fixed node ID to template mapping) is removed [test]
+- **COMMON-106-07**: TEMPLATE_META (fixed template name to level/type/filename registry) is removed [test]
+- **COMMON-106-08**: CHECKER_ALIAS (fixed external node ID to checker template mapping) is removed [test]
+- **COMMON-106-09**: Fixed model template functions (requirement.ts, usecase.ts, term.ts, etc.) are removed; only base template remains [test]
+
+#### COMMON-107: Core-Provided Model Factories
+
+speckeeper core provides generic lint rule, exporter, schema, test checker, and coverage checker factories to simplify model definitions
+
+- **COMMON-107-01**: Core provides generic lint rule factories: field required check, array min length check, ID format check, child element ID format check [test]
+- **COMMON-107-02**: Core provides generic exporter factories: markdown single exporter (declarative title/metadata/section), markdown index exporter (declarative table columns) [test]
+- **COMMON-107-03**: Core provides common schema base (id, name, description, relations) that models extend with custom fields [test]
+- **COMMON-107-04**: Core provides test verification common logic (test file search, spec ID reference check, test result parsing for JSON and JUnit XML) usable by specifying test file path only [test]
+- **COMMON-107-05**: Core provides relation-based coverage checker common logic (coverage calculation against all IDs of target model) [test]
+- **COMMON-107-06**: All core-provided factories are optional; custom logic can coexist with core factories [test]
+
+The spec ID reference check and the test result parsing do not take a longer ID for a shorter one. In a test title, an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it (`FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`). In the name of a result file, `-` and `.` also join the ID to the words around it (`auth-FR-001.test.ts`, `FR-001-login.test.ts`), so only a letter or digit that touches it, or `-` or `.` followed by a digit after it, makes it another ID.
+
+#### COMMON-108: scaffold reads the Mermaid flowcharts of Markdown
+
+scaffold takes the flowcharts out of the mermaid code blocks of a Markdown file, and reads the direction, the IDs and the labels of the nodes (a node without a label where it comes first takes a later one), the edges in one direction and in both with their labels, classDef, and the classes that are assigned. A line of class whose node ID or class name does not follow the rule of their characters is not read. A Markdown file without a flowchart gives none.
+
+- **COMMON-108-01**: The tests of test/scaffold/mermaid-parser.test.ts pass. [test]
+
+#### COMMON-109: scaffold turns the label of an edge into a relation type, and warns for an edge that does not fit
+
+scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type or the edge has no label. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
+
+- **COMMON-109-01**: The tests "category helpers", "normalizeLabel" and "resolveEdges" of test/scaffold/edge-vocabulary.test.ts pass. [test]
+
+#### COMMON-110: scaffold takes the level of a model from the title of its subgraph
+
+scaffold takes the level of a model, L0 to L3, from the words of the title of the subgraph that holds the node (in upper or lower case), and it is L0 when there is no subgraph or no word matches. The ID prefix of the model is the ID of the node in the same upper and lower case.
+
+- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts pass. [test]
+
+#### COMMON-111: scaffold writes the data files of the specs in the form of --format
+
+`scaffold --format yaml` writes the data of the specs to YAML files, and an entry index.ts that reads them by loadYamlDir. The default ts writes data in TypeScript and an index.ts with imports. The definitions of the models are TypeScript with either.
+
+- **COMMON-111-01**: The tests of test/scaffold/yaml-format.test.ts pass. [test]
+
+#### COMMON-112: new makes one file of an element with the ID of the next number
+
+`speckeeper new <model ID>` makes the ID from the prefix of the model and the number after the highest one among the existing IDs of the same form (with as many digits as the highest ID, or 001 when there is none), and writes an element in TypeScript that compiles as it is. --name becomes the name of the element. It fails for the ID of a model that is not registered and for a file that is already there, which it does not overwrite.
+
+- **COMMON-112-01**: The tests of test/cli/new.test.ts pass. [test]
+
+#### COMMON-113: A combination of arguments that does not match the contract fails before the command runs
+
+For an option that is not in the contract, an extra argument, a missing required argument or option, and options that cannot be used together, the CLI ends before the command runs with the exit code of an input error of the contract (2 for a command that declares 2, and 1 for the others). The ssot commands write the error in JSON. A repeatable option takes all values written after it and all values of its repetitions, in the order in which they are written.
+
+- **COMMON-113-01**: The tests "options the contract does not declare", "invocations that leave out or combine what the contract constrains" and "several values after one repeated option" of test/cli/declared-values.test.ts pass. [test]
+
 ### 8.2 External SSOT Reference
 
-Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
+#### MODEL-200: External SSOT Reference
 
-#### FR-201: External SSOT Path Configuration
+Can define references to external SSOT (OpenAPI, DDL, IaC, etc.). A reference names its target, and the built-in scanners read OpenAPI and DDL only
+
+- **MODEL-200-01**: Provides basic interfaces for APIRef/TableRef/IaCRef/BatchRef [test]
+- **MODEL-200-02**: Can set file path and identifier for referenced target [test]
+- **MODEL-200-03**: Can associate with related components and entities [test]
+
+| Reference | Target | What `check` compares |
+|-----------|--------|------------------------|
+| `APIRef` | OpenAPI | operationId existence, Entity consistency |
+| `TableRef` | DDL, or a Prisma schema | Of a DDL, table existence and column consistency; a Prisma schema is not read |
+| `IaCRef` | CloudFormation/Terraform | Nothing: the reference names the resource, and no built-in scanner reads the template |
+| `BatchRef` | Step Functions/EventBridge | Nothing: the reference names the definition, and no built-in scanner reads it |
+
+> [External SSOT Validation](../README.md#external-ssot-validation-check). A project can compare another format with a [custom scanner](../README.md#custom-scanners)
+
+#### MODEL-201: External SSOT Path Configuration
 
 External SSOT file paths (OpenAPI, DDL, test code, etc.) are configured in speckeeper.config.ts, not in mermaid flowcharts
 
-- **FR-201-01**: External SSOT file paths are defined in speckeeper.config.ts via ExternalSsotPaths [test]
-- **FR-201-02**: Mermaid flowchart is scaffold-only and does not contain runtime configuration such as file paths [review]
+- **MODEL-201-01**: External SSOT file paths are defined in speckeeper.config.ts via ExternalSsotPaths [test]
+- **MODEL-201-02**: Mermaid flowchart is scaffold-only and does not contain runtime configuration such as file paths [review]
 
 The relative paths of the config are resolved against the folder of the project: the folder of the config file found by searching from the current directory upwards, or the current directory with `--config` and without a config file. Paths given on the command line stay relative to the current directory.
 
 ### 8.3 Generation (build)
 
+#### BUILD-300: Generation (build)
+
 Generate "human-readable artifacts (docs/)" and "machine-readable artifacts (specs/)" from TS models
 
-#### FR-301: Rendering Feature for External Programs
+- **BUILD-300-01**: Can output human-readable artifacts (docs/) [test]
+- **BUILD-300-02**: Can output machine-readable artifacts (specs/) [test]
+- **BUILD-300-03**: Manual editing of artifacts is prohibited (subject to drift check) [review]
+
+#### BUILD-301: Rendering Feature for External Programs
 
 Models provide text rendering functionality callable from external programs
 
-- **FR-301-01**: Can define rendering functions in Model class via renderers property [test]
-- **FR-301-02**: Rendering can be invoked via common interface from external programs [test]
-- **FR-301-03**: Rendering results switch internally based on model class [test]
-- **FR-301-04**: Output format can be specified via format parameter [test]
-- **FR-301-05**: Regeneration produces identical content (idempotency) [test]
+- **BUILD-301-01**: Can define rendering functions in Model class via renderers property [test]
+- **BUILD-301-02**: Rendering can be invoked via common interface from external programs [test]
+- **BUILD-301-03**: Rendering results switch internally based on model class [test]
+- **BUILD-301-04**: Output format can be specified via format parameter [test]
+- **BUILD-301-05**: Regeneration produces identical content (idempotency) [test]
 
 **Design Policy**
 
@@ -461,16 +569,16 @@ const table = myModel.render('table', specs, ctx);
 const list = myModel.render('list', specs, ctx);
 ```
 
-#### FR-302: Machine-readable Artifacts (specs/)
+#### BUILD-302: Machine-readable Artifacts (specs/)
 
-Generate JSON Schema and requirement definitions from concept model entities
+Generate the JSON of the exporters of the models under specs/ (for example, a JSON Schema of each entity), and the reference graph of all the specifications in specs/index.json
 
-- **FR-302-01**: Entity attributes are mapped to JSON Schema properties [test]
-- **FR-302-02**: Can output reference resolution graph (specs/index.json) [test]
+- **BUILD-302-01**: What an exporter of a model with the target specs writes is placed under specs/ (for example, specs/schemas/entities/<ID>.json) [test]
+- **BUILD-302-02**: Can output reference resolution graph (specs/index.json) [test]
 
 | Output | Content |
 |--------|---------|
-| `specs/schemas/entities/` | JSON Schema (concept Entity common vocabulary) |
+| `specs/schemas/entities/` | What the exporter of the entity model with `target: 'specs'` writes (for example, the JSON Schema of each entity) |
 | `specs/index.json` | Reference resolution graph (ID list and reference relations for all models) |
 
 > **Note**: speckeeper **does not generate implementation code**.
@@ -478,20 +586,35 @@ Generate JSON Schema and requirement definitions from concept model entities
 > - API contract → External tools (generated from OpenAPI)
 > - DB connection → ORM/DDL tools (generated from DDL/Prisma)
 
+#### BUILD-303: The checks and the templates that the product runs are generated from the contracts in advance
+
+The common checks of lint (the Contracts of contracts/) and the templates of the files that scaffold writes (the Renderer Contracts of renderers/scaffold/) are generated by `npm run ssot:generate` into src/ssot/generated and src/scaffold/generated and shipped in the package, and no Contract is interpreted at run time. `npm run ssot:check` fails when what is generated does not match the Contracts. Only what cannot be written in a contract is in TypeScript (input, output and external commands, calls of external runtimes, recursion and repetition until nothing changes, walking a value whose type is not known before run time, regular expressions on values of the run time, work whose cost grows too much in the language of the contracts, and work for which that language has no words).
+
+- **BUILD-303-01**: npm run ssot:check ends without a difference. [demo]
+
+#### BUILD-304: Only files whose content changed are written, and those created, updated and unchanged are counted
+
+For a file that is generated, its folder is made when it is not there, and a file with the same content is not written. The result says which files were created, updated and unchanged, with their numbers.
+
 ### 8.4 Lint/Validation
+
+#### LINT-400: Lint/Validation
 
 Provides lint functionality to verify model consistency
 
-#### FR-401: Common Lint Items
+- **LINT-400-01**: Can verify common lint items [test]
+- **LINT-400-02**: Can define and execute model-specific custom lint rules [test]
+
+#### LINT-401: Common Lint Items
 
 Verify common lint items that apply to all models
 
-- **FR-401-01**: Verify IDs are not duplicated within the same type [test]
-- **FR-401-02**: Verify IDs follow conventions [test]
-- **FR-401-03**: Verify referenced targets exist [test]
-- **FR-401-04**: Verify no circular references exist [test]
-- **FR-401-05**: Verify no TBDs remain at specified phase [test]
-- **FR-401-06**: Detect orphan elements (entities without relations, etc.) [test]
+- **LINT-401-01**: Verify IDs are not duplicated within the same type [test]
+- **LINT-401-02**: Verify IDs follow conventions [test]
+- **LINT-401-03**: Verify referenced targets exist [test]
+- **LINT-401-04**: Verify no circular references exist [test]
+- **LINT-401-05**: Verify no TBDs remain at specified phase [test]
+- **LINT-401-06**: Detect orphan elements (entities without relations, etc.) [test]
 
 | Check Item | Description |
 |------------|-------------|
@@ -503,13 +626,13 @@ Verify common lint items that apply to all models
 | Orphan Elements | Detect entities without relations, etc. |
 | Schema Validation | Specs written in TypeScript conform to the model's schema (YAML / JSON specs are validated when loaded); a violating spec is not passed to the model's lint rules |
 
-#### FR-402: Custom Lint Rules
+#### LINT-402: Custom Lint Rules
 
 Each model can define lintRules to verify model-specific constraints
 
-- **FR-402-01**: Can set lintRules in Model definition [test]
-- **FR-402-02**: Can set severity (error/warning/info) [test]
-- **FR-402-03**: Lint results include rule ID, message, and target ID [test]
+- **LINT-402-01**: Can set lintRules in Model definition [test]
+- **LINT-402-02**: Can set severity (error/warning/info) [test]
+- **LINT-402-03**: Lint results include rule ID, message, and target ID [test]
 
 **Custom lint rule definition example**
 
@@ -524,26 +647,50 @@ lintRules: LintRule<T>[] = [
 ];
 ```
 
+#### LINT-403: lint gives its results in the forms text, json and github
+
+`lint --format json` gives the numbers and all results in one JSON document, and does not cut a large result when it writes to a pipe. `--format github` makes each result one workflow command on one line, and escapes `%`, CR and LF in the message and the ID.
+
+- **LINT-403-01**: The tests "lint --format github writes one workflow command a finding" of test/cli/lint.test.ts and "writes the whole -f json report into a pipe when lint fails" of test/cli/config-load.test.ts pass. [test]
+
+#### LINT-404: It is reported when the registered models have no spec at all
+
+lint and check report on stderr when none of the registered models has a spec. It is no failure and does not count as a warning, and check goes on with the check of the sources.
+
+- **LINT-404-01**: The test "a project whose registered models have no spec" of test/cli/verification.test.ts passes. [test]
+
+#### LINT-405: A spec written in TypeScript is checked by the schema of its model
+
+When a spec written in TypeScript does not match the schema of its model, lint gives an error of the rule schema, and does not give that spec to lintRules of the model. The data that the rules see is what was written, and not the result of the transforms of the schema. A spec of YAML and JSON is checked when it is loaded.
+
 ### 8.5 Drift Check
+
+#### DRIFT-500: Drift Check
 
 Detect if artifacts (docs/, specs/) have been manually edited
 
-- **FR-500-01**: After build execution, detect differences between generated docs//specs/ and committed files [test]
-- **FR-500-02**: Fail CI when differences are found [test]
-- **FR-500-03**: Output message prompting to "regenerate and commit" [test]
-- **FR-500-04**: Manual editing of artifacts is prohibited (detected by drift) [review]
+- **DRIFT-500-01**: After build execution, detect differences between generated docs//specs/ and committed files [test]
+- **DRIFT-500-02**: Fail CI when differences are found [test]
+- **DRIFT-500-03**: Output message prompting to "regenerate and commit" [test]
+- **DRIFT-500-04**: Manual editing of artifacts is prohibited (detected by drift) [review]
 
 ### 8.6 External SSOT Consistency Check
 
-Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, IaC, etc.)
+#### CHECK-600: External SSOT Consistency Check
 
-#### FR-601: Three Categories of Consistency Check
+Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, and any format that a project adds a scanner for)
+
+- **CHECK-600-01**: Existence check (referenced items exist in external artifacts) [test]
+- **CHECK-600-02**: Type check (expected type/class/category matches) [test]
+- **CHECK-600-03**: Constraint check (non-functional/guardrails are satisfied) [test]
+
+#### CHECK-601: Three Categories of Consistency Check
 
 All external SSOT consistency checks are uniformly composed of existence, type, and constraint categories
 
-- **FR-601-01**: Existence: Referenced items exist in external artifacts [test]
-- **FR-601-02**: Type: Expected type/class/category matches [test]
-- **FR-601-03**: Constraints: Non-functional/guardrails are satisfied [test]
+- **CHECK-601-01**: Existence: Referenced items exist in external artifacts [test]
+- **CHECK-601-02**: Type: Expected type/class/category matches [test]
+- **CHECK-601-03**: Constraints: Non-functional/guardrails are satisfied [test]
 
 | Category | Content | Examples |
 |----------|---------|----------|
@@ -551,16 +698,18 @@ All external SSOT consistency checks are uniformly composed of existence, type, 
 | **Type** | Expected type/class/category matches | resourceType match, columnType match |
 | **Constraints** | Non-functional/guardrails are satisfied | Encryption required, PII classification |
 
-#### FR-602: Check Command
+#### CHECK-602: Check Command
 
 Provide CLI command to execute external SSOT consistency check
 
-- **FR-602-01**: speckeeper check runs external SSOT consistency check for all models [test]
-- **FR-602-02**: speckeeper check [type] scans only the configured sources of that type (openapi, ddl, annotation, or a custom source type) [test]
-- **FR-602-03**: Type argument corresponds to check categories, not model IDs [review]
-- **FR-602-04**: Only models with externalChecker are targeted [test]
+- **CHECK-602-01**: speckeeper check runs external SSOT consistency check for all models [test]
+- **CHECK-602-02**: speckeeper check [type] scans only the configured sources of that type (openapi, ddl, annotation, or a custom source type) [test]
+- **CHECK-602-03**: Type argument corresponds to check categories, not model IDs [review]
+- **CHECK-602-04**: Only models with externalChecker are targeted [test]
 
-Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them. An annotation names whole IDs: letters, digits, `_` and `-`, joined by `.` into one ID (`FR-1.2` is not `FR-1`); a period that ends a sentence is not part of the ID. A word with a `.` that is not a spec ID ends the list of the built-in annotation patterns.
+Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them.
+
+An annotation names whole IDs: letters, digits, `_` and `-`, joined by `.` into one ID (`FR-1.2` is not `FR-1`); a period that ends a sentence is not part of the ID. A word with a `.` that is not a spec ID ends the list of the built-in annotation patterns.
 
 **Check command examples**
 
@@ -574,14 +723,14 @@ speckeeper check ddl             # DDL sources only
 speckeeper check annotation      # Annotated code and tests only
 ```
 
-#### FR-603: External Checker
+#### CHECK-603: External Checker
 
 Each model can define externalChecker to implement consistency check with external SSOT
 
-- **FR-603-01**: Can set externalChecker in Model definition [test]
-- **FR-603-02**: externalChecker includes target file reading and check logic [test]
-- **FR-603-03**: Check results include success, errors, warnings [test]
-- **FR-603-04**: speckeeper check command auto-detects and runs models with externalChecker [test]
+- **CHECK-603-01**: Can set externalChecker in Model definition [test]
+- **CHECK-603-02**: externalChecker includes target file reading and check logic [test]
+- **CHECK-603-03**: Check results include success, errors, warnings [test]
+- **CHECK-603-04**: speckeeper check command auto-detects and runs models with externalChecker [test]
 
 **External Checker Structure**
 
@@ -626,15 +775,15 @@ protected externalChecker: ExternalChecker<TestRef> = {
 };
 ```
 
-#### FR-604: Coverage Verification
+#### CHECK-604: Coverage Verification
 
 Use Model class coverageChecker to verify cross-model coverage
 
-- **FR-604-01**: Execute coverage verification with speckeeper check --coverage [test]
-- **FR-604-02**: Define coverageChecker interface in Model class [test]
-- **FR-604-03**: Auto-detect and execute models with coverageChecker [test]
-- **FR-604-04**: Calculate and display coverage rate (%) [test]
-- **FR-604-05**: List uncovered items [test]
+- **CHECK-604-01**: Execute coverage verification with speckeeper check --coverage [test]
+- **CHECK-604-02**: Define coverageChecker interface in Model class [test]
+- **CHECK-604-03**: Auto-detect and execute models with coverageChecker [test]
+- **CHECK-604-04**: Calculate and display coverage rate (%) [test]
+- **CHECK-604-05**: List uncovered items [test]
 
 **coverageChecker Design**
 
@@ -670,170 +819,193 @@ Not covered:              0
 Coverage: 100%
 ```
 
-#### FR-605: Model-Integrated Check Architecture
+#### CHECK-605: Model-Integrated Check Architecture
 
 External SSOT and test verification logic is integrated into _models/ definitions, eliminating the separate _checkers/ directory
 
-- **FR-605-01**: Scaffold does not generate _checkers/ directory [test]
-- **FR-605-02**: Verification logic is included in _models/ model definitions [test]
-- **FR-605-03**: speckeeper check uses verification logic from _models/ model definitions only [test]
-- **FR-605-04**: speckeeper check does not reference _checkers/ directory [test]
-- **FR-605-05**: Checker template functions (src/scaffold/templates/checkers/) are removed; checker logic moves to core DSL (src/core/dsl/) [test]
+- **CHECK-605-01**: Scaffold does not generate _checkers/ directory [test]
+- **CHECK-605-02**: Verification logic is included in _models/ model definitions [test]
+- **CHECK-605-03**: speckeeper check uses verification logic from _models/ model definitions only [test]
+- **CHECK-605-04**: speckeeper check does not reference _checkers/ directory [test]
+- **CHECK-605-05**: Checker template functions (src/scaffold/templates/checkers/) are removed; checker logic moves to core DSL (src/core/dsl/) [test]
 
-Implement actual validation logic for externalOpenAPIChecker and externalSqlSchemaChecker, replacing stubs with real file parsing and verification
+#### CHECK-1000: External Checker Implementation
 
-#### FR-1001: OpenAPI YAML/JSON Parsing
+speckeeper check validates the specs against OpenAPI and DDL files through the global scan of the sources declared in speckeeper.config.ts (the openapi and ddl scanners) and the deepValidation of the models, which replaced the per-model checker factories
 
-externalOpenAPIChecker MUST parse YAML and JSON format OpenAPI files
+- **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1018) are satisfied [review]
 
-- **FR-1001-01**: YAML format OpenAPI files are parsed successfully [test]
-- **FR-1001-02**: JSON format OpenAPI files are parsed successfully [test]
+#### CHECK-1001: OpenAPI YAML/JSON Parsing
 
-#### FR-1002: OpenAPI Spec ID Verification
+The openapi scanner reads a source file whose name ends with .json as JSON and any other source file as YAML
 
-externalOpenAPIChecker MUST verify spec IDs via operationId, path segments, schema names, and x-spec-id extensions
+- **CHECK-1001-01**: YAML format OpenAPI files are parsed successfully [test]
+- **CHECK-1001-02**: JSON format OpenAPI files are parsed successfully [test]
 
-- **FR-1002-01**: Spec ID found via operationId [test]
-- **FR-1002-02**: Spec ID found via exact path segment match [test]
-- **FR-1002-03**: Spec ID found via schema name [test]
-- **FR-1002-04**: Spec ID found via x-spec-id extension [test]
+#### CHECK-1002: OpenAPI Spec ID Verification
 
-#### FR-1003: OpenAPI Missing Spec ID Warning
+The openapi scanner finds a spec ID by operationId, path segment, schema name and x-spec-id
 
-externalOpenAPIChecker MUST report a warning for each spec ID not found in the OpenAPI document
+- **CHECK-1002-01**: Spec ID found via operationId [test]
+- **CHECK-1002-02**: Spec ID found via exact path segment match [test]
+- **CHECK-1002-03**: Spec ID found via schema name [test]
+- **CHECK-1002-04**: Spec ID found via x-spec-id extension [test]
 
-- **FR-1003-01**: Warning reported when spec ID is not found [test]
+#### CHECK-1003: OpenAPI Missing Spec ID Warning
 
-#### FR-1004: OpenAPI Method Check
+check warns that a spec ID is not found in any configured source for each spec ID that no source holds and that transitive coverage does not cover; the warning alone does not fail the run
 
-externalOpenAPIChecker MAY optionally verify HTTP method exists for matched path (opt-in via config)
+- **CHECK-1003-01**: Warning reported when spec ID is not found [test]
 
-- **FR-1004-01**: Method check is opt-in via mapper config [test]
-- **FR-1004-02**: Warning reported for method mismatch [test]
+#### CHECK-1004: OpenAPI Method Check
+
+With the deepValidation of its model, an openapi match is checked for the HTTP method that the mapper names; a path that has other methods only is warned as a method mismatch
+
+- **CHECK-1004-01**: Method check is opt-in via mapper config [test]
+- **CHECK-1004-02**: Warning reported for method mismatch [test]
 
 A match on a schema name, a path segment or an `x-spec-id` outside an operation carries no operation. Deep validation then evaluates the operation the mapper names with `path` and `method`; if the path has other methods only, that is a method mismatch warning. When none of a spec's OpenAPI matches offers an operation to evaluate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` evaluates nothing.
 
-#### FR-1005: OpenAPI Parameter/Response Check
+#### CHECK-1005: OpenAPI Parameter/Response Check
 
-externalOpenAPIChecker MAY optionally verify parameter names, response property names and types (opt-in via config)
+With the deepValidation of its model, an openapi match is checked for the parameter names and the response property names and types that the mapper names; types are compared by containment
 
-- **FR-1005-01**: Parameter check is opt-in via mapper config [test]
-- **FR-1005-02**: Response property check is opt-in via mapper config [test]
-- **FR-1005-03**: Type containment is used for type comparison [test]
+- **CHECK-1005-01**: Parameter check is opt-in via mapper config [test]
+- **CHECK-1005-02**: Response property check is opt-in via mapper config [test]
+- **CHECK-1005-03**: Type containment is used for type comparison [test]
 
-#### FR-1006: OpenAPI Mismatch Warnings
+#### CHECK-1006: OpenAPI Mismatch Warnings
 
-externalOpenAPIChecker MUST report warnings for method/parameter/property/type mismatches
+The deep validation of an openapi match warns for a missing or other HTTP method, a missing parameter, a missing response property and a type that does not contain the type of the spec
 
-- **FR-1006-01**: Warning for missing/wrong HTTP method [test]
-- **FR-1006-02**: Warning for missing request parameter [test]
-- **FR-1006-03**: Warning for missing response property [test]
-- **FR-1006-04**: Warning for type mismatch [test]
+- **CHECK-1006-01**: Warning for missing/wrong HTTP method [test]
+- **CHECK-1006-02**: Warning for missing request parameter [test]
+- **CHECK-1006-03**: Warning for missing response property [test]
+- **CHECK-1006-04**: Warning for type mismatch [test]
 
-#### FR-1007: OpenAPI File Not Found Error
+#### CHECK-1007: OpenAPI File Not Found Error
 
-externalOpenAPIChecker MUST report an error when the OpenAPI file does not exist
+A pattern of the paths of a source that matches no file is an error of check (Source file not found)
 
-- **FR-1007-01**: Error reported with missing file path [test]
+- **CHECK-1007-01**: Error reported with missing file path [test]
 
-#### FR-1008: OpenAPI Parse Failure Error
+#### CHECK-1008: OpenAPI Parse Failure Error
 
-externalOpenAPIChecker MUST report an error when the OpenAPI file cannot be parsed
+An openapi source file that cannot be parsed or holds no document is an error of check (Failed to load)
 
-- **FR-1008-01**: Error reported for invalid YAML [test]
-- **FR-1008-02**: Error reported for empty file [test]
+- **CHECK-1008-01**: Error reported for invalid YAML [test]
+- **CHECK-1008-02**: Error reported for empty file [test]
 
-#### FR-1009: SQL DDL Parsing
+#### CHECK-1009: SQL DDL Parsing
 
-externalSqlSchemaChecker MUST parse SQL DDL files and extract table definitions
+The ddl scanner parses DDL with node-sql-parser and extracts the tables with their columns and column types
 
-- **FR-1009-01**: DDL parsed with node-sql-parser [test]
-- **FR-1009-02**: Table names, column names, and column types extracted [test]
+- **CHECK-1009-01**: DDL parsed with node-sql-parser [test]
+- **CHECK-1009-02**: Table names, column names, and column types extracted [test]
 
-#### FR-1010: SQL Table Existence Check
+#### CHECK-1010: SQL Table Existence Check
 
-externalSqlSchemaChecker MUST verify spec-referenced table names exist in parsed DDL
+The ddl scanner finds a spec ID (or its lookup key) as a table name, case-insensitive and with the schema prefix stripped
 
-- **FR-1010-01**: Warning when referenced table is missing [test]
+- **CHECK-1010-01**: Warning when referenced table is missing [test]
 
-#### FR-1011: SQL Column Existence Check
+#### CHECK-1011: SQL Column Existence Check
 
-externalSqlSchemaChecker MUST verify spec-referenced columns exist in DDL table
+With the deepValidation of its model, a ddl match is checked for the columns that the mapper names; a missing column is warned
 
-- **FR-1011-01**: Warning when referenced column is missing [test]
-- **FR-1011-02**: Column check skipped when table is missing [test]
+- **CHECK-1011-01**: Warning when referenced column is missing [test]
+- **CHECK-1011-02**: Column check skipped when table is missing [test]
 
-#### FR-1012: SQL Type Consistency Check
+#### CHECK-1012: SQL Type Consistency Check
 
-externalSqlSchemaChecker MAY optionally verify column type containment (opt-in via checkTypes)
+With the deepValidation of its model and checkTypes, a column type is checked by containment
 
-- **FR-1012-01**: Type check is opt-in via checkTypes config [test]
-- **FR-1012-02**: Wider DDL type accepted (SMALLINT→INT OK) [test]
-- **FR-1012-03**: Narrower DDL type produces warning (INT→SMALLINT NG) [test]
+- **CHECK-1012-01**: Type check is opt-in via checkTypes config [test]
+- **CHECK-1012-02**: Wider DDL type accepted (SMALLINT→INT OK) [test]
+- **CHECK-1012-03**: Narrower DDL type produces warning (INT→SMALLINT NG) [test]
 
 The type of the DDL must hold every value of the type the spec gives. Where both give a length, the DDL must not be shorter for the same type name, and `CHAR`, `VARCHAR` and `TEXT` compare the lengths across the type names too. `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec, an omitted scale being 0.
 
-#### FR-1013: SQL Checker Warnings
+#### CHECK-1013: SQL Checker Warnings
 
-externalSqlSchemaChecker MUST report warnings for missing table, column, and type mismatches
+A table that no ddl source holds is warned as a spec ID not found in any configured source; with the deepValidation of its model, a missing column and a column type that does not contain the type of the spec are warned
 
-- **FR-1013-01**: Warning for missing table [test]
-- **FR-1013-02**: Warning for missing column [test]
-- **FR-1013-03**: Warning for type mismatch [test]
+- **CHECK-1013-01**: Warning for missing table [test]
+- **CHECK-1013-02**: Warning for missing column [test]
+- **CHECK-1013-03**: Warning for type mismatch [test]
 
-#### FR-1014: SQL File Not Found Error
+#### CHECK-1014: SQL File Not Found Error
 
-externalSqlSchemaChecker MUST report an error when the DDL file does not exist
+A pattern of the paths of a ddl source that matches no file is an error of check (Source file not found), as for every source
 
-- **FR-1014-01**: Error reported with missing file path [test]
+- **CHECK-1014-01**: Error reported with missing file path [test]
 
-#### FR-1015: SQL Parse Failure Graceful Degradation
+#### CHECK-1015: SQL Parse Failure Graceful Degradation
 
-externalSqlSchemaChecker MUST handle DDL parse failures gracefully with regex fallback
+When node-sql-parser rejects a DDL file, the ddl scanner extracts the tables with a regular expression and warns that it fell back
 
-- **FR-1015-01**: Regex fallback used when parser fails [test]
-- **FR-1015-02**: Warning emitted for parse fallback [test]
+- **CHECK-1015-01**: Regex fallback used when parser fails [test]
+- **CHECK-1015-02**: Warning emitted for parse fallback [test]
 
-#### FR-1016: Checker Pattern Consistency
+#### CHECK-1016: Checker Pattern Consistency
 
-Both checkers follow the testChecker pattern: file existence check → content parsing → spec ID verification
+The global scan treats every source the same way: it lists the files of the paths, loads each file and lets the scanner of the source type find the spec IDs
 
-- **FR-1016-01**: OpenAPI checker follows file→parse→verify pattern [test]
-- **FR-1016-02**: SQL checker follows file→parse→verify pattern [test]
+- **CHECK-1016-01**: OpenAPI checker follows file→parse→verify pattern [test]
+- **CHECK-1016-02**: SQL checker follows file→parse→verify pattern [test]
 
-#### FR-1017: Source Path Fallback
+#### CHECK-1017: Source Path Fallback
 
-Both checkers use sourcePath from checker config, falling back to hardcoded defaults
+The source path of a spec is the path that the sourcePath of the externalChecker of its model returns. A model whose specs hold no path returns a fixed path of its own
 
-- **FR-1017-01**: Config sourcePath used when provided [test]
-- **FR-1017-02**: Default path used when no config [test]
+- **CHECK-1017-01**: When a spec holds a path, the sourcePath of its model returns that path [test]
+- **CHECK-1017-02**: When the specs of a model hold no path, the sourcePath of the model returns one fixed path for all of them [test]
 
-#### FR-1018: Minimal New Dependencies
+#### CHECK-1018: Minimal New Dependencies
 
-Only node-sql-parser added as new runtime dependency (>100K weekly downloads)
+node-sql-parser is the only external package added for the checkers, and it is included in the shipped files
 
-- **FR-1018-01**: Only node-sql-parser added as new dependency [review]
+- **CHECK-1018-01**: node-sql-parser is the only package added for the checkers. It is in devDependencies and not in dependencies [review]
 
-#### FR-1019: Checker Documentation Accuracy
+#### CHECK-606: A source annotation reads spec IDs from the annotations in comments
 
-README and scaffold-mermaid-spec.md accurately describe all three built-in checkers as fully implemented
+A source `annotation` reads the spec IDs after `@verifies`, `@implements` and `@traces`, in a comment of any form (`//`, `#`, `--`, `/* */` or `<!-- -->`), as a list separated by white space or commas, with the file and the line. An ID is read whole (`FR-1.2` is not `FR-1`), and a word with a `.` that is no spec ID ends the list. When the source has contentPatterns, they are used in place of the default forms, and the files of exclude are not read.
 
-- **FR-1019-01**: README checker table describes validation levels [review]
-- **FR-1019-02**: scaffold-mermaid-spec.md Section 7 describes validation levels [review]
+- **CHECK-606-01**: The tests of test/unit/annotation-checker.test.ts pass. [test]
+
+#### CHECK-607: check --coverage passes or fails by the coverage that follows the relations and by the threshold
+
+`check --coverage` takes a spec that is in a source as covered directly, and counts as covered too, step by step, a spec when all specs that point to it by the relations of coverage.transitiveRelations are covered. It compares this ratio, and those of coverageChecker of the models, without rounding, with coverage.threshold (80 by default), and fails when one is below it. It fails too when a type that is not in the config is named, and when targetModel of relationCoverage is neither a registered model nor a model of the specs. A registered model without a spec is 100%.
+
+- **CHECK-607-01**: The test "computeTransitiveCoverage" of test/core/dsl/checkers.test.ts passes. [test]
+- **CHECK-607-02**: The tests "check --coverage fails when it measures nothing or too little" of test/cli/check-sources.test.ts, and the tests of CHECK-604 of test/cli/verification.test.ts (the comparison without rounding, targetModel, and no source), pass. [test]
+
+#### CHECK-608: lookupKeys of a model changes the name that is looked for in each type of source
+
+For a type of source that lookupKeys of the model has, the sources are searched for that name and not for the ID of the spec, and what is found is given to the report and to the deep validation as a match of the ID of the spec. For a type without lookupKeys, the ID is searched for. When several specs have the same name, a match counts for all of them.
+
+- **CHECK-608-01**: The tests "runGlobalScan with lookupKeyMap" of test/core/dsl/checkers.test.ts and "specs that share a lookup key" of test/cli/verification.test.ts pass. [test]
 
 ### 8.7 Change Impact Analysis
 
+#### IMPACT-700: Change Impact Analysis
+
 Analyze and list impact scope when IDs change
 
-#### FR-701: Inter-model Relations
+- **IMPACT-700-01**: Analyze and list impact scope with speckeeper impact {ID} [test]
+- **IMPACT-700-02**: Define relations between models and track associations [test]
+- **IMPACT-700-03**: Reference depth (--depth) can be specified [test]
+- **IMPACT-700-04**: Display impacted specs, components, and documents [test]
+
+#### IMPACT-701: Inter-model Relations
 
 Define relations between models to enable impact scope tracking
 
-- **FR-701-01**: Can define relations via relations property in model definition [test]
-- **FR-701-02**: Provides standard relation types [review]
-- **FR-701-03**: Relations are used as input for impact analysis [test]
-- **FR-701-04**: Define source/target model level constraints per relation type [test]
-- **FR-701-05**: Level violations and circular references can be detected by lint [test]
+- **IMPACT-701-01**: Can define relations via relations property in model definition [test]
+- **IMPACT-701-02**: Provides standard relation types [review]
+- **IMPACT-701-03**: Relations are used as input for impact analysis [test]
+- **IMPACT-701-04**: Define source/target model level constraints per relation type [test]
+- **IMPACT-701-05**: Level violations and circular references can be detected by lint [test]
 
 **Model Level Definition**
 
@@ -933,23 +1105,53 @@ L0 (Business+Domain)      L1 (Requirements)    L2 (Design)          L3 (Detailed
 
 > [Relation implementation](../src/core/relation.ts)
 
+#### IMPACT-702: Verified-By / Verifies Relation Types
+
+Add verifiedBy relation type (spec→test code) and redefine verifies (test code→implementation code) for semantic accuracy
+
+- **IMPACT-702-01**: verifiedBy is added as RelationType with edge category "check" (spec→test code direction) [test]
+- **IMPACT-702-02**: verifies is redefined as "test code tests implementation code" (test→implementation direction) [test]
+- **IMPACT-702-03**: verifiedBy between speckeeper→speckeeper nodes produces a warning [test]
+- **IMPACT-702-04**: Same source node can have both implements and verifiedBy edges, each verified independently [test]
+- **IMPACT-702-05**: verifies (typically external→external) is recognized for traceability but not a checker generation target [test]
+
+#### IMPACT-703: Edge Type-Specific Relation Schema
+
+implements and verifiedBy relations have edge-type-specific schemas (ImplementsRelationSchema, VerifiedByRelationSchema) with additional properties beyond target ID
+
+- **IMPACT-703-01**: implements and verifiedBy have edge-type-specific schemas with additional properties (path, target type, etc.) [test]
+- **IMPACT-703-02**: Scaffold generates checker binding guidance comments when implements/verifiedBy edges are detected [test]
+- **IMPACT-703-03**: Edge-type-specific relation schemas are provided by core; no manual definition needed in model definitions [test]
+
+#### IMPACT-704: insights gives the relations of the specs in the JSON of ExternalInsight
+
+`speckeeper insights` and SpeckeeperInsightProvider of `speckeeper/insight-provider` give the relations of the specs in the form of ExternalInsight, as edges with their type, the direction in which an impact goes, and the file and the line that they are based on, and as the files of the IDs of the specs. With changedFiles or artifactIds, only the edges at these are given.
+
+- **IMPACT-704-01**: The tests of test/cli/insights.test.ts and test/external/insight-provider.test.ts pass. [test]
+
+#### IMPACT-705: impact gives the relations of the requirements of the SSOT, and the places of the code and the tests tied to them
+
+When the config has the field ssot, `speckeeper impact <ID>` follows the relations of the Instances of the SSOT too to list the impacted items, and gives the file and the line of the annotations that name the IDs of the target and the impacted items (the IDs of their acceptance criteria included), with whether each is an implementation or a test. With the settings of the roles such as ssot.fragments, it gives, from the fragments and the lines of the roles that check reads, the file and the first line of the code fragments (the files of files and generated included) and of the tests tied to the ID, and a test that names an acceptance criterion is given as a test of the item that holds it. It can only start from an ID. To ask for the IDs of the requirements from a file and a place in the code (FR-018-02) is not part of this design item.
+
+- **IMPACT-705-01**: The tests "impact lists the requirements that depend on the target and where annotations name them" and "impact keeps the relations of an Instance whose ID a spec of a model also has" of test/cli/check-ssot.test.ts, and "FR-018-01 lists the code and the tests of a requirement and of its design items, with ssot.fragments only" and "lists each place once when sources read the same annotations" of test/cli/impact.test.ts, pass. [test]
+
 ### 8.8 Artifact Export
+
+#### EXPORT-800: Artifact Export (optional)
 
 Output aggregated JSON for machine processing
 
-- **FR-800-01**: Can output aggregated JSON for machine processing (specs/index.json) [test]
-- **FR-800-02**: Can be used for future tool integration (dashboards, requirement lists, progress visualization) [review]
+- **EXPORT-800-01**: Can output aggregated JSON for machine processing (specs/index.json) [test]
+- **EXPORT-800-02**: Can be used for future tool integration (dashboards, requirement lists, progress visualization) [review]
 
 <!--@embedoc:end-->
-
----
 
 ## 9. Non-Functional Requirements
 
 <!--@embedoc:ssot_output file="ssot/generated/requirement-nfr-chapter.md"-->
 ### 9.1 Execution Time
 
-**NFR-001: Command Execution Time**
+**PERFORMANCE-001: Command Execution Time**
 
 lint/build/drift within 1 minute for typical requirement scale (~500 items), check within 2 minutes (depends on file count)
 
@@ -959,14 +1161,14 @@ lint/build/drift within 1 minute for typical requirement scale (~500 items), che
 
 ### 9.2 Portability
 
-**NFR-002: Node.js Compatibility**
+**PORTABILITY-002: Node.js Compatibility**
 
 Works on Node.js (LTS)
 
 - Verified on Node.js 22 LTS
 - Verified on Node.js 24 LTS
 
-**NFR-003: Multi-OS Support**
+**PORTABILITY-003: Multi-OS Support**
 
 Avoid OS dependencies and work on Linux/macOS
 
@@ -974,9 +1176,13 @@ Avoid OS dependencies and work on Linux/macOS
 - Verified on macOS
 - Eliminate OS-dependent code such as path separators
 
+**PORTABILITY-004: The patterns of paths are expanded into files by one set of rules**
+
+A pattern of paths of the config, of a spec or of a caller (`*`, `?`, `[…]`, `**` and `{a,b}`) is expanded into files and folders by one set of rules, and the paths are returned in order with `/` as the separator. A name that begins with `.` matches only when the pattern begins with `.` in that name. Upper and lower case are the same on macOS and Windows. An extended glob (such as `@(…)`), `{1..3}` and an escape by `\` are errors, and are not compared as they are.
+
 ### 9.3 Modifiability (Extensibility)
 
-**NFR-004: User-defined Models**
+**EXTENSIBILITY-004: User-defined Models**
 
 Users can define custom models by inheriting from Model base class
 
@@ -984,7 +1190,7 @@ Users can define custom models by inheriting from Model base class
 - Can define model-specific schema, lint rules, and renderers
 - Models registered in speckeeper.config.ts become targets of lint/build/check
 
-**NFR-005: Input Format Diversity**
+**EXTENSIBILITY-005: Input Format Diversity**
 
 Allow YAML/JSON input to lower participation barriers for non-developers
 
@@ -992,7 +1198,7 @@ Allow YAML/JSON input to lower participation barriers for non-developers
 - Support YAML format input
 - Support JSON format input
 
-**NFR-006: Rule Extensibility**
+**EXTENSIBILITY-006: Rule Extensibility**
 
 Allow adding lint and check rules via plugin mechanism
 
@@ -1002,7 +1208,7 @@ Allow adding lint and check rules via plugin mechanism
 
 ### 9.4 Transparency
 
-**NFR-007: Error Message Clarity**
+**TRANSPARENCY-007: Error Message Clarity**
 
 Output errors showing requirement ID, file, and field name, providing messages that clearly show "why it failed"
 
@@ -1013,43 +1219,63 @@ Output errors showing requirement ID, file, and field name, providing messages t
 
 ### 9.5 Compatibility
 
-**NFR-008: TypeScript Compatibility**
+**COMPATIBILITY-008: TypeScript Compatibility**
 
 Type checking passes on TypeScript 5.0+
 
 - Compiles successfully on TypeScript 5.0
 - No type errors in strict mode
 
-**NFR-009: ESM Support**
+**COMPATIBILITY-009: ESM Support**
 
 Provided in ES Modules format
 
 - Can be imported via import statement
 - Tree-shaking works
 
+**COMPATIBILITY-010: Published names stay until the changelog announces a change**
+
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until the changelog announces a change. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
+
+- All names of the values and the types that the entries of the published version 0.21.1 export are exported from the same entries.
+- The functions that judge the levels of relations, their cycles and the references of the registry, and the table of the constraints of each relation type, return the same values as in the published version 0.21.1.
+
 ### 9.6 Deployability
 
-**NFR-010: npm Distribution**
+**DEPLOYABILITY-010: npm Distribution**
 
 Can be distributed as npm package
 
 - Can publish package via npm publish
 - Can install via npm install speckeeper
 
-<!--@embedoc:end-->
+**DEPLOYABILITY-011: The bundle of the bin runs in a folder without the optional dependencies too**
 
----
+The shipped bin of `speckeeper` (dist/speckeeper.bundle.mjs) starts in a folder without the optional dependency (@aaac/runtime) too, and what calls no LLM (--version and --show-prompt) runs.
+
+- The tests "starts without @aaac/runtime installed" and "constructs LLM prompt from isolated directory (--show-prompt)" of test/bundle/isolation.test.ts pass.
+
+**DEPLOYABILITY-012: The version number comes only from version of package.json**
+
+--version, the version of the dependency in the package.json that init writes, and sourceVersion of insights use the value of version of package.json that the build embeds, and give the same version wherever they are placed.
+
+**DEPLOYABILITY-013: An update of dependencies for a vulnerability is checked to bring in no new vulnerability**
+
+The workflow that updates the dependencies compares the vulnerabilities of all lockfiles of the repository before and after the update, by the pairs of the ID of an advisory and a lockfile, fails when the update added one, and lists those that remain.
+
+<!--@embedoc:end-->
 
 ## 10. Security Requirements
 
+<!--@embedoc:ssot_text id="SPEC-109"-->
 - Secrets embedded in repository are prohibited
 - External links such as Runbook URLs are allowed, but must not include authentication information
 - Care must be taken to prevent sensitive information from appearing in CI logs (configure to avoid exposing template contents)
-
----
+<!--@embedoc:end-->
 
 ## 11. Acceptance Criteria
 
+<!--@embedoc:ssot_text id="SPEC-110"-->
 Refer to `acceptanceCriteria` defined in each requirement (FR-*, NFR-*, CR-*).
 
 Verification of acceptance criteria is automated with `speckeeper check --coverage`,
@@ -1063,3 +1289,4 @@ npx speckeeper check --coverage
 ---
 
 End of Document
+<!--@embedoc:end-->

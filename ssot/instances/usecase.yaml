@@ -10,10 +10,6 @@ preconditions:
 postconditions:
   - Requirements list Markdown has been generated
   - Lint has verified requirement consistency, required fields, and reference integrity
-relatedRequirements:
-  - FR-100
-  - FR-101
-  - FR-104
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -47,17 +43,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-100
-  - FR-104
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-100
-    description: Related to common requirements
-  - type: traces
-    target: FR-104
-    description: Related to model definition requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -74,12 +62,8 @@ preconditions:
   - speckeeper is installed
   - REQ phase is complete
 postconditions:
-  - C4 diagram has been generated
+  - The documents of the exporters of the models have been generated
   - Lint has verified architecture consistency
-relatedRequirements:
-  - FR-104
-  - FR-300
-  - FR-500
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -98,13 +82,13 @@ mainFlow:
     description: Run speckeeper build
   - stepNumber: 6
     type: system_response
-    description: Mermaid C4 diagram is generated in docs/architecture/
+    description: The documents of the exporters of the models are generated in docs/
   - stepNumber: 7
     type: user_action
     description: Run speckeeper lint
   - stepNumber: 8
     type: system_response
-    description: Layer violations, boundary crossings, etc. are verified
+    description: References, the levels of the relations, etc. are verified
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -113,21 +97,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-104
-  - FR-300
-  - FR-500
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-104
-    description: Related to model definition requirement
-  - type: traces
-    target: FR-300
-    description: Related to build command requirement
-  - type: traces
-    target: FR-500
-    description: Related to lint requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -144,11 +116,8 @@ preconditions:
   - speckeeper is installed
   - HLD phase is complete
 postconditions:
-  - ER diagram has been generated
+  - The documents of the exporters of the models have been generated
   - Common vocabulary JSON has been generated
-relatedRequirements:
-  - FR-104
-  - FR-302
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -164,10 +133,10 @@ mainFlow:
     description: Run speckeeper build
   - stepNumber: 5
     type: system_response
-    description: Mermaid ER diagram is generated in docs/data-model/
+    description: The documents of the exporters of the models are generated in docs/
   - stepNumber: 6
     type: system_response
-    description: Common vocabulary JSON is generated in specs/schemas/
+    description: The JSON of the exporters of the models is generated in specs/
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -197,9 +166,6 @@ preconditions:
   - Corresponding external SSOT files exist
 postconditions:
   - Consistency errors are reported if any
-relatedRequirements:
-  - FR-200
-  - FR-600
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -221,17 +187,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-600
-  - FR-200
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-600
-    description: Related to check command requirement
-  - type: traces
-    target: FR-200
-    description: Related to external SSOT reference requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -251,11 +209,6 @@ preconditions:
   - Model files exist under design/
 postconditions:
   - Validation results are reported
-relatedRequirements:
-  - FR-400
-  - FR-401
-  - FR-500
-  - FR-701
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -268,7 +221,7 @@ mainFlow:
     description: Verify reference integrity
   - stepNumber: 4
     type: system_response
-    description: Verify layer dependency direction
+    description: Verify the levels of the relations
   - stepNumber: 5
     type: system_response
     description: Display verification results to stdout
@@ -280,17 +233,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-500
-  - FR-701
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-500
-    description: Related to lint command requirement
-  - type: traces
-    target: FR-701
-    description: Related to inter-model relation requirement
+relationNotes: []
 relatedScreens: []
 relatedProcessFlows: []
 alternativeFlows: []
@@ -307,8 +252,6 @@ preconditions:
   - Generated artifacts exist under docs/ or specs/
 postconditions:
   - Exit with code 1 if drift exists
-relatedRequirements:
-  - FR-500
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -330,13 +273,9 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-500
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-500
-    description: Related to drift check requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
@@ -354,8 +293,6 @@ preconditions:
   - Implementation code and contract definition exist
 postconditions:
   - Contract violations are reported if any
-relatedRequirements:
-  - FR-600
 mainFlow:
   - stepNumber: 1
     type: user_action
@@ -374,15 +311,88 @@ verifiedByTargets: []
 dependsOnTargets: []
 usesTargets: []
 includesTargets: []
-tracesTargets:
-  - FR-600
+tracesTargets: []
 relatedToTargets: []
-relationNotes:
-  - type: traces
-    target: FR-600
-    description: Related to check command requirement
+relationNotes: []
 secondaryActors: []
 relatedScreens: []
 relatedProcessFlows: []
 alternativeFlows: []
 exceptions: []
+---
+# Confirmed by the owner (the owner's instruction, 2026-12-26 14:52 JST). Written after reading the instructions that are the basis of the requirements (2026-12-26 00:12, 00:18, 00:25 and 00:28)
+id: UC-013
+level: L0
+name: Find mismatches caused by a change, and what is still not implemented or not verified, before release
+description: After changing a requirement, code or a test, a developer uses this to learn which places need to be reviewed along with the change, which requirements are not implemented yet, which requirements are not verified yet, and which code has no known reason, and to fix them before release. A reviewer learns how far the effect of a change reaches by tracing the same relations.
+actor: UC-ACTOR-003
+secondaryActors:
+  - UC-ACTOR-005
+  - UC-ACTOR-SYS-001
+preconditions:
+  - The requirements are written in the SSOT, and the code and the tests refer to the IDs of the requirements
+postconditions:
+  - If a change that has not been reviewed, or a requirement without code or without a test, remains, the check has failed
+mainFlow:
+  - stepNumber: 1
+    type: user_action
+    description: A developer changes a requirement, code or a test
+  - stepNumber: 2
+    type: user_action
+    description: A developer or CI runs the check
+  - stepNumber: 3
+    type: system_response
+    description: Shows, with their positions and IDs, the places that do not match, the places that need a review, the requirements without code or without a test, and the code that is linked to no requirement
+  - stepNumber: 4
+    type: user_action
+    description: The developer fixes or reviews the places shown, and runs the check again
+---
+# Confirmed by the owner (the owner's instruction, 2026-12-26 14:52 JST). Written after reading the instructions that are the basis of the requirements (2026-12-26 00:12, 00:18 and 00:25)
+id: UC-014
+level: L0
+name: Show a third party later that someone other than the author verified the work
+description: A person responsible for quality uses this to show later, from the records alone, which content was verified, and by whom other than its author. Also when agents are used for the work, a change that skipped the verifying role, or a change that was rewritten after it was verified, is not released as it is.
+actor: UC-ACTOR-005
+secondaryActors:
+  - UC-ACTOR-003
+  - UC-ACTOR-SYS-001
+preconditions:
+  - The role that makes and the role that verifies are assigned to different parties
+postconditions:
+  - Records of what was verified and of who verified it remain in the repository
+mainFlow:
+  - stepNumber: 1
+    type: user_action
+    description: A party other than the author verifies the content of the change and records the result
+  - stepNumber: 2
+    type: user_action
+    description: A person responsible for quality or CI runs the check
+  - stepNumber: 3
+    type: system_response
+    description: Shows the content without a record of verification, the content that changed after it was recorded, and the content that its author verified (this version does not have this check)
+  - stepNumber: 4
+    type: user_action
+    description: The person responsible for quality uses the remaining records to explain that the content was verified
+---
+# Confirmed by the owner (the owner's instruction, 2026-12-26 14:52 JST). Written after reading the instructions that are the basis of the requirements (2026-12-25 23:54 and 2026-12-26 00:32)
+id: UC-015
+level: L0
+name: Give the readers of the documents the same content as the current specifications
+description: A person who maintains the documents uses this to bring the README and other human-readable documents in line with the current specifications by fixing a specification in one place only. An old explanation that someone forgot to rewrite does not lead the users who read the documents to misuse the product.
+actor: UC-ACTOR-001
+secondaryActors:
+  - UC-ACTOR-003
+preconditions:
+  - The body of the documents is written in a form that embeds the items of the SSOT by their IDs
+postconditions:
+  - The body of the documents agrees with the current text of the SSOT
+mainFlow:
+  - stepNumber: 1
+    type: user_action
+    description: A person who maintains the documents fixes the text of an item of the SSOT
+  - stepNumber: 2
+    type: user_action
+    description: A person who maintains the documents generates the documents again
+  - stepNumber: 3
+    type: system_response
+    description: All the documents that embed the item have the fixed text

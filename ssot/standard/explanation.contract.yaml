@@ -1,0 +1,66 @@
+id: speckeeper.explanation
+version: 1.0.0
+typeName: Explanation
+extends: speckeeper.trace-item@1.0.0
+authority: |
+  An explanation (a text that is embedded in the documents). text holds the body, and describesTargets links it to at least one requirement, design item, decision, external item, use case or term.
+  The six kinds that it can reference have no common ancestor, so the same describesTargets is read by a relation for each Contract that it can reference, and describesKnownTargets decides whether every ID was resolved by one of them.
+  An Instance that violates its own Contract is not among the resolved references, so its ID is also listed in the violation of describesKnownTargets (it disappears when the violation of the referenced Instance is fixed).
+schema:
+  required: [text, describesTargets]
+  properties:
+    text: { type: string }
+    describesTargets: { type: array, minItems: 1, uniqueItems: true, items: { type: string } }
+relations:
+  describesRequirements:
+    target: speckeeper.requirement
+    via: /describesTargets
+    cardinality: many
+    severity: none
+  describesDesignItems:
+    target: speckeeper.design-item
+    via: /describesTargets
+    cardinality: many
+    severity: none
+  describesDecisions:
+    target: speckeeper.decision
+    via: /describesTargets
+    cardinality: many
+    severity: none
+  describesExternals:
+    target: speckeeper.external
+    via: /describesTargets
+    cardinality: many
+    severity: none
+  describesUseCases:
+    target: speckeeper.usecase
+    via: /describesTargets
+    cardinality: many
+    severity: none
+  describesTerms:
+    target: speckeeper.term
+    via: /describesTargets
+    cardinality: many
+    severity: none
+behaviors:
+  hasBody:
+    kind: invariant
+    description: text is not only white space.
+    modifiers: [override]
+    source: |
+      @behavior static hasBody(self: Self): Verdict {
+        return /\S/u.test(self.text)
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "text must not be empty" };
+      }
+  describesKnownTargets:
+    kind: invariant
+    description: Every ID of describesTargets names an Instance of a requirement, design item, decision, external item, use case or term that conforms to its own Contract.
+    source: |
+      @behavior static describesKnownTargets(self: Self, describesRequirements: Requirement[], describesDesignItems: DesignItem[], describesDecisions: Decision[], describesExternals: External[], describesUseCases: UseCase[], describesTerms: Term[]): Verdict {
+        const known: string[] = [...describesRequirements.map((t) => t.id), ...describesDesignItems.map((t) => t.id), ...describesDecisions.map((t) => t.id), ...describesExternals.map((t) => t.id), ...describesUseCases.map((t) => t.id), ...describesTerms.map((t) => t.id)];
+        const unknown: string[] = self.describesTargets.filter((id) => !known.includes(id));
+        return unknown.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "describesTargets names an ID that is no valid requirement, design item, decision, external item, use case or term (absent, of another type, or violating its own Contract): " + unknown.join(",") };
+      }

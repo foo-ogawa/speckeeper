@@ -14,7 +14,6 @@ export {
   traverseReferenceGraph,
   // Re-exported from relation.ts
   RELATION_TYPES,
-  RELATION_CONSTRAINTS,
   RelationSchema,
   RelationsFieldSchema,
 } from './core/model.js';
@@ -22,7 +21,6 @@ export {
 export type {
   ModelLevel,
   Relation,
-  RelationValidationError,
   LintRule,
   LintResult,
   Exporter,
@@ -48,13 +46,25 @@ export type {
   DDLValidationMapping,
 } from './core/model.js';
 
+// The types of meta-model.ts whose names LintRule and CheckResult above take; the functions of the model registry use them
+export type { LintRule as MetaModelLintRule, CheckResult as MetaModelCheckResult } from './types/meta-model.js';
+
+// The field ssot of the speckeeper config
+export type { SsotSettings } from './core/ssot-specs.js';
+
 // Relation utilities
 export {
-  validateRelationLevel,
-  detectCycles,
   inferModelIdFromSpecId,
   getLevelIndex,
 } from './core/relation.js';
+
+// The checks of relations as functions
+export {
+  RELATION_CONSTRAINTS,
+  validateRelationLevel,
+  detectCycles,
+} from './core/relation-checks.js';
+export type { RelationValidationError } from './core/relation-checks.js';
 
 export * from './core/model-registry.js';
 export * from './core/config-api.js';

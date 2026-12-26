@@ -1,5 +1,5 @@
 /**
- * FR-605, FR-1017: `check external-ssot` runs the verification logic declared in the model definitions
+ * CHECK-605, CHECK-1017: `check external-ssot` runs the verification logic declared in the model definitions
  * of the example project (test/fixtures/project).
  *
  * Everything the assertions compare against is derived from the example design data and
@@ -57,7 +57,8 @@ function issuesFromDeclaredChecker(model: AnyModel): string[] {
   return issues;
 }
 
-describe('FR-605: verification logic lives in the _models/ definitions', () => {
+// @verifies CHECK-605-02, CHECK-605-03, CHECK-604-05
+describe('CHECK-605: verification logic lives in the _models/ definitions', () => {
   beforeEach(() => {
     // The declared checkers resolve their sources against the working directory.
     vi.spyOn(process, 'cwd').mockReturnValue(repoRoot);
@@ -68,7 +69,7 @@ describe('FR-605: verification logic lives in the _models/ definitions', () => {
     process.exitCode = undefined;
   });
 
-  it('FR-605-02 the registered models declare the verification logic themselves', () => {
+  it('CHECK-605-02 the registered models declare the verification logic themselves', () => {
     const declaring = modelsDeclaringVerification();
 
     expect(declaring.length).toBeGreaterThan(0);
@@ -83,7 +84,7 @@ describe('FR-605: verification logic lives in the _models/ definitions', () => {
     }
   });
 
-  it('FR-605-02 the logic declared on the TestRef model decides the outcome', () => {
+  it('CHECK-605-02 the logic declared on the TestRef model decides the outcome', () => {
     const model = TestRefModel.instance;
     const [first] = specsOf('test-ref') as TestRef[];
 
@@ -94,7 +95,7 @@ describe('FR-605: verification logic lives in the _models/ definitions', () => {
     expect(result.errors.map((e) => e.field)).toContain('source.path');
   });
 
-  it('FR-605-02 the logic declared on the CLICommand model decides the outcome', () => {
+  it('CHECK-605-02 the logic declared on the CLICommand model decides the outcome', () => {
     const model = CLICommandModel.instance;
     const [first] = specsOf('cli-command') as CLICommand[];
 
@@ -115,7 +116,7 @@ describe('FR-605: verification logic lives in the _models/ definitions', () => {
     expect(result!.coveragePercent).toBe(50);
   });
 
-  it('FR-605-03 check reports exactly what the declared checkers report', async () => {
+  it('CHECK-605-03 check reports exactly what the declared checkers report', async () => {
     const expected = modelsDeclaringVerification().flatMap(issuesFromDeclaredChecker).sort();
     expect(expected.length).toBeGreaterThan(0);
 
@@ -138,7 +139,8 @@ describe('FR-605: verification logic lives in the _models/ definitions', () => {
   });
 });
 
-describe('FR-1017: source path comes from the checker config, else a hardcoded default', () => {
+// @verifies CHECK-1017-01, CHECK-1017-02
+describe('CHECK-1017: source path comes from the checker config, else a hardcoded default', () => {
   beforeEach(() => {
     vi.spyOn(process, 'cwd').mockReturnValue(repoRoot);
   });
@@ -148,7 +150,7 @@ describe('FR-1017: source path comes from the checker config, else a hardcoded d
     process.exitCode = undefined;
   });
 
-  it('FR-1017-01 uses the path each spec configures', () => {
+  it('CHECK-1017-01 uses the path each spec configures', () => {
     const model = TestRefModel.instance;
     const specs = specsOf('test-ref') as TestRef[];
     expect(specs.length).toBeGreaterThan(0);
@@ -162,7 +164,7 @@ describe('FR-1017: source path comes from the checker config, else a hardcoded d
     expect(resolved.size).toBeGreaterThan(1);
   });
 
-  it('FR-1017-02 falls back to a hardcoded default when the spec configures no path', () => {
+  it('CHECK-1017-02 falls back to a hardcoded default when the spec configures no path', () => {
     const model = CLICommandModel.instance;
     const specs = specsOf('cli-command') as CLICommand[];
     expect(specs.length).toBeGreaterThan(0);

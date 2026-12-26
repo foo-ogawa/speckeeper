@@ -10,11 +10,13 @@
  */
 
 /** Converts a file-system path to the forward-slash form the specs are written in. */
+// @implements PORTABILITY-003
 export function toPosixPath(filePath: string): string {
   return filePath.replace(/\\/g, '/');
 }
 
 /** Converts every path in a file-system result set. */
+// @implements PORTABILITY-003
 export function toPosixPaths(filePaths: string[]): string[] {
   return filePaths.map(toPosixPath);
 }

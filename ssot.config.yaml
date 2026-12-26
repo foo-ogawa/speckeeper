@@ -2,6 +2,7 @@
 behaviors: ssot/behaviors
 contracts:
   - ssot/contracts
+  - ssot/standard
 instances:
   - files: [ssot/instances/functional-requirement.yaml]
     contract: speckeeper.functional-requirement@1.0.0
@@ -9,6 +10,10 @@ instances:
     contract: speckeeper.nonfunctional-requirement@1.0.0
   - files: [ssot/instances/constraint.yaml]
     contract: speckeeper.constraint@1.0.0
+  - files: [ssot/instances/design-item.yaml]
+    contract: speckeeper.design-item@1.0.0
+  - files: [ssot/instances/explanation.yaml]
+    contract: speckeeper.explanation@1.0.0
   - files: [ssot/instances/usecase.yaml]
     contract: speckeeper.usecase@1.0.0
   - files: [ssot/instances/actor.yaml]
@@ -35,18 +40,25 @@ instances:
     contract: speckeeper.directory-entry@1.0.0
   - files: [ssot/instances/cli-command.yaml]
     contract: speckeeper.cli-command@1.0.0
+  # The commands cli-contract.yaml declares, which the specifications of the commands are compared with.
+  - files: [cli-contract.yaml]
+    contract: speckeeper.declared-command@1.0.0
+    select: /command_sets/*/commands/*
+    id: "{2}"
+    members: { name: "{2}" }
   - files: [ssot/instances/test-ref.yaml]
     contract: speckeeper.test-ref@1.0.0
+  # The reports of the test runs, which a test reference names by its path from the root (source.resultPath). A binding has to
+  # select at least one file, so ssot/models/test-report-none.json (an empty report that no test reference names) is bound with them.
+  - files: ["test-results/**/*.json", ssot/models/test-report-none.json]
+    contract: speckeeper.test-report@1.0.0
+    id: "{file}"
   - files: [ssot/models/design.yaml]
     contract: speckeeper.design@1.0.0
   - files: [ssot/models/model-summary.yaml]
     contract: speckeeper.model-summary@1.0.0
   - files: [ssot/models/model-catalog.yaml]
     contract: speckeeper.model-catalog@1.0.0
-leaves:
-  Speckeeper: ./ssot/leaves/speckeeper.ts
-  SpeckeeperDocs: ./ssot/leaves/speckeeper-docs.ts
-  SpeckeeperExport: ./ssot/leaves/speckeeper-export.ts
 generate:
   - renderer: ssot/renderers/usecase-phase-workflow.yaml
     input:
@@ -113,11 +125,11 @@ generate:
       contract: speckeeper.design@1.0.0
       operation: docCliCommands
     output: docs/design/cli-commands.md
-  - renderer: ssot/renderers/export-constraints.yaml
+  - renderer: ssot/renderers/export-design-items.yaml
     input:
       contract: speckeeper.design@1.0.0
-      operation: docConstraints
-    output: docs/design/constraints.md
+      operation: docDesignItems
+    output: docs/design/design-items.md
   - renderer: ssot/renderers/export-containers.yaml
     input:
       contract: speckeeper.design@1.0.0
@@ -133,21 +145,11 @@ generate:
       contract: speckeeper.design@1.0.0
       operation: docExternalSystems
     output: docs/design/external-systems.md
-  - renderer: ssot/renderers/export-functional-requirements.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: docFunctionalRequirements
-    output: docs/design/functional-requirements.md
   - renderer: ssot/renderers/export-glossary.yaml
     input:
       contract: speckeeper.design@1.0.0
       operation: docGlossary
     output: docs/design/glossary.md
-  - renderer: ssot/renderers/export-nonfunctional-requirements.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: docNonfunctionalRequirements
-    output: docs/design/nonfunctional-requirements.md
   - renderer: ssot/renderers/export-test-refs.yaml
     input:
       contract: speckeeper.design@1.0.0
@@ -163,53 +165,3 @@ generate:
       contract: speckeeper.design@1.0.0
       operation: docDirectoryEntries
     output: docs/directory-entries.md
-  - renderer: ssot/renderers/export-spec-index.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: specIndex
-    output: specs/index.json
-  - renderer: ssot/renderers/export-entity-schema-E-001.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-001.json
-  - renderer: ssot/renderers/export-entity-schema-E-010.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-010.json
-  - renderer: ssot/renderers/export-entity-schema-E-011.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-011.json
-  - renderer: ssot/renderers/export-entity-schema-E-012.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-012.json
-  - renderer: ssot/renderers/export-entity-schema-E-020.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-020.json
-  - renderer: ssot/renderers/export-entity-schema-E-030.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-030.json
-  - renderer: ssot/renderers/export-entity-schema-E-040.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-040.json
-  - renderer: ssot/renderers/export-entity-schema-E-041.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-041.json
-  - renderer: ssot/renderers/export-entity-schema-E-050.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: entitySchemas
-    output: specs/schemas/entities/E-050.json

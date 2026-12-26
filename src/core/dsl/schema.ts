@@ -7,6 +7,8 @@
 import { z } from 'zod';
 import { RelationSchema } from '../relation.js';
 
+/** The fields that every spec has (`id`, `name`, `description`, `relations`), for a model to extend with its own fields. */
+// @implements COMMON-107
 export const baseSpecSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
@@ -14,4 +16,5 @@ export const baseSpecSchema = z.object({
   relations: z.array(RelationSchema).optional(),
 });
 
+// @implements COMMON-107
 export type BaseSpec = z.infer<typeof baseSpecSchema>;

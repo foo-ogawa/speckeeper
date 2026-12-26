@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: speckeeper CLI
-  version: 0.21.1
+  version: 0.22.0
   description: >-
     TypeScript-first specification validation framework — validate design
     consistency, external SSOT integrity, and traceability with type-safe
@@ -153,7 +153,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: output
@@ -185,7 +184,7 @@ command_sets:
 
       # ── lint ──────────────────────────────────────────
       lint:
-        summary: Check design integrity (ID duplicates, references, layer violations, etc.).
+        summary: Check design integrity (ID duplicates, references, levels of relations, etc.).
         description: >-
           Validates design models for structural integrity. Checks include
           ID uniqueness, ID naming conventions, reference integrity, circular
@@ -209,7 +208,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: phase
@@ -270,7 +268,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: update
@@ -347,7 +344,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: strict
@@ -469,7 +465,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: depth
@@ -547,7 +542,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
         exits:
@@ -593,7 +587,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: output
@@ -729,7 +722,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: adapter
@@ -855,7 +847,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: adapter
@@ -1114,7 +1105,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: adapter
@@ -1249,12 +1239,11 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: check
             description: Judge only these checks (repeatable).
-            value_name: id
+            value_name: id...
             repeatable: true
             schema:
               type: array
@@ -1263,7 +1252,7 @@ command_sets:
 
           - name: target
             description: Judge only these targets (repeatable).
-            value_name: id
+            value_name: id...
             repeatable: true
             schema:
               type: array
@@ -1422,7 +1411,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
         exits:
@@ -1457,7 +1445,6 @@ command_sets:
               type: string
             file:
               mode: read
-              exists: true
               encoding: utf-8
 
           - name: reason
@@ -1469,7 +1456,7 @@ command_sets:
 
           - name: check
             description: Rebaseline only these checks (repeatable).
-            value_name: id
+            value_name: id...
             repeatable: true
             schema:
               type: array
@@ -1478,7 +1465,7 @@ command_sets:
 
           - name: target
             description: Rebaseline only these targets (repeatable).
-            value_name: id
+            value_name: id...
             repeatable: true
             schema:
               type: array
@@ -1631,7 +1618,7 @@ command_sets:
           - name: contract
             aliases: [c]
             description: Restrict validation to the Instances of this Contract and its descendants (<id> or <id>@<version>).
-            value_name: ref
+            value_name: ref...
             repeatable: true
             schema:
               type: string
@@ -1728,7 +1715,7 @@ command_sets:
 
           - name: renderer
             description: Run only this Renderer Contract (id).
-            value_name: id
+            value_name: id...
             repeatable: true
             schema:
               type: string
@@ -1799,7 +1786,7 @@ command_sets:
 
           - name: relation
             description: Follow only Relations with this name.
-            value_name: name
+            value_name: name...
             repeatable: true
             schema:
               type: string

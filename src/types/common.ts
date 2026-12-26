@@ -10,7 +10,9 @@ import { z } from 'zod';
  * The declaration order is the phase order: an earlier option is an earlier
  * phase. `REQ`, `HLD`, `LLD` and `OPS` are the phases a phase gate runs against.
  */
+// @implements COMMON-102
 export const PhaseSchema = z.enum(['REQ', 'HLD', 'LLD', 'IMPL', 'OPS', 'CI']);
+// @implements COMMON-102
 export type Phase = z.infer<typeof PhaseSchema>;
 
 /**
@@ -18,11 +20,14 @@ export type Phase = z.infer<typeof PhaseSchema>;
  * A lower index is an earlier phase, so `getPhaseIndex(a) <= getPhaseIndex(b)`
  * reads "a is at or before b".
  */
+// @implements COMMON-102
 export function getPhaseIndex(phase: Phase): number {
   return PhaseSchema.options.indexOf(phase);
 }
 
+// @implements COMPATIBILITY-010
 export const PrioritySchema = z.enum(['must', 'should', 'could', 'wont']);
+// @implements COMPATIBILITY-010
 export type Priority = z.infer<typeof PrioritySchema>;
 
 // ============================================================================
@@ -30,59 +35,106 @@ export type Priority = z.infer<typeof PrioritySchema>;
 // ============================================================================
 
 // ID types - all are strings with semantic meaning
+// @implements COMMON-101
 export type RequirementId = string;
+// @implements COMMON-101
 export type ComponentId = string;
+// @implements COMMON-101
 export type BoundaryId = string;
+// @implements COMMON-101
 export type LayerId = string;
+// @implements COMMON-101
 export type EntityId = string;
+// @implements COMMON-101
 export type RelationId = string;
+// @implements COMMON-101
 export type RuleId = string;
+// @implements COMMON-101
 export type ScreenId = string;
+// @implements COMMON-101
 export type TransitionId = string;
+// @implements COMMON-101
 export type FormId = string;
+// @implements COMMON-101
 export type UIComponentId = string;
+// @implements COMMON-101
 export type ProcessFlowId = string;
+// @implements COMMON-101
 export type UseCaseId = string;
+// @implements COMMON-101
 export type ActorId = string;
+// @implements COMMON-101
 export type DTORequirementId = string;
+// @implements COMMON-101
 export type EventRequirementId = string;
+// @implements COMMON-101
 export type APIRefId = string;
+// @implements COMMON-101
 export type TableRefId = string;
+// @implements COMMON-101
 export type IaCRefId = string;
+// @implements COMMON-101
 export type BatchRefId = string;
+// @implements COMMON-101
 export type ErrorCaseId = string;
+// @implements COMMON-101
 export type TermId = string;
+// @implements COMMON-101
 export type StateId = string;
 
 // ID creation helpers (no-op for now, but preserves API for future branding)
+// @implements COMMON-101
 export const createRequirementId = (id: string): RequirementId => id;
+// @implements COMMON-101
 export const createComponentId = (id: string): ComponentId => id;
+// @implements COMMON-101
 export const createBoundaryId = (id: string): BoundaryId => id;
+// @implements COMMON-101
 export const createLayerId = (id: string): LayerId => id;
+// @implements COMMON-101
 export const createEntityId = (id: string): EntityId => id;
+// @implements COMMON-101
 export const createRelationId = (id: string): RelationId => id;
+// @implements COMMON-101
 export const createRuleId = (id: string): RuleId => id;
+// @implements COMMON-101
 export const createScreenId = (id: string): ScreenId => id;
+// @implements COMMON-101
 export const createTransitionId = (id: string): TransitionId => id;
+// @implements COMMON-101
 export const createFormId = (id: string): FormId => id;
+// @implements COMMON-101
 export const createUIComponentId = (id: string): UIComponentId => id;
+// @implements COMMON-101
 export const createProcessFlowId = (id: string): ProcessFlowId => id;
+// @implements COMMON-101
 export const createUseCaseId = (id: string): UseCaseId => id;
+// @implements COMMON-101
 export const createActorId = (id: string): ActorId => id;
+// @implements COMMON-101
 export const createDTORequirementId = (id: string): DTORequirementId => id;
+// @implements COMMON-101
 export const createEventRequirementId = (id: string): EventRequirementId => id;
+// @implements COMMON-101
 export const createAPIRefId = (id: string): APIRefId => id;
+// @implements COMMON-101
 export const createTableRefId = (id: string): TableRefId => id;
+// @implements COMMON-101
 export const createIaCRefId = (id: string): IaCRefId => id;
+// @implements COMMON-101
 export const createBatchRefId = (id: string): BatchRefId => id;
+// @implements COMMON-101
 export const createErrorCaseId = (id: string): ErrorCaseId => id;
+// @implements COMMON-101
 export const createTermId = (id: string): TermId => id;
+// @implements COMMON-101
 export const createStateId = (id: string): StateId => id;
 
 // ============================================================================
 // ID Pattern definitions
 // ============================================================================
 
+// @implements COMMON-101
 export const ID_PATTERNS = {
   requirement: /^REQ-[A-Z]+-\d{6}-[A-Z0-9]{4}$/,
   component: /^COMP-[A-Z]+-[A-Z0-9-]+$/,
@@ -112,6 +164,7 @@ export const ID_PATTERNS = {
 // Concretization Slot (TBD management)
 // ============================================================================
 
+// @implements COMMON-102
 export const ConcretizationSlotSchema = z.object({
   field: z.string(),
   mustDecideBy: PhaseSchema,
@@ -119,12 +172,14 @@ export const ConcretizationSlotSchema = z.object({
   description: z.string().optional(),
 });
 
+// @implements COMMON-102
 export type ConcretizationSlot = z.infer<typeof ConcretizationSlotSchema>;
 
 /**
  * Concretization slot field to add to model schemas.
  * Usage: `schema.extend({ concretizationSlots: ConcretizationSlotsFieldSchema })`
  */
+// @implements COMMON-102
 export const ConcretizationSlotsFieldSchema = z.array(ConcretizationSlotSchema).optional();
 
 /**
@@ -132,6 +187,7 @@ export const ConcretizationSlotsFieldSchema = z.array(ConcretizationSlotSchema).
  * A slot is resolved once it carries a decided value; a missing, null, blank or
  * literal `TBD` value all mean the decision has not been made yet.
  */
+// @implements COMMON-102
 export function isSlotUnresolved(slot: ConcretizationSlot): boolean {
   const value = slot.value;
   if (value === undefined || value === null) return true;
@@ -143,12 +199,14 @@ export function isSlotUnresolved(slot: ConcretizationSlot): boolean {
 // Link types
 // ============================================================================
 
+// @implements COMPATIBILITY-010
 export interface Link {
   type: 'requirement' | 'component' | 'entity' | 'screen' | 'usecase' | 'external';
   id: string;
   label?: string;
 }
 
+// @implements COMPATIBILITY-010
 export const LinkSchema = z.object({
   type: z.enum(['requirement', 'component', 'entity', 'screen', 'usecase', 'external']),
   id: z.string(),
@@ -159,8 +217,10 @@ export const LinkSchema = z.object({
 // Validation result types
 // ============================================================================
 
+// @implements COMPATIBILITY-010
 export type Severity = 'error' | 'warning' | 'info';
 
+// @implements COMPATIBILITY-010
 export interface ValidationError {
   severity: Severity;
   code: string;
@@ -170,6 +230,7 @@ export interface ValidationError {
   suggestions?: string[];
 }
 
+// @implements COMPATIBILITY-010
 export interface ValidationResult {
   valid: boolean;
   errors: ValidationError[];
@@ -181,6 +242,7 @@ export interface ValidationResult {
 // Note: Implementation is in utils/model-loader.ts
 // ============================================================================
 
+// @implements COMPATIBILITY-010
 export interface ModelRegistrySchema {
   requirements: Map<RequirementId, unknown>;
   components: Map<ComponentId, unknown>;

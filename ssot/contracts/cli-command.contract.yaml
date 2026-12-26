@@ -3,8 +3,8 @@ version: 1.0.0
 typeName: CliCommand
 extends: speckeeper.element@1.0.0
 authority: |
-  speckeeper の CLI のコマンドの仕様（モデル cli-command）。パラメータの default は、JSON Schema が型の union（文字列・数値・真偽値）を表せないため、
-  変換のスクリプトが文字列にして持つ。speckeeper の照合は String(default) どうしの比較であり、結果は変わらない。
+  The specification of a command of the CLI of speckeeper (model cli-command). The conversion script holds the default of a parameter as a string, because
+  JSON Schema cannot express a union of types (string, number and boolean). speckeeper compares String(default) of both sides, so the result does not change.
 schema:
   required: [name, description, globalParameters, parameters, subCommands, relatedRequirements, examples, exitCodes]
   properties:
@@ -90,10 +90,16 @@ schema:
       properties:
         path: { type: string }
         testSuitePattern: { type: string }
+relations:
+  declared:
+    target: speckeeper.declared-command
+    via: /name
+    cardinality: one
+    severity: none
 behaviors:
   cmdHasDescription:
     kind: invariant
-    description: description が 5 文字以上ある（speckeeper の cmd-has-description）。
+    description: description has at least 5 characters (speckeeper's cmd-has-description).
     source: |
       @behavior static cmdHasDescription(self: Self): Verdict {
         return Array.from(self.description).length >= 5
@@ -103,7 +109,7 @@ behaviors:
   examplesMin1:
     kind: invariant
     severity: warning
-    description: examples が 1 件以上ある（speckeeper の examples-min-1）。
+    description: examples has at least one entry (speckeeper's examples-min-1).
     source: |
       @behavior static examplesMin1(self: Self): Verdict {
         return self.examples.length > 0
@@ -113,7 +119,7 @@ behaviors:
   cmdHasExitCodes:
     kind: invariant
     severity: info
-    description: exitCodes がある（speckeeper の cmd-has-exit-codes）。
+    description: exitCodes is present (speckeeper's cmd-has-exit-codes).
     source: |
       @behavior static cmdHasExitCodes(self: Self): Verdict {
         return self.exitCodes.length > 0
@@ -123,47 +129,98 @@ behaviors:
   cmdSpecMatchesImplementation:
     kind: invariant
     description: >-
-      コマンドの仕様が実装（src/generated/program.ts の commander の定義）と一致する。speckeeper では lint の cmd-spec-impl-mismatch と
-      check の externalChecker が同じ checkCLICommand を 2 経路で実行するが、ssot-contracts では 1 つの不変条件で表す。
+      The specification of the command agrees with the implementation (speckeeper's cmd-spec-impl-mismatch). The implementation (src/generated/program.ts)
+      is generated from cli-contract.yaml and the CI confirms that it agrees with the result of the generation, so the command is compared with the declaration in cli-contract.yaml.
+      What the generator adds itself is not in the declaration and is not compared (the command extract, and --show-prompt, which is added without a declaration to a command that has --adapter).
     source: |
-      @behavior static cmdSpecMatchesImplementation(self: Self): Verdict {
-        const parameters: Param[] = self.parameters.map((p) => ({
-          name: p.name,
+      @behavior static cmdSpecMatchesImplementation(self: Self, declared: DeclaredCommand | null): Verdict {
+        const specQuoted: string[] = self.parameters.map((p) => Std.jsonText(Wire.of(p.default ?? "")));
+        const options = declared?.options ?? [];
+        const defaults: string[] = options.map((o) => Wire.typeOf(o.schema?.default) === "string"
+          ? Wire.asString(o.schema?.default) ?? ""
+          : Wire.typeOf(o.schema?.default) === "boolean"
+            ? ((Wire.asBool(o.schema?.default) ?? false) ? "true" : "false")
+            : `${(Wire.asInt(o.schema?.default) ?? 0) as Int}`);
+        const quotedDefaults: string[] = defaults.map((value) => Std.jsonText(Wire.of(value)));
+        const implemented = options.reduce((rows, o) => [...rows, {
+          name: o.name,
+          alias: (o.aliases ?? [])[0] ?? "(none)",
+          takesValue: (o.schema?.type ?? "") !== "boolean",
+          value: Wire.typeOf(o.schema?.default) === "null" ? "undefined" : defaults[rows.length] ?? "",
+          shown: Wire.typeOf(o.schema?.default) === "null" ? "(none)" : Wire.typeOf(o.schema?.default) === "boolean" ? defaults[rows.length] ?? "" : quotedDefaults[rows.length] ?? "",
+        }], [] as { name: string; alias: string; takesValue: boolean; value: string; shown: string }[]);
+        const specified = self.parameters.reduce((rows, p) => [...rows, {
           kind: p.kind,
-          ...(p.alias != null ? { alias: p.alias } : {}),
+          name: p.name,
+          alias: p.alias ?? "(none)",
           type: p.type,
-          description: p.description,
-          required: p.required,
-          ...(p.default != null ? { default: p.default } : {}),
-          ...(p.choices != null ? { choices: p.choices } : {}),
-          ...(p.example != null ? { example: p.example } : {}),
-        }));
-        const mismatches: string[] = Speckeeper.implementationMismatches(self.name, parameters);
-        const listed: string = Speckeeper.list(mismatches);
-        return mismatches.length === 0
+          value: p.default ?? "undefined",
+          shown: p.default == null ? "(none)" : specQuoted[rows.length] ?? "",
+        }], [] as { kind: string; name: string; alias: string; type: string; value: string; shown: string }[]);
+        const builtInShowPrompt: boolean = options.some((o) => o.name === "adapter") && !options.some((o) => o.name === "show-prompt");
+        const specOptions = specified.filter((p) => p.kind === "option" && !(builtInShowPrompt && p.name === "show-prompt"));
+        const declaredMessages: string[] = specOptions
+          .map((p) => [
+            ...(implemented.some((o) => o.name === p.name) ? [] as string[] : ["declares option '--" + p.name + "' which the implementation does not have"]),
+            ...implemented.filter((o) => o.name === p.name).map((o) => [
+              ...(p.alias !== o.alias ? ["option '--" + p.name + "' has alias '" + p.alias + "' in the spec but '" + o.alias + "' in the implementation"] : []),
+              ...((p.type !== "boolean") !== o.takesValue ? ["option '--" + p.name + "' is type '" + p.type + "' in the spec but " + (o.takesValue ? "takes" : "does not take") + " a value in the implementation"] : []),
+              ...(p.value !== o.value ? ["option '--" + p.name + "' defaults to " + p.shown + " in the spec but " + o.shown + " in the implementation"] : []),
+            ]).reduce((all, messages) => [...all, ...messages], [] as string[]),
+          ])
+          .reduce((all, messages) => [...all, ...messages], [] as string[]);
+        const undeclaredMessages: string[] = implemented
+          .filter((o) => !specOptions.some((p) => p.name === o.name))
+          .map((o) => "implements option '--" + o.name + "' which the spec does not declare");
+        const specArguments = self.parameters.filter((p) => p.kind === "argument");
+        const implementedArguments = declared?.arguments ?? [];
+        const specNames: string = specArguments.map((p) => p.name).join(", ");
+        const implementedNames: string = implementedArguments.map((a) => a.name).join(", ");
+        const requiredMessages: string[] = specArguments
+          .filter((p) => specNames === implementedNames)
+          .map((p) => implementedArguments
+            .filter((a) => a.name === p.name && p.required !== (a.required ?? false))
+            .map((a) => "argument '" + p.name + "' is " + (p.required ? "required" : "optional") + " in the spec but " + ((a.required ?? false) ? "required" : "optional") + " in the implementation"))
+          .reduce((all, messages) => [...all, ...messages], [] as string[]);
+        const argumentMessages: string[] = [
+          ...(specNames !== implementedNames ? ["takes arguments [" + specNames + "] in the spec but [" + implementedNames + "] in the implementation"] : []),
+          ...requiredMessages,
+        ];
+        const mismatches: string[] = [...declaredMessages, ...undeclaredMessages, ...argumentMessages];
+        const differences: string = mismatches.map((message) => "Command '" + self.name + "' " + message).join(", ");
+        const listed: string = declared == null ? "Command '" + self.name + "' not found in implementation" : differences;
+        return self.name === "extract" || (declared != null && mismatches.length === 0)
           ? { valid: true, reason: "" }
           : { valid: false, reason: listed };
       }
   cmdSpecMatchesContract:
     kind: invariant
-    description: コマンドの仕様が cli-contract.yaml の宣言（必須・選択肢・終了コード）と一致する（speckeeper の cmd-spec-contract-mismatch）。
+    description: The specification of the command agrees with the declaration in cli-contract.yaml (required, choices and exit codes) (speckeeper's cmd-spec-contract-mismatch). A command without a declaration is not compared.
     source: |
-      @behavior static cmdSpecMatchesContract(self: Self): Verdict {
-        const parameters: Param[] = self.parameters.map((p) => ({
-          name: p.name,
-          kind: p.kind,
-          ...(p.alias != null ? { alias: p.alias } : {}),
-          type: p.type,
-          description: p.description,
-          required: p.required,
-          ...(p.default != null ? { default: p.default } : {}),
-          ...(p.choices != null ? { choices: p.choices } : {}),
-          ...(p.example != null ? { example: p.example } : {}),
-        }));
-        const codes: ExitCode[] = self.exitCodes.map((exit) => ({ code: exit.code, description: exit.description }));
-        const mismatches: string[] = Speckeeper.contractMismatches(self.name, parameters, codes);
-        const listed: string = Speckeeper.list(mismatches);
-        return mismatches.length === 0
+      @behavior static cmdSpecMatchesContract(self: Self, declared: DeclaredCommand | null): Verdict {
+        const parameterMessages: string[][] = self.parameters.map((p) => (p.kind === "option" ? declared?.options ?? [] : declared?.arguments ?? [])
+          .filter((value) => value.name === p.name)
+          .map((value) => [
+            ...(p.required !== (value.required ?? false)
+              ? [(p.kind === "option" ? "option '--" + p.name + "'" : "argument '" + p.name + "'") + " is " + (p.required ? "required" : "optional") + " in the spec but " + ((value.required ?? false) ? "required" : "optional") + " in the contract"]
+              : []),
+            ...((p.choices ?? []).join(", ") !== (value.schema?.enum ?? value.schema?.items?.enum ?? []).join(", ")
+              ? [(p.kind === "option" ? "option '--" + p.name + "'" : "argument '" + p.name + "'") + " takes [" + (p.choices ?? []).join(", ") + "] in the spec but [" + (value.schema?.enum ?? value.schema?.items?.enum ?? []).join(", ") + "] in the contract"]
+              : []),
+          ])
+          .reduce((all, messages) => [...all, ...messages], [] as string[]));
+        const specExits: string = self.exitCodes
+          .reduce((sorted, exit) => [...sorted.filter((code) => code <= exit.code), exit.code, ...sorted.filter((code) => code > exit.code)], [] as Int[])
+          .map((code) => `${code as Int}`)
+          .join(", ");
+        const exitKeys: string[] = Object.keys(declared?.exits ?? {}).toSorted();
+        const contractExits: string = [...exitKeys.filter((key) => Array.from(key).length === 1), ...exitKeys.filter((key) => Array.from(key).length === 2), ...exitKeys.filter((key) => Array.from(key).length === 3)].join(", ");
+        const mismatches: string[] = [
+          ...parameterMessages.reduce((all, messages) => [...all, ...messages], [] as string[]),
+          ...(specExits !== contractExits ? ["exits with [" + specExits + "] in the spec but [" + contractExits + "] in the contract"] : []),
+        ];
+        const listed: string = mismatches.map((message) => "Command '" + self.name + "' " + message).join(", ");
+        return declared == null || mismatches.length === 0
           ? { valid: true, reason: "" }
           : { valid: false, reason: listed };
       }

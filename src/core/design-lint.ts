@@ -2,25 +2,21 @@
  * Common lint items
  *
  * Checks that hold across every model, so they cannot be expressed as a
- * `LintRule` (which sees one spec at a time): ID uniqueness, reference
- * integrity, relation level constraints, circular references, orphan elements,
- * the phase gate, and the review gate.
+ * `LintRule` (which sees one spec at a time). ID uniqueness, reference
+ * integrity, relation level constraints, circular references, orphan elements
+ * and the phase gate are declared by the Contract speckeeper.spec-set
+ * (contracts/); this module gives the design to the checks generated from it.
+ * The review gate is the remaining item.
  *
  * Results are `LintResult`s, the same shape a model's own rules produce, so the
  * lint command reports both through one path.
  */
 import { buildReferenceGraph, type LintResult, type SpecEntry } from './model.js';
-import {
-  detectCycles,
-  RELATION_CONSTRAINTS,
-  RELATION_TYPES,
-  validateRelationLevel,
-  type ModelLevel,
-  type RelationType,
-} from './relation.js';
+import type { ModelLevel } from './relation.js';
 import type { ReviewSetup } from '../review/checks.js';
-import { REVIEW_LINT_RULES, runReviewGate } from '../review/gate.js';
+import { runReviewGate } from '../review/gate.js';
 import { buildReviewRegistry } from '../review/registry.js';
+import type { ReviewRegistry } from '../review/types.js';
 import {
   getPhaseIndex,
   isSlotUnresolved,
@@ -29,24 +25,7 @@ import {
   type Phase,
 } from '../types/common.js';
 
-/** Rule IDs of the common lint items */
-export const COMMON_LINT_RULES = {
-  /** Every element has an ID no other element uses */
-  idUnique: 'id-unique',
-  /** Every relation target resolves to a declared element */
-  refExists: 'ref-exists',
-  /** Every relation joins levels its type allows */
-  relationLevel: 'relation-level',
-  /** No cycle runs through one-way relations */
-  relationCycle: 'relation-cycle',
-  /** Every element takes part in at least one relation */
-  orphan: 'orphan',
-  /** No TBD is left unresolved once its deadline phase is reached */
-  phaseTbd: 'phase-tbd',
-  /** Review records: missing or stale, open blocking findings, orphaned records, judge changes */
-  ...REVIEW_LINT_RULES,
-} as const;
-
+// @implements LINT-401, REVIEW-1209
 export interface DesignLintOptions {
   /**
    * Phase the gate runs against. Without one there is no deadline to compare
@@ -55,11 +34,14 @@ export interface DesignLintOptions {
   phase?: Phase;
   /** The review setup; the review gate runs when it is given */
   review?: ReviewSetup;
+  /** The registry the review gate reads (`loadReviewRegistry` of the project); default: the registry of `specs` */
+  reviewRegistry?: ReviewRegistry;
   /** The registered models; the relation level check reads their levels */
   models?: ReadonlyArray<{ id: string; level?: ModelLevel }>;
 }
 
 /** The slot field the phase gate reads off a spec */
+// @implements COMMON-102
 interface SlotBearingSpec {
   id: string;
   concretizationSlots?: ConcretizationSlot[];
@@ -70,6 +52,7 @@ interface SlotBearingSpec {
  * Throws on an unknown name so a misspelled phase fails instead of running a
  * gate that can never match.
  */
+// @implements COMMON-102
 export function parsePhase(value: string, origin: string): Phase {
   const parsed = PhaseSchema.safeParse(value);
   if (!parsed.success) {
@@ -86,176 +69,87 @@ export function parsePhase(value: string, origin: string): Phase {
  * Async because the review gate builds each target's packet, and a context
  * provider may be async.
  */
+// @implements LINT-401, REVIEW-1209
 export async function runDesignLint(
   specs: SpecEntry[] | undefined,
   options: DesignLintOptions = {},
 ): Promise<LintResult[]> {
-  const graph = buildReferenceGraph(specs);
-
   return [
-    ...checkIdUniqueness(graph.nodes),
-    ...checkReferenceIntegrity(graph.nodes, graph.edges),
-    ...checkRelationLevels(graph.nodes, graph.edges, options.models ?? []),
-    ...checkRelationCycles(graph.nodes, graph.edges),
-    ...checkOrphans(graph.nodes, graph.edges),
-    ...checkPhaseGate(specs, options.phase),
-    ...(options.review ? await runReviewGate(options.review, buildReviewRegistry(specs)) : []),
+    ...(await runSpecSetChecks(specs, options)),
+    ...(options.review ? await runReviewGate(options.review, options.reviewRegistry ?? buildReviewRegistry(specs)) : []),
   ];
 }
 
-/**
- * ID uniqueness: an ID used by more than one element makes every lookup by that
- * ID ambiguous, so each reuse is reported against the element that reused it.
- */
-function checkIdUniqueness(
-  nodes: ReturnType<typeof buildReferenceGraph>['nodes'],
-): LintResult[] {
-  const modelsById = new Map<string, string[]>();
-  for (const node of nodes) {
-    const models = modelsById.get(node.id) ?? [];
-    models.push(node.model);
-    modelsById.set(node.id, models);
-  }
+/** Run the invariants of speckeeper.spec-set over the reference graph of the design */
+// @implements LINT-401, PERFORMANCE-001
+async function runSpecSetChecks(
+  specs: SpecEntry[] | undefined,
+  { phase, models = [] }: DesignLintOptions,
+): Promise<LintResult[]> {
+  // Imported here so that only a lint run evaluates the generated checks
+  const { validators } = await import('../ssot/generated/index.js');
 
-  const issues: LintResult[] = [];
-  for (const [id, models] of modelsById) {
-    if (models.length < 2) continue;
-    issues.push({
-      ruleId: COMMON_LINT_RULES.idUnique,
-      severity: 'error',
-      message: `ID "${id}" is declared ${models.length} times (${models.join(', ')}); every element must have a unique id`,
-      specId: id,
-    });
-  }
-  return issues;
-}
-
-/**
- * Reference integrity: every relation target must resolve to a declared
- * element. Every dangling reference is reported, so renaming an ID surfaces all
- * the places that still point at the old one.
- */
-function checkReferenceIntegrity(
-  nodes: ReturnType<typeof buildReferenceGraph>['nodes'],
-  edges: ReturnType<typeof buildReferenceGraph>['edges'],
-): LintResult[] {
-  const declaredIds = new Set(nodes.map(node => node.id));
-
-  return edges
-    .filter(edge => !declaredIds.has(edge.to))
-    .map(edge => ({
-      ruleId: COMMON_LINT_RULES.refExists,
-      severity: 'error' as const,
-      message: `Relation '${edge.type}' of "${edge.from}" targets "${edge.to}", which is not declared by any model`,
-      specId: edge.from,
-    }));
-}
-
-type GraphNodes = ReturnType<typeof buildReferenceGraph>['nodes'];
-type GraphEdges = ReturnType<typeof buildReferenceGraph>['edges'];
-
-/** The relations between declared elements, with a type the relation constraints define */
-function declaredRelations(nodes: GraphNodes, edges: GraphEdges): Array<GraphEdges[number] & { type: RelationType }> {
-  const declaredIds = new Set(nodes.map(node => node.id));
-  return edges.filter((edge): edge is GraphEdges[number] & { type: RelationType } =>
-    declaredIds.has(edge.to) && (RELATION_TYPES as readonly string[]).includes(edge.type));
-}
-
-/**
- * Relation level constraints: each relation type allows only some target
- * levels and a direction between the levels of its source and target model
- * (RELATION_CONSTRAINTS). A relation that touches a model without a level is
- * not checked.
- */
-function checkRelationLevels(
-  nodes: GraphNodes,
-  edges: GraphEdges,
-  models: ReadonlyArray<{ id: string; level?: ModelLevel }>,
-): LintResult[] {
+  const { nodes, edges } = buildReferenceGraph(specs);
   const levelOfModel = new Map(models.map(model => [model.id, model.level]));
-  const levelOf = new Map(nodes.map(node => [node.id, levelOfModel.get(node.model)]));
+  const gate = phase ? getPhaseIndex(phase) : -1;
+  const slots = phase ? concretizationSlots(specs, gate) : [];
 
-  return declaredRelations(nodes, edges).flatMap(edge => {
-    const violation = validateRelationLevel(levelOf.get(edge.from), edge.from, { type: edge.type, target: edge.to }, levelOf.get(edge.to));
-    return violation
-      ? [{
-          ruleId: COMMON_LINT_RULES.relationLevel,
-          severity: 'error' as const,
-          message: `Relation '${edge.type}' of "${edge.from}" to "${edge.to}": ${violation.message}`,
-          specId: edge.from,
-        }]
-      : [];
+  const violations = validators['speckeeper.spec-set@1.0.0'](
+    {
+      id: 'design',
+      edges: edges.map(({ from, type, to }, at) => ({ at, from: String(from), type: String(type), to: String(to) })),
+      slots: slots.map(({ specId, ...slot }, at) => ({ at, id: String(specId), ...slot })),
+      phase: phase ?? '',
+      gate,
+    },
+    {
+      specs: nodes.map(({ id, model }, at) => ({
+        at,
+        id: String(id),
+        model: String(model),
+        level: String(levelOfModel.get(model) || ''),
+      })),
+    },
+  );
+
+  // The path of an item is `/<list>/<at>`: the list of the values above and the position in it
+  const specIds: Record<string, string[]> = {
+    specs: nodes.map(node => node.id),
+    edges: edges.map(edge => edge.from),
+    slots: slots.map(slot => slot.specId),
+  };
+  return violations.map(violation => {
+    const [, list, at] = violation.path?.split('/') ?? [];
+    // Anything but an item of an invariant means the checks did not run over the design
+    if (violation.kind !== 'invariant' || violation.code === undefined || list === undefined) {
+      throw new Error(`The common lint checks failed: ${violation.reason}`);
+    }
+    return {
+      ruleId: violation.code,
+      severity: violation.severity,
+      message: violation.reason,
+      specId: specIds[list]?.[Number(at)],
+    };
   });
 }
 
 /**
- * Circular references: a cycle through one-way relations means every element
- * on it is, through the others, a refinement or dependency of itself. A
- * bidirectional relation (relatedTo, traces — propagation both) links both
- * ways by definition, so it never closes a cycle.
+ * The concretization slots of every spec, as the phase gate reads them: whether
+ * a slot holds a TBD is read only for a slot the gate has reached.
  */
-function checkRelationCycles(nodes: GraphNodes, edges: GraphEdges): LintResult[] {
-  const oneWay = declaredRelations(nodes, edges).filter(edge => RELATION_CONSTRAINTS[edge.type].propagation !== 'both');
-
-  return detectCycles(oneWay.map(edge => ({ sourceId: edge.from, targetId: edge.to, type: edge.type }))).map(cycle => ({
-    ruleId: COMMON_LINT_RULES.relationCycle,
-    severity: 'error' as const,
-    message: cycle.message,
-    specId: cycle.sourceId,
+// @implements COMMON-102
+function concretizationSlots(specs: SpecEntry[] | undefined, gate: number) {
+  return (specs ?? []).flatMap(entry => entry.data.flatMap(spec => {
+    const { id, concretizationSlots: slots } = spec as SlotBearingSpec;
+    return (slots ?? []).map(slot => {
+      const deadline = getPhaseIndex(slot.mustDecideBy);
+      return {
+        specId: id,
+        field: String(slot.field),
+        mustDecideBy: String(slot.mustDecideBy),
+        deadline,
+        unresolved: deadline <= gate && isSlotUnresolved(slot),
+      };
+    });
   }));
-}
-
-/**
- * Orphan elements: an element that neither references another element nor is
- * referenced by one sits outside the traceability graph.
- */
-function checkOrphans(
-  nodes: ReturnType<typeof buildReferenceGraph>['nodes'],
-  edges: ReturnType<typeof buildReferenceGraph>['edges'],
-): LintResult[] {
-  const declaredIds = new Set(nodes.map(node => node.id));
-  const related = new Set<string>();
-  for (const edge of edges) {
-    related.add(edge.from);
-    if (declaredIds.has(edge.to)) related.add(edge.to);
-  }
-
-  return nodes
-    .filter(node => !related.has(node.id))
-    .map(node => ({
-      ruleId: COMMON_LINT_RULES.orphan,
-      severity: 'info' as const,
-      message: `"${node.id}" (${node.model}) takes part in no relation`,
-      specId: node.id,
-    }));
-}
-
-/**
- * Phase gate: a concretization slot may hold a TBD until its deadline phase is
- * reached. Once the gate phase is at or past that deadline, an unresolved slot
- * is an error.
- */
-function checkPhaseGate(specs: SpecEntry[] | undefined, phase: Phase | undefined): LintResult[] {
-  if (!phase) return [];
-
-  const gateIndex = getPhaseIndex(phase);
-  const issues: LintResult[] = [];
-
-  for (const entry of specs ?? []) {
-    for (const spec of entry.data) {
-      const { id, concretizationSlots } = spec as SlotBearingSpec;
-      for (const slot of concretizationSlots ?? []) {
-        if (getPhaseIndex(slot.mustDecideBy) > gateIndex) continue;
-        if (!isSlotUnresolved(slot)) continue;
-        issues.push({
-          ruleId: COMMON_LINT_RULES.phaseTbd,
-          severity: 'error',
-          message: `"${id}" leaves ${slot.field} unresolved; it must be decided by phase ${slot.mustDecideBy} and the gate is at ${phase}`,
-          specId: id,
-        });
-      }
-    }
-  }
-
-  return issues;
 }

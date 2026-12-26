@@ -1,0 +1,148 @@
+{
+  "--help": [
+    {
+      "run": "insights --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper insights [options]",
+        "",
+        "Export spec relation edges as ExternalInsight JSON.",
+        "",
+        "Options:",
+        "  -f, --format <format>  Output format (json only). (default: \"json\")",
+        "  --project-root <path>  Project root directory containing speckeeper.config.",
+        "                         (default: \".\")",
+        "  -c, --config <path>    Path to config file.",
+        "  -h, --help             display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "insights --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "insights --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"insights\",",
+        "  \"active_options\": [",
+        "    \"format\",",
+        "    \"project-root\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "json": [
+    {
+      "run": "insights",
+      "exit": 0,
+      "stdout": [
+        "{\"source\":\"speckeeper\",\"sourceVersion\":\"<VERSION>\",\"generatedAt\":\"<TIME>\",\"edges\":[{\"from\":\"REQ-001\",\"to\":\"UC-001\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-001 --[satisfies]--> UC-001\"}]},{\"from\":\"REQ-002\",\"to\":\"REQ-001\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[dependsOn]--> REQ-001\"}]},{\"from\":\"REQ-002\",\"to\":\"UC-999\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[satisfies]--> UC-999\"}]},{\"from\":\"REQ-004\",\"to\":\"REQ-005\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-004 --[dependsOn]--> REQ-005\"}]},{\"from\":\"REQ-005\",\"to\":\"REQ-004\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-005 --[dependsOn]--> REQ-004\"}]}]}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--project-root": [
+    {
+      "run": "insights --project-root ..",
+      "exit": 0,
+      "stdout": [
+        "{\"source\":\"speckeeper\",\"sourceVersion\":\"<VERSION>\",\"generatedAt\":\"<TIME>\",\"edges\":[{\"from\":\"REQ-001\",\"to\":\"UC-001\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-001 --[satisfies]--> UC-001\"}]},{\"from\":\"REQ-002\",\"to\":\"REQ-001\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[dependsOn]--> REQ-001\"}]},{\"from\":\"REQ-002\",\"to\":\"UC-999\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[satisfies]--> UC-999\"}]},{\"from\":\"REQ-004\",\"to\":\"REQ-005\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-004 --[dependsOn]--> REQ-005\"}]},{\"from\":\"REQ-005\",\"to\":\"REQ-004\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-005 --[dependsOn]--> REQ-004\"}]}]}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "a project without specs": [
+    {
+      "run": "insights",
+      "exit": 0,
+      "stdout": [
+        "{\"source\":\"speckeeper\",\"sourceVersion\":\"<VERSION>\",\"generatedAt\":\"<TIME>\",\"edges\":[]}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "--format outside the enum": [
+    {
+      "run": "insights --format xml",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-f, --format <format>' argument is invalid. Allowed choices are json.",
+        ""
+      ]
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "insights --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Insights export failed: Error: Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "  [cause]: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "    code: 'ERR_MODULE_NOT_FOUND',",
+        "    url: 'file://<PROJECT>/missing.ts'",
+        "  }",
+        "}",
+        ""
+      ]
+    }
+  ],
+  "--config relative to --project-root": [
+    {
+      "run": "insights --project-root .. --config speckeeper.config.ts",
+      "exit": 0,
+      "stdout": [
+        "{\"source\":\"speckeeper\",\"sourceVersion\":\"<VERSION>\",\"generatedAt\":\"<TIME>\",\"edges\":[{\"from\":\"REQ-001\",\"to\":\"UC-001\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-001 --[satisfies]--> UC-001\"}]},{\"from\":\"REQ-002\",\"to\":\"REQ-001\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[dependsOn]--> REQ-001\"}]},{\"from\":\"REQ-002\",\"to\":\"UC-999\",\"kind\":\"satisfies\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-002 --[satisfies]--> UC-999\"}]},{\"from\":\"REQ-004\",\"to\":\"REQ-005\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-004 --[dependsOn]--> REQ-005\"}]},{\"from\":\"REQ-005\",\"to\":\"REQ-004\",\"kind\":\"dependsOn\",\"propagation\":\"backward\",\"weight\":0.7,\"evidence\":[{\"kind\":\"spec_relation\",\"detail\":\"REQ-005 --[dependsOn]--> REQ-004\"}]}]}",
+        ""
+      ],
+      "stderr": []
+    },
+    {
+      "run": "insights --project-root .. --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Insights export failed: Error: Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "  [cause]: Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        "    code: 'ERR_MODULE_NOT_FOUND',",
+        "    url: 'file://<PROJECT>/missing.ts'",
+        "  }",
+        "}",
+        ""
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+id: speckeeper.term
+version: 1.0.0
+typeName: Term
+extends: speckeeper.element@1.0.0
+authority: |
+  A term (model term; the glossary). Only the term, the definition and the category (category) are required, and the other fields can be omitted. level is fixed to L0, and can be omitted when the binding has compose: { defaults: true }.
+schema:
+  required: [term, definition, category]
+  properties:
+    level: { const: L0, default: L0 }
+    term: { type: string }
+    englishTerm: { type: string }
+    definition: { type: string }
+    category: { type: string, enum: [business, technical, acronym, process, role, status, entity, core, model, contract, integration] }
+    synonyms:
+      type: array
+      items:
+        type: object
+        required: [term, preferred]
+        properties:
+          term: { type: string }
+          preferred: { type: boolean }
+          context: { type: string }
+    relatedTerms: { type: array, items: { type: string } }
+    relatedEntityId: { type: string }
+    abbreviation: { type: string }
+    expandedForm: { type: string }
+    translations:
+      type: array
+      items:
+        type: object
+        required: [language, term]
+        properties:
+          language: { type: string }
+          term: { type: string }
+          definition: { type: string }
+    examples: { type: array, items: { type: string } }
+    deprecated: { type: boolean }
+    deprecatedAlternative: { type: string }
+    tags: { type: array, items: { type: string } }
+    children:
+      type: array
+      items:
+        type: object
+        required: [term, definition]
+        properties:
+          term: { type: string }
+          englishTerm: { type: string }
+          definition: { type: string }
+behaviors:
+  hasDefinition:
+    kind: invariant
+    description: definition is not empty (speckeeper's has-definition).
+    source: |
+      @behavior static hasDefinition(self: Self): Verdict {
+        return Std.matches(self.definition, "\\S")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "definition must not be empty" };
+      }
+  termAcronymHasExpandedForm:
+    kind: invariant
+    severity: warning
+    description: A term that is an acronym has its expanded form (speckeeper's term-acronym-has-expanded-form).
+    source: |
+      @behavior static termAcronymHasExpandedForm(self: Self): Verdict {
+        return self.category !== "acronym" || (self.expandedForm ?? "").length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Acronym terms should have an expanded form" };
+      }

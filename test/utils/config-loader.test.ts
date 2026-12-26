@@ -13,7 +13,8 @@ import {
   findConfigFile,
 } from '../../src/utils/config-loader.js';
 
-describe('FR-103, CR-002: config-loader', () => {
+// @verifies USABILITY-002-01, CONFIG-2, CONFIG-3-01, FR-058-01
+describe('FR-103, USABILITY-002: config-loader', () => {
   const testDir = join(process.cwd(), '.test-config');
   
   beforeEach(() => {
@@ -164,6 +165,7 @@ docsDir: custom-docs
   });
 });
 
+// @verifies CONFIG-2-01
 describe('FR-103: the folder the paths of a config are relative to', () => {
   let root: string;
   let sub: string;

@@ -10,6 +10,7 @@ import { defineEmbed } from 'embedoc';
 import fs from 'node:fs';
 import path from 'node:path';
 
+// @implements DOCS-9
 export const ssotOutput = defineEmbed({
   async render(ctx) {
     const filePath = ctx.params['file'];

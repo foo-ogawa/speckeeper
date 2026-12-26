@@ -302,12 +302,12 @@ export interface SsotResolveOptions {
 export type SsotResolveExitCode = 0 | 2;
 
 export type SsotResolveExitResult =
-  { exitCode: 0; stdout: { id: string; version: string; typeName: string; identity: string; digest: string; abstract: boolean; extends: { id: string; version: string; digest?: string }[]; schema: Record<string, unknown>; relations: Record<string, unknown>; inverseRelations: Record<string, unknown>; behaviors: { name: string; kind: "invariant" | "operation"; description: string; modifiers?: "abstract" | "final" | "override"[]; severity?: "error" | "warning" | "info"; definedIn: { id: string; version: string; digest?: string }; source?: string; sourceRef?: string; output?: Record<string, unknown>; overridden: { modifiers?: "abstract" | "final" | "override"[]; severity?: "error" | "warning" | "info"; definedIn: { id: string; version: string; digest?: string }; source?: string; sourceRef?: string; output?: Record<string, unknown> }[] }[]; lineage: { id: string; version: string; digest: string; file: string; extends?: { id: string; version: string; digest?: string }; document: Record<string, unknown> }[] } | { file: string; documents: { location: string; bases: string[]; value: Record<string, unknown> }[] } }
+  { exitCode: 0; stdout: { id: string; version: string; typeName: string; identity: string; digest: string; abstract: boolean; extends: { id: string; version: string; digest?: string }[]; schema: Record<string, unknown>; relations: Record<string, { target?: string; via?: string; cardinality: "one" | "many"; key?: boolean; optional?: boolean; all?: boolean; closure?: boolean; id?: { pattern: string; group: number }; when?: { instance?: unknown; document?: unknown; value?: unknown }; from?: "instance" | "document"; format?: "pointer" | "text"; base?: "file" | "root"; match?: "file"; contract?: string; with?: string[]; code?: string; message?: string; severity?: "error" | "warning" | "info" | "none" }>; inverseRelations: Record<string, { source: string; relation: string }>; behaviors: { name: string; kind: "invariant" | "operation"; description: string; modifiers?: ("abstract" | "final" | "override")[]; severity?: "error" | "warning" | "info"; definedIn: { id: string; version: string; digest?: string }; source?: string; sourceRef?: string; output?: Record<string, { instance: string; add?: Record<string, string> } | { document: true; override?: true } | { entries: true } | { relation: string; at?: string }>; overridden: { modifiers?: ("abstract" | "final" | "override")[]; severity?: "error" | "warning" | "info"; definedIn: { id: string; version: string; digest?: string }; source?: string; sourceRef?: string; output?: Record<string, { instance: string; add?: Record<string, string> } | { document: true; override?: true } | { entries: true } | { relation: string; at?: string }> }[] }[]; lineage: { id: string; version: string; digest: string; file: string; extends?: { id: string; version: string; digest?: string }; document: Record<string, unknown> }[] } | { file: string; documents: { location: string; bases: string[]; value: Record<string, unknown> }[] } }
   | { exitCode: 2; stderr: { errors: { code: string; message: string; path?: string }[] } };
 
 export interface SsotValidateOptions {
   root?: string;
-  contract?: string;
+  contract?: string[];
   strict?: boolean;
 }
 
@@ -322,7 +322,7 @@ export interface SsotGenerateOptions {
   root?: string;
   check?: boolean;
   content?: boolean;
-  renderer?: string;
+  renderer?: string[];
 }
 
 export type SsotGenerateExitCode = 0 | 1 | 2;
@@ -335,7 +335,7 @@ export type SsotGenerateExitResult =
 export interface SsotImpactOptions {
   root?: string;
   target: string;
-  relation?: string;
+  relation?: string[];
   file?: string;
 }
 

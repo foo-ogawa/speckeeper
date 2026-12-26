@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 // File Writing
 // ============================================================================
 
+// @implements BUILD-304
 export interface WriteResult {
   path: string;
   created: boolean;
@@ -13,12 +14,14 @@ export interface WriteResult {
   unchanged: boolean;
 }
 
+// @implements BUILD-304
 export function ensureDir(dirPath: string): void {
   if (!existsSync(dirPath)) {
     mkdirSync(dirPath, { recursive: true });
   }
 }
 
+// @implements BUILD-304
 export function writeFile(filePath: string, content: string): WriteResult {
   const dir = dirname(filePath);
   ensureDir(dir);
@@ -43,6 +46,7 @@ export function writeFile(filePath: string, content: string): WriteResult {
   };
 }
 
+// @implements BUILD-304
 export function writeJsonFile(filePath: string, data: unknown, indent: number = 2): WriteResult {
   const content = JSON.stringify(data, null, indent) + '\n';
   return writeFile(filePath, content);
@@ -52,6 +56,7 @@ export function writeJsonFile(filePath: string, data: unknown, indent: number = 
 // Batch Writing
 // ============================================================================
 
+// @implements BUILD-304
 export interface BatchWriteResult {
   results: WriteResult[];
   created: number;
@@ -60,6 +65,7 @@ export interface BatchWriteResult {
   total: number;
 }
 
+// @implements BUILD-304
 export function batchWriteFiles(
   files: Array<{ path: string; content: string }>
 ): BatchWriteResult {
@@ -82,6 +88,7 @@ export function batchWriteFiles(
 // Drift Detection
 // ============================================================================
 
+// @implements DRIFT-500
 export interface DriftResult {
   file: string;
   hasDrift: boolean;
@@ -90,10 +97,12 @@ export interface DriftResult {
   missing?: boolean;
 }
 
+// @implements DRIFT-500
 export function computeHash(content: string): string {
   return createHash('sha256').update(content).digest('hex').slice(0, 16);
 }
 
+// @implements DRIFT-500
 export function checkFileDrift(
   filePath: string,
   expectedContent: string
@@ -120,6 +129,7 @@ export function checkFileDrift(
   };
 }
 
+// @implements DRIFT-500
 export function checkBatchDrift(
   files: Array<{ path: string; content: string }>
 ): DriftResult[] {
@@ -132,6 +142,7 @@ export function checkBatchDrift(
 
 import { globSync } from './glob.js';
 
+// @implements PORTABILITY-004
 export async function findFiles(
   pattern: string,
   cwd: string = process.cwd()
@@ -139,12 +150,14 @@ export async function findFiles(
   return globSync(pattern, { cwd, absolute: true });
 }
 
+// @implements PORTABILITY-004
 export async function findTypeScriptFiles(
   srcDir: string
 ): Promise<string[]> {
   return findFiles('**/*.ts', srcDir);
 }
 
+// @implements PORTABILITY-004
 export async function findDefinitionFiles(
   srcDir: string,
   subDir: string
@@ -157,6 +170,7 @@ export async function findDefinitionFiles(
 // Output Helpers
 // ============================================================================
 
+// @implements BUILD-300
 export function generateDocsPath(
   baseDir: string,
   category: string,
@@ -165,6 +179,7 @@ export function generateDocsPath(
   return join(baseDir, category, filename);
 }
 
+// @implements BUILD-300
 export function generateSpecsPath(
   baseDir: string,
   category: string,

@@ -1,0 +1,86 @@
+{
+  "--help": [
+    {
+      "run": "agents --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper agents [options]",
+        "",
+        "Output the full resolved agent DSL as structured data.",
+        "",
+        "Options:",
+        "  -F, --format <value>  Output format. (default: \"yaml\")",
+        "  -h, --help            display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "agents --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "agents --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"agents\",",
+        "  \"active_options\": [",
+        "    \"format\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "yaml": [
+    {
+      "run": "agents",
+      "exit": 0,
+      "stdout": "sha256:d562666f3b5a9c93788aa7e5c2e5429da9803088f3a3e4188cceaa22117dc86d (1015 lines)",
+      "stderr": []
+    }
+  ],
+  "--format json": [
+    {
+      "run": "agents --format json",
+      "exit": 0,
+      "stdout": "sha256:c429e77784f99e38cc1021786c8183e5dfb96cd7579697048cdb9b18f38711ed (1378 lines)",
+      "stderr": []
+    }
+  ],
+  "another format": [
+    {
+      "run": "agents -F xml",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-F, --format <value>' argument is invalid. Allowed choices are yaml, json.",
+        ""
+      ]
+    }
+  ]
+}

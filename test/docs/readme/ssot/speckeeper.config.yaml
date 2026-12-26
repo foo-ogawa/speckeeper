@@ -1,0 +1,16 @@
+# #region config
+# speckeeper.config.yaml
+ssot:
+  results:
+    - { file: build/results.json, tests: ['test/**/*.test.ts'] }
+  fragments:                       # sources read by declaration, method and test
+    - sources: ['src/**', 'embeds/**']
+      tests: ['test/**/*.test.ts']
+  files:                           # files without declarations (YAML, Dockerfile, CI workflows, ...)
+    - { files: ['.github/workflows/*.yml'], items: [DS-3] }
+    - { files: ['embedoc.config.yaml'], items: [DS-4] }
+  docs: ['docs/**/*.md']           # documents whose text is written by embedoc only
+  values: true
+  coverage:
+    mode: results                  # markers: counted by annotations / results: counted by passed results
+# #endregion

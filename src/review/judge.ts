@@ -29,13 +29,16 @@ import type { ReviewAdapterName, ReviewModelClass, ReviewRegistry } from './type
  * - `unavailable`: nothing to authenticate with
  * - `none`: the adapter needs no credentials (mock)
  */
+// @implements REVIEW-1204
 export type CredentialMode = 'api-key' | 'token' | 'local-login' | 'unavailable' | 'none';
 
+// @implements REVIEW-1204
 const API_KEY_VARIABLES: Record<Exclude<ReviewAdapterName, 'claude' | 'mock'>, string[]> = {
   openai: ['OPENAI_API_KEY'],
   gemini: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
 };
 
+// @implements REVIEW-1204
 export function classifyCredentials(adapter: ReviewAdapterName, env: NodeJS.ProcessEnv): CredentialMode {
   const set = (name: string) => (env[name] ?? '') !== '';
   switch (adapter) {
@@ -50,6 +53,7 @@ export function classifyCredentials(adapter: ReviewAdapterName, env: NodeJS.Proc
   }
 }
 
+// @implements REVIEW-1204
 function isTruthy(value: string | undefined): boolean {
   return value !== undefined && value !== '' && value !== '0' && value.toLowerCase() !== 'false';
 }
@@ -58,6 +62,7 @@ function isTruthy(value: string | undefined): boolean {
  * The judge a check runs with: the adapter and the models the runtime's model
  * resolver picks for the check's model classes.
  */
+// @implements REVIEW-1202, REVIEW-1203
 export function resolveJudgeSignature(
   runtime: Pick<LlmRuntime, 'createModelResolver'>,
   adapter: ReviewAdapterName,
@@ -75,6 +80,7 @@ export function resolveJudgeSignature(
   };
 }
 
+// @implements REVIEW-1203
 const REVIEWER_AGENT = {
   id: 'speckeeper-reviewer',
   role_name: 'Spec reviewer',
@@ -84,15 +90,18 @@ const REVIEWER_AGENT = {
   constraints: ['Use no tools and no information outside the packet'],
 };
 
+// @implements REVIEW-1207
 const VerdictSchema = z.object({
   verdict: z.enum(['confirmed', 'false_positive']),
   rationale: z.string().min(1),
 });
 
 /** The adapter factory of the runtime; tests substitute their own */
+// @implements REVIEW-1203
 export type AdapterFactory = LlmRuntime['createAdapter'];
 
 /** How the judge is reached: the runtime, the adapter, and the limits of each call */
+// @implements REVIEW-1203
 export interface JudgeConnection {
   runtime: Pick<LlmRuntime, 'runTask' | 'createModelResolver' | 'adapterErrorKind'>;
   createAdapter: AdapterFactory;
@@ -106,6 +115,7 @@ export interface JudgeConnection {
   claudeExecutable?: string;
 }
 
+// @implements REVIEW-1203
 export interface JudgeRunOptions extends JudgeConnection {
   concurrency: number;
   registry: ReviewRegistry;
@@ -114,6 +124,7 @@ export interface JudgeRunOptions extends JudgeConnection {
   now?: () => Date;
 }
 
+// @implements REVIEW-1203
 export interface JudgeRunResult {
   /** Targets whose record was written */
   written: PlannedTarget[];
@@ -124,12 +135,15 @@ export interface JudgeRunResult {
 }
 
 /** An adapter call failed (network, authentication, usage limit, ...) */
+// @implements REVIEW-1203
 class AdapterFailure extends Error {}
 
 /** Another target's adapter call failed, so this target starts no further call */
+// @implements REVIEW-1203
 class Stopped extends Error {}
 
 /** A judge's answer stayed invalid after its correction */
+// @implements REVIEW-1203
 class InvalidAnswer extends Error {}
 
 /**
@@ -139,6 +153,7 @@ class InvalidAnswer extends Error {}
  * the judge sees nothing but the packet. On an adapter failure no further
  * call is started; the calls already running finish and their records are kept.
  */
+// @implements REVIEW-1203
 export async function judgeTargets(targets: PlannedTarget[], options: JudgeRunOptions): Promise<JudgeRunResult> {
   const result: JudgeRunResult = { written: [], failed: [] };
   const emptyDir = mkdtempSync(join(tmpdir(), 'speckeeper-review-'));
@@ -187,6 +202,7 @@ export async function judgeTargets(targets: PlannedTarget[], options: JudgeRunOp
   }
 }
 
+// @implements REVIEW-1203, REVIEW-1207
 async function judgeTarget(
   planned: PlannedTarget,
   judge: JudgeSignature,
@@ -242,6 +258,7 @@ async function judgeTarget(
  * A judge's findings as recorded: fingerprinted, open, project fields under
  * `extra`, and with the declared rule's severity when the check has rules.
  */
+// @implements REVIEW-1208, REVIEW-1213
 export function answerToFindings(
   check: Pick<ResolvedCheck, 'id' | 'rules'>,
   targetId: string,
@@ -271,6 +288,7 @@ export function answerToFindings(
 }
 
 /** The record of a judgment, carrying statuses over from the target's previous record */
+// @implements REVIEW-1208
 export function assembleRecord(
   planned: PlannedTarget,
   answer: ReviewOutput,
@@ -294,6 +312,7 @@ export function assembleRecord(
   };
 }
 
+// @implements REVIEW-1207
 function verificationRequest(prompt: string, contextBody: string, finding: RecordedFinding): string {
   const { fingerprint: _fingerprint, status: _status, ...shown } = finding;
   return [
@@ -319,6 +338,7 @@ function verificationRequest(prompt: string, contextBody: string, finding: Recor
  * judge sees nothing but its request, and a judge that does not answer within
  * the limit is stopped together with its process.
  */
+// @implements REVIEW-1203
 function createJudgeAdapter(connection: JudgeConnection, emptyDir: string, model: string | undefined, timeoutMs: number) {
   return connection.createAdapter(connection.adapter, {
     ...(model !== undefined ? { model } : {}),
@@ -333,6 +353,7 @@ function createJudgeAdapter(connection: JudgeConnection, emptyDir: string, model
 }
 
 /** What a failed judge call means for the person running review, with how to fix it */
+// @implements REVIEW-1203, REVIEW-1204
 function describeFailure(connection: JudgeConnection, kind: AdapterErrorKind, message: string, timeoutMs: number): string {
   switch (kind) {
     case 'aborted':
@@ -345,6 +366,7 @@ function describeFailure(connection: JudgeConnection, kind: AdapterErrorKind, me
 }
 
 /** How to get working credentials for the adapter */
+// @implements REVIEW-1204
 export function credentialFix(connection: Pick<JudgeConnection, 'adapter' | 'credentials'>): string {
   if (connection.adapter === 'claude' && connection.credentials !== 'api-key') {
     return 'Log in again (run `claude` and enter `/login`), or set CLAUDE_CODE_OAUTH_TOKEN (create one with `claude setup-token`).';
@@ -354,8 +376,10 @@ export function credentialFix(connection: Pick<JudgeConnection, 'adapter' | 'cre
 }
 
 /** Upper limit of the check call that precedes judging */
+// @implements REVIEW-1203, REVIEW-1204
 const PROBE_TIMEOUT_MS = 60_000;
 
+// @implements REVIEW-1203, REVIEW-1204
 export type ProbeResult =
   | { ok: true }
   | { ok: false; kind: AdapterErrorKind; message: string };
@@ -364,6 +388,7 @@ export type ProbeResult =
  * Make one short call before judging, so that a judge that cannot start or a
  * login that has expired is reported before any target is judged.
  */
+// @implements REVIEW-1203, REVIEW-1204
 export async function probeJudge(connection: JudgeConnection): Promise<ProbeResult> {
   const emptyDir = mkdtempSync(join(tmpdir(), 'speckeeper-review-'));
   const timeoutMs = Math.min(PROBE_TIMEOUT_MS, connection.timeoutMs);
@@ -384,6 +409,7 @@ export async function probeJudge(connection: JudgeConnection): Promise<ProbeResu
 }
 
 /** The machine review runs on, as far as starting the judge depends on it */
+// @implements REVIEW-1203
 export interface HostInfo {
   platform: NodeJS.Platform;
   /** CPU architecture Node.js runs as */
@@ -392,6 +418,7 @@ export interface HostInfo {
   appleSilicon: boolean;
 }
 
+// @implements REVIEW-1203
 export function currentHost(): HostInfo {
   let appleSilicon = false;
   if (process.platform === 'darwin') {
@@ -409,6 +436,7 @@ export function currentHost(): HostInfo {
  * SDK runs the Claude Code build for Node's own architecture, and the x64
  * build hangs at start under Rosetta on Apple silicon.
  */
+// @implements REVIEW-1203
 export function hostProblem(adapter: ReviewAdapterName, claudeExecutable: string | undefined, host: HostInfo): string | undefined {
   if (adapter !== 'claude' || claudeExecutable || host.platform !== 'darwin' || host.arch !== 'x64' || !host.appleSilicon) {
     return undefined;
@@ -420,6 +448,7 @@ export function hostProblem(adapter: ReviewAdapterName, claudeExecutable: string
 }
 
 /** Token usage summed over a target's calls; recorded only when the runtime reported any */
+// @implements REVIEW-1203
 interface Usage {
   reported: boolean;
   inputTokens: number;
@@ -430,6 +459,7 @@ interface Usage {
   cacheCreationTokens: number;
 }
 
+// @implements REVIEW-1203
 interface JudgeTask<S extends z.ZodType> {
   taskId: string;
   description: string;
@@ -439,6 +469,7 @@ interface JudgeTask<S extends z.ZodType> {
 }
 
 /** Run one task with one correction allowed; returns the validated answer */
+// @implements REVIEW-1203
 async function runJudgeTask<S extends z.ZodType>(
   options: JudgeRunOptions,
   emptyDir: string,

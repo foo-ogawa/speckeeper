@@ -1,5 +1,5 @@
 /**
- * FR-104-03: model-specific lint rules declared on the Model class
+ * COMMON-104-03: model-specific lint rules declared on the Model class
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
@@ -47,10 +47,11 @@ class UnlintedModel extends Model<typeof TaskSchema> {
   readonly schema = TaskSchema;
 }
 
-const clean: Task = { id: 'LT-001', name: 'Ship it', owner: 'ogawa', estimate: 3 };
+const clean: Task = { id: 'LT-001', name: 'Ship it', owner: 'alice', estimate: 3 };
 
-describe('FR-104, FR-104-03: model-specific lint rules', () => {
-  it('FR-104-03 exposes every lint rule declared in the model definition', () => {
+// @verifies COMMON-104-03, EXTENSIBILITY-006-01, FR-039-01
+describe('COMMON-104, COMMON-104-03: model-specific lint rules', () => {
+  it('COMMON-104-03 exposes every lint rule declared in the model definition', () => {
     const rules = new LintedModel().getLintRules();
 
     expect(rules.map(r => r.id)).toEqual([
@@ -61,7 +62,7 @@ describe('FR-104, FR-104-03: model-specific lint rules', () => {
     expect(rules.map(r => r.severity)).toEqual(['error', 'warning', 'info']);
   });
 
-  it('FR-104-03 runs the declared rules and reports the violated ones only', () => {
+  it('COMMON-104-03 runs the declared rules and reports the violated ones only', () => {
     const spec: Task = { id: 'LT-002', name: 'Ship it', owner: '', estimate: 0 };
 
     expect(new LintedModel().lint(spec)).toEqual([
@@ -80,15 +81,15 @@ describe('FR-104, FR-104-03: model-specific lint rules', () => {
     ]);
   });
 
-  it('FR-104-03 reports nothing for a spec that satisfies every declared rule', () => {
+  it('COMMON-104-03 reports nothing for a spec that satisfies every declared rule', () => {
     expect(new LintedModel().lint(clean)).toEqual([]);
   });
 
-  it('FR-104-03 runs the declared rules across every spec', () => {
+  it('COMMON-104-03 runs the declared rules across every spec', () => {
     const specs: Task[] = [
       clean,
-      { id: 'LT-003', name: 'A name that is definitely too long', owner: 'ogawa', estimate: 5 },
-      { id: 'LT-004', name: 'Late', owner: 'ogawa', estimate: -1 },
+      { id: 'LT-003', name: 'A name that is definitely too long', owner: 'alice', estimate: 5 },
+      { id: 'LT-004', name: 'Late', owner: 'alice', estimate: -1 },
     ];
 
     expect(new LintedModel().lintAll(specs)).toEqual([
@@ -107,7 +108,7 @@ describe('FR-104, FR-104-03: model-specific lint rules', () => {
     ]);
   });
 
-  it('FR-104-03 reports nothing for a model that declares no rules', () => {
+  it('COMMON-104-03 reports nothing for a model that declares no rules', () => {
     const unlinted = new UnlintedModel();
 
     expect(unlinted.getLintRules()).toEqual([]);

@@ -1,49 +1,107 @@
 id: DIR-001
 level: L3
-path: design/
-description: YAML spec data and TypeScript models (source of truth) = upstream SSOT
+path: ssot/
+description: YAML specifications and their Contracts (source of truth) = upstream SSOT
 artifactId: ART-001
 children:
   - id: DIR-001-01
-    path: _models/
-    description: Model definitions (schemas, lint rules, exporters)
-    filePattern: "*.ts"
+    path: instances/
+    description: Specifications (one file for each model)
+    children:
+      - id: DIR-001-01-01
+        path: functional-requirement.yaml
+        description: Functional requirements
+        filePattern: "*.yaml"
+      - id: DIR-001-01-02
+        path: nonfunctional-requirement.yaml
+        description: Non-functional requirements
+        filePattern: "*.yaml"
+      - id: DIR-001-01-03
+        path: constraint.yaml
+        description: Constraints
+        filePattern: "*.yaml"
+      - id: DIR-001-01-04
+        path: design-item.yaml
+        description: Design items
+        filePattern: "*.yaml"
+      - id: DIR-001-01-05
+        path: usecase.yaml
+        description: Use cases
+        filePattern: "*.yaml"
+      - id: DIR-001-01-06
+        path: actor.yaml
+        description: Actors
+        filePattern: "*.yaml"
+      - id: DIR-001-01-07
+        path: actor-component.yaml
+        description: Actors in the architecture
+        filePattern: "*.yaml"
+      - id: DIR-001-01-08
+        path: external-system.yaml
+        description: External systems
+        filePattern: "*.yaml"
+      - id: DIR-001-01-09
+        path: container.yaml
+        description: Containers
+        filePattern: "*.yaml"
+      - id: DIR-001-01-10
+        path: boundary.yaml
+        description: System boundaries
+        filePattern: "*.yaml"
+      - id: DIR-001-01-11
+        path: layer.yaml
+        description: Architecture layers
+        filePattern: "*.yaml"
+      - id: DIR-001-01-12
+        path: relation.yaml
+        description: Relations between components
+        filePattern: "*.yaml"
+      - id: DIR-001-01-13
+        path: entity.yaml
+        description: Concept model (entities)
+        filePattern: "*.yaml"
+      - id: DIR-001-01-14
+        path: term.yaml
+        description: Glossary
+        filePattern: "*.yaml"
+      - id: DIR-001-01-15
+        path: artifact.yaml
+        description: Artifacts
+        filePattern: "*.yaml"
+      - id: DIR-001-01-16
+        path: directory-entry.yaml
+        description: Directory structure
+        filePattern: "*.yaml"
+      - id: DIR-001-01-17
+        path: cli-command.yaml
+        description: CLI command specifications
+        filePattern: "*.yaml"
+      - id: DIR-001-01-18
+        path: test-ref.yaml
+        description: Test definitions and requirement linkage
+        filePattern: "*.yaml"
+      - id: DIR-001-01-19
+        path: explanation.yaml
+        description: Texts of the documents
+        filePattern: "*.yaml"
   - id: DIR-001-02
-    path: requirements.yaml
-    description: Requirement definitions
-    filePattern: "*.yaml"
+    path: contracts/
+    description: Contracts of the models (schemas, relations, checks)
   - id: DIR-001-03
-    path: usecases.yaml
-    description: Use case and actor definitions
-    filePattern: "*.yaml"
+    path: standard/
+    description: Contracts that the package ships
   - id: DIR-001-04
-    path: architecture.yaml
-    description: Logical architecture (C4 System/Container)
-    filePattern: "*.yaml"
+    path: renderers/
+    description: Renderer Contracts and templates of the generated documents
   - id: DIR-001-05
-    path: concept-model.yaml
-    description: Concept model (Entity/Relation)
-    filePattern: "*.yaml"
+    path: models/
+    description: The whole design and the list of the models
   - id: DIR-001-06
-    path: glossary.yaml
-    description: Glossary
-    filePattern: "*.yaml"
+    path: behaviors/
+    description: Behaviors generated from the Contracts
   - id: DIR-001-07
-    path: artifacts.yaml
-    description: Artifact and directory structure definitions
-    filePattern: "*.yaml"
-  - id: DIR-001-08
-    path: cli-commands.yaml
-    description: CLI command specifications
-    filePattern: "*.yaml"
-  - id: DIR-001-09
-    path: test-refs.yaml
-    description: Test definitions and requirement linkage
-    filePattern: "*.yaml"
-  - id: DIR-001-10
-    path: index.ts
-    description: Design entry point (model and spec registration)
-    filePattern: "*.ts"
+    path: generated/
+    description: Generated sections that embedoc puts into docs/
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -107,7 +165,7 @@ children:
     children:
       - id: DIR-003-01-01
         path: entities/
-        description: Entity JSON Schema (E-001.json, etc.)
+        description: What the exporter of the entity model writes, for example a JSON Schema (E-001.json, etc.)
         filePattern: "*.json"
   - id: DIR-003-02
     path: index.json

@@ -1,11 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { z } from 'zod';
 import { lintCommand } from '../../src/cli/lint.js';
 import type { LintCommandOptions } from '../../src/cli/lint.js';
+import { requireField } from '../../src/core/dsl/lint-rules.js';
+import { loadYamlSpecs, Model } from '../../src/core/model.js';
 
 vi.mock('../../src/utils/config-loader.js');
 
 const { loadConfig } = await import('../../src/utils/config-loader.js');
 const mockedLoadConfig = vi.mocked(loadConfig);
+
+const NoteSchema = z.object({ id: z.string(), body: z.string() });
 
 function createMockModel(overrides: {
   id?: string;
@@ -43,7 +51,8 @@ function createMockConfig(overrides: {
   };
 }
 
-describe('FR-400, FR-402: lintCommand', () => {
+// @verifies LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03, FR-030-01
+describe('LINT-400, LINT-402: lintCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -57,8 +66,8 @@ describe('FR-400, FR-402: lintCommand', () => {
     process.exitCode = undefined;
   });
 
-  describe('FR-401-01 orchestration: error-severity lint results trigger exit(1)', () => {
-    it('FR-401-01 calls lintAll and exits with code 1 when error-severity results exist', async () => {
+  describe('LINT-401-01 orchestration: error-severity lint results trigger exit(1)', () => {
+    it('LINT-401-01 calls lintAll and exits with code 1 when error-severity results exist', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'id-unique', severity: 'error', message: 'Duplicate ID: SPEC-001', specId: 'SPEC-001' },
@@ -75,8 +84,8 @@ describe('FR-400, FR-402: lintCommand', () => {
     });
   });
 
-  describe('FR-401-03 orchestration: error results from ref-check are reported', () => {
-    it('FR-401-03 exits with code 1 and outputs error message when lintAll returns ref-exists error', async () => {
+  describe('LINT-401-03 orchestration: error results from ref-check are reported', () => {
+    it('LINT-401-03 exits with code 1 and outputs error message when lintAll returns ref-exists error', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'ref-exists', severity: 'error', message: 'Referenced target not found: MISSING-001', specId: 'SPEC-002' },
@@ -92,8 +101,8 @@ describe('FR-400, FR-402: lintCommand', () => {
     });
   });
 
-  describe('FR-402-01 orchestration: warning-severity results do not trigger exit', () => {
-    it('FR-402-01 calls lintAll, outputs warning, and completes without exit when only warnings exist', async () => {
+  describe('LINT-402-01 orchestration: warning-severity results do not trigger exit', () => {
+    it('LINT-402-01 calls lintAll, outputs warning, and completes without exit when only warnings exist', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'custom-rule', severity: 'warning', message: 'Custom rule warning' },
@@ -124,7 +133,7 @@ describe('FR-400, FR-402: lintCommand', () => {
   });
 
   describe('--format json', () => {
-    it('FR-402-03 outputs JSON carrying the rule ID, message, and target ID of each lint result', async () => {
+    it('LINT-402-03 outputs JSON carrying the rule ID, message, and target ID of each lint result', async () => {
       const model = createMockModel({
         lintResults: [
           { ruleId: 'test-rule', severity: 'warning', message: 'Test warning', specId: 'SPEC-001' },
@@ -166,7 +175,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(output).toContain('Info-level notice');
     });
 
-    it('FR-402-01 fails the run on warnings when strict is set, and only then', async () => {
+    it('LINT-402-01 fails the run on warnings when strict is set, and only then', async () => {
       const model = createMockModel({
         lintResults: [{ ruleId: 'warn-rule', severity: 'warning', message: 'Warning-level issue' }],
       });
@@ -194,7 +203,7 @@ describe('FR-400, FR-402: lintCommand', () => {
     });
   });
 
-  describe('FR-400-01: the lint command verifies the common lint items', () => {
+  describe('LINT-400-01: the lint command verifies the common lint items', () => {
     /** A config whose models declare no rules, so every issue comes from the common items */
     function commonItemsConfig(entries: Array<{ modelId: string; data: unknown[] }>) {
       return {
@@ -214,7 +223,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       return logSpy.mock.calls.map(c => String(c[0])).join('\n');
     }
 
-    it('FR-400-01 verifies ID uniqueness across models and fails the run', async () => {
+    it('LINT-400-01 verifies ID uniqueness across models and fails the run', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         { modelId: 'requirement', data: [{ id: 'FR-001' }] },
         { modelId: 'usecase', data: [{ id: 'FR-001' }] },
@@ -227,7 +236,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies reference integrity and fails the run', async () => {
+    it('LINT-400-01 verifies reference integrity and fails the run', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'requirement',
@@ -242,7 +251,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies orphan elements and the phase gate', async () => {
+    it('LINT-400-01 verifies orphan elements and the phase gate', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'requirement',
@@ -260,7 +269,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies the level constraints of relations with the levels of the registered models', async () => {
+    it('LINT-400-01 verifies the level constraints of relations with the levels of the registered models', async () => {
       const config = commonItemsConfig([
         { modelId: 'usecase', data: [{ id: 'UC-001' }] },
         { modelId: 'screen', data: [{ id: 'SCR-001', relations: [{ type: 'satisfies', target: 'UC-001' }] }] },
@@ -278,7 +287,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 verifies circular references through one-way relations', async () => {
+    it('LINT-400-01 verifies circular references through one-way relations', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'component',
@@ -296,7 +305,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBe(1);
     });
 
-    it('FR-400-01 reports no common lint issue for a consistent design', async () => {
+    it('LINT-400-01 reports no common lint issue for a consistent design', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         {
           modelId: 'requirement',
@@ -311,7 +320,7 @@ describe('FR-400, FR-402: lintCommand', () => {
       expect(process.exitCode).toBeUndefined();
     });
 
-    it('FR-400-01 rejects a phase that is not a known phase', async () => {
+    it('LINT-400-01 rejects a phase that is not a known phase', async () => {
       mockedLoadConfig.mockResolvedValue(commonItemsConfig([
         { modelId: 'requirement', data: [{ id: 'FR-001' }] },
       ]) as never);
@@ -344,13 +353,14 @@ describe('FR-400, FR-402: lintCommand', () => {
   });
 });
 
-describe('FR-401: lint --format github writes one workflow command a finding', () => {
+// @verifies LINT-403-01, LINT-402-03
+describe('LINT-401: lint --format github writes one workflow command a finding', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     process.exitCode = undefined;
   });
 
-  it('FR-401 escapes %, CR and LF in the message and the ID', async () => {
+  it('LINT-401 escapes %, CR and LF in the message and the ID', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const model = createMockModel({
@@ -361,5 +371,79 @@ describe('FR-401: lint --format github writes one workflow command a finding', (
     await lintCommand({ format: 'github' });
 
     expect(logSpy.mock.calls.map(c => c.join(' '))).toEqual(['::warning::100%250A of%0D%0Ait [nl] (SPEC%0A1)']);
+  });
+});
+
+// @verifies TRANSPARENCY-007-01, TRANSPARENCY-007-02, TRANSPARENCY-007-03
+describe('TRANSPARENCY-007: a finding names the spec, its file and the field', () => {
+  class NoteModel extends Model<typeof NoteSchema> {
+    readonly id = 'note';
+    readonly name = 'Note';
+    readonly idPrefix = 'NOTE';
+    readonly schema = NoteSchema;
+    readonly description = 'Notes';
+    protected lintRules = [requireField<z.infer<typeof NoteSchema>>('body', 'error')];
+  }
+
+  let root: string;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    process.exitCode = undefined;
+    root = mkdtempSync(join(tmpdir(), 'speckeeper-lint-files-'));
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  /** Lints the specs of the files (name → text) and of the TypeScript data, and returns stdout */
+  async function lint(files: Record<string, string>, data: unknown[], options: LintCommandOptions = {}): Promise<string> {
+    const model = new NoteModel();
+    const entries = Object.entries(files).flatMap(([name, text]) => {
+      writeFileSync(join(root, name), text);
+      return loadYamlSpecs(join(root, name), [model]).entries;
+    });
+    mockedLoadConfig.mockResolvedValue({
+      rootDir: root, designDir: 'design', docsDir: 'docs', specsDir: 'specs', models: [model], specs: [...entries, { model, data }],
+    } as never);
+    await lintCommand(options);
+    return logSpy.mock.calls.map(c => String(c[0])).join('\n');
+  }
+
+  const YAML = 'model: note\nspecs:\n  - id: NOTE-001\n    body: text\n  - id: NOTE-002\n    body: ""\n';
+
+  it('TRANSPARENCY-007-02 lint names the file and the line of a spec that a YAML file holds', async () => {
+    const output = await lint({ 'notes.yaml': YAML }, []);
+
+    expect(output).toContain('[NOTE-002] body must not be empty\n    Rule: has-body\n    File: notes.yaml:5');
+    expect(process.exitCode).toBe(1);
+  });
+
+  it('TRANSPARENCY-007-02 lint names every file that declares the ID, and only the file when it finds no line', async () => {
+    const json = JSON.stringify({ model: 'note', specs: [{ id: 'NOTE-001', body: 'text' }] });
+    const output = await lint({ 'a.yaml': YAML, 'b.json': json }, []);
+
+    expect(output).toMatch(/\[NOTE-001\] ID "NOTE-001" is declared 2 times.*\n {4}Rule: id-unique\n {4}File: a\.yaml:3, b\.json$/m);
+  });
+
+  it('TRANSPARENCY-007-02 lint --format json carries the place of the spec, and github keeps its form', async () => {
+    const parsed = JSON.parse(await lint({ 'notes.yaml': YAML }, [], { format: 'json' }));
+    expect(parsed.issues.find((issue: { rule: string }) => issue.rule === 'has-body').locations).toEqual([{ file: 'notes.yaml', line: 5 }]);
+
+    logSpy.mockClear();
+    expect(await lint({ 'notes.yaml': YAML }, [], { format: 'github' })).toMatch(/^::error::body must not be empty \[has-body\] \(NOTE-002\)$/m);
+  });
+
+  it('TRANSPARENCY-007-03 lint names the field of a spec written in TypeScript, which has no file', async () => {
+    const output = await lint({}, [{ id: 'NOTE-003', body: '' }, { id: 'NOTE-004' }]);
+
+    expect(output).toContain('[NOTE-003] body must not be empty');
+    expect(output).toMatch(/\[NOTE-004\] body: /);
+    expect(output).not.toContain('File:');
   });
 });

@@ -1,0 +1,17 @@
+# #region config
+# speckeeper.config.yaml
+ssot:
+  results:
+    - { file: build/vitest.json, tests: ['test/**/*.test.ts'] }
+    - { file: build/script.xml, tests: ['scripts/*.sh'] }
+  fragments:
+    - sources: ['src/**']
+      tests: ['test/**/*.test.ts']
+    - tests: ['scripts/*.sh']      # one script verifies Go and Rust
+      targets: [go, rust]
+  testSupport:
+    - { files: ['test/total-suite.ts'], items: [DS-2] }
+  coverage:
+    mode: results
+    languageNames: { go: go, rust: rust }  # the names of the languages in the names of the results
+# #endregion

@@ -3,4 +3,4 @@ version: 1.0.0
 typeName: ExternalSystem
 extends: speckeeper.component@1.0.0
 authority: |
-  外部システム（モデル external-system）。
+  An external system (model external-system).

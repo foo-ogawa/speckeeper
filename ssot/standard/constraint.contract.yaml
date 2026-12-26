@@ -1,0 +1,21 @@
+id: speckeeper.constraint
+version: 1.0.0
+typeName: Constraint
+extends: speckeeper.requirement@1.0.0
+authority: |
+  A constraint (model constraint, ID prefix CR). It does not have the coverage check of the parent (coverageChecker).
+schema:
+  properties:
+    id: { type: string }
+behaviors:
+  reqIdFormat:
+    kind: invariant
+    severity: warning
+    description: The ID has the form CR-NNN or CR-NNNN (speckeeper's req-id-format).
+    modifiers: [override]
+    source: |
+      @behavior static reqIdFormat(self: Self): Verdict {
+        return Std.matches(self.id, "^CR-\\d{3,4}$")
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "Requirement ID should follow naming convention (CR-NNN or CR-NNNN)" };
+      }

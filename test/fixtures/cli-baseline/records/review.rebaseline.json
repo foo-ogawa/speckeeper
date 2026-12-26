@@ -1,0 +1,107 @@
+{
+  "--help": [
+    {
+      "run": "review rebaseline --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper review rebaseline [options]",
+        "",
+        "Accept stale records as current without calling the LLM.",
+        "",
+        "Options:",
+        "  -c, --config <path>  Path to config file.",
+        "  --reason <text>      Why the change cannot affect the verdict (recorded).",
+        "  --check <id...>      Rebaseline only these checks (repeatable).",
+        "  --target <id...>     Rebaseline only these targets (repeatable).",
+        "  --dry-run            List the targets to rebaseline and their changed inputs",
+        "                       without writing. (default: false)",
+        "  -h, --help           display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "review rebaseline --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "review rebaseline --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"review.rebaseline\",",
+        "  \"active_options\": [],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "no --reason": [
+    {
+      "run": "review rebaseline",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: required option '--reason <text>' not specified",
+        ""
+      ]
+    }
+  ],
+  "no record": [
+    {
+      "run": "review rebaseline --reason wording",
+      "exit": 0,
+      "stdout": [
+        "  Rebaselined 0 record(s)",
+        "  2 target(s) have no record to rebaseline; judge them with \"speckeeper review\"",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown check": [
+    {
+      "run": "review rebaseline --reason wording --check nope",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "--check nope: no such review check",
+        ""
+      ]
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "review rebaseline --reason wording --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ]
+}

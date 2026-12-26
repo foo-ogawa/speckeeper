@@ -1,7 +1,7 @@
 /**
  * YAML / JSON Spec Loader Tests
  *
- * NFR-005: Input Format Diversity — loadYamlSpecs / loadYamlDir
+ * EXTENSIBILITY-005: Input Format Diversity — loadYamlSpecs / loadYamlDir
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { join } from 'node:path';
@@ -69,7 +69,8 @@ function writeTempFile(relativePath: string, content: string): string {
 // Tests
 // ---------------------------------------------------------------------------
 
-describe('FR-104, NFR-004, NFR-005, NFR-007: loadYamlSpecs', () => {
+// @verifies COMMON-104-02, EXTENSIBILITY-004-01, EXTENSIBILITY-005-02, EXTENSIBILITY-005-03, TRANSPARENCY-007-01, TRANSPARENCY-007-02, TRANSPARENCY-007-03
+describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, TRANSPARENCY-007: loadYamlSpecs', () => {
   beforeEach(() => {
     if (existsSync(testDir)) rmSync(testDir, { recursive: true });
     mkdirSync(testDir, { recursive: true });
@@ -163,7 +164,7 @@ specs:
     expect(() => loadYamlSpecs(path, models)).toThrow(/Validation failed.*TERM-001.*term/);
   });
 
-  it('NFR-007-02 throws on YAML syntax error with the file path and the line number', () => {
+  it('TRANSPARENCY-007-02 throws on YAML syntax error with the file path and the line number', () => {
     const path = writeTempFile('broken.yaml', `
 model: term
 specs:
@@ -202,7 +203,8 @@ specs:
   });
 });
 
-describe('NFR-005: loadYamlDir', () => {
+// @verifies EXTENSIBILITY-005-02, EXTENSIBILITY-005-03, FR-039-02
+describe('EXTENSIBILITY-005: loadYamlDir', () => {
   beforeEach(() => {
     if (existsSync(testDir)) rmSync(testDir, { recursive: true });
     mkdirSync(testDir, { recursive: true });

@@ -3,7 +3,7 @@
  *
  * Test design:
  *  - Question: with the same input and the same arguments, does `speckeeper ssot <command>` give the stdout, the stderr, the exit code and
- *    the written files of `ssot-contracts <command>`? Source: FR-1300-01 (the users of the ssot-contracts CLI move to speckeeper without a
+ *    the written files of `ssot-contracts <command>`? Source: SSOT-1300-01 (the users of the ssot-contracts CLI move to speckeeper without a
  *    change of the output or the exit code).
  *  - Why the method answers it: both call the same ssot-contracts library, so a difference can only come from the layer of the CLI that
  *    speckeeper adds (the options handed over, the exit code, the format of the output, `--root`). The invocations cover every option of
@@ -13,7 +13,7 @@
  *    working directory and the copy as `--root` (test/support/ssot-project.ts). The bundle (dist/speckeeper.bundle.mjs) is the CLI.
  *  - Not compared: the wording of a usage error, which the two parsers of the command line word differently; its exit code is asserted.
  *  - Question 2: does speckeeper/ssot give the functions of the engine, with the sources and ResolveError of the same engine? Source:
- *    FR-1300-02. Method: each export is the export of the same name of ssot-contracts (the same object), and the entry exports exactly them.
+ *    SSOT-1300-02. Method: each export is the export of the same name of ssot-contracts (the same object), and the entry exports exactly them.
  */
 import { spawn } from 'node:child_process';
 import { cpSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -76,36 +76,39 @@ function tree(directory: string): Record<string, string> {
 /** A copy of the design whose relation REL-A001 refers to itself (one violation of severity error). */
 const violating = (): string => project((directory) => replaceInFile(directory, 'ssot/instances/relation.yaml', 'from: CONT-001\nto: CONT-004', 'from: CONT-001\nto: CONT-001'));
 
-/** The location of the document that holds FR-100 (the file holds one functional requirement per document). */
-function locationOfFR100(): string {
-  const file = 'ssot/instances/functional-requirement.yaml';
+/** The location of the document that holds COMMON-101 (the file holds one design item per document). */
+function locationOfCommon100(): string {
+  const file = 'ssot/instances/design-item.yaml';
   const documents = parseAllDocuments(readFileSync(join(repoRoot, file), 'utf8'));
-  const index = documents.findIndex((document) => (document.toJSON() as { id?: string }).id === 'FR-100');
+  const index = documents.findIndex((document) => (document.toJSON() as { id?: string }).id === 'COMMON-101');
   return `${file}[${index}]`;
 }
 
-describe('FR-1300, FR-1300-01 speckeeper ssot resolve gives what ssot-contracts resolve gives', { timeout: 120_000 }, () => {
-  it('FR-1300-01 resolve --contract prints the resolved Contract', () => same(['resolve', '--contract', 'speckeeper.functional-requirement@1.0.0'], 0));
-  it('FR-1300-01 resolve --instance prints the composed documents of the Instance file', () => same(['resolve', '--instance', 'ssot/instances/relation.yaml'], 0));
-  it('FR-1300-01 resolve of an unknown Contract ends with the resolution error (exit 2)', () => same(['resolve', '--contract', 'speckeeper.no-such-contract'], 2));
-  it('FR-1300-01 resolve without --contract and --instance ends with the usage error (exit 2)', async () => {
+// @verifies SSOT-1300-01, FR-038-01
+describe('SSOT-1300, SSOT-1300-01 speckeeper ssot resolve gives what ssot-contracts resolve gives', { timeout: 120_000 }, () => {
+  it('SSOT-1300-01 resolve --contract prints the resolved Contract', () => same(['resolve', '--contract', 'speckeeper.functional-requirement@1.0.0'], 0));
+  it('SSOT-1300-01 resolve --instance prints the composed documents of the Instance file', () => same(['resolve', '--instance', 'ssot/instances/relation.yaml'], 0));
+  it('SSOT-1300-01 resolve of an unknown Contract ends with the resolution error (exit 2)', () => same(['resolve', '--contract', 'speckeeper.no-such-contract'], 2));
+  it('SSOT-1300-01 resolve without --contract and --instance ends with the usage error (exit 2)', async () => {
     const { ssotContracts: expected, speckeeper: actual } = await both(['resolve']);
     expect([expected.status, actual.status]).toEqual([2, 2]);
   });
 });
 
-describe('FR-1300-01 speckeeper ssot validate gives what ssot-contracts validate gives', { timeout: 300_000 }, () => {
-  it('FR-1300-01 validate reports the design of this repository', () => same(['validate'], 0));
-  it('FR-1300-01 validate --strict fails the run for the violations of severity warning (exit 1)', () => same(['validate', '--strict'], 1));
-  it('FR-1300-01 validate --contract validates the Instances of one Contract', () => same(['validate', '--contract', 'speckeeper.functional-requirement@1.0.0'], 0));
-  it('FR-1300-01 validate --contract は未定義の Contract を拒否する', () => same(['validate', '--contract', 'speckeeper.no-such-contract'], 2));
-  it('FR-1300-01 validate of a design with a violation of severity error fails the run (exit 1)', () => same(['validate'], 1, violating()));
-  it('FR-1300-01 validate of an ssot.config.yaml of the wrong form ends with the input error (exit 2)', () =>
+// @verifies SSOT-1300-01, FR-038-01
+describe('SSOT-1300-01 speckeeper ssot validate gives what ssot-contracts validate gives', { timeout: 300_000 }, () => {
+  it('SSOT-1300-01 validate reports the design of this repository', () => same(['validate'], 0));
+  it('SSOT-1300-01 validate --strict fails the run for the violations of severity warning (exit 1)', () => same(['validate', '--strict'], 1));
+  it('SSOT-1300-01 validate --contract validates the Instances of one Contract', () => same(['validate', '--contract', 'speckeeper.design-item@1.0.0'], 0));
+  it('SSOT-1300-01 validate --contract refuses a Contract that is not defined', () => same(['validate', '--contract', 'speckeeper.no-such-contract'], 2));
+  it('SSOT-1300-01 validate of a design with a violation of severity error fails the run (exit 1)', () => same(['validate'], 1, violating()));
+  it('SSOT-1300-01 validate of an ssot.config.yaml of the wrong form ends with the input error (exit 2)', () =>
     same(['validate'], 2, project((directory) => writeFileSync(join(directory, 'ssot.config.yaml'), 'contracts: 5\n'))));
 });
 
-describe('FR-1300-01 事前生成した Behavior の選択と終了コード', { timeout: 120_000 }, () => {
-  it('behaviors を省略すると従来どおり契約を実行する', () =>
+// @verifies SSOT-1300-01
+describe('SSOT-1300-01 the choice of the Behaviors generated in advance, and the exit codes', { timeout: 120_000 }, () => {
+  it('runs the Contracts at run time as before when behaviors is omitted', () =>
     same(
       ['validate', '--contract', 'speckeeper.model-catalog'],
       0,
@@ -116,7 +119,7 @@ describe('FR-1300-01 事前生成した Behavior の選択と終了コード', {
     { command: 'validate', path: '../outside', code: 'path-outside-root' },
     { command: 'generate', path: 'missing', code: 'behaviors-unreadable' },
     { command: 'validate', path: 'ssot/behaviors', code: 'behaviors-stale' },
-  ])('$command は $code を報告し、実行時に再生成しない', async ({ command, path, code }) => {
+  ])('$command reports $code and does not generate again at run time', async ({ command, path, code }) => {
     const root = project((directory) => {
       if (code === 'behaviors-stale') {
         replaceInFile(directory, 'ssot/contracts/actor.contract.yaml', 'description must not be empty', 'description is empty');
@@ -132,8 +135,9 @@ describe('FR-1300-01 事前生成した Behavior の選択と終了コード', {
   });
 });
 
-describe('FR-1300-01 speckeeper ssot generate gives what ssot-contracts generate gives', { timeout: 120_000 }, () => {
-  it('FR-1300-01 generate writes the same files', async () => {
+// @verifies SSOT-1300-01, FR-038-01
+describe('SSOT-1300-01 speckeeper ssot generate gives what ssot-contracts generate gives', { timeout: 120_000 }, () => {
+  it('SSOT-1300-01 generate writes the same files', async () => {
     // The roots are given without symbolic links (the temporary directory of macOS is reached through one): ssot-contracts judges
     // an output directory that does not exist yet outside a root whose path has one.
     const [expectedRoot, actualRoot] = [realpathSync(project()), realpathSync(project())];
@@ -144,38 +148,40 @@ describe('FR-1300-01 speckeeper ssot generate gives what ssot-contracts generate
     expect(actual.stdout).toBe(expected.stdout);
     expect(tree(actualRoot)).toEqual(tree(expectedRoot));
   });
-  it('FR-1300-01 generate --check reports no drift for the files of this repository', () => same(['generate', '--check'], 0));
-  it('FR-1300-01 generate --check reports the drift of a changed generated file (exit 1)', () =>
+  it('SSOT-1300-01 generate --check reports no drift for the files of this repository', () => same(['generate', '--check'], 0));
+  it('SSOT-1300-01 generate --check reports the drift of a changed generated file (exit 1)', () =>
     same(
       ['generate', '--check'],
       1,
       project((directory) => {
-        for (const generated of ['docs', 'specs']) cpSync(join(repoRoot, generated), join(directory, generated), { recursive: true });
-        writeFileSync(join(directory, 'specs', 'index.json'), '{}\n');
+        cpSync(join(repoRoot, 'docs'), join(directory, 'docs'), { recursive: true });
+        writeFileSync(join(directory, 'docs', 'directory-entries.md'), '\n');
       }),
     ));
-  it('FR-1300-01 generate --content returns the generated content', () => same(['generate', '--content'], 0));
-  it('FR-1300-01 generate --renderer --check runs one Renderer Contract', () => same(['generate', '--renderer', 'actor-list-human', '--check'], 0));
+  it('SSOT-1300-01 generate --content returns the generated content', () => same(['generate', '--content'], 0));
+  it('SSOT-1300-01 generate --renderer --check runs one Renderer Contract', () => same(['generate', '--renderer', 'actor-list-human', '--check'], 0));
 });
 
-describe('FR-1300-01 speckeeper ssot impact gives what ssot-contracts impact gives', { timeout: 120_000 }, () => {
-  it('FR-1300-01 impact --target lists the affected Instances', () => same(['impact', '--target', 'speckeeper.functional-requirement:FR-100'], 0));
-  it('FR-1300-01 impact --relation は指定された Relation をたどる', async () => {
-    const { ssotContracts: expected, speckeeper: actual } = await both(['impact', '--target', 'speckeeper.usecase:UC-001', '--relation', 'satisfiesTargets']);
+// @verifies SSOT-1300-01, FR-038-01
+describe('SSOT-1300-01 speckeeper ssot impact gives what ssot-contracts impact gives', { timeout: 120_000 }, () => {
+  it('SSOT-1300-01 impact --target lists the affected Instances', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-101'], 0));
+  it('SSOT-1300-01 impact --relation follows the given Relation', async () => {
+    const { ssotContracts: expected, speckeeper: actual } = await both(['impact', '--target', 'speckeeper.design-item:COMMON-104', '--relation', 'dependsOnTargets']);
     expect(actual).toEqual(expected);
     expect(actual.status).toBe(0);
     expect(JSON.parse(actual.stdout).impacted.length).toBeGreaterThan(0);
   });
-  it('FR-1300-01 impact --relation は未定義の Relation を拒否する', () =>
-    same(['impact', '--target', 'speckeeper.functional-requirement:FR-100', '--relation', 'satisfies'], 2));
-  it('FR-1300-01 impact --file names the document that holds the target', () => same(['impact', '--target', 'speckeeper.functional-requirement:FR-100', '--file', locationOfFR100()], 0));
-  it('FR-1300-01 impact without --target ends with the usage error (exit 2)', async () => {
+  it('SSOT-1300-01 impact --relation refuses a Relation that is not defined', () =>
+    same(['impact', '--target', 'speckeeper.design-item:COMMON-101', '--relation', 'satisfies'], 2));
+  it('SSOT-1300-01 impact --file names the document that holds the target', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-101', '--file', locationOfCommon100()], 0));
+  it('SSOT-1300-01 impact without --target ends with the usage error (exit 2)', async () => {
     const { ssotContracts: expected, speckeeper: actual } = await both(['impact']);
     expect([expected.status, actual.status]).toEqual([2, 2]);
   });
 });
 
-describe('FR-1300-02 speckeeper/ssot is the library of the engine', () => {
+// @verifies SSOT-1300-02, FR-038-02
+describe('SSOT-1300-02 speckeeper/ssot is the library of the engine', () => {
   const exported = [
     'checkValue',
     'directorySource',
@@ -190,11 +196,11 @@ describe('FR-1300-02 speckeeper/ssot is the library of the engine', () => {
     'validate',
   ];
 
-  it('FR-1300-02 exports the functions of the engine, its sources and ResolveError, and nothing else', () => {
+  it('SSOT-1300-02 exports the functions of the engine, its sources and ResolveError, and nothing else', () => {
     expect(Object.keys(library).sort()).toEqual([...exported].sort());
   });
 
-  it('FR-1300-02 each export is the one of ssot-contracts, so a source or an error of the engine works with it', () => {
+  it('SSOT-1300-02 each export is the one of ssot-contracts, so a source or an error of the engine works with it', () => {
     for (const name of exported) expect(library[name as keyof typeof library]).toBe(engine[name as keyof typeof engine]);
   });
 });

@@ -11,9 +11,10 @@ import { join } from 'node:path';
 import type { ReviewOutputDefinition } from './output.js';
 import { outputJsonSchema } from './output.js';
 import type { ReferenceGraphEdge } from '../core/model.js';
-import type { ContextProvider, ReviewPrompt, ReviewRegistry, ReviewRule, ReviewTarget } from './types.js';
+import type { ContextPart, ContextProvider, ReviewPrompt, ReviewRegistry, ReviewRule, ReviewTarget } from './types.js';
 
 /** The reviewer's role, shared by every packet */
+// @implements REVIEW-1202
 const REVIEWER_ROLE = [
   'You are a design reviewer. You judge one target of a specification against the check below.',
   'Use only the context in this packet; you have no tools and no other files.',
@@ -22,6 +23,7 @@ const REVIEWER_ROLE = [
 ].join('\n');
 
 /** Per-input hashes; they explain why a record is stale, they do not decide it */
+// @implements REVIEW-1208
 export interface InputHashes {
   prompt: string;
   /** Present when the check declares a verifier */
@@ -31,10 +33,17 @@ export interface InputHashes {
   schema: string;
   /** specId → hash of the spec */
   specs: Record<string, string>;
-  /** path → hash of the file */
+  /** path → hash of the file, and `<path>#<name>` (`partKey`) → hash of the text of a part of a file */
   files: Record<string, string>;
 }
 
+/** The name of a part of a file among the input hashes */
+// @implements REVIEW-1215
+export function partKey({ path, name }: Pick<ContextPart, 'path' | 'name'>): string {
+  return `${path}#${name}`;
+}
+
+// @implements REVIEW-1202
 export interface Packet {
   checkId: string;
   targetId: string;
@@ -46,11 +55,14 @@ export interface Packet {
   /** Spec IDs the context was built from */
   inputs: string[];
   inputHashes: InputHashes;
-  /** How the context reached each input spec (not hashed; explains staleness) */
+  /** The files that the context was built from, whole or in part, relative to the project root */
+  files: string[];
+  /** How the context reached each input spec and each part of a file (not hashed; explains staleness) */
   paths: Record<string, ReferenceGraphEdge[]>;
 }
 
 /** A check with its prompt files read and its context provider resolved */
+// @implements REVIEW-1202
 export interface PacketSource {
   id: string;
   description: string;
@@ -62,10 +74,12 @@ export interface PacketSource {
 }
 
 /** Read a prompt that may live in a file under the project root */
+// @implements REVIEW-1202
 export function readPrompt(prompt: ReviewPrompt, rootDir: string): string {
   return typeof prompt === 'string' ? prompt : readText(join(rootDir, prompt.file));
 }
 
+// @implements REVIEW-1202, REVIEW-1213
 export async function buildPacket(
   source: PacketSource,
   target: ReviewTarget,
@@ -114,6 +128,10 @@ export async function buildPacket(
     files[path.replace(/\\/g, '/')] = sha256(readText(join(rootDir, path)));
   }
 
+  // The parts of one name (two statements of a file) are one input, in the order of the body
+  const parts = new Map<string, string[]>();
+  for (const part of context.parts ?? []) parts.set(partKey(part), [...(parts.get(partKey(part)) ?? []), part.text]);
+
   const specs: Record<string, string> = {};
   for (const id of [...new Set(context.inputs)].sort()) {
     specs[id] = sha256(canonicalJson(registry.specs.get(id) ?? null));
@@ -125,7 +143,7 @@ export async function buildPacket(
     ...(rules.length > 0 ? { rules: sha256(canonicalJson(rules)) } : {}),
     schema: sha256(schemaJson),
     specs,
-    files,
+    files: { ...files, ...Object.fromEntries([...parts].map(([key, texts]) => [key, sha256(texts.join('\n'))])) },
   };
 
   return {
@@ -141,19 +159,23 @@ export async function buildPacket(
     })),
     inputs: Object.keys(specs),
     inputHashes,
+    files: [...new Set([...Object.keys(files), ...(context.parts ?? []).map(part => part.path)])],
     paths: context.paths ?? {},
   };
 }
 
+// @implements REVIEW-1202, RELIABILITY-017
 export function sha256(text: string): string {
   return `sha256:${createHash('sha256').update(text).digest('hex')}`;
 }
 
 /** JSON with object keys sorted at every level, so equal values serialize identically */
+// @implements REVIEW-1202, RELIABILITY-017
 export function canonicalJson(value: unknown): string {
   return JSON.stringify(sortKeys(value));
 }
 
+// @implements REVIEW-1202, RELIABILITY-017
 function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value instanceof Date) return value.toISOString();
@@ -169,6 +191,7 @@ function sortKeys(value: unknown): unknown {
 }
 
 /** Text with line endings normalized, so a checkout's line-ending policy does not change a hash */
+// @implements REVIEW-1202, RELIABILITY-017
 function readText(path: string): string {
   return readFileSync(path, 'utf-8').replace(/\r\n/g, '\n');
 }

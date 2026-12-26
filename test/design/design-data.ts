@@ -17,9 +17,9 @@ export interface AcceptanceCriterion {
   verificationMethod?: string;
 }
 
-export interface RequirementSpec {
+export interface DesignItemSpec {
   id: string;
-  description: string;
+  statement: string;
   acceptanceCriteria?: AcceptanceCriterion[];
 }
 
@@ -29,21 +29,19 @@ export function instancesOf<T>(model: string): T[] {
   return parseAllDocuments(text).map((document) => document.toJSON() as T);
 }
 
-/** Every model that carries acceptance criteria */
-const REQUIREMENT_MODEL_IDS = ['functional-requirement', 'nonfunctional-requirement', 'constraint'];
-
-export function requirementSpecs(): RequirementSpec[] {
-  return REQUIREMENT_MODEL_IDS.flatMap((modelId) => instancesOf<RequirementSpec>(modelId));
+/** The design items, which carry the acceptance criteria */
+export function designItemSpecs(): DesignItemSpec[] {
+  return instancesOf<DesignItemSpec>('design-item');
 }
 
-export function requirement(id: string): RequirementSpec {
-  const found = requirementSpecs().find((spec) => spec.id === id);
-  if (!found) throw new Error(`Requirement ${id} is not defined in ssot/instances/`);
+export function designItem(id: string): DesignItemSpec {
+  const found = designItemSpecs().find((spec) => spec.id === id);
+  if (!found) throw new Error(`Design item ${id} is not defined in ssot/instances/`);
   return found;
 }
 
 export function acceptanceCriterion(id: string): AcceptanceCriterion {
-  for (const spec of requirementSpecs()) {
+  for (const spec of designItemSpecs()) {
     const found = spec.acceptanceCriteria?.find((ac) => ac.id === id);
     if (found) return found;
   }

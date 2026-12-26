@@ -38,7 +38,8 @@ function useConfig(models: Array<ReturnType<typeof createMockModel> & { ids?: st
   } as never);
 }
 
-describe('FR-104: newCommand', () => {
+// @verifies COMMON-104-06, COMMON-112-01, FR-035-02
+describe('COMMON-104: newCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
   let errorSpy: ReturnType<typeof vi.spyOn>;
 
@@ -55,8 +56,8 @@ describe('FR-104: newCommand', () => {
     process.exitCode = undefined;
   });
 
-  describe('FR-104-01 the element types are the models the config registers', () => {
-    it('FR-104-01 creates an element of a model the config registers', async () => {
+  describe('COMMON-104-01 the element types are the models the config registers', () => {
+    it('COMMON-104-01 creates an element of a model the config registers', async () => {
       useConfig([createMockModel(), createMockModel({ id: 'term', name: 'Term', idPrefix: 'TERM' })]);
 
       await newCommand('term', { dryRun: true });
@@ -65,7 +66,7 @@ describe('FR-104: newCommand', () => {
       expect(printed()).toContain("id: \"TERM-001\"");
     });
 
-    it('FR-104-01 lists the model types the config registers when the type is not one of them', async () => {
+    it('COMMON-104-01 lists the model types the config registers when the type is not one of them', async () => {
       useConfig([createMockModel(), createMockModel({ id: 'term', name: 'Term', idPrefix: 'TERM' })]);
 
       await newCommand('nonexistent-type', { dryRun: true });

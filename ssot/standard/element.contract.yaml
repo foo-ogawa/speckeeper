@@ -1,0 +1,179 @@
+id: speckeeper.element
+version: 1.0.0
+typeName: Element
+authority: |
+  An element of the specifications of speckeeper. It is the common parent of the Contracts of all the models (17 models).
+  The relations between elements (relations: [{ type, target, description }]) are converted to, and held as, an array for each type (<type>Targets).
+  The Relation of each type references speckeeper.element, so it can reference an Instance of any model (specification draft 5.6).
+  A <type>Targets or a relationNotes without a value can be omitted (it means the same as an empty list). It is enough to write a relation in one place, <type>Targets; relationNotes is written only for a relation that should have a description (relationNotesAgree).
+  A field that the schema does not declare is an error (additionalProperties: false; the fields that a child Contract adds are part of the declaration).
+  References from a design item (satisfiesTargets) and from an explanation (describesTargets), which do not extend element, are read by the inverse relations (satisfyingDesignItems and others), and noOrphan counts them.
+  When the item that holds such a reference violates its own Contract, the element that it references has a violation of the relation too, as the relation rules of ssot-contracts say (it disappears when the violation of that item is fixed).
+schema:
+  type: object
+  required: [id, level]
+  additionalProperties: false
+  properties:
+    id: { type: string }
+    level: { type: string, enum: [L0, L1, L2, L3] }
+    implementsTargets: { type: array, items: { type: string } }
+    satisfiesTargets: { type: array, items: { type: string } }
+    refinesTargets: { type: array, items: { type: string } }
+    verifiesTargets: { type: array, items: { type: string } }
+    verifiedByTargets: { type: array, items: { type: string } }
+    dependsOnTargets: { type: array, items: { type: string } }
+    usesTargets: { type: array, items: { type: string } }
+    includesTargets: { type: array, items: { type: string } }
+    tracesTargets: { type: array, items: { type: string } }
+    relatedToTargets: { type: array, items: { type: string } }
+    relationNotes:
+      type: array
+      items:
+        type: object
+        required: [type, target]
+        properties:
+          type: { type: string }
+          target: { type: string }
+          description: { type: string }
+relations:
+  implementsTargets:
+    target: speckeeper.element
+    via: /implementsTargets
+    cardinality: many
+  satisfiesTargets:
+    target: speckeeper.element
+    via: /satisfiesTargets
+    cardinality: many
+  refinesTargets:
+    target: speckeeper.element
+    via: /refinesTargets
+    cardinality: many
+  verifiesTargets:
+    target: speckeeper.element
+    via: /verifiesTargets
+    cardinality: many
+  verifiedByTargets:
+    target: speckeeper.element
+    via: /verifiedByTargets
+    cardinality: many
+  dependsOnTargets:
+    target: speckeeper.element
+    via: /dependsOnTargets
+    cardinality: many
+  usesTargets:
+    target: speckeeper.element
+    via: /usesTargets
+    cardinality: many
+  includesTargets:
+    target: speckeeper.element
+    via: /includesTargets
+    cardinality: many
+  tracesTargets:
+    target: speckeeper.element
+    via: /tracesTargets
+    cardinality: many
+  relatedToTargets:
+    target: speckeeper.element
+    via: /relatedToTargets
+    cardinality: many
+inverseRelations:
+  implementsSources:
+    source: speckeeper.element
+    relation: implementsTargets
+  satisfiesSources:
+    source: speckeeper.element
+    relation: satisfiesTargets
+  refinesSources:
+    source: speckeeper.element
+    relation: refinesTargets
+  verifiesSources:
+    source: speckeeper.element
+    relation: verifiesTargets
+  verifiedBySources:
+    source: speckeeper.element
+    relation: verifiedByTargets
+  dependsOnSources:
+    source: speckeeper.element
+    relation: dependsOnTargets
+  usesSources:
+    source: speckeeper.element
+    relation: usesTargets
+  includesSources:
+    source: speckeeper.element
+    relation: includesTargets
+  tracesSources:
+    source: speckeeper.element
+    relation: tracesTargets
+  relatedToSources:
+    source: speckeeper.element
+    relation: relatedToTargets
+  # The relations to an element from the items of the trace, which do not inherit from speckeeper.element (noOrphan counts them too).
+  satisfyingDesignItems:
+    source: speckeeper.design-item
+    relation: satisfiesTargets
+  describingExplanationsOfRequirements:
+    source: speckeeper.explanation
+    relation: describesRequirements
+  describingExplanationsOfUseCases:
+    source: speckeeper.explanation
+    relation: describesUseCases
+  describingExplanationsOfTerms:
+    source: speckeeper.explanation
+    relation: describesTerms
+behaviors:
+  relationLevel:
+    kind: invariant
+    description: Each relation follows the levels and the direction that its type allows (speckeeper's relation-level; a reference to itself is an error).
+    source: |
+      @behavior static relationLevel(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[]): Verdict {
+        const upperLevel: boolean = self.level === "L0" || self.level === "L1";
+        const implementsBad: boolean = implementsTargets.some((t) => t.id === self.id || t.level !== "L1" || upperLevel);
+        const satisfiesBad: boolean = satisfiesTargets.some((t) => t.id === self.id || (t.level !== "L0" && t.level !== "L1") || (self.level === "L0" && t.level === "L1"));
+        const refinesBad: boolean = refinesTargets.some((t) => t.id === self.id || (t.level !== "L0" && t.level !== "L1") || self.level === "L0" || (self.level === "L1" && t.level === "L1"));
+        const verifiesBad: boolean = verifiesTargets.some((t) => t.id === self.id || (t.level !== "L0" && t.level !== "L1"));
+        const verifiedByBad: boolean = verifiedByTargets.some((t) => t.id === self.id || (t.level !== "L2" && t.level !== "L3"));
+        const dependsOnBad: boolean = dependsOnTargets.some((t) => t.id === self.id || (self.level === "L0" && t.level !== "L0") || (self.level === "L1" && (t.level === "L2" || t.level === "L3")) || (self.level === "L2" && t.level === "L3"));
+        const usesBad: boolean = usesTargets.some((t) => t.id === self.id);
+        const includesBad: boolean = includesTargets.some((t) => t.id === self.id || t.level !== self.level);
+        const tracesBad: boolean = tracesTargets.some((t) => t.id === self.id);
+        const relatedToBad: boolean = relatedToTargets.some((t) => t.id === self.id);
+        return implementsBad || satisfiesBad || refinesBad || verifiesBad || verifiedByBad || dependsOnBad || usesBad || includesBad || tracesBad || relatedToBad
+          ? { valid: false, reason: "a relation does not satisfy the level constraints of its type" }
+          : { valid: true, reason: "" };
+      }
+  noOrphan:
+    kind: invariant
+    severity: info
+    description: The element takes part in at least one relation (speckeeper's orphan). Besides the relations between elements, references from the satisfiesTargets of a design item and from the describesTargets of an explanation, which do not extend element, count.
+    source: |
+      @behavior static noOrphan(self: Self, implementsTargets: Element[], satisfiesTargets: Element[], refinesTargets: Element[], verifiesTargets: Element[], verifiedByTargets: Element[], dependsOnTargets: Element[], usesTargets: Element[], includesTargets: Element[], tracesTargets: Element[], relatedToTargets: Element[], implementsSources: Element[], satisfiesSources: Element[], refinesSources: Element[], verifiesSources: Element[], verifiedBySources: Element[], dependsOnSources: Element[], usesSources: Element[], includesSources: Element[], tracesSources: Element[], relatedToSources: Element[], satisfyingDesignItems: DesignItem[], describingExplanationsOfRequirements: Explanation[], describingExplanationsOfUseCases: Explanation[], describingExplanationsOfTerms: Explanation[]): Verdict {
+        return implementsTargets.length + implementsSources.length + satisfiesTargets.length + satisfiesSources.length + refinesTargets.length + refinesSources.length + verifiesTargets.length + verifiesSources.length + verifiedByTargets.length + verifiedBySources.length + dependsOnTargets.length + dependsOnSources.length + usesTargets.length + usesSources.length + includesTargets.length + includesSources.length + tracesTargets.length + tracesSources.length + relatedToTargets.length + relatedToSources.length + satisfyingDesignItems.length + describingExplanationsOfRequirements.length + describingExplanationsOfUseCases.length + describingExplanationsOfTerms.length > 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the element takes part in no relation" };
+      }
+  relationNotesAgree:
+    kind: invariant
+    description: Each entry of relationNotes (a note with a type, a target and a description; an optional field that is written only for the relations that should have a note) names a target that is in the <type>Targets of its type. A relation without a note is not an error.
+    source: |
+      @behavior static relationNotesAgree(self: Self): Verdict {
+        const types: string[] = ["implements", "satisfies", "refines", "verifies", "verifiedBy", "dependsOn", "uses", "includes", "traces", "relatedTo"];
+        const unknown: string[] = (self.relationNotes ?? []).filter((n) => !types.includes(n.type)).map((n) => "note of the unknown type " + n.type + " to " + n.target);
+        const unlisted: string[] = (self.relationNotes ?? [])
+          .filter((n) =>
+            (n.type === "implements" && !(self.implementsTargets ?? []).includes(n.target)) ||
+            (n.type === "satisfies" && !(self.satisfiesTargets ?? []).includes(n.target)) ||
+            (n.type === "refines" && !(self.refinesTargets ?? []).includes(n.target)) ||
+            (n.type === "verifies" && !(self.verifiesTargets ?? []).includes(n.target)) ||
+            (n.type === "verifiedBy" && !(self.verifiedByTargets ?? []).includes(n.target)) ||
+            (n.type === "dependsOn" && !(self.dependsOnTargets ?? []).includes(n.target)) ||
+            (n.type === "uses" && !(self.usesTargets ?? []).includes(n.target)) ||
+            (n.type === "includes" && !(self.includesTargets ?? []).includes(n.target)) ||
+            (n.type === "traces" && !(self.tracesTargets ?? []).includes(n.target)) ||
+            (n.type === "relatedTo" && !(self.relatedToTargets ?? []).includes(n.target)))
+          .map((n) => "the note of type " + n.type + " to " + n.target + " is not in " + n.type + "Targets");
+        const problems: string[] = [...unknown, ...unlisted];
+        const listed: string = problems.join(", ");
+        return problems.length === 0
+          ? { valid: true, reason: "" }
+          : { valid: false, reason: "the relations of the element disagree: " + listed };
+      }

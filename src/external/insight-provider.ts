@@ -18,18 +18,17 @@ import {
   type Relation,
   type SpecEntry,
 } from '../core/model.js';
-import {
-  RELATION_CONSTRAINTS,
-  type RelationType,
-} from '../core/relation.js';
+import { PROPAGATION } from '../core/relation.js';
 import { loadConfig } from '../utils/config-loader.js';
 import { VERSION } from '../utils/version.js';
 import { toPosixPaths } from '../core/paths.js';
+import { specBlockStarts } from '../core/spec-id.js';
 
 // ============================================================================
 // Types
 // ============================================================================
 
+// @implements IMPACT-704
 interface SpecWithRelations {
   id: string;
   relations?: Relation[];
@@ -37,6 +36,7 @@ interface SpecWithRelations {
   source?: { path?: string };
 }
 
+// @implements IMPACT-704
 export interface RelationLocation {
   line: number;
   endLine: number;
@@ -46,11 +46,14 @@ export interface RelationLocation {
 // Provider
 // ============================================================================
 
+// @implements IMPACT-704
 export class SpeckeeperInsightProvider implements InsightProvider {
   readonly name = 'speckeeper';
 
+  // @implements IMPACT-704
   constructor(private readonly configPath?: string) {}
 
+  // @implements IMPACT-704
   async provide(query: InsightQuery): Promise<ExternalInsight> {
     const projectRoot = resolve(query.projectRoot);
     const config = await loadConfig(this.configPath, projectRoot);
@@ -68,6 +71,7 @@ export class SpeckeeperInsightProvider implements InsightProvider {
     return filterInsight(insight, query);
   }
 
+  // @implements IMPACT-704
   private buildInsight(
     edges: ExternalEdge[],
     anchorMapping: AnchorMapping[],
@@ -82,12 +86,14 @@ export class SpeckeeperInsightProvider implements InsightProvider {
   }
 }
 
+// @implements IMPACT-704
 export function createSpeckeeperInsightProvider(
   configPath?: string,
 ): SpeckeeperInsightProvider {
   return new SpeckeeperInsightProvider(configPath);
 }
 
+// @implements IMPACT-704
 export function filterInsight(insight: ExternalInsight, query: InsightQuery): ExternalInsight {
   const { changedFiles, artifactIds } = query;
   if (!changedFiles?.length && !artifactIds?.length) return insight;
@@ -131,6 +137,7 @@ export function filterInsight(insight: ExternalInsight, query: InsightQuery): Ex
 // Edge & anchor collection
 // ============================================================================
 
+// @implements IMPACT-704
 function collectEdgesAndAnchors(
   specs: SpecEntry[],
   registry: Record<string, Map<string, unknown>>,
@@ -152,8 +159,7 @@ function collectEdgesAndAnchors(
       if (!spec.relations?.length) continue;
 
       for (const relation of spec.relations) {
-        const constraint = RELATION_CONSTRAINTS[relation.type as RelationType];
-        const propagation = constraint?.propagation ?? 'both';
+        const propagation = Object.hasOwn(PROPAGATION, relation.type) ? PROPAGATION[relation.type] : 'both';
         const location = sourceFile
           ? findRelationLocation(sourceFile, spec.id, relation, projectRoot)
           : undefined;
@@ -190,6 +196,7 @@ function collectEdgesAndAnchors(
   }
 }
 
+// @implements IMPACT-704
 function upsertAnchor(
   anchorBySpecId: Map<string, AnchorMapping>,
   spec: SpecWithRelations,
@@ -213,6 +220,7 @@ function upsertAnchor(
   });
 }
 
+// @implements IMPACT-704
 function extractSymbolAnchors(
   spec: SpecWithRelations,
   projectRoot: string,
@@ -231,6 +239,7 @@ function extractSymbolAnchors(
   ];
 }
 
+// @implements IMPACT-704
 function formatRelationDetail(specId: string, relation: Relation): string {
   const desc = relation.description ? ` (${relation.description})` : '';
   return `${specId} --[${relation.type}]--> ${relation.target}${desc}`;
@@ -240,6 +249,7 @@ function formatRelationDetail(specId: string, relation: Relation): string {
 // Relation location in YAML/JSON source
 // ============================================================================
 
+// @implements IMPACT-704
 export function findRelationLocation(
   sourceFile: string,
   specId: string,
@@ -255,7 +265,7 @@ export function findRelationLocation(
   }
 
   const lines = content.split('\n');
-  const specStart = findSpecBlockStart(lines, specId);
+  const specStart = specBlockStarts(lines).get(specId) ?? -1;
   if (specStart < 0) return undefined;
 
   const relationsStart = findRelationsSectionStart(lines, specStart);
@@ -286,14 +296,7 @@ export function findRelationLocation(
   return undefined;
 }
 
-function findSpecBlockStart(lines: string[], specId: string): number {
-  const idPattern = new RegExp(`^\\s*-?\\s*id:\\s*${escapeRegExp(specId)}\\s*$`);
-  for (let i = 0; i < lines.length; i++) {
-    if (idPattern.test(lines[i])) return i;
-  }
-  return -1;
-}
-
+// @implements IMPACT-704
 function findRelationsSectionStart(lines: string[], fromLine: number): number {
   for (let i = fromLine; i < lines.length; i++) {
     if (/^\s*relations:\s*$/.test(lines[i])) return i;
@@ -302,6 +305,7 @@ function findRelationsSectionStart(lines: string[], fromLine: number): number {
   return -1;
 }
 
+// @implements IMPACT-704
 function findNextSpecBoundary(lines: string[], specStart: number): number {
   for (let i = specStart + 1; i < lines.length; i++) {
     if (/^\s*-?\s*id:\s+\S+/.test(lines[i])) return i;
@@ -309,6 +313,7 @@ function findNextSpecBoundary(lines: string[], specStart: number): number {
   return -1;
 }
 
+// @implements IMPACT-704
 function findRelationBlockStart(
   lines: string[],
   targetLine: number,
@@ -320,6 +325,7 @@ function findRelationBlockStart(
   return targetLine;
 }
 
+// @implements IMPACT-704
 function collectRelationBlock(
   lines: string[],
   start: number,
@@ -337,8 +343,4 @@ function collectRelationBlock(
   }
 
   return block;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

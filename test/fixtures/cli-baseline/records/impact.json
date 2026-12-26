@@ -1,0 +1,374 @@
+{
+  "--help": [
+    {
+      "run": "impact --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper impact [options] <id>",
+        "",
+        "Analyze impact of changes to an ID.",
+        "",
+        "Arguments:",
+        "  id                       Spec ID to analyze (e.g. REQ-001, ENT-ORDER).",
+        "",
+        "Options:",
+        "  -c, --config <path>      Path to config file.",
+        "  -d, --depth <n>          Analysis depth (reference tracking level). (default:",
+        "                           \"3\")",
+        "  --direction <direction>  Analysis direction: upstream, downstream, both.",
+        "                           (default: \"both\")",
+        "  -f, --format <format>    Output format: text, json, mermaid. (default: \"text\")",
+        "  -h, --help               display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "impact --no-such-option",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "impact x --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"impact\",",
+        "  \"active_options\": [",
+        "    \"depth\",",
+        "    \"direction\",",
+        "    \"format\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"low\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [],",
+        "    \"reads\": [],",
+        "    \"writes\": [],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "text": [
+    {
+      "run": "impact REQ-001",
+      "exit": 0,
+      "stdout": [
+        "  Direct impact (2):",
+        "    → REQ-002 (requirement)",
+        "    → UC-001 (usecase)",
+        "",
+        "  Total: 2 impacted elements",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    REQ-001",
+        "  Depth:     3",
+        "  Direction: both",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--format json": [
+    {
+      "run": "impact REQ-001 --format json",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"target\": \"REQ-001\",",
+        "  \"targetType\": \"requirement\",",
+        "  \"impactedNodes\": [",
+        "    {",
+        "      \"id\": \"REQ-002\",",
+        "      \"type\": \"requirement\",",
+        "      \"depth\": 1,",
+        "      \"impactType\": \"direct\"",
+        "    },",
+        "    {",
+        "      \"id\": \"UC-001\",",
+        "      \"type\": \"usecase\",",
+        "      \"depth\": 1,",
+        "      \"impactType\": \"direct\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    REQ-001",
+        "  Depth:     3",
+        "  Direction: both",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--format mermaid": [
+    {
+      "run": "impact REQ-001 --format mermaid",
+      "exit": 0,
+      "stdout": [
+        "```mermaid",
+        "graph TD",
+        "    REQ-001[REQ-001]",
+        "    REQ-001 -->|direct| REQ-002[REQ-002]",
+        "    REQ-001 -->|direct| UC-001[UC-001]",
+        "```",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    REQ-001",
+        "  Depth:     3",
+        "  Direction: both",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--direction upstream --depth 1": [
+    {
+      "run": "impact REQ-001 --direction upstream --depth 1",
+      "exit": 0,
+      "stdout": [
+        "  Direct impact (1):",
+        "    → UC-001 (usecase)",
+        "",
+        "  Total: 1 impacted elements",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    REQ-001",
+        "  Depth:     1",
+        "  Direction: upstream",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "--direction downstream": [
+    {
+      "run": "impact REQ-001 --direction downstream",
+      "exit": 0,
+      "stdout": [
+        "  Direct impact (1):",
+        "    → REQ-002 (requirement)",
+        "",
+        "  Total: 1 impacted elements",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    REQ-001",
+        "  Depth:     3",
+        "  Direction: downstream",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "nothing impacted": [
+    {
+      "run": "impact TBL-001",
+      "exit": 0,
+      "stdout": [
+        "  No impacted elements found",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    TBL-001",
+        "  Depth:     3",
+        "  Direction: both",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    }
+  ],
+  "unknown ID": [
+    {
+      "run": "impact NOPE-1",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    NOPE-1",
+        "  Depth:     3",
+        "  Direction: both",
+        "",
+        "  Error: Target 'NOPE-1' not found",
+        ""
+      ]
+    }
+  ],
+  "no ID": [
+    {
+      "run": "impact",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: missing required argument 'id'",
+        ""
+      ]
+    }
+  ],
+  "--depth below the minimum": [
+    {
+      "run": "impact REQ-001 --depth 0",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-d, --depth <n>' argument is invalid. Expected at least 1.",
+        ""
+      ]
+    }
+  ],
+  "--depth that is not an integer": [
+    {
+      "run": "impact REQ-001 --depth abc",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-d, --depth <n>' argument is invalid. Expected an integer.",
+        ""
+      ]
+    }
+  ],
+  "--direction outside the enum": [
+    {
+      "run": "impact REQ-001 --direction sideways",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '--direction <direction>' argument is invalid. Allowed choices are upstream, downstream, both.",
+        ""
+      ]
+    }
+  ],
+  "--format outside the enum": [
+    {
+      "run": "impact REQ-001 --format xml",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "error: option '-f, --format <format>' argument is invalid. Allowed choices are text, json, mermaid.",
+        ""
+      ]
+    }
+  ],
+  "--config of a file that does not exist": [
+    {
+      "run": "impact REQ-001 --config missing.ts",
+      "exit": 1,
+      "stdout": [],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "Failed to load config from <PROJECT>/missing.ts: Cannot find module '<PROJECT>/missing.ts' imported from <REPO>/dist/speckeeper.bundle.mjs",
+        ""
+      ]
+    }
+  ],
+  "requirements of ssot.config.yaml": [
+    {
+      "run": "impact FR-101",
+      "exit": 0,
+      "stdout": [
+        "  FR-101 implements: src/ssot.ts:1",
+        "  Direct impact (1):",
+        "    → FR-102 (functional-requirement)",
+        "",
+        "  Total: 1 impacted elements",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    FR-101",
+        "  Depth:     3",
+        "  Direction: both",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    },
+    {
+      "run": "impact FR-101 --format json",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"target\": \"FR-101\",",
+        "  \"targetType\": \"functional-requirement\",",
+        "  \"impactedNodes\": [",
+        "    {",
+        "      \"id\": \"FR-102\",",
+        "      \"type\": \"functional-requirement\",",
+        "      \"depth\": 1,",
+        "      \"impactType\": \"direct\"",
+        "    }",
+        "  ],",
+        "  \"locations\": [",
+        "    {",
+        "      \"id\": \"FR-101\",",
+        "      \"relation\": \"implements\",",
+        "      \"location\": \"src/ssot.ts:1\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": [
+        "speckeeper impact",
+        "",
+        "  Target:    FR-101",
+        "  Depth:     3",
+        "  Direction: both",
+        "",
+        "  Analyzing impact...",
+        "",
+        ""
+      ]
+    }
+  ]
+}

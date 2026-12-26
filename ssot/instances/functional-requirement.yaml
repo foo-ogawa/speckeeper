@@ -1,2775 +1,967 @@
-id: FR-100
+id: FR-001
 level: L1
-name: Common Requirements (All Models)
-description: Defines common requirements that apply to all models.
+name: Keep requirements, specifications and explanations as an SSOT in YAML
+description: The requirements, specifications and explanations of the target repository can be kept as a single source of truth (SSOT) written in YAML. Each item of the SSOT is uniquely identified by its ID.
 type: functional
 priority: must
-category: common
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to make all specifications, requirements and explanations an SSOT in YAML that speckeeper handles
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
-  - id: FR-100-01
-    description: All child requirements (FR-101, FR-102, FR-104) are satisfied
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets:
-  - UC-001
-  - UC-002
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-001
-    description: Satisfies requirement definition use case
-  - type: satisfies
-    target: UC-002
-    description: Satisfies architecture definition use case
----
-id: FR-101
-level: L1
-name: ID Management
-description: All model elements have a unique `id` and provide ID-based reference and consistency checking
-type: functional
-priority: must
-category: common
-parentId: FR-100
-rationale: To prevent ID duplication, ensure reference integrity, and maintain traceability
-acceptanceCriteria:
-  - id: FR-101-01
-    description: All model elements have a unique id
+  - id: FR-001-01
+    description: "When items of each kind (requirements, specifications and explanations) are written in YAML and the check runs, each item is read with its ID."
     verificationMethod: test
-  - id: FR-101-02
-    description: id follows conventions (e.g., REQ-OBS-001, ENT-ORDER, COMP-API)
+  - id: FR-001-02
+    description: When two or more items have the same ID, the check fails.
     verificationMethod: test
-  - id: FR-101-03
-    description: References are expressed by ID and reference integrity checking is provided
-    verificationMethod: test
-  - id: FR-101-04
-    description: ID changes detect all reference locations via reference integrity check (lint)
-    verificationMethod: test
-notes: |-
-  **Impact of ID Changes**
-  - ID changes detect all reference locations via reference integrity check (lint)
-  - **Change Impact Analysis CLI**: `speckeeper impact {ID}` lists the impact scope
-implementsTargets: []
-satisfiesTargets:
-  - UC-001
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-001
-    description: Satisfies requirement definition use case
----
-id: FR-102
-level: L1
-name: Phase Management
-description: Set phase (REQ/HLD/LLD/OPS) on models and verify phase gates
-type: functional
-priority: must
-category: common
-parentId: FR-100
-rationale: To ensure no items requiring resolution in subsequent phases remain
-acceptanceCriteria:
-  - id: FR-102-01
-    description: Phase can be handled as REQ | HLD | LLD | OPS
-    verificationMethod: test
-  - id: FR-102-02
-    description: Can set phase in model definition and verify phase gate
-    verificationMethod: test
-  - id: FR-102-03
-    description: TBD is allowed/prohibited at specified phase
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets:
-  - UC-001
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-001
-    description: Satisfies requirement definition use case
----
-id: FR-104
-level: L1
-name: Model Definition
-description: Define and register project-specific models in TypeScript
-type: functional
-priority: must
-category: common
-parentId: FR-100
-rationale: To define project-specific models (Requirement, Entity, Screen, Runbook, etc.) in a unified way
-acceptanceCriteria:
-  - id: FR-104-01
-    description: Can define models by inheriting from Model base class
-    verificationMethod: test
-  - id: FR-104-02
-    description: Can define runtime validation with Zod schema
-    verificationMethod: test
-  - id: FR-104-03
-    description: Can define model-specific lint rules
-    verificationMethod: test
-  - id: FR-104-04
-    description: Can define model-specific renderers (text output functions)
-    verificationMethod: test
-  - id: FR-104-05
-    description: Can define external SSOT consistency checkers (optional)
-    verificationMethod: test
-  - id: FR-104-06
-    description: "Can register as models: [...] in speckeeper.config.ts"
-    verificationMethod: demo
-  - id: FR-104-07
-    description: Registered models become targets of lint/build/drift/check
-    verificationMethod: test
-  - id: FR-104-08
-    description: Can set modelLevel on models to enable relation constraint verification
-    verificationMethod: test
-  - id: FR-104-09
-    description: Can get model level (L0/L1/L2/L3) via Model.level property
-    verificationMethod: test
-notes: |-
-  **Model Definition Components**
-
-  | Element | Required | Description |
-  |---------|----------|-------------|
-  | `id` | ✓ | Unique identifier for the model |
-  | `name` | ✓ | Model name (for display) |
-  | `idPrefix` | ✓ | ID prefix (e.g., `REQ-`, `ENT-`) |
-  | `schema` | ✓ | Zod schema |
-  | `modelLevel` | | Model level (L0/L1/L2/L3) - Used for relation constraint verification |
-  | `lintRules` | | Model-specific lint rules |
-  | `renderers` | | Renderers (text output functions) |
-  | `externalChecker` | | External SSOT consistency checker |
-
-  **Defined Models (design/_models/)**
-
-  The following models are defined in this project:
-
-  | Model | ID Prefix | Purpose |
-  |-------|-----------|---------|
-  | Requirement | `REQ-` | Requirement definition |
-  | UseCase | `UC-` | Use case |
-  | Term | `TERM-` | Term definition |
-  | Architecture | `COMP-`/`LAYER-` | Architecture |
-  | ConceptModel | `ENT-`/`REL-` | Concept model |
-  | Screen | `SCR-` | Screen definition |
-  | ProcessFlow | `FLOW-` | Process flow |
-  | APIRef | `API-` | API reference (external SSOT) |
-  | TableRef | `TBL-` | Table reference (external SSOT) |
-  | IaCRef | `IAC-` | IaC reference (external SSOT) |
-  | BatchRef | `BATCH-` | Batch reference (external SSOT) |
-examples:
-  - language: typescript
-    code: |-
-      // Model definition example
-      import { z } from 'zod';
-      import { Model } from 'speckeeper';
-
-      const RunbookSchema = z.object({
-        id: z.string(),
-        title: z.string(),
-        severity: z.enum(['critical', 'high', 'medium', 'low']),
-        symptoms: z.array(z.string()),
-        steps: z.array(z.object({
-          order: z.number(),
-          action: z.string(),
-          verification: z.string().optional(),
-        })),
-      });
-
-      class RunbookModel extends Model<typeof RunbookSchema> {
-        id = 'runbook';
-        name = 'Runbook';
-        idPrefix = 'RB';
-        schema = RunbookSchema;
-        
-        lintRules = [
-          {
-            id: 'runbook-has-steps',
-            severity: 'error',
-            message: 'Runbook must have at least one step',
-            check: (spec) => spec.steps.length === 0,
-          },
-        ];
-        
-        renderers = [
-          {
-            format: 'markdown',
-            render: (specs, ctx) => specs.map(s => `# ${s.title}\n${s.symptoms.join('\n')}`).join('\n'),
-          },
-        ];
-      }
-    description: Runbook model definition example
-seeAlso:
-  - label: Model definition examples
-    href: model-guide.md
-implementsTargets: []
-satisfiesTargets:
-  - UC-001
-  - UC-002
-  - UC-004
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-001
-    description: Satisfies requirement definition use case
-  - type: satisfies
-    target: UC-002
-    description: Satisfies architecture definition use case
-  - type: satisfies
-    target: UC-004
-    description: Satisfies concept model definition use case
----
-id: FR-105
-level: L1
-name: Project Initialization
-description: Initialize a new speckeeper project with starter templates and basic model definitions
-type: functional
-priority: should
-category: common
-parentId: FR-100
-rationale: To provide a quick start experience for new users by generating project structure, configuration, and basic model definitions
-acceptanceCriteria:
-  - id: FR-105-01
-    description: speckeeper init creates design/ directory structure
-    verificationMethod: test
-  - id: FR-105-02
-    description: speckeeper init generates speckeeper.config.ts with default settings
-    verificationMethod: test
-  - id: FR-105-03
-    description: "speckeeper init generates package.json with type: module and dependencies"
-    verificationMethod: test
-  - id: FR-105-04
-    description: speckeeper init generates tsconfig.json for TypeScript support
-    verificationMethod: test
-  - id: FR-105-05
-    description: speckeeper init generates basic model definitions in design/_models/
-    verificationMethod: test
-  - id: FR-105-06
-    description: speckeeper init generates sample specification files
-    verificationMethod: test
-  - id: FR-105-07
-    description: Generated project passes speckeeper lint without errors
-    verificationMethod: test
-  - id: FR-105-08
-    description: Generated project passes typecheck without errors
-    verificationMethod: test
-  - id: FR-105-09
-    description: speckeeper init --force overwrites existing files
-    verificationMethod: test
-  - id: FR-105-10
-    description: speckeeper init skips package.json if it already exists (without --force)
-    verificationMethod: test
-notes: |-
-  **Generated Files**
-
-  | Path | Description |
-  |------|-------------|
-  | `design/` | Design directory root |
-  | `design/_models/` | Model definitions directory |
-  | `design/_models/requirement.ts` | Requirement model |
-  | `design/_models/usecase.ts` | UseCase and Actor models |
-  | `design/_models/entity.ts` | Entity model |
-  | `design/_models/component.ts` | Component model |
-  | `design/_models/term.ts` | Term model |
-  | `design/_models/index.ts` | Model exports |
-  | `design/index.ts` | Design entry point |
-  | `design/requirements.ts` | Sample requirements |
-  | `speckeeper.config.ts` | Configuration file |
-  | `package.json` | Package manifest (if not exists) |
-  | `tsconfig.json` | TypeScript configuration |
-
-  The `package.json` depends on `speckeeper` in the version of the CLI that ran `init` (`^x.y.z`). `--format yaml` writes `design/requirements.yaml` and a `design/index.ts` that loads it in place of the TypeScript data. `init` exits 1 and writes nothing when the project is already initialized and `--force` is not given, or when the templates are missing.
-examples:
-  - language: bash
-    code: |-
-      # Initialize a new project
-      npx speckeeper init
-
-      # Force overwrite existing files
-      npx speckeeper init --force
-    description: Project initialization examples
-implementsTargets: []
-satisfiesTargets:
-  - UC-001
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-001
-    description: Satisfies requirement definition use case
----
-id: FR-106
-level: L1
-name: Artifact Class-Based Scaffold
-description: Scaffold generates model files from a common base template based on artifact class specified in mermaid flowchart, replacing fixed node-to-template mappings
-type: functional
-priority: must
-category: common
-parentId: FR-105
-rationale: To eliminate fixed template mappings (NODE_ALIAS, TEMPLATE_META, CHECKER_ALIAS) and enable flexible artifact type addition via class specification
-acceptanceCriteria:
-  - id: FR-106-01
-    description: Scaffold recognizes artifact class on mermaid flowchart nodes and generates model files from a common base template
-    verificationMethod: test
-  - id: FR-106-02
-    description: "Artifact class is used for: (1) aggregating same-class nodes into one model file, (2) deriving model/file names from class name, (3) selecting checker bindings for external nodes"
-    verificationMethod: test
-  - id: FR-106-03
-    description: Multiple nodes with same artifact class are aggregated into a single model file
-    verificationMethod: test
-  - id: FR-106-04
-    description: Nodes without artifact class are generated with base template using node ID as model name
-    verificationMethod: test
-  - id: FR-106-05
-    description: Model name is PascalCase of node ID/class name, file name is kebab-case (e.g., class "requirement" → Model "Requirement", file "requirement.ts")
-    verificationMethod: test
-  - id: FR-106-06
-    description: NODE_ALIAS (fixed node ID to template mapping) is removed
-    verificationMethod: test
-  - id: FR-106-07
-    description: TEMPLATE_META (fixed template name to level/type/filename registry) is removed
-    verificationMethod: test
-  - id: FR-106-08
-    description: CHECKER_ALIAS (fixed external node ID to checker template mapping) is removed
-    verificationMethod: test
-  - id: FR-106-09
-    description: Fixed model template functions (requirement.ts, usecase.ts, term.ts, etc.) are removed; only base template remains
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-105
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-105
-    description: Refines scaffold generation mechanism
----
-id: FR-107
-level: L1
-name: Core-Provided Model Factories
-description: speckeeper core provides generic lint rule, exporter, schema, test checker, and coverage checker factories to simplify model definitions
-type: functional
-priority: must
-category: common
-parentId: FR-104
-rationale: To reduce model definition verbosity by extracting common patterns into reusable core-provided factories
-acceptanceCriteria:
-  - id: FR-107-01
-    description: "Core provides generic lint rule factories: field required check, array min length check, ID format check, child element ID format check"
-    verificationMethod: test
-  - id: FR-107-02
-    description: "Core provides generic exporter factories: markdown single exporter (declarative title/metadata/section), markdown index exporter (declarative table columns)"
-    verificationMethod: test
-  - id: FR-107-03
-    description: Core provides common schema base (id, name, description, relations) that models extend with custom fields
-    verificationMethod: test
-  - id: FR-107-04
-    description: Core provides test verification common logic (test file search, spec ID reference check, test result parsing for JSON and JUnit XML) usable by specifying test file path only
-    verificationMethod: test
-  - id: FR-107-05
-    description: Core provides relation-based coverage checker common logic (coverage calculation against all IDs of target model)
-    verificationMethod: test
-  - id: FR-107-06
-    description: All core-provided factories are optional; custom logic can coexist with core factories
-    verificationMethod: test
-notes: |-
-  The spec ID reference check and the test result parsing do not take a longer ID for a shorter one. In a test title, an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it (`FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`). In the name of a result file, `-` and `.` also join the ID to the words around it (`auth-FR-001.test.ts`, `FR-001-login.test.ts`), so only a letter or digit that touches it, or `-` or `.` followed by a digit after it, makes it another ID.
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-104
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-104
-    description: Refines model definition by providing reusable factories
----
-id: FR-200
-level: L1
-name: External SSOT Reference
-description: Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
-type: functional
-priority: must
-category: model
-rationale: To manage API specifications and DB definitions with external tools while ensuring model consistency
-acceptanceCriteria:
-  - id: FR-200-01
-    description: Provides basic interfaces for APIRef/TableRef/IaCRef/BatchRef
-    verificationMethod: test
-  - id: FR-200-02
-    description: Can set file path and identifier for referenced target
-    verificationMethod: test
-  - id: FR-200-03
-    description: Can associate with related components and entities
-    verificationMethod: test
-notes: |-
-  | Reference | Target | Main Consistency Checks |
-  |-----------|--------|------------------------|
-  | `APIRef` | OpenAPI | operationId existence, Entity consistency |
-  | `TableRef` | DDL/Prisma | Table existence, column consistency |
-  | `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
-  | `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
-seeAlso:
-  - label: External SSOT Reference Details
-    href: model-guide.md#10-external-ssot-reference
-implementsTargets: []
-satisfiesTargets:
-  - UC-006
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-006
-    description: Satisfies external SSOT consistency check use case
----
-id: FR-201
-level: L1
-name: External SSOT Path Configuration
-description: External SSOT file paths (OpenAPI, DDL, test code, etc.) are configured in speckeeper.config.ts, not in mermaid flowcharts
-type: functional
-priority: must
-category: model
-parentId: FR-200
-rationale: To centralize runtime configuration (file paths) in config file, keeping mermaid flowcharts as scaffold-only artifacts
-acceptanceCriteria:
-  - id: FR-201-01
-    description: External SSOT file paths are defined in speckeeper.config.ts via ExternalSsotPaths
-    verificationMethod: test
-  - id: FR-201-02
-    description: Mermaid flowchart is scaffold-only and does not contain runtime configuration such as file paths
-    verificationMethod: review
-notes: |-
-  The relative paths of the config are resolved against the folder of the project: the folder of the config file found by searching from the current directory upwards, or the current directory with `--config` and without a config file. Paths given on the command line stay relative to the current directory.
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-200
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-200
-    description: Refines external SSOT reference path management
----
-id: FR-300
-level: L1
-name: Generation (build)
-description: Generate "human-readable artifacts (docs/)" and "machine-readable artifacts (specs/)" from TS models
-type: functional
-priority: must
-category: build
-acceptanceCriteria:
-  - id: FR-300-01
-    description: Can output human-readable artifacts (docs/)
-    verificationMethod: test
-  - id: FR-300-02
-    description: Can output machine-readable artifacts (specs/)
-    verificationMethod: test
-  - id: FR-300-03
-    description: Manual editing of artifacts is prohibited (subject to drift check)
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets:
-  - UC-002
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-002
-    description: Satisfies architecture definition use case
----
-id: FR-301
-level: L1
-name: Rendering Feature for External Programs
-description: Models provide text rendering functionality callable from external programs
-type: functional
-priority: must
-category: build
-parentId: FR-300
-rationale: To make model rendering functionality available to external programs (template engines, document generation tools, etc.)
-acceptanceCriteria:
-  - id: FR-301-01
-    description: Can define rendering functions in Model class via renderers property
-    verificationMethod: test
-  - id: FR-301-02
-    description: Rendering can be invoked via common interface from external programs
-    verificationMethod: test
-  - id: FR-301-03
-    description: Rendering results switch internally based on model class
-    verificationMethod: test
-  - id: FR-301-04
-    description: Output format can be specified via format parameter
-    verificationMethod: test
-  - id: FR-301-05
-    description: Regeneration produces identical content (idempotency)
-    verificationMethod: test
-notes: |-
-  **Design Policy**
-
-  - speckeeper itself does not directly generate documents (docs/)
-  - External programs (template engines, etc.) invoke model rendering functionality to generate documents
-  - Model-specific rendering logic is consolidated in `design/_models/`
-  - Common rendering interface (`Renderer`) is provided
-
-  **Rendering Interface**
-
-  | Method | Description |
-  |--------|-------------|
-  | `model.render(format, specs, ctx)` | Render in specified format |
-  | `model.hasRenderer(format)` | Check if format is available |
-  | `model.getAvailableFormats()` | List available formats |
-
-  **RenderContext**
-
-  | Property | Description |
-  |----------|-------------|
-  | `params` | Parameters (filter conditions, etc.) |
-  | `markdown.table()` | Markdown table generation helper |
-examples:
-  - language: typescript
-    code: |-
-      // Model renderers definition example
-      protected renderers: Renderer<MySpec>[] = [
-        {
-          format: 'table',
-          render: (specs, ctx) => ctx.markdown.table(
-            ['ID', 'Name'],
-            specs.map(s => [s.id, s.name])
-          ),
-        },
-        {
-          format: 'list',
-          render: (specs, _ctx) => specs.map(s => `- ${s.id}: ${s.name}`).join('\n'),
-        },
-      ];
-
-      // Invocation example from external program
-      import { myModel } from '../design/_models/my-model.ts';
-
-      const table = myModel.render('table', specs, ctx);
-      const list = myModel.render('list', specs, ctx);
-    description: Rendering functionality definition and invocation example
-implementsTargets: []
-satisfiesTargets:
-  - UC-002
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-002
-    description: Satisfies architecture definition use case
----
-id: FR-302
-level: L1
-name: Machine-readable Artifacts (specs/)
-description: Generate JSON Schema and requirement definitions from concept model entities
-type: functional
-priority: must
-category: build
-parentId: FR-300
-rationale: For use as contract definitions with external systems, validation, and input for lint/check/impact analysis
-acceptanceCriteria:
-  - id: FR-302-01
-    description: Entity attributes are mapped to JSON Schema properties
-    verificationMethod: test
-  - id: FR-302-02
-    description: Can output reference resolution graph (specs/index.json)
-    verificationMethod: test
-notes: |-
-  | Output | Content |
-  |--------|---------|
-  | `specs/schemas/entities/` | JSON Schema (concept Entity common vocabulary) |
-  | `specs/index.json` | Reference resolution graph (ID list and reference relations for all models) |
-
-  > **Note**: speckeeper **does not generate implementation code**.
-  > Implementation code is generated by external tools from external SSOT:
-  > - API contract → External tools (generated from OpenAPI)
-  > - DB connection → ORM/DDL tools (generated from DDL/Prisma)
-implementsTargets: []
-satisfiesTargets:
-  - UC-002
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-002
-    description: Satisfies architecture definition use case
----
-id: FR-400
-level: L1
-name: Lint/Validation
-description: Provides lint functionality to verify model consistency
-type: functional
-priority: must
-category: lint
-acceptanceCriteria:
-  - id: FR-400-01
-    description: Can verify common lint items
-    verificationMethod: test
-  - id: FR-400-02
-    description: Can define and execute model-specific custom lint rules
-    verificationMethod: test
-implementsTargets: []
 satisfiesTargets:
   - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
 ---
-id: FR-401
+id: FR-002
 level: L1
-name: Common Lint Items
-description: Verify common lint items that apply to all models
+name: Define relations between the items of the SSOT
+description: Relations between the items of the SSOT (between requirements, between a requirement and a specification, and so on) can be defined in the SSOT. Relations can also be made at the level of requirements.
 type: functional
 priority: must
-category: lint
-parentId: FR-400
-rationale: ID duplication and reference inconsistencies break traceability
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to define relations between the items of the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to make relations at the level of requirements
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
-  - id: FR-401-01
-    description: Verify IDs are not duplicated within the same type
+  - id: FR-002-01
+    description: When a relation between two requirements is written and the check runs, the relation is read, and the IDs of both its ends can be retrieved.
     verificationMethod: test
-  - id: FR-401-02
-    description: Verify IDs follow conventions
-    verificationMethod: test
-  - id: FR-401-03
-    description: Verify referenced targets exist
-    verificationMethod: test
-  - id: FR-401-04
-    description: Verify no circular references exist
-    verificationMethod: test
-  - id: FR-401-05
-    description: Verify no TBDs remain at specified phase
-    verificationMethod: test
-  - id: FR-401-06
-    description: Detect orphan elements (entities without relations, etc.)
-    verificationMethod: test
-notes: |-
-  | Check Item | Description |
-  |------------|-------------|
-  | ID Uniqueness | IDs are not duplicated within the same type |
-  | ID Format | IDs follow conventions |
-  | Reference Integrity | Referenced targets exist |
-  | Circular Reference | No circular references |
-  | Phase Gate | No TBDs remain at specified phase |
-  | Orphan Elements | Detect entities without relations, etc. |
-  | Schema Validation | Specs written in TypeScript conform to the model's schema (YAML / JSON specs are validated when loaded); a violating spec is not passed to the model's lint rules |
-implementsTargets: []
 satisfiesTargets:
   - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
 ---
-id: FR-402
+id: FR-003
 level: L1
-name: Custom Lint Rules
-description: Each model can define lintRules to verify model-specific constraints
+name: Verify that the SSOT contains no contradiction
+description: "The SSOT is checked for contradictions. Contradictions that are decidable from the form (for example, the ID that a relation refers to does not exist, or a relation links items in a combination that its type does not allow) are detected by machine and fail the check. For contradictions in meaning between the texts of requirements, the result of reading them in a review is recorded in the SSOT as a relation at the level of requirements, and the check fails while a relation of contradiction remains unresolved."
 type: functional
 priority: must
-category: lint
-parentId: FR-400
-rationale: To verify model-specific constraints (layer violations, required attributes, etc.)
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that the SSOT contains no contradiction. The basis for deciding by machine the contradictions that are decidable from the form
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to verify, by relations at the level of requirements, that requirements do not contradict each other. The basis for deciding by machine the contradictions that are decidable from the form
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to verify, by relations at the level of requirements, that requirements do not contradict each other. The basis for having a person or an agent decide the contradictions in the meaning of the texts, and for using relations to record them
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that the SSOT contains no contradiction. The basis for recording and checking the contradictions in the meaning of the texts
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-003 (detection of the contradictions that are decidable from the form) and FR-004 (recording of the contradictions in the meaning of the texts).
 acceptanceCriteria:
-  - id: FR-402-01
-    description: Can set lintRules in Model definition
+  - id: FR-003-01
+    description: When there is a contradiction that is decidable from the form (for example, a relation that refers to an ID that does not exist), the check fails and reports the relation and the IDs of the items concerned.
     verificationMethod: test
-  - id: FR-402-02
-    description: Can set severity (error/warning/info)
+  - id: FR-003-02
+    description: When the result of reading a contradiction in meaning between two requirements is recorded as a relation, and the check runs with no record of its resolution, the check fails and reports the two requirements. When a record of the resolution is added to the same relation, that relation no longer causes a failure.
     verificationMethod: test
-  - id: FR-402-03
-    description: Lint results include rule ID, message, and target ID
-    verificationMethod: test
-examples:
-  - language: typescript
-    code: |-
-      lintRules: LintRule<T>[] = [
-        {
-          id: 'rule-id',
-          severity: 'error' | 'warning' | 'info',
-          message: 'Error message',
-          check: (spec) => /* true if problem exists */,
-        },
-      ];
-    description: Custom lint rule definition example
-implementsTargets: []
 satisfiesTargets:
   - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
 ---
-id: FR-500
+id: FR-005
 level: L1
-name: Drift Check
-description: Detect if artifacts (docs/, specs/) have been manually edited
+name: Provide a form in which the text of human-readable Markdown can reference the SSOT through embedoc, and check that the text is written as references
+description: The content of the SSOT is provided in a form that can be referenced, so that human-readable Markdown documents can reference the content of the items of the SSOT through embedoc. In addition, text in human-readable Markdown documents that corresponds to the content of an item of the SSOT is checked to be written as a reference to the SSOT through embedoc, and the check fails when there is hand-written text that is not a reference, or the result of a reference that differs from the current content of the SSOT. Machine-readable documents are not covered.
 type: functional
 priority: must
-category: drift
-rationale: To detect divergence between TS models and artifacts and maintain SSOT principle
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction that the text of human-readable Markdown references the SSOT through embedoc (machine-readable documents are excluded). The basis for providing a form that can be referenced
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: The same instruction, and an instruction to strengthen the checks of speckeeper. The basis for checking that the text is written as references
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-005 (providing a form that can be referenced through embedoc) and FR-006 (checking that the text is written as references).
 acceptanceCriteria:
-  - id: FR-500-01
-    description: After build execution, detect differences between generated docs//specs/ and committed files
+  - id: FR-005-01
+    description: When an embedoc reference that names an item of the SSOT by its ID is placed in human-readable Markdown and embedoc generates it, the content of that item is written to the Markdown.
     verificationMethod: test
-  - id: FR-500-02
-    description: Fail CI when differences are found
+  - id: FR-005-02
+    description: When the content of an item of the SSOT is changed and embedoc generates again, the part of the Markdown that is referenced through embedoc becomes the changed content.
     verificationMethod: test
-  - id: FR-500-03
-    description: Output message prompting to "regenerate and commit"
+  - id: FR-005-03
+    description: When the content of the part of human-readable Markdown that is referenced through embedoc differs from the current content of the SSOT, the check fails and reports the Markdown file and the ID of the item.
     verificationMethod: test
-  - id: FR-500-04
-    description: Manual editing of artifacts is prohibited (detected by drift)
-    verificationMethod: review
-implementsTargets: []
+  - id: FR-005-04
+    description: When text in human-readable Markdown that corresponds to the content of an item of the SSOT is written by hand and not as an embedoc reference, the check fails and reports the Markdown file, the position and the ID of the item.
+    verificationMethod: test
+  - id: FR-005-05
+    description: Markdown that is specified as a machine-readable document is not covered by this check.
+    verificationMethod: test
 satisfiesTargets:
   - UC-011
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-011
-    description: Satisfies drift detection use case
 ---
-id: FR-600
+id: FR-007
 level: L1
-name: External SSOT Consistency Check
-description: Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, IaC, etc.)
+name: Link source code to the SSOT by references to its IDs
+description: A relation between source code and an item of the SSOT can be made by writing the ID of the item in the source code. The relation is made in the direction in which the source code refers to the ID of the SSOT.
 type: functional
 priority: must
-category: check
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to make relations by references from the source code to the IDs of the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
-  - id: FR-600-01
-    description: Existence check (referenced items exist in external artifacts)
+  - id: FR-007-01
+    description: When the ID of an item of the SSOT is written in source code and the check runs, the relation between that place in the source code and the item is read.
     verificationMethod: test
-  - id: FR-600-02
-    description: Type check (expected type/class/category matches)
+satisfiesTargets:
+  - UC-013
+---
+id: FR-008
+level: L1
+name: Detect contradictions between source code and the SSOT
+description: When there is a contradiction between the source code and the SSOT, the check fails. Examples of a contradiction are a reference to an ID that does not exist, and a reference to an item of a kind that may not be referenced.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that there is no contradiction between the source and the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-008-01
+    description: When source code refers to an ID that does not exist, the check fails and reports the file, the position and the ID.
     verificationMethod: test
-  - id: FR-600-03
-    description: Constraint check (non-functional/guardrails are satisfied)
+satisfiesTargets:
+  - UC-013
+---
+id: FR-009
+level: L1
+name: For each requirement, check the coverage, that is, whether linked code and tests exist
+description: For all requirements, the check verifies that both linked source code and a test that verifies the requirement exist, and fails when a requirement lacks either of them. It reports the coverage rate and the list of requirements without a link.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to check the coverage of the requirements. The basis for the coverage from requirements to code
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to check the coverage of the requirements. The basis for the coverage from requirements to tests
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: A reply that accepts the policy for tracing requirements, code and tests
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-009 (coverage from requirements to code) and FR-010 (coverage from requirements to tests).
+acceptanceCriteria:
+  - id: FR-009-01
+    description: When there is a requirement that no source code refers to, the check fails and reports the ID of that requirement.
     verificationMethod: test
-implementsTargets: []
+  - id: FR-009-02
+    description: The result of the check shows the number and the rate of the requirements that have linked code, out of all requirements.
+    verificationMethod: test
+  - id: FR-009-03
+    description: When there is a requirement that no test is linked to, the check fails and reports the ID of that requirement.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-011
+level: L1
+name: Fail for a fragment of code that is linked to no requirement
+description: The check verifies that every fragment of the source code is linked to at least one requirement, and fails when there is even one fragment that is linked to no requirement.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction not to allow a fragment of code that is not linked to the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction that all of the source code is linked to some requirement. This is read to mean that a link to one or more requirements is enough
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Drops FR-013 (the check that each fragment belongs to exactly one requirement) and makes a link to one or more requirements enough.
+acceptanceCriteria:
+  - id: FR-011-01
+    description: When a fragment of code that is not linked to the ID of any requirement is added and the check runs, the check fails and reports the file and the position of that fragment.
+    verificationMethod: test
+  - id: FR-011-02
+    description: When every fragment is linked to one or more requirements, this check passes.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-012
+level: L1
+name: Handle source code in units of fragments that are finer than a file
+description: The unit of links and of recorded fingerprints can be a fragment, such as a function, instead of a file. The boundaries of the fragments are decided by syntax tree analysis where necessary.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to handle source code in units such as fragments instead of files, and to analyze the syntax tree where necessary
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-012-01
+    description: When one file has two fragments and each is linked to a different requirement, the check reports the two fragments as separate links.
+    verificationMethod: test
+  - id: FR-012-02
+    description: When only one fragment is changed, the fingerprint mismatch appears only for the changed fragment.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-014
+level: L1
+name: Turn the data of the requirements into packets and record their fingerprints
+description: The data of the requirements can be turned into packets, one for each requirement, and the fingerprint of the content of each packet can be recorded. By comparing the fingerprints, it can be determined that the content of a requirement changed after the fingerprint was recorded.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to turn the data of the requirements into packets too, and to record their fingerprints
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to introduce fingerprints of the requirements
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-014-01
+    description: When the text of a requirement is changed by one character after the fingerprint of the requirement is recorded, the recorded fingerprint and the current fingerprint are judged to be different.
+    verificationMethod: test
+  - id: FR-014-02
+    description: As long as the content of a requirement is not changed, the fingerprint is the same no matter how many times it is calculated.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-015
+level: L1
+name: Turn the fragments of code linked to a requirement into a packet and record its fingerprint
+description: The fragments of source code linked to a requirement can be turned into a packet for each requirement, and the fingerprint of their content as it was when it was verified can be recorded.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to turn the code into packets, one for each requirement, and to record their fingerprints
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to introduce fingerprints of the verified code
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-015-01
+    description: When the content of a fragment linked to a requirement is changed after the fingerprint of the fragment is recorded, the recorded fingerprint and the current fingerprint are judged to be different.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-016
+level: L1
+name: Fail when the fingerprint of a requirement or of verified code differs from the record
+description: The recorded fingerprints of the requirements and of the verified code are compared by machine with the fingerprints of the current content. When either of them differs, the check fails until a review of the related code and requirement is recorded.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction that, when the text of a requirement changes, fingerprints make the check fail by machine until the related code and tests are reviewed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction that requires the content of a requirement and its linked code to agree
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that there is no contradiction between the source and the SSOT. This requirement covers the agreement of the content
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-016-01
+    description: When the text of a requirement is changed and the check runs, the check fails and reports that requirement and the linked fragments of code.
+    verificationMethod: test
+  - id: FR-016-02
+    description: When a verified fragment of code is changed and the check runs, the check fails and reports that fragment and the linked requirements.
+    verificationMethod: test
+  - id: FR-016-03
+    description: When the record is updated with the new fingerprint as the result of the review, the same place no longer causes a failure.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-017
+level: L1
+name: Link test code to requirements too, and record its fingerprints
+description: Test code is also handled as source code. It is linked to requirements fragment by fragment, its fingerprints are recorded, and the check fails for a test fragment without a link and for a fingerprint mismatch.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to cover all of the source code. This is read to mean that the source code includes test code
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: A reply to the report that the check fails until the related code and tests are reviewed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Drops CR-001 (the constraint that limits fingerprints to the code of the product) and covers test code too.
+acceptanceCriteria:
+  - id: FR-017-01
+    description: When a test fragment that is linked to no requirement is added and the check runs, the check fails.
+    verificationMethod: test
+  - id: FR-017-02
+    description: When a verified test fragment is changed and the check runs, the check fails.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-018
+level: L1
+name: The relations between requirements, code and tests can be traced in both directions with the tool
+description: With a query of the tool, the linked code and tests can be traced from a requirement, and the linked requirements can be traced from code or a test. Output of a trace table in HTML is not mandatory.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction that tracing with the tool is enough, and that an HTML table is not needed for it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:12 JST"
+    note: An instruction that asks for verification at the same level as DO-178C and LOBSTER (tracing in both directions)
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-018-01
+    description: When a query names the ID of a requirement, the list of the linked fragments of code and tests is shown.
+    verificationMethod: test
+  - id: FR-018-02
+    description: When a query names a file and a position in the code, the list of the IDs of the requirements that the fragment at that position is linked to is shown.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-019
+level: L1
+name: Check by signatures that the author and the verifier are different
+description: The signatures of the author and of the verifier (including an audit agent) of an artifact are recorded, and the check fails when the author and the verifier are the same, or when the signature of the verifier is missing.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to confirm, for example by the signature of an audit agent, that the author and the verifier are different
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-019-01
+    description: When the same signer is recorded as the author and the verifier and the check runs, the check fails and reports that record.
+    verificationMethod: test
+  - id: FR-019-02
+    description: When there is a record of verification without the signature of a verifier, the check fails.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-014
+---
+id: FR-020
+level: L1
+name: Sign the record of the verified fingerprints and commit it to the repository
+description: The record of the verified fingerprints (the fingerprints of the packets of the requirements and of the code) can be signed, and committed to the repository to keep it.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to sign, with the verified fingerprints included, and to commit
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-020-01
+    description: When a record of the fingerprints is made, a signed record is created as a file in the repository and can be committed.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-014
+---
+id: FR-021
+level: L1
+name: Record the audit result of an audit agent, with its signature, in a commit or a PR
+description: The audit result of an audit agent can be recorded, with the signature of the audit agent, in either a commit or a PR.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction that an audit agent signs its audit result and records it in a commit or a PR
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-021-01
+    description: The audit result is recorded in a commit or a PR with the signature of the audit agent.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-014
+---
+id: FR-022
+level: L1
+name: Verify the recorded signatures by machine
+description: The signatures on the records of the fingerprints and on the audit results are verified by machine, and the check fails when a signature is missing, when a signature does not match the content of the record, or when the signer is unknown.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to confirm, by the signature of an audit agent, that the author and the verifier are different, and to check it by machine
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to sign and commit, and to record the signature
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-022-01
+    description: When the content of a record is changed after it was signed and the check runs, the check fails.
+    verificationMethod: test
+  - id: FR-022-02
+    description: When there is a record of fingerprints without a signature, the check fails.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-014
+---
+id: FR-023
+level: L1
+name: Make it possible to assign separate agents to roles such as making, verifying and auditing, and check that the separation was kept
+description: Roles such as making, verifying and auditing, and the agents that take each role, can be defined, and a mechanism is provided to assign each role to an agent and run it. For each record of verification, the check verifies that the signatures of all the defined roles are present, and fails when a role is missing.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
+    note: An instruction that certification is not needed, and that, with this mechanism, the organization is formed of agents wherever agents can form it. The basis for defining the organization and for checking that it was kept
+  - kind: decision
+    ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
+    note: The same instruction. The basis for providing the means to form the organization
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-023 (definition of the roles and the check that they are kept) and FR-024 (providing the mechanism to form the organization).
+acceptanceCriteria:
+  - id: FR-023-01
+    description: When two roles, making and auditing, are defined and the check runs while there is a record without the signature of the auditing role, the check fails and reports the missing role.
+    verificationMethod: test
+  - id: FR-023-02
+    description: When an agent for making and an agent for auditing are run separately with the provided mechanism, an audit result with the signature of the auditing agent is recorded.
+    verificationMethod: demo
+satisfiesTargets:
+  - UC-014
+---
+id: FR-026
+level: L1
+name: Write the requirements and specifications of what speckeeper itself verifies in its own SSOT
+description: The requirements and specifications of what speckeeper verifies are kept as the SSOT of speckeeper itself, and are covered by the check of speckeeper on itself.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:32 JST"
+    note: An instruction to write the requirements and specifications of what is verified in the SSOT of speckeeper itself too
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: FR-026-01
+    description: When the check of speckeeper runs in the repository of speckeeper, the requirements and specifications of speckeeper are read, and the check passes.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-027
+level: L1
+name: Reference the full text of the README of speckeeper from the SSOT through embedoc
+description: The full text of the README of speckeeper is generated by references to the items of the SSOT through embedoc, and the README contains no hand-written text.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:32 JST"
+    note: An instruction that all of the README of speckeeper references the SSOT through embedoc too. This is read to cover all of the text of the README
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Drops FR-028 (the proposal to write only the requirements and specifications of the README as references) and covers the full text.
+acceptanceCriteria:
+  - id: FR-027-01
+    description: Confirm that every paragraph of the README is generated by an embedoc reference, and that the comparison by embedoc shows no difference.
+    verificationMethod: inspection
+satisfiesTargets:
+  - UC-015
+---
+id: FR-029
+level: L1
+name: Separate the requirements that the owner instructed from the derived design, both by kind and by location
+description: The requirements that the owner instructed, and the design derived from requirements or from the implementation, are held in the SSOT as different kinds and are also kept in different locations (different files or different areas). An item of the requirement kind must have an instruction of the owner as its basis. The check fails when an item without an instruction of the owner in its basis is placed in the requirement kind, or when one location holds an item of the kind that belongs in the other.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:42 JST"
+    note: An instruction to separate clearly the instructed requirements and the design derived from requirements or from the implementation. The basis for separating them by kind and by basis
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 00:42 JST"
+    note: The same instruction. The basis for separating them by location
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-029 (separation by kind) and an earlier proposal (separation by location).
+acceptanceCriteria:
+  - id: FR-029-01
+    description: When an item without an instruction of the owner in its basis is written as the requirement kind, the check fails and reports the ID of that item.
+    verificationMethod: test
+  - id: FR-029-02
+    description: Items of the design kind can be listed separately from items of the requirement kind.
+    verificationMethod: test
+  - id: FR-029-03
+    description: When an item of the design kind is written in the location of the requirements, the check fails.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-030
+level: L1
+name: Find inconsistencies in the design with one command (lint)
+description: One command (lint) finds duplicate IDs, references to targets that do not exist, cycles, and undecided items that remain in the design.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:168
+    note: Stated in README.md:168, 355 to 362 and 364 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-030-01
+    description: lint reports each of these cases - an ID is duplicated, the ID of a reference target does not exist, one-way relations form a cycle, and an undecided item remains after the phase in which it must be decided.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-031
+level: L1
+name: Verify with check that the design and the external sources agree
+description: check verifies that the design does not differ from the definitions of the API and the DB and from the annotations of the code, and that tests cover the requirements.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:169
+    note: Stated in README.md:169, 170, 366, 368, 372 to 374, 378, 412, 421 to 423, 476, 498, 536 and 557 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-031-01
+    description: An ID of the design that is in a definition of the API, in a definition of the DB or in an annotation of the code is treated as found.
+    verificationMethod: test
+  - id: FR-031-02
+    description: For a design that is set to be compared, a difference in the method of the API, in the columns of a table and in a type is reported.
+    verificationMethod: test
+  - id: FR-031-03
+    description: When the ratio of the requirements that tests cover is below the threshold that was set, the exit code is 1.
+    verificationMethod: test
 satisfiesTargets:
   - UC-006
   - UC-012
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-006
-    description: Satisfies external SSOT consistency check use case
-  - type: satisfies
-    target: UC-012
-    description: Satisfies contract consistency check use case
 ---
-id: FR-601
+id: FR-032
 level: L1
-name: Three Categories of Consistency Check
-description: All external SSOT consistency checks are uniformly composed of existence, type, and constraint categories
+name: Analyze the impact of a change from the relations between the elements (impact)
+description: The relations between the elements are written with their types, and the impact of a change of one element is analyzed (impact).
 type: functional
 priority: must
-category: check
-parentId: FR-600
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:172
+    note: Stated in README.md:172, 588, 601 and 603 to 612 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
-  - id: FR-601-01
-    description: "Existence: Referenced items exist in external artifacts"
+  - id: FR-032-01
+    description: When impact runs with the ID of an element that has relations, the elements at the other end of the relations are shown with their kinds.
     verificationMethod: test
-  - id: FR-601-02
-    description: "Type: Expected type/class/category matches"
-    verificationMethod: test
-  - id: FR-601-03
-    description: "Constraints: Non-functional/guardrails are satisfied"
-    verificationMethod: test
-notes: |-
-  | Category | Content | Examples |
-  |----------|---------|----------|
-  | **Existence** | Referenced items exist in external artifacts | operationId existence, table existence |
-  | **Type** | Expected type/class/category matches | resourceType match, columnType match |
-  | **Constraints** | Non-functional/guardrails are satisfied | Encryption required, PII classification |
-implementsTargets: []
 satisfiesTargets:
-  - UC-006
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-006
-    description: Satisfies external SSOT consistency check use case
+  - UC-013
 ---
-id: FR-602
+id: FR-033
 level: L1
-name: Check Command
-description: Provide CLI command to execute external SSOT consistency check
+name: Generate documents from the design (build), and detect manual edits of them (drift)
+description: Documents and data are generated from the design (build), and manual edits of the generated documents are found (drift).
 type: functional
 priority: must
-category: check
-parentId: FR-600
-rationale: Since consistency checks are implemented per model, filter by model name
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:167
+    note: Stated in README.md:167 and 171 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
-  - id: FR-602-01
-    description: speckeeper check runs external SSOT consistency check for all models
+  - id: FR-033-01
+    description: When build runs, the files of the documents and of the data are generated from the design.
     verificationMethod: test
-  - id: FR-602-02
-    description: speckeeper check [type] scans only the configured sources of that type (openapi, ddl, annotation, or a custom source type)
+  - id: FR-033-02
+    description: When a generated document is changed by hand and drift runs, the change is detected.
     verificationMethod: test
-  - id: FR-602-03
-    description: Type argument corresponds to check categories, not model IDs
-    verificationMethod: review
-  - id: FR-602-04
-    description: Only models with externalChecker are targeted
-    verificationMethod: test
-examples:
-  - language: bash
-    code: |-
-      # External SSOT consistency check for all models
-      speckeeper check
-
-      # Scan the sources of one type only
-      speckeeper check openapi         # OpenAPI sources only
-      speckeeper check ddl             # DDL sources only
-      speckeeper check annotation      # Annotated code and tests only
-    description: Check command examples
-notes: |-
-  Sources are scanned even when there is no spec, so a configured file that does not exist fails the check. When models are registered but none of them has a spec, `check` and `lint` say so on stderr without changing the result. Specs may share a lookup key; a match on it counts for each of them. An annotation names whole IDs: letters, digits, `_` and `-`, joined by `.` into one ID (`FR-1.2` is not `FR-1`); a period that ends a sentence is not part of the ID. A word with a `.` that is not a spec ID ends the list of the built-in annotation patterns.
-implementsTargets: []
-satisfiesTargets:
-  - UC-006
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-006
-    description: Satisfies external SSOT consistency check use case
----
-id: FR-603
-level: L1
-name: External Checker
-description: Each model can define externalChecker to implement consistency check with external SSOT
-type: functional
-priority: must
-category: check
-parentId: FR-600
-rationale: Clarify model responsibilities by including external SSOT consistency check logic in model definition
-acceptanceCriteria:
-  - id: FR-603-01
-    description: Can set externalChecker in Model definition
-    verificationMethod: test
-  - id: FR-603-02
-    description: externalChecker includes target file reading and check logic
-    verificationMethod: test
-  - id: FR-603-03
-    description: Check results include success, errors, warnings
-    verificationMethod: test
-  - id: FR-603-04
-    description: speckeeper check command auto-detects and runs models with externalChecker
-    verificationMethod: test
-notes: |-
-  **External Checker Structure**
-
-  | Property | Description |
-  |----------|-------------|
-  | `sourcePath` | Function that returns the target file path |
-  | `check` | Check logic body |
-examples:
-  - language: typescript
-    code: |-
-      // design/_models/test-ref.ts
-      protected externalChecker: ExternalChecker<TestRef> = {
-        targetType: 'test',
-        sourcePath: (spec) => spec.source.path,
-        check: (spec): CheckResult => {
-          const errors: CheckResult['errors'] = [];
-          const warnings: CheckResult['warnings'] = [];
-          const basePath = process.cwd();
-
-          // 1. Check test file existence
-          const pattern = spec.source.path;
-          const testFiles = glob.sync(pattern, { cwd: basePath });
-
-          if (testFiles.length === 0) {
-            errors.push({
-              message: `Test file(s) not found: ${pattern}`,
-              specId: spec.id,
-              field: 'source.path',
-            });
-            return { success: false, errors, warnings };
-          }
-
-          // ... requirement mention, test case pattern and test result checks
-
-          return {
-            success: errors.length === 0,
-            errors,
-            warnings,
-          };
-        },
-      };
-    description: External checker definition example
-implementsTargets: []
-satisfiesTargets:
-  - UC-006
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-006
-    description: Satisfies external SSOT consistency check use case
----
-id: FR-604
-level: L1
-name: Coverage Verification
-description: Use Model class coverageChecker to verify cross-model coverage
-type: functional
-priority: should
-category: check
-parentId: FR-600
-rationale: To verify cross-model consistency (coverage) and prevent gaps
-acceptanceCriteria:
-  - id: FR-604-01
-    description: Execute coverage verification with speckeeper check --coverage
-    verificationMethod: test
-  - id: FR-604-02
-    description: Define coverageChecker interface in Model class
-    verificationMethod: test
-  - id: FR-604-03
-    description: Auto-detect and execute models with coverageChecker
-    verificationMethod: test
-  - id: FR-604-04
-    description: Calculate and display coverage rate (%)
-    verificationMethod: test
-  - id: FR-604-05
-    description: List uncovered items
-    verificationMethod: test
-examples:
-  - language: bash
-    code: |-
-      # Coverage verification
-      speckeeper check --coverage
-
-      # Output example
-      Test Coverage Report
-      ─────────────────────────────────────
-      Total testable criteria:  70
-      Covered by TestRef:       70
-      Not covered:              0
-
-      Coverage: 100%
-    description: Coverage verification command execution example
-notes: |-
-  **coverageChecker Design**
-
-  | Property | Description |
-  |----------|-------------|
-  | `targetModel` | Target model ID for coverage ('requirement', etc.) |
-  | `description` | Coverage check description |
-  | `check` | Coverage check function (receives registry of all models) |
-
-  **Example: TestRef model coverageChecker**
-
-  Verifies that acceptanceCriteria with `verificationMethod: 'test'` specific to design/
-  are covered by TestRef.testCasePatterns.
-  Coverage logic is defined in each project's design/.
-
-  **Pass and fail**
-
-  `check --coverage` fails when the rate of a coverage checker or the transitive coverage is below `coverage.threshold`. The built-in rates (`relationCoverage` and transitive coverage) are compared unrounded and shown cut off to a whole percent. The `targetModel` of `relationCoverage` must be a registered model or a model of the specs; a registered model without specs counts as 100%. Transitive coverage is computed with or without `sources`.
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-600
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-600
-    description: Concretization of external SSOT consistency check (coverage)
----
-id: FR-605
-level: L1
-name: Model-Integrated Check Architecture
-description: External SSOT and test verification logic is integrated into _models/ definitions, eliminating the separate _checkers/ directory
-type: functional
-priority: must
-category: check
-parentId: FR-600
-rationale: To consolidate check logic with model definitions, reducing management overhead and ensuring model-check consistency
-acceptanceCriteria:
-  - id: FR-605-01
-    description: Scaffold does not generate _checkers/ directory
-    verificationMethod: test
-  - id: FR-605-02
-    description: Verification logic is included in _models/ model definitions
-    verificationMethod: test
-  - id: FR-605-03
-    description: speckeeper check uses verification logic from _models/ model definitions only
-    verificationMethod: test
-  - id: FR-605-04
-    description: speckeeper check does not reference _checkers/ directory
-    verificationMethod: test
-  - id: FR-605-05
-    description: Checker template functions (src/scaffold/templates/checkers/) are removed; checker logic moves to core DSL (src/core/dsl/)
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-600
-  - FR-603
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-600
-    description: Refines check architecture by integrating into models
-  - type: dependsOn
-    target: FR-603
-    description: Refines external checker by model integration
----
-id: FR-700
-level: L1
-name: Change Impact Analysis
-description: Analyze and list impact scope when IDs change
-type: functional
-priority: should
-category: impact
-rationale: To understand the impact of changes in advance and support safe refactoring
-acceptanceCriteria:
-  - id: FR-700-01
-    description: Analyze and list impact scope with speckeeper impact {ID}
-    verificationMethod: test
-  - id: FR-700-02
-    description: Define relations between models and track associations
-    verificationMethod: test
-  - id: FR-700-03
-    description: Reference depth (--depth) can be specified
-    verificationMethod: test
-  - id: FR-700-04
-    description: Display impacted specs, components, and documents
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case
----
-id: FR-701
-level: L1
-name: Inter-model Relations
-description: Define relations between models to enable impact scope tracking
-type: functional
-priority: should
-category: impact
-parentId: FR-700
-rationale: Explicitly defining relations between models improves change impact analysis accuracy
-acceptanceCriteria:
-  - id: FR-701-01
-    description: Can define relations via relations property in model definition
-    verificationMethod: test
-  - id: FR-701-02
-    description: Provides standard relation types
-    verificationMethod: review
-  - id: FR-701-03
-    description: Relations are used as input for impact analysis
-    verificationMethod: test
-  - id: FR-701-04
-    description: Define source/target model level constraints per relation type
-    verificationMethod: test
-  - id: FR-701-05
-    description: Level violations and circular references can be detected by lint
-    verificationMethod: test
-notes: |-
-  **Model Level Definition**
-
-  Models are classified into the following levels by abstraction (L0 is most abstract):
-
-  | Level | Perspective | Model Examples | Description |
-  |-------|-------------|----------------|-------------|
-  | L0 (Business+Domain) | Why / Problem space | UseCase, Actor, Term, Goal | Outcomes/values to achieve, business flows, terminology, business rules |
-  | L1 (Requirements) | What | Requirement, Constraint | Functional/non-functional requirements, constraints, acceptance criteria |
-  | L2 (Design) | How (Policy) | Component, Entity, ProcessFlow | Architecture, structure, domain model, policies |
-  | L3 (Detailed Design/Implementation) | How to build | Screen, APIRef, TableRef, IaCRef | Concrete screen/API/DB definitions, external SSOT references |
-
-  ```
-  Abstract ◄───────────────────────────────────────────────────► Concrete
-     L0                L1              L2                L3
-  Business+Domain → Requirements → Design (Policy) → Detailed Design/Implementation
-     (Why)           (What)           (How)           (How to build)
-  ```
-
-  **Relation Types and Level Constraints**
-
-  | Type | Source(A) | Target(B) | Level Constraint | Description |
-  |------|-----------|-----------|------------------|-------------|
-  | `implements` | L2,L3 | L1 | A.level > B.level | Design/implementation implements requirements |
-  | `satisfies` | L1,L2,L3 | L0,L1 | A.level >= B.level | Design satisfies business/requirements |
-  | `refines` | L1,L2,L3 | L0,L1 | A.level > B.level | Requirements refine business, design refines requirements |
-  | `verifies` | any | L0,L1 | - | Tests verify business/requirements |
-  | `verifiedBy` | any | L2,L3 | - | Spec is verified by test code |
-  | `dependsOn` | any | any | A.level >= B.level | Same level or concrete→abstract |
-  | `uses` | any | any | - | Runtime reference (no level constraint) |
-  | `includes` | any | any | same level | Inclusion within same level |
-  | `traces` | any | any | - | Bidirectional tracking (no level constraint) |
-  | `relatedTo` | any | any | - | General relation (no level constraint) |
-
-  **Prohibited Relation Patterns (Lint Error)**
-
-  | Pattern | Reason | Example |
-  |---------|--------|---------|
-  | Abstract→Concrete `implements` | Wrong direction | Requirement → Screen ❌ |
-  | Abstract→Concrete `satisfies` | Wrong direction | UseCase → Component ❌ |
-  | Abstract→Concrete `refines` | Wrong direction | UseCase → Screen ❌ |
-  | Circular reference | Infinite loop | A→B→C→A ❌ |
-  | Self-reference | Meaningless | A→A ❌ |
-
-  **Circular Reference Detection Rules**
-
-  Circular references are detected under the following conditions:
-
-  1. **Direct cycle**: A implements B, B implements A
-  2. **Indirect cycle**: A→B→C→A (any combination of one-way relation types; relatedTo and traces link both ways by definition and do not form a cycle)
-  3. **Level violation cycle**: Concrete→Abstract→Concrete (level returns)
-
-  ```
-  Cycle patterns to detect:
-  ┌─────────────────────────────────────────────────┐
-  │ Allowed: L0 ← L1 ← L2 ← L3 (one direction only)│
-  │                                                 │
-  │ Prohibited: L0 ← L1 ← L2 → L1 (level returns) │
-  │             └───────────────────┘               │
-  │                   cycle                         │
-  └─────────────────────────────────────────────────┘
-  ```
-
-  **Impact Propagation Direction**
-
-  | Type | Direction | Description |
-  |------|-----------|-------------|
-  | `implements` | A change→Check B | Verify requirement satisfaction on implementation change |
-  | `satisfies` | B change→Update A | Update design on business/requirement change |
-  | `refines` | B change→Update A | Update detail on parent change |
-  | `verifies` | B change→Update A | Update tests on business/requirement change |
-  | `dependsOn` | B change→A impacted | Dependent impacted by dependency change |
-  | `uses` | B change→A impacted | User impacted by used change |
-  | `includes` | B change→A impacted | Whole impacted by part change |
-  | `traces` | Bidirectional | Detect tracked element changes |
-  | `relatedTo` | Bidirectional | Detect related element changes |
-
-  **Typical Relations Between Levels**
-
-  ```
-  L0 (Business+Domain)      L1 (Requirements)    L2 (Design)          L3 (Detailed Design/Impl)
-  ┌──────────┐             ┌──────────┐        ┌──────────┐        ┌──────────┐
-  │ UseCase  │◄────────────│Requirement│◄───────│Component │◄───────│  Screen  │
-  │          │   refines   │          │implements          │dependsOn│          │
-  └──────────┘             └──────────┘        └──────────┘        └──────────┘
-       ▲                        ▲                   ▲                   │
-       │traces                  │satisfies          │uses               │uses
-       │                        │                   │                   ▼
-  ┌──────────┐             ┌──────────┐        ┌──────────┐        ┌──────────┐
-  │  Actor   │             │Constraint │       │  Entity  │        │ APIRef   │
-  │  Term    │             │          │        │ProcessFlow│       │ TableRef │
-  │  Goal    │             │          │        │          │        │          │
-  └──────────┘             └──────────┘        └──────────┘        └──────────┘
-     Why /                     What               How                How to
-     Problem space                              (Policy)             build
-  ```
-seeAlso:
-  - label: Relation implementation
-    href: ../src/core/relation.ts
-implementsTargets: []
 satisfiesTargets:
   - UC-001
-  - UC-002
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-001
-    description: Satisfies requirement definition use case
-  - type: satisfies
-    target: UC-002
-    description: Satisfies architecture definition use case
+  - UC-011
 ---
-id: FR-702
+id: FR-034
 level: L1
-name: Verified-By / Verifies Relation Types
-description: Add verifiedBy relation type (spec→test code) and redefine verifies (test code→implementation code) for semantic accuracy
+name: Create a skeleton of the design from a Mermaid diagram (scaffold)
+description: A skeleton of the design is created from a Mermaid diagram (scaffold).
 type: functional
 priority: must
-category: impact
-parentId: FR-701
-rationale: To express spec-test-implementation relationships with semantically accurate relation names instead of overloading implements
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:37
+    note: Stated in README.md:37, 56, 89 to 93, 101 to 104 and 174 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
-  - id: FR-702-01
-    description: verifiedBy is added as RelationType with edge category "check" (spec→test code direction)
+  - id: FR-034-01
+    description: When scaffold runs on a diagram that has elements with the mark of what is managed, the skeleton files of the design are created.
     verificationMethod: test
-  - id: FR-702-02
-    description: verifies is redefined as "test code tests implementation code" (test→implementation direction)
-    verificationMethod: test
-  - id: FR-702-03
-    description: verifiedBy between speckeeper→speckeeper nodes produces a warning
-    verificationMethod: test
-  - id: FR-702-04
-    description: Same source node can have both implements and verifiedBy edges, each verified independently
-    verificationMethod: test
-  - id: FR-702-05
-    description: verifies (typically external→external) is recognized for traceability but not a checker generation target
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-701
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-701
-    description: Refines inter-model relation types with verifiedBy/verifies
----
-id: FR-703
-level: L1
-name: Edge Type-Specific Relation Schema
-description: implements and verifiedBy relations have edge-type-specific schemas (ImplementsRelationSchema, VerifiedByRelationSchema) with additional properties beyond target ID
-type: functional
-priority: must
-category: impact
-parentId: FR-701
-rationale: To define structured relation data (path, target type, etc.) per edge type instead of using generic relation schema
-acceptanceCriteria:
-  - id: FR-703-01
-    description: implements and verifiedBy have edge-type-specific schemas with additional properties (path, target type, etc.)
-    verificationMethod: test
-  - id: FR-703-02
-    description: Scaffold generates checker binding guidance comments when implements/verifiedBy edges are detected
-    verificationMethod: test
-  - id: FR-703-03
-    description: Edge-type-specific relation schemas are provided by core; no manual definition needed in model definitions
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-701
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-701
-    description: Refines relation schema with edge-type-specific structures
----
-id: FR-800
-level: L1
-name: Artifact Export (optional)
-description: Output aggregated JSON for machine processing
-type: functional
-priority: could
-category: export
-acceptanceCriteria:
-  - id: FR-800-01
-    description: Can output aggregated JSON for machine processing (specs/index.json)
-    verificationMethod: test
-  - id: FR-800-02
-    description: Can be used for future tool integration (dashboards, requirement lists, progress visualization)
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets:
-  - UC-002
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-002
-    description: Satisfies architecture definition use case
----
-id: FR-1000
-level: L1
-name: External Checker Implementation
-description: Implement actual validation logic for externalOpenAPIChecker and externalSqlSchemaChecker, replacing stubs with real file parsing and verification
-type: functional
-priority: must
-category: check
-acceptanceCriteria:
-  - id: FR-1000-01
-    description: All child requirements (FR-1001~FR-1019) are satisfied
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-600
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-600
-    description: Implements external SSOT consistency checks
----
-id: FR-1001
-level: L1
-name: OpenAPI YAML/JSON Parsing
-description: externalOpenAPIChecker MUST parse YAML and JSON format OpenAPI files
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1001-01
-    description: YAML format OpenAPI files are parsed successfully
-    verificationMethod: test
-  - id: FR-1001-02
-    description: JSON format OpenAPI files are parsed successfully
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: OpenAPI parsing capability
----
-id: FR-1002
-level: L1
-name: OpenAPI Spec ID Verification
-description: externalOpenAPIChecker MUST verify spec IDs via operationId, path segments, schema names, and x-spec-id extensions
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1002-01
-    description: Spec ID found via operationId
-    verificationMethod: test
-  - id: FR-1002-02
-    description: Spec ID found via exact path segment match
-    verificationMethod: test
-  - id: FR-1002-03
-    description: Spec ID found via schema name
-    verificationMethod: test
-  - id: FR-1002-04
-    description: Spec ID found via x-spec-id extension
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Spec ID lookup strategy
----
-id: FR-1003
-level: L1
-name: OpenAPI Missing Spec ID Warning
-description: externalOpenAPIChecker MUST report a warning for each spec ID not found in the OpenAPI document
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1003-01
-    description: Warning reported when spec ID is not found
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Missing spec ID detection
----
-id: FR-1004
-level: L1
-name: OpenAPI Method Check
-description: externalOpenAPIChecker MAY optionally verify HTTP method exists for matched path (opt-in via config)
-type: functional
-priority: should
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1004-01
-    description: Method check is opt-in via mapper config
-    verificationMethod: test
-  - id: FR-1004-02
-    description: Warning reported for method mismatch
-    verificationMethod: test
-notes: |-
-  A match on a schema name, a path segment or an `x-spec-id` outside an operation carries no operation. Deep validation then evaluates the operation the mapper names with `path` and `method`; if the path has other methods only, that is a method mismatch warning. When none of a spec's OpenAPI matches offers an operation to evaluate, the check fails with an error. A mapping without `method`, `parameters` and `responseProperties` evaluates nothing.
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Optional method verification
----
-id: FR-1005
-level: L1
-name: OpenAPI Parameter/Response Check
-description: externalOpenAPIChecker MAY optionally verify parameter names, response property names and types (opt-in via config)
-type: functional
-priority: should
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1005-01
-    description: Parameter check is opt-in via mapper config
-    verificationMethod: test
-  - id: FR-1005-02
-    description: Response property check is opt-in via mapper config
-    verificationMethod: test
-  - id: FR-1005-03
-    description: Type containment is used for type comparison
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Optional parameter/response verification
----
-id: FR-1006
-level: L1
-name: OpenAPI Mismatch Warnings
-description: externalOpenAPIChecker MUST report warnings for method/parameter/property/type mismatches
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1006-01
-    description: Warning for missing/wrong HTTP method
-    verificationMethod: test
-  - id: FR-1006-02
-    description: Warning for missing request parameter
-    verificationMethod: test
-  - id: FR-1006-03
-    description: Warning for missing response property
-    verificationMethod: test
-  - id: FR-1006-04
-    description: Warning for type mismatch
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Mismatch reporting
----
-id: FR-1007
-level: L1
-name: OpenAPI File Not Found Error
-description: externalOpenAPIChecker MUST report an error when the OpenAPI file does not exist
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1007-01
-    description: Error reported with missing file path
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: File not found handling
----
-id: FR-1008
-level: L1
-name: OpenAPI Parse Failure Error
-description: externalOpenAPIChecker MUST report an error when the OpenAPI file cannot be parsed
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1008-01
-    description: Error reported for invalid YAML
-    verificationMethod: test
-  - id: FR-1008-02
-    description: Error reported for empty file
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Parse failure handling
----
-id: FR-1009
-level: L1
-name: SQL DDL Parsing
-description: externalSqlSchemaChecker MUST parse SQL DDL files and extract table definitions
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1009-01
-    description: DDL parsed with node-sql-parser
-    verificationMethod: test
-  - id: FR-1009-02
-    description: Table names, column names, and column types extracted
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: DDL parsing capability
----
-id: FR-1010
-level: L1
-name: SQL Table Existence Check
-description: externalSqlSchemaChecker MUST verify spec-referenced table names exist in parsed DDL
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1010-01
-    description: Warning when referenced table is missing
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Table existence verification
----
-id: FR-1011
-level: L1
-name: SQL Column Existence Check
-description: externalSqlSchemaChecker MUST verify spec-referenced columns exist in DDL table
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1011-01
-    description: Warning when referenced column is missing
-    verificationMethod: test
-  - id: FR-1011-02
-    description: Column check skipped when table is missing
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Column existence verification
----
-id: FR-1012
-level: L1
-name: SQL Type Consistency Check
-description: externalSqlSchemaChecker MAY optionally verify column type containment (opt-in via checkTypes)
-type: functional
-priority: should
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1012-01
-    description: Type check is opt-in via checkTypes config
-    verificationMethod: test
-  - id: FR-1012-02
-    description: Wider DDL type accepted (SMALLINT→INT OK)
-    verificationMethod: test
-  - id: FR-1012-03
-    description: Narrower DDL type produces warning (INT→SMALLINT NG)
-    verificationMethod: test
-notes: |-
-  The type of the DDL must hold every value of the type the spec gives. Where both give a length, the DDL must not be shorter for the same type name, and `CHAR`, `VARCHAR` and `TEXT` compare the lengths across the type names too. `DECIMAL` (`NUMERIC`) must have at least the integer digits (precision − scale) and the scale of the spec, an omitted scale being 0.
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Type containment verification
----
-id: FR-1013
-level: L1
-name: SQL Checker Warnings
-description: externalSqlSchemaChecker MUST report warnings for missing table, column, and type mismatches
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1013-01
-    description: Warning for missing table
-    verificationMethod: test
-  - id: FR-1013-02
-    description: Warning for missing column
-    verificationMethod: test
-  - id: FR-1013-03
-    description: Warning for type mismatch
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: SQL checker warning reporting
----
-id: FR-1014
-level: L1
-name: SQL File Not Found Error
-description: externalSqlSchemaChecker MUST report an error when the DDL file does not exist
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1014-01
-    description: Error reported with missing file path
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: DDL file not found handling
----
-id: FR-1015
-level: L1
-name: SQL Parse Failure Graceful Degradation
-description: externalSqlSchemaChecker MUST handle DDL parse failures gracefully with regex fallback
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1015-01
-    description: Regex fallback used when parser fails
-    verificationMethod: test
-  - id: FR-1015-02
-    description: Warning emitted for parse fallback
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Graceful parse degradation
----
-id: FR-1016
-level: L1
-name: Checker Pattern Consistency
-description: "Both checkers follow the testChecker pattern: file existence check → content parsing → spec ID verification"
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1016-01
-    description: OpenAPI checker follows file→parse→verify pattern
-    verificationMethod: test
-  - id: FR-1016-02
-    description: SQL checker follows file→parse→verify pattern
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Pattern consistency
----
-id: FR-1017
-level: L1
-name: Source Path Fallback
-description: Both checkers use sourcePath from checker config, falling back to hardcoded defaults
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1017-01
-    description: Config sourcePath used when provided
-    verificationMethod: test
-  - id: FR-1017-02
-    description: Default path used when no config
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Path resolution fallback
----
-id: FR-1018
-level: L1
-name: Minimal New Dependencies
-description: Only node-sql-parser added as new runtime dependency (>100K weekly downloads)
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1018-01
-    description: Only node-sql-parser added as new dependency
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Dependency constraint
----
-id: FR-1019
-level: L1
-name: Checker Documentation Accuracy
-description: README and scaffold-mermaid-spec.md accurately describe all three built-in checkers as fully implemented
-type: functional
-priority: must
-category: check
-parentId: FR-1000
-acceptanceCriteria:
-  - id: FR-1019-01
-    description: README checker table describes validation levels
-    verificationMethod: review
-  - id: FR-1019-02
-    description: scaffold-mermaid-spec.md Section 7 describes validation levels
-    verificationMethod: review
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1000
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1000
-    description: Documentation accuracy
----
-id: FR-1100
-level: L1
-name: LLM-Powered Requirement Audit
-description: Provide LLM-based semantic quality audit for requirement definitions, detecting verifiability issues, ambiguity, granularity problems, terminology inconsistency, and design-mixing
-type: functional
-priority: should
-category: llm
-rationale: Static lint rules cannot detect semantic issues such as ambiguous wording or design details mixed into requirements; LLM review complements structural checks
-acceptanceCriteria:
-  - id: FR-1100-01
-    description: audit-requirements command constructs a prompt from all registered specs and sends it to configured LLM adapter
-    verificationMethod: test
-  - id: FR-1100-02
-    description: Audit report includes findings with severity (error/warning/info) and affected spec IDs
-    verificationMethod: test
-  - id: FR-1100-03
-    description: --show-prompt outputs the constructed prompt without calling LLM
-    verificationMethod: test
-  - id: FR-1100-04
-    description: --fail-on controls minimum severity that causes non-zero exit
-    verificationMethod: test
-  - id: FR-1100-05
-    description: Report format is selectable via --report-format (json, text, yaml)
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case via LLM
----
-id: FR-1101
-level: L1
-name: LLM-Powered Trace Link Proposal
-description: Propose candidate traceability links between specs with confidence scores and rationale using LLM analysis
-type: functional
-priority: should
-category: llm
-rationale: Manual traceability maintenance is error-prone; LLM can identify semantically related specs that humans may overlook
-acceptanceCriteria:
-  - id: FR-1101-01
-    description: propose-trace-links command analyzes all specs and proposes missing trace links
-    verificationMethod: test
-  - id: FR-1101-02
-    description: Each proposed link includes source ID, target ID, relation type, confidence score, and rationale
-    verificationMethod: test
-  - id: FR-1101-03
-    description: --show-prompt outputs the constructed prompt without calling LLM
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets:
-  - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Supports design consistency via automated traceability
----
-id: FR-1102
-level: L1
-name: LLM-Powered Impact Explanation
-description: Translate impact analysis JSON output into human-readable explanation for PM/executive audiences using LLM
-type: functional
-priority: should
-category: llm
-rationale: Raw impact analysis JSON is not consumable by non-technical stakeholders; LLM can generate natural language summaries
-acceptanceCriteria:
-  - id: FR-1102-01
-    description: explain-impact command reads impact analysis JSON from stdin
-    verificationMethod: test
-  - id: FR-1102-02
-    description: Output is a human-readable explanation suitable for PM/executive audiences
-    verificationMethod: review
-  - id: FR-1102-03
-    description: --show-prompt outputs the constructed prompt without calling LLM
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-700
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-700
-    description: Refines change impact analysis with human-readable output
----
-id: FR-1103
-level: L1
-name: LLM-Powered Acceptance Criteria Proposal
-description: Propose testable acceptance criteria in Given/When/Then format for specified specs using LLM
-type: functional
-priority: should
-category: llm
-rationale: Writing testable acceptance criteria is time-consuming; LLM can propose initial criteria that humans refine
-acceptanceCriteria:
-  - id: FR-1103-01
-    description: propose-acceptance-criteria command generates criteria for specified spec IDs (or all)
-    verificationMethod: test
-  - id: FR-1103-02
-    description: Proposed criteria follow Given/When/Then format
-    verificationMethod: review
-  - id: FR-1103-03
-    description: --show-prompt outputs the constructed prompt without calling LLM
-    verificationMethod: test
-implementsTargets: []
 satisfiesTargets:
   - UC-001
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-001
-    description: Assists requirement definition with automated criteria proposals
 ---
-id: FR-1104
+id: FR-035
 level: L1
-name: TypeScript to YAML Conversion
-description: Convert TypeScript spec data files to equivalent YAML format, enabling non-TypeScript workflows and interoperability
+name: Start a project, add an element and convert to YAML with commands (init, new, convert)
+description: Commands create the skeleton of a new project (init), create an element with an ID (new), and convert TypeScript to YAML (convert).
 type: functional
-priority: should
-category: conversion
-rationale: YAML input lowers participation barriers for non-developers (NFR-005) and enables interoperability with external tools
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:166
+    note: Stated in README.md:156, 166, 173 and 175 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
-  - id: FR-1104-01
-    description: convert command reads a TS file exporting a SpecModule via defineSpecs() and writes equivalent YAML
+  - id: FR-035-01
+    description: When init runs, the skeleton of a new project is created.
     verificationMethod: test
-  - id: FR-1104-02
-    description: Output defaults to same filename with .yaml extension
+  - id: FR-035-02
+    description: When new runs, an element whose ID was decided automatically is created.
     verificationMethod: test
-  - id: FR-1104-03
-    description: --output allows specifying a custom output path
+  - id: FR-035-03
+    description: When convert runs on the content of a design that is written in TypeScript, a YAML file is created.
     verificationMethod: test
-  - id: FR-1104-04
-    description: --dry-run previews conversion without writing files
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-104
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-104
-    description: Extends model definition with format conversion
+satisfiesTargets:
+  - UC-001
 ---
-id: FR-1200
+id: FR-036
 level: L1
-name: Review Check Declaration
-description: Declare per-target LLM review checks with target selection, context provider, prompt, output schema, model class, and optional verifier
+name: Let an LLM judge the design from defined viewpoints, and decide pass or fail from the records (review)
+description: An LLM judges the items of the design one by one from defined viewpoints, and the judgments are recorded (review). Whether they pass is decided from the records without calling the LLM.
 type: functional
-priority: should
-category: review
-rationale: Project-wide LLM audits (FR-1100) cannot scale to large designs, cannot be tied to individual specs, and leave no record that lint or CI can consume
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:187
+    note: Stated in README.md:187, 260, 264, 295, 299, 303, 312 to 314, 318, 320, 324, 326, 330 to 333 and 335 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
-  - id: FR-1200-01
-    description: Checks are declared in config review.checks or in a Model's reviewChecks
+  - id: FR-036-01
+    description: When review runs, a record of the judgment of each target remains.
     verificationMethod: test
-  - id: FR-1200-02
-    description: A check's select() returns targets with their spec IDs; default is one target per spec of the model
+  - id: FR-036-02
+    description: lint reports a target whose record is missing or stale, and a target that has an unresolved finding, without calling the LLM.
     verificationMethod: test
-  - id: FR-1200-03
-    description: A check's output is built with defineReviewOutput; projects can add only extra and findingExtra fields
-    verificationMethod: test
-implementsTargets: []
 satisfiesTargets:
   - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies design consistency check use case via per-target LLM review
 ---
-id: FR-1201
+id: FR-037
 level: L1
-name: Review Context Provider
-description: Build the LLM context for one target and report the spec IDs and files it read
+name: Have commands that let an LLM help with requirements
+description: There are commands that let an LLM give findings on the quality of the requirements, candidates for relations, explanations of an impact, and proposals of acceptance criteria.
 type: functional
-priority: should
-category: review
-parentId: FR-1200
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:183
+    note: Stated in README.md:183 to 186, 189, 196 and 242 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
-  - id: FR-1201-01
-    description: build() may be sync or async and returns body, inputs, and optional files
+  - id: FR-037-01
+    description: Each of the four - findings on the quality of the requirements, candidates for relations, explanations of an impact, and proposals of acceptance criteria - can be output with its own command.
     verificationMethod: test
-  - id: FR-1201-02
-    description: The built-in relations provider reuses the impact traversal over the same reference graph, with configurable depth, relation types, and edge filter, in a stable order
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1200
-  - FR-700
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1200
-    description: Refines the check's context
-  - type: dependsOn
-    target: FR-700
-    description: Follows relations with the impact traversal
+satisfiesTargets:
+  - UC-001
 ---
-id: FR-1202
+id: FR-038
 level: L1
-name: Review Packet Hash
-description: Hash the packet from check id, prompt, output JSON Schema, context body, file contents, and verifier prompt, excluding the model
+name: Validate, generate and analyze the impact of SSOT Contracts from speckeeper too
+description: The validation and the generation of SSOT Contracts, and the analysis of the impact of their changes, can be done from speckeeper too.
 type: functional
-priority: should
-category: review
-parentId: FR-1200
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:41
+    note: Stated in README.md:41, 200, 204 to 207, 209 and 217 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
 acceptanceCriteria:
-  - id: FR-1202-01
-    description: Identical specs and config produce identical hashes across OS, time, and concurrency
+  - id: FR-038-01
+    description: The commands for validation, generation, resolution and impact analysis give the same exit codes and the same JSON as the ssot-contracts commands of the same names.
     verificationMethod: test
-  - id: FR-1202-02
-    description: --show-packet prints the packet without calling the LLM
+  - id: FR-038-02
+    description: The same four can be called as a library from the user's own program.
     verificationMethod: test
-  - id: FR-1202-03
-    description: The judge signature (adapter, model, verifier model) is recorded separately from the packet hash
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1200
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1200
-    description: Refines what a judgment is about
----
-id: FR-1203
-level: L1
-name: Review Judge Execution
-description: Run each packet through @aaac/runtime runTask with a read-only reviewer agent, no tools, and the check's output schema
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-acceptanceCriteria:
-  - id: FR-1203-01
-    description: The adapter is created with tools [] and an empty temporary cwd
-    verificationMethod: test
-  - id: FR-1203-02
-    description: Schema mismatches get one follow-up correction; persistent mismatches are reported as failures
-    verificationMethod: test
-  - id: FR-1203-03
-    description: On usage-limit or rate-limit responses, no new calls start and completed records are kept
-    verificationMethod: test
-  - id: FR-1203-04
-    description: Token usage from TaskRunResult, including input read from and written to the prompt cache, is stored in the record
-    verificationMethod: test
-  - id: FR-1203-05
-    description: Every judge call, and a short check call made before judging, has a time limit (review.timeoutSeconds, default 600); a judge that does not answer is stopped with its process and reported as an adapter error (exit 12), and records already written are kept
-    verificationMethod: test
-  - id: FR-1203-06
-    description: On an Apple silicon Mac with an x64 Node.js, review stops before judging with the reason and the fix, unless review.claudeExecutable is set; --dry-run, --show-packet and --emit are not stopped
-    verificationMethod: test
-  - id: FR-1203-07
-    description: review.claudeExecutable sets the Claude Code executable the claude adapter runs
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1200
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1200
-    description: Refines how a check is judged
----
-id: FR-1204
-level: L1
-name: Review Credential Policy
-description: Classify adapter credentials before calling the LLM, skip the run when no credentials are available, and optionally refuse API-key billing
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-rationale: CI and other environments without credentials must not fail on review, while local runs must not silently fall back to unintended API-key billing
-acceptanceCriteria:
-  - id: FR-1204-01
-    description: With CI set and no credential variables, review exits 0 without touching records and reports the skip
-    verificationMethod: test
-  - id: FR-1204-02
-    description: --require-judge turns an unavailable judge into exit code 14
-    verificationMethod: test
-  - id: FR-1204-03
-    description: With allowApiKey false and an API key present, review exits 13 without calling the LLM
-    verificationMethod: test
-  - id: FR-1204-04
-    description: Rejected credentials (such as an expired login) are found by the check call before judging and handled like missing credentials (exit 0, or 14 with --require-judge), with how to log in again; a rejection while judging is an adapter error that also says how to log in again
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1203
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1203
-    description: Refines when the judge may run
----
-id: FR-1205
-level: L1
-name: Review Output Schema
-description: Provide a common finding shape (code, severity, message, subject, location, evidence, suggestion) owned by speckeeper, let projects add fields only through defineReviewOutput, and treat unknown IDs or quotes not found in the packet as a schema mismatch
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-acceptanceCriteria:
-  - id: FR-1205-01
-    description: Severity uses the lint scale (error, warning, info)
-    verificationMethod: test
-  - id: FR-1205-02
-    description: Unknown spec IDs in subject or evidence are handled as a schema mismatch (one follow-up, then target failure)
-    verificationMethod: test
-  - id: FR-1205-03
-    description: A location.quote not contained in the packet context after whitespace normalization is handled as a schema mismatch
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1200
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1200
-    description: Refines the check's output
----
-id: FR-1206
-level: L1
-name: Incremental Review Selection
-description: Judge only targets whose record is missing or stale (packet hash changed, or judge signature changed under judgeChange stale) using the same staleness function as the gate; support --force, --check, --target, and --dry-run
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-acceptanceCriteria:
-  - id: FR-1206-01
-    description: An unchanged target is skipped without calling the LLM
-    verificationMethod: test
-  - id: FR-1206-02
-    description: --dry-run lists targets to run and to skip with the changed inputs as reasons, and estimates token usage from previous records (cached input included); a check without records is estimated from the packet text by character kind and the output says so
-    verificationMethod: test
-  - id: FR-1206-03
-    description: --max-targets caps one run in a stable order so that split runs never judge a target twice
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1203
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1203
-    description: Refines which targets are judged
----
-id: FR-1207
-level: L1
-name: Review Verifier
-description: Optionally re-check each finding in a separate call and mark false positives without deleting them
-type: functional
-priority: could
-category: review
-parentId: FR-1200
-acceptanceCriteria:
-  - id: FR-1207-01
-    description: Findings judged false_positive keep their text and carry status false_positive and the verifier rationale
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1203
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1203
-    description: Refines the judgment with a second opinion per finding
----
-id: FR-1208
-level: L1
-name: Judgment Record Store
-description: Store one deterministic YAML record per check and target, and carry finding status across re-judgments
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-acceptanceCriteria:
-  - id: FR-1208-01
-    description: Records are written with stable key order and sorting
-    verificationMethod: test
-  - id: FR-1208-02
-    description: speckeeper computes each finding's fingerprint from check, target, code, subject (or normalized quote), and sorted evidence, never from message
-    verificationMethod: test
-  - id: FR-1208-03
-    description: dismissed requires statusNote
-    verificationMethod: test
-  - id: FR-1208-04
-    description: Records store per-input hashes (prompt, schema, each spec, each file) used only to explain staleness
-    verificationMethod: test
-  - id: FR-1208-05
-    description: Status carries over only for one-to-one fingerprint matches; other findings become open
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1200
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1200
-    description: Refines where judgments are kept
----
-id: FR-1209
-level: L1
-name: Review Gate in Lint
-description: Add REVIEW-001 (missing or stale record), REVIEW-002 (open blocking finding), REVIEW-003 (orphaned record), and REVIEW-004 (judge change) to the common lint items when review is configured
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-acceptanceCriteria:
-  - id: FR-1209-01
-    description: lint evaluates the gate without network access or LLM credentials
-    verificationMethod: test
-  - id: FR-1209-02
-    description: Gate severities are configurable as error, warning, or off
-    verificationMethod: test
-  - id: FR-1209-03
-    description: REVIEW-003 warns on records whose check or target no longer exists; review --prune removes them
-    verificationMethod: test
-  - id: FR-1209-04
-    description: gate.judgeChange ignore, warning, and stale respectively skip, report REVIEW-004 for, and mark stale records whose judge signature differs from the configured one; review uses the same staleness function
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-400
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-400
-    description: Adds the review gate to the common lint items
----
-id: FR-1210
-level: L1
-name: Manual Review Emit and Ingest
-description: Emit packets for external judging and ingest schema-valid results whose packet hash still matches
-type: functional
-priority: could
-category: review
-parentId: FR-1200
-acceptanceCriteria:
-  - id: FR-1210-01
-    description: ingest rejects results whose packet hash differs from the current one; --emit and ingest take a directory relative to the project root, or an absolute one as is
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1203
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1203
-    description: Refines judging outside the SDK
----
-id: FR-1211
-level: L1
-name: Single LLM Runtime
-description: Run all LLM features through @aaac/runtime and declare it and the Claude Agent SDK as optional peerDependencies
-type: functional
-priority: should
-category: llm
-rationale: agent-contracts-runtime is deprecated in favor of @aaac/runtime; two runtimes would split adapter, retry, and credential handling
-acceptanceCriteria:
-  - id: FR-1211-01
-    description: FR-1100 to FR-1103 commands execute via @aaac/runtime executeTask
-    verificationMethod: test
-  - id: FR-1211-02
-    description: package.json declares @aaac/runtime as an optional peer dependency
-    verificationMethod: inspection
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1100
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1100
-    description: Changes the runtime the LLM commands run on
----
-id: FR-1212
-level: L1
-name: Review Rebaseline
-description: Accept stale records as current without calling the LLM, keeping findings and recording the reason
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-rationale: A change to a widely shared input (prompt wording, a commonly included spec) otherwise forces every target to be judged again even when the change cannot affect the verdict
-acceptanceCriteria:
-  - id: FR-1212-01
-    description: rebaseline updates packetHash and inputHashes, keeps findings and status, and appends from, to, changedInputs, reason, at, gitHead, and gitDirty without any personal identity
-    verificationMethod: test
-  - id: FR-1212-02
-    description: rebaseline requires --reason and skips targets that have no record
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1206
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1206
-    description: Refines how a stale record becomes current
----
-id: FR-1213
-level: L1
-name: Review Rules
-description: Declare the points a review check judges as rules (code, severity, description); with rules, findings use only declared codes and take their rule's severity
-type: functional
-priority: should
-category: review
-parentId: FR-1200
-rationale: A point written only in the prompt cannot bind the judge; a code outside it is recorded, and the judge's choice of severity makes the blocking gate depend on the judgment
-acceptanceCriteria:
-  - id: FR-1213-01
-    description: A check declares rules with a code, severity, and description; the packet lists them and its hash covers them; empty rules, malformed rules, and a code declared twice are configuration errors
-    verificationMethod: test
-  - id: FR-1213-02
-    description: With rules, a finding code that is not a declared rule code is a schema mismatch
-    verificationMethod: test
-  - id: FR-1213-03
-    description: With rules, the judge gives no severity and every finding is recorded with its rule's severity, including results taken in with review ingest
-    verificationMethod: test
-  - id: FR-1213-04
-    description: A check without rules keeps the common output, where the judge chooses the code and the severity
-    verificationMethod: test
-implementsTargets: []
-satisfiesTargets: []
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets:
-  - FR-1205
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: dependsOn
-    target: FR-1205
-    description: Refines the output with declared codes and severities
----
-id: FR-1300
-level: L1
-name: SSOT Contracts Engine
-description: Validate, generate, resolve and trace the impact of SSOT Contracts (Contracts, Instances and ssot.config.yaml) read at run time, from the CLI and as a library
-type: functional
-priority: should
-category: ssot
-rationale: The users of the ssot-contracts CLI and library move to speckeeper, which receives the engine that reads the DSL of SSOT Contracts at run time
-acceptanceCriteria:
-  - id: FR-1300-01
-    description: speckeeper ssot resolve, validate, generate and impact give the stdout, stderr, exit code and written files of the ssot-contracts commands of the same name
-    verificationMethod: test
-  - id: FR-1300-02
-    description: speckeeper/ssot exports the engine functions with the sources and ResolveError of the same engine
-    verificationMethod: test
-implementsTargets: []
 satisfiesTargets:
   - UC-010
-refinesTargets: []
-verifiesTargets: []
-verifiedByTargets: []
-dependsOnTargets: []
-usesTargets: []
-includesTargets: []
-tracesTargets: []
-relatedToTargets: []
-relationNotes:
-  - type: satisfies
-    target: UC-010
-    description: Satisfies the design consistency check with the Contracts of SSOT Contracts
+---
+id: FR-039
+level: L1
+name: Let users define their own kinds of requirements and design
+description: Users can define and add kinds of requirements and design, and write the content in TypeScript, YAML or JSON.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:38
+    note: Stated in README.md:33, 38, 110, 362, 620, 642 and 659 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-039-01
+    description: A user can add and use a kind of their own, with the fields that it has and its rules of the check.
+    verificationMethod: test
+  - id: FR-039-02
+    description: The content is read, whether it is written in TypeScript, YAML or JSON.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-040
+level: L1
+name: Search for the config in the folders above
+description: When a command runs in a folder below, the config is searched for in the folders above, and the result is the same.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:177
+    note: Stated in README.md:177 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+notes: README.md:177 and README.md:200 of the published version 0.21.1 state what this leaves out. The `ssot` commands read the folder of `--root` (the current folder by default), and with `--config` the config is not searched for. A path given on the command line is relative to the current folder.
+acceptanceCriteria:
+  - id: FR-040-01
+    description: When a command runs in a folder below the config file, the result is the same as when it runs in the folder of the config file.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-041
+level: L1
+name: Output the relations of the design in JSON for external analysis tools (insights)
+description: The relations of the design are output in JSON that external analysis tools read (insights).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/cli-reference.md:365
+    note: Stated in docs/cli-reference.md:365, 367, 382, 383 and 388 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-041-01
+    description: When insights runs, JSON with the relations of the design is written to standard output, and the exit code is 0.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-042
+level: L1
+name: Write references to external sources in the design
+description: References to the definitions of APIs, tables, infrastructure and batches that are managed in external files can be written in the design.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:392
+    note: Stated in docs/framework_requirements_spec.md:55 and 392, and docs/design/functional-requirements.md:232 to 234 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-042-01
+    description: A form of reference is provided for each of an API, a table, infrastructure and a batch.
+    verificationMethod: test
+  - id: FR-042-02
+    description: A reference can hold the location of the file that it refers to, and the name in that file.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-006
+---
+id: FR-043
+level: L1
+name: Call the output that a model defines from the user's own program
+description: The output of text and tables that a model defines can be called from the user's own program.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:409
+    note: Stated in docs/framework_requirements_spec.md:409, 411 to 415, 420 and 428 to 430 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-043-01
+    description: When a model defines an output, and an external program calls it with a format, the text in that format is returned.
+    verificationMethod: test
+  - id: FR-043-02
+    description: When it is called twice with the same input, the same text is returned.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-015
+---
+id: FR-058
+level: L1
+name: Run the basic commands without a config file
+description: The basic commands work even when there is no config file.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:177
+    note: README.md:177 of the published version 0.21.1 states how paths are read without a config file
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
+acceptanceCriteria:
+  - id: FR-058-01
+    description: In a folder without a config file, build, lint and drift run with the default settings.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-059
+level: L1
+name: Fail for a mistake in the settings of the checks
+description: When the settings of the checks have a mistake, the check fails and does not ignore the mistake.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement. A mistake that is ignored would turn a check off without a word
+acceptanceCriteria:
+  - id: FR-059-01
+    description: When the field `ssot` of the config has a field that does not exist, or a value of another form, the command fails and reports the name of the field.
+    verificationMethod: test
+  - id: FR-059-02
+    description: When another setting of the checks, such as `sources` or `coverage`, has a field that does not exist, the command fails and reports the name of the field.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-060
+level: L1
+name: Ask each requirement for its purpose
+description: A check can ask that every requirement names what it is needed for (its use case).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
+acceptanceCriteria:
+  - id: FR-060-01
+    description: When the setting is on, the check fails for a requirement that names no use case, and reports its ID.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013

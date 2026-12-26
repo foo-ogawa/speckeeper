@@ -149,6 +149,7 @@ class TestRefModel extends Model<typeof TestRefSchema> {
     },
   };
 
+  // #region coverage-checker
   /**
    * Coverage Checker
    * 
@@ -237,6 +238,7 @@ class TestRefModel extends Model<typeof TestRefSchema> {
       };
     },
   };
+  // #endregion
 }
 
 // Singleton instance

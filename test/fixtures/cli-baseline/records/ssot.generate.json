@@ -1,0 +1,190 @@
+{
+  "--help": [
+    {
+      "run": "ssot generate --help",
+      "exit": 0,
+      "stdout": [
+        "Usage: speckeeper ssot generate [options]",
+        "",
+        "Run the Renderer Contracts and write the generated files.",
+        "",
+        "Options:",
+        "  -r, --root <dir>    Directory that holds the Contract and Instance files.",
+        "                      (default: \".\")",
+        "  --check             Do not write; report drift between generated content and",
+        "                      the files on disk. (default: false)",
+        "  --content           Do not write; report as --check does and return the",
+        "                      generated content of each file (files[].content).",
+        "                      (default: false)",
+        "  --renderer <id...>  Run only this Renderer Contract (id).",
+        "  -h, --help          display help for command",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "unknown option": [
+    {
+      "run": "ssot generate --no-such-option",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "error: unknown option",
+        ""
+      ]
+    }
+  ],
+  "--introspect": [
+    {
+      "run": "ssot generate --introspect",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"command\": \"ssot.generate\",",
+        "  \"active_options\": [",
+        "    \"root\"",
+        "  ],",
+        "  \"policy\": {",
+        "    \"risk_level\": \"medium\",",
+        "    \"requires_confirmation\": false,",
+        "    \"idempotent\": true,",
+        "    \"side_effects\": [",
+        "      \"file_write\"",
+        "    ],",
+        "    \"reads\": [],",
+        "    \"writes\": [",
+        "      {",
+        "        \"kind\": \"semantic\",",
+        "        \"target\": \"files declared by the Renderer Contracts\",",
+        "        \"description\": \"generated external representations\",",
+        "        \"overwrite\": true,",
+        "        \"idempotent\": true,",
+        "        \"source\": \"command:ssot.generate\"",
+        "      }",
+        "    ],",
+        "    \"requires_secrets\": [",
+        "      \"GEMINI_API_KEY\",",
+        "      \"OPENAI_API_KEY\",",
+        "      \"ANTHROPIC_API_KEY\"",
+        "    ]",
+        "  }",
+        "}",
+        ""
+      ],
+      "stderr": []
+    }
+  ],
+  "generate, check, a changed file, content, one renderer": [
+    {
+      "run": "ssot generate",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"files\": [",
+        "    {",
+        "      \"path\": \"generated/list.md\",",
+        "      \"status\": \"written\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "generated/list.md": [
+          "- ITEM-1: First",
+          "- ITEM-2: Second",
+          ""
+        ]
+      }
+    },
+    {
+      "run": "ssot generate --check",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"files\": [",
+        "    {",
+        "      \"path\": \"generated/list.md\",",
+        "      \"status\": \"unchanged\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": []
+    },
+    {
+      "run": "ssot generate --check",
+      "exit": 1,
+      "stdout": [
+        "{",
+        "  \"files\": [",
+        "    {",
+        "      \"path\": \"generated/list.md\",",
+        "      \"status\": \"drift\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": []
+    },
+    {
+      "run": "ssot generate --content",
+      "exit": 1,
+      "stdout": [
+        "{",
+        "  \"files\": [",
+        "    {",
+        "      \"path\": \"generated/list.md\",",
+        "      \"status\": \"drift\",",
+        "      \"content\": \"- ITEM-1: First\\n- ITEM-2: Second\\n\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": []
+    },
+    {
+      "run": "ssot generate --renderer list",
+      "exit": 0,
+      "stdout": [
+        "{",
+        "  \"files\": [",
+        "    {",
+        "      \"path\": \"generated/list.md\",",
+        "      \"status\": \"written\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ],
+      "stderr": [],
+      "files": {
+        "generated/list.md": [
+          "- ITEM-1: First",
+          "- ITEM-2: Second",
+          ""
+        ]
+      }
+    },
+    {
+      "run": "ssot generate --renderer nope",
+      "exit": 2,
+      "stdout": [],
+      "stderr": [
+        "{",
+        "  \"errors\": [",
+        "    {",
+        "      \"code\": \"unknown-renderer\",",
+        "      \"message\": \"no binding of 'ssot.config.yaml' names a Renderer Contract with the id 'nope'\"",
+        "    }",
+        "  ]",
+        "}",
+        ""
+      ]
+    }
+  ]
+}

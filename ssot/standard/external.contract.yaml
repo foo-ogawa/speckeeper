@@ -1,0 +1,17 @@
+id: speckeeper.external
+version: 1.0.0
+typeName: External
+authority: |
+  Something taken in from outside (code, a definition and so on). statement holds what was taken in and in which version, source the original location, and version the version.
+  In the settings of the check, a file that was taken in is linked to this ID.
+  A field that the schema does not declare is an error (additionalProperties: false; the fields that a child Contract adds are part of the declaration).
+schema:
+  type: object
+  required: [id, title, statement, source, version]
+  additionalProperties: false
+  properties:
+    id: { type: string, minLength: 1 }
+    title: { type: string, minLength: 1, pattern: "^[^\\r\\n]+$" }
+    statement: { type: string, minLength: 1 }
+    source: { type: string, minLength: 1 }
+    version: { type: string, minLength: 1 }

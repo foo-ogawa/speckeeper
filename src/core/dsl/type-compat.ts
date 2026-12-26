@@ -5,6 +5,7 @@
  * requirement if its type can hold all values of the spec type (equal or wider).
  */
 
+// @implements CHECK-1005, CHECK-1012
 interface ParsedType {
   base: string;
   length?: number;
@@ -12,6 +13,7 @@ interface ParsedType {
   scale?: number;
 }
 
+// @implements CHECK-1005, CHECK-1012
 const ALIASES: Record<string, string> = {
   INTEGER: 'INT',
   BOOL: 'BOOLEAN',
@@ -34,8 +36,10 @@ const ALIASES: Record<string, string> = {
 };
 
 /** The types whose length is compared across the type names too */
+// @implements CHECK-1005, CHECK-1012
 const STRING_CHAIN = ['CHAR', 'VARCHAR', 'TEXT'];
 
+// @implements CHECK-1005, CHECK-1012
 const CONTAINMENT_CHAINS: string[][] = [
   ['SMALLINT', 'INT', 'BIGINT'],
   ['FLOAT', 'DOUBLE'],
@@ -43,6 +47,7 @@ const CONTAINMENT_CHAINS: string[][] = [
   ['INTEGER', 'NUMBER'],
 ];
 
+// @implements CHECK-1005, CHECK-1012
 function parseType(raw: string): ParsedType {
   const trimmed = raw.trim().toUpperCase();
 
@@ -61,10 +66,12 @@ function parseType(raw: string): ParsedType {
   };
 }
 
+// @implements CHECK-1005, CHECK-1012
 function normalize(base: string): string {
   return ALIASES[base] ?? base;
 }
 
+// @implements CHECK-1005, CHECK-1012
 function findAllChainPositions(
   base: string,
   chains: string[][],
@@ -80,11 +87,13 @@ function findAllChainPositions(
 }
 
 /** Whether the lengths allow it; a type that gives none does not restrict */
+// @implements CHECK-1005, CHECK-1012
 function fitsLength(spec: ParsedType, ddl: ParsedType): boolean {
   return spec.length === undefined || ddl.length === undefined || ddl.length >= spec.length;
 }
 
 /** Whether a DECIMAL has the integer digits and the decimal places of another; an omitted scale is 0 */
+// @implements CHECK-1005, CHECK-1012
 function fitsDecimal(spec: ParsedType, ddl: ParsedType): boolean {
   if (spec.precision === undefined || ddl.precision === undefined) return true;
   const specScale = spec.scale ?? 0;
@@ -102,6 +111,7 @@ function fitsDecimal(spec: ParsedType, ddl: ParsedType): boolean {
  * - DECIMAL (NUMERIC): integer digits (precision - scale) and scale must be >= spec
  * - OpenAPI: integer ⊂ number
  */
+// @implements CHECK-1005, CHECK-1012
 export function isTypeContainedBy(specType: string, ddlType: string): boolean {
   const spec = parseType(specType);
   const ddl = parseType(ddlType);

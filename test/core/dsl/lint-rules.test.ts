@@ -10,7 +10,8 @@ interface TestSpec {
   children: { childId: string }[];
 }
 
-describe('FR-402: requireField', () => {
+// @verifies COMMON-107-01, LINT-402-02
+describe('LINT-402: requireField', () => {
   const rule = requireField<TestSpec>('description');
 
   it('returns true when field is empty string', () => {
@@ -35,6 +36,7 @@ describe('FR-402: requireField', () => {
   });
 });
 
+// @verifies COMMON-107-01
 describe('arrayMinLength', () => {
   const rule = arrayMinLength<TestSpec>('items', 1);
 
@@ -52,7 +54,8 @@ describe('arrayMinLength', () => {
   });
 });
 
-describe('FR-101, FR-401: idFormat', () => {
+// @verifies COMMON-101-02, COMMON-107-01, LINT-401-02
+describe('COMMON-101, LINT-401: idFormat', () => {
   const rule = idFormat<TestSpec>('FR');
 
   it('returns false for valid ID FR-001', () => {
@@ -76,6 +79,7 @@ describe('FR-101, FR-401: idFormat', () => {
   });
 });
 
+// @verifies COMMON-107-01
 describe('childIdFormat', () => {
   const rule = childIdFormat<TestSpec>('children', 'childId');
 
@@ -95,7 +99,8 @@ describe('childIdFormat', () => {
   });
 });
 
-describe('FR-107, FR-400, FR-SCF-014: core factory + custom lint rule coexistence', () => {
+// @verifies COMMON-107-06, LINT-400-02
+describe('COMMON-107, LINT-400, FR-SCF-014: core factory + custom lint rule coexistence', () => {
   const factoryRules: LintRule<TestSpec>[] = [
     requireField<TestSpec>('description', 'error'),
     arrayMinLength<TestSpec>('items', 1),

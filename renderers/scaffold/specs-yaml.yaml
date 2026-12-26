@@ -1,0 +1,12 @@
+apiVersion: render-contracts/v1
+kind: Renderer
+id: scaffold-specs-yaml
+description: The file with the data of the specifications that scaffold --format yaml writes (<name>.yaml).
+renderer:
+  engine: handlebars
+  template:
+    $ref: specs.yaml.hbs
+output:
+  mediaType: application/yaml
+input:
+  type: object

@@ -21,7 +21,8 @@ const { createSpeckeeperInsightProvider } = await import(
 );
 const mockedCreate = vi.mocked(createSpeckeeperInsightProvider);
 
-describe('FR-701, FR-800: insightsCommand', () => {
+// @verifies IMPACT-704-01, FR-041-01
+describe('IMPACT-701, EXPORT-800: insightsCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {

@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: requirement-spec-chapter
-description: 機能要件の章（embedoc の model_data requirement spec-chapter と同じ出力）。
+description: The chapter of the design items of the areas whose group is functional (embedded in chapter 8 of docs/framework_requirements_spec.md).
 renderer:
   engine: handlebars
   template:
@@ -29,11 +29,10 @@ input:
               type: array
               items:
                 type: object
-                required: [heading, showDescription, description, criteria, notes, examples, seeAlso]
+                required: [heading, description, criteria, texts]
                 additionalProperties: false
                 properties:
                   heading: { type: string }
-                  showDescription: { type: boolean }
                   description: { type: string }
                   criteria:
                     type: array
@@ -45,23 +44,4 @@ input:
                         id: { type: string }
                         description: { type: string }
                         verificationMethod: { type: string }
-                  notes: { type: string }
-                  examples:
-                    type: array
-                    items:
-                      type: object
-                      required: [language, code, description]
-                      additionalProperties: false
-                      properties:
-                        language: { type: string }
-                        code: { type: string }
-                        description: { type: string }
-                  seeAlso:
-                    type: array
-                    items:
-                      type: object
-                      required: [label, href]
-                      additionalProperties: false
-                      properties:
-                        label: { type: string }
-                        href: { type: string }
+                  texts: { type: array, items: { type: string } }

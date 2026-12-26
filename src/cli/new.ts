@@ -14,6 +14,7 @@ import { getSpecsFromConfig } from '../core/model.js';
 // Types
 // ============================================================================
 
+// @implements COMMON-112
 export interface NewCommandOptions {
   /** Name of the element */
   name?: string;
@@ -22,6 +23,7 @@ export interface NewCommandOptions {
 }
 
 /** The model surface `new` reads */
+// @implements COMMON-112
 interface NewElementModel {
   id: string;
   name: string;
@@ -33,6 +35,7 @@ interface NewElementModel {
 // ============================================================================
 
 /** Create an element of the model `type`, one of the models the config registers */
+// @implements COMMON-112
 export async function newCommand(type: string, options: NewCommandOptions): Promise<void> {
   console.log(chalk.blue('speckeeper new'));
   console.log('');
@@ -76,6 +79,7 @@ export async function newCommand(type: string, options: NewCommandOptions): Prom
  * The ID after the highest `<prefix>-<number>` among the model's elements, with
  * as many digits; `<prefix>-001` for the first one.
  */
+// @implements COMMON-112
 function nextId(prefix: string, specs: unknown[]): string {
   let highest = 0;
   let digits = 3;
@@ -99,6 +103,7 @@ function nextId(prefix: string, specs: unknown[]): string {
  * wherever it is placed; the model's schema checks it once it is added to the
  * model's specs.
  */
+// @implements COMMON-112
 function generateTemplate(model: NewElementModel, id: string, name: string | undefined): string {
   const lines: string[] = [];
 
@@ -117,6 +122,7 @@ function generateTemplate(model: NewElementModel, id: string, name: string | und
   return lines.join('\n');
 }
 
+// @implements COMMON-112
 function camelCase(str: string): string {
   return str
     .toLowerCase()

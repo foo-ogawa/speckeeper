@@ -1,5 +1,5 @@
 /**
- * FR-600-03 / FR-601-03: the constraint category of the external SSOT
+ * CHECK-600-03 / CHECK-601-03: the constraint category of the external SSOT
  * consistency check — the non-functional requirements and guardrails a matched
  * external object must satisfy.
  */
@@ -37,8 +37,9 @@ function configWith(constraints: ExternalConstraint<TableSpec>[]): DeepValidatio
 
 const piiSpec: TableSpec = { id: 'TBL-CUSTOMERS', classification: 'pii' };
 
-describe('FR-600, FR-600-03: constraint check against the external SSOT', () => {
-  it('FR-600-03 passes when the guardrail declared for the source is satisfied', () => {
+// @verifies CHECK-600-03
+describe('CHECK-600, CHECK-600-03: constraint check against the external SSOT', () => {
+  it('CHECK-600-03 passes when the guardrail declared for the source is satisfied', () => {
     const result = runDeepValidation(
       'TBL-CUSTOMERS',
       [ddlMatch({ table: ENCRYPTED_TABLE })],
@@ -49,7 +50,7 @@ describe('FR-600, FR-600-03: constraint check against the external SSOT', () => 
     expect(result).toEqual({ success: true, errors: [], warnings: [] });
   });
 
-  it('FR-600-03 fails the check when a non-functional constraint is not satisfied', () => {
+  it('CHECK-600-03 fails the check when a non-functional constraint is not satisfied', () => {
     const result = runDeepValidation(
       'TBL-CUSTOMERS',
       [ddlMatch({ table: PII_TABLE })],
@@ -64,7 +65,7 @@ describe('FR-600, FR-600-03: constraint check against the external SSOT', () => 
     expect(result.errors[0].specId).toBe('TBL-CUSTOMERS');
   });
 
-  it('FR-600-03 leaves a spec whose classification does not trigger the guardrail alone', () => {
+  it('CHECK-600-03 leaves a spec whose classification does not trigger the guardrail alone', () => {
     const result = runDeepValidation(
       'TBL-CUSTOMERS',
       [ddlMatch({ table: PII_TABLE })],
@@ -77,8 +78,9 @@ describe('FR-600, FR-600-03: constraint check against the external SSOT', () => 
   });
 });
 
-describe('FR-601, FR-601-03: constraints are one of the three consistency categories', () => {
-  it('FR-601-03 reports every declared constraint that the external object violates', () => {
+// @verifies CHECK-601-03
+describe('CHECK-601, CHECK-601-03: constraints are one of the three consistency categories', () => {
+  it('CHECK-601-03 reports every declared constraint that the external object violates', () => {
     const columnLimit: ExternalConstraint<TableSpec> = {
       id: 'column-budget',
       description: 'a table must declare at least two columns',
@@ -95,7 +97,7 @@ describe('FR-601, FR-601-03: constraints are one of the three consistency catego
     expect(result.errors.map(e => e.field)).toEqual(['encryption-required', 'column-budget']);
   });
 
-  it('FR-601-03 honours a constraint declared as a warning without failing the check', () => {
+  it('CHECK-601-03 honours a constraint declared as a warning without failing the check', () => {
     const advisory: ExternalConstraint<TableSpec> = {
       ...encryptionRequired,
       id: 'encryption-advisory',
@@ -115,7 +117,7 @@ describe('FR-601, FR-601-03: constraints are one of the three consistency catego
     expect(result.warnings[0].field).toBe('encryption-advisory');
   });
 
-  it('FR-601-03 fails a constraint it cannot evaluate instead of passing it', () => {
+  it('CHECK-601-03 fails a constraint it cannot evaluate instead of passing it', () => {
     const result = runDeepValidation(
       'TBL-CUSTOMERS',
       [ddlMatch(undefined)],
@@ -128,13 +130,13 @@ describe('FR-601, FR-601-03: constraints are one of the three consistency catego
     expect(result.errors[0].message).toContain('cannot be evaluated');
   });
 
-  it('FR-601-03 rejects a deep validation rule that declares neither a mapper nor constraints', () => {
+  it('CHECK-601-03 rejects a deep validation rule that declares neither a mapper nor constraints', () => {
     expect(() =>
       runDeepValidation('TBL-CUSTOMERS', [ddlMatch({ table: PII_TABLE })], { ddl: {} }, piiSpec),
     ).toThrow(/declares neither a mapper nor constraints/);
   });
 
-  it('FR-601-03 leaves a source type with no declared rule untouched', () => {
+  it('CHECK-601-03 leaves a source type with no declared rule untouched', () => {
     const result = runDeepValidation(
       'TBL-CUSTOMERS',
       [{ specId: 'TBL-CUSTOMERS', sourceType: 'openapi', location: 'api/openapi.yaml', context: {} }],

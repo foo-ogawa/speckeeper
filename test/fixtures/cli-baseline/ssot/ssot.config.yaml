@@ -1,0 +1,10 @@
+contracts: [contracts]
+instances:
+  - files: [instances/items.yaml]
+    contract: baseline.item@1.0.0
+generate:
+  - renderer: renderers/list.yaml
+    input:
+      contract: baseline.item@1.0.0
+      operation: line
+    output: generated/list.md

@@ -3,4 +3,13 @@ version: 1.0.0
 typeName: Container
 extends: speckeeper.component@1.0.0
 authority: |
-  コンテナ（モデル container。デプロイの単位）。
+  A container (model container; a unit of deployment).
+  implementsDesignItems holds the design items (speckeeper.design-item) that the container implements. A design item does not extend speckeeper.element, so they are held in a field apart from the relations of the elements (implementsTargets).
+schema:
+  properties:
+    implementsDesignItems: { type: array, uniqueItems: true, items: { type: string } }
+relations:
+  implementsDesignItems:
+    target: speckeeper.design-item
+    via: /implementsDesignItems
+    cardinality: many

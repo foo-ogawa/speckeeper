@@ -1,7 +1,7 @@
 /**
  * Drift over the machine-readable artifacts (specs/)
  *
- * FR-500: drift compares every file a build writes — the markdown exporters in
+ * DRIFT-500: drift compares every file a build writes — the markdown exporters in
  * docsDir, the JSON exporters in specsDir, and the aggregated reference graph.
  */
 
@@ -79,7 +79,8 @@ function config() {
 // Tests
 // ============================================================================
 
-describe('FR-500: drift covers docs/, specs/ and the aggregated reference graph', () => {
+// @verifies DRIFT-500-01, DRIFT-500-04, FR-033-02
+describe('DRIFT-500: drift covers docs/, specs/ and the aggregated reference graph', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -115,7 +116,7 @@ describe('FR-500: drift covers docs/, specs/ and the aggregated reference graph'
     return logSpy.mock.calls.map(c => String(c[0])).join('\n');
   }
 
-  it('FR-500-01 reports no drift for the files a build just wrote', async () => {
+  it('DRIFT-500-01 reports no drift for the files a build just wrote', async () => {
     await driftCommand({ failOnDrift: true });
 
     expect(output()).toContain('No drift detected');
@@ -123,7 +124,7 @@ describe('FR-500: drift covers docs/, specs/ and the aggregated reference graph'
     expect(output()).toContain('Checked: 4 files');
   });
 
-  it('FR-500-01 detects a hand-edited entity JSON Schema under specs/', async () => {
+  it('DRIFT-500-01 detects a hand-edited entity JSON Schema under specs/', async () => {
     const tampered = JSON.parse(readFileSync(entitySchema, 'utf-8'));
     tampered.title = 'TAMPERED';
     tampered.properties = {};
@@ -136,7 +137,7 @@ describe('FR-500: drift covers docs/, specs/ and the aggregated reference graph'
     expect(output()).toContain(entitySchema);
   });
 
-  it('FR-500-01 detects a hand-edited reference graph in specs/index.json', async () => {
+  it('DRIFT-500-01 detects a hand-edited reference graph in specs/index.json', async () => {
     writeFileSync(referenceGraph, JSON.stringify({ nodes: [], edges: [] }) + '\n');
 
     await driftCommand({ failOnDrift: true });
@@ -146,7 +147,7 @@ describe('FR-500: drift covers docs/, specs/ and the aggregated reference graph'
     expect(output()).toContain(referenceGraph);
   });
 
-  it('FR-500-01 detects a deleted machine-readable artifact', async () => {
+  it('DRIFT-500-01 detects a deleted machine-readable artifact', async () => {
     unlinkSync(referenceGraph);
 
     await driftCommand({ failOnDrift: true });
@@ -156,7 +157,7 @@ describe('FR-500: drift covers docs/, specs/ and the aggregated reference graph'
     expect(output()).toContain(referenceGraph);
   });
 
-  it('FR-500-01 detects a hand-edited markdown document under docs/', async () => {
+  it('DRIFT-500-01 detects a hand-edited markdown document under docs/', async () => {
     writeFileSync(entitiesDoc, '# Entities\n\nhand written\n');
 
     await driftCommand({ failOnDrift: true });

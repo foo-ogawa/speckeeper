@@ -9,18 +9,22 @@ import { canonicalJson, sha256 } from './packet.js';
 import { compareStrings } from '../core/model.js';
 import { normalizeWhitespace, ReviewFindingSchema, type ReviewFinding } from './output.js';
 
+// @implements REVIEW-1208
 const hashString = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 
 /** The adapter and model(s) a record was judged with */
+// @implements REVIEW-1208
 const JudgeSignatureSchema = z.object({
   adapter: z.string(),
   model: z.string().optional(),
   verifyModel: z.string().optional(),
 }).strict();
 
+// @implements REVIEW-1208
 export type JudgeSignature = z.infer<typeof JudgeSignatureSchema>;
 
 /** A recorded finding: the judge's finding plus what speckeeper and people add to it */
+// @implements REVIEW-1208
 const RecordedFindingSchema = ReviewFindingSchema.extend({
   fingerprint: hashString,
   /** Fields the check's output definition adds to a finding */
@@ -37,8 +41,10 @@ const RecordedFindingSchema = ReviewFindingSchema.extend({
   }
 });
 
+// @implements REVIEW-1208
 export type RecordedFinding = z.infer<typeof RecordedFindingSchema>;
 
+// @implements REVIEW-1208
 const InputHashesSchema = z.object({
   prompt: hashString,
   verifyPrompt: hashString.optional(),
@@ -48,6 +54,7 @@ const InputHashesSchema = z.object({
   files: z.record(z.string(), hashString),
 }).strict();
 
+// @implements REVIEW-1212
 const RebaselineSchema = z.object({
   from: hashString,
   to: hashString,
@@ -62,6 +69,7 @@ const RebaselineSchema = z.object({
   gitDirty: z.boolean().nullable(),
 }).strict();
 
+// @implements REVIEW-1208
 const JudgmentRecordSchema = z.object({
   check: z.string(),
   target: z.string(),
@@ -84,13 +92,16 @@ const JudgmentRecordSchema = z.object({
   rebaselined: z.array(RebaselineSchema).optional(),
 }).strict();
 
+// @implements REVIEW-1208
 export type JudgmentRecord = z.infer<typeof JudgmentRecordSchema>;
 
+// @implements REVIEW-1208
 export function recordPath(dir: string, checkId: string, targetId: string): string {
   return join(dir, checkId, `${targetId}.yaml`);
 }
 
 /** Read a record; a malformed record throws, naming the file */
+// @implements REVIEW-1208
 export function readRecord(path: string): JudgmentRecord | undefined {
   if (!existsSync(path)) return undefined;
   const parsed = JudgmentRecordSchema.safeParse(parseYaml(readFileSync(path, 'utf-8')));
@@ -101,6 +112,7 @@ export function readRecord(path: string): JudgmentRecord | undefined {
 }
 
 /** Whether the file holds a judgment record; anything else under the review directory is the project's own */
+// @implements REVIEW-1209
 export function isRecordFile(path: string): boolean {
   try {
     return readRecord(path) !== undefined;
@@ -114,6 +126,7 @@ export function isRecordFile(path: string): boolean {
  * records (`.yaml`) under the review directory, results (`.result.yaml`)
  * under an emit directory.
  */
+// @implements REVIEW-1209, REVIEW-1210
 export function listCheckFiles(dir: string, suffix: string): Array<{ check: string; target: string; path: string }> {
   if (!existsSync(dir)) return [];
   const files: Array<{ check: string; target: string; path: string }> = [];
@@ -131,6 +144,7 @@ export function listCheckFiles(dir: string, suffix: string): Array<{ check: stri
  * Write a record with a fixed key order and sorted lists, so that the same
  * judgment always produces the same file and a change shows as a small diff.
  */
+// @implements REVIEW-1208
 export function writeRecord(path: string, record: JudgmentRecord): void {
   const valid = JudgmentRecordSchema.parse(record);
   const ordered = {
@@ -173,6 +187,7 @@ export function writeRecord(path: string, record: JudgmentRecord): void {
  * structured fields only. The message is left out because its wording changes
  * from one judgment to the next.
  */
+// @implements REVIEW-1208
 export function findingFingerprint(
   checkId: string,
   targetId: string,
@@ -197,6 +212,7 @@ export function findingFingerprint(
  * judgment decides it again. A wrongly carried status would silence a finding
  * that should be reported, so every ambiguity resolves towards reporting.
  */
+// @implements REVIEW-1208
 export function carryOverStatus(previous: RecordedFinding[], next: RecordedFinding[]): RecordedFinding[] {
   const count = (findings: RecordedFinding[]) => {
     const counts = new Map<string, number>();
@@ -217,8 +233,10 @@ export function carryOverStatus(previous: RecordedFinding[], next: RecordedFindi
   });
 }
 
+// @implements REVIEW-1208
 const SEVERITY_ORDER = { error: 0, warning: 1, info: 2 } as const;
 
+// @implements REVIEW-1208
 function compareFindings(a: RecordedFinding, b: RecordedFinding): number {
   return SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] ||
     compareStrings(a.code, b.code) ||
@@ -227,6 +245,7 @@ function compareFindings(a: RecordedFinding, b: RecordedFinding): number {
     compareStrings(a.message, b.message);
 }
 
+// @implements REVIEW-1208
 function orderFinding(f: RecordedFinding): Record<string, unknown> {
   return {
     fingerprint: f.fingerprint,
@@ -244,6 +263,7 @@ function orderFinding(f: RecordedFinding): Record<string, unknown> {
   };
 }
 
+// @implements REVIEW-1208
 function sortedRecord<T>(record: Record<string, T>): Record<string, T> {
   return Object.fromEntries(Object.keys(record).sort(compareStrings).map(key => [key, record[key]]));
 }
