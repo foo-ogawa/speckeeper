@@ -15,7 +15,7 @@
  *    (Behavior, or the kind schema / identity / relation, with the Instance) of the broken rule; without the rule the project passes.
  *  - Question: does speckeeper.requirement require basis (with a record of the person who decided it) and confirmation, accept the optional fields
  *    kind and evidence (of an acceptance criterion), derived / derivedRationale and the verification method analysis, and reject a value outside an
- *    enum and an evidence that is no list of texts?
+ *    enum and an evidence that is no list of texts? Does an acceptance criterion take verificationMethods in place of verificationMethod and evidence?
  *    Source: ssot/standard/requirement.contract.yaml and acceptance-criterion.schema.yaml. Method and criterion as above.
  *  - Question: do a requirement, a design item and a decision accept a basis, and reject a basis whose kind is not listed, that has no note, or
  *    whose kind decision or standard has no ref (none may leave ref out)? Source: ssot/standard/basis.schema.yaml, which the three Contracts refer
@@ -354,7 +354,7 @@ describe('SSOT-1300: the shipped types of the trace', { timeout: 600_000 }, () =
   });
 });
 
-// @verifies TYPE-12-01, TYPE-1, COVER-12-02
+// @verifies TYPE-12-01, TYPE-1, COVER-12-02, COVER-15-03
 describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }, () => {
   const derived = (kind: string) => ({
     ...requirement('FR-003'),
@@ -370,6 +370,11 @@ describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }
     expect(validate([requirement('FR-001'), derived('robust')])).toEqual({ status: 0, errors: [] });
   });
 
+  it('passes a requirement that accepts input, and refuses another value of the field', () => {
+    expect(validate([requirement('FR-001'), { ...derived('robust'), acceptsInput: true }])).toEqual({ status: 0, errors: [] });
+    expect(validate([requirement('FR-001'), { ...derived('robust'), acceptsInput: 'yes' }])).toEqual({ status: 1, errors: ['schema:FR-003'] });
+  });
+
   it('negative control: a kind outside normal and robust', () => {
     expect(validate([requirement('FR-001'), derived('edge')])).toEqual({ status: 1, errors: ['schema:FR-003'] });
   });
@@ -382,6 +387,27 @@ describe('SSOT-1300: the optional fields of a requirement', { timeout: 180_000 }
   it('negative control: a verification method outside the list', () => {
     const guessed = { ...requirement('FR-004'), acceptanceCriteria: [{ id: 'FR-004-01', description: 'd', verificationMethod: 'estimate' }] };
     expect(validate([requirement('FR-001'), guessed])).toEqual({ status: 1, errors: ['schema:FR-004'] });
+  });
+
+  it('passes an acceptance criterion of several methods, all of them or one, each with the evidence of its own', () => {
+    for (const verificationMethods of [{ all: [{ method: 'test' }, { method: 'inspection', evidence: ['docs/review.md'] }] }, { any: [{ method: 'analysis' }, { method: 'demo' }] }]) {
+      const several = { ...requirement('FR-004'), acceptanceCriteria: [{ id: 'FR-004-01', description: 'd', verificationMethods }] };
+      expect(validate([requirement('FR-001'), several])).toEqual({ status: 0, errors: [] });
+    }
+  });
+
+  it.each([
+    ['no list', { verificationMethods: {} }],
+    ['an empty list', { verificationMethods: { all: [] } }],
+    ['both lists', { verificationMethods: { all: [{ method: 'test' }], any: [{ method: 'demo' }] } }],
+    ['a method outside the list of methods', { verificationMethods: { all: [{ method: 'estimate' }] } }],
+    ['a method by its name alone', { verificationMethods: { any: ['test'] } }],
+    ['a field that is not known', { verificationMethods: { all: [{ method: 'test', kind: 'robust' }] } }],
+    ['verificationMethod beside it', { verificationMethod: 'test', verificationMethods: { all: [{ method: 'demo' }] } }],
+    ['evidence beside it', { evidence: ['docs/review.md'], verificationMethods: { all: [{ method: 'demo' }] } }],
+  ])('negative control: several methods with %s', (_, fields) => {
+    const several = { ...requirement('FR-004'), acceptanceCriteria: [{ id: 'FR-004-01', description: 'd', ...fields }] };
+    expect(validate([requirement('FR-001'), several])).toEqual({ status: 1, errors: ['schema:FR-004'] });
   });
 
   it('passes the evidence of an acceptance criterion: paths and IDs', () => {

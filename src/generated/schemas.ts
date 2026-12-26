@@ -1007,7 +1007,7 @@ export const schemas = {
   },
   ImpactAnalysisOutput: {
     "type": "object",
-    "description": "JSON output from speckeeper impact --format json.",
+    "description": "JSON output from speckeeper impact --format json. For a place in the code and for the name of a test, targetType is code or test, and matches holds the blocks of code or the tests.",
     "required": [
       "target",
       "targetType",
@@ -1071,6 +1071,975 @@ export const schemas = {
                   },
                   "to": {
                     "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "locations": {
+        "type": "array",
+        "description": "Where the code and the tests name the target and the impacted elements (projects with ssot, for a target that is an ID).",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "relation",
+            "location"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "relation": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "matches": {
+        "type": "array",
+        "description": "The blocks of code at the place, or the tests of the name.",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "line",
+            "endLine",
+            "name",
+            "kind",
+            "relation",
+            "items",
+            "requirements"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "line": {
+              "type": "integer"
+            },
+            "endLine": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "declaration",
+                "method",
+                "statement",
+                "test",
+                "file"
+              ]
+            },
+            "relation": {
+              "type": "string",
+              "enum": [
+                "implements",
+                "verifiedBy"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "description": "The IDs that the block names, or that its file belongs to.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "requirements": {
+              "type": "array",
+              "description": "The requirements that it is tied to, each with the items that lead to it.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "via"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "via": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  CheckReport: {
+    "type": "object",
+    "description": "JSON output from speckeeper check --format json. It holds the same failures and warnings as the text, in the same order, and the counts of its summary.",
+    "required": [
+      "tool",
+      "commit",
+      "uncommittedChanges",
+      "type",
+      "success",
+      "errors",
+      "warnings",
+      "issues"
+    ],
+    "properties": {
+      "tool": {
+        "type": "object",
+        "required": [
+          "name",
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "commit": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The commit that is checked out; null outside a git repository."
+      },
+      "uncommittedChanges": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The number of files with changes that the commit does not hold."
+      },
+      "type": {
+        "type": "string",
+        "description": "The source type that the run was asked for, or all."
+      },
+      "success": {
+        "type": "boolean",
+        "description": "False when the exit code is 1."
+      },
+      "errors": {
+        "type": "integer"
+      },
+      "warnings": {
+        "type": "integer"
+      },
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "A failure or a warning of check.",
+          "required": [
+            "type",
+            "severity",
+            "message",
+            "locations"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "What found it (ssot, the ID of a model, a source type)."
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning"
+              ]
+            },
+            "code": {
+              "type": "string",
+              "description": "The code of a failure of ssot, as the text writes it before the message."
+            },
+            "specId": {
+              "type": "string"
+            },
+            "field": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "locations": {
+              "type": "array",
+              "description": "The files and lines that the message names, or else those where the spec of specId is written. Paths are relative to the project root.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "coverage": {
+        "type": "object",
+        "description": "The coverage of the specs of the models (with --coverage).",
+        "required": [
+          "threshold",
+          "models"
+        ],
+        "properties": {
+          "threshold": {
+            "type": "number"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "model",
+                "target",
+                "total",
+                "covered",
+                "percent",
+                "uncovered"
+              ],
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "covered": {
+                  "type": "integer"
+                },
+                "percent": {
+                  "type": "number"
+                },
+                "uncovered": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "transitive": {
+            "type": "object",
+            "required": [
+              "relations",
+              "total",
+              "direct",
+              "transitive",
+              "percent",
+              "uncovered"
+            ],
+            "properties": {
+              "relations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "direct": {
+                "type": "integer"
+              },
+              "transitive": {
+                "type": "integer"
+              },
+              "percent": {
+                "type": "number"
+              },
+              "uncovered": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ssot": {
+        "type": "object",
+        "description": "What check counted of the SSOT Instances (projects with ssot).",
+        "required": [
+          "mode",
+          "criteria",
+          "evidence",
+          "requirementTrace",
+          "counts",
+          "requirements"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "markers",
+              "results",
+              "none"
+            ],
+            "description": "ssot.coverage.mode; none without ssot.coverage. A test then counts by its annotation, and no language is counted."
+          },
+          "criteria": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "error",
+              "count",
+              null
+            ],
+            "description": "ssot.coverage.criteria: whether an acceptance criterion without its test fails. Null with the mode none."
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "error",
+              "count",
+              null
+            ],
+            "description": "ssot.coverage.evidence: whether an acceptance criterion without the record that it asks for fails. Null with the mode none."
+          },
+          "requirementTrace": {
+            "type": "object",
+            "description": "ssot.requireRequirementTrace. When it is not enforced, the reason and the number of what reaches no requirement, in all and by its role.",
+            "required": [
+              "enforced"
+            ],
+            "properties": {
+              "enforced": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "unreached": {
+                "type": "integer"
+              },
+              "roles": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "description": "The numbers of the requirements, and their shares of all requirements.",
+            "required": [
+              "requirements",
+              "implemented",
+              "tested",
+              "verifiedOtherwise",
+              "met",
+              "partial",
+              "none"
+            ],
+            "properties": {
+              "requirements": {
+                "type": "integer"
+              },
+              "implemented": {
+                "type": "object",
+                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "required": [
+                  "count",
+                  "percent"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "tested": {
+                "type": "object",
+                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "required": [
+                  "count",
+                  "percent"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "verifiedOtherwise": {
+                "type": "integer",
+                "description": "Verified otherwise than by a test, and named by no test. They are not in tested."
+              },
+              "met": {
+                "type": "object",
+                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "required": [
+                  "count",
+                  "percent"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "partial": {
+                "type": "object",
+                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "required": [
+                  "count",
+                  "percent"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "none": {
+                "type": "object",
+                "description": "A number and its share of all, in percent with one decimal, rounded down. Null when there is nothing to count.",
+                "required": [
+                  "count",
+                  "percent"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "coverage": {
+            "type": "object",
+            "description": "The counts by language; absent with the mode none.",
+            "required": [
+              "designItems",
+              "decisions",
+              "requirements",
+              "acceptanceCriteria"
+            ],
+            "properties": {
+              "designItems": {
+                "type": "object",
+                "description": "The items of one kind. With bound false, ssot.config.yaml binds no Contract of the kind, and nothing is counted.",
+                "required": [
+                  "bound",
+                  "total",
+                  "languages",
+                  "verification"
+                ],
+                "properties": {
+                  "bound": {
+                    "type": "boolean"
+                  },
+                  "total": {
+                    "type": "integer"
+                  },
+                  "languages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "language",
+                        "met",
+                        "total",
+                        "percent",
+                        "unmet",
+                        "verifiedWithoutTest"
+                      ],
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "met": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "percent": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "unmet": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "verifiedWithoutTest": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "verification": {
+                    "type": "object",
+                    "description": "The IDs by how they are verified (tested, recorded and so on, as in requirements[].verification). A state of no ID is left out.",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "decisions": {
+                "type": "object",
+                "description": "The items of one kind. With bound false, ssot.config.yaml binds no Contract of the kind, and nothing is counted.",
+                "required": [
+                  "bound",
+                  "total",
+                  "languages",
+                  "verification"
+                ],
+                "properties": {
+                  "bound": {
+                    "type": "boolean"
+                  },
+                  "total": {
+                    "type": "integer"
+                  },
+                  "languages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "language",
+                        "met",
+                        "total",
+                        "percent",
+                        "unmet",
+                        "verifiedWithoutTest"
+                      ],
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "met": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "percent": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "unmet": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "verifiedWithoutTest": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "verification": {
+                    "type": "object",
+                    "description": "The IDs by how they are verified (tested, recorded and so on, as in requirements[].verification). A state of no ID is left out.",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "requirements": {
+                "type": "object",
+                "description": "The items of one kind. With bound false, ssot.config.yaml binds no Contract of the kind, and nothing is counted.",
+                "required": [
+                  "bound",
+                  "total",
+                  "languages",
+                  "verification"
+                ],
+                "properties": {
+                  "bound": {
+                    "type": "boolean"
+                  },
+                  "total": {
+                    "type": "integer"
+                  },
+                  "languages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "language",
+                        "met",
+                        "total",
+                        "percent",
+                        "unmet",
+                        "verifiedWithoutTest"
+                      ],
+                      "properties": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "met": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "percent": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "unmet": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "verifiedWithoutTest": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "verification": {
+                    "type": "object",
+                    "description": "The IDs by how they are verified (tested, recorded and so on, as in requirements[].verification). A state of no ID is left out.",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "acceptanceCriteria": {
+                "type": "object",
+                "description": "The acceptance criteria whose verificationMethod is test; verification holds all criteria.",
+                "required": [
+                  "met",
+                  "total",
+                  "percent",
+                  "unmet",
+                  "verification"
+                ],
+                "properties": {
+                  "met": {
+                    "type": "integer"
+                  },
+                  "total": {
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "unmet": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "verification": {
+                    "type": "object",
+                    "description": "The IDs by how they are verified (tested, recorded and so on, as in requirements[].verification). A state of no ID is left out.",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "The verdict of a requirement. met: it has code, and the tests that it is asked for (with results, with a passed result) or, when it is verified otherwise, a record of each acceptance criterion; with ssot.coverage, in each of its languages. none: it has no code, no test and no record. partial: the others.",
+              "required": [
+                "id",
+                "file",
+                "verdict",
+                "implementation",
+                "test",
+                "testRequired",
+                "result",
+                "verification",
+                "languages",
+                "criteria"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string",
+                  "enum": [
+                    "met",
+                    "partial",
+                    "none"
+                  ]
+                },
+                "implementation": {
+                  "type": "boolean"
+                },
+                "test": {
+                  "type": "boolean",
+                  "description": "One that is verified otherwise has a test only when the test names it itself."
+                },
+                "testRequired": {
+                  "type": "boolean"
+                },
+                "result": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "none",
+                    null
+                  ],
+                  "description": "The results of its tests; null when ssot.results names no file."
+                },
+                "verification": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "tested",
+                    "recorded",
+                    "untested",
+                    "failed",
+                    "unresulted",
+                    "unrecorded",
+                    "unasked",
+                    "unnamed",
+                    null
+                  ],
+                  "description": "How it is verified, as the states of verification above; null with the mode none."
+                },
+                "languages": {
+                  "type": "array",
+                  "description": "The languages that it applies to; empty with the mode none.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "language",
+                      "met",
+                      "implementation",
+                      "verification"
+                    ],
+                    "properties": {
+                      "language": {
+                        "type": "string"
+                      },
+                      "met": {
+                        "type": "boolean"
+                      },
+                      "implementation": {
+                        "type": "boolean"
+                      },
+                      "verification": {
+                        "type": "string",
+                        "description": "How something is verified. tested, by a test; recorded, otherwise, with a record; untested, without a test; failed, with a result that did not pass; unresulted, with a test and without a result; unrecorded, without a record; unasked, with no test asked for; unnamed, without a verificationMethod.",
+                        "enum": [
+                          "tested",
+                          "recorded",
+                          "untested",
+                          "failed",
+                          "unresulted",
+                          "unrecorded",
+                          "unasked",
+                          "unnamed"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "criteria": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "methods",
+                      "combination",
+                      "record",
+                      "verification"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "methods": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "combination": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "any"
+                        ],
+                        "description": "Whether it needs all of the methods, or any one of them."
+                      },
+                      "record": {
+                        "type": "boolean",
+                        "description": "It has the records that its methods other than a test ask for (evidence)."
+                      },
+                      "verification": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "tested",
+                          "recorded",
+                          "untested",
+                          "failed",
+                          "unresulted",
+                          "unrecorded",
+                          "unasked",
+                          "unnamed",
+                          null
+                        ],
+                        "description": "How it is verified, as the states of verification above; null with the mode none."
+                      }
+                    }
                   }
                 }
               }

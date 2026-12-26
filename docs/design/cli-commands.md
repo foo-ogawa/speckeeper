@@ -17,7 +17,7 @@
 | review.ingest | Record externally produced review results whose packet hash is current |
 | review.rebaseline | Accept stale records as current without calling the LLM, keeping their findings and recording the reason |
 | convert | Convert a TS spec data file to YAML format |
-| impact | Analyze the change impact scope of a specified ID |
+| impact | Analyze the change impact scope of a specified ID, place in the code or test |
 | insights | Export spec relation edges as ExternalInsight JSON |
 | agents | Output the full resolved agent DSL as structured data |
 | extract | Extract the contract specification for this CLI tool |
@@ -155,6 +155,7 @@ speckeeper check [options]
 | --strict | option | boolean |  | false | Treat warnings as errors |
 | -v, --verbose | option | boolean |  | false | Show detailed output |
 | --coverage | option | boolean |  | false | Check if all testable acceptance criteria are covered by TestRefs |
+| -f, --format | option | enum (text, json) |  | text | Output format |
 
 ### Examples
 
@@ -163,6 +164,7 @@ speckeeper check
 speckeeper check openapi
 speckeeper check annotation --verbose
 speckeeper check --coverage
+speckeeper check --format json
 ```
 
 ### Exit Codes
@@ -613,7 +615,7 @@ speckeeper convert design/glossary.ts --dry-run
 
 ## CMD-IMPACT: impact
 
-Analyze the change impact scope of a specified ID
+Analyze the change impact scope of a specified ID, place in the code or test
 
 ### Usage
 
@@ -625,7 +627,7 @@ speckeeper impact [options]
 
 | Name | Kind | Type | Required | Default | Description |
 |------|------|------|----------|---------|-------------|
-| <id> | argument | string | ✓ | - | ID to analyze |
+| <id> | argument | string | ✓ | - | ID to analyze, or a place in the code (<file>:<line>), or the name of a test |
 | -c, --config | option | path |  | - | Path to config file |
 | -d, --depth | option | number |  | 3 | Analysis depth (reference tracking level) |
 | --direction | option | enum (upstream, downstream, both) |  | both | Analysis direction |
@@ -635,6 +637,7 @@ speckeeper impact [options]
 
 ```bash
 speckeeper impact REQ-001
+speckeeper impact src/order/total.ts:12
 speckeeper impact ENT-ORDER --depth 5
 speckeeper impact COMP-API --direction downstream
 speckeeper impact UC-001 --format mermaid
@@ -645,7 +648,7 @@ speckeeper impact UC-001 --format mermaid
 | Code | Description |
 |------|-------------|
 | 0 | Analysis successful |
-| 1 | Target ID not found |
+| 1 | Target ID, place or test not found |
 
 ---
 

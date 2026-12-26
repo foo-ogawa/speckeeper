@@ -2,8 +2,9 @@
  * The files of the specs in the output of lint and check
  */
 import { readFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import type { SpecEntry } from '../core/model.js';
+import type { SsotSpecs } from '../core/ssot-specs.js';
 import { toPosixPath } from '../core/paths.js';
 import { specBlockStarts } from '../core/spec-id.js';
 
@@ -37,6 +38,13 @@ export function specLocator(specs: SpecEntry[] | undefined, rootDir: string): (s
     const line = lineOf(file, specId!);
     return { file: toPosixPath(relative(rootDir, file)), ...(line === undefined ? {} : { line }) };
   });
+}
+
+/** The specs with the Instances of the SSOT and their acceptance criteria, each with its file, for `specLocator` */
+// @implements CHECK-609
+export function withSsotFiles(specs: SpecEntry[] | undefined, ssot: SsotSpecs, rootDir: string): SpecEntry[] {
+  const data = [...ssot.items].flatMap(([id, item]) => [id, ...item.criteria.map(criterion => criterion.id)].map(each => ({ id: each, _sourceFile: join(rootDir, item.file) })));
+  return [...(specs ?? []), { model: { id: 'ssot', register: () => {} }, data }];
 }
 
 /** `<file>:<line>` of every place, on one line */

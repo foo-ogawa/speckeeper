@@ -272,7 +272,7 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper lint` | Validate TS model consistency and integrity |
 | `speckeeper check [type]` | Check consistency with external SSOT (OpenAPI/DDL/IaC) |
 | `speckeeper drift` | Detect differences between generated docs/specs/ and committed files |
-| `speckeeper impact <id>` | Analyze the change impact scope of a specified ID |
+| `speckeeper impact <id>` | Analyze the change impact scope of a specified ID, place in the code or test |
 | `speckeeper insights` | Export spec relation edges as ExternalInsight JSON |
 | `speckeeper new <type>` | Create a new element with auto-generated ID |
 | `speckeeper scaffold` | Generate _models/ from a mermaid flowchart definition |
@@ -281,6 +281,7 @@ npx speckeeper audit-requirements --adapter openai
 
 <!--@embedoc:ssot_text id="README-202"-->
 - `check --coverage` also verifies the coverage of the specs (see [Transitive coverage](#transitive-coverage)).
+- `check --format json` writes the same failures, counts and exit code as one JSON document, for CI and other tools. Its form is `CheckReport` in the [CLI reference](./docs/cli-reference.md#checkreport).
 - `convert` fails when the output file already exists.
 <!--@embedoc:end-->
 
@@ -440,6 +441,8 @@ instances:
 - 要件（機能要件・非機能要件・制約）は、決めた人の記録（`kind: decision`）を `basis` に 1 件以上持ちます。
 - `confirmation` は確認の状態です。決める人が文を見た後に `confirmed` にします。
 - 宣言のない欄は誤りです。値のない関係の欄（`dependsOnTargets` など）は省けます。
+- `derived: true` は、目的（ユースケース）から来ない要件の印です。`derivedRationale` に理由を書きます。設定に `requireUsecase: true` を書くと、`satisfiesTargets` でユースケースを指す要件か、理由のある `derived` の要件だけを認め、`derived` の要件の一覧を要約に出します。
+- `acceptsInput: true` は、外からの入力を受ける要件の印です。書いた要件には、正常でない入力の受け入れ条件（`kind: robust`）が 1 件以上必要です。
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/ssot/requirements.yaml" region="requirement"-->
@@ -491,7 +494,14 @@ sources:
 
 試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
 
-`impact <ID>` は、影響する要件と注釈の位置を出力します。
+`check --format json` は、同じ判定を 1 つの JSON で出します。要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を、CI で読めます。
+
+`impact <ID>` は、影響する要件と注釈の位置を出力します。`fragments` を書いた設定では、コードの場所と試験の名前からも、結ばれた要件を引けます。
+
+```bash
+npx speckeeper impact src/order/total.ts:12   # その行のコードが結ばれた要件
+npx speckeeper impact TestTotal               # 試験の題名（一番外の describe か it）か関数の名前
+```
 
 注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
 <!--@embedoc:end-->
@@ -668,7 +678,7 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 | `requireRequirementTrace` | `true \| { enforce: false; reason: string }` | An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the decision that it names, or the design item that the decision refines) satisfies a requirement. A fragment that reaches a design item that satisfies no requirement fails, and so does a file of `files` whose items reach none (an external item, an explanation), a test whose `@verifies` reach none, a file of `testSupport` with helpers and a generated file whose items reach none, and a line of `vendored` or `testData` whose items reach none (once for all its files; an external item reaches none, so its line names a requirement or a design item too), also without this field (`true` says the same). `{ enforce: false, reason }` only counts them: the first line of the summary then gives the reason and their number. |
 | `values` | `boolean` | The values of the design items and decisions (their field `values`): two values of one `subject` and `property` whose `language` and `dialect` overlap (a field left out is every language or dialect) are the same value, and the name of an error (`property: error`) is written in the text of a fragment whose `@implements` names the item |
 | `docs` | `string[]` | Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside its marker blocks that is not a heading, blank or an implementation mark (`<!-- |
-| `requireUsecase` | `boolean` | Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets` |
+| `requireUsecase` | `boolean` | Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets`, or is `derived` and says why in its `derivedRationale` |
 | `coverage` | `CoverageSettings` | The coverage by language: each design item, decision and requirement has, in each language it applies to, an implementation fragment and a test, and each acceptance criterion verified by test has a test. Without it, the coverage is not counted. |
 <!--@embedoc:end-->
 
@@ -706,6 +716,8 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 | --- | --- | --- |
 | `file` (required) | `string` | The result file: a path or glob relative to the folder of the speckeeper config |
 | `tests` (required) | `string[]` | Globs of the test files whose results the file holds |
+| `testedCommit` | `string` | The path of a file that the run of the tests wrote beside the results, with one line: the full hash of the commit (`git rev-parse HEAD`). The results count only when that commit is HEAD and the working tree has no change that is not committed (the result files aside); else they count as no result, and the check fails with the reason. Without the field, results of any commit count |
+| `testedArtifact` | `{ sha256: string; file: string }` | As `testedCommit`, for tests that run against an artifact (a device, an image): `file` is the path of the artifact and `sha256` that of the file beside the results with its hash, as `sha256sum` writes it. The results count only when the artifact that is there has that hash; the commit and the working tree are not looked at |
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-327"-->
@@ -718,6 +730,7 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 | `mode` (required) | `'markers' \| 'results'` | `markers`: a test counts by its `@verifies`; `results`: only by its results in the files of `results`, each of which passed |
 | `languageNames` | `Partial<Record<FragmentLanguage, string \| string[]>>` | The name, or the names, of each language in the names of the child tests of a test that runs once for each language (a test of a glob of `fragments` with `targets`): such a child counts for the language one of whose names is a run of the words of its name (`{ ts: ['ts', 'typescript-typed'], go: 'go', rust: ['cargo build'] }`; `ts` is not a word of `tsx`) |
 | `criteria` | `'error' \| 'count'` | The coverage of the acceptance criteria verified by test, which is a check apart from the coverage of the items: `error` (the default) fails a criterion without a test in a language of its item; `count` only counts them. With either, the line of each kind of item counts the items that are covered and still have criteria without a test. |
+| `evidence` | `'error' \| 'count'` | The records of the acceptance criteria verified otherwise than by a test (review, demo, inspection, analysis): `error` fails a criterion without the record (`evidence`) that its method, or each of its methods, asks for; `count` (the default) only counts them |
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-323"-->
@@ -764,8 +777,21 @@ ssot の役の glob のうち、2 つの役が選ぶ file（sources と tests �
 
 - `evidence`（省略可）に、確かめた記録を書きます。書けるのは、リポジトリのファイルのパスと、SSOT のほかの項目の ID です。
 - git で管理していないパス、どこにもない ID、その項目自身とその受け入れ条件の ID を書くと、失敗になります。
-- 記録がないことは、失敗にしません。記録のある項目と、まだない項目を、件数と ID で要約に出します。
+- 記録がないことは、既定では失敗にしません。記録のある項目と、まだない項目を、件数と ID で要約に出します。`coverage` に `evidence: error` を書くと、記録のない受け入れ条件を失敗にします。
 - `verificationMethod` のない条件が 1 つでもある項目と、受け入れ条件のない項目には、試験を求めます。
+
+確かめ方が複数ある受け入れ条件は、`verificationMethod` と `evidence` の代わりに `verificationMethods` で書きます。`all` は並べた全部を、`any` はどれか 1 つを求めます。記録は、確かめ方ごとに書きます。
+
+```yaml
+- id: DS-1-01
+  description: 上限を超える入力を断る。
+  verificationMethods:
+    all:                               # any にすると、どれか 1 つでよい
+      - { method: test }
+      - { method: inspection, evidence: [docs/inspection.md] }
+```
+
+`any` に `test` がある場合は、試験か、ほかの確かめ方の記録のどちらかがあれば満たします。どちらもない条件は、試験のない受け入れ条件として `criteria` の値に従います。
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/ssot/design.yaml" region="evidence"-->
@@ -908,6 +934,25 @@ ssot:
     mode: results
     languageNames: { go: go, rust: rust }  # 結果の名前の中の、言語の名前
 ```
+<!--@embedoc:end-->
+
+#### 今の commit の結果だけを数える
+
+<!--@embedoc:ssot_text id="README-344"-->
+前の commit の結果のファイルが残っていると、今のコードを確かめていない結果まで数えます。`results` の行に `testedCommit` を書くと、今の commit（`HEAD`）の結果だけを数えます。試験の job で、結果の横に commit の hash を 1 行で書きます。
+
+```bash
+git rev-parse HEAD > build/results.commit
+```
+
+```yaml
+results:
+  - { file: build/results.json, tests: ['test/**/*.test.ts'], testedCommit: build/results.commit }
+```
+
+- 別の commit の結果、hash のファイルのない結果、commit していない変更があるときの結果は、結果がない場合と同じに扱い、理由を挙げて `check` を失敗にします。
+- 古い結果の中の失敗は、1 件ずつは挙げません。
+- 実機やイメージの試験では、`testedArtifact: { sha256: build/device.sha256, file: build/app.bin }` と書きます。`sha256` のファイル（`sha256sum build/app.bin > build/device.sha256` の出力）と、今ある `file` の hash が同じ結果だけを数えます。commit は見ません。
 <!--@embedoc:end-->
 
 #### 要件に届かないコードと試験

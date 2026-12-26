@@ -5,9 +5,13 @@
  */
 
 import chalk from 'chalk';
+import { existsSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
 import { loadConfig, type LoadedConfig } from '../utils/config-loader.js';
+import { toPosixPath } from '../core/paths.js';
 import { runGlobalScan } from '../core/global-scanner.js';
 import { checkSsotInventory, takesInventory, type SsotInventory } from '../core/ssot-inventory.js';
+import { codeAt, testsNamed, type CodeMatch } from '../core/ssot-lookup.js';
 import { loadSsotSpecs, withSsotSpecs, type SsotSpecs } from '../core/ssot-specs.js';
 import {
   buildReferenceGraph,
@@ -36,20 +40,24 @@ export interface ImpactNode {
   impactType: 'direct' | 'indirect';
 }
 
-// @implements IMPACT-700, IMPACT-705
+// @implements IMPACT-700, IMPACT-705, IMPACT-706
 export interface ImpactResult {
+  /** An ID, a place in the code (`<file>:<line>`) or the name of a test, as it was asked for */
   target: string;
+  /** The model of the ID, or `code` or `test` */
   targetType: string;
   impactedNodes: ImpactNode[];
   /** Where annotations, and the lines of the roles of files, name the target and the impacted elements (projects with `ssot`) */
   locations?: { id: string; relation: string; location: string }[];
+  /** The blocks of code at the place, or the tests of the name, with the requirements that they are tied to; absent for an ID */
+  matches?: CodeMatch[];
 }
 
 // ============================================================================
 // Impact Command
 // ============================================================================
 
-// @implements IMPACT-700, IMPACT-705
+// @implements IMPACT-700, IMPACT-705, IMPACT-706
 export async function impactCommand(targetId: string, options: ImpactCommandOptions): Promise<void> {
   console.error(chalk.blue('speckeeper impact'));
   console.error('');
@@ -77,8 +85,16 @@ export async function impactCommand(targetId: string, options: ImpactCommandOpti
     
     const target = graph.nodes.find(node => node.id === targetId);
     if (!target) {
-      console.error(chalk.red(`  Error: Target '${targetId}' not found`));
-      process.exitCode = 1;
+      // An ID comes first, so an ID gives what it gave; a place in the code and the name of a test are asked for only when no spec has the ID
+      const found = ssot !== undefined && takesInventory(config.ssot!) ? await matchesOf(targetId, config, ssot) : { matches: [] };
+      if (found.matches.length === 0) {
+        console.error(chalk.red(`  Error: Target '${targetId}' not found`));
+        if ('reason' in found) console.error(chalk.red(`  ${found.reason}`));
+        process.exitCode = 1;
+        return;
+      }
+      console.error(chalk.blue('  Analyzing impact...'));
+      outputImpactResults({ ...analyzeCode(graph, targetId, found.matches, ssot!, maxDepth, direction), matches: found.matches }, options);
       return;
     }
     
@@ -125,6 +141,45 @@ function analyzeImpact(
     targetType,
     impactedNodes,
   };
+}
+
+/** A place in the code: a file and a line */
+// @implements IMPACT-706
+const PLACE = /^(.+):(\d+)$/;
+
+/**
+ * The blocks of code at the place `<file>:<line>`, or the tests of the name, or the reason why there is none. The file is relative to the current
+ * directory, as the paths of the command line are, or to the root of the project, as the outputs of the commands write it.
+ */
+// @implements IMPACT-706
+async function matchesOf(target: string, config: LoadedConfig, ssot: SsotSpecs): Promise<{ matches: CodeMatch[]; reason?: string }> {
+  const inventory = await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile);
+  const place = PLACE.exec(target);
+  const named = testsNamed(ssot, inventory, target);
+  if (place === null) {
+    return { matches: named, reason: 'No spec has it as its ID, and no test as its name (its outermost title, or its function; <file>:<line> gives the test at a line)' };
+  }
+  const file = place[1]!;
+  const line = Number(place[2]);
+  const paths = [...new Set([toPosixPath(relative(config.rootDir, resolve(file))), toPosixPath(relative('.', file))])];
+  const at = paths.map((path) => ({ path, ...codeAt(ssot, inventory, config.rootDir, path, line) })).find((each) => each.file);
+  if (at !== undefined && at.matches.length > 0) return { matches: at.matches };
+  if (named.length > 0) return { matches: named };
+  if (at !== undefined) return { matches: [], reason: `Line ${line} of ${at.path} is in no block of code (an import, a blank line, a comment that leads none) or after its end` };
+  const errors = inventory.issues.filter(({ message }) => paths.some((path) => message.includes(`(${path}:`))).map(({ message }) => message);
+  const there = paths.find((path) => existsSync(resolve(config.rootDir, path)));
+  if (there === undefined) return { matches: [], reason: `There is no file ${file}` };
+  return { matches: [], reason: errors[0] ?? `check reads no code in ${there}: it is in no glob of fragments, testSupport, files or generated of ssot` };
+}
+
+/** The elements that the items of the blocks are, and those that they reach: the blocks are the start, one step before their items */
+// @implements IMPACT-706
+function analyzeCode(graph: ReferenceGraph, target: string, matches: CodeMatch[], ssot: SsotSpecs, maxDepth: number, direction: ReferenceDirection): ImpactResult {
+  const items = [...new Set(matches.flatMap((match) => match.items.map((item) => ssot.criteria.get(item) ?? item)))];
+  const test = matches.every((match) => match.relation === 'verifiedBy');
+  const start = { id: target, model: test ? 'test' : 'code' };
+  const edges = items.map((to) => ({ from: target, to, type: test ? 'verifies' : 'implements' }));
+  return analyzeImpact({ nodes: [...graph.nodes, start], edges: [...graph.edges, ...edges] }, target, start.model, maxDepth, direction);
 }
 
 /** The annotation matches of the IDs; a match on an acceptance criterion counts for its requirement */
@@ -180,7 +235,7 @@ function withFragments(
 // Output
 // ============================================================================
 
-// @implements IMPACT-700
+// @implements IMPACT-700, IMPACT-706
 function outputImpactResults(result: ImpactResult, options: ImpactCommandOptions): void {
   console.error('');
   
@@ -192,15 +247,22 @@ function outputImpactResults(result: ImpactResult, options: ImpactCommandOptions
   if (options.format === 'mermaid') {
     console.log('```mermaid');
     console.log('graph TD');
-    console.log(`    ${result.target}[${result.target}]`);
+    // a place and a title are no ID of a node
+    const target = result.matches === undefined ? result.target : 'target';
+    console.log(`    ${target}[${result.matches === undefined ? target : `"${result.target.replace(/"/g, '#quot;')}"`}]`);
     for (const node of result.impactedNodes) {
       const style = node.impactType === 'direct' ? '-->|direct|' : '-.->|indirect|';
-      console.log(`    ${result.target} ${style} ${node.id}[${node.id}]`);
+      console.log(`    ${target} ${style} ${node.id}[${node.id}]`);
     }
     console.log('```');
     return;
   }
   
+  for (const { path, line, name, kind, relation, items, requirements } of result.matches ?? []) {
+    console.log(chalk.gray(`  ${path}:${line} ${name} (${kind}) ${relation}: ${items.join(', ') || 'no ID'}`));
+    const listed = requirements.map(({ id, via }) => (via.includes(id) ? id : `${id} (${via.join(', ')})`)).join(', ');
+    console.log(`  Requirements: ${listed || 'none'}`);
+  }
   for (const { id, relation, location } of result.locations ?? []) console.log(chalk.gray(`  ${id} ${relation}: ${location}`));
 
   if (result.impactedNodes.length === 0) {

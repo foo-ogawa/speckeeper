@@ -1019,6 +1019,50 @@ The README describes the sources of the global scan, the built-in scanners and t
 
 - **CHECK-608-01**: test/core/dsl/checkers.test.ts の「runGlobalScan with lookupKeyMap」と、test/cli/verification.test.ts の「specs that share a lookup key」の試験が成功する。 [test]
 
+#### CHECK-609: check は、text と同じ判定を JSON でも出す
+
+`check --format json` は、契約（cli-contract.yaml の components.schemas.CheckReport）の形の JSON の文書 1 つだけを標準出力に出す。実行の見出しと知らせは標準エラーに出す。失敗と警告、件数、終了コードは text の時と同じ判定から作り、別に数え直さない。`--format` を書かない時と text の出力は変えない。
+
+頭には、道具の版と commit（取り出している commit と、それに入っていない変更の file の数。git のリポの外では null）を置く。失敗と警告は 1 件ごとに、見つけた物・重大度・code・ID・欄・文と、場所（文が挙げる file と行。無い時は、その ID が書かれている file と行）を別の欄に分ける。
+
+ssot の欄が在る時は、数え方の段（coverage.mode。coverage を書かない時は none）、coverage.criteria と coverage.evidence の値、requireRequirementTrace を緩めている時の理由と届かない物の件数、種類と言語ごとの件数と割合、要求 1 件ごとの判定を出す。割合は 0.1% の単位で切り捨て、数える物が無い時は null とする。Contract の binding の無い種類は `bound: false` とし、0 件が満たされた物と区別する。
+
+要求の判定は 3 つとする。met（済み）は、実装が在り、求める試験（results を読む時は成功した結果）か、試験以外で確かめる要求では全部の受け入れ条件の記録が在り、coverage を書いた時はそれが掛かる全部の言語で揃い、criteria が error なら試験で確かめる受け入れ条件の全部に試験が、evidence が error なら求める記録の全部が在る物。none（無し）は、実装も試験も記録も無い物。partial（一部）は、その間の物。
+
+- **CHECK-609-01**: test/cli/check-json.test.ts の「says what the text says, in the form of the contract」で、ssot の無い設定・coverage の無い設定・markers・results・知らない mode の全部で、標準出力が契約の形の JSON だけになり、失敗の行と件数と終了コードが text と一致する。 [test]
+- **CHECK-609-02**: test/cli/check-json.test.ts の「gives the verdict of each requirement, with its languages and its criteria」「counts by the results in the mode results, and by the annotations without coverage」「takes a language and a criterion without a test into the verdict, and the criterion only when it fails」「gives the methods of a criterion with several, and takes a record that one asks for into the verdict only when its lack fails」の試験が成功する。 [test]
+- **CHECK-609-03**: test/cli/check-json.test.ts の「gives the commit and the number of the files that changed after it, and null outside a repository」の試験が成功する。 [test]
+- **CHECK-609-04**: test/cli/check-json.test.ts の「gives the places of an issue as fields」で始まる試験が成功する。 [test]
+
+- `check --coverage` also verifies the coverage of the specs (see [Transitive coverage](#transitive-coverage)).
+- `check --format json` writes the same failures, counts and exit code as one JSON document, for CI and other tools. Its form is `CheckReport` in the [CLI reference](./docs/cli-reference.md#checkreport).
+- `convert` fails when the output file already exists.
+
+`check` の結果は次のとおりです。
+
+- 失敗の行には、項目の ID の後に、失敗の種類を表す code（`SOURCE-003` など）を出します。code は、版が変わっても同じ種類の失敗を指します。
+- 存在しない ID の注釈、2 件の項目が持つ ID、見つからないか読めない結果ファイルは、失敗になります。
+- 実装のない要件、試験のない要件、試験が失敗か skip の要件は、失敗になります。`results` を書いた場合は、試験の結果のない要件も失敗になります。
+- 受け入れ条件がすべて試験以外の要件には、試験も結果も求めません（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)）。
+- `coverage` を書いた場合、同じ不足はカバレッジの失敗として 1 回だけ出します。
+
+要約には、全部の要件のうち、コードのある要件と試験のある要件の件数と割合を出します。端数は切り捨てるので、100% は全部そろった時だけです。試験以外で確かめる要件は、試験のある要件に数えず、件数を別に出します。
+
+コードと試験の注釈は、要件か受け入れ条件の ID のほか、要件を満たす設計や細かい決めの ID を書いても、要件に結ばれます。試験以外で確かめる要件だけは、要件か受け入れ条件の ID を直接書いた試験だけを、試験として数えます。
+
+試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
+
+`check --format json` は、同じ判定を 1 つの JSON で出します。要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を、CI で読めます。
+
+`impact <ID>` は、影響する要件と注釈の位置を出力します。`fragments` を書いた設定では、コードの場所と試験の名前からも、結ばれた要件を引けます。
+
+```bash
+npx speckeeper impact src/order/total.ts:12   # その行のコードが結ばれた要件
+npx speckeeper impact TestTotal               # 試験の題名（一番外の describe か it）か関数の名前
+```
+
+注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
+
 ### 8.7 Change Impact Analysis
 
 #### IMPACT-700: Change Impact Analysis
@@ -1164,9 +1208,48 @@ implements and verifiedBy relations have edge-type-specific schemas (ImplementsR
 
 #### IMPACT-705: impact は、SSOT の要求の関係と、結ばれたコードと試験の場所を出す
 
-設定に ssot の欄が在る時、`speckeeper impact <ID>` は、SSOT の Instance の関係もたどって影響する項目を挙げ、対象と影響する項目の ID（受け入れ条件の ID を含む）を名指す注釈の file と行を、実装か試験かの別とともに出す。ssot.fragments などの役の設定がある時は、check が読む断片と役の行から、その ID に結ばれたコードの断片（役 files と generated の file を含む）と試験の file と最初の行を出し、受け入れ条件を指す試験は、その条件を持つ項目の試験として出す。引けるのは ID からの向きだけで、コードの file と位置から要求の ID を引く問い合わせ（FR-018-02）は、この設計に含まない。
+設定に ssot の欄が在る時、`speckeeper impact <ID>` は、SSOT の Instance の関係もたどって影響する項目を挙げ、対象と影響する項目の ID（受け入れ条件の ID を含む）を名指す注釈の file と行を、実装か試験かの別とともに出す。ssot.fragments などの役の設定がある時は、check が読む断片と役の行から、その ID に結ばれたコードの断片（役 files と generated の file を含む）と試験の file と最初の行を出し、受け入れ条件を指す試験は、その条件を持つ項目の試験として出す。コードの場所と試験の名前から要求を引く向きは IMPACT-706 で定める。
 
 - **IMPACT-705-01**: test/cli/check-ssot.test.ts の「impact lists the requirements that depend on the target and where annotations name them」と「impact keeps the relations of an Instance whose ID a spec of a model also has」の試験と、test/cli/impact.test.ts の「FR-018-01 lists the code and the tests of a requirement and of its design items, with ssot.fragments only」「lists each place once when sources read the same annotations」の試験が成功する。 [test]
+
+#### IMPACT-706: impact は、コードの場所と試験の名前からも、紐づく要求を出す
+
+ssot.fragments などの役の設定が在る時、`speckeeper impact` は、ID のほかに、コードの場所（`<file>:<行>`）と試験の名前を受ける。check が読む断片から、その行を含む一番内側の断片（クラスよりメソッドを先にし、直前のコメントの行を含む。files と generated の file は全体で 1 つ）か、その名前の試験を引き、名指す ID と、設計・細かい決め・受け入れ条件を通して届く要求の全部を、経由した ID とともに出す。その ID から先の影響は、ID を指定した時と同じく --depth と --direction に従って挙げる。
+
+引き当ての順は、ID、コードの場所、試験の名前とする。ID を先にするのは、今までの指定の結果を変えないためである。ID と同じ題名の試験は、場所で指定する。file は今のフォルダからの相対の path と、出力に出る project の根からの path のどちらでもよい。
+
+試験の名前は、一番外の題名か関数の名前（`Class.method` を含む）の全体の一致を先に見る。無い時は、実行の道具が書く形（`外の題名 > 中の題名`、Go の `TestX/case`）と、クラスや module を省いた名前で引く。同じ名前の試験が 2 つ以上在る時は、全部を出す。
+
+どれにも当たらない時は終了コードを 1 にし、file が無い・check が読まない file である・行がどの断片にも入らない・その名前の試験が無い、の別を示す。役の設定の無い project では、ID だけを受ける。
+
+- **IMPACT-706-01**: test/cli/impact-code.test.ts の「FR-018-02 lists the requirements of the block at %s」「takes a path relative to the current directory, and the path from the root that the outputs write」「follows the relations from the items of the block, as deep and in the direction that is asked for」「writes the block and its requirements in the text, and a label that is no ID in the diagram」の試験が成功する。 [test]
+- **IMPACT-706-02**: test/cli/impact-code.test.ts の「lists the requirements of the tests of the name %s」「takes an ID before the name of a test, and keeps what it gives for an ID」の試験が成功する。 [test]
+- **IMPACT-706-03**: test/cli/impact-code.test.ts の「says why a target is not found」「gives the message of an ID only, as before, in a project whose code is not read by fragments」の試験が成功する。 [test]
+
+`check` の結果は次のとおりです。
+
+- 失敗の行には、項目の ID の後に、失敗の種類を表す code（`SOURCE-003` など）を出します。code は、版が変わっても同じ種類の失敗を指します。
+- 存在しない ID の注釈、2 件の項目が持つ ID、見つからないか読めない結果ファイルは、失敗になります。
+- 実装のない要件、試験のない要件、試験が失敗か skip の要件は、失敗になります。`results` を書いた場合は、試験の結果のない要件も失敗になります。
+- 受け入れ条件がすべて試験以外の要件には、試験も結果も求めません（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)）。
+- `coverage` を書いた場合、同じ不足はカバレッジの失敗として 1 回だけ出します。
+
+要約には、全部の要件のうち、コードのある要件と試験のある要件の件数と割合を出します。端数は切り捨てるので、100% は全部そろった時だけです。試験以外で確かめる要件は、試験のある要件に数えず、件数を別に出します。
+
+コードと試験の注釈は、要件か受け入れ条件の ID のほか、要件を満たす設計や細かい決めの ID を書いても、要件に結ばれます。試験以外で確かめる要件だけは、要件か受け入れ条件の ID を直接書いた試験だけを、試験として数えます。
+
+試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
+
+`check --format json` は、同じ判定を 1 つの JSON で出します。要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を、CI で読めます。
+
+`impact <ID>` は、影響する要件と注釈の位置を出力します。`fragments` を書いた設定では、コードの場所と試験の名前からも、結ばれた要件を引けます。
+
+```bash
+npx speckeeper impact src/order/total.ts:12   # その行のコードが結ばれた要件
+npx speckeeper impact TestTotal               # 試験の題名（一番外の describe か it）か関数の名前
+```
+
+注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
 
 ### 8.8 Artifact Export
 

@@ -123,6 +123,8 @@
 | COVER-11 | 受け入れ条件の全部を試験以外で確かめる項目には、試験を求めない | COVER |
 | COVER-12 | 試験以外で確かめた記録を照らし、確かめ方ごとの数を足し合わせずに出す | COVER |
 | COVER-13 | コードの在る要求と試験の在る要求の、件数と割合を出す | COVER |
+| COVER-14 | 別の commit の試験の結果と、何の結果かが分からない結果を、結果が無いのと同じに扱う | COVER |
+| COVER-15 | 試験以外で確かめる受け入れ条件の記録を、設定で必須にし、確かめ方を複数書ける | COVER |
 | COVER-9 | 要求の実装と試験を、要求を満たす設計を通して数える | COVER |
 | VALUE-1 | 同じ対象の同じ性質に、重なる範囲で違う値を書いた 2 件を失敗にする | VALUE |
 | VALUE-2 | 設計に書いたエラーの名前を、その設計を実装する断片に求める | VALUE |
@@ -148,6 +150,7 @@
 | CHECK-606 | annotation の source は、コメントの注釈から spec ID を読む | CHECK |
 | CHECK-607 | check --coverage は、関係をたどる網羅と閾値で成否を決める | CHECK |
 | CHECK-608 | モデルの lookupKeys で、source の種類ごとに探す名前を変える | CHECK |
+| CHECK-609 | check は、text と同じ判定を JSON でも出す | CHECK |
 | COMMON-108 | scaffold は、Markdown の Mermaid の flowchart を読む | COMMON |
 | COMMON-109 | scaffold は、辺の題を関係の種別に読み替え、合わない辺を警告する | COMMON |
 | COMMON-110 | scaffold は、subgraph の題から model のレベルを決める | COMMON |
@@ -158,6 +161,7 @@
 | CONFIG-3 | 在るのに読めない設定の file を失敗にする | CONFIG |
 | IMPACT-704 | insights は、spec の関係を ExternalInsight の JSON で出す | IMPACT |
 | IMPACT-705 | impact は、SSOT の要求の関係と、結ばれたコードと試験の場所を出す | IMPACT |
+| IMPACT-706 | impact は、コードの場所と試験の名前からも、紐づく要求を出す | IMPACT |
 | LINT-403 | lint は、結果を text・json・github の形で出す | LINT |
 | LINT-404 | 登録したモデルの spec が 1 件も無い事を知らせる | LINT |
 | LLM-1105 | LLM の command は、設定と入力の誤りを終了コード 2 で終える | LLM |
@@ -169,6 +173,7 @@
 | TRACE-22 | fragments の無い設定では、annotation の source と試験の結果で要求を照合する | TRACE |
 | TRACE-23 | ソースコードと分からない file を、要約で種類ごとに数える | TRACE |
 | TRACE-24 | SSOT の照合の失敗は、種類ごとに決まった code を持ち、code ごとの見本で必ず見つかる | TRACE |
+| TRACE-25 | 入力を受ける要求に、正常でない入力の受け入れ条件を求める | TRACE |
 | TYPE-12 | 要求・ユースケース・用語は、意味を持つ欄だけを必須にする | TYPE |
 | COMMON-114 | 共通の語彙の型を公開する（優先度とリンクは schema も） | COMMON |
 | LINT-405 | TypeScript で書いた spec を、モデルの schema で検査する | LINT |
@@ -1938,11 +1943,12 @@ check の要約で、実装の断片を、要求に届く物（確認前の要�
 
 **Derived from**: requirement | **Area**: TRACE
 
-check の要約で、要求を、確認前（unconfirmed）の物・kind が decision の根拠の無い物・設計に満たされる物・どの設計にも満たされない物に分けて数え、確認前・根拠の無い物・設計の無い物は ID を挙げる。
+check の要約で、要求を、確認前（unconfirmed）の物・kind が decision の根拠の無い物・設計に満たされる物・どの設計にも満たされない物に分けて数え、確認前・根拠の無い物・設計の無い物は ID を挙げる。別の行で、basis の欄が無い（空を含む）要求と、basis の kind が none だけの要求を、別の数にして ID を挙げる（前者は根拠を書いていない要求、後者は探して見つからなかった要求）。
 
 ### Acceptance Criteria
 
 - **TRACE-16-01**: test/core/ssot-fragments-check.test.ts の「passes, and counts the fragments by language and by trace and the requirements by state」と「counts no requirement in a state when each is confirmed, decided and satisfied」で、Requirement states の行が状態ごとの数と ID を出す。 [test]
+- **TRACE-16-02**: test/core/ssot-requirement-fields.test.ts の「counts apart the requirements without a basis and those whose basis is none, each with its ID」で、Requirement bases の行が 2 つの数と ID を別々に出す。 [test]
 
 ---
 
@@ -2290,6 +2296,34 @@ check の要約に、全部の要求を分母として、コードが紐づく�
 
 ---
 
+## COVER-14: 別の commit の試験の結果と、何の結果かが分からない結果を、結果が無いのと同じに扱う
+
+**Derived from**: requirement | **Area**: COVER
+
+results の行（`{ file, tests }` の形）に testedCommit が在る時、その path の file（試験の job が結果の横に書く、commit の全桁の hash の 1 行）が HEAD と同じで、作業ツリーに未 commit の変更（変えた file・stage した file・git が無視しない新しい file。results の結果の file とその横の file は除く）が無い時だけ、その行の結果を読む。testedArtifact（`{ sha256, file }`）が在る時は、file の path の組んだ物の sha256 が、sha256 の path の file の 1 行（sha256sum の出力の形も採る）と同じ時だけ読み、commit と作業ツリーは見ない。違う時、横の file が無いか hash でない時、組んだ物が読めない時は、その行の結果の file を読まずに結果が無い物とし、理由を挙げて、行ごとに 1 回 check を失敗にする。古い結果の中の失敗は、直っている事が在るので挙げないが、行の失敗で check が失敗するので、成功には見えない。横の file が hash かどうか、組んだ物が今のソースから作られたかは、結果を作る job の責務で、check は照らさない。どちらの欄も無い行と文字列の行の読み方は変えない。JUnit XML の property は読まない。
+
+### Acceptance Criteria
+
+- **COVER-14-01**: test/core/ssot-result-target.test.ts の「of a commit」で、HEAD の結果だけが、変更の無い作業ツリーで数えられ、別の commit の結果・横の file の無い結果・hash でない横の file の結果・未 commit の変更が在る時の結果が、理由の在る 1 件の失敗になって数えられない。 [test]
+- **COVER-14-02**: test/core/ssot-result-target.test.ts の「of an artifact」で、sha256 の合う組んだ物の結果だけが、commit と作業ツリーに依らずに数えられる。 [test]
+- **COVER-14-03**: test/core/ssot-result-target.test.ts の「fails by the entry, and lists no failure of the old results」で、古い結果の失敗が挙がらずに check が失敗し、「reads the results as before without the fields」で、欄の無い行の結果が今までどおり数えられる。 [test]
+
+---
+
+## COVER-15: 試験以外で確かめる受け入れ条件の記録を、設定で必須にし、確かめ方を複数書ける
+
+**Derived from**: requirement | **Area**: COVER
+
+coverage の evidence が error の時、試験以外（inspection・analysis・review・demo）で確かめる受け入れ条件に記録（evidence）が無ければ、条件の ID と欠けた確かめ方を挙げて check を失敗にする。省いた時と count の時は、今までどおり数えるだけにする。試験の網羅の criteria とは別の値にする（criteria の既定は error なので、同じ値に従わせると、何も書いていない設定で失敗が増える）。受け入れ条件は、verificationMethod と evidence の代わりに verificationMethods に確かめ方を複数書ける。all は並べた全部を、any はどれか 1 つを求め、確かめ方ごとに、その記録を evidence に書く。all の中の test には試験を、ほかの確かめ方にはそれぞれの記録を求める。any に test が在る時は、試験か、ほかの確かめ方の記録のどちらか 1 つを求め、どちらも無い時は試験の無い条件として criteria の値に従う。記録の file と ID の照らし方（COVER-12）は、書き方に依らず同じにする。verificationMethods と、verificationMethod か evidence の両方を書いた条件は、型の誤りにする。
+
+### Acceptance Criteria
+
+- **COVER-15-01**: test/core/ssot-verification-ways.test.ts の「the records that coverage.evidence asks for」で、4 つの確かめ方のどれでも、記録の無い条件が evidence が error の時だけ失敗になり、記録の在る条件と試験で確かめる条件が失敗にならない。 [test]
+- **COVER-15-02**: test/core/ssot-verification-ways.test.ts の「a criterion of several methods」で、all は 1 つ欠けても失敗になり、any は 1 つで満たされる。 [test]
+- **COVER-15-03**: test/ssot/standard-contracts.test.ts の「passes an acceptance criterion of several methods, all of them or one, each with the evidence of its own」と「negative control: several methods with %s」で、all と any の形だけが型に合う。 [test]
+
+---
+
 ## COVER-9: 要求の実装と試験を、要求を満たす設計を通して数える
 
 **Derived from**: requirement | **Area**: COVER
@@ -2629,6 +2663,27 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 
 ---
 
+## CHECK-609: check は、text と同じ判定を JSON でも出す
+
+**Derived from**: requirement | **Area**: CHECK
+
+`check --format json` は、契約（cli-contract.yaml の components.schemas.CheckReport）の形の JSON の文書 1 つだけを標準出力に出す。実行の見出しと知らせは標準エラーに出す。失敗と警告、件数、終了コードは text の時と同じ判定から作り、別に数え直さない。`--format` を書かない時と text の出力は変えない。
+
+頭には、道具の版と commit（取り出している commit と、それに入っていない変更の file の数。git のリポの外では null）を置く。失敗と警告は 1 件ごとに、見つけた物・重大度・code・ID・欄・文と、場所（文が挙げる file と行。無い時は、その ID が書かれている file と行）を別の欄に分ける。
+
+ssot の欄が在る時は、数え方の段（coverage.mode。coverage を書かない時は none）、coverage.criteria と coverage.evidence の値、requireRequirementTrace を緩めている時の理由と届かない物の件数、種類と言語ごとの件数と割合、要求 1 件ごとの判定を出す。割合は 0.1% の単位で切り捨て、数える物が無い時は null とする。Contract の binding の無い種類は `bound: false` とし、0 件が満たされた物と区別する。
+
+要求の判定は 3 つとする。met（済み）は、実装が在り、求める試験（results を読む時は成功した結果）か、試験以外で確かめる要求では全部の受け入れ条件の記録が在り、coverage を書いた時はそれが掛かる全部の言語で揃い、criteria が error なら試験で確かめる受け入れ条件の全部に試験が、evidence が error なら求める記録の全部が在る物。none（無し）は、実装も試験も記録も無い物。partial（一部）は、その間の物。
+
+### Acceptance Criteria
+
+- **CHECK-609-01**: test/cli/check-json.test.ts の「says what the text says, in the form of the contract」で、ssot の無い設定・coverage の無い設定・markers・results・知らない mode の全部で、標準出力が契約の形の JSON だけになり、失敗の行と件数と終了コードが text と一致する。 [test]
+- **CHECK-609-02**: test/cli/check-json.test.ts の「gives the verdict of each requirement, with its languages and its criteria」「counts by the results in the mode results, and by the annotations without coverage」「takes a language and a criterion without a test into the verdict, and the criterion only when it fails」「gives the methods of a criterion with several, and takes a record that one asks for into the verdict only when its lack fails」の試験が成功する。 [test]
+- **CHECK-609-03**: test/cli/check-json.test.ts の「gives the commit and the number of the files that changed after it, and null outside a repository」の試験が成功する。 [test]
+- **CHECK-609-04**: test/cli/check-json.test.ts の「gives the places of an issue as fields」で始まる試験が成功する。 [test]
+
+---
+
 ## COMMON-108: scaffold は、Markdown の Mermaid の flowchart を読む
 
 **Derived from**: record | **Area**: COMMON
@@ -2753,11 +2808,31 @@ CLI は、契約に無い option、余分な引数、必須の引数か option �
 
 **Derived from**: requirement | **Area**: IMPACT
 
-設定に ssot の欄が在る時、`speckeeper impact <ID>` は、SSOT の Instance の関係もたどって影響する項目を挙げ、対象と影響する項目の ID（受け入れ条件の ID を含む）を名指す注釈の file と行を、実装か試験かの別とともに出す。ssot.fragments などの役の設定がある時は、check が読む断片と役の行から、その ID に結ばれたコードの断片（役 files と generated の file を含む）と試験の file と最初の行を出し、受け入れ条件を指す試験は、その条件を持つ項目の試験として出す。引けるのは ID からの向きだけで、コードの file と位置から要求の ID を引く問い合わせ（FR-018-02）は、この設計に含まない。
+設定に ssot の欄が在る時、`speckeeper impact <ID>` は、SSOT の Instance の関係もたどって影響する項目を挙げ、対象と影響する項目の ID（受け入れ条件の ID を含む）を名指す注釈の file と行を、実装か試験かの別とともに出す。ssot.fragments などの役の設定がある時は、check が読む断片と役の行から、その ID に結ばれたコードの断片（役 files と generated の file を含む）と試験の file と最初の行を出し、受け入れ条件を指す試験は、その条件を持つ項目の試験として出す。コードの場所と試験の名前から要求を引く向きは IMPACT-706 で定める。
 
 ### Acceptance Criteria
 
 - **IMPACT-705-01**: test/cli/check-ssot.test.ts の「impact lists the requirements that depend on the target and where annotations name them」と「impact keeps the relations of an Instance whose ID a spec of a model also has」の試験と、test/cli/impact.test.ts の「FR-018-01 lists the code and the tests of a requirement and of its design items, with ssot.fragments only」「lists each place once when sources read the same annotations」の試験が成功する。 [test]
+
+---
+
+## IMPACT-706: impact は、コードの場所と試験の名前からも、紐づく要求を出す
+
+**Derived from**: requirement | **Area**: IMPACT
+
+ssot.fragments などの役の設定が在る時、`speckeeper impact` は、ID のほかに、コードの場所（`<file>:<行>`）と試験の名前を受ける。check が読む断片から、その行を含む一番内側の断片（クラスよりメソッドを先にし、直前のコメントの行を含む。files と generated の file は全体で 1 つ）か、その名前の試験を引き、名指す ID と、設計・細かい決め・受け入れ条件を通して届く要求の全部を、経由した ID とともに出す。その ID から先の影響は、ID を指定した時と同じく --depth と --direction に従って挙げる。
+
+引き当ての順は、ID、コードの場所、試験の名前とする。ID を先にするのは、今までの指定の結果を変えないためである。ID と同じ題名の試験は、場所で指定する。file は今のフォルダからの相対の path と、出力に出る project の根からの path のどちらでもよい。
+
+試験の名前は、一番外の題名か関数の名前（`Class.method` を含む）の全体の一致を先に見る。無い時は、実行の道具が書く形（`外の題名 > 中の題名`、Go の `TestX/case`）と、クラスや module を省いた名前で引く。同じ名前の試験が 2 つ以上在る時は、全部を出す。
+
+どれにも当たらない時は終了コードを 1 にし、file が無い・check が読まない file である・行がどの断片にも入らない・その名前の試験が無い、の別を示す。役の設定の無い project では、ID だけを受ける。
+
+### Acceptance Criteria
+
+- **IMPACT-706-01**: test/cli/impact-code.test.ts の「FR-018-02 lists the requirements of the block at %s」「takes a path relative to the current directory, and the path from the root that the outputs write」「follows the relations from the items of the block, as deep and in the direction that is asked for」「writes the block and its requirements in the text, and a label that is no ID in the diagram」の試験が成功する。 [test]
+- **IMPACT-706-02**: test/cli/impact-code.test.ts の「lists the requirements of the tests of the name %s」「takes an ID before the name of a test, and keeps what it gives for an ID」の試験が成功する。 [test]
+- **IMPACT-706-03**: test/cli/impact-code.test.ts の「says why a target is not found」「gives the message of an ID only, as before, in a project whose code is not read by fragments」の試験が成功する。 [test]
 
 ---
 
@@ -2839,11 +2914,12 @@ audit-requirements・propose-acceptance-criteria・explain-impact は LLM に道
 
 **Derived from**: implementation | **Area**: TRACE
 
-ssot の requireUsecase が true の時、satisfiesTargets にユースケースを 1 件も持たない要求を、要求の ID と file を挙げて check の失敗にし、ユースケースを名指す要求の数を要約に出す。要求が 1 件も無い場合も失敗にする。
+ssot の requireUsecase が true の時、satisfiesTargets にユースケースを 1 件も持たず、derived（目的から来ない要求の印）も true でない要求を、要求の ID と file を挙げて check の失敗にする。derived が true で derivedRationale（その訳）の無い要求と空白だけの要求も、ユースケースを名指すかに依らず失敗にする。ユースケースを名指す要求の数と、名指さず derived の要求の数と ID を要約に出す。要求が 1 件も無い場合も失敗にする。設定の無い時は、どれも見ない。
 
 ### Acceptance Criteria
 
 - **TRACE-20-01**: test/core/ssot-values-docs.test.ts の「3. use cases」の試験が成功する。 [test]
+- **TRACE-20-02**: test/core/ssot-requirement-fields.test.ts の「derived, with requireUsecase」で、訳の在る derived の要求が失敗にならずに一覧に出て、ユースケースも derived も無い要求と、訳の無い derived の要求が失敗になる。 [test]
 
 ---
 
@@ -2895,6 +2971,18 @@ check の SSOT の照合の失敗は、種類ごとに 1 つの code（群の名
 - **TRACE-24-01**: test/core/ssot-issues.test.ts の「writes the code before the message, after the ID that the failure is of」で、ID の在る失敗と無い失敗の行に、ID の後、文の前に code が出る。 [test]
 - **TRACE-24-02**: test/core/ssot-issues.test.ts の見本の表（SAMPLES）の全部の行で、その行の code の失敗が 1 件だけ出て、行に書いた避けられない連れのほかの code が出ず、終了コードが 1 になる。誤りを入れない project では、見本が使う 3 通りの設定のどれでも失敗が 0 件になる。 [test]
 - **TRACE-24-03**: test/core/ssot-issues.test.ts の「has a sample for each code」で、一覧の code のうち見本の無い物が 0 件になる。 [test]
+
+---
+
+## TRACE-25: 入力を受ける要求に、正常でない入力の受け入れ条件を求める
+
+**Derived from**: requirement | **Area**: TRACE
+
+要求の acceptsInput が true の時、kind が robust の受け入れ条件が 1 件も無ければ、要求の ID と file を挙げて check の失敗にする。設定は要らず、欄が無い要求と false の要求には求めない。どの要求が入力を受けるかは、要求を書く人が決め、check は推し量らない。
+
+### Acceptance Criteria
+
+- **TRACE-25-01**: test/core/ssot-requirement-fields.test.ts の「acceptsInput」で、機能要件・非機能要件・制約のどれでも、robust の条件の無い要求が失敗になり、欄の無い要求と false の要求が失敗にならない。 [test]
 
 ---
 

@@ -683,8 +683,10 @@ id: README-202
 title: Notes on the deterministic commands
 text: |-
   - `check --coverage` also verifies the coverage of the specs (see [Transitive coverage](#transitive-coverage)).
+  - `check --format json` writes the same failures, counts and exit code as one JSON document, for CI and other tools. Its form is `CheckReport` in the [CLI reference](./docs/cli-reference.md#checkreport).
   - `convert` fails when the output file already exists.
 describesTargets:
+  - CHECK-609
   - CONVERSION-1104
   - UC-006
 ---
@@ -788,9 +790,13 @@ text: |-
   - 要件（機能要件・非機能要件・制約）は、決めた人の記録（`kind: decision`）を `basis` に 1 件以上持ちます。
   - `confirmation` は確認の状態です。決める人が文を見た後に `confirmed` にします。
   - 宣言のない欄は誤りです。値のない関係の欄（`dependsOnTargets` など）は省けます。
+  - `derived: true` は、目的（ユースケース）から来ない要件の印です。`derivedRationale` に理由を書きます。設定に `requireUsecase: true` を書くと、`satisfiesTargets` でユースケースを指す要件か、理由のある `derived` の要件だけを認め、`derived` の要件の一覧を要約に出します。
+  - `acceptsInput: true` は、外からの入力を受ける要件の印です。書いた要件には、正常でない入力の受け入れ条件（`kind: robust`）が 1 件以上必要です。
 describesTargets:
   - FR-029
   - FR-002
+  - TRACE-20
+  - TRACE-25
 ---
 id: README-303
 title: ssot の設定の始め方
@@ -815,7 +821,14 @@ text: |-
 
   試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
 
-  `impact <ID>` は、影響する要件と注釈の位置を出力します。
+  `check --format json` は、同じ判定を 1 つの JSON で出します。要件ごとの判定（`met`: 済み、`partial`: 一部、`none`: 無し）と、件数と割合、失敗の code と場所を、CI で読めます。
+
+  `impact <ID>` は、影響する要件と注釈の位置を出力します。`fragments` を書いた設定では、コードの場所と試験の名前からも、結ばれた要件を引けます。
+
+  ```bash
+  npx speckeeper impact src/order/total.ts:12   # その行のコードが結ばれた要件
+  npx speckeeper impact TestTotal               # 試験の題名（一番外の describe か it）か関数の名前
+  ```
 
   注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
 describesTargets:
@@ -823,6 +836,8 @@ describesTargets:
   - FR-009
   - FR-018
   - TRACE-24
+  - CHECK-609
+  - IMPACT-706
 ---
 id: README-311
 title: 断片ごとの追跡
@@ -975,11 +990,25 @@ text: |-
 
   - `evidence`（省略可）に、確かめた記録を書きます。書けるのは、リポジトリのファイルのパスと、SSOT のほかの項目の ID です。
   - git で管理していないパス、どこにもない ID、その項目自身とその受け入れ条件の ID を書くと、失敗になります。
-  - 記録がないことは、失敗にしません。記録のある項目と、まだない項目を、件数と ID で要約に出します。
+  - 記録がないことは、既定では失敗にしません。記録のある項目と、まだない項目を、件数と ID で要約に出します。`coverage` に `evidence: error` を書くと、記録のない受け入れ条件を失敗にします。
   - `verificationMethod` のない条件が 1 つでもある項目と、受け入れ条件のない項目には、試験を求めます。
+
+  確かめ方が複数ある受け入れ条件は、`verificationMethod` と `evidence` の代わりに `verificationMethods` で書きます。`all` は並べた全部を、`any` はどれか 1 つを求めます。記録は、確かめ方ごとに書きます。
+
+  ```yaml
+  - id: DS-1-01
+    description: 上限を超える入力を断る。
+    verificationMethods:
+      all:                               # any にすると、どれか 1 つでよい
+        - { method: test }
+        - { method: inspection, evidence: [docs/inspection.md] }
+  ```
+
+  `any` に `test` がある場合は、試験か、ほかの確かめ方の記録のどちらかがあれば満たします。どちらもない条件は、試験のない受け入れ条件として `criteria` の値に従います。
 describesTargets:
   - COVER-11
   - COVER-12
+  - COVER-15
 ---
 id: README-333
 title: カバレッジの要約の見方
@@ -1071,6 +1100,26 @@ text: |-
   - 理由のない設定と、`requireRequirementTrace: false` は、設定の誤りになります。
 describesTargets:
   - TRACE-10
+---
+id: README-344
+title: 今の commit の結果だけを数える設定
+text: |-
+  前の commit の結果のファイルが残っていると、今のコードを確かめていない結果まで数えます。`results` の行に `testedCommit` を書くと、今の commit（`HEAD`）の結果だけを数えます。試験の job で、結果の横に commit の hash を 1 行で書きます。
+
+  ```bash
+  git rev-parse HEAD > build/results.commit
+  ```
+
+  ```yaml
+  results:
+    - { file: build/results.json, tests: ['test/**/*.test.ts'], testedCommit: build/results.commit }
+  ```
+
+  - 別の commit の結果、hash のファイルのない結果、commit していない変更があるときの結果は、結果がない場合と同じに扱い、理由を挙げて `check` を失敗にします。
+  - 古い結果の中の失敗は、1 件ずつは挙げません。
+  - 実機やイメージの試験では、`testedArtifact: { sha256: build/device.sha256, file: build/app.bin }` と書きます。`sha256` のファイル（`sha256sum build/app.bin > build/device.sha256` の出力）と、今ある `file` の hash が同じ結果だけを数えます。commit は見ません。
+describesTargets:
+  - COVER-14
 ---
 id: README-341
 title: embedoc の部品

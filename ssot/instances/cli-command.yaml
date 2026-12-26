@@ -229,17 +229,29 @@ parameters:
     description: Check if all testable acceptance criteria are covered by TestRefs
     required: false
     default: "false"
+  - kind: option
+    name: format
+    alias: f
+    type: enum
+    description: Output format
+    required: false
+    choices:
+      - text
+      - json
+    default: text
 subCommands: []
 relatedRequirements:
   - CHECK-600
   - CHECK-601
   - CHECK-602
   - CHECK-603
+  - CHECK-609
 examples:
   - speckeeper check
   - speckeeper check openapi
   - speckeeper check annotation --verbose
   - speckeeper check --coverage
+  - speckeeper check --format json
 exitCodes:
   - code: 0
     description: Consistency OK
@@ -1115,14 +1127,14 @@ relationNotes: []
 id: CMD-IMPACT
 level: L3
 name: impact
-description: Analyze the change impact scope of a specified ID
+description: Analyze the change impact scope of a specified ID, place in the code or test
 componentId: COMP-CLI
 globalParameters: []
 parameters:
   - kind: argument
     name: id
     type: string
-    description: ID to analyze
+    description: ID to analyze, or a place in the code (<file>:<line>), or the name of a test
     required: true
     example: REQ-001
   - kind: option
@@ -1163,8 +1175,10 @@ subCommands: []
 relatedRequirements:
   - IMPACT-700
   - IMPACT-701
+  - IMPACT-706
 examples:
   - speckeeper impact REQ-001
+  - speckeeper impact src/order/total.ts:12
   - speckeeper impact ENT-ORDER --depth 5
   - speckeeper impact COMP-API --direction downstream
   - speckeeper impact UC-001 --format mermaid
@@ -1172,7 +1186,7 @@ exitCodes:
   - code: 0
     description: Analysis successful
   - code: 1
-    description: Target ID not found
+    description: Target ID, place or test not found
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []

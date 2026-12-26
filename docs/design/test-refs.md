@@ -52,7 +52,7 @@
 | TEST-085 | Pass and fail verification test of the check and lint commands (coverage threshold, scan targets, schema validation of TypeScript specs, deep validation of OpenAPI matches) | vitest | 6 |
 | TEST-086 | Check and impact with requirements written as SSOT Instances | vitest | 1 |
 | TEST-087 | Contracts of requirements and terms that the package ships | vitest | 1 |
-| TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 11 |
+| TEST-088 | The shipped types of the requirements, the design items, the decisions and the explanations | vitest | 12 |
 | TEST-089 | check: the fragments of the sources and the IDs they name | vitest | 16 |
 | TEST-090 | The languages of the files, the IDs of the fragments and the mark of a generated file | vitest | 5 |
 | TEST-091 | The lists of the annotations, the settings ssot and the requirements through the design items | vitest | 7 |
@@ -97,6 +97,11 @@
 | TEST-130 | The fingerprints of what an item of the SSOT promises | vitest | 1 |
 | TEST-131 | The hash of a value and the one text of it | vitest | 1 |
 | TEST-132 | check: each kind of failure of ssot by its code, each with a sample of its fault | vitest | 1 |
+| TEST-133 | check: the commit and the artifact that the test results are of | vitest | 1 |
+| TEST-134 | check: the same result as JSON | vitest | 1 |
+| TEST-135 | impact: from a place in the code and from the name of a test | vitest | 1 |
+| TEST-136 | check: the records and the methods of the acceptance criteria | vitest | 1 |
+| TEST-137 | check: the fields of a requirement (derived, acceptsInput, basis) | vitest | 3 |
 
 ---
 
@@ -1456,6 +1461,7 @@
 - TYPE-9
 - TYPE-12
 - COVER-12
+- COVER-15
 
 ### Test Case Patterns
 
@@ -1473,6 +1479,7 @@
 | TYPE-9-01 | `a design item without appliesTo` | - |
 | TYPE-12-01 | `a use case and a term need only their meaningful fields` | - |
 | COVER-12-02 | `passes the evidence of an acceptance criterion: paths and IDs` | - |
+| COVER-15-03 | `passes an acceptance criterion of several methods, all of them or one, each with the evidence of its own` | - |
 | FR-003-01 | `a note whose target is not in the` | - |
 | FR-003-01 | `a design item that satisfies an ID that no Instance has` | - |
 | FR-029-01 | `a requirement whose basis holds no decision` | - |
@@ -2482,5 +2489,126 @@
 | TRACE-24-01 | `writes the code before the message, after the ID that the failure is of` | - |
 | TRACE-24-02 | `%s: fails for %s` | - |
 | TRACE-24-03 | `has a sample for each code` | - |
+
+---
+
+## TEST-133: check: the commit and the artifact that the test results are of
+
+### Test Source
+
+- **Path**: `test/core/ssot-result-target.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- COVER-14
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| COVER-14-01 | `counts those of another commit as no result, and says both commits` | - |
+| COVER-14-02 | `counts the results of the artifact that is there, whatever the commit and the working tree are` | - |
+| COVER-14-03 | `fails by the entry, and lists no failure of the old results` | - |
+
+---
+
+## TEST-134: check: the same result as JSON
+
+### Test Source
+
+- **Path**: `test/cli/check-json.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- CHECK-609
+
+### Implemented Command
+
+- CMD-CHECK
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| CHECK-609-01 | `says what the text says, in the form of the contract` | - |
+| CHECK-609-02 | `gives the verdict of each requirement, with its languages and its criteria` | - |
+| CHECK-609-03 | `gives the commit and the number of the files that changed after it` | - |
+| CHECK-609-04 | `gives the places of an issue as fields` | - |
+
+---
+
+## TEST-135: impact: from a place in the code and from the name of a test
+
+### Test Source
+
+- **Path**: `test/cli/impact-code.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- IMPACT-706
+
+### Implemented Command
+
+- CMD-IMPACT
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| IMPACT-706-01 | `follows the relations from the items of the block` | - |
+| IMPACT-706-02 | `lists the requirements of the tests of the name` | - |
+| IMPACT-706-03 | `says why a target is not found` | - |
+| FR-018-02 | `FR-018-02 lists the requirements of the block at` | - |
+
+---
+
+## TEST-136: check: the records and the methods of the acceptance criteria
+
+### Test Source
+
+- **Path**: `test/core/ssot-verification-ways.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- COVER-15
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| COVER-15-01 | `the records that coverage.evidence asks for` | - |
+| COVER-15-02 | `a criterion of several methods` | - |
+
+---
+
+## TEST-137: check: the fields of a requirement (derived, acceptsInput, basis)
+
+### Test Source
+
+- **Path**: `test/core/ssot-requirement-fields.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-16
+- TRACE-20
+- TRACE-25
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-16-02 | `counts apart the requirements without a basis and those whose basis is none, each with its ID` | - |
+| TRACE-20-02 | `derived, with requireUsecase` | - |
+| TRACE-25-01 | `acceptsInput` | - |
 
 ---

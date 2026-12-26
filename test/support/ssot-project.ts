@@ -3,10 +3,11 @@
  * `validate` and `generate` report. The Leaves read src/ and test/ of the working directory, so every run has the repository as its working
  * directory and only the root (`--root`) of the Contracts and Instances differs. The root holds cli-contract.yaml, which the configuration binds.
  */
-import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { stringify } from 'yaml';
 
 export const repoRoot = join(import.meta.dirname, '..', '..');
 const bin = join(repoRoot, 'node_modules', '.bin', 'ssot-contracts');
@@ -54,4 +55,26 @@ export function replaceInFile(directory: string, path: string, find: string, rep
   const text = readFileSync(file, 'utf8');
   if (!text.includes(find)) throw new Error(`${path} does not contain: ${find}`);
   writeFileSync(file, text.replace(find, replacement));
+}
+
+const CONTRACTS = { requirement: 'speckeeper.functional-requirement', design: 'speckeeper.design-item', decision: 'speckeeper.decision' };
+
+/**
+ * Writes a project with Instances of requirements, design items and decisions into a folder, as a git repository with every file added. The Contracts hold
+ * their IDs only, as `check` and `impact` tell the kinds by them; a kind without Instances has no binding.
+ */
+export function writeSsotProject(directory: string, items: Partial<Record<keyof typeof CONTRACTS, object[]>>, files: Record<string, string>): void {
+  const write = (path: string, content: string): void => {
+    mkdirSync(dirname(join(directory, path)), { recursive: true });
+    writeFileSync(join(directory, path), content);
+  };
+  const kinds = Object.entries(items) as [keyof typeof CONTRACTS, object[]][];
+  write('ssot.config.yaml', stringify({ contracts: ['contracts'], instances: kinds.map(([kind]) => ({ files: [`${kind}.yaml`], contract: `${CONTRACTS[kind]}@1.0.0` })) }));
+  for (const [kind, instances] of kinds) {
+    write(`contracts/${kind}.contract.yaml`, stringify({ id: CONTRACTS[kind], version: '1.0.0', typeName: 'Item', schema: { type: 'object' } }));
+    write(`${kind}.yaml`, instances.map((instance) => stringify(instance)).join('---\n'));
+  }
+  for (const [path, content] of Object.entries(files)) write(path, content);
+  execFileSync('git', ['init', '-q'], { cwd: directory });
+  execFileSync('git', ['add', '-A'], { cwd: directory });
 }

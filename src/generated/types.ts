@@ -58,6 +58,7 @@ export interface CheckOptions {
   strict?: boolean;
   verbose?: boolean;
   coverage?: boolean;
+  format?: "text" | "json";
 }
 
 export type CheckExitCode = 0 | 1;
@@ -418,4 +419,19 @@ export interface ImpactAnalysisOutput {
   direction?: "upstream" | "downstream" | "both";
   depth?: number;
   impactedNodes: { id: string; type: string; depth: number; impactType: "direct" | "indirect"; relations?: { type?: string; from?: string; to?: string }[] }[];
+  locations?: { id: string; relation: string; location: string }[];
+  matches?: { path: string; line: number; endLine: number; name: string; kind: "declaration" | "method" | "statement" | "test" | "file"; relation: "implements" | "verifiedBy"; items: string[]; requirements: { id: string; via: string[] }[] }[];
+}
+
+export interface CheckReport {
+  tool: { name: string; version: string };
+  commit: string | unknown;
+  uncommittedChanges: number | unknown;
+  type: string;
+  success: boolean;
+  errors: number;
+  warnings: number;
+  issues: { type: string; severity: "error" | "warning"; code?: string; specId?: string; field?: string; message: string; locations: { file: string; line?: number }[] }[];
+  coverage?: { threshold: number; models: { model: string; target: string; total: number; covered: number; percent: number; uncovered: string[] }[]; transitive?: { relations: string[]; total: number; direct: number; transitive: number; percent: number; uncovered: string[] } };
+  ssot?: { mode: "markers" | "results" | "none"; criteria: "error" | "count" | null; evidence: "error" | "count" | null; requirementTrace: { enforced: boolean; reason?: string; unreached?: number; roles?: Record<string, number> }; counts: { requirements: number; implemented: { count: number; percent: number | unknown }; tested: { count: number; percent: number | unknown }; verifiedOtherwise: number; met: { count: number; percent: number | unknown }; partial: { count: number; percent: number | unknown }; none: { count: number; percent: number | unknown } }; coverage?: { designItems: { bound: boolean; total: number; languages: { language: string; met: number; total: number; percent: number | unknown; unmet: string[]; verifiedWithoutTest: string[] }[]; verification: Record<string, string[]> }; decisions: { bound: boolean; total: number; languages: { language: string; met: number; total: number; percent: number | unknown; unmet: string[]; verifiedWithoutTest: string[] }[]; verification: Record<string, string[]> }; requirements: { bound: boolean; total: number; languages: { language: string; met: number; total: number; percent: number | unknown; unmet: string[]; verifiedWithoutTest: string[] }[]; verification: Record<string, string[]> }; acceptanceCriteria: { met: number; total: number; percent: number | unknown; unmet: string[]; verification: Record<string, string[]> } }; requirements: { id: string; file: string; verdict: "met" | "partial" | "none"; implementation: boolean; test: boolean; testRequired: boolean; result: "passed" | "failed" | "none" | null; verification: "tested" | "recorded" | "untested" | "failed" | "unresulted" | "unrecorded" | "unasked" | "unnamed" | null; languages: { language: string; met: boolean; implementation: boolean; verification: "tested" | "recorded" | "untested" | "failed" | "unresulted" | "unrecorded" | "unasked" | "unnamed" }[]; criteria: { id: string; methods: string[]; combination: "all" | "any"; record: boolean; verification: "tested" | "recorded" | "untested" | "failed" | "unresulted" | "unrecorded" | "unasked" | "unnamed" | null }[] }[] };
 }

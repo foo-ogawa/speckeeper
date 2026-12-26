@@ -4,6 +4,8 @@ description: >-
   input outside the normal use (robust). evidence is the record of the verification of a criterion that is verified otherwise than by a test:
   paths of files of the repository (relative to the folder of the speckeeper config) and IDs of other items of the SSOT (not of the item of the
   criterion). A criterion verified by test needs its test, with evidence or without.
+  verificationMethods is the form for a criterion with several methods, in place of verificationMethod and evidence: all lists the methods that are
+  each needed, any those of which one is enough.
 type: object
 required: [id, description]
 properties:
@@ -12,3 +14,16 @@ properties:
   verificationMethod: { type: string, enum: [test, review, demo, inspection, analysis] }
   kind: { type: string, enum: [normal, robust] }
   evidence: { type: array, items: { type: string, minLength: 1 } }
+  verificationMethods:
+    type: object
+    minProperties: 1
+    maxProperties: 1
+    properties:
+      all: { type: array, minItems: 1, items: { $ref: verification-way.schema.yaml } }
+      any: { type: array, minItems: 1, items: { $ref: verification-way.schema.yaml } }
+    additionalProperties: false
+not:
+  required: [verificationMethods]
+  anyOf:
+    - required: [verificationMethod]
+    - required: [evidence]

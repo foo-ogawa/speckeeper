@@ -80,7 +80,7 @@ describe('the commands from their specifications', () => {
       [
         '| Command | Description |',
         '| --- | --- |',
-        '| `speckeeper impact <id>` | Analyze the change impact scope of a specified ID |',
+        '| `speckeeper impact <id>` | Analyze the change impact scope of a specified ID, place in the code or test |',
         '| `speckeeper review ingest <dir>` | Record externally produced review results whose packet hash is current |',
       ].join('\n'),
     );

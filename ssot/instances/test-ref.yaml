@@ -2078,6 +2078,7 @@ verifiesRequirements:
   - TYPE-9
   - TYPE-12
   - COVER-12
+  - COVER-15
 testCasePatterns:
   - acceptanceCriteriaId: TYPE-1-01
     pattern: "the basis and the confirmation of a requirement"
@@ -2103,6 +2104,8 @@ testCasePatterns:
     pattern: "a use case and a term need only their meaningful fields"
   - acceptanceCriteriaId: COVER-12-02
     pattern: "passes the evidence of an acceptance criterion: paths and IDs"
+  - acceptanceCriteriaId: COVER-15-03
+    pattern: "passes an acceptance criterion of several methods, all of them or one, each with the evidence of its own"
   - acceptanceCriteriaId: FR-003-01
     pattern: "a note whose target is not in the"
   - acceptanceCriteriaId: FR-003-01
@@ -2930,3 +2933,98 @@ testCasePatterns:
     pattern: "%s: fails for %s"
   - acceptanceCriteriaId: TRACE-24-03
     pattern: "has a sample for each code"
+---
+id: TEST-133
+level: L3
+description: "check: the commit and the artifact that the test results are of"
+source:
+  path: test/core/ssot-result-target.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - COVER-14
+testCasePatterns:
+  - acceptanceCriteriaId: COVER-14-01
+    pattern: "counts those of another commit as no result, and says both commits"
+  - acceptanceCriteriaId: COVER-14-02
+    pattern: "counts the results of the artifact that is there, whatever the commit and the working tree are"
+  - acceptanceCriteriaId: COVER-14-03
+    pattern: "fails by the entry, and lists no failure of the old results"
+---
+id: TEST-134
+level: L3
+description: "check: the same result as JSON"
+source:
+  path: test/cli/check-json.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - CHECK-609
+implementsCommand: CMD-CHECK
+testCasePatterns:
+  - acceptanceCriteriaId: CHECK-609-01
+    pattern: "says what the text says, in the form of the contract"
+  - acceptanceCriteriaId: CHECK-609-02
+    pattern: "gives the verdict of each requirement, with its languages and its criteria"
+  - acceptanceCriteriaId: CHECK-609-03
+    pattern: "gives the commit and the number of the files that changed after it"
+  - acceptanceCriteriaId: CHECK-609-04
+    pattern: "gives the places of an issue as fields"
+usesTargets:
+  - CMD-CHECK
+---
+id: TEST-135
+level: L3
+description: "impact: from a place in the code and from the name of a test"
+source:
+  path: test/cli/impact-code.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - IMPACT-706
+implementsCommand: CMD-IMPACT
+testCasePatterns:
+  - acceptanceCriteriaId: IMPACT-706-01
+    pattern: "follows the relations from the items of the block"
+  - acceptanceCriteriaId: IMPACT-706-02
+    pattern: "lists the requirements of the tests of the name"
+  - acceptanceCriteriaId: IMPACT-706-03
+    pattern: "says why a target is not found"
+  - acceptanceCriteriaId: FR-018-02
+    pattern: "FR-018-02 lists the requirements of the block at"
+usesTargets:
+  - CMD-IMPACT
+---
+id: TEST-136
+level: L3
+description: "check: the records and the methods of the acceptance criteria"
+source:
+  path: test/core/ssot-verification-ways.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - COVER-15
+testCasePatterns:
+  - acceptanceCriteriaId: COVER-15-01
+    pattern: "the records that coverage.evidence asks for"
+  - acceptanceCriteriaId: COVER-15-02
+    pattern: "a criterion of several methods"
+---
+id: TEST-137
+level: L3
+description: "check: the fields of a requirement (derived, acceptsInput, basis)"
+source:
+  path: test/core/ssot-requirement-fields.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - TRACE-16
+  - TRACE-20
+  - TRACE-25
+testCasePatterns:
+  - acceptanceCriteriaId: TRACE-16-02
+    pattern: "counts apart the requirements without a basis and those whose basis is none, each with its ID"
+  - acceptanceCriteriaId: TRACE-20-02
+    pattern: "derived, with requireUsecase"
+  - acceptanceCriteriaId: TRACE-25-01
+    pattern: "acceptsInput"

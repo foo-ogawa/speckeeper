@@ -17,8 +17,9 @@ import { checkSsotInventory, takesInventory } from '../core/ssot-inventory.js';
 import type { SsotIssueCode } from '../core/ssot-issues.js';
 import { coveragePercentOf } from '../core/dsl/checkers.js';
 import type { SourceConfig } from '../core/config-api.js';
+import { checkReport, type CoverageReport } from './check-report.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
-import { formatLocations, specLocator } from './spec-files.js';
+import { formatLocations, specLocator, withSsotFiles } from './spec-files.js';
 
 // ============================================================================
 // Types
@@ -31,6 +32,8 @@ export interface CheckCommandOptions {
   strict?: boolean;
   verbose?: boolean;
   coverage?: boolean;
+  /** `text` (the default) or `json` (`CheckReport`) */
+  format?: string;
 }
 
 // @implements CHECK-602
@@ -54,20 +57,24 @@ export interface CheckResult {
 // Check Command
 // ============================================================================
 
-// @implements CHECK-602, CHECK-604, CHECK-607, CHECK-608, CHECK-1003, TRACE-1, TRACE-17, TRACE-22
+// @implements CHECK-602, CHECK-604, CHECK-607, CHECK-608, CHECK-1003, TRACE-1, TRACE-17, TRACE-22, CHECK-609
 export async function checkCommand(
   type: string | undefined,
   options: CheckCommandOptions
 ): Promise<void> {
-  console.log(chalk.blue('speckeeper check'));
-  console.log('');
+  const json = options.format === 'json';
+  // The JSON is the only thing on stdout: the head of the run goes to stderr, as that of lint, and what the JSON holds is not printed as text
+  const head = json ? console.error : console.log;
+  const print = json ? (): void => {} : console.log;
+  head(chalk.blue('speckeeper check'));
+  head('');
 
   const config = await loadConfig(options.config);
   const checkType = type ?? 'all';
 
-  console.log(chalk.gray(`  Design: ${config.designDir || 'design'}/`));
-  console.log(chalk.gray(`  Type:   ${checkType}`));
-  console.log('');
+  head(chalk.gray(`  Design: ${config.designDir || 'design'}/`));
+  head(chalk.gray(`  Type:   ${checkType}`));
+  head('');
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -76,8 +83,8 @@ export async function checkCommand(
     const sources: SourceConfig[] = config.sources ?? [];
 
     if (options.verbose) {
-      console.log(chalk.gray(`  Registered models: ${models.map((m: { id: string }) => m.id).join(', ')}`));
-      console.log(chalk.gray(`  Sources: ${sources.length} configured`));
+      head(chalk.gray(`  Registered models: ${models.map((m: { id: string }) => m.id).join(', ')}`));
+      head(chalk.gray(`  Sources: ${sources.length} configured`));
     }
 
     noticeNoSpecs(models, specs);
@@ -233,17 +240,25 @@ export async function checkCommand(
       results.push({ type: 'ssot', success: !ssotResult.issues.some((issue) => issue.severity === 'error'), issues: ssotResult.issues });
     }
 
-    outputCheckResults(results, specLocator(specs, config.rootDir));
-    if (ssotResult !== undefined) console.log(chalk.gray(`  ${ssotResult.summary}`));
-    if (options.verbose && inventory !== undefined && inventory.unchecked.length > 0) console.log(chalk.gray(`  Not checked (no known source type):\n${inventory.unchecked.map((path) => `    ${path}`).join('\n')}`));
+    if (!json) outputCheckResults(results, specLocator(specs, config.rootDir));
+    if (ssotResult !== undefined) print(chalk.gray(`  ${ssotResult.summary}`));
+    if (options.verbose && inventory !== undefined && inventory.unchecked.length > 0) print(chalk.gray(`  Not checked (no known source type):\n${inventory.unchecked.map((path) => `    ${path}`).join('\n')}`));
 
+    let coverageReport: CoverageReport | undefined;
     if (options.coverage) {
-      console.log('');
-      console.log(chalk.blue('  Coverage checks...'));
+      print('');
+      print(chalk.blue('  Coverage checks...'));
       const coverageResults = runAllCoverageChecks(models, specs);
+      coverageReport = {
+        threshold,
+        models: coverageResults.map(({ modelId, targetModel, result }) => ({
+          model: modelId, target: targetModel, total: result.total, covered: result.covered, percent: result.coveragePercent,
+          uncovered: result.uncoveredItems.map((item) => item.id),
+        })),
+      };
 
       if (coverageResults.length > 0) {
-        outputAllCoverageResults(coverageResults);
+        if (!json) outputAllCoverageResults(coverageResults);
 
         for (const check of coverageResults) {
           if (check.result.uncoveredItems.length > 0) {
@@ -271,56 +286,60 @@ export async function checkCommand(
         const covered = directCount + transitiveCount;
         const uncovered = total - covered;
         const coveragePercent = coveragePercentOf(covered, total);
+        const uncoveredIds = allSpecIds.filter(id => !transitiveCoverageData!.coveredSet.has(id));
         percents.push(coveragePercent);
+        coverageReport.transitive = { relations: transitiveRelations, total, direct: directCount, transitive: transitiveCount, percent: coveragePercent, uncovered: uncoveredIds };
         if (coveragePercent < threshold) {
           transitiveFailure = `Transitive coverage ${displayPercent(coveragePercent)} is below the ${threshold}% threshold (${covered}/${total})`;
           results.push({ type: 'coverage-transitive', success: false, issues: [{ severity: 'error', message: transitiveFailure }] });
         }
 
-        console.log('');
-        console.log(chalk.blue(`  Transitive coverage (via ${transitiveRelations.join(', ')})`));
-        console.log(chalk.gray(`  ─────────────────────────────────────`));
-        console.log(chalk.gray(`  Total:     ${total}`));
-        console.log(chalk.green(`  Covered:   ${covered}  (${directCount} direct + ${transitiveCount} transitive)`));
-        console.log(chalk.yellow(`  Uncovered: ${uncovered}`));
+        print('');
+        print(chalk.blue(`  Transitive coverage (via ${transitiveRelations.join(', ')})`));
+        print(chalk.gray(`  ─────────────────────────────────────`));
+        print(chalk.gray(`  Total:     ${total}`));
+        print(chalk.green(`  Covered:   ${covered}  (${directCount} direct + ${transitiveCount} transitive)`));
+        print(chalk.yellow(`  Uncovered: ${uncovered}`));
         const color = coveragePercent >= threshold ? chalk.green :
                       coveragePercent >= 50 ? chalk.yellow : chalk.red;
-        console.log(color(`  Coverage:  ${displayPercent(coveragePercent)}`));
+        print(color(`  Coverage:  ${displayPercent(coveragePercent)}`));
 
         if (uncovered > 0) {
-          const uncoveredIds = allSpecIds.filter(id => !transitiveCoverageData!.coveredSet.has(id));
           const display = uncoveredIds.slice(0, 10);
-          console.log('');
-          console.log(chalk.yellow('  Uncovered items:'));
+          print('');
+          print(chalk.yellow('  Uncovered items:'));
           for (const id of display) {
             const entry = specIdToModel.get(id);
-            console.log(chalk.yellow(`    - ${id} (${entry?.modelId ?? 'unknown'})`));
+            print(chalk.yellow(`    - ${id} (${entry?.modelId ?? 'unknown'})`));
           }
           if (uncoveredIds.length > 10) {
-            console.log(chalk.yellow(`    ... and ${uncoveredIds.length - 10} more`));
+            print(chalk.yellow(`    ... and ${uncoveredIds.length - 10} more`));
           }
         }
       }
 
-      console.log('');
-      console.log(chalk.gray('  ─────────────────────────────────────'));
+      print('');
+      print(chalk.gray('  ─────────────────────────────────────'));
       if (transitiveFailure) {
-        console.log(chalk.red(`  ✗ ${transitiveFailure}`));
+        print(chalk.red(`  ✗ ${transitiveFailure}`));
       }
       const failedCount = percents.filter(p => p < threshold).length;
       if (percents.length === 0) {
-        console.log(chalk.gray('  No coverage checker found'));
+        print(chalk.gray('  No coverage checker found'));
       } else if (failedCount === 0) {
-        console.log(chalk.green(`  ✓ All coverage checks passed (≥${threshold}%)`));
+        print(chalk.green(`  ✓ All coverage checks passed (≥${threshold}%)`));
       } else {
-        console.log(chalk.red(`  ✗ ${failedCount} coverage check(s) below ${threshold}%`));
+        print(chalk.red(`  ✗ ${failedCount} coverage check(s) below ${threshold}%`));
       }
     }
 
     const hasErrors = results.some(r => !r.success);
     const hasWarnings = results.some(r => r.issues.some(issue => issue.severity === 'warning'));
-    if (hasErrors || (options.strict && hasWarnings)) {
-      process.exitCode = 1;
+    const failed = hasErrors || (options.strict === true && hasWarnings);
+    if (failed) process.exitCode = 1;
+    if (json) {
+      const run = { type: checkType, success: !failed, results, coverage: coverageReport, ssot: ssotResult?.report() };
+      console.log(JSON.stringify(checkReport(run, config.rootDir, specLocator(ssot === undefined ? specs : withSsotFiles(specs, ssot, config.rootDir), config.rootDir)), null, 2));
     }
 
   } catch (error) {

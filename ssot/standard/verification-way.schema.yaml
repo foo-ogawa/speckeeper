@@ -1,0 +1,9 @@
+description: >-
+  One way of the verification of an acceptance criterion that names several (verificationMethods of acceptance-criterion.schema.yaml): method and
+  evidence mean what verificationMethod and evidence of a criterion with one method mean, so each method has the record of its own.
+type: object
+required: [method]
+properties:
+  method: { type: string, enum: [test, review, demo, inspection, analysis] }
+  evidence: { type: array, items: { type: string, minLength: 1 } }
+additionalProperties: false

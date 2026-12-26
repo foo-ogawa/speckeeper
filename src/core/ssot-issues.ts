@@ -62,6 +62,8 @@ export const SSOT_ISSUES = {
   'INSTANCE-003': { severity: 'error', meaning: 'the evidence of an acceptance criterion is no tracked file and no item' },
   'INSTANCE-004': { severity: 'error', meaning: 'a requirement names no use case' },
   'INSTANCE-005': { severity: 'error', meaning: 'there is no requirement that could name a use case' },
+  'INSTANCE-006': { severity: 'error', meaning: 'a derived requirement does not say why it is needed' },
+  'INSTANCE-007': { severity: 'error', meaning: 'a requirement that accepts input has no robust acceptance criterion' },
 
   // The requirements with their implementations, tests and results
   'REQUIREMENT-001': { severity: 'error', meaning: 'no implementation names a requirement' },
@@ -83,6 +85,7 @@ export const SSOT_ISSUES = {
   'COVERAGE-011': { severity: 'error', meaning: 'the mode results has no result file to read' },
   'COVERAGE-012': { severity: 'error', meaning: 'the result files hold no result' },
   'COVERAGE-013': { severity: 'error', meaning: 'no result ties to a test' },
+  'COVERAGE-014': { severity: 'error', meaning: 'an acceptance criterion verified otherwise than by a test has no record' },
 
   // The files of the test results and the ties of the results to the tests
   'RESULT-001': { severity: 'error', meaning: 'a pattern of results matches no file' },
@@ -92,6 +95,9 @@ export const SSOT_ISSUES = {
   'RESULT-005': { severity: 'error', meaning: 'the results of a test cannot be told from those of the others of its file' },
   'RESULT-006': { severity: 'error', meaning: 'a skipped result may be of a test whose title is not known' },
   'RESULT-007': { severity: 'error', meaning: 'failed results tie to no test' },
+  'RESULT-008': { severity: 'error', meaning: 'the results are of another commit or artifact' },
+  'RESULT-009': { severity: 'error', meaning: 'nothing tells what the results are of' },
+  'RESULT-010': { severity: 'error', meaning: 'the results are of no commit, as the working tree has changes' },
 
   // The values of the design items and decisions
   'VALUES-001': { severity: 'error', meaning: 'there is no value to compare' },

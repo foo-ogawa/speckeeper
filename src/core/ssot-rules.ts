@@ -6,7 +6,9 @@
  * - `docs`: a line of a Markdown document outside the embedoc marker blocks (`readEmbeds`), the front matter, its implementation marks
  *   (`<!-- @implements <ID> -->`, which the coverage of `doc` reads; another comment is text) and the generated
  *   documents aside.
- * - `requireUsecase`: a requirement names no use case in its `satisfiesTargets`.
+ * - `requireUsecase`: a requirement names no use case in its `satisfiesTargets` and is not `derived`, or is `derived` without its `derivedRationale`.
+ *
+ * Apart from the settings, a requirement whose `acceptsInput` is true has an acceptance criterion of the kind `robust` (`checkRobustCriteria`).
  *
  * Each check counts what it saw and fails when it saw nothing. The fragments are the ones of the inventory (no source is read again); each
  * document is read once (`readDocuments`), for this check and for the coverage of `doc`.
@@ -52,7 +54,7 @@ export function checkSsotRules(
   const error = reporterOf(issues);
   if (settings.values === true) summary.push(checkValues(specs, inventory, error));
   if (settings.docs !== undefined) summary.push(checkDocs(documents ?? [], settings.docs, error));
-  if (settings.requireUsecase === true) summary.push(checkUsecases(specs, error));
+  if (settings.requireUsecase === true) summary.push(...checkUsecases(specs, error));
   return { issues, summary };
 }
 
@@ -249,14 +251,29 @@ function embedocStyles(rootDir: string, error: Report): (path: string) => Marker
 }
 
 // @implements TRACE-20
-function checkUsecases(specs: SsotSpecs, error: Report): string {
+function checkUsecases(specs: SsotSpecs, error: Report): string[] {
   const usecases = new Set([...specs.items].filter(([, item]) => item.contract === USECASE_CONTRACT).map(([id]) => id));
   const requirements = [...specs.items].filter(([, item]) => REQUIREMENT_CONTRACTS.has(item.contract));
   let tied = 0;
+  const derived: string[] = [];
   for (const [id, item] of requirements) {
+    if (item.derived?.rationale.trim() === '') error('INSTANCE-006', `The requirement is derived and does not say why it is needed: write derivedRationale (${item.file})`, id);
     if (item.satisfiesTargets.some((target) => usecases.has(target))) tied++;
+    else if (item.derived !== undefined) derived.push(id);
     else error('INSTANCE-004', `The requirement names no use case (${USECASE_CONTRACT}) in satisfiesTargets (${item.file})`, id);
   }
   if (requirements.length === 0) error('INSTANCE-005', 'No requirement was seen for requireUsecase');
-  return `Requirements that name a use case: ${tied} of ${requirements.length} (use cases ${usecases.size})`;
+  return [
+    `Requirements that name a use case: ${tied} of ${requirements.length} (use cases ${usecases.size})`,
+    `Requirements that name none and are derived: ${derived.length}${derived.length > 0 ? ` (${derived.join(', ')})` : ''}`,
+  ];
+}
+
+/** A requirement that accepts input has a criterion of what happens with an input outside the normal use; one without the field is asked for none */
+// @implements TRACE-25
+export function checkRobustCriteria(specs: SsotSpecs, error: Report): void {
+  for (const [id, item] of specs.items) {
+    if (!item.acceptsInput || !REQUIREMENT_CONTRACTS.has(item.contract) || item.criteria.some((criterion) => criterion.kind === 'robust')) continue;
+    error('INSTANCE-007', `The requirement accepts input and has no acceptance criterion of the kind robust (${item.file})`, id);
+  }
 }

@@ -34,6 +34,7 @@ implementsDesignItems:
   - LINT-404
   - IMPACT-704
   - IMPACT-705
+  - IMPACT-706
   - SSOT-1301
   - SSOT-1302
 implementsTargets: []
@@ -216,6 +217,7 @@ implementsDesignItems:
   - CHECK-606
   - CHECK-607
   - CHECK-608
+  - CHECK-609
   - MODEL-200
   - CHECK-601
   - CHECK-604
@@ -244,6 +246,7 @@ implementsDesignItems:
   - TRACE-22
   - TRACE-23
   - TRACE-24
+  - TRACE-25
   - FRAG-1
   - FRAG-2
   - FRAG-3
@@ -271,6 +274,8 @@ implementsDesignItems:
   - COVER-11
   - COVER-12
   - COVER-13
+  - COVER-14
+  - COVER-15
   - VALUE-1
   - VALUE-2
   - DOCS-3

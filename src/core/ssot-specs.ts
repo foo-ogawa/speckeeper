@@ -10,10 +10,15 @@ import { fragmentScanners } from './fragments/index.js';
 import type { FragmentLanguage } from './fragments/types.js';
 import type { GlobalScanResult } from './global-scanner.js';
 import type { Relation, SpecEntry } from './model.js';
-import { reachOfAll, type SsotInventory } from './ssot-inventory.js';
-import { asksForTest, checkSsotCoverage, reachingItems, requirementResults, takesCoverage, takesRequirementResults, tieSsotTests, verifiedWithoutTest } from './ssot-coverage.js';
-import { checkSsotRules, readDocuments, takesRules, type SsotDocument } from './ssot-rules.js';
+import { reachOfAll, trackedFiles, type SsotInventory } from './ssot-inventory.js';
+import {
+  asksForTest, checkSsotCoverage, reachingItems, recordedCriteria, requirementResults, takesCoverage, takesRequirementResults, tieSsotTests, verifiedWithoutTest,
+  type SsotCoverage,
+} from './ssot-coverage.js';
+import { checkRobustCriteria, checkSsotRules, readDocuments, takesRules, type SsotDocument } from './ssot-rules.js';
+import { readWorkingTree, targetProblem, type WorkingTree } from './result-target.js';
 import { reporterOf, type SsotIssueCode } from './ssot-issues.js';
+import { percentOf, shareOf, type RequirementReport, type SsotReport } from './ssot-report.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
 
 /** Globs (relative to the folder of the speckeeper config) of the sources that are read fragment by fragment */
@@ -43,13 +48,25 @@ export interface ItemFileGlobs {
   items: string[];
 }
 
-/** A test result file with the test files that it covers */
-// @implements COVER-5
+/** A test result file with the test files that it covers, and with what its results are of */
+// @implements COVER-5, COVER-14
 export interface TestResultFiles {
   /** The result file: a path or glob relative to the folder of the speckeeper config */
   file: string;
   /** Globs of the test files whose results the file holds */
   tests: string[];
+  /**
+   * The path of a file that the run of the tests wrote beside the results, with one line: the full hash of the commit (`git rev-parse HEAD`). The
+   * results count only when that commit is HEAD and the working tree has no change that is not committed (the result files aside); else they
+   * count as no result, and the check fails with the reason. Without the field, results of any commit count
+   */
+  testedCommit?: string;
+  /**
+   * As `testedCommit`, for tests that run against an artifact (a device, an image): `file` is the path of the artifact and `sha256` that of the
+   * file beside the results with its hash, as `sha256sum` writes it. The results count only when the artifact that is there has that hash;
+   * the commit and the working tree are not looked at
+   */
+  testedArtifact?: { sha256: string; file: string };
 }
 
 /** A result file of `results` as the check read it */
@@ -59,7 +76,7 @@ export interface ResultFile {
   file: string;
   /** The globs of the test files of its entry (`tests` of the form `{ file, tests }`); absent for the string form */
   tests?: string[];
-  /** The report; absent when the file cannot be read or is no report */
+  /** The report; absent when the file cannot be read, is no report, or is of something else than what is checked (`targetProblem`) */
   report?: TestReport;
 }
 
@@ -119,7 +136,7 @@ export interface SsotSettings {
    * front matter are not read. A pattern that begins with `!` takes the documents that it matches out, as in the globs of the other roles.
    */
   docs?: string[];
-  /** Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets` */
+  /** Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets`, or is `derived` and says why in its `derivedRationale` */
   requireUsecase?: boolean;
   /**
    * The coverage by language: each design item, decision and requirement has, in each language it applies to, an
@@ -144,6 +161,11 @@ export interface CoverageSettings {
    * the items that are covered and still have criteria without a test.
    */
   criteria?: 'error' | 'count';
+  /**
+   * The records of the acceptance criteria verified otherwise than by a test (review, demo, inspection, analysis): `error` fails a criterion
+   * without the record (`evidence`) that its method, or each of its methods, asks for; `count` (the default) only counts them
+   */
+  evidence?: 'error' | 'count';
 }
 
 // @implements CONFIG-1
@@ -154,12 +176,23 @@ const GLOBS: SettingShape = { list: 'string' };
 // @implements CONFIG-1
 const ITEM_FILES: SettingShape = { fields: { files: GLOBS, items: GLOBS } satisfies Record<keyof ItemFileGlobs, SettingShape>, required: ['files', 'items'] };
 
+// @implements CONFIG-1, COVER-14
+const RESULT_FILES: SettingShape = {
+  fields: {
+    file: 'string',
+    tests: GLOBS,
+    testedCommit: 'string',
+    testedArtifact: { fields: { sha256: 'string', file: 'string' }, required: ['sha256', 'file'] },
+  } satisfies Record<keyof TestResultFiles, SettingShape>,
+  required: ['file', 'tests'],
+};
+
 /** The form of `ssot`: each field of `SsotSettings` */
 // @implements CONFIG-1
 const SETTINGS_SHAPE: SettingShape = {
   fields: {
     root: 'string',
-    results: { list: { oneOf: ['string', { fields: { file: 'string', tests: GLOBS } satisfies Record<keyof TestResultFiles, SettingShape>, required: ['file', 'tests'] }] } },
+    results: { list: { oneOf: ['string', RESULT_FILES] } },
     fragments: { list: { fields: { sources: GLOBS, tests: GLOBS, targets: { list: { in: FRAGMENT_LANGUAGES } } } satisfies Record<keyof FragmentGlobs, SettingShape> } },
     files: { list: ITEM_FILES },
     generated: { list: ITEM_FILES },
@@ -176,6 +209,7 @@ const SETTINGS_SHAPE: SettingShape = {
         mode: 'string',
         languageNames: { keys: FRAGMENT_LANGUAGES, value: { oneOf: ['string', { list: 'string' }] } },
         criteria: { in: ['error', 'count'] },
+        evidence: { in: ['error', 'count'] },
       } satisfies Record<keyof CoverageSettings, SettingShape>,
       required: ['mode'],
     },
@@ -199,10 +233,21 @@ export interface SsotRequirement {
 }
 
 /** An acceptance criterion of an Instance */
-// @implements COVER-3
+// @implements COVER-3, COVER-15
 export interface SsotCriterion {
   id: string;
-  /** `verificationMethod`, when it has one */
+  /** The ways of its verification (at least one): the one of `verificationMethod` and `evidence`, or those of `verificationMethods` */
+  ways: SsotWay[];
+  /** One of the ways is enough (`any` of `verificationMethods`); else each of them is needed */
+  any: boolean;
+  /** `kind` (`normal` or `robust`), when it has one */
+  kind?: string;
+}
+
+/** One way of the verification of an acceptance criterion */
+// @implements COVER-3, COVER-15
+export interface SsotWay {
+  /** `verificationMethod`, or `method` of an entry of `verificationMethods`, when it has one */
   method?: string;
   /** `evidence`: the paths and the IDs of its record */
   evidence: string[];
@@ -218,6 +263,10 @@ export interface SsotItem {
   refinesTargets: string[];
   /** The kinds of the basis of a requirement (`decision`, `standard`, `none`) */
   basisKinds: string[];
+  /** `derived` of a requirement that comes from no use case, with its `derivedRationale` */
+  derived?: { rationale: string };
+  /** `acceptsInput` of a requirement: it takes an input from outside */
+  acceptsInput: boolean;
   /** `confirmed` or `unconfirmed` (a requirement) */
   confirmation?: string;
   /** The languages of `appliesTo` (a design item and a decision) */
@@ -296,6 +345,23 @@ const RELATION_FIELDS: ReadonlySet<string> = new Set([...RELATION_TYPES.map((typ
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : typeof value === 'string' ? [value] : [];
 
+/** The fields of an acceptance criterion as they are written (`acceptance-criterion.schema.yaml`) */
+// @implements COVER-3, COVER-15
+interface CriterionFields {
+  id: string;
+  kind?: unknown;
+  verificationMethod?: unknown;
+  evidence?: unknown;
+  verificationMethods?: { all?: { method?: unknown; evidence?: unknown }[]; any?: { method?: unknown; evidence?: unknown }[] };
+}
+
+// @implements COVER-3, COVER-15
+function readCriterion({ id, kind, verificationMethod, evidence, verificationMethods }: CriterionFields): SsotCriterion {
+  const several = verificationMethods?.all ?? verificationMethods?.any;
+  const ways = several ?? [{ method: verificationMethod, evidence }];
+  return { id, kind: strings(kind)[0], any: verificationMethods?.any !== undefined, ways: ways.map((way) => ({ method: strings(way.method)[0], evidence: strings(way.evidence) })) };
+}
+
 /**
  * The Instances of ssot.config.yaml. Settings with an error (`ssotSettingsErrors`) throw before anything reads them, so no command runs on
  * settings that would not be applied as written.
@@ -342,13 +408,11 @@ export async function loadSsotSpecs(rootDir: string, settings: SsotSettings): Pr
         satisfiesTargets: strings(value!['satisfiesTargets']),
         refinesTargets: strings(value!['refinesTargets']),
         basisKinds: ((value!['basis'] as { kind?: unknown }[] | undefined) ?? []).flatMap((basis) => strings(basis?.kind)),
+        ...(value!['derived'] === true ? { derived: { rationale: strings(value!['derivedRationale'])[0] ?? '' } } : {}),
+        acceptsInput: value!['acceptsInput'] === true,
         ...(typeof value!['confirmation'] === 'string' ? { confirmation: value!['confirmation'] } : {}),
         languages: strings((value!['appliesTo'] as { languages?: unknown } | undefined)?.languages),
-        criteria: ((value!['acceptanceCriteria'] as { id: string; verificationMethod?: unknown; evidence?: unknown }[] | undefined) ?? []).map((criterion) => ({
-          id: criterion.id,
-          method: strings(criterion.verificationMethod)[0],
-          evidence: strings(criterion.evidence),
-        })),
+        criteria: ((value!['acceptanceCriteria'] as CriterionFields[] | undefined) ?? []).map(readCriterion),
         file: projectPath(rootDir, resolve(ssotRoot, instance.file)),
         values: contract === DESIGN_CONTRACT || contract === DECISION_CONTRACT ? ((value!['values'] as SsotValue[] | undefined) ?? []) : [],
       });
@@ -391,9 +455,10 @@ export function withSsotSpecs(specEntries: SpecEntry[] | undefined, ssot: SsotSp
  * no spec has.
  * `inventory` is the result of `checkSsotInventory`, when the settings ask for it: its issues are added, and the IDs that the fragments
  * name and no Instance join `scanned`, once for each ID and place.
- * With `coverage` of the settings, the coverage by language (`checkSsotCoverage`) is added: its mode is the first line of the summary.
+ * With `coverage` of the settings, the coverage by language (`checkSsotCoverage`) is added: its mode is the first line of the summary. `report` gives
+ * what the summary counts, and the verdict of each requirement, as data.
  */
-// @implements TRACE-2, TRACE-5, TRACE-22, COVER-9, SCOPE-005
+// @implements TRACE-2, TRACE-5, TRACE-22, COVER-9, SCOPE-005, CHECK-609
 export function checkSsotSpecs(
   specs: SsotSpecs,
   matches: GlobalScanResult,
@@ -401,7 +466,7 @@ export function checkSsotSpecs(
   rootDir: string,
   settings: SsotSettings,
   inventory?: SsotInventory,
-): { issues: SsotIssue[]; summary: string } {
+): { issues: SsotIssue[]; summary: string; report: () => SsotReport } {
   // the documents of docs, read once for the check of the documents and the coverage; the IDs of their implementation marks are annotations
   const documents = settings.docs === undefined ? undefined : readDocuments(rootDir, settings, inventory?.tracked);
   const known = new Set(idsOf(specs));
@@ -419,6 +484,7 @@ export function checkSsotSpecs(
     const held = owners.map((o) => `${o.contract}${o.criterion ? ' (acceptance criterion)' : ''} in ${projectPath(rootDir, resolve(ssotRoot, o.location))}`);
     error('INSTANCE-001', `The ID "${id}" is held by ${owners.length} items: ${held.join('; ')}`, id);
   }
+  checkRobustCriteria(specs, error);
   issues.push(...(inventory?.issues ?? []));
   const resultFiles = readResultFiles(rootDir, settings);
   issues.push(...(documents?.issues ?? []));
@@ -445,6 +511,7 @@ export function checkSsotSpecs(
   const reached = requirementsReached(specs, matches, inventory, documents?.documents ?? []);
   // A requirement without an implementation, a test or (with results) a passed result fails. What an error of the coverage says of it is not said again
   const said = coverage?.requirementGaps;
+  const facts: RequirementFacts[] = [];
   const saidByResults = (id: string): boolean => settings.coverage?.mode === 'results' && said?.result.has(id) === true;
   for (const requirement of specs.requirements) {
     const { id } = requirement;
@@ -456,7 +523,13 @@ export function checkSsotSpecs(
     const languages = (reaching.get(id) ?? []).flatMap((each) => specs.items.get(each)!.languages);
     const asks = asksForTest(specs.items.get(id)!, reached.inCode.has(id) ? [] : languages);
     const hasTest = reached.tested.has(id);
-    if (verifiedWithoutTest(specs.items.get(id)!.criteria) && !reached.testedItself.has(id)) {
+    const withoutTest = verifiedWithoutTest(specs.items.get(id)!.criteria) && !reached.testedItself.has(id);
+    const readsResults = (settings.results ?? []).length > 0;
+    facts.push({
+      id, implementation: reached.implemented.has(id), test: hasTest && !withoutTest, testRequired: asks, withoutTest,
+      result: !readsResults ? null : failed.has(id) ? 'failed' : passed.has(id) ? 'passed' : 'none',
+    });
+    if (withoutTest) {
       otherwise++;
       if (hasTest) testedOtherwise++;
     }
@@ -469,7 +542,7 @@ export function checkSsotSpecs(
       failing++;
       // with fragments, the error of the test itself says it (`tieSsotTests`)
       if (!takesRequirementResults(settings)) error('REQUIREMENT-003', 'A test of the requirement failed or was skipped', id);
-    } else if ((settings.results ?? []).length > 0 && hasTest && asks && !passed.has(id) && !saidByResults(id)) {
+    } else if (readsResults && hasTest && asks && !passed.has(id) && !saidByResults(id)) {
       error('REQUIREMENT-004', 'No test result names the requirement', id);
     }
   }
@@ -490,7 +563,58 @@ export function checkSsotSpecs(
     ...(coverage?.summary ?? []),
     ...(rules?.summary ?? []),
   ];
-  return { issues, summary: lines.join('\n  ') };
+  const report = (): SsotReport => {
+    // the evidence that names no record is an error of the coverage, or none
+    const recorded = recordedCriteria(specs, () => inventory?.tracked ?? trackedFiles(rootDir), () => {});
+    const requirements = facts.map((fact) => requirementReport(specs, fact, recorded, coverage));
+    const all = requirements.length;
+    const having = (verdict: RequirementReport['verdict']) => shareOf(requirements.filter((requirement) => requirement.verdict === verdict).length, all);
+    const trace = settings.requireRequirementTrace;
+    const roles = inventory?.unreached ?? {};
+    return {
+      mode: coverage?.counts === undefined ? 'none' : settings.coverage!.mode,
+      criteria: coverage?.counts === undefined ? null : (settings.coverage!.criteria ?? 'error'),
+      evidence: coverage?.counts === undefined ? null : (settings.coverage!.evidence ?? 'count'),
+      requirementTrace: typeof trace === 'object' ? { enforced: false, reason: trace.reason, unreached: unreachedTotal(inventory), roles } : { enforced: true },
+      counts: {
+        requirements: all, implemented: shareOf(implemented, all), tested: shareOf(tested - testedOtherwise, all), verifiedOtherwise: otherwise,
+        met: having('met'), partial: having('partial'), none: having('none'),
+      },
+      ...(coverage?.counts === undefined ? {} : { coverage: coverage.counts }),
+      requirements,
+    };
+  };
+  return { issues, summary: lines.join('\n  '), report };
+}
+
+/** What the check found of a requirement, as its errors tell it */
+// @implements CHECK-609
+interface RequirementFacts {
+  id: string;
+  implementation: boolean;
+  test: boolean;
+  testRequired: boolean;
+  /** It is verified otherwise than by a test, and no test names it */
+  withoutTest: boolean;
+  result: RequirementReport['result'];
+}
+
+/** The verdict of a requirement (`Verdict`) with what it is made of; the coverage judges it by its languages, and without it the annotations and the results do */
+// @implements CHECK-609
+function requirementReport(specs: SsotSpecs, facts: RequirementFacts, recorded: ReadonlySet<string>, coverage: SsotCoverage | undefined): RequirementReport {
+  const { id, implementation, test, testRequired, withoutTest, result } = facts;
+  const item = specs.items.get(id)!;
+  const byLanguage = coverage?.requirements?.get(id);
+  const criteria = item.criteria.map((criterion) => ({
+    id: criterion.id, methods: criterion.ways.flatMap((way) => way.method ?? []), combination: criterion.any ? ('any' as const) : ('all' as const), record: recorded.has(criterion.id), verification: coverage?.criteria?.get(criterion.id) ?? null,
+  }));
+  const verified = withoutTest ? criteria.every((criterion) => criterion.record) : !testRequired || (test && (result === null || result === 'passed'));
+  const met = implementation && result !== 'failed' && (byLanguage === undefined ? verified : byLanguage.met);
+  const nothing = !implementation && !test && !criteria.some((criterion) => criterion.record);
+  return {
+    id, file: item.file, verdict: met ? 'met' : nothing ? 'none' : 'partial', implementation, test, testRequired, result,
+    verification: byLanguage?.verification ?? null, languages: byLanguage?.languages ?? [], criteria,
+  };
 }
 
 /** The numbers and the ratios of all requirements that have code, and that have a test */
@@ -505,9 +629,9 @@ function ratioLine(all: number, withCode: number, withTest: number, otherwise: n
 /** A ratio in tenths of a percent, rounded down: 100% is all and 0% is none, and some that round down to none are `<0.1%` */
 // @implements COVER-13
 function percentage(part: number, all: number): string {
-  if (all === 0) return 'no ratio';
-  const tenths = Math.floor((part * 1000) / all);
-  return part > 0 && tenths === 0 ? '<0.1%' : `${tenths / 10}%`;
+  const percent = percentOf(part, all);
+  if (percent === null) return 'no ratio';
+  return part > 0 && percent === 0 ? '<0.1%' : `${percent}%`;
 }
 
 /**
@@ -567,21 +691,30 @@ function requirementsReached(
 
 /**
  * The result files of `results`, each read once (`readTestReport`) for the results of the requirements and for the coverage, with the
- * errors of a pattern that matches no file and of a file that is no report
+ * errors of a pattern that matches no file, of a file that is no report, and of an entry whose results are not of what is checked: its files are
+ * not read, so neither a success nor a failure of them counts
  */
-// @implements COVER-5, TRACE-22
+// @implements COVER-5, TRACE-22, COVER-14
 function readResultFiles(rootDir: string, settings: SsotSettings): { files: ResultFile[]; issues: SsotIssue[] } {
   const files: ResultFile[] = [];
   const issues: SsotIssue[] = [];
   const error = reporterOf(issues);
-  for (const entry of settings.results ?? []) {
+  const entries = (settings.results ?? []).map((entry) => {
     const pattern = typeof entry === 'string' ? entry : entry.file;
-    const matched = globSync(pattern, { cwd: rootDir });
+    return { entry, pattern, matched: globSync(pattern, { cwd: rootDir }) };
+  });
+  let read: WorkingTree | undefined;
+  const written = (): string[] =>
+    entries.flatMap(({ entry, matched }) => [...matched, ...(typeof entry === 'string' ? [] : [entry.testedCommit, entry.testedArtifact?.sha256, entry.testedArtifact?.file].filter((path) => path !== undefined))]);
+  const tree = (): WorkingTree => (read ??= readWorkingTree(rootDir, written()));
+  for (const { entry, pattern, matched } of entries) {
     if (matched.length === 0) error('RESULT-001', `No test result file matches: ${pattern}`);
+    const problem = matched.length === 0 || typeof entry === 'string' ? undefined : targetProblem(rootDir, entry, tree);
+    if (problem !== undefined) error(problem.code, problem.message);
     for (const file of matched) {
       let report: TestReport | undefined;
       try {
-        report = readTestReport(resolve(rootDir, file));
+        if (problem === undefined) report = readTestReport(resolve(rootDir, file));
       } catch {
         error('RESULT-002', `Test result file not readable: ${file}`);
       }
@@ -610,9 +743,12 @@ function readResults(specs: SsotSpecs, reaching: ReadonlyMap<string, string[]>, 
   return { passed: having(passed), failed: having(failed) };
 }
 
+// @implements TRACE-10
+const unreachedTotal = (inventory: SsotInventory | undefined): number => Object.values(inventory?.unreached ?? {}).reduce((sum, count) => sum + count, 0);
+
 /** The number of what reaches no requirement, and the number in each role */
 // @implements TRACE-10
 function unreachedCount(inventory: SsotInventory | undefined): string {
   const counts = Object.entries(inventory?.unreached ?? {});
-  return [String(counts.reduce((sum, [, count]) => sum + count, 0)), counts.map(([role, count]) => `${role} ${count}`).join(', ')].filter(Boolean).join('; ');
+  return [String(unreachedTotal(inventory)), counts.map(([role, count]) => `${role} ${count}`).join(', ')].filter(Boolean).join('; ');
 }

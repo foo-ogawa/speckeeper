@@ -8,6 +8,8 @@ authority: |
   basis は根拠の一覧で必須。kind が decision（決めた人の記録）の行を 1 件以上持つ（basisHasDecision）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
   confirmation は確認の状態（unconfirmed: 確認前、confirmed: 確認済み）。unconfirmed から confirmed に替えてよいのは、決める人が文を見た後だけである。
   acceptanceCriteria の 1 件の形は acceptance-criterion.schema.yaml の 1 か所で定める。
+  derived は、目的（ユースケース）から来ない要求の印で、derivedRationale にその訳を書く。acceptsInput は、外からの入力を受ける要求の印で、
+  正常でない入力の受け入れ条件（kind: robust）を 1 件以上求める。どちらも省け、省いた要求には掛からない（speckeeper の check が見る）。
   level は L1 に決まっており、binding に compose: { defaults: true } を書くと省ける。
 schema:
   required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]
@@ -20,6 +22,7 @@ schema:
     rationale: { type: string }
     derived: { type: boolean }
     derivedRationale: { type: string }
+    acceptsInput: { type: boolean }
     basis: { $ref: basis.schema.yaml }
     confirmation: { type: string, enum: [unconfirmed, confirmed] }
     acceptanceCriteria: { type: array, minItems: 1, items: { $ref: acceptance-criterion.schema.yaml } }

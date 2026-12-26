@@ -32,7 +32,7 @@ export interface DesignItem {
   satisfiesTargets?: string[];
   basis?: { kind: string; ref?: string; note: string; }[];
   visibility?: string;
-  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria?: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; verificationMethods?: { all?: { method: string; evidence?: string[]; }[]; any?: { method: string; evidence?: string[]; }[]; }; [key: string]: WireValue | undefined; }[];
 }
 export interface Explanation {
   id: string;
@@ -66,9 +66,10 @@ export interface NonFunctionalRequirement {
   rationale?: string;
   derived?: boolean;
   derivedRationale?: string;
+  acceptsInput?: boolean;
   basis: { kind: string; ref?: string; note: string; }[];
   confirmation: string;
-  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; [key: string]: WireValue | undefined; }[];
+  acceptanceCriteria: { id: string; description: string; verificationMethod?: string; kind?: string; evidence?: string[]; verificationMethods?: { all?: { method: string; evidence?: string[]; }[]; any?: { method: string; evidence?: string[]; }[]; }; [key: string]: WireValue | undefined; }[];
   category?: string;
   parentId?: string;
   notes?: string;

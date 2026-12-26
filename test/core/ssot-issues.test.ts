@@ -37,8 +37,8 @@ interface Settings {
   docs?: string[];
   values?: boolean;
   requireUsecase?: boolean;
-  coverage?: { mode: string; criteria?: string };
-  results?: string[];
+  coverage?: { mode: string; criteria?: string; evidence?: string };
+  results?: (string | object)[];
 }
 
 /** The project that a sample changes */
@@ -60,6 +60,8 @@ interface Project {
   gone: string[];
   /** The folder is a git repository */
   git: boolean;
+  /** The files that are written after the commit of the files of git, by the hash of that commit; without it, nothing is committed */
+  afterCommit?: Record<string, (head: string) => string>;
 }
 
 const CONTRACTS: Record<string, string> = {
@@ -71,9 +73,10 @@ const CONTRACTS: Record<string, string> = {
 const SCHEMA = '{"type":"object"}\n';
 const lines = (...text: string[]): string => `${text.join('\n')}\n`;
 
-/** The settings with every check on, those of the trace alone (no coverage, no values, no use cases), and those without the fragments */
+/** The settings with every check on, those with results that tell their commit, those of the trace alone (no coverage, no values, no use cases), and those without the fragments */
 const BASES = {
   full: (): Settings => ({ ...BASES.traced(), values: true, requireUsecase: true, coverage: { mode: 'results' } }),
+  committed: (): Settings => ({ ...BASES.full(), results: [{ file: 'build/results.json', tests: ['test/**'], testedCommit: 'build/results.commit' }] }),
   traced: (): Settings => ({
     fragments: [{ sources: ['src/**'], tests: ['test/*.test.*'] }],
     files: [{ files: ['deploy/**'], items: ['DS-2'] }, { files: ['embedoc.config.yaml'], items: ['DS-1'] }],
@@ -166,6 +169,7 @@ const rightProject = (base: Base): Project => ({
   reports: {},
   gone: [],
   git: true,
+  ...(base === 'committed' ? { afterCommit: { 'build/results.commit': (head) => head } } : {}),
 });
 
 // The changes that the samples are made of
@@ -213,6 +217,7 @@ interface Sample {
 
 /** What a project without tests, or without results, lacks besides */
 const UNTESTED = { codes: ['COVERAGE-007', 'COVERAGE-009', 'COVERAGE-010'], why: 'each item and criterion that asks for a test has none that passed' } satisfies Sample['also'];
+const UNRESULTED = { codes: ['COVERAGE-011', ...UNTESTED.codes], why: 'results that count as none are none to read' } satisfies Sample['also'];
 const NO_TEST_OF_FR = { codes: ['REQUIREMENT-002'], why: 'without a test, no test names the requirement' } satisfies Sample['also'];
 
 /** One row for each fault: a new code needs a new row, and so does a new place that reports a code */
@@ -312,6 +317,10 @@ const SAMPLES: Sample[] = [
     code: 'INSTANCE-005', fault: 'requireUsecase without a requirement', says: 'No requirement was seen', base: 'plain',
     change: (p) => { p.settings = { requireUsecase: true }; p.sources = []; delete p.instances['fr.yaml']; },
   },
+  { code: 'INSTANCE-006', fault: 'a derived requirement without its rationale', says: '[FR-001]', change: (p) => { item(p, 'FR-001').derived = true; } },
+  { code: 'INSTANCE-006', fault: 'a derived requirement with a blank rationale and no use case', says: '[FR-001]', change: (p) => { Object.assign(item(p, 'FR-001'), { derived: true, derivedRationale: ' ', satisfiesTargets: [] }); } },
+  { code: 'INSTANCE-007', fault: 'a requirement that accepts input with normal criteria only', says: '[FR-001]', change: (p) => { item(p, 'FR-001').acceptsInput = true; criterion(p, 'FR-001-01').kind = 'normal'; } },
+  { code: 'INSTANCE-007', fault: 'the same, without the fragments', says: '[FR-001]', base: 'plain', change: (p) => { item(p, 'FR-001').acceptsInput = true; } },
 
   // The requirements
   { code: 'REQUIREMENT-001', fault: 'a requirement with a test only', says: '[FR-002]', base: 'traced', change: (p) => { addRequirement(p); edit(p, TESTS, '@verifies DS-3', '@verifies FR-002, DS-3'); } },
@@ -367,6 +376,15 @@ const SAMPLES: Sample[] = [
   { code: 'COVERAGE-011', fault: 'the mode results without results', says: 'has no test result file to read', change: (p) => { p.settings.results = []; }, also: UNTESTED },
   { code: 'COVERAGE-012', fault: 'a result file without a result', says: 'No test result was seen', change: (p) => { p.results = []; }, also: UNTESTED },
   { code: 'COVERAGE-013', fault: 'results of other tests only', says: 'No test result ties to a test fragment', change: (p) => { p.results = [[TESTS, 'adds', 'passed']]; }, also: UNTESTED },
+  { code: 'COVERAGE-014', fault: 'a criterion verified by review without a record', says: '[FR-001-02]', change: (p) => { p.settings.coverage!.evidence = 'error'; delete criterion(p, 'FR-001-02').evidence; } },
+  {
+    code: 'COVERAGE-014', fault: 'a criterion of two methods that has the record of one only', says: 'of its verification by analysis',
+    change: (p) => {
+      p.settings.coverage!.evidence = 'error';
+      const { id } = criterion(p, 'FR-001-02');
+      (item(p, 'FR-001').acceptanceCriteria as object[])[1] = { id, verificationMethods: { all: [{ method: 'inspection', evidence: ['docs/guide.md'] }, { method: 'analysis' }] } };
+    },
+  },
 
   // The results
   { code: 'RESULT-001', fault: 'a pattern of results that matches nothing', says: 'build/none.xml', change: (p) => p.settings.results!.push('build/none.xml') },
@@ -389,6 +407,17 @@ const SAMPLES: Sample[] = [
     code: 'RESULT-007', fault: 'a test file that could not be loaded, in which no test is known', says: '(Cannot find module x)',
     change: (p) => { p.reports['build/more.json'] = JSON.stringify({ testResults: [{ name: 'other/a.test.ts', status: 'failed', message: 'Cannot find module x', assertionResults: [] }] }); p.settings.results!.push('build/more.json'); },
   },
+  { code: 'RESULT-008', fault: 'the results of another commit', says: 'are of the commit aaaaaaaaaaaa (build/results.commit)', base: 'committed', change: (p) => { p.afterCommit!['build/results.commit'] = () => 'a'.repeat(40); }, also: UNRESULTED },
+  {
+    code: 'RESULT-008', fault: 'the results of another artifact', says: 'are of an artifact with the sha256 aaaaaaaaaaaa (build/results.sha256)',
+    change: (p) => {
+      p.settings.results = [{ file: 'build/results.json', tests: ['test/**'], testedArtifact: { sha256: 'build/results.sha256', file: 'build/app.bin' } }];
+      Object.assign(p.reports, { 'build/results.sha256': 'a'.repeat(64), 'build/app.bin': 'x' });
+    },
+    also: UNRESULTED,
+  },
+  { code: 'RESULT-009', fault: 'results without the file that tells their commit', says: '(build/results.commit cannot be read)', base: 'committed', change: (p) => { p.afterCommit = {}; }, also: UNRESULTED },
+  { code: 'RESULT-010', fault: 'a change after the commit', says: '(src/more.txt)', base: 'committed', change: (p) => { p.afterCommit!['src/more.txt'] = () => 'x'; }, also: UNRESULTED },
 
   // The values
   { code: 'VALUES-001', fault: 'items without values', says: 'No value', change: (p) => { for (const id of ['DS-1', 'DS-1-1']) delete item(p, id).values; } },
@@ -428,6 +457,11 @@ describe('check: each kind of failure of ssot, by its code', { timeout: 60_000 }
     if (p.git) {
       execFileSync('git', ['init', '-q'], { cwd: directory });
       execFileSync('git', ['add', '-A'], { cwd: directory, stdio: 'ignore' });
+    }
+    if (p.afterCommit !== undefined) {
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'x'], { cwd: directory });
+      const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: directory, encoding: 'utf-8' }).trim();
+      for (const [path, content] of Object.entries(p.afterCommit)) write(path, content(head));
     }
     for (const path of p.gone) rmSync(join(directory, path));
     await checkCommand(undefined, {});

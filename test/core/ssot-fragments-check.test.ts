@@ -238,6 +238,7 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(text).toContain('reaching a design item derived from the implementation:\n    src/a.ts:12 MODE');
       expect(text).toContain(
         'Requirement states: unconfirmed 1 (FR-002), without a basis of kind decision 1 (FR-002), satisfied by a design item 2, satisfied by no design item 1 (FR-003)',
+        'Requirement bases: without the field basis 1 (FR-002), of the kind none only 0',
       );
       expect(text).toContain('The coverage is counted by language, not by database (dialects).');
       expect(process.exitCode).toBeUndefined();

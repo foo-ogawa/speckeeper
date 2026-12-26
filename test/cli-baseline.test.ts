@@ -229,6 +229,8 @@ const cases: Record<string, Case[]> = {
     one('annotation', 'check annotation'),
     one('a type no source has', 'check nope'),
     one('--coverage', 'check --coverage'),
+    one('--format json --coverage', 'check --format json --coverage'),
+    one('--format outside the enum', 'check --format xml'),
     one('--config of a file that does not exist', 'check --config missing.ts'),
     sequence('requirements of ssot.config.yaml', 'app', ['check', 'check --coverage'], ssotRequirements),
   ],

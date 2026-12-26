@@ -635,6 +635,11 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       `satisfied by a design item ${requirements.filter(([id]) => designed.has(id)).length}`,
       listed('satisfied by no design item', requirements.filter(([id]) => !designed.has(id)).map(([id]) => id)),
     ].join(', ')}`,
+    // apart: nothing is said of where the first come from, and of the second it was searched and not found
+    `Requirement bases: ${[
+      listed('without the field basis', requirements.filter(([, item]) => item.basisKinds.length === 0).map(([id]) => id)),
+      listed('of the kind none only', requirements.filter(([, item]) => item.basisKinds.length > 0 && item.basisKinds.every((kind) => kind === 'none')).map(([id]) => id)),
+    ].join(', ')}`,
     'The coverage is counted by language, not by database (dialects).',
   );
   return inventory;

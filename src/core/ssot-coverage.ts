@@ -22,7 +22,8 @@ import { reachOfAll, trackedFiles, type ScannedSource, type SsotInventory } from
 import type { SsotDocument } from './ssot-rules.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, projectPath, REQUIREMENT_CONTRACTS } from './ssot-names.js';
 import { reporterOf, type Report } from './ssot-issues.js';
-import type { CoverageSettings, ResultFile, SsotCriterion, SsotIssue, SsotItem, SsotSettings, SsotSpecs } from './ssot-specs.js';
+import { percentOf, type CoverageCount, type KindCount, type RequirementCoverage, type VerificationIds } from './ssot-report.js';
+import type { CoverageSettings, ResultFile, SsotCriterion, SsotIssue, SsotItem, SsotSettings, SsotSpecs, SsotWay } from './ssot-specs.js';
 
 // @implements COVER-8
 export interface SsotCoverage {
@@ -36,6 +37,10 @@ export interface SsotCoverage {
    * or that a test or a passed result is in one of their languages; one that applies to no language is in each
    */
   requirementGaps?: { implementation: Set<string>; test: Set<string>; result: Set<string> };
+  /** The counts of the summary as data, the verdict of each requirement and how each acceptance criterion is verified, for the output as JSON */
+  counts?: CoverageCount;
+  requirements?: ReadonlyMap<string, RequirementCoverage>;
+  criteria?: ReadonlyMap<string, SsotVerification>;
 }
 
 /** The test fragments, and the languages in which each ID has one (`tieSsotTests`) */
@@ -107,12 +112,36 @@ const DATABASE_LINE = 'The coverage is counted by language, not by database (dia
 // @implements COVER-3
 const OTHER_METHODS: ReadonlySet<string | undefined> = new Set(['review', 'demo', 'inspection', 'analysis']);
 
+/** The ways of a criterion that ask for a record, and not for a test */
+// @implements COVER-3, COVER-15
+const otherWays = (criterion: SsotCriterion): SsotWay[] => criterion.ways.filter((way) => OTHER_METHODS.has(way.method));
+
+/**
+ * True when a criterion needs a test: a way of it names `test`, no method or an unknown one. Where one way is enough, a record of another way stands
+ * for the test (whether what the record names is there is checked apart: `recordedCriteria`).
+ */
+// @implements COVER-3, COVER-15
+const needsTest = (criterion: SsotCriterion): boolean =>
+  otherWays(criterion).length < criterion.ways.length && !(criterion.any && otherWays(criterion).some((way) => way.evidence.length > 0));
+
+/** True for a criterion that needs a test and names the method `test` */
+// @implements COVER-3, COVER-15
+const verifiedByTest = (criterion: SsotCriterion): boolean => needsTest(criterion) && criterion.ways.some((way) => way.method === 'test');
+
+/** The methods of the records that a criterion lacks, where no test stands for them: each without one, or all of them where one is enough and none is there */
+// @implements COVER-15
+function missingRecords(criterion: SsotCriterion): string[] {
+  const others = otherWays(criterion);
+  const missing = others.filter((way) => way.evidence.length === 0);
+  return (criterion.any ? missing.length === others.length && !needsTest(criterion) : missing.length > 0) ? missing.map((way) => way.method!) : [];
+}
+
 /**
  * True when what holds these acceptance criteria (an item, or one criterion for itself) is verified otherwise than by a test, and so is asked for
- * none: it has criteria, and each names another method. Without a criterion, or with one that names `test`, no method or an unknown one, it is not.
+ * none: it has criteria, and none needs a test. Without a criterion, or with one that names `test`, no method or an unknown one, it is not.
  */
-// @implements COVER-1, COVER-3
-export const verifiedWithoutTest = (criteria: readonly SsotCriterion[]): boolean => criteria.length > 0 && criteria.every((criterion) => OTHER_METHODS.has(criterion.method));
+// @implements COVER-1, COVER-3, COVER-15
+export const verifiedWithoutTest = (criteria: readonly SsotCriterion[]): boolean => criteria.length > 0 && !criteria.some(needsTest);
 
 /** The settings ask for the coverage */
 // @implements COVER-1
@@ -196,7 +225,7 @@ export function requirementResults(specs: SsotSpecs, tests: SsotTests): { passed
 // @implements COVER-1, COVER-11
 export function asksForTest(item: SsotItem, languages: readonly string[]): boolean {
   if (verifiedWithoutTest(item.criteria)) return false;
-  return languages.length === 0 || languages.some(isFragmentLanguage) || item.criteria.some((criterion) => criterion.method === 'test');
+  return languages.length === 0 || languages.some(isFragmentLanguage) || item.criteria.some(verifiedByTest);
 }
 
 /** The design items and decisions that reach each requirement by satisfiesTargets (`reachOfAll`, whatever a design item is derived from) */
@@ -214,7 +243,7 @@ export function reachingItems(specs: SsotSpecs): Map<string, string[]> {
 }
 
 /** `documents` are the documents of `docs` as the check read them, and `tests` the tests with their results (`tieSsotTests`) */
-// @implements COVER-1, COVER-2, COVER-3, COVER-4, COVER-6, COVER-7, COVER-10, COVER-12
+// @implements COVER-1, COVER-2, COVER-3, COVER-4, COVER-6, COVER-7, COVER-10, COVER-12, COVER-15
 export function checkSsotCoverage(
   specs: SsotSpecs,
   rootDir: string,
@@ -276,7 +305,7 @@ export function checkSsotCoverage(
   const unsaidGap = (ids: string[], language: string): string[] => testGap(ids, language).filter((gap) => gap !== NO_PASSING_TEST || !has(failing, ids, language));
   // Whether the IDs have a passing test in each of the languages of fragments (without one, in any language), and else what is in the way, the first
   // of: a result that did not pass, no test in one of the languages, no result of the tests
-  const testState = (ids: string[], languages: string[]): Verification => {
+  const testState = (ids: string[], languages: string[]): SsotVerification => {
     const inFragments = languages.filter(isFragmentLanguage);
     const missing = inFragments.filter((language) => !has(passing, ids, language));
     const seen = (map: Map<string, Set<string>>): boolean[] => (inFragments.length > 0 ? missing.map((language) => has(map, ids, language)) : [ids.some((id) => map.has(id))]);
@@ -291,11 +320,12 @@ export function checkSsotCoverage(
   // implementation only (a test is not asked for)
   const entryOf = (id: string, item: SsotItem, languages: string[], ids: string[]): Entry => {
     const withoutTest = verifiedWithoutTest(item.criteria);
-    const testCriteria = item.criteria.filter((criterion) => criterion.method === 'test').map((criterion) => criterion.id);
+    const testCriteria = item.criteria.filter(verifiedByTest).map((criterion) => criterion.id);
     // The tests of what reaches a requirement are its tests, but not of one that is verified otherwise: only a test that names it is
     const named = withoutTest ? [id] : ids;
     const tested = (language: string): boolean => has(passing, named, language);
-    const state = (): Verification => {
+    const gaps = (language: string): string[] => [...implementationGap(ids, language), ...(isFragmentLanguage(language) && !withoutTest ? testGap(ids, language) : [])];
+    const state = (): SsotVerification => {
       const byTest = testState(named, languages);
       if (byTest === 'tested' || byTest === 'failed') return byTest;
       if (withoutTest) return item.criteria.every((criterion) => recorded.has(criterion.id)) ? 'recorded' : 'unrecorded';
@@ -307,7 +337,11 @@ export function checkSsotCoverage(
       languages,
       untested: (language) => isFragmentLanguage(language) && withoutTest && !tested(language),
       state: state(),
-      gaps: (language) => [...implementationGap(ids, language), ...(isFragmentLanguage(language) && !withoutTest ? testGap(ids, language) : [])],
+      gaps,
+      inLanguage: (language) => {
+        const byTest = isFragmentLanguage(language) ? testState(named, [language]) : 'unasked';
+        return { language, met: gaps(language).length === 0, implementation: has(implemented, ids, language), verification: withoutTest && byTest === 'untested' ? 'unasked' : byTest };
+      },
       unsaid: (language) => [...implementationGap(ids, language), ...(isFragmentLanguage(language) && !withoutTest ? unsaidGap(ids, language) : [])],
     };
   };
@@ -333,16 +367,19 @@ export function checkSsotCoverage(
   const criterionError: Report = (...failure) => (failsCriteria ? error(...failure) : undefined);
   const criteria = [...requirementEntries, ...designs.map(ownEntry)].flatMap(({ testCriteria, languages }) => testCriteria.map((id) => ({ id, languages })));
   const unmetCriteria = new Set<string>();
+  // Where one way is enough and a test is one of them, a record of another would do too
+  const orRecord = new Map(items.flatMap(([, item]) => item.criteria.filter((criterion) => criterion.any).map((criterion) => [criterion.id, otherWays(criterion).map((way) => way.method).join(' or ')])));
+  const orNoRecord = (id: string): string => (orRecord.get(id) ? `, and no record of its verification by ${orRecord.get(id)}` : '');
   for (const { id, languages } of criteria) {
     if (languages.length === 0) criterionError('COVERAGE-008', 'The acceptance criterion verified by test applies to no language (its item applies to none)', id);
     const inFragments = languages.filter(isFragmentLanguage);
     const gaps = inFragments.map((language) => ({ language, gaps: testGap([id], language) })).filter((gap) => gap.gaps.length > 0);
     for (const { language } of gaps) {
       const unsaid = unsaidGap([id], language);
-      if (unsaid.length > 0) criterionError('COVERAGE-009', `The acceptance criterion verified by test is not covered in ${language}: ${unsaid.join(', ')}`, id);
+      if (unsaid.length > 0) criterionError('COVERAGE-009', `The acceptance criterion verified by test is not covered in ${language}: ${unsaid.join(', ')}${orNoRecord(id)}`, id);
     }
     const anyGap = languages.length > 0 && inFragments.length === 0 && !passing.has(id) ? [verified.has(id) ? NO_PASSING_TEST : NO_TEST] : [];
-    if (anyGap.length > 0 && !failing.has(id)) criterionError('COVERAGE-010', `The acceptance criterion verified by test has ${anyGap[0]}`, id);
+    if (anyGap.length > 0 && !failing.has(id)) criterionError('COVERAGE-010', `The acceptance criterion verified by test has ${anyGap[0]}${orNoRecord(id)}`, id);
     if (languages.length === 0 || gaps.length > 0 || anyGap.length > 0) unmetCriteria.add(id);
   }
 
@@ -356,13 +393,20 @@ export function checkSsotCoverage(
   // A coverage without a test, or without a criterion verified by one, is an error only when an item asks for a test
   const asked = kinds.some((kind) => kind.entries.some(({ id, languages }) => asksForTest(specs.items.get(id)!, languages)));
   if (tests.units.length === 0 && asked) error('COVERAGE-003', 'No test fragment was seen for the coverage');
-  const lines = kinds.flatMap((kind) => countKind(kind, unmetCriteria, results, error));
+  const kindCounts = kinds.map((kind) => countKind(kind, unmetCriteria, results, error));
+  const lines = kindCounts.flatMap((kind) => kind.lines);
   const languagesOf = new Map(kinds.flatMap((kind) => kind.entries.map((entry) => [entry.id, entry.languages])));
   const traced = [...requirements, ...designs, ...decisions];
-  const states = traced.flatMap(([itemId, item]) => item.criteria.map((criterion) => ({ criterion, itemId }))).map(({ criterion, itemId }): [string, Verification] => {
+  for (const criterion of coverage.evidence === 'error' ? traced.flatMap(([, item]) => item.criteria) : []) {
+    const missing = missingRecords(criterion);
+    if (missing.length > 0) error('COVERAGE-014', `The acceptance criterion has no record (evidence) of its verification by ${missing.join(criterion.any ? ' or ' : ', ')}`, criterion.id);
+  }
+  const states = traced.flatMap(([itemId, item]) => item.criteria.map((criterion) => ({ criterion, itemId }))).map(({ criterion, itemId }): [string, SsotVerification] => {
     if (verifiedWithoutTest([criterion])) return [criterion.id, recorded.has(criterion.id) ? 'recorded' : 'unrecorded'];
-    if (criterion.method !== 'test') return [criterion.id, 'unnamed'];
-    return [criterion.id, testState([criterion.id], languagesOf.get(itemId) ?? [])];
+    if (!verifiedByTest(criterion)) return [criterion.id, 'unnamed'];
+    const state = testState([criterion.id], languagesOf.get(itemId) ?? []);
+    // beside its test, it needs the records of its other methods
+    return [criterion.id, state === 'tested' && !criterion.any && otherWays(criterion).length > 0 && !recorded.has(criterion.id) ? 'unrecorded' : state];
   });
   if (criteria.length === 0 && failsCriteria && asked) error('COVERAGE-004', 'No acceptance criterion verified by test was seen for the coverage');
   const unmet = [...unmetCriteria];
@@ -372,6 +416,23 @@ export function checkSsotCoverage(
   );
 
   summary.push(...lines);
+  const [designItems, decisionItems, requirementItems] = kindCounts.map((kind) => kind.count) as [KindCount, KindCount, KindCount];
+  const met = criteria.length - unmet.length;
+  const counts: CoverageCount = {
+    designItems,
+    decisions: decisionItems,
+    requirements: requirementItems,
+    acceptanceCriteria: { met, total: criteria.length, percent: percentOf(met, criteria.length), unmet, verification: idsByState(states) },
+  };
+  // An item is met as its counts are: in each of its languages, verified by what it asks for, and without a criterion that fails for want of a test or a record
+  const stateOf = new Map(states);
+  const verdicts = requirementEntries.map((entry): [string, RequirementCoverage] => {
+    const languages = entry.languages.map(entry.inLanguage);
+    const verified = entry.state === 'tested' || entry.state === 'recorded' || entry.state === 'unasked';
+    const lacksCriterion = failsCriteria && entry.testCriteria.some((id) => unmetCriteria.has(id));
+    const lacksRecord = coverage.evidence === 'error' && specs.items.get(entry.id)!.criteria.some((criterion) => stateOf.get(criterion.id) === 'unrecorded');
+    return [entry.id, { met: languages.length > 0 && languages.every((language) => language.met) && verified && !lacksCriterion && !lacksRecord, verification: entry.state, languages }];
+  });
   const requirementGaps = { implementation: new Set<string>(), test: new Set<string>(), result: new Set<string>() };
   for (const { id, languages, gaps, testCriteria } of requirementEntries) {
     const found = languages.flatMap(gaps);
@@ -380,7 +441,7 @@ export function checkSsotCoverage(
     if (languages.length === 0 || ofTest.length > 0) requirementGaps.result.add(id);
     if (requirementGaps.result.has(id) || (failsCriteria && testCriteria.some((criterion) => unmetCriteria.has(criterion)))) requirementGaps.test.add(id);
   }
-  return { issues, head, summary, requirementGaps };
+  return { issues, head, summary, requirementGaps, counts, requirements: new Map(verdicts), criteria: stateOf };
 }
 
 /** An item with the languages it applies to, what it lacks in a language, and its acceptance criteria verified by test */
@@ -391,9 +452,11 @@ interface Entry {
   languages: string[];
   /** It is asked for no test (`verifiedWithoutTest`) and has none in the language of fragments */
   untested: (language: string) => boolean;
-  state: Verification;
+  state: SsotVerification;
   /** What the item lacks in the language, and what of it no error of a test says (a test that failed) */
   gaps: (language: string) => string[];
+  /** Whether it is met in the language, and what it has there */
+  inLanguage: (language: string) => RequirementCoverage['languages'][number];
   unsaid: (language: string) => string[];
 }
 
@@ -404,13 +467,22 @@ interface Entry {
  * documents only without a criterion verified by test (`unasked`), and a criterion may name no method that is known (`unnamed`).
  */
 // @implements COVER-3, COVER-12
-type Verification = 'tested' | 'recorded' | 'untested' | 'failed' | 'unresulted' | 'unrecorded' | 'unasked' | 'unnamed';
+export type SsotVerification = 'tested' | 'recorded' | 'untested' | 'failed' | 'unresulted' | 'unrecorded' | 'unasked' | 'unnamed';
+
+/** The IDs of the items or the criteria by how they are verified */
+// @implements CHECK-609
+function idsByState(states: [id: string, state: SsotVerification][]): VerificationIds {
+  const ids: VerificationIds = {};
+  for (const [id, state] of states) (ids[state] ??= []).push(id);
+  return ids;
+}
 
 /** The line of the items or the criteria by how they are verified: the counts are of different things, so they are never added up */
 // @implements COVER-8, COVER-12
-function verificationLine(label: string, states: [id: string, state: Verification][], results: boolean): string {
-  const of = (state: Verification): string[] => states.filter(([, each]) => each === state).map(([id]) => id);
-  const listed = (state: Verification): string => `${of(state).length}${of(state).length > 0 ? ` (${of(state).join(', ')})` : ''}`;
+function verificationLine(label: string, states: [id: string, state: SsotVerification][], results: boolean): string {
+  const ids = idsByState(states);
+  const of = (state: SsotVerification): string[] => ids[state] ?? [];
+  const listed = (state: SsotVerification): string => `${of(state).length}${of(state).length > 0 ? ` (${of(state).join(', ')})` : ''}`;
   return [
     `Verification of ${label}: by a test ${results ? `with a passed result ${listed('tested')}` : of('tested').length}, otherwise with a record ${listed('recorded')}`,
     `not yet: ${results ? `with a failed or skipped result ${listed('failed')}, with a test and no result ${listed('unresulted')}, ` : ''}` +
@@ -421,11 +493,11 @@ function verificationLine(label: string, states: [id: string, state: Verificatio
 }
 
 /**
- * The acceptance criteria that have a record: each entry of their `evidence` (at least one) is a file that git tracks or the ID of an Instance. Another
+ * The acceptance criteria that have a record of each of their ways that ask for one (of one of them where one is enough): each entry of the `evidence` (at least one) is a file that git tracks or the ID of an Instance. Another
  * entry is an error, whatever the method of its criterion, and so is one that names the item of the criterion or one of the criteria of the item. `tracked` is asked only when an entry is no ID.
  */
-// @implements COVER-3, COVER-12
-function recordedCriteria(specs: SsotSpecs, tracked: () => ReadonlySet<string> | string[] | string, error: Report): Set<string> {
+// @implements COVER-3, COVER-12, COVER-15
+export function recordedCriteria(specs: SsotSpecs, tracked: () => ReadonlySet<string> | string[] | string, error: Report): Set<string> {
   const recorded = new Set<string>();
   let files: ReadonlySet<string> | undefined;
   const isTracked = (path: string): boolean => {
@@ -438,14 +510,18 @@ function recordedCriteria(specs: SsotSpecs, tracked: () => ReadonlySet<string> |
   };
   for (const [itemId, item] of specs.items) {
     const own = new Set([itemId, ...item.criteria.map((criterion) => criterion.id)]);
-    for (const { id, evidence } of item.criteria) {
+    for (const criterion of item.criteria) {
+      const { id } = criterion;
+      const evidence = criterion.ways.flatMap((way) => way.evidence);
       const itself = evidence.filter((entry) => own.has(entry));
       for (const entry of itself) {
         error('INSTANCE-002', `The evidence "${entry}" is the item of the acceptance criterion itself, or one of its acceptance criteria: name the record of its verification (${item.file})`, id);
       }
       const unknown = evidence.filter((entry) => !own.has(entry) && !specs.items.has(entry) && !isTracked(entry));
       for (const entry of unknown) error('INSTANCE-003', `The evidence "${entry}" is neither a file that git tracks nor the ID of an item of the SSOT (${item.file})`, id);
-      if (evidence.length > 0 && itself.length + unknown.length === 0) recorded.add(id);
+      const wrong = new Set([...itself, ...unknown]);
+      const others = otherWays(criterion).map((way) => way.evidence.length > 0 && !way.evidence.some((entry) => wrong.has(entry)));
+      if (criterion.any ? others.includes(true) : others.length > 0 && !others.includes(false)) recorded.add(id);
     }
   }
   return recorded;
@@ -461,15 +537,15 @@ interface Kind {
 }
 
 /**
- * The lines of one kind: in each language, the items that are covered of the items that apply to it, and the IDs of the others; and the items
+ * The lines and the counts of one kind: in each language, the items that are covered of the items that apply to it, and the IDs of the others; and the items
  * that are covered in all their languages and still have acceptance criteria without a test (`unmetCriteria`), with those criteria
  */
-// @implements COVER-8
-function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: boolean, error: Report): string[] {
+// @implements COVER-8, CHECK-609
+function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: boolean, error: Report): { lines: string[]; count: KindCount } {
   if (kind.entries.length === 0) {
-    if (!kind.bound) return [`Coverage of ${kind.label}: none (no instances)`];
+    if (!kind.bound) return { lines: [`Coverage of ${kind.label}: none (no instances)`], count: { bound: false, total: 0, languages: [], verification: {} } };
     error('COVERAGE-005', `No ${kind.singular} was seen for the coverage`);
-    return [`Coverage of ${kind.label}: none`];
+    return { lines: [`Coverage of ${kind.label}: none`], count: { bound: true, total: 0, languages: [], verification: {} } };
   }
   // `others`: the items of the language that lack nothing there and are verified otherwise than by a test, which the ratio does not count as met
   type Tally = { total: number; unmet: string[]; others: string[] };
@@ -510,9 +586,10 @@ function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: bool
   }
   const known = [...Object.keys(fragmentScanners), ...WHOLE_LANGUAGES];
   const order = [...byLanguage.keys()].sort((a, b) => rank(known, a) - rank(known, b) || a.localeCompare(b));
+  const metIn = ({ total, unmet, others }: Tally): number => total - unmet.length - others.length;
   const counted = (language: string): string => {
-    const { total, unmet, others } = byLanguage.get(language)!;
-    return `${language} ${count(total - unmet.length - others.length, total, unmet, others)}`;
+    const of = byLanguage.get(language)!;
+    return `${language} ${count(metIn(of), of.total, of.unmet, of.others)}`;
   };
   // the languages of fragments on one line, `file` and `doc` (which need no test) on another, with the number of the counts without a test
   const whole = order.filter((language) => WHOLE_LANGUAGES.includes(language));
@@ -520,12 +597,18 @@ function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: bool
   const untested = whole.reduce((sum, language) => sum + byLanguage.get(language)!.total, 0);
   const listed = (ids: string[]): string => (ids.length > 0 ? ` (${ids.join(', ')})` : '');
   const left = `covered with acceptance criteria without a test: items ${coveredLeft.length}${listed(coveredLeft)}, criteria ${criteriaLeft.length}${listed(criteriaLeft)}`;
-  return [
+  const states = kind.entries.map((entry): [string, SsotVerification] => [entry.id, entry.state]);
+  const lines = [
     ...(code.length > 0 ? [`Coverage of ${kind.label}: ${code.map(counted).join(', ')}`] : []),
     ...(whole.length > 0 ? [`Coverage of ${kind.label} in files and documents: ${whole.map(counted).join(', ')} (no test asked for: ${untested})`] : []),
     `Coverage of ${kind.label}, ${left}`,
-    verificationLine(kind.label, kind.entries.map((entry) => [entry.id, entry.state]), results),
+    verificationLine(kind.label, states, results),
   ];
+  const languages = order.map((language) => {
+    const of = byLanguage.get(language)!;
+    return { language, met: metIn(of), total: of.total, percent: percentOf(metIn(of), of.total), unmet: of.unmet, verifiedWithoutTest: of.others };
+  });
+  return { lines, count: { bound: true, total: kind.entries.length, languages, verification: idsByState(states) } };
 }
 
 // @implements COVER-8
