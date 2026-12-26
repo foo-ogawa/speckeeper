@@ -320,6 +320,9 @@ describe('a judgment of the impact of a changed premise', { timeout: 60_000 }, (
     const { form, path } = formOfSeveral(packet);
     expect(form).toEqual({ packetHash: packet.packetHash, requirements: ['FR-2', 'FR-3'], result: null });
     expect(packet.text).toContain('requirements:      # each one that the answer is of, by its ID. Take out those that need another answer\n  - FR-2\n  - FR-3\n');
+    // each look at the clock is a second later, so that one time for both tells one answer
+    let looks = 0;
+    Object.defineProperty(project, 'at', { get: () => new Date(Date.parse(AT) + 1000 * looks++).toISOString() });
     expect(await giveSeveral(path, { ...form, result: 'unaffected', note: 'Another number.' }), printed()).toBe(0);
     expect(printed()).toContain('Recorded 2 result(s)');
     const [second, third] = [impactsOf('FR-2'), impactsOf('FR-3')];
