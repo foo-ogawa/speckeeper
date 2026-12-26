@@ -2,8 +2,8 @@ id: ART-001
 level: L3
 name: SSOT
 category: ssot
-location: design/
-purpose: TypeScript models (source of truth) = requirement/design definitions
+location: ssot/
+purpose: YAML specifications and their Contracts (source of truth) = requirement/design definitions
 driftTarget: false
 implementsTargets: []
 satisfiesTargets: []
@@ -22,7 +22,7 @@ level: L3
 name: Human-readable artifacts
 category: human-readable
 location: docs/
-purpose: Markdown/Mermaid (for review)
+purpose: Markdown (for review)
 driftTarget: true
 generatedFrom: ART-001
 implementsTargets: []

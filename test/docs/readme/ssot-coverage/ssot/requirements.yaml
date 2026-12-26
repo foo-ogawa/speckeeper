@@ -1,10 +1,10 @@
 id: FR-001
-name: 注文の合計を計算する
-description: 注文の明細から、合計の金額を計算できる。
+name: Calculate the total of an order
+description: The total amount of an order can be calculated from its lines.
 type: functional
 priority: must
 confirmation: confirmed
 basis:
-  - { kind: decision, ref: "打ち合わせ 2026-04-01", note: 合計の計算を作る旨の決定 }
+  - { kind: decision, ref: "Meeting 2026-04-01", note: The decision to calculate the total }
 acceptanceCriteria:
-  - { id: FR-001-01, description: 明細の金額の和が合計になる。, verificationMethod: test }
+  - { id: FR-001-01, description: The total is the sum of the prices of the lines., verificationMethod: test }

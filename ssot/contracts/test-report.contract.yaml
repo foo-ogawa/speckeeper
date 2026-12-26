@@ -2,8 +2,8 @@ id: speckeeper.test-report
 version: 1.0.0
 typeName: TestReport
 authority: |
-  テストの実行の結果のファイル（vitest・jest の JSON の形）。ID はファイルの root からの相対のパスで、テスト参照の source.resultPath が指す。
-  ssot.config.yaml は test-results/ の下の JSON と、結果が無い時にも束縛が成り立つための空の結果（ssot/models/test-report-none.json）を束縛する。
+  A result file of a test run (in the JSON form of vitest and jest). The ID is the path of the file relative to the root, which the source.resultPath of a test reference names.
+  ssot.config.yaml binds the JSON files under test-results/ and an empty result (ssot/models/test-report-none.json), which keeps the binding valid also when there is no result.
 schema:
   type: object
   properties:

@@ -1,7 +1,7 @@
 # #region explanation
 # ssot/explanations.yaml
 id: TX-1
-title: 合計の使い方
-text: 明細の金額の一覧を渡すと、その和が返ります。
+title: How to use the total
+text: Pass a list of the prices of the lines, and their sum is returned.
 describesTargets: [DS-1]
 # #endregion

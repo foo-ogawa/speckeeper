@@ -130,7 +130,7 @@ speckeeper build --verbose
 
 ### lint
 
-Check design integrity (ID duplicates, references, layer violations, etc.).
+Check design integrity (ID duplicates, references, levels of relations, etc.).
 
 Validates design models for structural integrity. Checks include ID uniqueness, ID naming conventions, reference integrity, circular dependency detection, phase gate enforcement, and custom model-specific lint rules. A spec written in TypeScript that violates its model's schema is an error (rule "schema") and is not passed to the model's lint rules; specs loaded from YAML / JSON are validated when loaded. Registered models with no spec at all are noted on stderr without changing the result.
 

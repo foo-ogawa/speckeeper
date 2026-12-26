@@ -1,514 +1,906 @@
 id: FR-001
 level: L1
-name: 要求・仕様・説明を YAML の SSOT として保持する
-description: 対象のリポの要求・仕様・説明を、YAML で書いた単一の正本（SSOT）として保持できる。正本の項目は ID で一意に識別できる。
+name: Keep requirements, specifications and explanations as an SSOT in YAML
+description: The requirements, specifications and explanations of the target repository can be kept as a single source of truth (SSOT) written in YAML. Each item of the SSOT is uniquely identified by its ID.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: 仕様・要求・説明の全部を、speckeeper が扱う YAML の SSOT にする旨の指示
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to make all specifications, requirements and explanations an SSOT in YAML that speckeeper handles
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-001-01
-    description: 要求・仕様・説明の各種別の項目を YAML で書き、検査を実行すると、各項目が ID 付きで読み込まれる。
+    description: "When items of each kind (requirements, specifications and explanations) are written in YAML and the check runs, each item is read with its ID."
     verificationMethod: test
   - id: FR-001-02
-    description: 同じ ID の項目が 2 件以上在る場合、検査は失敗する。
+    description: When two or more items have the same ID, the check fails.
     verificationMethod: test
 satisfiesTargets:
   - UC-010
 ---
 id: FR-002
 level: L1
-name: SSOT の項目同士の関係を定義する
-description: SSOT の項目同士の関係（要求と要求、要求と仕様など）を SSOT の中で定義できる。関係は要求の水準でも張れる。
+name: Define relations between the items of the SSOT
+description: Relations between the items of the SSOT (between requirements, between a requirement and a specification, and so on) can be defined in the SSOT. Relations can also be made at the level of requirements.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: SSOT の項目同士の関係を定義する旨の指示
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to define relations between the items of the SSOT
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 関係を要求の水準で張る旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to make relations at the level of requirements
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-002-01
-    description: 2 件の要求の間に関係を書き、検査を実行すると、その関係が読み込まれ、関係の両端の ID を取り出せる。
+    description: When a relation between two requirements is written and the check runs, the relation is read, and the IDs of both its ends can be retrieved.
     verificationMethod: test
 satisfiesTargets:
   - UC-010
 ---
 id: FR-003
 level: L1
-name: SSOT の中に矛盾が無い事を確かめる
-description: SSOT の中の矛盾を検査する。形で決まる矛盾（関係の参照先の ID が存在しない事、関係の種類が許さない組み合わせの項目を結んでいる事など）は、機械で検出して検査を失敗にする。要求同士の文の意味の矛盾は、レビューで読んだ結果を要求の水準の関係として SSOT に記録し、矛盾の関係が解消されないまま残っている間は検査を失敗にする。
+name: Verify that the SSOT contains no contradiction
+description: "The SSOT is checked for contradictions. Contradictions that are decidable from the form (for example, the ID that a relation refers to does not exist, or a relation links items in a combination that its type does not allow) are detected by machine and fail the check. For contradictions in meaning between the texts of requirements, the result of reading them in a review is recorded in the SSOT as a relation at the level of requirements, and the check fails while a relation of contradiction remains unresolved."
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: SSOT の中に矛盾が無い事を確認する旨の指示。形で決まる矛盾を機械で判定する事の根拠
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that the SSOT contains no contradiction. The basis for deciding by machine the contradictions that are decidable from the form
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 要求同士に矛盾が無い事を、要求の水準の関係で確認する旨の指示。形で決まる矛盾を機械で判定する事の根拠
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to verify, by relations at the level of requirements, that requirements do not contradict each other. The basis for deciding by machine the contradictions that are decidable from the form
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 要求同士に矛盾が無い事を、要求の水準の関係で確認する旨の指示。文の意味の矛盾を人・エージェントが判定し、関係をその記録に使う事の根拠
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to verify, by relations at the level of requirements, that requirements do not contradict each other. The basis for having a person or an agent decide the contradictions in the meaning of the texts, and for using relations to record them
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: SSOT の中に矛盾が無い事を確認する旨の指示。文の意味の矛盾を記録して検査する事の根拠
-notes: FR-003（形で決まる矛盾の検出）と FR-004（文の意味の矛盾の記録）をまとめた。
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that the SSOT contains no contradiction. The basis for recording and checking the contradictions in the meaning of the texts
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-003 (detection of the contradictions that are decidable from the form) and FR-004 (recording of the contradictions in the meaning of the texts).
 acceptanceCriteria:
   - id: FR-003-01
-    description: 形で決まる矛盾（存在しない ID を参照する関係など）が在る場合、検査は失敗し、該当する関係と項目の ID を報告する。
+    description: When there is a contradiction that is decidable from the form (for example, a relation that refers to an ID that does not exist), the check fails and reports the relation and the IDs of the items concerned.
     verificationMethod: test
   - id: FR-003-02
-    description: 2 件の要求の間に文の意味の矛盾を読んだ結果を関係として記録し、解消の記録が無い状態で検査を実行すると、検査は失敗し、その 2 件を報告する。同じ関係に解消の記録を付けると、その関係による失敗は出なくなる。
+    description: When the result of reading a contradiction in meaning between two requirements is recorded as a relation, and the check runs with no record of its resolution, the check fails and reports the two requirements. When a record of the resolution is added to the same relation, that relation no longer causes a failure.
     verificationMethod: test
 satisfiesTargets:
   - UC-010
 ---
 id: FR-005
 level: L1
-name: 人が読む md の記述を SSOT から embedoc で参照できる形を提供し、参照で書かれている事を検査する
-description: 人が読む md の文書から SSOT の項目の内容を embedoc で参照できるよう、SSOT の内容を参照できる形で提供する。あわせて、人が読む md の文書のうち SSOT の項目の内容に当たる記述が、embedoc で SSOT を参照して書かれている事を検査し、参照でない手書きの記述や、SSOT の現在の内容と食い違う参照の結果が在れば失敗にする。機械が読む文書は対象にしない。
+name: Provide a form in which the text of human-readable Markdown can reference the SSOT through embedoc, and check that the text is written as references
+description: The content of the SSOT is provided in a form that can be referenced, so that human-readable Markdown documents can reference the content of the items of the SSOT through embedoc. In addition, text in human-readable Markdown documents that corresponds to the content of an item of the SSOT is checked to be written as a reference to the SSOT through embedoc, and the check fails when there is hand-written text that is not a reference, or the result of a reference that differs from the current content of the SSOT. Machine-readable documents are not covered.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: 人が読む md の記述を SSOT から embedoc で参照する旨の指示（機械が読む文書は対象外）。参照できる形を提供する事の根拠
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction that the text of human-readable Markdown references the SSOT through embedoc (machine-readable documents are excluded). The basis for providing a form that can be referenced
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: 同じ指示と、speckeeper の検査を強化する旨の指示。参照で書かれている事を検査する事の根拠
-notes: FR-005（embedoc で参照できる形の提供）と FR-006（参照で書かれているかの検査）をまとめた。
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: The same instruction, and an instruction to strengthen the checks of speckeeper. The basis for checking that the text is written as references
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-005 (providing a form that can be referenced through embedoc) and FR-006 (checking that the text is written as references).
 acceptanceCriteria:
   - id: FR-005-01
-    description: 人が読む md に、SSOT の項目を ID で指定する embedoc の参照を置き、embedoc で生成すると、その項目の内容が md に出力される。
+    description: When an embedoc reference that names an item of the SSOT by its ID is placed in human-readable Markdown and embedoc generates it, the content of that item is written to the Markdown.
     verificationMethod: test
   - id: FR-005-02
-    description: SSOT の項目の内容を変えて embedoc で再生成すると、md の embedoc で参照した部分が変更後の内容になる。
+    description: When the content of an item of the SSOT is changed and embedoc generates again, the part of the Markdown that is referenced through embedoc becomes the changed content.
     verificationMethod: test
   - id: FR-005-03
-    description: 人が読む md の embedoc で参照した部分の内容が SSOT の現在の内容と異なる場合、検査は失敗し、その md と項目の ID を報告する。
+    description: When the content of the part of human-readable Markdown that is referenced through embedoc differs from the current content of the SSOT, the check fails and reports the Markdown file and the ID of the item.
     verificationMethod: test
   - id: FR-005-04
-    description: 人が読む md のうち SSOT の項目の内容に当たる記述が、embedoc の参照でなく手書きで書かれている場合、検査は失敗し、その md と位置と項目の ID を報告する。
+    description: When text in human-readable Markdown that corresponds to the content of an item of the SSOT is written by hand and not as an embedoc reference, the check fails and reports the Markdown file, the position and the ID of the item.
     verificationMethod: test
   - id: FR-005-05
-    description: 機械が読む文書と指定した md は、この検査の対象にならない。
+    description: Markdown that is specified as a machine-readable document is not covered by this check.
     verificationMethod: test
 satisfiesTargets:
   - UC-011
 ---
 id: FR-007
 level: L1
-name: ソースコードから SSOT の ID を参照して紐付ける
-description: ソースコードの中に SSOT の項目の ID を書く事で、ソースコードと SSOT の項目の関係を張れる。関係はソースコードの側から SSOT の ID を参照する向きで張る。
+name: Link source code to the SSOT by references to its IDs
+description: A relation between source code and an item of the SSOT can be made by writing the ID of the item in the source code. The relation is made in the direction in which the source code refers to the ID of the SSOT.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: ソースコードから SSOT の ID を参照して関係を張る旨の指示
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to make relations by references from the source code to the IDs of the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-007-01
-    description: ソースコードに SSOT の項目の ID を書いて検査を実行すると、そのソースコードの箇所とその項目の関係が読み込まれる。
+    description: When the ID of an item of the SSOT is written in source code and the check runs, the relation between that place in the source code and the item is read.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-008
 level: L1
-name: ソースコードと SSOT の矛盾を検出する
-description: ソースコードと SSOT の間に矛盾が在れば、検査を失敗にする。矛盾の例は、存在しない ID の参照、参照してよい種別でない項目の参照である。
+name: Detect contradictions between source code and the SSOT
+description: When there is a contradiction between the source code and the SSOT, the check fails. Examples of a contradiction are a reference to an ID that does not exist, and a reference to an item of a kind that may not be referenced.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: ソースと SSOT の間に矛盾が無い事を確認する旨の指示
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that there is no contradiction between the source and the SSOT
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-008-01
-    description: ソースコードが存在しない ID を参照している場合、検査は失敗し、その file と位置と ID を報告する。
+    description: When source code refers to an ID that does not exist, the check fails and reports the file, the position and the ID.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-009
 level: L1
-name: 要求ごとに、紐づくコードと試験が在るかのカバレッジを検査する
-description: 全部の要求について、紐づくソースコードと、その要求を検証する試験の両方が在るかを検査し、どちらかが無い要求が在れば失敗にする。カバレッジの割合と、紐づかない要求の一覧を報告する。
+name: For each requirement, check the coverage, that is, whether linked code and tests exist
+description: For all requirements, the check verifies that both linked source code and a test that verifies the requirement exist, and fails when a requirement lacks either of them. It reports the coverage rate and the list of requirements without a link.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: 要求のカバレッジを検査する旨の指示。要求からコードへの網羅の根拠
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to check the coverage of the requirements. The basis for the coverage from requirements to code
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: 要求のカバレッジを検査する旨の指示。要求から試験への網羅の根拠
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to check the coverage of the requirements. The basis for the coverage from requirements to tests
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 要求・コード・試験の追跡の方針を受け入れた旨の返答
-notes: FR-009（要求からコードへのカバレッジ）と FR-010（要求から試験へのカバレッジ）をまとめた。
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: A reply that accepts the policy for tracing requirements, code and tests
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-009 (coverage from requirements to code) and FR-010 (coverage from requirements to tests).
 acceptanceCriteria:
   - id: FR-009-01
-    description: どのソースコードからも参照されない要求が在る場合、検査は失敗し、その要求の ID を報告する。
+    description: When there is a requirement that no source code refers to, the check fails and reports the ID of that requirement.
     verificationMethod: test
   - id: FR-009-02
-    description: 検査の結果に、全要求のうちコードが紐づく要求の件数と割合が出る。
+    description: The result of the check shows the number and the rate of the requirements that have linked code, out of all requirements.
     verificationMethod: test
   - id: FR-009-03
-    description: どの試験からも紐づかない要求が在る場合、検査は失敗し、その要求の ID を報告する。
+    description: When there is a requirement that no test is linked to, the check fails and reports the ID of that requirement.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-011
 level: L1
-name: いずれの要求にも紐づかないコードの断片を失敗にする
-description: ソースコードの全部の断片が、少なくとも 1 件の要求に紐づいている事を検査し、どの要求にも紐づかない断片が 1 つでも在れば失敗にする。
+name: Fail for a fragment of code that is linked to no requirement
+description: The check verifies that every fragment of the source code is linked to at least one requirement, and fails when there is even one fragment that is linked to no requirement.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: SSOT に紐づかないコードの断片を許さない旨の指示
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction not to allow a fragment of code that is not linked to the SSOT
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: ソースコードの全部が、いずれかの要求に紐づく旨の指示。1 件以上の要求に紐づけばよいと読む
-notes: FR-013（各ブロックがちょうど 1 件の要求に属する事の検査）を落とし、1 件以上の要求に紐づけばよいとした。
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction that all of the source code is linked to some requirement. This is read to mean that a link to one or more requirements is enough
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Drops FR-013 (the check that each fragment belongs to exactly one requirement) and makes a link to one or more requirements enough.
 acceptanceCriteria:
   - id: FR-011-01
-    description: どの要求の ID にも紐づかないコードのブロックを足して検査を実行すると、検査は失敗し、そのブロックの file と位置を報告する。
+    description: When a fragment of code that is not linked to the ID of any requirement is added and the check runs, the check fails and reports the file and the position of that fragment.
     verificationMethod: test
   - id: FR-011-02
-    description: 全部のブロックが 1 件以上の要求に紐づく状態では、この検査は成功する。
+    description: When every fragment is linked to one or more requirements, this check passes.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-012
 level: L1
-name: ソースコードを file より細かいブロックの単位で扱う
-description: 紐付けとフィンガープリントの記録の単位を、file 単位でなく、関数などのブロックの単位にできる。ブロックの境界は、必要に応じて構文木の解析で決める。
+name: Handle source code in units of fragments that are finer than a file
+description: The unit of links and of recorded fingerprints can be a fragment, such as a function, instead of a file. The boundaries of the fragments are decided by syntax tree analysis where necessary.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: file の単位でなくブロックなどの単位で扱い、必要に応じて構文木を解析する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to handle source code in units such as fragments instead of files, and to analyze the syntax tree where necessary
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-012-01
-    description: 1 つの file に 2 つのブロックが在り、それぞれ別の要求に紐づく場合、検査は 2 つのブロックを別々の紐付けとして報告する。
+    description: When one file has two fragments and each is linked to a different requirement, the check reports the two fragments as separate links.
     verificationMethod: test
   - id: FR-012-02
-    description: 1 つのブロックだけを変更した場合、フィンガープリントの不一致は変更したブロックだけに出る。
+    description: When only one fragment is changed, the fingerprint mismatch appears only for the changed fragment.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-014
 level: L1
-name: 要求のデータをパケットにしてフィンガープリントを記録する
-description: 要求のデータを 1 件ずつのパケットにし、その内容のフィンガープリントを記録できる。記録の後に要求の内容が変わった事を、フィンガープリントの比較で判定できる。
+name: Turn the data of the requirements into packets and record their fingerprints
+description: The data of the requirements can be turned into packets, one for each requirement, and the fingerprint of the content of each packet can be recorded. By comparing the fingerprints, it can be determined that the content of a requirement changed after the fingerprint was recorded.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 要求のデータもパケットにし、フィンガープリントを記録する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to turn the data of the requirements into packets too, and to record their fingerprints
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 要求のフィンガープリントを導入する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to introduce fingerprints of the requirements
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-014-01
-    description: 要求のフィンガープリントを記録した後、その要求の文を 1 文字変えると、記録したフィンガープリントと現在のフィンガープリントが異なると判定される。
+    description: When the text of a requirement is changed by one character after the fingerprint of the requirement is recorded, the recorded fingerprint and the current fingerprint are judged to be different.
     verificationMethod: test
   - id: FR-014-02
-    description: 要求の内容を変えなければ、何度計算しても同じフィンガープリントになる。
+    description: As long as the content of a requirement is not changed, the fingerprint is the same no matter how many times it is calculated.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-015
 level: L1
-name: 要求に紐づくコードのブロックをパケットにしてフィンガープリントを記録する
-description: 要求に紐づくソースコードのブロックを、要求ごとのパケットにし、検証済みの時点の内容のフィンガープリントを記録できる。
+name: Turn the fragments of code linked to a requirement into a packet and record its fingerprint
+description: The fragments of source code linked to a requirement can be turned into a packet for each requirement, and the fingerprint of their content as it was when it was verified can be recorded.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: コードを要求ごとのパケットにし、フィンガープリントを記録する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to turn the code into packets, one for each requirement, and to record their fingerprints
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 検証済みのコードのフィンガープリントを導入する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to introduce fingerprints of the verified code
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-015-01
-    description: 要求に紐づくブロックのフィンガープリントを記録した後、そのブロックの内容を変えると、記録したフィンガープリントと現在のフィンガープリントが異なると判定される。
+    description: When the content of a fragment linked to a requirement is changed after the fingerprint of the fragment is recorded, the recorded fingerprint and the current fingerprint are judged to be different.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-016
 level: L1
-name: 要求または検証済みコードのフィンガープリントが記録と異なれば失敗にする
-description: 記録した要求のフィンガープリントと検証済みコードのフィンガープリントを、現在の内容のフィンガープリントと機械で照合し、どちらかが異なれば、関係するコードと要求の見直しが記録されるまで検査を失敗にする。
+name: Fail when the fingerprint of a requirement or of verified code differs from the record
+description: The recorded fingerprints of the requirements and of the verified code are compared by machine with the fingerprints of the current content. When either of them differs, the check fails until a review of the related code and requirement is recorded.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 要求の文が変わった時に、関係するコードと試験を見直すまで、フィンガープリントで機械的に失敗にする旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction that, when the text of a requirement changes, fingerprints make the check fail by machine until the related code and tests are reviewed
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 要求と紐づくコードの内容が一致している事を求める旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction that requires the content of a requirement and its linked code to agree
   - kind: decision
-    ref: "依頼者の指示 2026-12-25 23:54"
-    note: ソースと SSOT の間に矛盾が無い事を確認する旨の指示。内容の一致をこの要求で扱う
+    ref: "the owner's instruction, 2026-12-25 23:54 JST"
+    note: An instruction to verify that there is no contradiction between the source and the SSOT. This requirement covers the agreement of the content
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-016-01
-    description: 要求の文を変えて検査を実行すると、検査は失敗し、その要求と、紐づくコードのブロックを報告する。
+    description: When the text of a requirement is changed and the check runs, the check fails and reports that requirement and the linked fragments of code.
     verificationMethod: test
   - id: FR-016-02
-    description: 検証済みのコードのブロックを変えて検査を実行すると、検査は失敗し、そのブロックと紐づく要求を報告する。
+    description: When a verified fragment of code is changed and the check runs, the check fails and reports that fragment and the linked requirements.
     verificationMethod: test
   - id: FR-016-03
-    description: 見直しの結果として新しいフィンガープリントの記録を更新すると、同じ箇所による失敗は出なくなる。
+    description: When the record is updated with the new fingerprint as the result of the review, the same place no longer causes a failure.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-017
 level: L1
-name: 試験のコードも要求に紐づけ、フィンガープリントを記録する
-description: 試験のコードもソースコードとして扱い、ブロックごとに要求に紐づけ、フィンガープリントを記録し、紐づかない試験のブロックとフィンガープリントの不一致を失敗にする。
+name: Link test code to requirements too, and record its fingerprints
+description: Test code is also handled as source code. It is linked to requirements fragment by fragment, its fingerprints are recorded, and the check fails for a test fragment without a link and for a fingerprint mismatch.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: ソースコードの全部を対象とする旨の指示。試験のコードもソースコードに含むと読む
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to cover all of the source code. This is read to mean that the source code includes test code
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 関係するコードと試験を見直すまで失敗にする旨の報告への返答
-notes: CR-001（フィンガープリントの対象を製品のコードに限る制約）を落とし、試験のコードも対象とした。
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: A reply to the report that the check fails until the related code and tests are reviewed
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Drops CR-001 (the constraint that limits fingerprints to the code of the product) and covers test code too.
 acceptanceCriteria:
   - id: FR-017-01
-    description: どの要求にも紐づかない試験のブロックを足して検査を実行すると、検査は失敗する。
+    description: When a test fragment that is linked to no requirement is added and the check runs, the check fails.
     verificationMethod: test
   - id: FR-017-02
-    description: 検証済みの試験のブロックを変えて検査を実行すると、検査は失敗する。
+    description: When a verified test fragment is changed and the check runs, the check fails.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-018
 level: L1
-name: 要求・コード・試験の関係を道具で双方向に辿れる
-description: 要求から紐づくコードと試験を、コードや試験から紐づく要求を、道具の問い合わせで辿れる。HTML の追跡表の出力は必須としない。
+name: The relations between requirements, code and tests can be traced in both directions with the tool
+description: With a query of the tool, the linked code and tests can be traced from a requirement, and the linked requirements can be traced from code or a test. Output of a trace table in HTML is not mandatory.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 追跡は HTML の表でなく、道具で辿れればよい旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction that tracing with the tool is enough, and that an HTML table is not needed for it
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:12"
-    note: DO-178C・LOBSTER と同じ水準の検証を求める旨の指示（双方向の追跡）
+    ref: "the owner's instruction, 2026-12-26 00:12 JST"
+    note: An instruction that asks for verification at the same level as DO-178C and LOBSTER (tracing in both directions)
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-018-01
-    description: 要求の ID を指定して問い合わせると、紐づくコードのブロックと試験の一覧が出る。
+    description: When a query names the ID of a requirement, the list of the linked fragments of code and tests is shown.
     verificationMethod: test
   - id: FR-018-02
-    description: コードの file と位置を指定して問い合わせると、そのブロックが紐づく要求の ID の一覧が出る。
+    description: When a query names a file and a position in the code, the list of the IDs of the requirements that the fragment at that position is linked to is shown.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-019
 level: L1
-name: 作った者と確認した者が別である事を署名で検査する
-description: 成果物の作成者と確認者（監査エージェントを含む）の署名を記録し、両者が同一である場合、または確認者の署名が無い場合に検査を失敗にする。
+name: Check by signatures that the author and the verifier are different
+description: The signatures of the author and of the verifier (including an audit agent) of an artifact are recorded, and the check fails when the author and the verifier are the same, or when the signature of the verifier is missing.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 作成者と確認者が別である事を、監査エージェントの署名などで確かめる旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to confirm, for example by the signature of an audit agent, that the author and the verifier are different
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-019-01
-    description: 作成者と確認者に同じ署名者を記録して検査を実行すると、検査は失敗し、その記録を報告する。
+    description: When the same signer is recorded as the author and the verifier and the check runs, the check fails and reports that record.
     verificationMethod: test
   - id: FR-019-02
-    description: 確認者の署名が無い検証済みの記録が在る場合、検査は失敗する。
+    description: When there is a record of verification without the signature of a verifier, the check fails.
     verificationMethod: test
 satisfiesTargets:
   - UC-014
 ---
 id: FR-020
 level: L1
-name: 検証済みのフィンガープリントの記録に署名し、リポに commit する
-description: 検証済みのフィンガープリント（要求とコードのパケットのフィンガープリント）の記録に署名を付け、リポに commit して保存できる。
+name: Sign the record of the verified fingerprints and commit it to the repository
+description: The record of the verified fingerprints (the fingerprints of the packets of the requirements and of the code) can be signed, and committed to the repository to keep it.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 検証済みのフィンガープリントを含めて署名し、commit する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to sign, with the verified fingerprints included, and to commit
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-020-01
-    description: フィンガープリントの記録を作ると、署名付きの記録がリポの中の file として作られ、commit できる。
+    description: When a record of the fingerprints is made, a signed record is created as a file in the repository and can be committed.
     verificationMethod: test
 satisfiesTargets:
   - UC-014
 ---
 id: FR-021
 level: L1
-name: 監査エージェントの監査結果を署名付きで commit または PR に記録する
-description: 監査エージェントの監査結果を、監査エージェントの署名付きで、commit または PR のどちらかに記録できる。
+name: Record the audit result of an audit agent, with its signature, in a commit or a PR
+description: The audit result of an audit agent can be recorded, with the signature of the audit agent, in either a commit or a PR.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 監査エージェントが監査結果に署名し、commit か PR に記録する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction that an audit agent signs its audit result and records it in a commit or a PR
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-021-01
-    description: 監査結果が、監査エージェントの署名付きで、commit または PR に記録されている。
+    description: The audit result is recorded in a commit or a PR with the signature of the audit agent.
     verificationMethod: test
 satisfiesTargets:
   - UC-014
 ---
 id: FR-022
 level: L1
-name: 記録した署名を機械で検証する
-description: フィンガープリントの記録と監査結果に付いた署名を機械で検証し、署名が無い、署名が記録の内容と合わない、署名者が分からない場合に検査を失敗にする。
+name: Verify the recorded signatures by machine
+description: The signatures on the records of the fingerprints and on the audit results are verified by machine, and the check fails when a signature is missing, when a signature does not match the content of the record, or when the signer is unknown.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 監査エージェントの署名で作成者と確認者の別を確かめ、機械で検査する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to confirm, by the signature of an audit agent, that the author and the verifier are different, and to check it by machine
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:25"
-    note: 署名して commit し、署名を記録する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:25 JST"
+    note: An instruction to sign and commit, and to record the signature
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-022-01
-    description: 署名の後に記録の内容を書き換えて検査を実行すると、検査は失敗する。
+    description: When the content of a record is changed after it was signed and the check runs, the check fails.
     verificationMethod: test
   - id: FR-022-02
-    description: 署名の無いフィンガープリントの記録が在る場合、検査は失敗する。
+    description: When there is a record of fingerprints without a signature, the check fails.
     verificationMethod: test
 satisfiesTargets:
   - UC-014
 ---
 id: FR-023
 level: L1
-name: 作る・確かめる・監査するなどの役割を、エージェントで分けて組めるようにし、分けた形が守られたかを検査する
-description: 作成・確認・監査などの役割と、各役割を担うエージェントを定義でき、各役割をエージェントに割り当てて動かすための仕組みを提供する。検証済みの記録ごとに、定義した役割の署名がそろっている事を検査し、欠けた役割が在れば失敗にする。
+name: Make it possible to assign separate agents to roles such as making, verifying and auditing, and check that the separation was kept
+description: Roles such as making, verifying and auditing, and the agents that take each role, can be defined, and a mechanism is provided to assign each role to an agent and run it. For each record of verification, the check verifies that the signatures of all the defined roles are present, and fails when a role is missing.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00 時 20 分台"
-    note: 認証は不要とし、エージェントで組める体制はエージェントで組む仕組みにする旨の指示。体制の定義と、体制が守られた事の検査の根拠
+    ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
+    note: An instruction that certification is not needed, and that, with this mechanism, the organization is formed of agents wherever agents can form it. The basis for defining the organization and for checking that it was kept
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00 時 20 分台"
-    note: 同じ指示。体制を組む手段を提供する事の根拠
-notes: FR-023（役割の定義と遵守の検査）と FR-024（体制を組む仕組みの提供）をまとめた。
+    ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
+    note: The same instruction. The basis for providing the means to form the organization
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-023 (definition of the roles and the check that they are kept) and FR-024 (providing the mechanism to form the organization).
 acceptanceCriteria:
   - id: FR-023-01
-    description: 作成と監査の 2 役割を定義し、監査の役割の署名が無い記録が在る状態で検査を実行すると、検査は失敗し、欠けた役割を報告する。
+    description: When two roles, making and auditing, are defined and the check runs while there is a record without the signature of the auditing role, the check fails and reports the missing role.
     verificationMethod: test
   - id: FR-023-02
-    description: 提供された仕組みに従い、作成のエージェントと監査のエージェントを別に動かすと、監査のエージェントの署名付きの監査結果が記録される。
+    description: When an agent for making and an agent for auditing are run separately with the provided mechanism, an audit result with the signature of the auditing agent is recorded.
     verificationMethod: demo
 satisfiesTargets:
   - UC-014
 ---
 id: FR-026
 level: L1
-name: speckeeper 自身が何を検証するかの要求・仕様を、自身の SSOT に書く
-description: speckeeper が何を検証するかの要求・仕様を、speckeeper 自身の SSOT として保持し、speckeeper 自身の検査の対象にする。
+name: Write the requirements and specifications of what speckeeper itself verifies in its own SSOT
+description: The requirements and specifications of what speckeeper verifies are kept as the SSOT of speckeeper itself, and are covered by the check of speckeeper on itself.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:32"
-    note: 何を検証するかの要求・仕様を、speckeeper 自身の SSOT にも書く旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:32 JST"
+    note: An instruction to write the requirements and specifications of what is verified in the SSOT of speckeeper itself too
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: FR-026-01
-    description: speckeeper のリポで speckeeper の検査を実行すると、speckeeper の要求・仕様が読み込まれ、検査が成功する。
+    description: When the check of speckeeper runs in the repository of speckeeper, the requirements and specifications of speckeeper are read, and the check passes.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: FR-027
 level: L1
-name: speckeeper の README の全文を SSOT から embedoc で参照する
-description: speckeeper の README の全文を、SSOT の項目から embedoc で参照して生成し、手書きの記述を README に置かない。
+name: Reference the full text of the README of speckeeper from the SSOT through embedoc
+description: The full text of the README of speckeeper is generated by references to the items of the SSOT through embedoc, and the README contains no hand-written text.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:32"
-    note: speckeeper の README も SSOT から embedoc で全部を参照する旨の指示。README の全部の記述を対象と読む
-notes: FR-028（README の要求・仕様の部分だけを参照で書く案）を落とし、全文を対象とした。
+    ref: "the owner's instruction, 2026-12-26 00:32 JST"
+    note: An instruction that all of the README of speckeeper references the SSOT through embedoc too. This is read to cover all of the text of the README
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Drops FR-028 (the proposal to write only the requirements and specifications of the README as references) and covers the full text.
 acceptanceCriteria:
   - id: FR-027-01
-    description: README の全部の段落が embedoc の参照で生成されており、embedoc の照合で差分が無い事を確認する。
+    description: Confirm that every paragraph of the README is generated by an embedoc reference, and that the comparison by embedoc shows no difference.
     verificationMethod: inspection
 satisfiesTargets:
   - UC-015
 ---
 id: FR-029
 level: L1
-name: 依頼者が指示した要求と、導出した設計を、種別と置き場の両方で分ける
-description: 依頼者が指示した要求と、要求や実装から導出した設計を、SSOT の中で別の種別として持ち、かつ別の置き場（別の file または別の領域）に分けて保持する。要求の種別の項目には依頼者の指示を根拠に持つ事を必須にする。根拠に依頼者の指示を持たない項目を要求の種別に置いた場合と、片方の置き場にもう片方の種別の項目が在る場合に、検査を失敗にする。
+name: Separate the requirements that the owner instructed from the derived design, both by kind and by location
+description: The requirements that the owner instructed, and the design derived from requirements or from the implementation, are held in the SSOT as different kinds and are also kept in different locations (different files or different areas). An item of the requirement kind must have an instruction of the owner as its basis. The check fails when an item without an instruction of the owner in its basis is placed in the requirement kind, or when one location holds an item of the kind that belongs in the other.
 type: functional
 priority: must
-confirmation: unconfirmed
+confirmation: confirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:42"
-    note: 指示された要求と、要求や実装から導出した設計を明確に分ける旨の指示。種別と根拠で分ける事の根拠
+    ref: "the owner's instruction, 2026-12-26 00:42 JST"
+    note: An instruction to separate clearly the instructed requirements and the design derived from requirements or from the implementation. The basis for separating them by kind and by basis
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:42"
-    note: 同じ指示。置き場で分ける事の根拠
-notes: FR-029（種別での区別）と FR-030（置き場での分離）をまとめた。
+    ref: "the owner's instruction, 2026-12-26 00:42 JST"
+    note: The same instruction. The basis for separating them by location
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Combines FR-029 (separation by kind) and an earlier proposal (separation by location).
 acceptanceCriteria:
   - id: FR-029-01
-    description: 根拠に依頼者の指示が無い項目を要求の種別で書くと、検査は失敗し、その項目の ID を報告する。
+    description: When an item without an instruction of the owner in its basis is written as the requirement kind, the check fails and reports the ID of that item.
     verificationMethod: test
   - id: FR-029-02
-    description: 設計の種別の項目は、要求の種別の項目と区別して一覧できる。
+    description: Items of the design kind can be listed separately from items of the requirement kind.
     verificationMethod: test
   - id: FR-029-03
-    description: 要求の置き場に設計の種別の項目を書くと、検査は失敗する。
+    description: When an item of the design kind is written in the location of the requirements, the check fails.
     verificationMethod: test
 satisfiesTargets:
   - UC-010
+---
+id: FR-030
+level: L1
+name: Find inconsistencies in the design with one command (lint)
+description: One command (lint) finds duplicate IDs, references to targets that do not exist, cycles, and undecided items that remain in the design.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:168
+    note: Stated in README.md:168, 355 to 362 and 364 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-030-01
+    description: lint reports each of these cases - an ID is duplicated, the ID of a reference target does not exist, one-way relations form a cycle, and an undecided item remains after the phase in which it must be decided.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-031
+level: L1
+name: Verify with check that the design and the external sources agree
+description: check verifies that the design does not differ from the definitions of the API and the DB and from the annotations of the code, and that tests cover the requirements.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:169
+    note: Stated in README.md:169, 170, 366, 368, 372 to 374, 378, 412, 421 to 423, 476, 498, 536 and 557 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-031-01
+    description: An ID of the design that is in a definition of the API, in a definition of the DB or in an annotation of the code is treated as found.
+    verificationMethod: test
+  - id: FR-031-02
+    description: For a design that is set to be compared, a difference in the method of the API, in the columns of a table and in a type is reported.
+    verificationMethod: test
+  - id: FR-031-03
+    description: When the ratio of the requirements that tests cover is below the threshold that was set, the exit code is 1.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-006
+  - UC-012
+---
+id: FR-032
+level: L1
+name: Analyze the impact of a change from the relations between the elements (impact)
+description: The relations between the elements are written with their types, and the impact of a change of one element is analyzed (impact).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:172
+    note: Stated in README.md:172, 588, 601 and 603 to 612 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-032-01
+    description: When impact runs with the ID of an element that has relations, the elements at the other end of the relations are shown with their kinds.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-033
+level: L1
+name: Generate documents from the design (build), and detect manual edits of them (drift)
+description: Documents and data are generated from the design (build), and manual edits of the generated documents are found (drift).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:167
+    note: Stated in README.md:167 and 171 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-033-01
+    description: When build runs, the files of the documents and of the data are generated from the design.
+    verificationMethod: test
+  - id: FR-033-02
+    description: When a generated document is changed by hand and drift runs, the change is detected.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+  - UC-011
+---
+id: FR-034
+level: L1
+name: Create a skeleton of the design from a Mermaid diagram (scaffold)
+description: A skeleton of the design is created from a Mermaid diagram (scaffold).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:37
+    note: Stated in README.md:37, 56, 89 to 93, 101 to 104 and 174 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-034-01
+    description: When scaffold runs on a diagram that has elements with the mark of what is managed, the skeleton files of the design are created.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-035
+level: L1
+name: Start a project, add an element and convert to YAML with commands (init, new, convert)
+description: Commands create the skeleton of a new project (init), create an element with an ID (new), and convert TypeScript to YAML (convert).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:166
+    note: Stated in README.md:156, 166, 173 and 175 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-035-01
+    description: When init runs, the skeleton of a new project is created.
+    verificationMethod: test
+  - id: FR-035-02
+    description: When new runs, an element whose ID was decided automatically is created.
+    verificationMethod: test
+  - id: FR-035-03
+    description: When convert runs on the content of a design that is written in TypeScript, a YAML file is created.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-036
+level: L1
+name: Let an LLM judge the design from defined viewpoints, and decide pass or fail from the records (review)
+description: An LLM judges the items of the design one by one from defined viewpoints, and the judgments are recorded (review). Whether they pass is decided from the records without calling the LLM.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:187
+    note: Stated in README.md:187, 260, 264, 295, 299, 303, 312 to 314, 318, 320, 324, 326, 330 to 333 and 335 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-036-01
+    description: When review runs, a record of the judgment of each target remains.
+    verificationMethod: test
+  - id: FR-036-02
+    description: lint reports a target whose record is missing or stale, and a target that has an unresolved finding, without calling the LLM.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-037
+level: L1
+name: Have commands that let an LLM help with requirements
+description: There are commands that let an LLM give findings on the quality of the requirements, candidates for relations, explanations of an impact, and proposals of acceptance criteria.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:183
+    note: Stated in README.md:183 to 186, 189, 196 and 242 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-037-01
+    description: Each of the four - findings on the quality of the requirements, candidates for relations, explanations of an impact, and proposals of acceptance criteria - can be output with its own command.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-038
+level: L1
+name: Validate, generate and analyze the impact of SSOT Contracts from speckeeper too
+description: The validation and the generation of SSOT Contracts, and the analysis of the impact of their changes, can be done from speckeeper too.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:41
+    note: Stated in README.md:41, 200, 204 to 207, 209 and 217 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-038-01
+    description: The commands for validation, generation, resolution and impact analysis give the same exit codes and the same JSON as the ssot-contracts commands of the same names.
+    verificationMethod: test
+  - id: FR-038-02
+    description: The same four can be called as a library from the user's own program.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-039
+level: L1
+name: Let users define their own kinds of requirements and design
+description: Users can define and add kinds of requirements and design, and write the content in TypeScript, YAML or JSON.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:38
+    note: Stated in README.md:33, 38, 110, 362, 620, 642 and 659 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-039-01
+    description: A user can add and use a kind of their own, with the fields that it has and its rules of the check.
+    verificationMethod: test
+  - id: FR-039-02
+    description: The content is read, whether it is written in TypeScript, YAML or JSON.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: FR-040
+level: L1
+name: Search for the config in the folders above
+description: When a command runs in a folder below, the config is searched for in the folders above, and the result is the same.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:177
+    note: Stated in README.md:177 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-040-01
+    description: When a command runs in a folder below the config file, the result is the same as when it runs in the folder of the config file.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-041
+level: L1
+name: Output the relations of the design in JSON for external analysis tools (insights)
+description: The relations of the design are output in JSON that external analysis tools read (insights).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/cli-reference.md:365
+    note: Stated in docs/cli-reference.md:365, 367, 382, 383 and 388 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-041-01
+    description: When insights runs, JSON with the relations of the design is written to standard output, and the exit code is 0.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-042
+level: L1
+name: Write references to external sources in the design
+description: References to the definitions of APIs, tables, infrastructure and batches that are managed in external files can be written in the design.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:392
+    note: Stated in docs/framework_requirements_spec.md:55 and 392, and docs/design/functional-requirements.md:232 to 234 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-042-01
+    description: A form of reference is provided for each of an API, a table, infrastructure and a batch.
+    verificationMethod: test
+  - id: FR-042-02
+    description: A reference can hold the location of the file that it refers to, and the name in that file.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-006
+---
+id: FR-043
+level: L1
+name: Call the output that a model defines from the user's own program
+description: The output of text and tables that a model defines can be called from the user's own program.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:409
+    note: Stated in docs/framework_requirements_spec.md:409, 411 to 415, 420 and 428 to 430 of the published version 0.21.1. README.md does not state it
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner decided to make this promise of the published version a requirement
+acceptanceCriteria:
+  - id: FR-043-01
+    description: When a model defines an output, and an external program calls it with a format, the text in that format is returned.
+    verificationMethod: test
+  - id: FR-043-02
+    description: When it is called twice with the same input, the same text is returned.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-015

@@ -81,7 +81,7 @@
 | TEST-114 | The bundle of the CLI in a folder without the optional packages | vitest | 2 |
 | TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 3 |
 | TEST-116 | The records of the violations and the generated files of the design of speckeeper | vitest | 1 |
-| TEST-117 | The examples of the README | vitest | 1 |
+| TEST-117 | The examples of the README | vitest | 2 |
 | TEST-118 | The embed test_example | vitest | 1 |
 | TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 4 |
 | TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 6 |
@@ -193,6 +193,7 @@
 | COMMON-105-08 | `COMMON-105-08.*typecheck` | Generated project typecheck test |
 | COMMON-105-09 | `COMMON-105-09.*--force` | Force overwrite test |
 | COMMON-105-10 | `COMMON-105-10.*skips package.json` | Skip existing package.json test |
+| FR-035-01 | `creates design/_models/ directory` | - |
 
 ---
 
@@ -227,6 +228,7 @@
 | LINT-403-01 | `lint --format github writes one workflow command a finding` | - |
 | TRANSPARENCY-007-02 | `TRANSPARENCY-007-02 lint names the file and the line of a spec that a YAML file holds` | - |
 | TRANSPARENCY-007-03 | `TRANSPARENCY-007-03 lint names the field of a spec written in TypeScript, which has no file` | - |
+| FR-030-01 | `LINT-400-01 verifies (ID uniqueness|reference integrity|orphan elements and the phase gate|circular references)` | - |
 
 ---
 
@@ -313,6 +315,7 @@
 | IMPACT-700-04 | `IMPACT-700-04.*impacted specs, components, and documents` | Output lists the impacted specs with their model type and depth |
 | IMPACT-701-03 | `IMPACT-701-03 follows relations in both directions by default` | - |
 | FR-018-01 | `FR-018-01 lists the code and the tests of a requirement` | - |
+| FR-032-01 | `IMPACT-700-04 displays impacted specs, components, and documents with their model type` | - |
 
 ---
 
@@ -362,6 +365,7 @@
 |------------------------|---------|-------------|
 | COMMON-104-06 | `COMMON-104-01.*model types the config registers` | Element types are the models the config registers |
 | COMMON-112-01 | `the ID follows the model prefix and the existing elements` | - |
+| FR-035-02 | `the ID follows the model prefix and the existing elements` | - |
 
 ---
 
@@ -453,6 +457,9 @@
 | CHECK-1016-02 | `scans DDL source and returns matches` | SQL checker runs file, parse, verify |
 | CHECK-607-01 | `transitively covers target when all sources are covered` | - |
 | CHECK-608-01 | `matches DDL table via lookup key instead of spec ID` | - |
+| FR-031-01 | `scans (OpenAPI|DDL) source and returns matches` | - |
+| FR-031-02 | `CHECK-1004, CHECK-1005, CHECK-1006: runDeepValidation \(OpenAPI\)` | - |
+| FR-031-02 | `CHECK-1011, CHECK-1012, CHECK-1013: runDeepValidation \(DDL\)` | - |
 
 ---
 
@@ -552,6 +559,7 @@
 | TRANSPARENCY-007-01 | `throws on schema validation failure with helpful message` | Error message carries the spec ID |
 | TRANSPARENCY-007-02 | `TRANSPARENCY-007-02.*file path and the line number` | Parse error message carries the file path and the line number |
 | TRANSPARENCY-007-03 | `throws on schema validation failure with helpful message` | Error message carries the offending field name |
+| FR-039-02 | `EXTENSIBILITY-005: loadYamlDir` | - |
 
 ---
 
@@ -580,6 +588,8 @@
 | CONFIG-2-01 | `a command run in a folder below the config file` | - |
 | CONFIG-3-01 | `fails without a success line when the config has a syntax error` | - |
 | LINT-403-01 | `writes the whole -f json report into a pipe when lint fails` | - |
+| FR-039-02 | `a command run in a folder below the config file` | - |
+| FR-040-01 | `a command run in a folder below the config file` | - |
 
 ---
 
@@ -740,6 +750,8 @@
 | BUILD-301-03 | `BUILD-301-03 renders the same format differently per model class` | Rendering result depends on the model class |
 | BUILD-301-04 | `BUILD-301-04 selects the renderer matching the requested format` | The format parameter selects the renderer |
 | EXTENSIBILITY-004-02 | `EXTENSIBILITY-004-02 lets each model class define its own output functions` | Each model defines its own renderers |
+| FR-043-01 | `BUILD-301-04 selects the renderer matching the requested format` | - |
+| FR-043-02 | `FR-043-02 returns the same text when it is called twice with the same input` | - |
 
 ---
 
@@ -788,6 +800,7 @@
 | CONVERSION-1104-02 | `CONVERSION-1104-02 writes next to the source file with the extension replaced` | Output defaults to the source filename with .yaml |
 | CONVERSION-1104-03 | `CONVERSION-1104-03 writes to the path given by output and not to the default path` | output selects a custom output path |
 | CONVERSION-1104-04 | `CONVERSION-1104-04 prints the YAML and leaves no output file behind` | dry-run previews without writing |
+| FR-035-03 | `CONVERSION-1104-01 writes YAML carrying the model id and every spec of the module` | - |
 
 ---
 
@@ -834,6 +847,7 @@
 | BUILD-302-01 | `BUILD-302-01.*maps entity attributes.*JSON Schema properties` | Entity attributes become JSON Schema properties under specs/schemas/entities/ |
 | BUILD-302-02 | `BUILD-302-02.*reference resolution graph` | Reference resolution graph is written to specs/index.json |
 | EXPORT-800-01 | `EXPORT-800-01.*aggregated JSON` | Aggregated JSON for machine processing is written on every build |
+| FR-033-01 | `BUILD-302-01 keeps markdown exporters in docsDir` | - |
 
 ---
 
@@ -853,6 +867,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | COMMON-104-03 | `COMMON-104-03 runs the declared rules and reports the violated ones only` | Rules declared in the model definition run against the specs |
+| FR-039-01 | `COMMON-104-03 runs the declared rules and reports the violated ones only` | - |
 
 ---
 
@@ -873,6 +888,7 @@
 |------------------------|---------|-------------|
 | CHECK-602-02 | `CHECK-602-02 scans only the OpenAPI source when the type is openapi` | The type argument narrows the scanned sources to that type |
 | CHECK-607-02 | `check --coverage fails when it measures nothing or too little` | - |
+| FR-031-03 | `fails when transitive coverage is below the default 80% threshold` | - |
 
 ---
 
@@ -1000,6 +1016,8 @@
 | MODEL-200-01 | `MODEL-200-01 provides a .* interface that targets its external SSOT` | APIRef, TableRef, IaCRef and BatchRef interfaces are provided |
 | MODEL-200-02 | `MODEL-200-02 carries the file path and the identifier of the referenced target` | A reference carries the path and identifier of its target |
 | MODEL-200-03 | `MODEL-200-03 associates a reference with a component and an entity` | A reference associates with related components and entities |
+| FR-042-01 | `MODEL-200-01 provides a .* interface that targets its external SSOT` | - |
+| FR-042-02 | `MODEL-200-02 carries the file path and the identifier of the referenced target` | - |
 
 ---
 
@@ -1125,6 +1143,10 @@
 | PORTABILITY-003-01 | `PORTABILITY-003 covers each declared operating system` | The matrix covers the declared operating system |
 | PORTABILITY-003-02 | `PORTABILITY-003 covers each declared operating system` | The matrix covers the declared operating system |
 | SCOPE-005-01 | `SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user` | No output and no page for the user names the standard or the tool that the level of the verification is compared with |
+| NFR-003-02 | `PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines` | - |
+| NFR-003-03 | `COMPATIBILITY-008: TypeScript compatibility` | - |
+| NFR-004-01 | `TESTABILITY-015-01 CI runs both configured suites` | - |
+| NFR-004-01 | `TESTABILITY-018: the sources are checked by the rules of eslint` | - |
 
 ---
 
@@ -1149,6 +1171,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | IMPACT-704-01 | `outputs ExternalInsight JSON to stdout` | - |
+| FR-041-01 | `outputs ExternalInsight JSON to stdout` | - |
 
 ---
 
@@ -1168,6 +1191,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | DRIFT-500-01 | `DRIFT-500-01 detects a hand-edited entity JSON Schema under specs/` | A hand-edited machine-readable artifact is detected as drift |
+| FR-033-02 | `DRIFT-500-01 detects a hand-edited markdown document under docs/` | - |
 
 ---
 
@@ -1204,6 +1228,10 @@
 | LLM-1103-03 | `LLM-1103-03 propose-acceptance-criteria --show-prompt prints the prompt and calls no LLM` | show-prompt returns the prompt and reaches no runtime |
 | LLM-1105-01 | `the LLM commands end a configuration error with the exit 2 the contract declares` | - |
 | LLM-1106-01 | `a task whose input is all in its prompt gets no tool` | - |
+| FR-037-01 | `LLM-1101-02 requires source, target, relation type and confidence on every proposed link` | - |
+| FR-037-01 | `LLM-1103-01 narrows the prompt to the specs named on the command line` | - |
+| FR-037-01 | `LLM-1211-01 audit-requirements executes its task` | - |
+| FR-037-01 | `LLM-1102-02 reports an explanation that has no findings` | - |
 
 ---
 
@@ -1225,6 +1253,8 @@
 | PERFORMANCE-001-01 | `PERFORMANCE-001-01 runs lint, build and drift within the budget at the declared requirement scale` | lint, build and drift stay within the declared budget |
 | PERFORMANCE-001-02 | `PERFORMANCE-001-02 runs check within the budget at the declared file scale` | check stays within the declared budget at the file scale |
 | PERFORMANCE-001-03 | `PERFORMANCE-001-03 builds within the budget from an empty output directory` | A cold build stays within the declared budget |
+| NFR-006-01 | `PERFORMANCE-001: command performance at the declared scale` | - |
+| NFR-006-02 | `PERFORMANCE-001: command performance at the declared scale` | - |
 
 ---
 
@@ -1322,6 +1352,8 @@
 | REVIEW-1210-01 | `REVIEW-1210-01 records a result for the current packet and rejects one whose packet hash is no longer current` | records a result for the current packet and rejects one whose packet hash is no longer current |
 | REVIEW-1212-01 | `REVIEW-1212-01 replaces the hashes, keeps the findings, and records the change without a personal identity` | replaces the hashes, keeps the findings, and records the change without a personal identity |
 | REVIEW-1212-02 | `REVIEW-1212-02 needs --reason and leaves targets without a record alone` | needs --reason and leaves targets without a record alone |
+| FR-036-01 | `REVIEW-1208 judgment record store` | - |
+| FR-036-02 | `RELIABILITY-016, REVIEW-1209 review gate in lint` | - |
 
 ---
 
@@ -1363,6 +1395,11 @@
 |------------------------|---------|-------------|
 | SSOT-1300-01 | `SSOT-1300-01 speckeeper ssot (resolve|validate|generate|impact) gives what ssot-contracts` | Each ssot command gives the stdout, stderr, exit code and written files of the ssot-contracts command |
 | SSOT-1300-02 | `SSOT-1300-02 each export is the one of ssot-contracts` | speckeeper/ssot exports the functions, sources and ResolveError of the engine |
+| FR-038-01 | `speckeeper ssot resolve gives what ssot-contracts resolve gives` | - |
+| FR-038-01 | `speckeeper ssot validate gives what ssot-contracts validate gives` | - |
+| FR-038-01 | `speckeeper ssot generate gives what ssot-contracts generate gives` | - |
+| FR-038-01 | `speckeeper ssot impact gives what ssot-contracts impact gives` | - |
+| FR-038-02 | `speckeeper/ssot is the library of the engine` | - |
 
 ---
 
@@ -2056,6 +2093,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | CHECK-606-01 | `detects annotations in different comment styles` | - |
+| FR-031-01 | `runGlobalScan with annotation source` | - |
 
 ---
 
@@ -2176,6 +2214,7 @@
 ### Verified Requirements
 
 - DOCS-7
+- DOCS-15
 
 ### Test Case Patterns
 
@@ -2183,6 +2222,7 @@
 |------------------------|---------|-------------|
 | FR-005-01 | `passes the check of the fragments, the documents, the values and the coverage` | - |
 | DOCS-7-01 | `the examples of the SSOT of the README` | - |
+| DOCS-15-01 | `the texts of the repository` | - |
 
 ---
 
@@ -2255,6 +2295,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | SSOT-1302-02 | `the machine-readable design in the packed package` | - |
+| NFR-003-01 | `runs its bin, and loads every entry of exports` | - |
 
 ---
 
@@ -2269,6 +2310,12 @@
 ### Verified Requirements
 
 - DEPLOYABILITY-013
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| NFR-005-02 | `the update of the lockfiles for npm audit` | - |
 
 ---
 
@@ -2391,5 +2438,11 @@
 ### Verified Requirements
 
 - DOCS-7
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FR-034-01 | `gives the files, the levels and the checker bindings that the document tells` | - |
 
 ---

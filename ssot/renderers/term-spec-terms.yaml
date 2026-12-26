@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: term-spec-terms
-description: 略語でない用語の一覧（embedoc の model_data term spec-terms と同じ出力）。
+description: The list of the terms that are not acronyms (the same output as embedoc's model_data term spec-terms).
 renderer:
   engine: handlebars
   template:

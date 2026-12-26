@@ -153,7 +153,7 @@ describe('LLM-1100: audit-requirements prompt construction', () => {
   });
 });
 
-// @verifies LLM-1101-01, LLM-1101-02
+// @verifies LLM-1101-01, LLM-1101-02, FR-037-01
 describe('LLM-1101: propose-trace-links', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -201,7 +201,7 @@ describe('LLM-1101: propose-trace-links', () => {
   });
 });
 
-// @verifies LLM-1103-01, LLM-1105-01
+// @verifies LLM-1103-01, LLM-1105-01, FR-037-01
 describe('LLM-1103: propose-acceptance-criteria', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -241,7 +241,7 @@ describe('LLM-1103: propose-acceptance-criteria', () => {
   }, 60_000);
 });
 
-// @verifies LLM-1211-01
+// @verifies LLM-1211-01, FR-037-01
 describe('LLM-1211: the LLM commands run on @aaac/runtime', () => {
   beforeEach(() => {
     executeTask.mockReset();
@@ -291,7 +291,7 @@ describe('LLM-1211: the LLM commands run on @aaac/runtime', () => {
   }, 150_000);
 });
 
-// @verifies LLM-1102-02
+// @verifies LLM-1102-02, FR-037-01
 describe('LLM-1102: explain-impact report', () => {
   it('LLM-1102-02 reports an explanation that has no findings, and shows the explanation', async () => {
     const { computeExitCode, formatResult } = await import('../../src/agents/formatter.js');

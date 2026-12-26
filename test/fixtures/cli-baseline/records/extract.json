@@ -96,7 +96,7 @@
         "      },",
         "      \"commands\": {",
         "        \"lint\": {",
-        "          \"summary\": \"Check design integrity (ID duplicates, references, layer violations, etc.).\",",
+        "          \"summary\": \"Check design integrity (ID duplicates, references, levels of relations, etc.).\",",
         "          \"description\": \"Validates design models for structural integrity. Checks include ID uniqueness, ID naming conventions, reference integrity, circular dependency detection, phase gate enforcement, and custom model-specific lint rules. A spec written in TypeScript that violates its model's schema is an error (rule \\\"schema\\\") and is not passed to the model's lint rules; specs loaded from YAML / JSON are validated when loaded. Registered models with no spec at all are noted on stderr without changing the result.\",",
         "          \"usage\": [",
         "            \"speckeeper lint\",",
@@ -722,7 +722,7 @@
     {
       "run": "extract --all",
       "exit": 0,
-      "stdout": "sha256:3edda5dd55ce6f7ff34d13f1afb3af56509f4717eb6e7c8491e9171423e5345c (1989 lines)",
+      "stdout": "sha256:bdef8cc58b12fa1bdbc77d6628b2eda41872529e78fd919f7a98153d3f317874 (1989 lines)",
       "stderr": []
     }
   ],
@@ -730,7 +730,7 @@
     {
       "run": "extract --all --no-include-meta",
       "exit": 0,
-      "stdout": "sha256:79af9e74d4b28567dec7dd501a0ed16d341206d89f17dce5fae4365811cb06a7 (1961 lines)",
+      "stdout": "sha256:21d065bc71b0a61b46ea68bf3ce87bc688dcd5a5894eccfb1e95a04f36dec497 (1961 lines)",
       "stderr": []
     }
   ],
@@ -738,7 +738,7 @@
     {
       "run": "extract --all --format json",
       "exit": 0,
-      "stdout": "sha256:e4e16e3edc64eb04ea226c0544ab4dc2591afea8dcd4f828ce79dd4a3366c3ac (2592 lines)",
+      "stdout": "sha256:6cbddb49196f1b9c1e833be6d6ebb3b042cdfb4d7c3dd488d1240cd20a106f6b (2592 lines)",
       "stderr": []
     }
   ]

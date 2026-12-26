@@ -195,7 +195,7 @@ relationNotes: []
 id: CMD-CHECK
 level: L3
 name: check
-description: Check consistency with external SSOT (OpenAPI/DDL/IaC)
+description: Check consistency with external SSOT (OpenAPI, DDL, annotations and custom scanners)
 componentId: COMP-CLI
 globalParameters: []
 parameters:

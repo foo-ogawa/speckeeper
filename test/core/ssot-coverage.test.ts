@@ -324,7 +324,7 @@ describe('check: the coverage by language and the ties of the test results', { t
         return check();
       };
       for (const format of ['go', 'junit'] as const) {
-        for (const test of ['TestX/FR-001_場面', 'TestX/FR-001-01', 'TestX/FR-001']) {
+        for (const test of ['TestX/FR-001_scene', 'TestX/FR-001-01', 'TestX/FR-001']) {
           for (const passed of [true, false]) {
             const text = await read(format, test, passed);
             expect([format, test, passed, text.includes(UNNAMED), text.includes(FAILED)]).toEqual([format, test, passed, true, false]);
@@ -411,7 +411,7 @@ describe('check: the coverage by language and the ties of the test results', { t
           "import { describe, it } from 'vitest';",
           '',
           '// @verifies DS-1, FR-001-01',
-          "describe('配列の往復', () => {",
+          "describe('round trip of arrays', () => {",
           "  it('ts', () => {});",
           '});',
           '',
@@ -434,7 +434,7 @@ describe('check: the coverage by language and the ties of the test results', { t
       const expectTies = (text: string) => {
         expect(text).toContain('tied to a test 3, tied to none 0');
         expect(text).not.toContain('ties to 2 tests');
-        // 配列の往復 > ts passed, map > ts failed, ts passed
+        // round trip of arrays > ts passed, map > ts failed, ts passed
         expect(text).toContain('Coverage of design items: ts 1/1');
         expect(text).toContain('Coverage of decisions: ts 0/1 (unmet: DS-1-1)');
         expect(text).toContain('The test "map" failed or was skipped: it verifies DS-1-1 (');
@@ -447,7 +447,7 @@ describe('check: the coverage by language and the ties of the test results', { t
         write(
           'build/ts.xml',
           '<?xml version="1.0"?>\n<testsuites name="run"><testsuite name="test/nested.test.ts">' +
-            '<testsuite name="配列の往復"><testcase name="ts"/></testsuite>' +
+            '<testsuite name="round trip of arrays"><testcase name="ts"/></testsuite>' +
             '<testsuite name="map"><testcase name="ts"><failure/></testcase></testsuite>' +
             '<testcase name="ts"/></testsuite></testsuites>',
         );
@@ -456,7 +456,7 @@ describe('check: the coverage by language and the ties of the test results', { t
 
       it('ties a result of Vitest by its ancestorTitles and its title the same way', async () => {
         nested('build/vitest.json');
-        write('build/vitest.json', vitest('test/nested.test.ts', [['配列の往復 > ts', 'passed'], ['map > ts', 'failed'], ['ts', 'passed']]));
+        write('build/vitest.json', vitest('test/nested.test.ts', [['round trip of arrays > ts', 'passed'], ['map > ts', 'failed'], ['ts', 'passed']]));
         expectTies(await check());
       });
     });

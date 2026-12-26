@@ -88,3 +88,12 @@ $ npx speckeeper check
   Verification of design items: by a test with a passed result 2 (DS-1, DS-2), otherwise with a record 1 (DS-3); not yet: with a failed or skipped result 0, with a test and no result 0, without a test 0, without a record 0
 ```
 # #endregion
+
+# #region diagram
+```mermaid
+flowchart LR
+  COMP-WEB["Web app"]
+  COMP-API["Order API"]
+  COMP-WEB -->|dependsOn| COMP-API
+```
+# #endregion

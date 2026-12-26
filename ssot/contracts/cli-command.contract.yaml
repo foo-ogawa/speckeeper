@@ -3,8 +3,8 @@ version: 1.0.0
 typeName: CliCommand
 extends: speckeeper.element@1.0.0
 authority: |
-  speckeeper の CLI のコマンドの仕様（モデル cli-command）。パラメータの default は、JSON Schema が型の union（文字列・数値・真偽値）を表せないため、
-  変換のスクリプトが文字列にして持つ。speckeeper の照合は String(default) どうしの比較であり、結果は変わらない。
+  The specification of a command of the CLI of speckeeper (model cli-command). The conversion script holds the default of a parameter as a string, because
+  JSON Schema cannot express a union of types (string, number and boolean). speckeeper compares String(default) of both sides, so the result does not change.
 schema:
   required: [name, description, globalParameters, parameters, subCommands, relatedRequirements, examples, exitCodes]
   properties:
@@ -99,7 +99,7 @@ relations:
 behaviors:
   cmdHasDescription:
     kind: invariant
-    description: description が 5 文字以上ある（speckeeper の cmd-has-description）。
+    description: description has at least 5 characters (speckeeper's cmd-has-description).
     source: |
       @behavior static cmdHasDescription(self: Self): Verdict {
         return Array.from(self.description).length >= 5
@@ -109,7 +109,7 @@ behaviors:
   examplesMin1:
     kind: invariant
     severity: warning
-    description: examples が 1 件以上ある（speckeeper の examples-min-1）。
+    description: examples has at least one entry (speckeeper's examples-min-1).
     source: |
       @behavior static examplesMin1(self: Self): Verdict {
         return self.examples.length > 0
@@ -119,7 +119,7 @@ behaviors:
   cmdHasExitCodes:
     kind: invariant
     severity: info
-    description: exitCodes がある（speckeeper の cmd-has-exit-codes）。
+    description: exitCodes is present (speckeeper's cmd-has-exit-codes).
     source: |
       @behavior static cmdHasExitCodes(self: Self): Verdict {
         return self.exitCodes.length > 0
@@ -129,9 +129,9 @@ behaviors:
   cmdSpecMatchesImplementation:
     kind: invariant
     description: >-
-      コマンドの仕様が実装と一致する（speckeeper の cmd-spec-impl-mismatch）。実装（src/generated/program.ts）は cli-contract.yaml からの生成物で、
-      CI が生成の結果との一致を確認するため、照合の相手は cli-contract.yaml の宣言である。
-      生成器が足す組み込みは宣言に無いため照合しない（コマンド extract と、--adapter を持つコマンドに宣言なしで足される --show-prompt）。
+      The specification of the command agrees with the implementation (speckeeper's cmd-spec-impl-mismatch). The implementation (src/generated/program.ts)
+      is generated from cli-contract.yaml and the CI confirms that it agrees with the result of the generation, so the command is compared with the declaration in cli-contract.yaml.
+      What the generator adds itself is not in the declaration and is not compared (the command extract, and --show-prompt, which is added without a declaration to a command that has --adapter).
     source: |
       @behavior static cmdSpecMatchesImplementation(self: Self, declared: DeclaredCommand | null): Verdict {
         const specQuoted: string[] = self.parameters.map((p) => Std.jsonText(Wire.of(p.default ?? "")));
@@ -195,7 +195,7 @@ behaviors:
       }
   cmdSpecMatchesContract:
     kind: invariant
-    description: コマンドの仕様が cli-contract.yaml の宣言（必須・選択肢・終了コード）と一致する（speckeeper の cmd-spec-contract-mismatch）。宣言の無いコマンドは照合しない。
+    description: The specification of the command agrees with the declaration in cli-contract.yaml (required, choices and exit codes) (speckeeper's cmd-spec-contract-mismatch). A command without a declaration is not compared.
     source: |
       @behavior static cmdSpecMatchesContract(self: Self, declared: DeclaredCommand | null): Verdict {
         const parameterMessages: string[][] = self.parameters.map((p) => (p.kind === "option" ? declared?.options ?? [] : declared?.arguments ?? [])

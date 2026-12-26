@@ -5,8 +5,8 @@
  * Test design:
  *  - Question: does `speckeeper scaffold` write, from the complete example, the files that the document lists, with the levels and the checker
  *    bindings that it tells? Source: the text of the document below the example (the explanation SCAFFOLD-120). Method: the built CLI scaffolds the
- *    file of the examples into a temporary folder; the list is read from the text itself. Criterion: the same files, the same level of each node,
- *    and in each model exactly the bindings of the text.
+ *    file of the examples into a temporary folder; the list is read from the text itself. Criterion: the same files, the level of each model,
+ *    which is that of its first node, and in each model exactly the bindings of the text.
  *  - Question: do the relations of the complete example satisfy the level constraints that the document tells of the labels (§6.2)? Source: the
  *    table of the labels, and `speckeeper lint`. Method: the scaffolded project, with one spec for each managed node, the relations of its edges
  *    and a model of its level, is linted by the built CLI. Criterion: no issue; with one edge against the constraint
@@ -43,7 +43,7 @@ async function flowchartOf(name: string): Promise<ParsedFlowchart> {
 
 const classesOf = ({ nodes }: ParsedFlowchart) => Object.fromEntries([...nodes.values()].map(({ id, classes }) => [id, classes]));
 
-// @verifies DOCS-7-01, COMMON-106-01, COMMON-106-03, COMMON-111
+// @verifies DOCS-7-01, COMMON-106-01, COMMON-106-03, COMMON-110, COMMON-111, FR-034-01
 describe('the complete example of the specification of scaffold', () => {
   it('gives the files, the levels and the checker bindings that the document tells', async () => {
     const { content: text } = await ssotText.render(context({ id: 'SCAFFOLD-120', root: repoRoot }));
@@ -59,9 +59,14 @@ describe('the complete example of the specification of scaffold', () => {
     const described = models!.filter((line) => line.includes(' — '));
     expect(described).toHaveLength(6);
     for (const line of described) {
-      const [, file, nodes, levels] = /^- `(.+?)` — ([A-Z, ]+) \(levels?: ([L0-9, ]+)\)/.exec(line)!;
-      expect([...new Set(nodes!.split(', ').map((id) => inferLevelFromSubgraph(flowchart.nodes.get(id)!.subgraph)))], line).toEqual(levels!.split(', '));
-      const bindings = [...readFileSync(join(output, '_models', file!), 'utf-8').matchAll(/^ \* - (.+ → .+)$/gm)].map(([, binding]) => binding);
+      const [, file, nodes, level] = /^- `(.+?)` — ([A-Z, ]+) \(level: (L[0-3])\b/.exec(line)!;
+      // a model of several nodes has the level and the ID prefix of the first of them
+      const [first] = nodes!.split(', ');
+      expect(inferLevelFromSubgraph(flowchart.nodes.get(first!)!.subgraph), line).toBe(level);
+      const model = readFileSync(join(output, '_models', file!), 'utf-8');
+      expect(model, line).toContain(`modelLevel: ModelLevel = '${level}';`);
+      expect(model, line).toContain(`idPrefix = '${first}';`);
+      const bindings = [...model.matchAll(/^ \* - (.+ → .+)$/gm)].map(([, binding]) => binding);
       expect(bindings, line).toEqual([...line.matchAll(/`(\w+ → [^`]+)`/g)].map(([, binding]) => binding));
     }
   });

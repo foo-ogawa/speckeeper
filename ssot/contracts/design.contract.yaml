@@ -2,10 +2,10 @@ id: speckeeper.design
 version: 1.0.0
 typeName: Design
 authority: |
-  speckeeper の仕様全体を表す Instance（ID は design）。仕様全体を見る検査（関係の循環、テストによる受け入れ基準の網羅、
-  CLI の実装と仕様の対応）と文書の生成は、1 つの Instance の Behavior から見えない範囲のため、この Contract の Behavior で表す。
-  各モデルの全ての Instance は all: true の Relation で受け取り、Instance は閾値 coverageThreshold と、設計（speckeeper.design-item）の ID の領域の一覧 areas を手で持つ。
-  areas は、設計の ID（<領域>-<番号>）の領域ごとに、群（functional・nonfunctional・constraint）と、文書の章の節の題（chapter）を持つ。文書の並びと群の分け方の 1 か所である。
+  The Instance of all the specifications of speckeeper (its ID is design). The checks that look at all the specifications (cycles of relations, coverage of the acceptance criteria by tests,
+  and the correspondence of the implementation and the specifications of the CLI) and the generation of the documents need more than the Behavior of one Instance can see, so the Behaviors of this Contract express them.
+  Every Instance of each model is received through a Relation with all: true. The Instance holds, by hand, the threshold coverageThreshold and the list areas of the areas of the IDs of the design items (speckeeper.design-item).
+  areas holds, for each area of the IDs of the design items (<area>-<number>), its group (functional, nonfunctional or constraint) and the title of its section in a chapter of the documents (chapter). It is the one place for the order in the documents and for the groups.
 schema:
   type: object
   required: [id, coverageThreshold, areas]
@@ -114,7 +114,7 @@ relations:
 behaviors:
   acyclic:
     kind: invariant
-    description: 一方向の関係が循環しない（speckeeper の relation-cycle。違反は循環を閉じる関係の元の要素ごと）。traces と relatedTo は双方向のため含めない。
+    description: One-way relations have no cycle (speckeeper's relation-cycle; one violation for the source element of each relation that closes a cycle). traces and relatedTo link both ways and are not included.
     source: |
       @behavior static acyclic(self: Self, elements: Element[]): Verdict {
         // The edges are ordered by source, type and target, as the reference graph orders them, so the same relation closes the cycle as in speckeeper.
@@ -143,7 +143,7 @@ behaviors:
   testsCoverAcceptanceCriteria:
     kind: invariant
     severity: warning
-    description: verificationMethod が test の受け入れ基準（要件と設計の受け入れ基準）を、いずれかのテスト参照の testCasePatterns が挙げている（speckeeper の TestRef の coverageChecker）。
+    description: Every acceptance criterion whose verificationMethod is test (of the requirements and of the design items) is named by the testCasePatterns of some test reference (the coverageChecker of speckeeper's TestRef).
     source: |
       @behavior static testsCoverAcceptanceCriteria(self: Self, requirements: Requirement[], designItems: DesignItem[], testRefs: TestRef[]): Verdict {
         const covered: string[] = testRefs.reduce((all, t) => [...all, ...t.testCasePatterns.map((p) => p.acceptanceCriteriaId)], [] as string[]);
@@ -157,8 +157,8 @@ behaviors:
   implementedCommandsHaveSpecs:
     kind: invariant
     description: >-
-      実装にあるコマンドに、同じ名前のコマンドの仕様がある（speckeeper の cmd-impl-without-spec）。実装（src/generated/program.ts）は
-      cli-contract.yaml からの生成物のため、cli-contract.yaml が宣言するコマンドと照合する（生成器の組み込みの extract は含まない）。
+      Every command of the implementation has a specification of a command with the same name (speckeeper's cmd-impl-without-spec). The implementation (src/generated/program.ts) is
+      generated from cli-contract.yaml, so the specifications are compared with the commands that cli-contract.yaml declares (extract, which the generator adds itself, is not included).
     source: |
       @behavior static implementedCommandsHaveSpecs(self: Self, commands: CliCommand[], declaredCommands: DeclaredCommand[]): Verdict {
         const names: string[] = commands.map((c) => c.name);
@@ -170,7 +170,7 @@ behaviors:
       }
   coverageAboveThreshold:
     kind: invariant
-    description: 網羅率（カバレッジ）が閾値以上である。speckeeper の check --coverage は、いずれかの網羅の検査の割合が閾値（coverage.threshold。既定 80）を下回ると終了コード 1 にする。閾値は Instance の coverageThreshold が持つ。項目ごとの未カバーは各 Contract の warning の不変条件が報告する。コンテナの網羅の対象は、areas の群が functional の領域の設計である。ユースケースの網羅（機能要件の satisfiesTargets）は閾値の判定に含めない（要求は依頼者が指示した物だけで、要求をユースケースに結ぶかはリポごとに決めるため。ユースケースごとの未カバーは usecase の satisfiedByFunctionalRequirement が warning で報告する）。
+    description: The coverage is at or above the threshold. check --coverage of speckeeper ends with exit code 1 when the rate of any coverage check is below the threshold (coverage.threshold; default 80). The coverageThreshold of the Instance holds the threshold. The invariants of severity warning of each Contract report the items that are not covered. The coverage of the containers covers the design items of the areas whose group is functional. The coverage of the use cases (satisfiesTargets of the functional requirements) is not part of the comparison with the threshold, because the requirements are only those that the owner instructed and each repository decides whether to link requirements to use cases. satisfiedByFunctionalRequirement of usecase reports each use case that is not covered as a warning.
     source: |
       @behavior static coverageAboveThreshold(self: Self, designItems: DesignItem[], containers: Container[], entities: Entity[], requirements: Requirement[], testRefs: TestRef[]): Verdict {
         // The rate is Math.round(covered / total * 100), and 100 when there is nothing to cover.
@@ -202,7 +202,7 @@ behaviors:
   designItemsImplementedByContainer:
     kind: invariant
     severity: warning
-    description: areas の群が functional の領域の設計を、いずれかのコンテナが implementsDesignItems で参照している（speckeeper の Container の coverageChecker）。
+    description: Every design item of the areas whose group is functional is referenced by the implementsDesignItems of some container (the coverageChecker of speckeeper's Container).
     source: |
       @behavior static designItemsImplementedByContainer(self: Self, designItems: DesignItem[], containers: Container[]): Verdict {
         const functionalAreas: string[] = self.areas.filter((a) => a.group === "functional").map((a) => a.id);
@@ -214,7 +214,7 @@ behaviors:
       }
   designItemAreasDeclared:
     kind: invariant
-    description: 全ての設計の ID の領域（<領域>-<番号> の <領域>）が areas にある（無い領域の設計は、文書のどの群・節にも入らないため）。
+    description: The area of the ID of every design item (<area> of <area>-<number>) is in areas, because a design item of an area that is not there appears in no group and no section of the documents.
     source: |
       @behavior static designItemAreasDeclared(self: Self, designItems: DesignItem[]): Verdict {
         const undeclared: string[] = designItems.filter((d) => !self.areas.some((a) => d.id.startsWith(a.id + "-"))).map((d) => d.id);
@@ -225,7 +225,7 @@ behaviors:
       }
   phaseWorkflow:
     kind: operation
-    description: ユースケースを段階（REQ から CI の順）ごとにまとめる（embedoc の model_data usecase phase-workflow の入力）。
+    description: Groups the use cases by phase, in the order from REQ to CI (the input of embedoc's model_data usecase phase-workflow).
     source: |
       @behavior static phaseWorkflow(self: Self, usecases: UseCase[]): { phases: { position: Int; phase: string; useCases: { id: string; name: string; description: string }[] }[] } {
         // The use cases by phase, in the order of the phases, numbered from 1; a phase without a use case is left out.
@@ -238,7 +238,7 @@ behaviors:
       }
   glossary:
     kind: operation
-    description: 略語でない用語を ID の順に並べ、子の用語を添える（embedoc の model_data term spec-terms の入力）。
+    description: Lists the terms that are not acronyms in the order of their IDs, each with its child terms (the input of embedoc's model_data term spec-terms).
     source: |
       @behavior static glossary(self: Self, terms: Term[]): { terms: { term: string; englishTerm: string; definition: string; children: { term: string; englishTerm: string; definition: string }[] }[] } {
         // The terms that are not acronyms, in the order of their IDs (UTF-16 code units).
@@ -257,7 +257,7 @@ behaviors:
       }
   specChapter:
     kind: operation
-    description: 群が functional の領域の設計を、領域ごとの節にまとめる（docs/framework_requirements_spec.md の 8 章の入力）。
+    description: Groups the design items of the areas whose group is functional into a section for each area (the input of chapter 8 of docs/framework_requirements_spec.md).
     source: |
       @behavior static specChapter(self: Self, designItems: DesignItem[], explanations: Explanation[]): { sections: { heading: string; blocks: { heading: string; description: string; criteria: { id: string; description: string; verificationMethod: string }[]; texts: string[] }[] }[] } {
         // The design items of the functional areas that have a chapter, by area in the order of the areas, numbered from 1 among those that have an item;
@@ -279,7 +279,7 @@ behaviors:
       }
   nfrChapter:
     kind: operation
-    description: 群が nonfunctional の領域の設計を、領域ごとの節にまとめる（docs/framework_requirements_spec.md の 9 章の入力）。
+    description: Groups the design items of the areas whose group is nonfunctional into a section for each area (the input of chapter 9 of docs/framework_requirements_spec.md).
     source: |
       @behavior static nfrChapter(self: Self, designItems: DesignItem[], explanations: Explanation[]): { sections: { heading: string; items: { id: string; name: string; description: string; criteria: string[]; notes: string[] }[] }[] } {
         // The design items of the non-functional areas that have a chapter, by area in the order of the areas, numbered from 1 among those that have an item.
@@ -305,7 +305,7 @@ behaviors:
       }
   ciList:
     kind: operation
-    description: CI の段階になるコマンドを順に並べる（embedoc の model_data cli-command ci-list の入力）。
+    description: Lists the commands that are steps of the CI in their order (the input of embedoc's model_data cli-command ci-list).
     source: |
       @behavior static ciList(self: Self, commands: CliCommand[]): { steps: { stepName: string; description: string }[] } {
         // The commands that are steps of the CI, in the order of the steps (a command without an order is last), with the name of the step.
@@ -323,7 +323,7 @@ behaviors:
       }
   artifactTable:
     kind: operation
-    description: 成果物の表の行を作る（embedoc の model_data artifact table の入力）。
+    description: Makes the rows of the table of the artifacts (the input of embedoc's model_data artifact table).
     source: |
       @behavior static artifactTable(self: Self, artifacts: Artifact[]): { rows: { category: string; location: string; purpose: string; drift: string }[] } {
         // The label of the category, and the cells escaped for a Markdown table (the pipe and the line feed, as embedoc's table helper does).
@@ -344,7 +344,7 @@ behaviors:
       }
   directoryTree:
     kind: operation
-    description: ディレクトリ構成を枝の記号付きの行にする（embedoc の model_data artifact directory-tree の入力）。
+    description: Turns the directory structure into lines with branch symbols (the input of embedoc's model_data artifact directory-tree).
     source: |
       @behavior static directoryTree(self: Self, directoryEntries: DirectoryEntry[]): { lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] } {
         // The top-level entries are plain and separated by an empty line; their children are drawn with branches.
@@ -379,7 +379,7 @@ behaviors:
       }
   humanActors:
     kind: operation
-    description: 人のアクターの一覧を作る（embedoc の model_data actor list の入力）。
+    description: Makes the list of the human actors (the input of embedoc's model_data actor list).
     source: |
       @behavior static humanActors(self: Self, actors: Actor[]): { actors: { name: string; description: string }[] } {
         const humans = actors.filter((a) => a.type === "human").map((a) => ({ name: a.name, description: (a.description ?? "") !== "" ? a.description ?? "" : "(no description)" }));
@@ -387,7 +387,7 @@ behaviors:
       }
   docActors:
     kind: operation
-    description: docs/design/actors.md の入力（アクターの行）。
+    description: The input of docs/design/actors.md (the rows of the actors).
     source: |
       @behavior static docActors(self: Self, actors: Actor[]): { specs: { id: string; name: string; type: string; description?: string }[] } {
         const rows = actors.map((a) => ({
@@ -400,7 +400,7 @@ behaviors:
       }
   docArchActors:
     kind: operation
-    description: docs/design/arch-actors.md の入力（アーキテクチャのアクターの行）。
+    description: The input of docs/design/arch-actors.md (the rows of the actors of the architecture).
     source: |
       @behavior static docArchActors(self: Self, actorComponents: ActorComponent[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] } {
         const rows = actorComponents.map((c) => {
@@ -421,7 +421,7 @@ behaviors:
       }
   docExternalSystems:
     kind: operation
-    description: docs/design/external-systems.md の入力（外部システムの行）。
+    description: The input of docs/design/external-systems.md (the rows of the external systems).
     source: |
       @behavior static docExternalSystems(self: Self, externalSystems: ExternalSystem[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] } {
         const rows = externalSystems.map((c) => {
@@ -442,7 +442,7 @@ behaviors:
       }
   docContainers:
     kind: operation
-    description: docs/design/containers.md の入力（コンテナの行）。
+    description: The input of docs/design/containers.md (the rows of the containers).
     source: |
       @behavior static docContainers(self: Self, containers: Container[]): { specs: { id: string; name: string; type: string; description: string; technology?: { name: string; version?: string; description?: string } }[] } {
         const rows = containers.map((c) => {
@@ -463,7 +463,7 @@ behaviors:
       }
   docArtifacts:
     kind: operation
-    description: docs/design/artifacts.md の入力（成果物を分類ごとにまとめた行）。
+    description: The input of docs/design/artifacts.md (the rows of the artifacts, grouped by category).
     source: |
       @behavior static docArtifacts(self: Self, artifacts: Artifact[]): { groups: { heading: string; specs: { id: string; name: string; category: string; location: string; purpose: string; driftTarget: boolean; generatedFrom?: string }[] }[]; specs: { id: string; name: string; category: string; location: string; purpose: string; driftTarget: boolean; generatedFrom?: string }[] } {
         const rows = artifacts.map((a) => ({
@@ -485,7 +485,7 @@ behaviors:
       }
   docCliCommands:
     kind: operation
-    description: docs/design/cli-commands.md の入力（コマンドの行。パラメータは表に出す形）。
+    description: The input of docs/design/cli-commands.md (the rows of the commands, with the parameters in the form that the table shows).
     source: |
       @behavior static docCliCommands(self: Self, commands: CliCommand[]): { specs: { id: string; name: string; description: string; hasSubCommands: boolean; parameters: { flag: string; kind: string; type: string; required: boolean; hasDefault: boolean; default: string; description: string }[]; subCommands: { name: string; description: string; parameters: { name: string; kind: string; alias?: string; type: string; description: string; required: boolean; default?: string; choices?: string[]; example?: string }[]; examples: string[] }[]; examples: string[]; exitCodes: { code: Int; description: string }[] }[] } {
         const rows = commands.map((c) => ({
@@ -545,7 +545,7 @@ behaviors:
       }
   docDesignItems:
     kind: operation
-    description: docs/design/design-items.md の入力（設計を areas の群ごとにまとめた行と、設計の順の行）。
+    description: The input of docs/design/design-items.md (the rows of the design items grouped by the groups of areas, and the rows in the order of the design items).
     source: |
       @behavior static docDesignItems(self: Self, designItems: DesignItem[]): { groups: { heading: string; specs: { id: string; title: string; area: string; derivedFrom: string; statement: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] }[]; specs: { id: string; title: string; area: string; derivedFrom: string; statement: string; rationale?: string; acceptanceCriteria: { id: string; description: string; verificationMethod?: string }[] }[] } {
         const rows = designItems.map((d) => ({
@@ -573,7 +573,7 @@ behaviors:
       }
   docEntities:
     kind: operation
-    description: docs/design/entities.md の入力（エンティティの行）。
+    description: The input of docs/design/entities.md (the rows of the entities).
     source: |
       @behavior static docEntities(self: Self, entities: Entity[]): { specs: { id: string; name: string; description: string; attributes: { name: string; type: string; required: boolean; description?: string; enumValues?: string[]; referenceTo?: string; itemType?: string; constraints?: { minLength?: Float; maxLength?: Float; minimum?: Float; maximum?: Float; pattern?: string; format?: string } }[] }[] } {
         const rows = entities.map((e) => ({
@@ -605,7 +605,7 @@ behaviors:
       }
   docGlossary:
     kind: operation
-    description: docs/design/glossary.md の入力（用語を用語の順に並べた行）。
+    description: The input of docs/design/glossary.md (the rows of the terms, in the order of the terms).
     source: |
       @behavior static docGlossary(self: Self, terms: Term[]): { specs: { id: string; term: string; category: string; definition: string; abbreviation?: string; expandedForm?: string }[] } {
         const rows = terms.map((t) => ({
@@ -623,7 +623,7 @@ behaviors:
       }
   docTestRefs:
     kind: operation
-    description: docs/design/test-refs.md の入力（テスト参照の行）。
+    description: The input of docs/design/test-refs.md (the rows of the test references).
     source: |
       @behavior static docTestRefs(self: Self, testRefs: TestRef[]): { specs: { id: string; description: string; source: { path: string; framework: string; resultPath?: string }; verifiesRequirements: string[]; implementsCommand?: string; testCasePatterns: { acceptanceCriteriaId: string; pattern: string; description?: string }[] }[] } {
         const rows = testRefs.map((t) => ({
@@ -646,7 +646,7 @@ behaviors:
       }
   docUseCases:
     kind: operation
-    description: docs/design/usecases.md の入力（ユースケースの行）。
+    description: The input of docs/design/usecases.md (the rows of the use cases).
     source: |
       @behavior static docUseCases(self: Self, usecases: UseCase[]): { specs: { id: string; name: string; actor: string; mainFlow: { stepNumber: Float; type: string; description: string; actorId?: string; screenId?: string; notes?: string; condition?: string; errorCaseId?: string; includedUseCaseId?: string; extensionPoint?: string }[] }[] } {
         const rows = usecases.map((u) => ({
@@ -670,7 +670,7 @@ behaviors:
       }
   docDirectoryEntries:
     kind: operation
-    description: docs/directory-entries.md の入力（1 つの階層だけのパスのエントリを、枝の記号付きの行にする）。
+    description: The input of docs/directory-entries.md (turns the entries whose path has only one level into lines with branch symbols).
     source: |
       @behavior static docDirectoryEntries(self: Self, directoryEntries: DirectoryEntry[]): { lines: { separator: boolean; indent: string; branch: string; path: string; description: string }[] } {
         // The entries whose path is a single segment are the roots, drawn with branches like their children.
@@ -705,7 +705,7 @@ behaviors:
       }
   specIndex:
     kind: operation
-    description: specs/index.json の本文（全仕様の参照グラフ）。ノードのモデルは、モデルごとの Relation で決まる。
+    description: The body of specs/index.json (the reference graph of all the specifications). The Relation of each model decides the model of a node.
     source: |
       @behavior static specIndex(self: Self, elements: Element[], usecases: UseCase[], actors: Actor[], terms: Term[], entities: Entity[], actorComponents: ActorComponent[], externalSystems: ExternalSystem[], containers: Container[], boundaries: Boundary[], layers: Layer[], archRelations: ArchRelation[], artifacts: Artifact[], directoryEntries: DirectoryEntry[], commands: CliCommand[], testRefs: TestRef[], functionalRequirements: FunctionalRequirement[], nonfunctionalRequirements: NonFunctionalRequirement[], constraints: Constraint[], designItems: DesignItem[]): { graph: { nodes: { id: string; model: string }[]; edges: { from: string; type: string; to: string; description?: string }[] } } {
         // The reference graph of every specification: the nodes by ID and model, the edges by origin, type and target (UTF-16 code units).

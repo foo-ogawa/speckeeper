@@ -9,7 +9,7 @@
 <!--@embedoc:ssot_text id="README-102"-->
 **TypeScript-first specification validation framework.** speckeeper
 
-- validates the consistency of a design and its integrity with external SSOTs, with full traceability
+- validates the consistency of a design and its integrity with external SSOTs, with bidirectional traceability between tests and specifications
 - validates, generates, resolves and traces the impact of [SSOT Contracts](https://www.npmjs.com/package/ssot-contracts) (Contracts, Instances and `ssot.config.yaml`), read at run time
 - ties each fragment of the code, the tests and the documents to the requirements written in that SSOT
 <!--@embedoc:end-->
@@ -270,7 +270,7 @@ npx speckeeper audit-requirements --adapter openai
 | `speckeeper init` | Initialize a new speckeeper project with starter templates |
 | `speckeeper build` | Generate human-readable (docs/) and machine-readable (specs/) artifacts from TS models |
 | `speckeeper lint` | Validate TS model consistency and integrity |
-| `speckeeper check [type]` | Check consistency with external SSOT (OpenAPI/DDL/IaC) |
+| `speckeeper check [type]` | Check consistency with external SSOT (OpenAPI, DDL, annotations and custom scanners) |
 | `speckeeper drift` | Detect differences between generated docs/specs/ and committed files |
 | `speckeeper impact <id>` | Analyze the change impact scope of a specified ID |
 | `speckeeper insights` | Export spec relation edges as ExternalInsight JSON |
@@ -411,12 +411,12 @@ if (!report.valid) console.log(report.violations);
 | `validate` | Validates every Instance bound by the configuration of `source` against the resolved Schema of its Contract (spec-draft 3, 5.4), and checks that each has an ID that is unique within its family of Contracts (the Contracts that share a root ancestor). |
 <!--@embedoc:end-->
 
-### YAML の要件を `check` と `impact` で照らす
+### Check YAML requirements with `check` and `impact`
 
 <!--@embedoc:ssot_text id="README-301"-->
-`ssot.config.yaml` の要件を、コードと試験の注釈（`@implements`・`@verifies`）および試験の結果と照らします。同梱の Contract は `node_modules/speckeeper/ssot/standard` にあります。
+Requirements bound in `ssot.config.yaml` are checked against the annotations of the code and the tests (`@implements`, `@verifies`) and against the test results. The Contracts that the package ships are in `node_modules/speckeeper/ssot/standard`.
 
-**1. `ssot.config.yaml` に、Instance のファイルと Contract を書きます。**
+**1. Name the Instance files and their Contracts in `ssot.config.yaml`.**
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/ssot.config.yaml" region="config"-->
@@ -426,7 +426,7 @@ contracts: [node_modules/speckeeper/ssot/standard]
 instances:
   - files: [ssot/requirements.yaml]
     contract: speckeeper.functional-requirement@1.0.0
-    compose: { defaults: true }    # level は種類ごとに決まっているため、省略できる
+    compose: { defaults: true }    # level can be left out, as it is fixed for each kind
   - files: [ssot/design.yaml]
     contract: speckeeper.design-item@1.0.0
   - files: [ssot/explanations.yaml]
@@ -435,41 +435,41 @@ instances:
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-302"-->
-**2. 要件を YAML で書きます。**
+**2. Write the requirements in YAML.**
 
-- 要件（機能要件・非機能要件・制約）は、決めた人の記録（`kind: decision`）を `basis` に 1 件以上持ちます。
-- `confirmation` は確認の状態です。決める人が文を見た後に `confirmed` にします。
-- 宣言のない欄は誤りです。値のない関係の欄（`dependsOnTargets` など）は省けます。
+- A requirement (functional, non-functional or constraint) has at least one record of the person who decided it (`kind: decision`) in `basis`.
+- `confirmation` is the state of the confirmation. Set it to `confirmed` after the person who decides has read the text.
+- A field that is not declared is an error. A relation field without a value (such as `dependsOnTargets`) can be left out.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/ssot/requirements.yaml" region="requirement"-->
 ```yaml
 # ssot/requirements.yaml
 id: FR-001
-name: 注文の合計を計算する
-description: 注文の明細から、合計の金額を計算できる。
+name: Calculate the total of an order
+description: The total amount of an order can be calculated from its lines.
 type: functional
 priority: must
-confirmation: confirmed            # unconfirmed（確認前）か confirmed（確認済み）
+confirmation: confirmed            # unconfirmed or confirmed
 basis:
-  - kind: decision                 # 決めた人の記録。1 件以上が必要
-    ref: "打ち合わせ 2026-04-01"
-    note: 合計の計算を作る旨の決定
+  - kind: decision                 # a record of the person who decided; at least one is needed
+    ref: "Meeting 2026-04-01"
+    note: The decision to calculate the total
 acceptanceCriteria:
-  - { id: FR-001-01, description: 明細の金額の和が合計になる。, verificationMethod: test }
+  - { id: FR-001-01, description: The total is the sum of the prices of the lines., verificationMethod: test }
 ```
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-303"-->
-**3. `speckeeper.config.yaml` に `ssot` と、注釈を読む `sources` を書きます。**
+**3. Add `ssot`, and the `sources` whose annotations are read, to `speckeeper.config.yaml`.**
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/requirements.config.yaml" region="config"-->
 ```yaml
 # speckeeper.config.yaml
 ssot:
-  root: .                          # ssot.config.yaml のあるフォルダ
-  results: [build/results.json]    # 省略可。JUnit XML、Vitest・Jest の JSON、go test -json
+  root: .                          # the folder of ssot.config.yaml
+  results: [build/results.json]    # optional: JUnit XML, the JSON of Vitest or Jest, or go test -json
 sources:
   - { type: annotation, paths: ['src/**/*.ts'], relation: implements }
   - { type: annotation, paths: ['test/**/*.ts'], relation: verifiedBy }
@@ -477,60 +477,60 @@ sources:
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-304"-->
-`check` の結果は次のとおりです。
+`check` gives these results:
 
-- 存在しない ID の注釈、2 件の項目が持つ ID、見つからないか読めない結果ファイルは、失敗になります。
-- 実装のない要件、試験のない要件、試験が失敗か skip の要件は、失敗になります。`results` を書いた場合は、試験の結果のない要件も失敗になります。
-- 受け入れ条件がすべて試験以外の要件には、試験も結果も求めません（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)）。
-- `coverage` を書いた場合、同じ不足はカバレッジの失敗として 1 回だけ出します。
+- An annotation with an ID that does not exist, an ID that two items have, and a result file that is not found or cannot be read are failures.
+- A requirement without an implementation, without a test, or with a failed or skipped test is a failure. With `results`, a requirement without a test result is a failure too.
+- A requirement whose acceptance criteria are all verified otherwise than by a test needs no test and no result (see [Acceptance criteria verified otherwise than by a test](#acceptance-criteria-verified-otherwise-than-by-a-test)).
+- With `coverage`, the same gap is reported only once, as a failure of the coverage.
 
-要約には、全部の要件のうち、コードのある要件と試験のある要件の件数と割合を出します。端数は切り捨てるので、100% は全部そろった時だけです。試験以外で確かめる要件は、試験のある要件に数えず、件数を別に出します。
+The summary shows, of all requirements, the number and the ratio of those with code and of those with a test. Ratios are cut off, so 100% appears only when all are there. A requirement verified otherwise than by a test is not counted as one with a test; the number of these is shown apart.
 
-コードと試験の注釈は、要件か受け入れ条件の ID のほか、要件を満たす設計や細かい決めの ID を書いても、要件に結ばれます。試験以外で確かめる要件だけは、要件か受け入れ条件の ID を直接書いた試験だけを、試験として数えます。
+An annotation of the code or a test is linked to a requirement by the ID of the requirement or of its acceptance criterion, and also by the ID of a design item or a decision that satisfies the requirement. Only for a requirement verified otherwise than by a test, a test counts only when it names the ID of the requirement or of its acceptance criterion directly.
 
-試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
+A test result is linked to a requirement by the ID in the title of the test or in the name of its function: the ID of the requirement, of a design item or a decision that satisfies it, or of an acceptance criterion of one of these (see [Matching tests in other languages](#matching-tests-in-other-languages)). With `fragments`, the IDs in the titles are not used: the results linked to the tests with `@verifies` decide (see [How test results are linked to tests](#how-test-results-are-linked-to-tests)).
 
-`impact <ID>` は、影響する要件と注釈の位置を出力します。
+`impact <ID>` prints the affected requirements and the places of the annotations.
 
-注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
+When a source of annotations has `contentPatterns` or its own `scanner`, IDs that do not exist are not looked for.
 <!--@embedoc:end-->
 
-### コードと試験を断片ごとに設計へ結ぶ
+### Link code and tests to design items, fragment by fragment
 
 <!--@embedoc:ssot_text id="README-311"-->
-`ssot.fragments` を書くと、`check` はソースを宣言・メソッド・試験の単位（断片）で読み、すべての断片が設計か要件に結ばれていることを求めます。結び方は次の向きです。
+With `ssot.fragments`, `check` reads the sources by declaration, method and test (fragments), and every fragment has to be linked to a design item or a requirement. The links run in this direction:
 
 ```
-コードの断片 ──@implements──► 設計 ──satisfiesTargets──► 要件
-試験の断片   ──@verifies────► 設計・要件・受け入れ条件
+fragment of code ──@implements──► design item ──satisfiesTargets──► requirement
+fragment of test ──@verifies────► design item, requirement or acceptance criterion
 ```
 
-設計は、要件とは別の種類（`speckeeper.design-item`）の Instance です。`appliesTo.languages` に、約束を実現する言語（`ts`・`go`・`rust`・`shell`・`python`・`php`・`swift`・`c`）か、`file`（宣言のないファイル）・`doc`（文書）を書きます。
+A design item is an Instance of its own kind (`speckeeper.design-item`), apart from the requirements. `appliesTo.languages` names the languages that carry out its commitment (`ts`, `go`, `rust`, `shell`, `python`, `php`, `swift`, `c`), `file` (a file without declarations) or `doc` (a document).
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/ssot/design.yaml" region="design"-->
 ```yaml
 # ssot/design.yaml
 id: DS-1
-title: 合計を計算する関数
-statement: total は、明細の金額の一覧を受け取り、その和を返す。
+title: The function that calculates the total
+statement: total takes a list of the prices of the lines and returns their sum.
 derivedFrom: requirement
 satisfiesTargets: [FR-001]
 appliesTo: { languages: [ts] }
 ```
 <!--@embedoc:end-->
 
-#### 注釈の書き方
+#### Writing annotations
 
 <!--@embedoc:ssot_text id="README-312"-->
-注釈は、断片のすぐ前の行のコメント（`//`・`#`）に書きます。空行を挟むと、断片に結ばれません。
+Write an annotation in a line comment (`//`, `#`) directly before the fragment. With a blank line between them, it is not linked to the fragment.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/src/orders.ts" region="implements"-->
 ```typescript
 // src/orders.ts
 
-/** 明細の金額の和 */
+/** The sum of the prices of the lines */
 // @implements DS-1
 export function total(prices: number[]): number {
   return prices.reduce((sum, price) => sum + price, 0);
@@ -539,13 +539,13 @@ export function total(prices: number[]): number {
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-313"-->
-JSDoc・PHPDoc・`///`・docstring と、`/* */` のコメントの中の注釈は読みません。書くと失敗になります。JSDoc がある場合は、その次の行のコメントに書きます。次の書き方は**誤り**です。
+Annotations in JSDoc, PHPDoc, `///` and docstrings, and in `/* */` comments, are not read: writing one there is a failure. With a JSDoc, write the annotation in a comment on the next line. This is **wrong**:
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/misplaced.ts" region="misplaced"-->
 ```typescript
 /**
- * 明細の金額の和
+ * The sum of the prices of the lines
  * @implements DS-1
  */
 export function total(prices: number[]): number {
@@ -555,7 +555,7 @@ export function total(prices: number[]): number {
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-314"-->
-試験では、一番外の `describe`・`it`・`test`（ほかの言語では試験の関数）の前に `@verifies` を書きます。試験ファイルの言語と、確かめるコードの言語が違う場合は、`@verifies(go)` のように言語を括弧に書きます。
+In a test file, write `@verifies` before the outermost `describe`, `it` or `test` (in other languages, before the test function). When the language of the test file differs from the language of the code that it verifies, write the language in parentheses, as in `@verifies(go)`.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/test/orders.test-source.ts" region="verifies"-->
@@ -566,31 +566,31 @@ import { describe, expect, it } from 'vitest';
 import { total } from '../src/orders';
 
 // @verifies DS-1, FR-001-01
-describe('FR-001 合計の計算', () => {
-  it('明細の金額の和を返す', () => {
+describe('FR-001 the total of an order', () => {
+  it('returns the sum of the prices of the lines', () => {
     expect(total([100, 250])).toBe(350);
   });
 });
 
-// Go のコードを確かめる TypeScript の試験は、言語を括弧に書く
+// A TypeScript test that verifies Go code names the language in parentheses
 // @verifies(go) DS-2, FR-001-01
-it('Go の関数がある', () => {
+it('has the function in Go', () => {
   expect(readFileSync('src/orders.go', 'utf-8')).toContain('func Total(prices []int) int');
 });
 ```
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-315"-->
-| 規則 | 内容 |
+| Rule | Content |
 |---|---|
-| ID の一覧 | 空白かカンマで区切ります（`@implements DS-1, DS-2`）。ID でない語があると失敗になります。 |
-| `@implements` が指す対象 | 設計・細かい決め（`speckeeper.decision`）・要件 |
-| `@verifies` が指す対象 | 上の 3 つと、要件・設計の受け入れ条件（`FR-001-01`） |
-| `(言語)` | `@verifies` だけに、空白を入れずに書きます。 |
-| 注釈の要らない断片 | import と再 export、試験ファイルの中の補助の関数（同じファイルの試験の ID に結ばれます） |
-| 共有の試験の呼び出し | 試験を持つ関数の呼び出し（`suite(make)`）は、前の行に `@verifies` を書くと試験に数えます。 |
+| List of IDs | Separated by spaces or commas (`@implements DS-1, DS-2`). A word that is no ID is a failure. |
+| What `@implements` names | A design item, a decision (`speckeeper.decision`) or a requirement |
+| What `@verifies` names | The three above, and an acceptance criterion of a requirement or a design item (`FR-001-01`) |
+| `(language)` | Only for `@verifies`, written without a space. |
+| Fragments without an annotation | An import, a re-export, and a helper function in a test file (it is linked to the IDs of the tests of its file) |
+| Calls of shared tests | A call of a function that holds tests (`suite(make)`) counts as a test when `@verifies` is on the line before it. |
 
-宣言のないファイル（CI の workflow・Dockerfile など）は、頭のコメントに `# @implements` を書くか、設定の `files` の行の `items` で結びます。
+Link a file without declarations (a CI workflow, a Dockerfile, ...) with `# @implements` in its file header, or with the `items` of a line of `files` in the config.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/.github/workflows/check.yml" region="implements"-->
@@ -611,7 +611,7 @@ jobs:
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-316"-->
-文書（`doc`）は、1 行のコメントで結びます。差し込みの印（`ssot_text`）の `id` も、その文書が実現する ID に数えます。
+Link a document (`doc`) with a comment of one line. The `id` of an embed marker (`ssot_text`) also counts as an ID that the document implements.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/docs/guide.md" region="implements"-->
@@ -620,10 +620,10 @@ jobs:
 ```
 <!--@embedoc:end-->
 
-#### `ssot` の設定
+#### The `ssot` settings
 
 <!--@embedoc:ssot_text id="README-321"-->
-すべての検査を使う例です。
+This example uses the main checks. The table below it has every field.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/speckeeper.config.yaml" region="config"-->
@@ -632,25 +632,25 @@ jobs:
 ssot:
   results:
     - { file: build/results.json, tests: ['test/**/*.test.ts'] }
-  fragments:                       # 宣言・メソッド・試験の単位で読むソース
+  fragments:                       # sources read by declaration, method and test
     - sources: ['src/**', 'embeds/**']
       tests: ['test/**/*.test.ts']
-  files:                           # 宣言のないファイル（YAML・Dockerfile・CI の workflow など）
+  files:                           # files without declarations (YAML, Dockerfile, CI workflows, ...)
     - { files: ['.github/workflows/*.yml'], items: [DS-3] }
     - { files: ['embedoc.config.yaml'], items: [DS-4] }
-  docs: ['docs/**/*.md']           # 本文を embedoc の差し込みだけで書く文書
+  docs: ['docs/**/*.md']           # documents whose text is written by embedoc only
   values: true
   coverage:
-    mode: results                  # markers: 注釈で数える / results: 成功した結果で数える
+    mode: results                  # markers: counted by annotations / results: counted by passed results
 ```
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-322"-->
-`ssot` の欄は次のとおりです。欄の説明は、型のコメントから生成しています。
+These are the fields of `ssot`. Their descriptions are generated from the comments of the types.
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="CONFIG-1"-->
-speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄の中の知らない欄と、違う形の値を、欄の名前（`ssot.fragments[0].source` のような道筋）を挙げて失敗にする。`ssot` の外の知らない欄は無視する。
+An unknown field and a value of another form in `ssot` of the speckeeper config (YAML, JSON, TypeScript or JavaScript) fail with the name of the field (a path such as `ssot.fragments[0].source`). An unknown field outside `ssot` is ignored.
 <!--@embedoc:end-->
 
 <!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="SsotSettings"-->
@@ -666,13 +666,13 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 | `testData` | `ItemFileGlobs[]` | Files that the tests read (the expected outputs), which cannot hold an annotation at their heads |
 | `requireRequirementTrace` | `true \| { enforce: false; reason: string }` | An implementation fragment has to reach a requirement: the design item that its `@implements` names (or the decision that it names, or the design item that the decision refines) satisfies a requirement. A fragment that reaches a design item that satisfies no requirement fails, and so does a file of `files` whose items reach none (an external item, an explanation), a test whose `@verifies` reach none, a file of `testSupport` with helpers and a generated file whose items reach none, and a line of `vendored` or `testData` whose items reach none (once for all its files; an external item reaches none, so its line names a requirement or a design item too), also without this field (`true` says the same). `{ enforce: false, reason }` only counts them: the first line of the summary then gives the reason and their number. |
 | `values` | `boolean` | The values of the design items and decisions (their field `values`): two values of one `subject` and `property` whose `language` and `dialect` overlap (a field left out is every language or dialect) are the same value, and the name of an error (`property: error`) is written in the text of a fragment whose `@implements` names the item |
-| `docs` | `string[]` | Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside its marker blocks that is not a heading, blank or an implementation mark (`<!-- |
+| `docs` | `string[]` | Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside its marker blocks that is not a heading, blank or an implementation mark (`@implements` in an HTML comment) fails. The generated files and the front matter are not read. A pattern that begins with `!` takes the documents that it matches out, as in the globs of the other roles. |
 | `requireUsecase` | `boolean` | Each requirement names a use case (`speckeeper.usecase`) in its `satisfiesTargets` |
 | `coverage` | `CoverageSettings` | The coverage by language: each design item, decision and requirement has, in each language it applies to, an implementation fragment and a test, and each acceptance criterion verified by test has a test. Without it, the coverage is not counted. |
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-324"-->
-**`fragments` の 1 行の欄（`FragmentGlobs`）**
+**The fields of a line of `fragments` (`FragmentGlobs`)**
 <!--@embedoc:end-->
 
 <!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="FragmentGlobs"-->
@@ -684,9 +684,9 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-325"-->
-**`files`・`generated`・`vendored`・`testSupport`・`testData` の 1 行の欄（`ItemFileGlobs`）**
+**The fields of a line of `files`, `generated`, `vendored`, `testSupport` and `testData` (`ItemFileGlobs`)**
 
-`files` にファイルの glob を、`items` にそのファイルが属する項目の ID を書きます。
+Write the globs of the files in `files`, and the IDs of the items that these files belong to in `items`.
 <!--@embedoc:end-->
 
 <!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="ItemFileGlobs"-->
@@ -697,7 +697,7 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-326"-->
-**`results` の、試験ファイルを名指す形の欄（`TestResultFiles`）**
+**The fields of a line of `results` that names the test files (`TestResultFiles`)**
 <!--@embedoc:end-->
 
 <!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="TestResultFiles"-->
@@ -708,7 +708,7 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-327"-->
-**`coverage` の欄（`CoverageSettings`）**
+**The fields of `coverage` (`CoverageSettings`)**
 <!--@embedoc:end-->
 
 <!--@embedoc:type_fields file="src/core/ssot-specs.ts" type="CoverageSettings"-->
@@ -720,74 +720,74 @@ speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-323"-->
-glob の役は、次のように決まります。
+The role of a glob is decided as follows.
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="TRACE-11"-->
-ssot の fragments の欄が在る時、git で管理している file のうち、ソースコード（断片の言語の file と、断片の言語でない言語の file。拡張子・file の名前と、拡張子の無い file の `#!` の行か実行の許可で決まる。FRAG-1）と、宣言の単位の無い種類の file（YAML・plist・Dockerfile・Containerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。断片の言語でない言語の file には、それを決めた物（拡張子・file の名前・処理系の名前・実行の許可）と、files・vendored などの役に入れる事を示す。docs の glob に入る文書（断片の言語の file と、宣言の単位の無い種類の file を除く）は docs の検査が読むので、失敗にしない。ソースコードと分からない file は失敗にせず、要約に数える（TRACE-23）。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
+When ssot has the field fragments, check fails, with the file, for each file that git tracks and that is source code (a file of a fragment language or of another language, told by its extension, its name, or, without an extension, its `#!` line or its permission to run; FRAG-1) or of a kind without declarations (YAML, plist, Dockerfile, Containerfile and the workflows of CI), and that is in no glob of fragments, files, generated, vendored, testSupport or testData. For a file of a language that is no fragment language, it says what told the language (the extension, the name of the file, the name of the interpreter or the permission to run) and to put the file in a role such as files or vendored. A document of the globs of docs (but no file of a fragment language or of a kind without declarations) does not fail, as the check of docs reads it. A file that is not known to be source code does not fail and is counted in the summary (TRACE-23). The files of the SSOT itself (the Instances, ssot.config.yaml, the speckeeper config, the Contracts and schemas, and the renderers of generate) are left out.
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="TRACE-13"-->
-ssot の generated の glob の file は、その行の items の ID に結んで断片の検査から外す。外すのは、頭の 10 行に `generated` と `do not edit` が同じ行に在る file（大文字・小文字を区別しない）、ssot.config.yaml の generate の出力、ssot-contracts compile-behaviors の registry が sha256 とともに挙げる file に限り、どれでもない file と、registry の sha256 と内容が合わない file を check の失敗にする。
+A file of the globs of generated of ssot is tied to the IDs of items of its line and left out of the check of the fragments. This holds only for a file that has `generated` and `do not edit` on one of its first 10 lines (upper or lower case), an output of generate of ssot.config.yaml, or a file that the registry of ssot-contracts compile-behaviors lists with its sha256. check fails for a file that is none of these and for one whose content is not that of the sha256 of the registry.
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="TRACE-21"-->
-ssot の役の glob のうち、2 つの役が選ぶ file（sources と tests の両方が選ぶ file は tests、tests と testSupport の両方が選ぶ file は testSupport とし、この失敗に数えない）、git で管理する file を 1 つも選ばない glob、その一覧から 1 つも file を外さない `!` の glob を check の失敗にする。`!` の glob は、file をその一覧の役からだけ外す。断片と試験が 1 件も無い場合も失敗にする。
+Of the globs of the roles of ssot, check fails for a file that two roles select (a file that both sources and tests select is of tests, and one that both tests and testSupport select is of testSupport, and these do not count here), for a glob that selects no file that git tracks, and for a glob of `!` that takes no file out of its list. A glob of `!` takes a file out of the role of its list only. It fails too when there is no fragment or no test at all.
 <!--@embedoc:end-->
 
-#### カバレッジの数え方
+#### How coverage is counted
 
 <!--@embedoc:ssot_text id="README-331"-->
-`ssot.coverage` を書くと、項目ごと・言語ごとに、実装と試験があるかを数えます。欠けた項目は `check` の失敗になります。
+With `ssot.coverage`, `check` counts for each item and each language whether there is an implementation and a test. An item that lacks one fails `check`.
 
-| 数える対象 | 満たす条件 |
+| What is counted | When it is met |
 |---|---|
-| 設計・細かい決め | `appliesTo` の言語ごとに、`@implements` で指す断片と、`@verifies` で指す試験がある |
-| 要件 | その要件を満たす設計の言語ごとに、実装と試験がある。満たす設計も実装もない要件は失敗になる |
-| 受け入れ条件（`verificationMethod: test`） | 項目の言語ごとに、その ID を指す試験がある。`criteria: count` にすると、数えるだけで失敗にしない |
-| 受け入れ条件がすべて試験以外の項目 | 実装だけを求め、試験は求めない（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)） |
-| `file` と `doc` | 実装（役 `files` のファイル、`docs` の文書）だけを求め、試験は求めない |
+| Design item, decision | In each language of its `appliesTo`, there is a fragment that names it with `@implements` and a test that names it with `@verifies` |
+| Requirement | In each language of the design items that satisfy it, there is an implementation and a test. A requirement with neither a design item that satisfies it nor an implementation is a failure |
+| Acceptance criterion (`verificationMethod: test`) | In each language of its item, there is a test that names its ID. With `criteria: count`, it is only counted, without failing |
+| Item whose acceptance criteria are all verified otherwise than by a test | Only the implementation is required, not a test (see [Acceptance criteria verified otherwise than by a test](#acceptance-criteria-verified-otherwise-than-by-a-test)) |
+| `file` and `doc` | Only the implementation is required (a file of the role `files`, a document of `docs`), not a test |
 
-試験の数え方は `mode` で選びます。
+`mode` selects how the tests are counted:
 
-- `markers`: `@verifies` の付いた試験を数えます。試験の結果は見ません。
-- `results`: `results` のファイルに結果があり、すべてが成功した試験だけを数えます。skip だけの試験と、結果のない試験は数えません。
+- `markers`: the tests with `@verifies` are counted. The test results are not looked at.
+- `results`: only the tests with results in the files of `results`, all of them passed, are counted. A test with nothing but skipped results and a test without a result are not counted.
 
-1 つの受け入れ条件を、言語ごとの別々の試験で満たせます。受け入れ条件の試験は、その項目の試験にも数えます。DB の種類（`dialects`）ごとには数えません。
+Separate tests, one for each language, can meet one acceptance criterion. A test of an acceptance criterion also counts as a test of its item. Nothing is counted by the kind of database (`dialects`).
 <!--@embedoc:end-->
 
-#### 試験以外で確かめる受け入れ条件
+#### Acceptance criteria verified otherwise than by a test
 
 <!--@embedoc:ssot_text id="README-332"-->
-受け入れ条件の `verificationMethod` がすべて `review`・`demo`・`inspection`・`analysis` のどれかである項目には、試験を求めません。実装は求めます。
+An item needs no test when the `verificationMethod` of each of its acceptance criteria is `review`, `demo`, `inspection` or `analysis`. It still needs an implementation.
 
-- `evidence`（省略可）に、確かめた記録を書きます。書けるのは、リポジトリのファイルのパスと、SSOT のほかの項目の ID です。
-- git で管理していないパス、どこにもない ID、その項目自身とその受け入れ条件の ID を書くと、失敗になります。
-- 記録がないことは、失敗にしません。記録のある項目と、まだない項目を、件数と ID で要約に出します。
-- `verificationMethod` のない条件が 1 つでもある項目と、受け入れ条件のない項目には、試験を求めます。
+- `evidence` (optional) holds the record of the verification: paths of files of the repository, and IDs of other items of the SSOT.
+- A path that git does not track, an ID that does not exist, and the ID of the item itself or of one of its acceptance criteria are failures.
+- A missing record is not a failure. The summary shows the items with a record and those without one yet, with their numbers and IDs.
+- An item with at least one acceptance criterion without a `verificationMethod`, and an item without acceptance criteria, need a test.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/ssot/design.yaml" region="evidence"-->
 ```yaml
 # ssot/design.yaml
 id: DS-3
-title: 金額の表示の色
-statement: 金額の表示の色は、背景との差が読み取れる。
+title: The color of the displayed amount
+statement: The color of the displayed amount can be told from the background.
 derivedFrom: requirement
 satisfiesTargets: [FR-001]
 appliesTo: { languages: [ts] }
 acceptanceCriteria:
   - id: DS-3-01
-    description: 画面で、金額の文字と背景の差が読み取れる。
-    verificationMethod: inspection        # test・review・demo・inspection・analysis
-    evidence: [docs/inspection-color.md]  # 省略可。確かめた記録のファイルか、SSOT のほかの項目の ID
+    description: On the screen, the characters of the amount can be told from the background.
+    verificationMethod: inspection        # test, review, demo, inspection or analysis
+    evidence: [docs/inspection-color.md]  # optional: files with the record of the verification, or IDs of other items of the SSOT
 ```
 <!--@embedoc:end-->
 
-#### カバレッジの要約の見方
+#### Reading the coverage summary
 
 <!--@embedoc:ssot_text id="README-333"-->
-`check` の要約は、項目を次のどれか 1 つに数えます。上の例を含むプロジェクトの、要約の一部です。
+The summary of `check` counts each item in exactly one of the states below. This is a part of the summary of the project with the examples above.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/outputs.md" region="verification" fence="none"-->
@@ -801,36 +801,36 @@ $ npx speckeeper check
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-334"-->
-| 要約の語 | 意味 |
+| Words of the summary | Meaning |
 |---|---|
-| `by a test with a passed result` | 成功した結果のある試験で確かめた（`mode: markers` では `by a test`） |
-| `otherwise with a record` | 試験以外で確かめ、すべての受け入れ条件に記録がある |
-| `with a failed or skipped result` | 結果に、失敗か skip がある（`mode: results` だけ） |
-| `with a test and no result` | `@verifies` の試験はあるが、結ばれた結果がない（`mode: results` だけ） |
-| `without a test` | 試験がない |
-| `without a record` | 試験以外で確かめる項目で、記録がない |
+| `by a test with a passed result` | Verified by a test whose results passed (`by a test` in `mode: markers`) |
+| `otherwise with a record` | Verified otherwise than by a test, with a record for every acceptance criterion |
+| `with a failed or skipped result` | A result failed or was skipped (only in `mode: results`) |
+| `with a test and no result` | There is a test with `@verifies`, but no result is linked to it (only in `mode: results`) |
+| `without a test` | There is no test |
+| `without a record` | An item verified otherwise than by a test has no record |
 <!--@embedoc:end-->
 
-#### 試験の結果の結び方
+#### How test results are linked to tests
 
 <!--@embedoc:ssot_text id="README-335"-->
-`fragments` と `results` を書くと、結果を試験のファイルと、一番外の試験の名前で試験に結びます。要件ごとの結果（結果がない・失敗か skip）は、どの `mode` でも、`coverage` を書かない場合も、この結び方で決まります。カバレッジに数えるのは `mode: results` だけです。
+With `fragments` and `results`, a result is linked to a test by the test file and the name of the outermost test. This link also decides the results of each requirement (no result, failed or skipped), in every `mode` and without `coverage`. Only `mode: results` counts them for the coverage.
 
-`@verifies` の付いた試験の結果に失敗か skip が 1 件でもあると、`check` は失敗します。別の試験の成功、記録、`mode`、要件への到達にはよりません。結果を言語ごとに分けた試験では、項目の掛かる言語すべてを見ます（`@verifies(ts)` の試験でも、項目が Go にも掛かれば、Go の失敗で失敗します）。同じ試験の失敗は、試験の名前と ID を挙げて 1 回だけ出します。
+`check` fails when a test with `@verifies` has a result that failed or was skipped, whatever another test, a record, the `mode` or the reach to a requirement says. For a test whose results are split by language, every language that the item applies to is looked at (even with `@verifies(ts)`, a failure in Go fails the check when the item also applies to Go). The failure of one test is reported once, with the name of the test and the IDs.
 
-試験のファイルは、結果の `file` か、JUnit XML の `testsuite` の名前（`classname` と同じ場合だけ。Vitest・bats）で決めます。名前のファイルは、`results` の `tests` の glob の中から探します。どちらもない場合は、その glob のファイルすべてから探します。
+The test file is taken from the `file` of the result, or from the name of the `testsuite` in JUnit XML (only when it equals `classname`: Vitest, bats). The file of that name is looked for in the globs of `tests` of `results`. With neither, all files of these globs are searched.
 
-長い題名と短い題名の両方に合う結果は、長い方に結びます。同じ長さの 2 つの試験に合う場合は、どちらの結果かが決まらないので失敗になります。
+A result that fits both a longer and a shorter title is linked to the longer one. A result that fits two tests of the same length is a failure, as nothing tells which test it is of.
 
-どの試験にも結ばれない結果に失敗が 1 件でもあると、`check` は失敗します。`fragments` の対象の外の試験の失敗も含みます。結ばれない成功と skip は、件数だけを出します。流し直しで成功した試験も、前の失敗の行が残っていれば失敗になるので、`results` には最後の結果だけを渡します。わざと失敗させる見本の結果は、`results` の glob に入れないでください。
+`check` fails when even one failed result is linked to no test. This includes the failure of a test outside the files of `fragments`. Passed and skipped results that are linked to no test are only counted. A test that passed on a rerun is a failure too while the line of its earlier failure remains, so give `results` only the final results. Keep the results of samples that fail on purpose out of the globs of `results`.
 
-試験の外の失敗（`afterAll` の例外、Go の `TestMain` など）は、結ばれない失敗として `check` の失敗になります。結果がファイルかパッケージだけの失敗を示す場合は、その中の試験をどれも成功に数えません。題名が決まらない試験は、次のように結びます。
+A failure outside the tests (an exception in `afterAll`, `TestMain` of Go, ...) fails `check` as a failure that is linked to no test. When the results show only the failure of a file or a package, none of its tests counts as passed. A test whose title is not fixed is linked as follows:
 
-- **`it.each`・`it.for`**: 題名の値の部分（`%i`・`$name` など）をどの文字列とも見て、合う結果をすべて結びます。
-- **共有の試験の呼び出し**（試験を持つ関数の呼び出し）: 同じファイルの結果のうち、ほかの試験に結ばれない物をすべて結びます。結果には、試験のファイルのパスが必要です。
-- 1 件でも失敗か skip があると、その試験は成功に数えません。
-- 共有の試験の呼び出しと、題名が値だけの `it.each`（`'%s'` など）は、同じファイルに、題名が文字列でない試験やループの中の試験があると、どちらの結果かが決まらないので失敗になります。題名に固定の文字を入れるか、ファイルを分けます。
-- `it(title, …)` のように題名が文字列でない試験と、一番外のループ・`if`・`const`・`await` の中の試験は、結果を結べません。`@verifies` の付いたこの形の試験があるファイルでは、どの試験にも結ばれない skip があるだけでも、`check` は失敗します。題名は文字列で、試験は一番外に書きます。pytest などの、試験のファイルを示さない結果の skip で失敗する場合は、`results` にその結果を `{ file, tests }` の形で書き、`tests` に結果が示す試験の glob を並べます。
+- **`it.each`, `it.for`**: the places of the values in the title (`%i`, `$name`, ...) fit any string, and every result that fits is linked.
+- **Calls of shared tests** (a call of a function that holds tests): every result of the same file that is linked to no other test is linked. The results need the path of the test file.
+- With even one failed or skipped result, the test does not count as passed.
+- A call of shared tests, and an `it.each` whose title holds only values (such as `'%s'`), are failures when the same file has a test whose title is no string or a test in a loop, as nothing tells which test a result is of. Put fixed text into the title, or split the file.
+- No result can be linked to a test whose title is no string, such as `it(title, …)`, or to a test inside an outermost loop, `if`, `const` or `await`. In a file with such a test that has `@verifies`, `check` fails even for one skipped result that is linked to no test. Write the title as a string and the test at the outermost level. When the check fails for skipped results that do not show their test file, as those of pytest, write these results in `results` in the form `{ file, tests }`, and list in `tests` the globs of the tests that the results are of.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/test/total.test-source.ts" region="results"-->
@@ -840,27 +840,27 @@ import { expect, it } from 'vitest';
 import { total } from '../src/total';
 import { totalSuite } from './total-suite';
 
-// 試験を持つ関数の呼び出し: このファイルの結果のうち、ほかの試験に結ばれない物が結ばれる
+// A call of a function that holds tests: the results of this file that are linked to no other test are linked to it
 // @verifies DS-2
 totalSuite(total);
 
-// it.each: 値の部分がどの文字列でも、題名の合う結果がすべて結ばれる
+// it.each: every result whose title fits is linked, whatever strings are in the places of the values
 // @verifies FR-001-01
 it.each([
   { prices: [100], sum: 100 },
   { prices: [100, 250], sum: 350 },
-])('$prices の合計は $sum', ({ prices, sum }) => {
+])('$prices add up to $sum', ({ prices, sum }) => {
   expect(total(prices)).toBe(sum);
 });
 ```
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-336"-->
-試験の関数のないスクリプトは、ファイルの頭のコメントに `@verifies` を書くと、ファイル全体を 1 つの試験に数えます。
+A script without test functions counts as one test, the whole file, when its file header has `@verifies`.
 
-- JUnit XML の `testcase` の `file` 属性がこのファイルのパスである結果を、すべて結びます。
-- 1 つのスクリプトで複数の言語を確かめる場合は、glob の `targets` に言語を並べます。
-- `languageNames` に、結果の名前の中の言語の名前を書くと、結果を言語ごとに分けます。Rust の失敗は、Go の失敗に数えません。書かないと、1 件の失敗がすべての言語の失敗になります。
+- Every result whose `file` attribute of the `testcase` in JUnit XML is the path of this file is linked.
+- When one script verifies several languages, list them in the `targets` of its glob.
+- With the names of the languages in the names of the results written in `languageNames`, the results are split by language: a failure in Rust is none in Go. Without it, one failure is a failure in every language.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/scripts/check-total.sh" region="script"-->
@@ -869,7 +869,7 @@ it.each([
 # scripts/check-total.sh
 # @verifies DS-1, FR-001-01
 
-# 結果の名前に言語の名前を、file 属性にこのファイルのパスを書く
+# Writes the name of the language in the name of the result, and the path of this file in the file attribute
 result() {
   if grep -q "$3" "$2"; then failure=''; else failure='<failure/>'; fi
   echo "<testcase name=\"$1 total\" file=\"scripts/check-total.sh\">$failure</testcase>"
@@ -886,7 +886,7 @@ mkdir -p build
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-337"-->
-上の 2 つの例を使う設定です。
+These settings use the two examples above.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/speckeeper.config.yaml" region="config"-->
@@ -899,32 +899,32 @@ ssot:
   fragments:
     - sources: ['src/**']
       tests: ['test/**/*.test.ts']
-    - tests: ['scripts/*.sh']      # 1 つのスクリプトが、Go と Rust を確かめる
+    - tests: ['scripts/*.sh']      # one script verifies Go and Rust
       targets: [go, rust]
   testSupport:
     - { files: ['test/total-suite.ts'], items: [DS-2] }
   coverage:
     mode: results
-    languageNames: { go: go, rust: rust }  # 結果の名前の中の、言語の名前
+    languageNames: { go: go, rust: rust }  # the names of the languages in the names of the results
 ```
 <!--@embedoc:end-->
 
-#### 要件に届かないコードと試験
+#### Code and tests that reach no requirement
 
 <!--@embedoc:ssot_text id="README-338"-->
-コードと試験は、設計などを通して要件に届く必要があります。届かない物は、既定で失敗になります。
+Code and tests have to reach a requirement, through a design item for example. What does not is a failure by default.
 
-| 対象 | 届いていると見る条件 |
+| What | When it reaches a requirement |
 |---|---|
-| `sources` の断片 | `@implements` が指す設計（細かい決めでは、その元の設計）が要件を満たす |
-| `files` のファイル | 行の `items` か、頭の `@implements` が指す項目が要件に届く |
-| 試験 | `@verifies` が指す項目（受け入れ条件では、それを持つ項目）が要件に届く |
-| `testSupport` の補助と `generated` のファイル | 行の `items` のどれかが要件に届く |
-| `vendored` と `testData` の行 | 行の `items` のどれかが要件に届く。中のファイルごとには求めず、失敗も行ごとに 1 件 |
+| Fragment of `sources` | The design item that `@implements` names (for a decision, the design item that it refines) satisfies a requirement |
+| File of `files` | An item that the `items` of its line, or `@implements` in its file header, names reaches a requirement |
+| Test | The item that `@verifies` names (for an acceptance criterion, the item that holds it) reaches a requirement |
+| Helper of `testSupport`, file of `generated` | One of the `items` of its line reaches a requirement |
+| Line of `vendored` or `testData` | One of the `items` of the line reaches a requirement. This is not asked for each of its files, and a failure is reported once for the line |
 
-外部から取り込んだ物（`speckeeper.external`）は要件への関係を持ちません。`vendored` の行には、その ID に加えて、使う目的の要件か設計の ID を並べます。
+An item taken from outside (`speckeeper.external`) has no relation to a requirement. In a line of `vendored`, name next to its ID the requirement or design item that it is used for.
 
-設計を要件に結び終えるまで失敗にしない場合だけ、理由を書いて緩めます。
+Only until the design items are all linked to requirements, relax this with a reason, so that it does not fail.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot-coverage/relaxed.config.yaml" region="relaxed"-->
@@ -933,21 +933,21 @@ ssot:
 ssot:
   requireRequirementTrace:
     enforce: false
-    reason: 既存のコードの設計を要件に結び直している途中（2026-06 まで）
+    reason: The design items of the existing code are being linked to requirements (until 2026-06)
 ```
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-339"-->
-- 緩めている間は、届かない物の件数と内訳、理由が、要約の最初の行に毎回出ます。
-- 理由のない設定と、`requireRequirementTrace: false` は、設定の誤りになります。
+- While it is relaxed, the first line of the summary always shows the number of what reaches no requirement, its breakdown and the reason.
+- A setting without a reason, and `requireRequirementTrace: false`, are errors of the config.
 <!--@embedoc:end-->
 
-#### 文書に SSOT の文と試験の例を差し込む（embedoc）
+#### Embed SSOT texts and test examples in documents (embedoc)
 
 <!--@embedoc:ssot_text id="README-341"-->
-`speckeeper/embedoc` は、人が読む文書に SSOT の文と試験の例を差し込む [embedoc](https://www.npmjs.com/package/embedoc) の部品です。この README も、見出しを除く全文を embedoc で差し込んでいます。
+`speckeeper/embedoc` holds embeds for [embedoc](https://www.npmjs.com/package/embedoc) that write texts of the SSOT and examples of tests into documents for people. This README, except its headings, is written by embedoc too.
 
-部品を embedoc の一覧に加えます。
+Add the embeds to the list of embedoc:
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/embedoc.config.yaml" region="config"-->
@@ -975,7 +975,7 @@ export const embeds = {
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-342"-->
-文書に印を書き、`npx embedoc build` を実行すると、印の間に内容が入ります。
+Write markers into a document and run `npx embedoc build`: the content is written between the markers.
 
 <pre>
 &lt;!--@embedoc:ssot_text id="TX-1"--&gt;
@@ -985,68 +985,68 @@ export const embeds = {
 &lt;!--@embedoc:end--&gt;
 </pre>
 
-| 部品 | 属性 | 差し込む内容 |
+| Embed | Attributes | Content |
 |---|---|---|
-| `ssot_text` | `id`、`field`（省略可）、`root`（省略可） | Instance の欄の文。`field` を省くと、説明は `text`、ほかの項目は `statement` |
-| `test_example` | `file`、`region`、`fence`（省略可） | ファイルの `// #region <名前>` から `// #endregion` までの行（`#` のコメントの言語では `# #region <名前>`）。言語の付いた code block にする。`fence="none"` にすると、行をそのまま入れる |
+| `ssot_text` | `id`, `field` (optional), `root` (optional) | The text of a field of an Instance. Without `field`, it is `text` for an explanation and `statement` for any other item |
+| `test_example` | `file`, `region`, `fence` (optional) | The lines of a file from `// #region <name>` to `// #endregion` (`# #region <name>` in a language with `#` comments), as a code block with its language. With `fence="none"`, the lines are written as they are |
 
-- ない ID・欄・ファイル・region を指す印は、build の失敗になります。
-- 設定の `docs` に文書の glob を書くと、`check` は、印の外に見出し以外の文がある文書を失敗にします。
-- 印の中身が古いことは `check` では分かりません。CI で `embedoc build` を実行し、差分がないことを確かめてください。
+- A marker that names an ID, field, file or region that does not exist fails the build.
+- With the globs of documents in `docs` of the config, `check` fails a document that has text outside the markers, headings aside.
+- `check` cannot tell that the content of an embed is stale. Run `embedoc build` in CI and make sure that there is no difference.
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-343"-->
-文書の説明の文は、説明（`speckeeper.explanation`）の Instance に書き、`describesTargets` で説明する要件・設計・用語などに結びます。
+Write the explanatory texts of a document as Instances of explanations (`speckeeper.explanation`), and link them with `describesTargets` to the requirements, design items, terms or other items that they describe.
 <!--@embedoc:end-->
 
 <!--@embedoc:test_example file="test/docs/readme/ssot/ssot/explanations.yaml" region="explanation"-->
 ```yaml
 # ssot/explanations.yaml
 id: TX-1
-title: 合計の使い方
-text: 明細の金額の一覧を渡すと、その和が返ります。
+title: How to use the total
+text: Pass a list of the prices of the lines, and their sum is returned.
 describesTargets: [DS-1]
 ```
 <!--@embedoc:end-->
 
-#### 0.21 からの移行で気を付ける点
+#### Migrating from 0.21
 
 <!--@embedoc:ssot_text id="README-351"-->
-- **注釈の書き方は、`ssot.fragments` を書くまで変わりません。** `sources` の注釈は、今までどおり JSDoc の中でも読みます。`fragments` を書いた後は、JSDoc の中の注釈を行のコメントに移してください。
-- **`check --coverage` の数字が下がることがあります。** 推移的な網羅率は、モデルにある ID だけを数えるようになりました。
-- **`handlebars` は依存に入りません。** 使っているプロジェクトは、自分の依存に加えてください。
-- **`RELATION_CONSTRAINTS` は読むための表です。** 書き替えても、`validateRelationLevel` の判定は変わりません。
+- **The way to write annotations does not change until you add `ssot.fragments`.** The annotations of `sources` are still read inside JSDoc. After you add `fragments`, move the annotations in JSDoc to line comments.
+- **The figures of `check --coverage` can go down.** The transitive coverage now counts only the IDs that are in the models.
+- **`handlebars` is no longer a dependency.** A project that uses it adds it to its own dependencies.
+- **`RELATION_CONSTRAINTS` is a table to read.** Changing it does not change the result of `validateRelationLevel`.
 
-すべての変更は [CHANGELOG](https://github.com/foo-ogawa/speckeeper/blob/main/CHANGELOG.md) にあります。
+The [CHANGELOG](https://github.com/foo-ogawa/speckeeper/blob/main/CHANGELOG.md) has all changes.
 <!--@embedoc:end-->
 
-### 多言語の試験の照合
+### Matching tests in other languages
 
 <!--@embedoc:ssot_text id="README-361"-->
-検査コードを他の言語で生成するには、`ssot.config.yaml` のあるフォルダで `ssot-contracts` を直接使います。例えば Python 向けには `npx ssot-contracts compile-behaviors --lang python --out generated` を実行します。
-生成には `typescript` を開発依存に入れます。Go 向けには gofmt、生成した Rust のコードには `regex = "1.5.5"` の依存も必要です。
+To generate the check code in another language, use `ssot-contracts` directly in the folder of `ssot.config.yaml`. For Python, for example, run `npx ssot-contracts compile-behaviors --lang python --out generated`.
+The generation needs `typescript` as a development dependency. Go also needs gofmt, and the generated Rust code the dependency `regex = "1.5.5"`.
 
-`speckeeper/dsl` の `verifyTests` は Go・Python・PHP・Rust の試験ファイルで `@verifies FR-001` などの注釈を元の ID で照合します。TypeScript の題名も照合します。試験の結果は、`resultPath` に JUnit XML、Vitest・Jest の JSON、`go test -json` の出力のどれかを指定します。
+`verifyTests` of `speckeeper/dsl` matches annotations such as `@verifies FR-001` in Go, Python, PHP and Rust test files by the original ID. It matches the titles of TypeScript tests too. For the test results, `resultPath` names JUnit XML, the JSON of Vitest or Jest, or the output of `go test -json`.
 
-| 試験 | 結果ファイルの出力例 |
+| Tests | How to write the result file |
 |---|---|
-| Go | `gotestsum --junitfile results.xml -- ./...`、または `go test -json ./... > results.json` |
-| Rust | `cargo nextest run`。設定の `profile.default.junit.path` に出力先を指定 |
+| Go | `gotestsum --junitfile results.xml -- ./...`, or `go test -json ./... > results.json` |
+| Rust | `cargo nextest run`, with the output file in `profile.default.junit.path` of its config |
 | Python | `pytest --junitxml=results.xml` |
 | PHP | `phpunit --log-junit results.xml` |
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-362"-->
-JUnit XML と `go test -json` の結果は、試験の関数の名前か、試験の題名で ID に結びます。対応する全件が成功した場合だけ合格です。
+A result in JUnit XML or in the output of `go test -json` is linked to an ID by the name of the test function or by the title of the test. The ID passes only when all of its results passed.
 
-モジュール名、副試験名（`TestX/…`）、引数（`test_x[…]`）、データセット名（`with data set …`）は除いて照合します。空白を含む題名の中の `[…]` と `/` は、題名の一部として読みます。
+Module names, subtest names (`TestX/…`), arguments (`test_x[…]`) and data set names (`with data set …`) are left out of the match. In a title that contains a space, `[…]` and `/` are read as part of the title.
 
-- **題名**（node:test・bats など）: 題名の中の ID をそのまま照合します（`FR-001 stores the order`）。ID の境の規則は、Vitest・Jest の題名と同じです（[Built-in scanners](#built-in-scanners)）。
-  - `FR-002 adds [FR-001]` は、空白を含むので、`FR-001` と `FR-002` の両方に結びます。
-  - `login[FR-001]` は、空白がなく引数と見分けられないので、結びません。
-- **関数の名前**: ID の英数字以外を 1 文字ずつ `_` に置き換えます（`Test_FR_001`・`test_fr_001`）。大文字・小文字は区別しません。`test_fr_001_01` は `FR-001-01` です。
-- 1 つの ID に複数の試験の関数を書く場合は、`__` の後に説明を加えます（`test_fr_001__rejects_empty`）。
-- `FR-001` と `FR_001` のように、変換後の名前が同じになる ID は、どちらも `notFound` です。
+- **Titles** (node:test, bats, ...): an ID in the title is matched as it is (`FR-001 stores the order`). The rule for where an ID begins and ends is the one for the titles of Vitest and Jest (see [Built-in scanners](#built-in-scanners)).
+  - `FR-002 adds [FR-001]` contains a space, so it is linked to both `FR-001` and `FR-002`.
+  - `login[FR-001]` has no space and cannot be told from an argument, so it is not linked.
+- **Function names**: each character of the ID that is no letter or digit is replaced by `_` (`Test_FR_001`, `test_fr_001`). Upper and lower case are the same. `test_fr_001_01` is `FR-001-01`.
+- For several test functions of one ID, add a description after `__` (`test_fr_001__rejects_empty`).
+- IDs that become the same name, such as `FR-001` and `FR_001`, are both `notFound`.
 <!--@embedoc:end-->
 
 ## Per-Spec LLM Review
@@ -1343,7 +1343,7 @@ The fields of a source (`SourceConfig`):
 
 Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`), and commas or spaces separate the IDs.
 
-**Exception**: the check of the fragments (`ssot.fragments`) reads only a line comment (`//`, `#`) directly before the declaration or the test. An annotation in a JSDoc or `/* */` comment there fails the check (see [注釈の書き方](#注釈の書き方)).
+**Exception**: the check of the fragments (`ssot.fragments`) reads only a line comment (`//`, `#`) directly before the declaration or the test. An annotation in a JSDoc or `/* */` comment there fails the check (see [Writing annotations](#writing-annotations)).
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="DOC-602-2"-->
@@ -1381,7 +1381,7 @@ export class AuthHandler {
 The test verification of `speckeeper/dsl` (`verifyTests`, `parseTestResults`) finds an ID in these names:
 
 - the title of a test (`describe`, `it`, `test`, and a title in a result file) and the name of a result file, by the rule below
-- the name of a test function in JUnit XML and in the output of `go test -json`, with `_` in place of `-` (see [多言語の試験の照合](#多言語の試験の照合))
+- the name of a test function in JUnit XML and in the output of `go test -json`, with `_` in place of `-` (see [Matching tests in other languages](#matching-tests-in-other-languages))
 
 In JUnit XML and in the output of `go test -json`, the module name, the name of a subtest (`TestX/…`), the arguments (`test_x[…]`) and the name of a data set (`with data set …`) are left out before the ID is read. In a title with a space, `[…]` and `/` are part of the title.
 <!--@embedoc:end-->
@@ -1486,6 +1486,57 @@ export default defineConfig({
   ],
 });
 ```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-523"-->
+In the same way, a project can compare its design with a format that no built-in scanner reads. This example ([its files](https://github.com/foo-ogawa/speckeeper/tree/main/test/docs/readme/cloudformation)) compares the design with the logical IDs of the resources of a CloudFormation template. The model names the logical ID of a spec with `lookupKeys`, by the `type` of the source:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/cloudformation/design/resource.ts" region="lookup-keys"-->
+```typescript
+// design/resource.ts, in class ResourceModel extends Model<typeof ResourceSchema>
+protected lookupKeys: LookupKeyConfig<Resource> = {
+  cloudformation: (spec) => spec.logicalId,
+};
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-524"-->
+The scanner reads the template with the package `yaml`, which the project adds to its dependencies. The short forms of the functions (`!Ref`, `!Sub`, `!GetAtt`) are read:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/cloudformation/speckeeper.config.ts" region="config"-->
+```typescript
+// speckeeper.config.ts
+import { parse } from 'yaml';
+import { defineConfig, mergeSpecs } from 'speckeeper';
+import type { SourceScanner } from 'speckeeper';
+import resources from './design/resource';
+
+// Finds the logical IDs of the resources of a template. The short forms (!Ref, !Sub, !GetAtt) are read as their plain values
+const cloudFormationScanner: SourceScanner = {
+  findSpecIds(content, logicalIds, filePath) {
+    const template = parse(String(content), { logLevel: 'error' }) as { Resources?: Record<string, unknown> };
+    return logicalIds
+      .filter((id) => Object.hasOwn(template.Resources ?? {}, id))
+      .map((specId) => ({ specId, location: `${filePath}:${specId}` }));
+  },
+};
+
+const design = mergeSpecs(resources);
+
+export default defineConfig({
+  models: design.models,
+  specs: design.specs,
+  sources: [
+    { type: 'cloudformation', paths: ['infra/**/*.yaml'], relation: 'implements', scanner: cloudFormationScanner },
+  ],
+});
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="README-525"-->
+A spec whose resource is not in the template, or is there under another name, is a warning (`Spec ID "INFRA-002" not found`), and `check --strict` fails. Only the names are compared, not the types and the properties of the resources.
 <!--@embedoc:end-->
 
 <!--@embedoc:ssot_text id="README-521"-->
@@ -1689,9 +1740,9 @@ export class RunbookModel extends Model<typeof RunbookSchema> {
 | `externalRefSourceSchema` | Where an external SSOT target lives. |
 | `externalRefSchema` | Fields every external SSOT reference shares. |
 | `apiRefSchema` | Reference to an OpenAPI operation |
-| `tableRefSchema` | Reference to a table in a DDL or Prisma schema |
-| `iacRefSchema` | Reference to a resource in a CloudFormation or Terraform template |
-| `batchRefSchema` | Reference to a batch definition (Step Functions, EventBridge, ...) |
+| `tableRefSchema` | Reference to a table in a DDL or Prisma schema; the built-in scanners read the DDL only |
+| `iacRefSchema` | Reference to a resource in a CloudFormation or Terraform template; no built-in scanner reads the template |
+| `batchRefSchema` | Reference to a batch definition (Step Functions, EventBridge, ...); no built-in scanner reads the definition |
 | `requireField` | Require a string field to be non-empty. |
 | `arrayMinLength` | Require an array field to have at least `min` elements. |
 | `idFormat` | Require the `id` field to match a prefix-based format. |

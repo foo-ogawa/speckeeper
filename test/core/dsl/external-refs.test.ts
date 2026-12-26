@@ -29,7 +29,7 @@ function minimalRef(id: string) {
   };
 }
 
-// @verifies MODEL-200-01
+// @verifies MODEL-200-01, FR-042-01
 describe('MODEL-200, MODEL-200-01: basic interfaces for APIRef / TableRef / IaCRef / BatchRef', () => {
   for (const ref of REFS) {
     it(`MODEL-200-01 provides a ${ref.name} interface that targets its external SSOT`, () => {
@@ -47,7 +47,7 @@ describe('MODEL-200, MODEL-200-01: basic interfaces for APIRef / TableRef / IaCR
   });
 });
 
-// @verifies MODEL-200-02
+// @verifies MODEL-200-02, FR-042-02
 describe('MODEL-200-02: file path and identifier of the referenced target', () => {
   it('MODEL-200-02 carries the file path and the identifier of the referenced target', () => {
     const parsed = apiRefSchema.parse({

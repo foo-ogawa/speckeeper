@@ -27,7 +27,7 @@ function writeSpecModule(dir: string, filename: string): string {
   return path;
 }
 
-// @verifies CONVERSION-1104-01, CONVERSION-1104-02, CONVERSION-1104-03, CONVERSION-1104-04
+// @verifies CONVERSION-1104-01, CONVERSION-1104-02, CONVERSION-1104-03, CONVERSION-1104-04, FR-035-03
 describe('CONVERSION-1104: runConvert', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;

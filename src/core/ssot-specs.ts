@@ -114,7 +114,7 @@ export interface SsotSettings {
   values?: boolean;
   /**
    * Globs (relative to the folder of the speckeeper config) of the Markdown documents whose text is written by embedoc only: a line outside
-   * its marker blocks that is not a heading, blank or an implementation mark (`<!-- @implements <ID> -->`) fails. The generated files and the
+   * its marker blocks that is not a heading, blank or an implementation mark (`@implements` in an HTML comment) fails. The generated files and the
    * front matter are not read. A pattern that begins with `!` takes the documents that it matches out, as in the globs of the other roles.
    */
   docs?: string[];

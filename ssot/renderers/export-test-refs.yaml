@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-test-refs
-description: docs/design/test-refs.md。
+description: docs/design/test-refs.md.
 renderer:
   engine: handlebars
   template:

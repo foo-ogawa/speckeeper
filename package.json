@@ -82,8 +82,7 @@
     "mermaid",
     "typescript",
     "dsl",
-    "architecture",
-    "c4-model"
+    "architecture"
   ],
   "author": "",
   "license": "MIT",

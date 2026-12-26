@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: Component
 extends: speckeeper.element@1.0.0
 authority: |
-  アーキテクチャの要素の共通の親。アクター・外部システム・コンテナの 3 つのモデルが継承する。
+  The common parent of the elements of the architecture. The three models actor, external system and container extend it.
 schema:
   required: [name, type, description, external]
   properties:
@@ -27,7 +27,7 @@ behaviors:
   hasDescription:
     kind: invariant
     severity: warning
-    description: description が空でない（speckeeper の has-description）。
+    description: description is not empty (speckeeper's has-description).
     source: |
       @behavior static hasDescription(self: Self): Verdict {
         return Std.matches(self.description, "\\S")

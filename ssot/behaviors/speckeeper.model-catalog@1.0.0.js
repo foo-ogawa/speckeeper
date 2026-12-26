@@ -30,6 +30,6 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:1a0341fc2967e135d249a8b7ceb1c6595e3f1d64549f94dbb0148f3fbc3066b2";
+export const digest = "sha256:f113bec471d963d0861d020f0b0eecd365c315de5e6f52e4b8ff3c2855b32fe5";
 export const className = "ModelCatalog";
-export const methods = [{"method":"modelTable","behavior":"modelTable","kind":"operation","effective":true,"definedIn":{"id":"speckeeper.model-catalog","version":"1.0.0","digest":"sha256:6e23634d1cf92bedf1541c24d83aad163c93829d7542afe068027a8f2b17371e"},"relations":["models"],"path":"ssot/contracts/model-catalog.contract.yaml#/behaviors/modelTable"}];
+export const methods = [{"method":"modelTable","behavior":"modelTable","kind":"operation","effective":true,"definedIn":{"id":"speckeeper.model-catalog","version":"1.0.0","digest":"sha256:b316b49b6f853f083ef6d1b1533b364fccec215cc25dc7477516fb3543e8e145"},"relations":["models"],"path":"ssot/contracts/model-catalog.contract.yaml#/behaviors/modelTable"}];

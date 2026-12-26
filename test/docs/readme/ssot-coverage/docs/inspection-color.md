@@ -1,3 +1,3 @@
-# 金額の表示の色の確認
+# Inspection of the color of the displayed amount
 
-2026-04-10 に画面で確認した。文字と背景の差が読み取れる。
+Inspected on the screen on 2026-04-10. The characters can be told from the background.

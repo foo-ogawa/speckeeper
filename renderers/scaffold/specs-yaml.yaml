@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: scaffold-specs-yaml
-description: scaffold --format yaml が書く仕様のデータのファイル（<名前>.yaml）。
+description: The file with the data of the specifications that scaffold --format yaml writes (<name>.yaml).
 renderer:
   engine: handlebars
   template:

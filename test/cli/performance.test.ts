@@ -95,7 +95,7 @@ function timeCommand(projectDir: string, args: string[]): { seconds: number; std
   return { seconds, stdout };
 }
 
-// @verifies PERFORMANCE-001-01, PERFORMANCE-001-02, PERFORMANCE-001-03
+// @verifies PERFORMANCE-001-01, PERFORMANCE-001-02, PERFORMANCE-001-03, NFR-006-01, NFR-006-02
 describe('PERFORMANCE-001: command performance at the declared scale', () => {
   let projectDir: string;
   let requirementCount: number;

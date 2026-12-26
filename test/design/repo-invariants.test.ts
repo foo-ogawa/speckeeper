@@ -64,7 +64,7 @@ describe('CHECK-605: the separate checker locations are gone', () => {
   });
 });
 
-// @verifies COMPATIBILITY-008-01, COMPATIBILITY-008-02
+// @verifies COMPATIBILITY-008-01, COMPATIBILITY-008-02, NFR-003-03
 describe('COMPATIBILITY-008: TypeScript compatibility', () => {
   it('COMPATIBILITY-008-01 the project compiles on the required TypeScript version', { timeout: 300_000 }, () => {
     const versionMatch = designItem('COMPATIBILITY-008').statement.match(/TypeScript (\d+)(?:\.(\d+))?/);
@@ -121,7 +121,7 @@ describe('COMPATIBILITY-008: TypeScript compatibility', () => {
   });
 });
 
-// @verifies TESTABILITY-015-01
+// @verifies TESTABILITY-015-01, NFR-004-01
 describe('TESTABILITY-015: the existing tests keep running', () => {
   it('TESTABILITY-015-01 every test file on disk is collected by exactly one configured suite', async () => {
     const unitSuite = (await import('../../vitest.config.ts')).default as VitestSuiteConfig;
@@ -156,7 +156,7 @@ describe('TESTABILITY-015: the existing tests keep running', () => {
   });
 });
 
-// @verifies PORTABILITY-002-01, PORTABILITY-002-02, PORTABILITY-003-01, PORTABILITY-003-02
+// @verifies PORTABILITY-002-01, PORTABILITY-002-02, PORTABILITY-003-01, PORTABILITY-003-02, NFR-003-02
 describe('PORTABILITY-002, PORTABILITY-003: the suites run on every supported runtime and system', () => {
   interface MatrixJob {
     'runs-on'?: string;
@@ -231,7 +231,7 @@ describe('PORTABILITY-002, PORTABILITY-003: the suites run on every supported ru
   });
 });
 
-// @verifies TESTABILITY-018
+// @verifies TESTABILITY-018, NFR-004-01
 describe('TESTABILITY-018: the sources are checked by the rules of eslint', { timeout: 60_000 }, () => {
   const eslint = new ESLint({ cwd: repoRoot });
   /** Breaks one recommended rule of eslint (no-debugger) and one of typescript-eslint (no-unused-vars) */

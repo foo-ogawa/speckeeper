@@ -3,9 +3,9 @@ version: 1.0.0
 typeName: Decision
 extends: speckeeper.trace-item@1.0.0
 authority: |
-  細かい決め（L3 に相当する、1 つの設計の細部の約束）。refinesTargets で 1 件の設計（speckeeper.design-item）に結ぶ。
-  basis は根拠の一覧（任意）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
-  visibility は任意の印で、意味と形は visibility.schema.yaml の 1 か所で定める（design-item と共有する）。
+  A decision (a commitment about a detail of one design item, which corresponds to L3). refinesTargets links it to one design item (speckeeper.design-item).
+  basis is the list of what the item is based on (optional). The meaning and the form of kind are defined in one place, basis.schema.yaml.
+  visibility is an optional mark. Its meaning and form are defined in one place, visibility.schema.yaml (shared with design-item).
 schema:
   required: [statement, appliesTo, refinesTargets]
   properties:
@@ -20,7 +20,7 @@ relations:
 behaviors:
   hasBody:
     kind: invariant
-    description: statement が空白だけでない。
+    description: statement is not only white space.
     modifiers: [override]
     source: |
       @behavior static hasBody(self: Self): Verdict {

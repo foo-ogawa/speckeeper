@@ -5,15 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { total } from '../src/orders';
 
 // @verifies DS-1, FR-001-01
-describe('FR-001 合計の計算', () => {
-  it('明細の金額の和を返す', () => {
+describe('FR-001 the total of an order', () => {
+  it('returns the sum of the prices of the lines', () => {
     expect(total([100, 250])).toBe(350);
   });
 });
 
-// Go のコードを確かめる TypeScript の試験は、言語を括弧に書く
+// A TypeScript test that verifies Go code names the language in parentheses
 // @verifies(go) DS-2, FR-001-01
-it('Go の関数がある', () => {
+it('has the function in Go', () => {
   expect(readFileSync('src/orders.go', 'utf-8')).toContain('func Total(prices []int) int');
 });
 // #endregion

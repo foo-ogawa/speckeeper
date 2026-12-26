@@ -1,13 +1,13 @@
 id: DS-1
-title: Go と Rust の合計の関数
-statement: 明細の金額の和を返す関数を、Go と Rust に置く。
+title: The functions of the total in Go and Rust
+statement: Go and Rust each have a function that returns the sum of the prices of the lines.
 derivedFrom: requirement
 satisfiesTargets: [FR-001]
 appliesTo: { languages: [go, rust] }
 ---
 id: DS-2
-title: TypeScript の合計の関数
-statement: 明細の金額の和を返す関数を、TypeScript に置く。
+title: The function of the total in TypeScript
+statement: TypeScript has a function that returns the sum of the prices of the lines.
 derivedFrom: requirement
 satisfiesTargets: [FR-001]
 appliesTo: { languages: [ts] }
@@ -15,14 +15,14 @@ appliesTo: { languages: [ts] }
 # #region evidence
 # ssot/design.yaml
 id: DS-3
-title: 金額の表示の色
-statement: 金額の表示の色は、背景との差が読み取れる。
+title: The color of the displayed amount
+statement: The color of the displayed amount can be told from the background.
 derivedFrom: requirement
 satisfiesTargets: [FR-001]
 appliesTo: { languages: [ts] }
 acceptanceCriteria:
   - id: DS-3-01
-    description: 画面で、金額の文字と背景の差が読み取れる。
-    verificationMethod: inspection        # test・review・demo・inspection・analysis
-    evidence: [docs/inspection-color.md]  # 省略可。確かめた記録のファイルか、SSOT のほかの項目の ID
+    description: On the screen, the characters of the amount can be told from the background.
+    verificationMethod: inspection        # test, review, demo, inspection or analysis
+    evidence: [docs/inspection-color.md]  # optional: files with the record of the verification, or IDs of other items of the SSOT
 # #endregion

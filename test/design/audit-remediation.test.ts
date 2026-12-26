@@ -41,7 +41,7 @@ const report = (...ids: number[]) =>
     ),
   });
 
-// @verifies DEPLOYABILITY-013
+// @verifies DEPLOYABILITY-013, NFR-005-02
 describe('the update of the lockfiles for npm audit', () => {
   const folders: string[] = [];
   afterEach(() => folders.splice(0).forEach((folder) => rmSync(folder, { recursive: true, force: true })));

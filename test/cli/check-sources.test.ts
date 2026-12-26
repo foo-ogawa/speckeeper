@@ -200,7 +200,7 @@ describe('CHECK-1003, CHECK-1010, CHECK-1013: check warns about spec IDs absent 
   });
 });
 
-// @verifies CHECK-607-02, CHECK-604-01
+// @verifies CHECK-607-02, CHECK-604-01, FR-031-03
 describe('CHECK-604: check --coverage fails when it measures nothing or too little', () => {
   let tempDir: string;
   let logSpy: ReturnType<typeof vi.spyOn>;

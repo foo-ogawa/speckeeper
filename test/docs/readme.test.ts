@@ -7,9 +7,18 @@
  *    a temporary folder in which `speckeeper` is this package, and the commands of the README (the regions of `commands.sh`, the steps of the
  *    workflows) run there with the built CLI. Criterion: the exit codes, the outputs that the README shows line by line, and for the
  *    annotations and the checks a negative control (the same project with one mistake fails, naming the file and the line).
+ *  - Question: can a project add what speckeeper does not have, a diagram of its design and the comparison with a CloudFormation template, without a
+ *    change of speckeeper? Source: the documents say so. Method: an exporter with the template of a diagram, and a custom scanner with
+ *    `lookupKeys`, in example projects. Criterion: the text of the diagram, also after a design element is added; the check with `--strict` passes for
+ *    a template with short forms (`!Ref`, `!Sub`, `!GetAtt`) and fails when a resource is missing or has another name.
  *  - Question: do the TypeScript examples pass the type check against the published types? Method: `tsc` on the projects. Criterion: no error.
  *  - Question: is the whole text of the README written by embedoc? Source: the requirement FR-027. Method: the README as the check of `ssot.docs` reads
  *    it (`readEmbeds`). Criterion: no line outside the marker blocks but the headings. Negative control: a paragraph written by hand is reported.
+ *  - Question: is every text of the repository in English, are the links to GitHub those of the listed public repositories, and is no path of a
+ *    person's computer left in a file? Source: the design item DOCS-15. Method: the files that git tracks (`trackedFiles`), a binary file and the
+ *    lockfiles aside, are searched for Japanese characters and full-width signs and for home folders; the documents and the SSOT for links.
+ *    Criterion: none but in the files of the list, each with its reason; a file of the list that needs it no more, and a repository that nothing
+ *    links to, fail too. Negative control: a text with each of them is reported with its line.
  */
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -19,6 +28,7 @@ import { createMarkdownHelper } from 'embedoc';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { readEmbeds } from '../../src/core/docs-check.ts';
+import { trackedFiles } from '../../src/core/ssot-inventory.ts';
 import { testExample } from '../../src/embedoc/index.ts';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
@@ -36,7 +46,7 @@ function emptyProject(): string {
   mkdirSync(join(folder, 'node_modules', 'speckeeper'), { recursive: true });
   for (const name of ['package.json', 'dist']) symlinkSync(join(repoRoot, name), join(folder, 'node_modules', 'speckeeper', name));
   cpSync(join(repoRoot, 'ssot', 'standard'), join(folder, 'node_modules', 'speckeeper', 'ssot', 'standard'), { recursive: true });
-  for (const name of ['zod', 'vitest', 'typescript', 'embedoc', '@types']) symlinkSync(join(repoRoot, 'node_modules', name), join(folder, 'node_modules', name));
+  for (const name of ['zod', 'yaml', 'vitest', 'typescript', 'embedoc', '@types']) symlinkSync(join(repoRoot, 'node_modules', name), join(folder, 'node_modules', name));
   const npx = join(folder, 'node_modules', '.bin', 'npx');
   writeFileSync(npx, `#!/bin/sh\ntool=$1; shift\n[ "$tool" = speckeeper ] && exec node "${repoRoot}/dist/speckeeper.bundle.mjs" "$@"\nexec "${repoRoot}/node_modules/.bin/$tool" "$@"\n`);
   chmodSync(npx, 0o755);
@@ -168,6 +178,51 @@ describe('the examples of the validation of the README', { timeout: 120_000 }, (
     expect(status).toBe(0);
   });
 
+  it('writes a diagram with the exporter that a project adds, and shows an added design element in it', async () => {
+    const folder = example('diagram');
+    const diagram = () => readFileSync(join(folder, 'docs/architecture.mmd'), 'utf-8');
+    const [, drawn] = /^```mermaid\n([\s\S]*)```$/.exec(await region('outputs.md', 'diagram'))!;
+
+    succeeds(folder, 'npx speckeeper lint\nnpx speckeeper build');
+    expect(diagram()).toBe(drawn);
+
+    const design = join(folder, 'component.ts');
+    writeFileSync(design, readFileSync(design, 'utf-8').replace("description: 'Stores the orders' },", "description: 'Stores the orders', relations: [{ type: 'dependsOn', target: 'COMP-DB' }] },\n    { id: 'COMP-DB', name: 'Order database', description: 'Holds the orders' },"));
+    expect(run(folder, 'npx speckeeper drift --fail-on-drift').status).toBe(1);
+    succeeds(folder, 'npx speckeeper build\nnpx speckeeper drift --fail-on-drift');
+    expect(diagram()).toContain('  COMP-DB["Order database"]\n');
+    expect(diagram()).toContain('  COMP-API -->|dependsOn| COMP-DB\n');
+  });
+
+  it('compares the design with the resources of a CloudFormation template that has short forms, by the scanner that a project adds', () => {
+    const folder = example('cloudformation');
+    expect(readFileSync(join(folder, 'infra/template.yaml'), 'utf-8')).toMatch(/!Sub [\s\S]*!GetAtt [\s\S]*!Ref /);
+
+    const { status, output } = run(folder, 'npx speckeeper check --strict');
+
+    expect(output).toContain('All checks passed');
+    // the parser says nothing of the short forms
+    expect(output).not.toMatch(/warning:|unresolved tag/i);
+    expect(status).toBe(0);
+  });
+
+  it.each([
+    ['has no such resource', (template: string) => template.replace(/ {2}OrderWorker:\n(?: {4}.*\n)+/, '')],
+    ['has the resource by another name', (template: string) => template.replace('  OrderWorker:', '  OrdersWorker:')],
+  ])('fails with --strict when the CloudFormation template %s', (_, change) => {
+    const folder = example('cloudformation');
+    const file = join(folder, 'infra/template.yaml');
+    const template = readFileSync(file, 'utf-8');
+    writeFileSync(file, change(template));
+    expect(readFileSync(file, 'utf-8')).not.toBe(template);
+
+    const { status, output } = run(folder, 'npx speckeeper check --strict');
+
+    expect(output).toContain('Spec ID "INFRA-002" not found');
+    expect(output).not.toContain('Spec ID "INFRA-001" not found');
+    expect(status).toBe(1);
+  });
+
   it('lints a spec of the custom model by its rules', () => {
     const folder = example('runbook');
     writeFileSync(
@@ -231,7 +286,7 @@ describe('the examples of the SSOT of the README', { timeout: 120_000 }, () => {
   it('passes the check of the fragments, the documents, the values and the coverage', () => {
     const folder = ssotProject();
 
-    expect(readFileSync(join(folder, 'docs/guide.md'), 'utf-8')).toContain('明細の金額の一覧を渡すと、その和が返ります。');
+    expect(readFileSync(join(folder, 'docs/guide.md'), 'utf-8')).toContain('Pass a list of the prices of the lines, and their sum is returned.');
     const { status, output } = run(folder, 'npx speckeeper check --strict');
     // --strict: no warning either
     expect(output).toContain('discrepancies: 0');
@@ -246,8 +301,8 @@ describe('the examples of the SSOT of the README', { timeout: 120_000 }, () => {
     succeeds(folder, 'npx embedoc build');
 
     const document = readFileSync(join(folder, 'docs/example.md'), 'utf-8');
-    expect(document).toContain('明細の金額の一覧を渡すと、その和が返ります。');
-    expect(document).toContain("describe('FR-001 合計の計算'");
+    expect(document).toContain('Pass a list of the prices of the lines, and their sum is returned.');
+    expect(document).toContain("describe('FR-001 the total of an order'");
   });
 
   it.each([
@@ -330,7 +385,7 @@ describe('the example of the coverage of the README', { timeout: 120_000 }, () =
       writeFileSync(join(project, 'src/legacy.ts'), '// @implements DS-4\nexport const LEGACY = true;\n');
       writeFileSync(
         join(project, 'ssot/design.yaml'),
-        `${readFileSync(join(project, 'ssot/design.yaml'), 'utf-8')}---\nid: DS-4\ntitle: 既存の設定\nstatement: 既存の設定を読む。\nderivedFrom: implementation\nappliesTo: { languages: [ts] }\n`,
+        `${readFileSync(join(project, 'ssot/design.yaml'), 'utf-8')}---\nid: DS-4\ntitle: Existing settings\nstatement: Reads the existing settings.\nderivedFrom: implementation\nappliesTo: { languages: [ts] }\n`,
       );
     });
     const relaxed = readFileSync(join(examples, 'ssot-coverage/relaxed.config.yaml'), 'utf-8');
@@ -341,7 +396,7 @@ describe('the example of the coverage of the README', { timeout: 120_000 }, () =
 
     writeFileSync(join(folder, 'speckeeper.config.yaml'), relaxed);
     const counted = run(folder, 'npx speckeeper check');
-    expect(counted.output).toMatch(/Reaching a requirement is not enforced \(fragments that reach none: 1\b.*\): 既存のコードの設計を要件に結び直している途中（2026-06 まで）/);
+    expect(counted.output).toMatch(/Reaching a requirement is not enforced \(fragments that reach none: 1\b.*\): The design items of the existing code are being linked to requirements \(until 2026-06\)/);
     expect(counted.status).toBe(0);
 
     // without a reason, and false alone
@@ -358,7 +413,7 @@ describe('the example of the coverage of the README', { timeout: 120_000 }, () =
 it('the TypeScript examples of the README pass the type check', { timeout: 120_000 }, async () => {
   const folder = emptyProject();
   cpSync(await quickStart(), join(folder, 'quick-start'), { recursive: true, filter: (path) => !path.endsWith('node_modules') });
-  for (const name of ['validation', 'runbook', 'review', 'ssot', 'ssot-coverage']) addExample(join(folder, name), name);
+  for (const name of ['validation', 'runbook', 'diagram', 'cloudformation', 'review', 'ssot', 'ssot-coverage']) addExample(join(folder, name), name);
   writeFileSync(
     join(folder, 'tsconfig.json'),
     JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', strict: true, noEmit: true, skipLibCheck: true, types: ['node'] }, include: ['**/*.ts'] }),
@@ -380,5 +435,66 @@ describe('the text of the README', () => {
   it('negative control: a paragraph written by hand is reported with its line', () => {
     const { outside } = readEmbeds(readme.replace('\n## Installation\n', '\n## Installation\n\nInstall it.\n'));
     expect(outside).toEqual([{ line: readme.slice(0, readme.indexOf('\n## Installation\n')).split('\n').length + 3, text: 'Install it.' }]);
+  });
+});
+
+// @verifies DOCS-15-01
+describe('the texts of the repository', () => {
+  /** The files that hold Japanese text, each with its reason */
+  const JAPANESE_FILES: Record<string, string> = {
+    'test/cli/review.test.ts': 'a character outside ASCII counts as one token',
+    'test/core/dsl/test-verification.test.ts': 'an ID ends where Japanese text follows it without a space, and an ID can hold Japanese',
+    'test/fixtures/cli-baseline/scaffold/branches.md': 'scaffold writes a label outside ASCII into the generated files',
+    'src/generated/bc/cli-parser.ts': 'copied by the generator of cli-contracts, with its comments',
+    'src/generated/bc/cli-program.ts': 'copied by the generator of cli-contracts, with its comments',
+    'src/generated/program-runtime.ts': 'copied by the generator of cli-contracts, with its comments',
+    'src/scaffold/generated/check-support.js': 'copied by the generator of ssot-contracts, with its comments',
+    'src/ssot/generated/check-support.js': 'copied by the generator of ssot-contracts, with its comments',
+  };
+  /** The public repositories that the documents link to */
+  const LINKED_REPOSITORIES = ['colinhacks/zod', 'foo-ogawa/speckeeper'];
+
+  /** Kanji, kana, and the full-width punctuation and signs */
+  const JAPANESE = /[\p{Script=Han}\u3000-\u30FF\uFF00-\uFFEF]/u;
+  const HOME_FOLDER = /\/(?:Users|home)\/[\w.-]/;
+
+  const linesWith = (text: string, pattern: RegExp): string[] => text.split('\n').flatMap((line, i) => (pattern.test(line) ? [`${i + 1}: ${line.trim().slice(0, 120)}`] : []));
+  const repositoriesIn = (line: string): string[] => [...line.matchAll(/github\.com[/:]([\w.-]*[\w-](?:\/[\w.-]*[\w-])?)/gi)].map(([, name]) => name!.replace(/\.git$/, ''));
+
+  /** The texts of the files that git tracks, by their paths */
+  function texts(): Map<string, string> {
+    const tracked = trackedFiles(repoRoot);
+    if (typeof tracked === 'string') throw new Error(tracked);
+    const read = tracked.filter((path) => !path.endsWith('package-lock.json')).map((path): [string, string] => [path, readFileSync(join(repoRoot, path), 'utf-8')]);
+    return new Map(read.filter(([, text]) => !text.includes('\0')));
+  }
+
+  it('are in English, but for the listed files, each of which still needs its exception', () => {
+    const found = [...texts()].map(([path, text]): [string, string[]] => [path, linesWith(text, JAPANESE)]).filter(([, lines]) => lines.length > 0);
+    const listed = Object.keys(JAPANESE_FILES);
+
+    expect(found.filter(([path]) => !listed.includes(path)).flatMap(([path, lines]) => lines.map((line) => `${path}:${line}`))).toEqual([]);
+    expect(listed.filter((path) => !found.some(([each]) => each === path)), 'files of the list without Japanese text: take them out').toEqual([]);
+  });
+
+  it('link on GitHub only to the listed public repositories, each of which is linked', () => {
+    const documents = [...texts()].filter(([path]) => ['README.md', 'CHANGELOG.md'].includes(path) || /^(?:docs|ssot)\//.test(path));
+    const links = documents.flatMap(([path, text]) => text.split('\n').flatMap((line, i) => repositoriesIn(line).map((repository) => ({ repository, place: `${path}:${i + 1}` }))));
+
+    expect(links.filter(({ repository }) => !LINKED_REPOSITORIES.includes(repository))).toEqual([]);
+    expect(LINKED_REPOSITORIES.filter((repository) => !links.some((link) => link.repository === repository)), 'repositories of the list without a link: take them out').toEqual([]);
+  });
+
+  it('name no home folder of a person', () => {
+    expect([...texts()].flatMap(([path, text]) => linesWith(text, HOME_FOLDER).map((line) => `${path}:${line}`))).toEqual([]);
+  });
+
+  it('negative control: each of them is reported', () => {
+    const home = ['', 'home', 'someone', 'project'].join('/');
+
+    for (const character of ['\u3042', '\u30A2', '\u6F22', '\u3001', '\uFF08']) expect(linesWith(`English\n${character}`, JAPANESE)).toEqual([`2: ${character}`]);
+    expect(linesWith('English: "quoted" text, it\u2019s \u2014 \u2192 \u00D7 \u2026', JAPANESE)).toEqual([]);
+    expect(repositoriesIn('[a](https://github.com/example/one#readme), git@github.com:example/two.git and https://github.com/example/three.')).toEqual(['example/one', 'example/two', 'example/three']);
+    expect(linesWith(`English\n${home}`, HOME_FOLDER)).toEqual([`2: ${home}`]);
   });
 });

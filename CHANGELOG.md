@@ -2,68 +2,70 @@
 
 ## 0.22.0
 
-### 今までの使い方に掛かる変化
+### Changes that affect existing projects
 
-- 設定に `ssot` を書かない project で今までの動きが変わるのは、この節と「修正」の項目だけです。`sources` の注釈の書き方は変わらず、JSDoc の中の注釈も今までどおり読みます。
-- CLI の引数の解析と検査を、`cli-contracts` が生成する program に置き換えました。引数の誤りの終了コードは変わりません。次の点が変わります。
-  - command・option の打ち間違いに、候補（`Did you mean ...?`）を表示しません。候補の表示は、後の版で戻します。
-  - 引数の誤りの文は、指定した値と、不明な command・option の名前を表示しません。
-  - 必須の option の指定漏れと、`ssot resolve` の `--contract` と `--instance` の指定の誤りの文が変わります。
-  - `review ingest --help` と `review rebaseline --help` は、その command の option だけを表示します。
-  - help は、端末の幅によらず 80 桁で折り返します。
-- `speckeeper extract` が出力する宣言で、`--config` と `scaffold --source` の `file.exists` が無くなり、繰り返しの option の `value_name` が `id...` などの形になります。command の動きは変わりません。
-- `check --coverage` の推移的な網羅率は、モデルにある ID だけを数えます。前の版は、独自の `scanner` がモデルに無い ID を返すと、その ID も数えて高く出ていました。独自の `scanner` を使う project では、上げた後に数字が下がる事があります。
-- `lint` は、YAML・JSON に書いた spec の指摘に、その file と行（`File: design/requirements.yaml:12`）を出します。`--format json` では `locations` に出ます。`--format github` の出力は変わりません。
-- `check` の失敗には、文に無い欄の名前（`Field:`）と、YAML・JSON に書いた spec では file と行（`File:`）を出します。`lint` と `check` の今までの行・欄と終了コードは変わりません。
-- `RELATION_CONSTRAINTS` は読むための表になりました。書き替えても、`validateRelationLevel` の判定は変わりません。関係の種別ごとの制約は、`speckeeper lint` と同じ Contract（`contracts/`）が決めます。
-- `detectCycles` は、1 つの項目から非常に多くの関係が出る入力で遅くなります（1 つの項目から 20,000 件の関係で、十数倍から数十倍の時間）。結果は変わりません。
-- 依存から `handlebars` を外しました。project のコードで `handlebars` を使っている場合は、project の依存に追加してください。
-- `speckeeper scaffold` の入力の flowchart のラベルに単独の CR がある場合、生成するファイルでは LF になります。
-- `speckeeper agents` の出力の宣言が、package の内部の構成に合わせて変わります。削除したファイルの宣言が無くなり、`speckeeper lint` の検査の Contract と `speckeeper scaffold` の Renderer Contract、それぞれの生成物などの宣言が増えます。
-- package に含める `docs/design/` の `functional-requirements.md`・`nonfunctional-requirements.md`・`constraints.md` を、`design-items.md` に置き換えました。
-- `speckeeper lint` の共通の検査（ID の重複、参照先、関係の段階、循環、孤立、phase）を `contracts/` の Contract として宣言し、package に含めました。診断の内容と終了コードは変わりません。
+- For a project without `ssot` in the config, only the items of this section and of "Fixes" change the behavior. The way to write annotations for `sources` does not change, and annotations inside JSDoc are read as before.
+- The parsing and checking of the CLI arguments is now done by a program that `cli-contracts` generates. The exit codes for wrong arguments do not change. The following changes:
+  - A mistyped command or option gets no suggestion (`Did you mean ...?`). A later version will bring the suggestions back.
+  - The messages for wrong arguments do not show the given value or the name of the unknown command or option.
+  - The messages for a missing required option, and for wrong use of `--contract` and `--instance` of `ssot resolve`, change.
+  - `review ingest --help` and `review rebaseline --help` show only the options of that command.
+  - The help wraps at 80 columns, whatever the width of the terminal.
+- In the declarations that `speckeeper extract` prints, `file.exists` of `--config` and of `scaffold --source` is gone, and the `value_name` of an option that can be repeated has a form such as `id...`. The commands behave as before.
+- The transitive coverage of `check --coverage` counts only the IDs that are in the models. In the previous version, when a custom `scanner` returned an ID that is not in the models, that ID was counted too, and the figure was too high. In a project with a custom `scanner`, the figure can go down after the upgrade.
+- For a finding on a spec written in YAML or JSON, `lint` shows its file and line (`File: design/requirements.yaml:12`). With `--format json`, they are in `locations`. The output of `--format github` does not change.
+- A failure of `check` shows the name of the field when the message does not have it (`Field:`), and, for a spec written in YAML or JSON, the file and the line (`File:`). The existing lines and fields of `lint` and `check` and their exit codes do not change.
+- `RELATION_CONSTRAINTS` is now a table to read. Changing it does not change the result of `validateRelationLevel`. The constraints of each relation type are decided by the same Contract (`contracts/`) as those of `speckeeper lint`.
+- `detectCycles` is slower for input in which very many relations start from one item (with 20,000 relations from one item, it takes from more than ten times to several tens of times as long). The result does not change.
+- `handlebars` is no longer a dependency. If the code of your project uses `handlebars`, add it to the dependencies of the project.
+- When a label of the input flowchart of `speckeeper scaffold` contains a lone CR, it becomes LF in the generated files.
+- The declarations that `speckeeper agents` prints follow the internal structure of the package. Those of deleted files are gone, and those of the Contract for the checks of `speckeeper lint`, the Renderer Contracts of `speckeeper scaffold`, the files generated from them and others are added.
+- In `docs/design/` of the package, `functional-requirements.md`, `nonfunctional-requirements.md` and `constraints.md` are replaced by `design-items.md`.
+- The common checks of `speckeeper lint` (duplicate IDs, targets of references, levels of relations, cycles, orphans, phase) are declared as Contracts in `contracts/` and are in the package. The diagnostics and the exit codes do not change.
 
-### 新しい機能
+### New features
 
-- 設定に `ssot` を書くと、`check` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。存在しない ID の注釈、2 件の項目が持つ同じ ID、失敗か skip の結果が 1 件でも在る試験、実装か試験の無い要件は失敗になります。注釈と結果の題名は、要件の ID のほか、要件を満たす設計・細かい決めの ID でも要件に結ばれます。受け入れ条件の全部を試験以外で確かめる要件には、試験を求めません。要約に、全部の要件のうちコードの在る要件と試験の在る要件の件数と割合を出します。
-- `ssot.results` に試験の結果の file（JUnit XML、Vitest・Jest の JSON、`go test -json` の出力）を書くと、`check` は要件ごとの試験の結果を照らし、結果の無い要件を失敗にします。`fragments` も書いた時は、結果の題名に在る ID ではなく、`@verifies` を書いた試験に結び付いた結果で決めます。どの試験にも結ばれない失敗の結果が 1 件でも在れば、`fragments` の対象の外の試験の失敗や、Go の `TestMain` のような試験の外の失敗でも、`check` は失敗になります。題名が文字列でない試験（`it(title, …)`）と、一番外のループや `if` の中の試験には結果を結べないため、`@verifies` を書いたこの形の試験が在る file では、どの試験にも結ばれない skip の結果も失敗になります。
-- `ssot` を書くと、`impact` が `ssot.config.yaml` の項目の関係もたどり、注釈の位置を出力します（`--format json` では `locations`）。`ssot.fragments` が在れば、項目に結ばれたコードの断片・`files` と `generated` の file・試験の位置を出力します。
-- `ssot.fragments` を書くと、`check` がソースを宣言・メソッド・試験の単位（断片）で読み、`@implements` の無い実装、`@verifies` の無い試験、どの役にも入らない file を失敗にします。対象は TypeScript・JavaScript・Go・Rust・shell・Python・PHP・Swift・C です。ほかのソースコード（`.rb`・`.java`・`.ps1`・`.vue`・`.sql`・`.prisma`・`.tf`・`.hbs`・`.tpl`・`.css`・`.html`・`Makefile` などと、拡張子の無い、`#!` の行の処理系が ruby・perl などの file や実行の許可の付いた file）も、どの役にも入らない時は失敗になります。中は読まないので、`files` などの glob に入れて要件に結んでください。
-- `ssot.fragments` を書いた project では、どの役にも入らず、ソースコードとも分からない file（`.json`・`.toml`・`LICENSE` など）の件数を、種類ごとに `check` の要約の 1 行（`Not checked (no known source type)`）に出します。失敗にはしません。`check --verbose` では file の一覧も出します。検査に入れる時は、`files` などの行に書いてください。
-- `ssot.testSupport` の行に、断片として読まない言語の file（`.sql` など）も書けます。file 1 つを、行の `items` に結ぶ補助として数えます。
-- `typescript` を、省略できる peer の依存に加えました（範囲は `*` で、どの版を入れた project でも install できます）。TypeScript・JavaScript の断片を読む時に使い、5 系か 6 系が必要です。7 系では、5 系か 6 系を入れるように伝える誤りになります。入れた版が読めない構文の在る file は、版と file と行を示して失敗になり、その file の断片は数えません。JavaScript の file の `0755`・`'\033[31m'`・引数の decorator など、TypeScript が拒む書き方でも断片を正しく読める物は、失敗にしません。`ssot.fragments` でこの 2 つを読まない project には要りません。
-- 断片の注釈は、直前の行のコメントに `@implements <ID>`・`@verifies <ID>` と書きます。複数の ID は空白かカンマで区切ります。ID でない語、JSDoc などの文書のコメントと `/* */` の中の注釈は失敗になります。
-- 試験の file と、確かめるコードの言語が違う場合は、`@verifies(go) <ID>` のように言語を書きます。書いた言語は、成功を数える言語です。結果を言語ごとに分けた試験では、項目の掛かるほかの言語の失敗か skip も失敗になります。
-- 共有の試験を持つ関数の呼び出し（`suite(make)`）は、直前の行に `@verifies` を書くと試験に数えます（TypeScript・JavaScript）。
-- 試験の関数や `describe`・`it` の無い試験の台本は、頭のコメントに `@verifies` を書くと、file の全体を 1 つの試験に数えます。
-- `ssot` の `files`・`generated`・`vendored`・`testSupport`・`testData` に `{ files, items }` の行を書くと、注釈を書けない file や生成した file を、`items` の ID に結べます。
-- YAML・Dockerfile などは頭のコメントの `# @implements <ID>` で、文書は 1 行の `<!-- @implements <ID> -->` で、実現する ID に結べます。
-- `check` は、実装の断片、`files` の file、試験、`testSupport` の補助、`generated` の file、`vendored` と `testData` の行が、要件に届くか（直接、または設計・細かい決めを経て）を照らし、届かない物を失敗にします。
-- 要件に届かない物を失敗にせず数えるだけにするには、`ssot.requireRequirementTrace` に `{ enforce: false, reason: '<理由>' }` と書きます。要約の先頭に、その理由と、届かない件数を役ごとに出します。
-- `ssot.coverage` を書くと、設計・細かい決め・要件ごとに、適用する言語の全部に実装と試験が在るかを照らします。`mode` は、注釈で数える `markers` と、成功した試験の結果で数える `results` です。
-- `mode: results` は、`describe.each`・`it.each` などの試験も、値を埋めた題名の結果をまとめて元の試験に結び付けます（TypeScript・JavaScript）。
-- `ssot.coverage` は、`verificationMethod: test` の受け入れ条件ごとに、項目の言語の全部に試験が在るかも照らします。`criteria: count` にすると、数えるだけで失敗にしません。
-- 受け入れ条件の `verificationMethod` が `review`・`demo`・`inspection`・`analysis` だけの項目には、試験を求めません。確かめた記録は、受け入れ条件の `evidence` に、git で管理している file のパスか、ほかの項目の ID で書きます。記録の無い条件は数えるだけで失敗にせず、見つからない file と ID は失敗にします。
-- `ssot.coverage` の要約は、項目と受け入れ条件を確かめ方で分けて出します。試験で確かめた物、記録の在る物、試験の無い物、記録の無い物に分け、`mode: results` では、失敗か skip の結果が在る物と、試験は在るが結果の無い物も分けて、ID を出します。
-- `ssot.values` を `true` にすると、設計と細かい決めの `values` の食い違いと、断片の文に無い誤りの名前を失敗にします。
-- `ssot.docs` に Markdown の glob を書くと、embedoc の印の外に在る文を失敗にします。見出しと、`<!-- @implements <ID> -->` の行は除きます。
-- `ssot.requireUsecase` を `true` にすると、ユースケースを指さない要件を失敗にします。
-- `ssot` の中の知らない欄と、形の違う値は、欄の名前を示して失敗になります。`ssot` の外の知らない欄は、今までどおり無視します。
-- 標準の Contract を `ssot/standard/` として package に含めました。種類は、要件（機能・非機能・制約）・ユースケース・用語・設計・細かい決め・説明・外部の物です。`ssot.config.yaml` の `contracts` に `node_modules/speckeeper/ssot/standard` を書いて使います。
-- 標準の要件は、決めた人の記録（`basis` の `kind: decision`）と確認の状態（`confirmation`）が必須です。宣言の無い欄は誤りになり、値の無い関係の欄（`<種別>Targets` と `relationNotes`）は省略できます。
-- `review` の context に `ssot-trace` を加えました。対象の項目と、それを指す実装と試験の断片の本文を packet に入れます。`ssotTraceContext` として公開の API からも使えます。
-- `ssot-trace` の記録が古くなると、`lint` は、変わった物が項目か断片か試験かを、名前と、結ばれた要件とともに示します。断片の行がずれただけでは古くなりません。
-- `speckeeper/embedoc` に、embedoc の部品を 2 つ加えました。`ssotText`（`ssot_text`）は SSOT の項目の文を、`testExample`（`test_example`）は試験の file の `#region` の行を、文書に差し込みます。
-- `verifyTests`・`parseTestResults` で、`go test -json` の出力を読めます。
-- 公開の型に `SsotSettings`・`MetaModelLintRule`・`MetaModelCheckResult` を加えました。
+- With `ssot` in the config, `check` compares the requirements of `ssot.config.yaml` with the annotations and the test results. An annotation with an ID that does not exist, an ID that two items have, a test with even one failed or skipped result, and a requirement without an implementation or a test are failures. Annotations and the titles of results are linked to a requirement by its ID, and also by the ID of a design item or a decision that satisfies it. A requirement whose acceptance criteria are all verified otherwise than by a test needs no test. The summary shows, of all requirements, the number and the ratio of those with code and of those with a test.
+- With test result files in `ssot.results` (JUnit XML, the JSON of Vitest or Jest, the output of `go test -json`), `check` looks at the test results of each requirement and fails a requirement without a result. When `fragments` is written too, the results linked to the tests with `@verifies` decide, not the IDs in the titles of the results. When even one failed result is linked to no test, `check` fails, also for the failure of a test outside the files of `fragments` and for a failure outside the tests, such as in `TestMain` of Go. No result can be linked to a test whose title is no string (`it(title, …)`) or to a test inside an outermost loop or `if`, so in a file with such a test that has `@verifies`, a skipped result that is linked to no test is a failure too.
+- With `ssot`, `impact` also follows the relations of the items of `ssot.config.yaml`, and prints the places of the annotations (`locations` in `--format json`). With `ssot.fragments`, it prints the places of the fragments of code, the files of `files` and `generated`, and the tests that are linked to the items.
+- With `ssot.fragments`, `check` reads the sources by declaration, method and test (fragments), and fails an implementation without `@implements`, a test without `@verifies`, and a file that is in no role. It reads TypeScript, JavaScript, Go, Rust, shell, Python, PHP, Swift and C. Other source code (`.rb`, `.java`, `.ps1`, `.vue`, `.sql`, `.prisma`, `.tf`, `.hbs`, `.tpl`, `.css`, `.html`, `Makefile` and so on, and a file without an extension whose `#!` line names an interpreter such as ruby or perl, or that is executable) fails too when it is in no role. Its content is not read, so put it into the globs of `files` or another role and link it to requirements.
+- In a project with `ssot.fragments`, one line of the summary of `check` (`Not checked (no known source type)`) shows, by kind, the number of files that are in no role and are not known to be source code (`.json`, `.toml`, `LICENSE` and so on). They are not a failure. `check --verbose` also lists the files. To check them, write them in a line of `files` or another role.
+- A line of `ssot.testSupport` can also have files of a language that is not read by fragment (such as `.sql`). Each file counts as one helper that is linked to the `items` of the line.
+- `typescript` is now an optional peer dependency (the range is `*`, so it installs in a project with any version). It is used to read the fragments of TypeScript and JavaScript, which needs 5.x or 6.x. With 7.x, an error tells you to install 5.x or 6.x. A file with syntax that the installed version cannot read fails with the version, the file and the line, and its fragments are not counted. What TypeScript rejects but can still be read into the right fragments, such as `0755`, `'\033[31m'` and parameter decorators in a JavaScript file, is not a failure. A project that does not read these two languages with `ssot.fragments` does not need it.
+- Write the annotation of a fragment as `@implements <ID>` or `@verifies <ID>` in a comment on the line directly before it. Separate several IDs with spaces or commas. A word that is no ID, and an annotation in a documentation comment such as JSDoc or in `/* */`, are failures.
+- When the language of the test file differs from the language of the code that it verifies, write the language, as in `@verifies(go) <ID>`. This is the language that a pass counts for. For a test whose results are split by language, a failed or skipped result in another language that the item applies to is a failure too.
+- A call of a function that holds shared tests (`suite(make)`) counts as a test when `@verifies` is on the line directly before it (TypeScript, JavaScript).
+- A test script without test functions, `describe` or `it` counts as one test, the whole file, when its file header has `@verifies`.
+- With `{ files, items }` lines in `files`, `generated`, `vendored`, `testSupport` and `testData` of `ssot`, files that cannot hold an annotation and generated files are linked to the IDs of `items`.
+- YAML, a Dockerfile and similar files are linked to the IDs that they implement with `# @implements <ID>` in the file header, and a document with a line `<!-- @implements <ID> -->`.
+- `check` looks at whether the fragments of the implementation, the files of `files`, the tests, the helpers of `testSupport`, the files of `generated` and the lines of `vendored` and `testData` reach a requirement (directly, or through a design item or a decision), and fails what does not.
+- To only count what reaches no requirement, without failing, write `{ enforce: false, reason: '<reason>' }` in `ssot.requireRequirementTrace`. The top of the summary shows the reason and, by role, the number of what reaches none.
+- With `ssot.coverage`, `check` looks at whether each design item, decision and requirement has an implementation and a test in every language it applies to. `mode` is `markers`, which counts by the annotations, or `results`, which counts by the results of the tests that passed.
+- `mode: results` also links the results of tests such as `describe.each` and `it.each`, whose titles have the values filled in, together to the original test (TypeScript, JavaScript).
+- `ssot.coverage` also looks at whether each acceptance criterion with `verificationMethod: test` has a test in every language of its item. With `criteria: count`, this is only counted, without failing.
+- An item whose acceptance criteria have only `review`, `demo`, `inspection` or `analysis` as `verificationMethod` needs no test. Write the record of the verification in `evidence` of the acceptance criterion, as the path of a file that git tracks or the ID of another item. A criterion without a record is only counted, without failing. A file or an ID that is not found is a failure.
+- The summary of `ssot.coverage` shows the items and the acceptance criteria by how they are verified: by a test, with a record, without a test, and without a record. With `mode: results`, it also separates those with a failed or skipped result and those with a test but no result, with their IDs.
+- With `ssot.values` set to `true`, values that differ in `values` of the design items and decisions, and the name of an error that is not in the text of a fragment, are failures.
+- With globs of Markdown files in `ssot.docs`, text outside the markers of embedoc is a failure, except headings and lines with `<!-- @implements <ID> -->`.
+- With `ssot.requireUsecase` set to `true`, a requirement that names no use case is a failure.
+- An unknown field in `ssot`, and a value of the wrong form, fail with the name of the field. An unknown field outside `ssot` is ignored as before.
+- The package now has the standard Contracts in `ssot/standard/`: requirements (functional, non-functional, constraint), use cases, terms, design items, decisions, explanations and external items. To use them, write `node_modules/speckeeper/ssot/standard` in `contracts` of `ssot.config.yaml`.
+- A standard requirement must have a record of the person who decided it (`kind: decision` in `basis`) and the state of the confirmation (`confirmation`). A field that is not declared is an error, and a relation field without a value (`<type>Targets` and `relationNotes`) can be left out.
+- `review` has the new context `ssot-trace`. It puts the target item, and the text of the fragments of the implementation and of the tests that name it, into the packet. The public API has it as `ssotTraceContext`.
+- When a record of `ssot-trace` is stale, `lint` shows whether the item, a fragment or a test changed, with its name and the linked requirements. A fragment that only moved to other lines does not make the record stale.
+- `speckeeper/embedoc` has two new embeds for embedoc. `ssotText` (`ssot_text`) writes the text of an item of the SSOT into a document, and `testExample` (`test_example`) the lines of a `#region` of a test file.
+- `verifyTests` and `parseTestResults` can read the output of `go test -json`.
+- The public types now include `SsotSettings`, `MetaModelLintRule` and `MetaModelCheckResult`.
 
-### 修正
+### Fixes
 
-- `verifyTests`・`parseTestResults` は、JUnit XML の試験の題名に書いた ID（`FR-001 stores the order`、`adds the order [FR-001]`）も読みます。前の版は、関数名の形（`test_fr_001`）の ID だけを読み、題名の ID を `notFound` にしていました。
-  - 引数・副試験名・データセット名の中の ID は、前の版と同じく数えません（`test_login[FR-001]`、`TestLogin/FR-001`、`testLogin with data set "FR-001"`）。
-  - 題名に ID を書いた試験が失敗か skip だと、前の版で合格だった ID が `failed` に替わる事があります。
-- `docs/scaffold-mermaid-spec.md` の、存在しない checker の関数を使う説明を、設定の `sources` に書く説明に直しました。`scaffold` の option（`-F`・`--format`）、関係の種別ごとの水準の制約、その制約に合わない例も直しました。
-- `docs/` の古い説明を、今の動きに合わせました。`model-guide.md` の例を、非推奨の `externalChecker` から `deepValidation` に替え、`framework_requirements_spec.md` の全体の流れの図とリンク、`model_entity_catalog.md` のモデルの置き場を直しました。
+- `verifyTests` and `parseTestResults` also read an ID in the title of a test in JUnit XML (`FR-001 stores the order`, `adds the order [FR-001]`). The previous version read only IDs in the form of a function name (`test_fr_001`), and gave `notFound` for an ID in a title.
+  - An ID in an argument, a subtest name or a data set name does not count, as before (`test_login[FR-001]`, `TestLogin/FR-001`, `testLogin with data set "FR-001"`).
+  - When a test with an ID in its title failed or was skipped, an ID that passed in the previous version can become `failed`.
+- `docs/scaffold-mermaid-spec.md` described checker functions that do not exist. It now describes writing `sources` in the config. The options of `scaffold` (`-F`, `--format`), the level constraints of each relation type, and an example that did not fit these constraints are corrected too.
+- The documents and the help no longer promise features that never had an implementation: the generation of diagrams (C4, ER and state diagrams), the comparison with CloudFormation, Terraform, Prisma, Step Functions and EventBridge, and a check of layer violations. The behavior does not change.
+- The repository and the package now have the file `LICENSE` (MIT, as `package.json` and the README already said).
+- Outdated descriptions in `docs/` now match the current behavior. The example of `model-guide.md` uses `deepValidation` instead of the deprecated `externalChecker`, and the diagram of the overall flow and the links of `framework_requirements_spec.md` and the places of the models in `model_entity_catalog.md` are corrected.
 
 ## 0.21.1
 

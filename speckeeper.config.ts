@@ -28,7 +28,7 @@ export default {
     ],
     files: [
       // The jobs that run the checks and the tests on each supported Node.js and operating system
-      { files: ['.github/workflows/ci.yml', 'Dockerfile.test', 'docker-compose.test.yml'], items: ['PORTABILITY-002', 'PORTABILITY-003', 'DRIFT-500'] },
+      { files: ['.github/workflows/ci.yml', 'Dockerfile.test', 'docker-compose.test.yml'], items: ['PORTABILITY-002', 'PORTABILITY-003', 'DRIFT-500', 'DOCS-15'] },
       { files: ['.github/workflows/publish.yml', '.github/workflows/release.yml'], items: ['DEPLOYABILITY-010'] },
       { files: ['.github/workflows/npm-audit-remediate.yml'], items: ['DEPLOYABILITY-013'] },
       { files: ['package.json'], items: ['DEPLOYABILITY-010', 'PORTABILITY-002', 'COMPATIBILITY-009', 'TECHNICAL-001', 'CHECK-1018'] },
@@ -106,7 +106,7 @@ export default {
       { files: ['test/core/dsl/fixtures/*.{yaml,sql}'], items: ['CHECK-1000'] },
       { files: ['test/fixtures/cli-baseline/**', 'test/fixtures/project/**', 'test/fixtures/entity-model.ts'], items: ['TESTABILITY-015'] },
     ],
-    requireRequirementTrace: { enforce: false, reason: '要求の文の確認待ち' },
+    requireRequirementTrace: { enforce: false, reason: '13 design items, such as the settings of ssot and the published names, satisfy none of the confirmed requirements' },
     values: true,
     docs: ['README.md', 'docs/**/*.md', 'ssot/*.md'],
     requireUsecase: true,

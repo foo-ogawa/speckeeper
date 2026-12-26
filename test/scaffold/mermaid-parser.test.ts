@@ -2,61 +2,61 @@ import { describe, it, expect } from 'vitest';
 import { extractMermaidBlocks, parseFlowchart, parseMarkdownFlowchart } from '../../src/scaffold/mermaid-parser.js';
 
 const SAMPLE_MERMAID = `flowchart TB
-  TERM <--->|relatedTo| SR[システム要求]
-  SR -->|refines| FR[機能要求]
-  SR -->|refines| NFR[非機能要求]
+  TERM <--->|relatedTo| SR[System Requirement]
+  SR -->|refines| FR[Functional Requirement]
+  SR -->|refines| NFR[Non-Functional Requirement]
 
-  %% 分析層（並列）
-  TERM[用語] <-->|relatedTo| CDM[概念データモデル]
-  FR -->|refines| UC[ユースケース]
-  FR <-->|relatedTo| CDM[概念データモデル]
+  %% Analysis layer (parallel)
+  TERM[Term] <-->|relatedTo| CDM[Conceptual Data Model]
+  FR -->|refines| UC[Use Case]
+  FR <-->|relatedTo| CDM[Conceptual Data Model]
   UC -->|uses| CDM
 
-  %% 設計層
-  UC -->|implements| API[API仕様 openapi SSoT]
-  UC -->|implements| BJIF[バッチ仕様IF TBD SSoT]
-  CDM -->|refines| LDM[論理データモデル]
+  %% Design layer
+  UC -->|implements| API[API Spec openapi SSoT]
+  UC -->|implements| BJIF[Batch Spec IF TBD SSoT]
+  CDM -->|refines| LDM[Logical Data Model]
   LDM -->|implements| DDL[DDL]
-  LDM -->|refines| DT[データ整合性テスト]
-  DT -->|implements| DUT[モデルユニットテスト]
-  DDL -->|generate| DBS[DBスキーマ schema.sql]
+  LDM -->|refines| DT[Data Consistency Test]
+  DT -->|implements| DUT[Model Unit Test]
+  DDL -->|generate| DBS[DB Schema schema.sql]
   DDL -->|apply| DB[Database]
   DBS -->|parse & generate| ORM[litedbmodel Model]
 
   UC -->|implements| IT[Integration Test]
 
   IT -->|verify| COMPIMP
-  API -->|generate| COMPIF[コンポーネント設計]
+  API -->|generate| COMPIF[Component Design]
   BJIF -->|generate| COMPIF
-  COMPIF -->|implement| COMPIMP[コンポーネント実装 domain logic]
+  COMPIF -->|implement| COMPIMP[Component Implementation domain logic]
   COMPIMP -->|use| ORM
   UT[UnitTest] -->|verify| COMPIMP
   COMPIMP -->|deploy| CTN[Container]
   CTN -->|use| DB
 
-  %% テスト仕様
-  FR -->|includes| AT[受入基準]
+  %% Test specifications
+  FR -->|includes| AT[Acceptance Criterion]
   UC -->|includes| AT
   NFR -->|includes| AT
-  FR -->|traces| VC[バリデーション制約]
+  FR -->|traces| VC[Validation Constraint]
   CDM -->|traces| VC
   VC -->|implements| UT
   DUT -->|verifies| ORM
   E2ET -->|verifies| CTN
-  AT -->|implements| E2ET[E2Eテスト]
+  AT -->|implements| E2ET[E2E Test]
 
-  %% speckeeper管理要素（仕様SSoT: TypeScript）
+  %% Elements that speckeeper manages (specification SSoT: TypeScript)
   classDef speckeeper fill:#2563EB,stroke:#1D4ED8,color:#fff,stroke-width:2px
   class TERM,SR,FR,NFR,CDM,UC,LDM,AT,DT,VC speckeeper`;
 
 const SAMPLE_MARKDOWN = `
-# 仕様のモデル
+# The model of the specifications
 
 \`\`\`mermaid
 ${SAMPLE_MERMAID}
 \`\`\`
 
-## エッジ定義（誰が何をするか）
+## Edge definitions (who does what)
 `;
 
 // @verifies COMMON-108-01
@@ -110,14 +110,14 @@ describe('parseFlowchart', () => {
     });
 
     it('extracts node labels', () => {
-      expect(result.nodes.get('SR')?.label).toBe('システム要求');
-      expect(result.nodes.get('FR')?.label).toBe('機能要求');
-      expect(result.nodes.get('API')?.label).toBe('API仕様 openapi SSoT');
-      expect(result.nodes.get('DBS')?.label).toBe('DBスキーマ schema.sql');
+      expect(result.nodes.get('SR')?.label).toBe('System Requirement');
+      expect(result.nodes.get('FR')?.label).toBe('Functional Requirement');
+      expect(result.nodes.get('API')?.label).toBe('API Spec openapi SSoT');
+      expect(result.nodes.get('DBS')?.label).toBe('DB Schema schema.sql');
     });
 
     it('assigns labels from later occurrences when first has none', () => {
-      expect(result.nodes.get('TERM')?.label).toBe('用語');
+      expect(result.nodes.get('TERM')?.label).toBe('Term');
     });
   });
 

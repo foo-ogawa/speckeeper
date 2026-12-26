@@ -1,8 +1,8 @@
 # #region config
 # speckeeper.config.yaml
 ssot:
-  root: .                          # ssot.config.yaml のあるフォルダ
-  results: [build/results.json]    # 省略可。JUnit XML、Vitest・Jest の JSON、go test -json
+  root: .                          # the folder of ssot.config.yaml
+  results: [build/results.json]    # optional: JUnit XML, the JSON of Vitest or Jest, or go test -json
 sources:
   - { type: annotation, paths: ['src/**/*.ts'], relation: implements }
   - { type: annotation, paths: ['test/**/*.ts'], relation: verifiedBy }

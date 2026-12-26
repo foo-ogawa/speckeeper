@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: Layer
 extends: speckeeper.element@1.0.0
 authority: |
-  アーキテクチャの層（モデル layer）。speckeeper では検査（lintRules）を持たない。
+  A layer of the architecture (model layer). It has no checks (lintRules) in speckeeper.
 schema:
   required: [name, description, order]
   properties:

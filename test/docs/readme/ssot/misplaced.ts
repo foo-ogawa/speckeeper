@@ -1,6 +1,6 @@
 // #region misplaced
 /**
- * 明細の金額の和
+ * The sum of the prices of the lines
  * @implements DS-1
  */
 export function total(prices: number[]): number {

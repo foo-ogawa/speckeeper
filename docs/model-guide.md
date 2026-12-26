@@ -12,7 +12,7 @@ Defining a model enables the following capabilities:
 - Define project-specific spec entities (Requirement, Entity, UseCase, RetryPolicy, Runbook, etc.)
 - Type-safe validation with Zod schemas
 - Validation through custom lint rules
-- Automatic documentation generation (Markdown, Mermaid diagrams)
+- Automatic documentation generation (Markdown, and other text that you write in an exporter, such as a [diagram](#diagrams))
 - Consistency checking with external SSOT (OpenAPI, DDL, etc.)
 - Traceability through model relations
 <!--@embedoc:end-->
@@ -361,6 +361,44 @@ Each relation type allows only some levels for its source and target, and `speck
 <!--@embedoc:end-->
 
 ## Other Model Examples
+
+### Diagrams
+
+<!--@embedoc:ssot_text id="GUIDE-111"-->
+speckeeper draws no diagram by itself. A project that needs one writes its template in an exporter of the model. This example ([its files](https://github.com/foo-ogawa/speckeeper/tree/main/test/docs/readme/diagram)) writes the components and their relations as a Mermaid flowchart:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/diagram/component.ts" region="exporter"-->
+```typescript
+// design/component.ts, in class ComponentModel extends Model<typeof baseSpecSchema>
+protected exporters: Exporter<Component>[] = [
+  {
+    format: 'mermaid',
+    outputFile: 'architecture.mmd',
+    index: (components) =>
+      [
+        'flowchart LR',
+        ...components.map(({ id, name }) => `  ${id}["${name}"]`),
+        ...components.flatMap(({ id, relations }) => (relations ?? []).map(({ type, target }) => `  ${id} -->|${type}| ${target}`)),
+        '',
+      ].join('\n'),
+  },
+];
+```
+<!--@embedoc:end-->
+
+<!--@embedoc:ssot_text id="GUIDE-112"-->
+`speckeeper build` writes `docs/architecture.mmd` from the current specs, and `speckeeper drift --fail-on-drift` fails while the file is out of date:
+<!--@embedoc:end-->
+
+<!--@embedoc:test_example file="test/docs/readme/outputs.md" region="diagram" fence="none"-->
+```mermaid
+flowchart LR
+  COMP-WEB["Web app"]
+  COMP-API["Order API"]
+  COMP-WEB -->|dependsOn| COMP-API
+```
+<!--@embedoc:end-->
 
 ### TestRef Model (with Coverage Checker)
 

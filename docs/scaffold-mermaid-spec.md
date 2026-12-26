@@ -154,7 +154,7 @@ The artifact class controls three things:
 
 1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`)
 2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`)
-3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file
+3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file, with the level and the ID prefix of the first of them
 
 Any class name that follows the class name rule (§4.1) is valid — there is no fixed registry. All artifact classes use the same base template (schema, lint rule stubs, exporter stubs).
 
@@ -206,7 +206,7 @@ SourceID <-->|Label| TargetID[Label]
 | `-.->` | Dotted unidirectional | forward |
 | `==>` | Thick unidirectional | forward |
 
-Labels (`|...|`) are optional, but since scaffold determines the type of generated code based on labels, **labeling is strongly recommended**. Edges without labels are excluded from scaffold generation.
+Labels (`|...|`) are optional, but scaffold takes the relation type from the label, so **labeling is strongly recommended**. An edge without a label at a speckeeper-managed node is not left out: scaffold warns and takes it as `relatedTo` (§8).
 <!--@embedoc:end-->
 
 <!--@embedoc:thematic_break-->
@@ -309,7 +309,7 @@ At execution time, scaffold validates the mermaid diagram's consistency and emit
 
 | Rule | Severity | Condition |
 |------|----------|-----------|
-| Invalid label | warning | Edge label involving a speckeeper-managed node cannot be normalized to a RelationType |
+| Invalid label, or no label | warning | The label of an edge involving a speckeeper-managed node cannot be normalized to a RelationType, or the edge has no label. The edge is taken as `relatedTo` |
 | Arrow direction mismatch | warning | `relatedTo` written with `-->`, or `refines` etc. written with `<-->` |
 | `implements` between speckeeper nodes | warning | `implements` used between speckeeper → speckeeper (recommend `refines` etc.) |
 | `verifiedBy` between speckeeper nodes | warning | `verifiedBy` used between speckeeper → speckeeper (should target external test nodes) |
@@ -404,7 +404,7 @@ From this diagram, scaffold generates the following:
 
 **_models/**
 - `term.ts` — TERM (level: L0)
-- `entity.ts` — CDM, LDM (levels: L0, L2). Contains the checker binding comment for `implements → DDL`
+- `entity.ts` — CDM, LDM (level: L0, that of CDM, the first of them). Contains the checker binding comment for `implements → DDL`
 - `system-requirement.ts` — SR (level: L1)
 - `requirement.ts` — FR, NFR (level: L1). Contains the checker binding comment for `verifiedBy → UT (Unit Test)`
 - `use-case.ts` — UC (level: L1). Contains the checker binding comment for `implements → API (API Spec)`

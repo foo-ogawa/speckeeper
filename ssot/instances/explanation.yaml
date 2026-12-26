@@ -132,14 +132,14 @@ describesTargets:
 id: DOC-200
 title: External SSOT Reference
 text: |-
-  | Reference | Target | Main Consistency Checks |
+  | Reference | Target | What `check` compares |
   |-----------|--------|------------------------|
   | `APIRef` | OpenAPI | operationId existence, Entity consistency |
-  | `TableRef` | DDL/Prisma | Table existence, column consistency |
-  | `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
-  | `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
+  | `TableRef` | DDL, or a Prisma schema | Of a DDL, table existence and column consistency; a Prisma schema is not read |
+  | `IaCRef` | CloudFormation/Terraform | Nothing: the reference names the resource, and no built-in scanner reads the template |
+  | `BatchRef` | Step Functions/EventBridge | Nothing: the reference names the definition, and no built-in scanner reads it |
 
-  > [External SSOT Validation](../README.md#external-ssot-validation-check)
+  > [External SSOT Validation](../README.md#external-ssot-validation-check). A project can compare another format with a [custom scanner](../README.md#custom-scanners)
 describesTargets:
   - MODEL-200
 ---
@@ -538,7 +538,7 @@ title: What speckeeper is
 text: |-
   **TypeScript-first specification validation framework.** speckeeper
 
-  - validates the consistency of a design and its integrity with external SSOTs, with full traceability
+  - validates the consistency of a design and its integrity with external SSOTs, with bidirectional traceability between tests and specifications
   - validates, generates, resolves and traces the impact of [SSOT Contracts](https://www.npmjs.com/package/ssot-contracts) (Contracts, Instances and `ssot.config.yaml`), read at run time
   - ties each fragment of the code, the tests and the documents to the requirements written in that SSOT
 describesTargets:
@@ -771,108 +771,108 @@ describesTargets:
   - SSOT-1300
 ---
 id: README-301
-title: YAML の要件と注釈・試験の結果の照合
+title: Checking YAML requirements against annotations and test results
 text: |-
-  `ssot.config.yaml` の要件を、コードと試験の注釈（`@implements`・`@verifies`）および試験の結果と照らします。同梱の Contract は `node_modules/speckeeper/ssot/standard` にあります。
+  Requirements bound in `ssot.config.yaml` are checked against the annotations of the code and the tests (`@implements`, `@verifies`) and against the test results. The Contracts that the package ships are in `node_modules/speckeeper/ssot/standard`.
 
-  **1. `ssot.config.yaml` に、Instance のファイルと Contract を書きます。**
+  **1. Name the Instance files and their Contracts in `ssot.config.yaml`.**
 describesTargets:
   - FR-001
   - FR-008
 ---
 id: README-302
-title: YAML の要件の書き方
+title: Writing requirements in YAML
 text: |-
-  **2. 要件を YAML で書きます。**
+  **2. Write the requirements in YAML.**
 
-  - 要件（機能要件・非機能要件・制約）は、決めた人の記録（`kind: decision`）を `basis` に 1 件以上持ちます。
-  - `confirmation` は確認の状態です。決める人が文を見た後に `confirmed` にします。
-  - 宣言のない欄は誤りです。値のない関係の欄（`dependsOnTargets` など）は省けます。
+  - A requirement (functional, non-functional or constraint) has at least one record of the person who decided it (`kind: decision`) in `basis`.
+  - `confirmation` is the state of the confirmation. Set it to `confirmed` after the person who decides has read the text.
+  - A field that is not declared is an error. A relation field without a value (such as `dependsOnTargets`) can be left out.
 describesTargets:
   - FR-029
   - FR-002
 ---
 id: README-303
-title: ssot の設定の始め方
-text: "**3. `speckeeper.config.yaml` に `ssot` と、注釈を読む `sources` を書きます。**"
+title: Starting with the ssot settings
+text: "**3. Add `ssot`, and the `sources` whose annotations are read, to `speckeeper.config.yaml`.**"
 describesTargets:
   - TRACE-1
 ---
 id: README-304
-title: 要件の照合の結果
+title: The results of checking the requirements
 text: |-
-  `check` の結果は次のとおりです。
+  `check` gives these results:
 
-  - 存在しない ID の注釈、2 件の項目が持つ ID、見つからないか読めない結果ファイルは、失敗になります。
-  - 実装のない要件、試験のない要件、試験が失敗か skip の要件は、失敗になります。`results` を書いた場合は、試験の結果のない要件も失敗になります。
-  - 受け入れ条件がすべて試験以外の要件には、試験も結果も求めません（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)）。
-  - `coverage` を書いた場合、同じ不足はカバレッジの失敗として 1 回だけ出します。
+  - An annotation with an ID that does not exist, an ID that two items have, and a result file that is not found or cannot be read are failures.
+  - A requirement without an implementation, without a test, or with a failed or skipped test is a failure. With `results`, a requirement without a test result is a failure too.
+  - A requirement whose acceptance criteria are all verified otherwise than by a test needs no test and no result (see [Acceptance criteria verified otherwise than by a test](#acceptance-criteria-verified-otherwise-than-by-a-test)).
+  - With `coverage`, the same gap is reported only once, as a failure of the coverage.
 
-  要約には、全部の要件のうち、コードのある要件と試験のある要件の件数と割合を出します。端数は切り捨てるので、100% は全部そろった時だけです。試験以外で確かめる要件は、試験のある要件に数えず、件数を別に出します。
+  The summary shows, of all requirements, the number and the ratio of those with code and of those with a test. Ratios are cut off, so 100% appears only when all are there. A requirement verified otherwise than by a test is not counted as one with a test; the number of these is shown apart.
 
-  コードと試験の注釈は、要件か受け入れ条件の ID のほか、要件を満たす設計や細かい決めの ID を書いても、要件に結ばれます。試験以外で確かめる要件だけは、要件か受け入れ条件の ID を直接書いた試験だけを、試験として数えます。
+  An annotation of the code or a test is linked to a requirement by the ID of the requirement or of its acceptance criterion, and also by the ID of a design item or a decision that satisfies the requirement. Only for a requirement verified otherwise than by a test, a test counts only when it names the ID of the requirement or of its acceptance criterion directly.
 
-  試験の結果は、試験の題名か関数の名前にある ID（要件か、要件を満たす設計・細かい決めと、それぞれの受け入れ条件）で要件に結びます（[多言語の試験の照合](#多言語の試験の照合)）。`fragments` を書いた設定では、題名の ID は使わず、`@verifies` の付いた試験に結んだ結果で決めます（[試験の結果の結び方](#試験の結果の結び方)）。
+  A test result is linked to a requirement by the ID in the title of the test or in the name of its function: the ID of the requirement, of a design item or a decision that satisfies it, or of an acceptance criterion of one of these (see [Matching tests in other languages](#matching-tests-in-other-languages)). With `fragments`, the IDs in the titles are not used: the results linked to the tests with `@verifies` decide (see [How test results are linked to tests](#how-test-results-are-linked-to-tests)).
 
-  `impact <ID>` は、影響する要件と注釈の位置を出力します。
+  `impact <ID>` prints the affected requirements and the places of the annotations.
 
-  注釈の source に `contentPatterns` か独自の `scanner` を指定した場合は、存在しない ID を調べません。
+  When a source of annotations has `contentPatterns` or its own `scanner`, IDs that do not exist are not looked for.
 describesTargets:
   - FR-008
   - FR-009
   - FR-018
 ---
 id: README-311
-title: 断片ごとの追跡
+title: Tracing fragment by fragment
 text: |-
-  `ssot.fragments` を書くと、`check` はソースを宣言・メソッド・試験の単位（断片）で読み、すべての断片が設計か要件に結ばれていることを求めます。結び方は次の向きです。
+  With `ssot.fragments`, `check` reads the sources by declaration, method and test (fragments), and every fragment has to be linked to a design item or a requirement. The links run in this direction:
 
   ```
-  コードの断片 ──@implements──► 設計 ──satisfiesTargets──► 要件
-  試験の断片   ──@verifies────► 設計・要件・受け入れ条件
+  fragment of code ──@implements──► design item ──satisfiesTargets──► requirement
+  fragment of test ──@verifies────► design item, requirement or acceptance criterion
   ```
 
-  設計は、要件とは別の種類（`speckeeper.design-item`）の Instance です。`appliesTo.languages` に、約束を実現する言語（`ts`・`go`・`rust`・`shell`・`python`・`php`・`swift`・`c`）か、`file`（宣言のないファイル）・`doc`（文書）を書きます。
+  A design item is an Instance of its own kind (`speckeeper.design-item`), apart from the requirements. `appliesTo.languages` names the languages that carry out its commitment (`ts`, `go`, `rust`, `shell`, `python`, `php`, `swift`, `c`), `file` (a file without declarations) or `doc` (a document).
 describesTargets:
   - FR-007
   - FR-011
   - FR-012
 ---
 id: README-312
-title: 注釈を置く位置
+title: Where to put an annotation
 text: |-
-  注釈は、断片のすぐ前の行のコメント（`//`・`#`）に書きます。空行を挟むと、断片に結ばれません。
+  Write an annotation in a line comment (`//`, `#`) directly before the fragment. With a blank line between them, it is not linked to the fragment.
 describesTargets:
   - TRACE-3
 ---
 id: README-313
-title: JSDoc の中の注釈
+title: Annotations in JSDoc
 text: |-
-  JSDoc・PHPDoc・`///`・docstring と、`/* */` のコメントの中の注釈は読みません。書くと失敗になります。JSDoc がある場合は、その次の行のコメントに書きます。次の書き方は**誤り**です。
+  Annotations in JSDoc, PHPDoc, `///` and docstrings, and in `/* */` comments, are not read: writing one there is a failure. With a JSDoc, write the annotation in a comment on the next line. This is **wrong**:
 describesTargets:
   - TRACE-4
 ---
 id: README-314
-title: 試験の注釈
+title: Annotations of tests
 text: |-
-  試験では、一番外の `describe`・`it`・`test`（ほかの言語では試験の関数）の前に `@verifies` を書きます。試験ファイルの言語と、確かめるコードの言語が違う場合は、`@verifies(go)` のように言語を括弧に書きます。
+  In a test file, write `@verifies` before the outermost `describe`, `it` or `test` (in other languages, before the test function). When the language of the test file differs from the language of the code that it verifies, write the language in parentheses, as in `@verifies(go)`.
 describesTargets:
   - TRACE-3
   - COVER-7
 ---
 id: README-315
-title: 注釈の規則
+title: The rules of the annotations
 text: |-
-  | 規則 | 内容 |
+  | Rule | Content |
   |---|---|
-  | ID の一覧 | 空白かカンマで区切ります（`@implements DS-1, DS-2`）。ID でない語があると失敗になります。 |
-  | `@implements` が指す対象 | 設計・細かい決め（`speckeeper.decision`）・要件 |
-  | `@verifies` が指す対象 | 上の 3 つと、要件・設計の受け入れ条件（`FR-001-01`） |
-  | `(言語)` | `@verifies` だけに、空白を入れずに書きます。 |
-  | 注釈の要らない断片 | import と再 export、試験ファイルの中の補助の関数（同じファイルの試験の ID に結ばれます） |
-  | 共有の試験の呼び出し | 試験を持つ関数の呼び出し（`suite(make)`）は、前の行に `@verifies` を書くと試験に数えます。 |
+  | List of IDs | Separated by spaces or commas (`@implements DS-1, DS-2`). A word that is no ID is a failure. |
+  | What `@implements` names | A design item, a decision (`speckeeper.decision`) or a requirement |
+  | What `@verifies` names | The three above, and an acceptance criterion of a requirement or a design item (`FR-001-01`) |
+  | `(language)` | Only for `@verifies`, written without a space. |
+  | Fragments without an annotation | An import, a re-export, and a helper function in a test file (it is linked to the IDs of the tests of its file) |
+  | Calls of shared tests | A call of a function that holds tests (`suite(make)`) counts as a test when `@verifies` is on the line before it. |
 
-  宣言のないファイル（CI の workflow・Dockerfile など）は、頭のコメントに `# @implements` を書くか、設定の `files` の行の `items` で結びます。
+  Link a file without declarations (a CI workflow, a Dockerfile, ...) with `# @implements` in its file header, or with the `items` of a line of `files` in the config.
 describesTargets:
   - TRACE-3
   - TRACE-6
@@ -882,82 +882,82 @@ describesTargets:
   - TRACE-19
 ---
 id: README-316
-title: 文書の実装の印
+title: The implementation annotation of a document
 text: |-
-  文書（`doc`）は、1 行のコメントで結びます。差し込みの印（`ssot_text`）の `id` も、その文書が実現する ID に数えます。
+  Link a document (`doc`) with a comment of one line. The `id` of an embed marker (`ssot_text`) also counts as an ID that the document implements.
 describesTargets:
   - DOCS-8
 ---
 id: README-321
-title: ssot の設定のすべての欄を使う例
+title: An example with the main ssot settings
 text: |-
-  すべての検査を使う例です。
+  This example uses the main checks. The table below it has every field.
 describesTargets:
   - TRACE-1
 ---
 id: README-322
-title: ssot の設定の欄
+title: The fields of the ssot settings
 text: |-
-  `ssot` の欄は次のとおりです。欄の説明は、型のコメントから生成しています。
+  These are the fields of `ssot`. Their descriptions are generated from the comments of the types.
 describesTargets:
   - CONFIG-1
 ---
 id: README-323
-title: ssot の設定の glob の役
+title: The roles of the globs of the ssot settings
 text: |-
-  glob の役は、次のように決まります。
+  The role of a glob is decided as follows.
 describesTargets:
   - TRACE-11
   - TRACE-13
   - TRACE-21
 ---
 id: README-324
-title: fragments・files・results・coverage の欄の見出し
-text: "**`fragments` の 1 行の欄（`FragmentGlobs`）**"
+title: The headings of the fields fragments, files, results and coverage
+text: "**The fields of a line of `fragments` (`FragmentGlobs`)**"
 describesTargets:
   - TRACE-8
   - TRACE-9
 ---
 id: README-325
-title: files の行の欄の見出し
+title: The heading of the fields of a line of files
 text: |-
-  **`files`・`generated`・`vendored`・`testSupport`・`testData` の 1 行の欄（`ItemFileGlobs`）**
+  **The fields of a line of `files`, `generated`, `vendored`, `testSupport` and `testData` (`ItemFileGlobs`)**
 
-  `files` にファイルの glob を、`items` にそのファイルが属する項目の ID を書きます。
+  Write the globs of the files in `files`, and the IDs of the items that these files belong to in `items`.
 describesTargets:
   - TRACE-14
 ---
 id: README-326
-title: results の行の欄の見出し
-text: "**`results` の、試験ファイルを名指す形の欄（`TestResultFiles`）**"
+title: The heading of the fields of a line of results
+text: "**The fields of a line of `results` that names the test files (`TestResultFiles`)**"
 describesTargets:
   - COVER-5
 ---
 id: README-327
-title: coverage の欄の見出し
-text: "**`coverage` の欄（`CoverageSettings`）**"
+title: The heading of the fields of coverage
+text: "**The fields of `coverage` (`CoverageSettings`)**"
 describesTargets:
   - COVER-1
 ---
 id: README-331
-title: カバレッジの数え方
+title: How coverage is counted
 text: |-
-  `ssot.coverage` を書くと、項目ごと・言語ごとに、実装と試験があるかを数えます。欠けた項目は `check` の失敗になります。
+  With `ssot.coverage`, `check` counts for each item and each language whether there is an implementation and a test. An item that lacks one fails `check`.
 
-  | 数える対象 | 満たす条件 |
+  | What is counted | When it is met |
   |---|---|
-  | 設計・細かい決め | `appliesTo` の言語ごとに、`@implements` で指す断片と、`@verifies` で指す試験がある |
-  | 要件 | その要件を満たす設計の言語ごとに、実装と試験がある。満たす設計も実装もない要件は失敗になる |
-  | 受け入れ条件（`verificationMethod: test`） | 項目の言語ごとに、その ID を指す試験がある。`criteria: count` にすると、数えるだけで失敗にしない |
-  | 受け入れ条件がすべて試験以外の項目 | 実装だけを求め、試験は求めない（[試験以外で確かめる受け入れ条件](#試験以外で確かめる受け入れ条件)） |
-  | `file` と `doc` | 実装（役 `files` のファイル、`docs` の文書）だけを求め、試験は求めない |
+  | Design item, decision | In each language of its `appliesTo`, there is a fragment that names it with `@implements` and a test that names it with `@verifies` |
+  | Requirement | In each language of the design items that satisfy it, there is an implementation and a test. A requirement with neither a design item that satisfies it nor an implementation is a failure |
+  | Acceptance criterion (`verificationMethod: test`) | In each language of its item, there is a test that names its ID. With `criteria: count`, it is only counted, without failing |
+  | Item whose acceptance criteria are all verified otherwise than by a test | Only the implementation is required, not a test (see [Acceptance criteria verified otherwise than by a test](#acceptance-criteria-verified-otherwise-than-by-a-test)) |
+  | `file` and `doc` | Only the implementation is required (a file of the role `files`, a document of `docs`), not a test |
 
-  試験の数え方は `mode` で選びます。
+  `mode` selects how the tests are counted:
 
-  - `markers`: `@verifies` の付いた試験を数えます。試験の結果は見ません。
-  - `results`: `results` のファイルに結果があり、すべてが成功した試験だけを数えます。skip だけの試験と、結果のない試験は数えません。
+  - `markers`: the tests with `@verifies` are counted. The test results are not looked at.
+  - `results`: only the tests with results in the files of `results`, all of them passed, are counted. A test with nothing but skipped results and a test without a result are not counted.
 
-  1 つの受け入れ条件を、言語ごとの別々の試験で満たせます。受け入れ条件の試験は、その項目の試験にも数えます。DB の種類（`dialects`）ごとには数えません。
+  Separate tests, one for each language, can meet one acceptance criterion. A test of an acceptance criterion also counts as a test of its item. Nothing is counted by the kind of database (`dialects`).
 describesTargets:
   - FR-009
   - COVER-1
@@ -967,123 +967,123 @@ describesTargets:
   - COVER-10
 ---
 id: README-332
-title: 試験以外で確かめる受け入れ条件
+title: Acceptance criteria verified otherwise than by a test
 text: |-
-  受け入れ条件の `verificationMethod` がすべて `review`・`demo`・`inspection`・`analysis` のどれかである項目には、試験を求めません。実装は求めます。
+  An item needs no test when the `verificationMethod` of each of its acceptance criteria is `review`, `demo`, `inspection` or `analysis`. It still needs an implementation.
 
-  - `evidence`（省略可）に、確かめた記録を書きます。書けるのは、リポジトリのファイルのパスと、SSOT のほかの項目の ID です。
-  - git で管理していないパス、どこにもない ID、その項目自身とその受け入れ条件の ID を書くと、失敗になります。
-  - 記録がないことは、失敗にしません。記録のある項目と、まだない項目を、件数と ID で要約に出します。
-  - `verificationMethod` のない条件が 1 つでもある項目と、受け入れ条件のない項目には、試験を求めます。
+  - `evidence` (optional) holds the record of the verification: paths of files of the repository, and IDs of other items of the SSOT.
+  - A path that git does not track, an ID that does not exist, and the ID of the item itself or of one of its acceptance criteria are failures.
+  - A missing record is not a failure. The summary shows the items with a record and those without one yet, with their numbers and IDs.
+  - An item with at least one acceptance criterion without a `verificationMethod`, and an item without acceptance criteria, need a test.
 describesTargets:
   - COVER-11
   - COVER-12
 ---
 id: README-333
-title: カバレッジの要約の見方
-text: "`check` の要約は、項目を次のどれか 1 つに数えます。上の例を含むプロジェクトの、要約の一部です。"
+title: Reading the coverage summary
+text: "The summary of `check` counts each item in exactly one of the states below. This is a part of the summary of the project with the examples above."
 describesTargets:
   - COVER-8
   - COVER-12
 ---
 id: README-334
-title: カバレッジの要約の内訳
+title: The states of the coverage summary
 text: |-
-  | 要約の語 | 意味 |
+  | Words of the summary | Meaning |
   |---|---|
-  | `by a test with a passed result` | 成功した結果のある試験で確かめた（`mode: markers` では `by a test`） |
-  | `otherwise with a record` | 試験以外で確かめ、すべての受け入れ条件に記録がある |
-  | `with a failed or skipped result` | 結果に、失敗か skip がある（`mode: results` だけ） |
-  | `with a test and no result` | `@verifies` の試験はあるが、結ばれた結果がない（`mode: results` だけ） |
-  | `without a test` | 試験がない |
-  | `without a record` | 試験以外で確かめる項目で、記録がない |
+  | `by a test with a passed result` | Verified by a test whose results passed (`by a test` in `mode: markers`) |
+  | `otherwise with a record` | Verified otherwise than by a test, with a record for every acceptance criterion |
+  | `with a failed or skipped result` | A result failed or was skipped (only in `mode: results`) |
+  | `with a test and no result` | There is a test with `@verifies`, but no result is linked to it (only in `mode: results`) |
+  | `without a test` | There is no test |
+  | `without a record` | An item verified otherwise than by a test has no record |
 describesTargets:
   - COVER-8
   - COVER-12
 ---
 id: README-335
-title: 試験の結果の結び方
+title: How test results are linked to tests
 text: |-
-  `fragments` と `results` を書くと、結果を試験のファイルと、一番外の試験の名前で試験に結びます。要件ごとの結果（結果がない・失敗か skip）は、どの `mode` でも、`coverage` を書かない場合も、この結び方で決まります。カバレッジに数えるのは `mode: results` だけです。
+  With `fragments` and `results`, a result is linked to a test by the test file and the name of the outermost test. This link also decides the results of each requirement (no result, failed or skipped), in every `mode` and without `coverage`. Only `mode: results` counts them for the coverage.
 
-  `@verifies` の付いた試験の結果に失敗か skip が 1 件でもあると、`check` は失敗します。別の試験の成功、記録、`mode`、要件への到達にはよりません。結果を言語ごとに分けた試験では、項目の掛かる言語すべてを見ます（`@verifies(ts)` の試験でも、項目が Go にも掛かれば、Go の失敗で失敗します）。同じ試験の失敗は、試験の名前と ID を挙げて 1 回だけ出します。
+  `check` fails when a test with `@verifies` has a result that failed or was skipped, whatever another test, a record, the `mode` or the reach to a requirement says. For a test whose results are split by language, every language that the item applies to is looked at (even with `@verifies(ts)`, a failure in Go fails the check when the item also applies to Go). The failure of one test is reported once, with the name of the test and the IDs.
 
-  試験のファイルは、結果の `file` か、JUnit XML の `testsuite` の名前（`classname` と同じ場合だけ。Vitest・bats）で決めます。名前のファイルは、`results` の `tests` の glob の中から探します。どちらもない場合は、その glob のファイルすべてから探します。
+  The test file is taken from the `file` of the result, or from the name of the `testsuite` in JUnit XML (only when it equals `classname`: Vitest, bats). The file of that name is looked for in the globs of `tests` of `results`. With neither, all files of these globs are searched.
 
-  長い題名と短い題名の両方に合う結果は、長い方に結びます。同じ長さの 2 つの試験に合う場合は、どちらの結果かが決まらないので失敗になります。
+  A result that fits both a longer and a shorter title is linked to the longer one. A result that fits two tests of the same length is a failure, as nothing tells which test it is of.
 
-  どの試験にも結ばれない結果に失敗が 1 件でもあると、`check` は失敗します。`fragments` の対象の外の試験の失敗も含みます。結ばれない成功と skip は、件数だけを出します。流し直しで成功した試験も、前の失敗の行が残っていれば失敗になるので、`results` には最後の結果だけを渡します。わざと失敗させる見本の結果は、`results` の glob に入れないでください。
+  `check` fails when even one failed result is linked to no test. This includes the failure of a test outside the files of `fragments`. Passed and skipped results that are linked to no test are only counted. A test that passed on a rerun is a failure too while the line of its earlier failure remains, so give `results` only the final results. Keep the results of samples that fail on purpose out of the globs of `results`.
 
-  試験の外の失敗（`afterAll` の例外、Go の `TestMain` など）は、結ばれない失敗として `check` の失敗になります。結果がファイルかパッケージだけの失敗を示す場合は、その中の試験をどれも成功に数えません。題名が決まらない試験は、次のように結びます。
+  A failure outside the tests (an exception in `afterAll`, `TestMain` of Go, ...) fails `check` as a failure that is linked to no test. When the results show only the failure of a file or a package, none of its tests counts as passed. A test whose title is not fixed is linked as follows:
 
-  - **`it.each`・`it.for`**: 題名の値の部分（`%i`・`$name` など）をどの文字列とも見て、合う結果をすべて結びます。
-  - **共有の試験の呼び出し**（試験を持つ関数の呼び出し）: 同じファイルの結果のうち、ほかの試験に結ばれない物をすべて結びます。結果には、試験のファイルのパスが必要です。
-  - 1 件でも失敗か skip があると、その試験は成功に数えません。
-  - 共有の試験の呼び出しと、題名が値だけの `it.each`（`'%s'` など）は、同じファイルに、題名が文字列でない試験やループの中の試験があると、どちらの結果かが決まらないので失敗になります。題名に固定の文字を入れるか、ファイルを分けます。
-  - `it(title, …)` のように題名が文字列でない試験と、一番外のループ・`if`・`const`・`await` の中の試験は、結果を結べません。`@verifies` の付いたこの形の試験があるファイルでは、どの試験にも結ばれない skip があるだけでも、`check` は失敗します。題名は文字列で、試験は一番外に書きます。pytest などの、試験のファイルを示さない結果の skip で失敗する場合は、`results` にその結果を `{ file, tests }` の形で書き、`tests` に結果が示す試験の glob を並べます。
+  - **`it.each`, `it.for`**: the places of the values in the title (`%i`, `$name`, ...) fit any string, and every result that fits is linked.
+  - **Calls of shared tests** (a call of a function that holds tests): every result of the same file that is linked to no other test is linked. The results need the path of the test file.
+  - With even one failed or skipped result, the test does not count as passed.
+  - A call of shared tests, and an `it.each` whose title holds only values (such as `'%s'`), are failures when the same file has a test whose title is no string or a test in a loop, as nothing tells which test a result is of. Put fixed text into the title, or split the file.
+  - No result can be linked to a test whose title is no string, such as `it(title, …)`, or to a test inside an outermost loop, `if`, `const` or `await`. In a file with such a test that has `@verifies`, `check` fails even for one skipped result that is linked to no test. Write the title as a string and the test at the outermost level. When the check fails for skipped results that do not show their test file, as those of pytest, write these results in `results` in the form `{ file, tests }`, and list in `tests` the globs of the tests that the results are of.
 describesTargets:
   - COVER-5
 ---
 id: README-336
-title: 試験の関数のないスクリプト
+title: Scripts without test functions
 text: |-
-  試験の関数のないスクリプトは、ファイルの頭のコメントに `@verifies` を書くと、ファイル全体を 1 つの試験に数えます。
+  A script without test functions counts as one test, the whole file, when its file header has `@verifies`.
 
-  - JUnit XML の `testcase` の `file` 属性がこのファイルのパスである結果を、すべて結びます。
-  - 1 つのスクリプトで複数の言語を確かめる場合は、glob の `targets` に言語を並べます。
-  - `languageNames` に、結果の名前の中の言語の名前を書くと、結果を言語ごとに分けます。Rust の失敗は、Go の失敗に数えません。書かないと、1 件の失敗がすべての言語の失敗になります。
+  - Every result whose `file` attribute of the `testcase` in JUnit XML is the path of this file is linked.
+  - When one script verifies several languages, list them in the `targets` of its glob.
+  - With the names of the languages in the names of the results written in `languageNames`, the results are split by language: a failure in Rust is none in Go. Without it, one failure is a failure in every language.
 describesTargets:
   - TRACE-9
   - COVER-6
 ---
 id: README-337
-title: カバレッジの設定の例
-text: "上の 2 つの例を使う設定です。"
+title: An example of the coverage settings
+text: "These settings use the two examples above."
 describesTargets:
   - COVER-4
   - COVER-6
 ---
 id: README-338
-title: 要件に届かないコードと試験
+title: Code and tests that reach no requirement
 text: |-
-  コードと試験は、設計などを通して要件に届く必要があります。届かない物は、既定で失敗になります。
+  Code and tests have to reach a requirement, through a design item for example. What does not is a failure by default.
 
-  | 対象 | 届いていると見る条件 |
+  | What | When it reaches a requirement |
   |---|---|
-  | `sources` の断片 | `@implements` が指す設計（細かい決めでは、その元の設計）が要件を満たす |
-  | `files` のファイル | 行の `items` か、頭の `@implements` が指す項目が要件に届く |
-  | 試験 | `@verifies` が指す項目（受け入れ条件では、それを持つ項目）が要件に届く |
-  | `testSupport` の補助と `generated` のファイル | 行の `items` のどれかが要件に届く |
-  | `vendored` と `testData` の行 | 行の `items` のどれかが要件に届く。中のファイルごとには求めず、失敗も行ごとに 1 件 |
+  | Fragment of `sources` | The design item that `@implements` names (for a decision, the design item that it refines) satisfies a requirement |
+  | File of `files` | An item that the `items` of its line, or `@implements` in its file header, names reaches a requirement |
+  | Test | The item that `@verifies` names (for an acceptance criterion, the item that holds it) reaches a requirement |
+  | Helper of `testSupport`, file of `generated` | One of the `items` of its line reaches a requirement |
+  | Line of `vendored` or `testData` | One of the `items` of the line reaches a requirement. This is not asked for each of its files, and a failure is reported once for the line |
 
-  外部から取り込んだ物（`speckeeper.external`）は要件への関係を持ちません。`vendored` の行には、その ID に加えて、使う目的の要件か設計の ID を並べます。
+  An item taken from outside (`speckeeper.external`) has no relation to a requirement. In a line of `vendored`, name next to its ID the requirement or design item that it is used for.
 
-  設計を要件に結び終えるまで失敗にしない場合だけ、理由を書いて緩めます。
+  Only until the design items are all linked to requirements, relax this with a reason, so that it does not fail.
 describesTargets:
   - TRACE-10
 ---
 id: README-339
-title: 要件への到達を緩めた時の要約
+title: The summary while reaching a requirement is not enforced
 text: |-
-  - 緩めている間は、届かない物の件数と内訳、理由が、要約の最初の行に毎回出ます。
-  - 理由のない設定と、`requireRequirementTrace: false` は、設定の誤りになります。
+  - While it is relaxed, the first line of the summary always shows the number of what reaches no requirement, its breakdown and the reason.
+  - A setting without a reason, and `requireRequirementTrace: false`, are errors of the config.
 describesTargets:
   - TRACE-10
 ---
 id: README-341
-title: embedoc の部品
+title: The embeds for embedoc
 text: |-
-  `speckeeper/embedoc` は、人が読む文書に SSOT の文と試験の例を差し込む [embedoc](https://www.npmjs.com/package/embedoc) の部品です。この README も、見出しを除く全文を embedoc で差し込んでいます。
+  `speckeeper/embedoc` holds embeds for [embedoc](https://www.npmjs.com/package/embedoc) that write texts of the SSOT and examples of tests into documents for people. This README, except its headings, is written by embedoc too.
 
-  部品を embedoc の一覧に加えます。
+  Add the embeds to the list of embedoc:
 describesTargets:
   - DOCS-1
   - DOCS-7
 ---
 id: README-342
-title: embedoc の部品の印の書き方
+title: Writing the markers of the embeds
 text: |-
-  文書に印を書き、`npx embedoc build` を実行すると、印の間に内容が入ります。
+  Write markers into a document and run `npx embedoc build`: the content is written between the markers.
 
   <pre>
   &lt;!--@embedoc:ssot_text id="TX-1"--&gt;
@@ -1093,14 +1093,14 @@ text: |-
   &lt;!--@embedoc:end--&gt;
   </pre>
 
-  | 部品 | 属性 | 差し込む内容 |
+  | Embed | Attributes | Content |
   |---|---|---|
-  | `ssot_text` | `id`、`field`（省略可）、`root`（省略可） | Instance の欄の文。`field` を省くと、説明は `text`、ほかの項目は `statement` |
-  | `test_example` | `file`、`region`、`fence`（省略可） | ファイルの `// #region <名前>` から `// #endregion` までの行（`#` のコメントの言語では `# #region <名前>`）。言語の付いた code block にする。`fence="none"` にすると、行をそのまま入れる |
+  | `ssot_text` | `id`, `field` (optional), `root` (optional) | The text of a field of an Instance. Without `field`, it is `text` for an explanation and `statement` for any other item |
+  | `test_example` | `file`, `region`, `fence` (optional) | The lines of a file from `// #region <name>` to `// #endregion` (`# #region <name>` in a language with `#` comments), as a code block with its language. With `fence="none"`, the lines are written as they are |
 
-  - ない ID・欄・ファイル・region を指す印は、build の失敗になります。
-  - 設定の `docs` に文書の glob を書くと、`check` は、印の外に見出し以外の文がある文書を失敗にします。
-  - 印の中身が古いことは `check` では分かりません。CI で `embedoc build` を実行し、差分がないことを確かめてください。
+  - A marker that names an ID, field, file or region that does not exist fails the build.
+  - With the globs of documents in `docs` of the config, `check` fails a document that has text outside the markers, headings aside.
+  - `check` cannot tell that the content of an embed is stale. Run `embedoc build` in CI and make sure that there is no difference.
 describesTargets:
   - DOCS-1
   - DOCS-2
@@ -1108,37 +1108,37 @@ describesTargets:
   - DOCS-7
 ---
 id: README-343
-title: 説明の Instance
-text: 文書の説明の文は、説明（`speckeeper.explanation`）の Instance に書き、`describesTargets` で説明する要件・設計・用語などに結びます。
+title: Instances of explanations
+text: Write the explanatory texts of a document as Instances of explanations (`speckeeper.explanation`), and link them with `describesTargets` to the requirements, design items, terms or other items that they describe.
 describesTargets:
   - TYPE-8
 ---
 id: README-351
-title: 0.21 からの移行
+title: Migrating from 0.21
 text: |-
-  - **注釈の書き方は、`ssot.fragments` を書くまで変わりません。** `sources` の注釈は、今までどおり JSDoc の中でも読みます。`fragments` を書いた後は、JSDoc の中の注釈を行のコメントに移してください。
-  - **`check --coverage` の数字が下がることがあります。** 推移的な網羅率は、モデルにある ID だけを数えるようになりました。
-  - **`handlebars` は依存に入りません。** 使っているプロジェクトは、自分の依存に加えてください。
-  - **`RELATION_CONSTRAINTS` は読むための表です。** 書き替えても、`validateRelationLevel` の判定は変わりません。
+  - **The way to write annotations does not change until you add `ssot.fragments`.** The annotations of `sources` are still read inside JSDoc. After you add `fragments`, move the annotations in JSDoc to line comments.
+  - **The figures of `check --coverage` can go down.** The transitive coverage now counts only the IDs that are in the models.
+  - **`handlebars` is no longer a dependency.** A project that uses it adds it to its own dependencies.
+  - **`RELATION_CONSTRAINTS` is a table to read.** Changing it does not change the result of `validateRelationLevel`.
 
-  すべての変更は [CHANGELOG](https://github.com/foo-ogawa/speckeeper/blob/main/CHANGELOG.md) にあります。
+  The [CHANGELOG](https://github.com/foo-ogawa/speckeeper/blob/main/CHANGELOG.md) has all changes.
 describesTargets:
   - FR-007
   - TRACE-4
 ---
 id: README-361
-title: 他の言語の検査コードの生成
+title: Generating the check code of other languages
 # The commands run toolchains of other languages, so no test runs them.
 text: |-
-  検査コードを他の言語で生成するには、`ssot.config.yaml` のあるフォルダで `ssot-contracts` を直接使います。例えば Python 向けには `npx ssot-contracts compile-behaviors --lang python --out generated` を実行します。
-  生成には `typescript` を開発依存に入れます。Go 向けには gofmt、生成した Rust のコードには `regex = "1.5.5"` の依存も必要です。
+  To generate the check code in another language, use `ssot-contracts` directly in the folder of `ssot.config.yaml`. For Python, for example, run `npx ssot-contracts compile-behaviors --lang python --out generated`.
+  The generation needs `typescript` as a development dependency. Go also needs gofmt, and the generated Rust code the dependency `regex = "1.5.5"`.
 
-  `speckeeper/dsl` の `verifyTests` は Go・Python・PHP・Rust の試験ファイルで `@verifies FR-001` などの注釈を元の ID で照合します。TypeScript の題名も照合します。試験の結果は、`resultPath` に JUnit XML、Vitest・Jest の JSON、`go test -json` の出力のどれかを指定します。
+  `verifyTests` of `speckeeper/dsl` matches annotations such as `@verifies FR-001` in Go, Python, PHP and Rust test files by the original ID. It matches the titles of TypeScript tests too. For the test results, `resultPath` names JUnit XML, the JSON of Vitest or Jest, or the output of `go test -json`.
 
-  | 試験 | 結果ファイルの出力例 |
+  | Tests | How to write the result file |
   |---|---|
-  | Go | `gotestsum --junitfile results.xml -- ./...`、または `go test -json ./... > results.json` |
-  | Rust | `cargo nextest run`。設定の `profile.default.junit.path` に出力先を指定 |
+  | Go | `gotestsum --junitfile results.xml -- ./...`, or `go test -json ./... > results.json` |
+  | Rust | `cargo nextest run`, with the output file in `profile.default.junit.path` of its config |
   | Python | `pytest --junitxml=results.xml` |
   | PHP | `phpunit --log-junit results.xml` |
 describesTargets:
@@ -1146,18 +1146,18 @@ describesTargets:
   - TERM-014
 ---
 id: README-362
-title: 試験の結果の名前と ID
+title: The names of test results and the IDs
 text: |-
-  JUnit XML と `go test -json` の結果は、試験の関数の名前か、試験の題名で ID に結びます。対応する全件が成功した場合だけ合格です。
+  A result in JUnit XML or in the output of `go test -json` is linked to an ID by the name of the test function or by the title of the test. The ID passes only when all of its results passed.
 
-  モジュール名、副試験名（`TestX/…`）、引数（`test_x[…]`）、データセット名（`with data set …`）は除いて照合します。空白を含む題名の中の `[…]` と `/` は、題名の一部として読みます。
+  Module names, subtest names (`TestX/…`), arguments (`test_x[…]`) and data set names (`with data set …`) are left out of the match. In a title that contains a space, `[…]` and `/` are read as part of the title.
 
-  - **題名**（node:test・bats など）: 題名の中の ID をそのまま照合します（`FR-001 stores the order`）。ID の境の規則は、Vitest・Jest の題名と同じです（[Built-in scanners](#built-in-scanners)）。
-    - `FR-002 adds [FR-001]` は、空白を含むので、`FR-001` と `FR-002` の両方に結びます。
-    - `login[FR-001]` は、空白がなく引数と見分けられないので、結びません。
-  - **関数の名前**: ID の英数字以外を 1 文字ずつ `_` に置き換えます（`Test_FR_001`・`test_fr_001`）。大文字・小文字は区別しません。`test_fr_001_01` は `FR-001-01` です。
-  - 1 つの ID に複数の試験の関数を書く場合は、`__` の後に説明を加えます（`test_fr_001__rejects_empty`）。
-  - `FR-001` と `FR_001` のように、変換後の名前が同じになる ID は、どちらも `notFound` です。
+  - **Titles** (node:test, bats, ...): an ID in the title is matched as it is (`FR-001 stores the order`). The rule for where an ID begins and ends is the one for the titles of Vitest and Jest (see [Built-in scanners](#built-in-scanners)).
+    - `FR-002 adds [FR-001]` contains a space, so it is linked to both `FR-001` and `FR-002`.
+    - `login[FR-001]` has no space and cannot be told from an argument, so it is not linked.
+  - **Function names**: each character of the ID that is no letter or digit is replaced by `_` (`Test_FR_001`, `test_fr_001`). Upper and lower case are the same. `test_fr_001_01` is `FR-001-01`.
+  - For several test functions of one ID, add a description after `__` (`test_fr_001__rejects_empty`).
+  - IDs that become the same name, such as `FR-001` and `FR_001`, are both `notFound`.
 describesTargets:
   - FR-009
   - TERM-014
@@ -1320,7 +1320,7 @@ text: |-
 
   Annotations work in any comment style (`//`, `#`, `--`, `/* */`, `<!-- -->`), and commas or spaces separate the IDs.
 
-  **Exception**: the check of the fragments (`ssot.fragments`) reads only a line comment (`//`, `#`) directly before the declaration or the test. An annotation in a JSDoc or `/* */` comment there fails the check (see [注釈の書き方](#注釈の書き方)).
+  **Exception**: the check of the fragments (`ssot.fragments`) reads only a line comment (`//`, `#`) directly before the declaration or the test. An annotation in a JSDoc or `/* */` comment there fails the check (see [Writing annotations](#writing-annotations)).
 describesTargets:
   - UC-006
 ---
@@ -1367,6 +1367,27 @@ text: |-
 describesTargets:
   - UC-012
 ---
+id: README-523
+title: A custom scanner for a format without a built-in one
+text: |-
+  In the same way, a project can compare its design with a format that no built-in scanner reads. This example ([its files](https://github.com/foo-ogawa/speckeeper/tree/main/test/docs/readme/cloudformation)) compares the design with the logical IDs of the resources of a CloudFormation template. The model names the logical ID of a spec with `lookupKeys`, by the `type` of the source:
+describesTargets:
+  - UC-012
+---
+id: README-524
+title: The scanner of the resources of a CloudFormation template
+text: |-
+  The scanner reads the template with the package `yaml`, which the project adds to its dependencies. The short forms of the functions (`!Ref`, `!Sub`, `!GetAtt`) are read:
+describesTargets:
+  - UC-012
+---
+id: README-525
+title: The result of the check of a CloudFormation template
+text: |-
+  A spec whose resource is not in the template, or is there under another name, is a warning (`Spec ID "INFRA-002" not found`), and `check --strict` fails. Only the names are compared, not the types and the properties of the resources.
+describesTargets:
+  - UC-012
+---
 id: README-521
 title: The output of check
 text: "The output of `check` for the sources of [Source configuration](#source-configuration) (an entity, a requirement and a use case that no source names):"
@@ -1379,7 +1400,7 @@ text: |-
   The test verification of `speckeeper/dsl` (`verifyTests`, `parseTestResults`) finds an ID in these names:
 
   - the title of a test (`describe`, `it`, `test`, and a title in a result file) and the name of a result file, by the rule below
-  - the name of a test function in JUnit XML and in the output of `go test -json`, with `_` in place of `-` (see [多言語の試験の照合](#多言語の試験の照合))
+  - the name of a test function in JUnit XML and in the output of `go test -json`, with `_` in place of `-` (see [Matching tests in other languages](#matching-tests-in-other-languages))
 
   In JUnit XML and in the output of `go test -json`, the module name, the name of a subtest (`TestX/…`), the arguments (`test_x[…]`) and the name of a data set (`with data set …`) are left out before the ID is read. In a title with a space, `[…]` and `/` are part of the title.
 describesTargets:
@@ -1677,7 +1698,7 @@ text: |-
 
   1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`)
   2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`)
-  3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file
+  3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file, with the level and the ID prefix of the first of them
 
   Any class name that follows the class name rule (§4.1) is valid — there is no fixed registry. All artifact classes use the same base template (schema, lint rule stubs, exporter stubs).
 
@@ -1718,7 +1739,7 @@ text: |-
   | `-.->` | Dotted unidirectional | forward |
   | `==>` | Thick unidirectional | forward |
 
-  Labels (`|...|`) are optional, but since scaffold determines the type of generated code based on labels, **labeling is strongly recommended**. Edges without labels are excluded from scaffold generation.
+  Labels (`|...|`) are optional, but scaffold takes the relation type from the label, so **labeling is strongly recommended**. An edge without a label at a speckeeper-managed node is not left out: scaffold warns and takes it as `relatedTo` (§8).
 describesTargets:
   - UC-001
 ---
@@ -1814,7 +1835,7 @@ text: |-
 
   | Rule | Severity | Condition |
   |------|----------|-----------|
-  | Invalid label | warning | Edge label involving a speckeeper-managed node cannot be normalized to a RelationType |
+  | Invalid label, or no label | warning | The label of an edge involving a speckeeper-managed node cannot be normalized to a RelationType, or the edge has no label. The edge is taken as `relatedTo` |
   | Arrow direction mismatch | warning | `relatedTo` written with `-->`, or `refines` etc. written with `<-->` |
   | `implements` between speckeeper nodes | warning | `implements` used between speckeeper → speckeeper (recommend `refines` etc.) |
   | `verifiedBy` between speckeeper nodes | warning | `verifiedBy` used between speckeeper → speckeeper (should target external test nodes) |
@@ -1846,7 +1867,7 @@ text: |-
 
   **_models/**
   - `term.ts` — TERM (level: L0)
-  - `entity.ts` — CDM, LDM (levels: L0, L2). Contains the checker binding comment for `implements → DDL`
+  - `entity.ts` — CDM, LDM (level: L0, that of CDM, the first of them). Contains the checker binding comment for `implements → DDL`
   - `system-requirement.ts` — SR (level: L1)
   - `requirement.ts` — FR, NFR (level: L1). Contains the checker binding comment for `verifiedBy → UT (Unit Test)`
   - `use-case.ts` — UC (level: L1). Contains the checker binding comment for `implements → API (API Spec)`
@@ -1887,14 +1908,14 @@ describesTargets:
 id: SPEC-102
 title: Background and purpose of the framework
 text: |-
-  To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents/diagrams are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
+  To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
 
   Specifically:
 
   - **Requirements definition** is maintained as structured data in TypeScript, generating Markdown
-  - **Logical architecture** is modeled in TypeScript, generating **Mermaid C4**
-  - **Conceptual model** (main entities/relations) is modeled in TypeScript, generating **Mermaid erDiagram**
-  - **Screen specifications** (screen list/transitions/forms/states) are modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
+  - **Logical architecture** is maintained as structured data in TypeScript
+  - **Conceptual model** (main entities/relations) is maintained as structured data in TypeScript
+  - **Screen specifications** (screen list/transitions/forms/states) are maintained as structured data in TypeScript
   - **API specifications** (OpenAPI), **DB definitions** (DDL), etc. are directly managed as external SSOT, with **consistency checks** against TS models
 
   Design artifacts (API specifications, screen specifications, DB schemas, etc.) and requirements are linked by ID, establishing a state where **artifact existence and consistency** can be mechanically checked.
@@ -1907,16 +1928,16 @@ id: SPEC-103
 title: Goals of the framework
 text: |-
   - Requirements definition and design core can be managed with **TypeScript** as the source of truth (Single Source of Truth)
-  - **Logical architecture** can be modeled in TypeScript, generating **Mermaid C4 diagrams**
-  - **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript, generating **Mermaid erDiagram**
-  - **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
-  - Generated Markdown/Mermaid is **always reproducible from TS**, and CI fails if manual edits are mixed in
-  - **Consistency can be automatically checked** between **external SSOT** (OpenAPI, DDL, IaC, etc.) and TS models
+  - **Logical architecture** can be modeled in TypeScript
+  - **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript
+  - **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript. speckeeper draws no diagram by itself: a project that needs one writes its template in an exporter ([Diagrams](model-guide.md#diagrams))
+  - The generated documents are **always reproducible from TS**, and CI fails if manual edits are mixed in
+  - **Consistency can be automatically checked** between **external SSOT** (OpenAPI and DDL) and TS models. A project adds a scanner for another format ([Custom scanners](../README.md#custom-scanners))
   - Traceability from requirements → design artifacts (HLD: API specs/logical architecture/conceptual model/screen specs, LLD: schemas, etc.) can be reliably linked by ID
   - **TBD allowance/prohibition** gates can be enforced according to phase (REQ/HLD/LLD/OPS)
   - Requirements in areas prone to omission, such as monitoring requirements (CloudWatch) and data model requirements, can be **made mandatory through types** and inspected
   - Object types for modeling targets (monitoring, conceptual model, screen specifications, security, etc.) are **extensible by designers**
-  - **Existing artifact formats** (OpenAPI, DDL, Terraform, etc.) can be leveraged, coexisting with the ecosystem
+  - **Existing artifact formats** (OpenAPI, DDL, etc.) can be leveraged, coexisting with the ecosystem
 describesTargets:
   - TERM-001
   - TERM-002
@@ -1989,8 +2010,8 @@ text: |-
   ┌────────────────────────────────┐  ┌────────────────────────────────┐
   │ 3a) Generated artifacts (docs/)│  │ 3b) External SSOT               │
   │   - Markdown (updated by embedoc) │  │   - OpenAPI (YAML/JSON)        │
-  │   - Mermaid diagrams           │  │   - DDL / Prisma               │
-  │   → Texts come from ssot/      │  │   - CloudFormation / Terraform │
+  │   → Texts come from ssot/      │  │   - DDL                        │
+  │                                │  │   - Others by a custom scanner │
   └────────────────────────────────┘  └────────────────────────────────┘
                                 ↓
   ┌─────────────────────────────────────────────────────────────────┐
@@ -2075,7 +2096,7 @@ text: |-
   - Define project-specific spec entities (Requirement, Entity, UseCase, RetryPolicy, Runbook, etc.)
   - Type-safe validation with Zod schemas
   - Validation through custom lint rules
-  - Automatic documentation generation (Markdown, Mermaid diagrams)
+  - Automatic documentation generation (Markdown, and other text that you write in an exporter, such as a [diagram](#diagrams))
   - Consistency checking with external SSOT (OpenAPI, DDL, etc.)
   - Traceability through model relations
 describesTargets:
@@ -2156,6 +2177,20 @@ text: |-
 describesTargets:
   - TERM-004
   - FR-002
+---
+id: GUIDE-111
+title: Diagrams
+text: |-
+  speckeeper draws no diagram by itself. A project that needs one writes its template in an exporter of the model. This example ([its files](https://github.com/foo-ogawa/speckeeper/tree/main/test/docs/readme/diagram)) writes the components and their relations as a Mermaid flowchart:
+describesTargets:
+  - TERM-015
+---
+id: GUIDE-112
+title: The file of a diagram
+text: |-
+  `speckeeper build` writes `docs/architecture.mmd` from the current specs, and `speckeeper drift --fail-on-drift` fails while the file is out of date:
+describesTargets:
+  - TERM-015
 ---
 id: GUIDE-109
 title: The example of a coverage checker
@@ -2243,7 +2278,7 @@ text: |-
   | `ssot/contracts/` | One Contract per model: the schema, the relations and the checks (invariants) of the specifications | hand |
   | `cli-contract.yaml` | Its commands are bound as Instances of `speckeeper.declared-command` (`ssot.config.yaml`); the specification of a command is compared with its declaration through a Relation | hand |
   | `test-results/**/*.json`, `ssot/models/test-report-none.json` | Bound as Instances of `speckeeper.test-report`; a test reference reads the report its `source.resultPath` names (a path from the root under `test-results/`). The second file is an empty report that keeps the binding valid when no run has left one | test run / hand |
-  | `ssot/behaviors/` | `validate` と `generate` が読み込む事前生成済みの Behavior | `npm run ssot:generate`（`scripts/compile-contracts.mjs`）で生成 |
+  | `ssot/behaviors/` | The Behaviors generated beforehand that `validate` and `generate` load | generated by `npm run ssot:generate` (`scripts/compile-contracts.mjs`) |
   | `ssot/renderers/` | Renderer Contracts and Handlebars templates (the layout of every generated Markdown document) | hand |
   | `ssot/models/model-summary.yaml`, `model-catalog.yaml` | The list of models that `docs/model_entity_catalog.md` shows (checked against the Contracts by `test/ssot/ssot-contracts.test.ts`) | hand |
   | `ssot/models/design.yaml` | The Instance of the whole design: it holds `coverageThreshold` and `areas` (the areas of the IDs of the design items: their order, their groups and the titles of their sections); its Contract takes every Instance of each model through a Relation with `all: true` | hand |
@@ -2258,7 +2293,7 @@ id: SSOTDIR-102
 title: The commands of the design of speckeeper
 text: |-
   ```bash
-  npm run ssot:generate   # Behavior と、文書・specs の生成物を書く。Contract・Instance・生成元の版を変更したときに実行し、差分を commit する
+  npm run ssot:generate   # writes the Behaviors, and the generated documents and specs; run it after a change of a Contract, an Instance or the version of a generator, and commit the difference
   npm run ssot:validate   # ssot-contracts validate: the lint, check and check --coverage of the design
   npm run ssot:check      # the files that ssot:generate writes are up to date
   npm run docs            # generate, then embedoc build
@@ -2284,7 +2319,7 @@ text: |-
 
   One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
 
-  `behaviors` の指定がある場合、`speckeeper ssot validate` と `speckeeper ssot generate` はそのディレクトリの生成物を使う。読み込めない場合や契約と一致しない場合は終了コード 2 を返す。指定を省くと従来どおり実行時に生成する。CI は `npm run ssot:check` で生成物の差分を検査する。
+  With `behaviors`, `speckeeper ssot validate` and `speckeeper ssot generate` use the generated files of that folder. They exit with 2 when these cannot be loaded or do not match the Contracts. Without it, the Behaviors are generated at run time, as before. CI checks the generated files for differences with `npm run ssot:check`.
 
   CI validates, and fails when `generate --check` finds a difference or `npm run docs` changes `README.md`, `docs/`, `ssot/` or `specs/`.
 describesTargets:

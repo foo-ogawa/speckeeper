@@ -51,7 +51,7 @@ function createMockConfig(overrides: {
   };
 }
 
-// @verifies LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03
+// @verifies LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03, FR-030-01
 describe('LINT-400, LINT-402: lintCommand', () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
 

@@ -6,7 +6,7 @@
       "stdout": [
         "Usage: speckeeper lint [options]",
         "",
-        "Check design integrity (ID duplicates, references, layer violations, etc.).",
+        "Check design integrity (ID duplicates, references, levels of relations, etc.).",
         "",
         "Options:",
         "  -c, --config <path>    Path to config file.",

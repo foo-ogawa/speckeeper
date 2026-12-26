@@ -2,8 +2,8 @@ id: speckeeper.declared-command
 version: 1.0.0
 typeName: DeclaredCommand
 authority: |
-  cli-contract.yaml のコマンドの宣言（command set の commands の各要素。ID はコマンドの名前）。正本は cli-contract.yaml で、形は cli-contracts が定める。
-  ここでは、コマンドの仕様（speckeeper.cli-command）との照合で読む項目の型だけを宣言する。
+  The declaration of a command in cli-contract.yaml (each entry of the commands of a command set; the ID is the name of the command). The source is cli-contract.yaml, and cli-contracts defines its form.
+  Only the types of the fields that are read for the comparison with the specification of the command (speckeeper.cli-command) are declared here.
 schema:
   type: object
   required: [exits]

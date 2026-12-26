@@ -175,7 +175,7 @@ describe('CHECK-1009: ddlScanner', () => {
 // runGlobalScan integration
 // ---------------------------------------------------------------------------
 
-// @verifies CHECK-600-01, CHECK-601-01, CHECK-1016-01, CHECK-1016-02
+// @verifies CHECK-600-01, CHECK-601-01, CHECK-1016-01, CHECK-1016-02, FR-031-01
 describe('CHECK-600, CHECK-601, CHECK-1016: runGlobalScan', () => {
   it('scans OpenAPI source and returns matches', () => {
     const sources: SourceConfig[] = [{
@@ -301,7 +301,7 @@ describe('CHECK-1007, CHECK-1008, CHECK-1014, CHECK-1015: scan diagnostics', () 
 // runDeepValidation — OpenAPI
 // ---------------------------------------------------------------------------
 
-// @verifies CHECK-600-02, CHECK-1004-01, CHECK-1004-02, CHECK-1005-01, CHECK-1005-02, CHECK-1005-03, CHECK-1006-01, CHECK-1006-02
+// @verifies CHECK-600-02, CHECK-1004-01, CHECK-1004-02, CHECK-1005-01, CHECK-1005-02, CHECK-1005-03, CHECK-1006-01, CHECK-1006-02, FR-031-02
 // @verifies CHECK-1006-03, CHECK-1006-04
 describe('CHECK-1004, CHECK-1005, CHECK-1006: runDeepValidation (OpenAPI)', () => {
   function getOpenAPIMatchesForSpec(specId: string, fixture = 'valid.openapi.yaml') {
@@ -509,7 +509,7 @@ describe('CHECK-1004, CHECK-1005, CHECK-1006: runDeepValidation (OpenAPI)', () =
 // runDeepValidation — DDL
 // ---------------------------------------------------------------------------
 
-// @verifies CHECK-601-02, CHECK-1011-01, CHECK-1011-02, CHECK-1012-01, CHECK-1012-02, CHECK-1012-03, CHECK-1013-02, CHECK-1013-03, CHECK-1009-02
+// @verifies CHECK-601-02, CHECK-1011-01, CHECK-1011-02, CHECK-1012-01, CHECK-1012-02, CHECK-1012-03, CHECK-1013-02, CHECK-1013-03, CHECK-1009-02, FR-031-02
 describe('CHECK-1011, CHECK-1012, CHECK-1013: runDeepValidation (DDL)', () => {
   function getDDLMatchesForSpec(specId: string, fixture = 'valid.schema.sql') {
     const sources: SourceConfig[] = [{

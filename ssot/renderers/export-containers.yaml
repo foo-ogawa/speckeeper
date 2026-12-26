@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-containers
-description: docs/design/containers.md。
+description: docs/design/containers.md.
 renderer:
   engine: handlebars
   template:

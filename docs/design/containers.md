@@ -5,7 +5,7 @@
 | CONT-001 | CLI | container | Command line interface |
 | CONT-002 | Types | container | Type definitions with Zod schemas |
 | CONT-003 | DSL | container | Builder functions and checker factories |
-| CONT-004 | Generators | container | Markdown, Mermaid, JSON Schema generation engine |
+| CONT-004 | Generators | container | Runs the exporters of the models, which write Markdown, JSON or Mermaid text |
 | CONT-005 | Validators | container | Validation and lint rule execution engine |
 | CONT-006 | Checkers | container | External SSOT consistency checker |
 | CONT-007 | Utils | container | Utilities for file I/O, config loading, ID generation, etc. |
@@ -47,7 +47,7 @@ Builder functions and checker factories
 **Type**: container
 **Technology**: TypeScript
 
-Markdown, Mermaid, JSON Schema generation engine
+Runs the exporters of the models, which write Markdown, JSON or Mermaid text
 
 ---
 

@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: Actor
 extends: speckeeper.element@1.0.0
 authority: |
-  アクター（モデル actor）。
+  An actor (model actor).
 schema:
   required: [name, type]
   properties:
@@ -15,7 +15,7 @@ behaviors:
   hasDescription:
     kind: invariant
     severity: warning
-    description: description が空でない（speckeeper の has-description）。
+    description: description is not empty (speckeeper's has-description).
     source: |
       @behavior static hasDescription(self: Self): Verdict {
         return Std.matches(self.description ?? "", "\\S")

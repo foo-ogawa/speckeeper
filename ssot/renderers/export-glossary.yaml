@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-glossary
-description: docs/design/glossary.md。
+description: docs/design/glossary.md.
 renderer:
   engine: handlebars
   template:

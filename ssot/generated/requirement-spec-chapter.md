@@ -189,64 +189,64 @@ speckeeper core provides generic lint rule, exporter, schema, test checker, and 
 
 The spec ID reference check and the test result parsing do not take a longer ID for a shorter one. In a test title, an ID counts when no letter, digit or `-` touches it and no `.` followed by a digit comes after it (`FR-1` is not found in `FR-10`, `FR-1.2` or `FR-1-01`). In the name of a result file, `-` and `.` also join the ID to the words around it (`auth-FR-001.test.ts`, `FR-001-login.test.ts`), so only a letter or digit that touches it, or `-` or `.` followed by a digit after it, makes it another ID.
 
-#### COMMON-108: scaffold は、Markdown の Mermaid の flowchart を読む
+#### COMMON-108: scaffold reads the Mermaid flowcharts of Markdown
 
-scaffold は Markdown の mermaid の code block から flowchart を取り出し、向き・node の ID と題（題の無い初出の node は後の題を採る）・題付きの単方向と双方向の辺・classDef・class の割り当てを読む。node の ID と class の名前の文字の規則に合わない class の行は読まない。flowchart の無い Markdown は無しを返す。
+scaffold takes the flowcharts out of the mermaid code blocks of a Markdown file, and reads the direction, the IDs and the labels of the nodes (a node without a label where it comes first takes a later one), the edges in one direction and in both with their labels, classDef, and the classes that are assigned. A line of class whose node ID or class name does not follow the rule of their characters is not read. A Markdown file without a flowchart gives none.
 
-- **COMMON-108-01**: test/scaffold/mermaid-parser.test.ts の試験が成功する。 [test]
+- **COMMON-108-01**: The tests of test/scaffold/mermaid-parser.test.ts pass. [test]
 
-#### COMMON-109: scaffold は、辺の題を関係の種別に読み替え、合わない辺を警告する
+#### COMMON-109: scaffold turns the label of an edge into a relation type, and warns for an edge that does not fit
 
-scaffold は、辺の題を大文字と小文字を区別せずに関係の種別に読み替え、管理する node に掛かる辺の題がどの種別にも当たらない時は警告して relatedTo とする。管理しない node どうしの辺の題は検査しない。verifiedBy の先が試験の node（class・ID・題のどれかが試験を表す物）でない場合も警告する。
+scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type or the edge has no label. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
 
-- **COMMON-109-01**: test/scaffold/edge-vocabulary.test.ts の「category helpers」「normalizeLabel」「resolveEdges」の試験が成功する。 [test]
+- **COMMON-109-01**: The tests "category helpers", "normalizeLabel" and "resolveEdges" of test/scaffold/edge-vocabulary.test.ts pass. [test]
 
-#### COMMON-110: scaffold は、subgraph の題から model のレベルを決める
+#### COMMON-110: scaffold takes the level of a model from the title of its subgraph
 
-scaffold は、node の在る subgraph の題の語（大文字と小文字を区別しない）から model のレベルを L0〜L3 に決め、subgraph が無いか語が当たらない時は L0 とする。model の ID の接頭辞は node の ID を大文字と小文字のまま使う。
+scaffold takes the level of a model, L0 to L3, from the words of the title of the subgraph that holds the node (in upper or lower case), and it is L0 when there is no subgraph or no word matches. The ID prefix of the model is the ID of the node in the same upper and lower case.
 
-- **COMMON-110-01**: test/scaffold/template-registry.test.ts の「subgraph level inference」「idPrefix derivation」「inferLevelFromSubgraph」の試験が成功する。 [test]
+- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts pass. [test]
 
-#### COMMON-111: scaffold は、--format の形で spec の data の file を書く
+#### COMMON-111: scaffold writes the data files of the specs in the form of --format
 
-`scaffold --format yaml` は、spec の data を YAML の file に、入口の index.ts を loadYamlDir で読む形に書く。既定の ts では TypeScript の data と import の index.ts を書く。model の定義はどちらでも TypeScript で書く。
+`scaffold --format yaml` writes the data of the specs to YAML files, and an entry index.ts that reads them by loadYamlDir. The default ts writes data in TypeScript and an index.ts with imports. The definitions of the models are TypeScript with either.
 
-- **COMMON-111-01**: test/scaffold/yaml-format.test.ts の試験が成功する。 [test]
+- **COMMON-111-01**: The tests of test/scaffold/yaml-format.test.ts pass. [test]
 
-#### COMMON-112: new は、次の番号の ID を持つ要素の file を 1 つ作る
+#### COMMON-112: new makes one file of an element with the ID of the next number
 
-`speckeeper new <model の ID>` は、model の接頭辞と、同じ形の既存の ID の最大の番号の次の番号（桁は最大の ID に合わせる。無ければ 001）で ID を決め、そのまま compile できる TypeScript の要素を書く。--name は要素の名前にする。登録の無い model の ID と、既に在る file は失敗にし、上書きしない。
+`speckeeper new <model ID>` makes the ID from the prefix of the model and the number after the highest one among the existing IDs of the same form (with as many digits as the highest ID, or 001 when there is none), and writes an element in TypeScript that compiles as it is. --name becomes the name of the element. It fails for the ID of a model that is not registered and for a file that is already there, which it does not overwrite.
 
-- **COMMON-112-01**: test/cli/new.test.ts の試験が成功する。 [test]
+- **COMMON-112-01**: The tests of test/cli/new.test.ts pass. [test]
 
-#### COMMON-113: 契約に合わない引数の組み合わせを、command を動かす前に失敗にする
+#### COMMON-113: A combination of arguments that does not match the contract fails before the command runs
 
-CLI は、契約に無い option、余分な引数、必須の引数か option の不足、同時に使えない option の組を、command を動かす前に契約の入力の誤りの終了コード（2 を宣言した command は 2、ほかは 1）で終える。ssot の command は誤りを JSON で出す。繰り返しの option は、続けて書いた値と、繰り返して書いた値を、書いた順に全部受け取る。
+For an option that is not in the contract, an extra argument, a missing required argument or option, and options that cannot be used together, the CLI ends before the command runs with the exit code of an input error of the contract (2 for a command that declares 2, and 1 for the others). The ssot commands write the error in JSON. A repeatable option takes all values written after it and all values of its repetitions, in the order in which they are written.
 
-- **COMMON-113-01**: test/cli/declared-values.test.ts の「options the contract does not declare」「invocations that leave out or combine what the contract constrains」「several values after one repeated option」の試験が成功する。 [test]
+- **COMMON-113-01**: The tests "options the contract does not declare", "invocations that leave out or combine what the contract constrains" and "several values after one repeated option" of test/cli/declared-values.test.ts pass. [test]
 
-#### COMMON-114: 共通の語彙の型を公開する（優先度とリンクは schema も）
+#### COMMON-114: The types of the common vocabulary are exported (for the priority and the link, the schema too)
 
-優先度（must・should・could・wont）と、ほかの要素へのリンク（種別・ID・表示名）は型と schema を、検査の結果（重大度・code・文・ID・候補）と、種類ごとのモデルの一覧は型だけを、package の入口から公開する。
+The entry of the package exports the type and the schema of the priority (must, should, could and wont) and of the link to another element (its type, its ID and its display name), and only the type of a result of a check (severity, code, message, ID and suggestions) and of the lists of the models by kind.
 
 ### 8.2 External SSOT Reference
 
 #### MODEL-200: External SSOT Reference
 
-Can define references to external SSOT (OpenAPI, DDL, IaC, etc.)
+Can define references to external SSOT (OpenAPI, DDL, IaC, etc.). A reference names its target, and the built-in scanners read OpenAPI and DDL only
 
 - **MODEL-200-01**: Provides basic interfaces for APIRef/TableRef/IaCRef/BatchRef [test]
 - **MODEL-200-02**: Can set file path and identifier for referenced target [test]
 - **MODEL-200-03**: Can associate with related components and entities [test]
 
-| Reference | Target | Main Consistency Checks |
+| Reference | Target | What `check` compares |
 |-----------|--------|------------------------|
 | `APIRef` | OpenAPI | operationId existence, Entity consistency |
-| `TableRef` | DDL/Prisma | Table existence, column consistency |
-| `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
-| `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
+| `TableRef` | DDL, or a Prisma schema | Of a DDL, table existence and column consistency; a Prisma schema is not read |
+| `IaCRef` | CloudFormation/Terraform | Nothing: the reference names the resource, and no built-in scanner reads the template |
+| `BatchRef` | Step Functions/EventBridge | Nothing: the reference names the definition, and no built-in scanner reads it |
 
-> [External SSOT Validation](../README.md#external-ssot-validation-check)
+> [External SSOT Validation](../README.md#external-ssot-validation-check). A project can compare another format with a [custom scanner](../README.md#custom-scanners)
 
 #### MODEL-201: External SSOT Path Configuration
 
@@ -341,15 +341,15 @@ Generate JSON Schema and requirement definitions from concept model entities
 > - API contract → External tools (generated from OpenAPI)
 > - DB connection → ORM/DDL tools (generated from DDL/Prisma)
 
-#### BUILD-303: 製品が動かす検査と雛形を、契約から事前に生成する
+#### BUILD-303: The checks and the templates that the product runs are generated from the contracts in advance
 
-lint の共通の検査（contracts/ の Contract）と、scaffold が書く file の雛形（renderers/scaffold/ の Renderer Contract）は、`npm run ssot:generate` で src/ssot/generated と src/scaffold/generated に生成して package に含め、動かす時に Contract を解釈しない。`npm run ssot:check` は、生成物が Contract と合わない時に失敗にする。契約に書けない処理（入出力と外部の命令、外部の処理系の呼び出し、再帰と収束するまでの反復、型が実行時まで決まらない値の走査、実行時の値に対する正規表現、契約の言語で計算量が悪くなる処理、契約の言語に語彙の無い処理）だけを TypeScript に置く。
+The common checks of lint (the Contracts of contracts/) and the templates of the files that scaffold writes (the Renderer Contracts of renderers/scaffold/) are generated by `npm run ssot:generate` into src/ssot/generated and src/scaffold/generated and shipped in the package, and no Contract is interpreted at run time. `npm run ssot:check` fails when what is generated does not match the Contracts. Only what cannot be written in a contract is in TypeScript (input, output and external commands, calls of external runtimes, recursion and repetition until nothing changes, walking a value whose type is not known before run time, regular expressions on values of the run time, work whose cost grows too much in the language of the contracts, and work for which that language has no words).
 
-- **BUILD-303-01**: npm run ssot:check が差分なしで終わる。 [demo]
+- **BUILD-303-01**: npm run ssot:check ends without a difference. [demo]
 
-#### BUILD-304: 内容の変わった file だけを書き、作成・更新・変更なしを数える
+#### BUILD-304: Only files whose content changed are written, and those created, updated and unchanged are counted
 
-生成する file は、folder が無ければ作り、同じ内容の file が在る時は書かない。書いた結果を、作成・更新・変更なしの別と、その件数で返す。
+For a file that is generated, its folder is made when it is not there, and a file with the same content is not written. The result says which files were created, updated and unchanged, with their numbers.
 
 ### 8.4 Lint/Validation
 
@@ -402,21 +402,21 @@ lintRules: LintRule<T>[] = [
 ];
 ```
 
-#### LINT-403: lint は、結果を text・json・github の形で出す
+#### LINT-403: lint gives its results in the forms text, json and github
 
-`lint --format json` は、件数と全部の結果を 1 つの JSON の文書で、pipe に大きな結果を書く時も途中で切らずに出す。`--format github` は、1 件を 1 行の workflow command にし、文と ID の `%`・CR・LF を escape する。
+`lint --format json` gives the numbers and all results in one JSON document, and does not cut a large result when it writes to a pipe. `--format github` makes each result one workflow command on one line, and escapes `%`, CR and LF in the message and the ID.
 
-- **LINT-403-01**: test/cli/lint.test.ts の「lint --format github writes one workflow command a finding」と、test/cli/config-load.test.ts の「writes the whole -f json report into a pipe when lint fails」の試験が成功する。 [test]
+- **LINT-403-01**: The tests "lint --format github writes one workflow command a finding" of test/cli/lint.test.ts and "writes the whole -f json report into a pipe when lint fails" of test/cli/config-load.test.ts pass. [test]
 
-#### LINT-404: 登録したモデルの spec が 1 件も無い事を知らせる
+#### LINT-404: It is reported when the registered models have no spec at all
 
-lint と check は、登録したモデルのどれにも spec が無い時、その事を stderr に知らせる。失敗にも警告の数にも入れず、check は source の検査を続ける。
+lint and check report on stderr when none of the registered models has a spec. It is no failure and does not count as a warning, and check goes on with the check of the sources.
 
-- **LINT-404-01**: test/cli/verification.test.ts の「a project whose registered models have no spec」の試験が成功する。 [test]
+- **LINT-404-01**: The test "a project whose registered models have no spec" of test/cli/verification.test.ts passes. [test]
 
-#### LINT-405: TypeScript で書いた spec を、モデルの schema で検査する
+#### LINT-405: A spec written in TypeScript is checked by the schema of its model
 
-lint は、TypeScript で書いた spec がモデルの schema に合わない時、規則 schema の error にし、その spec をモデルの lintRules に渡さない。規則が見る data は、書いたままの物で、schema の変換の結果ではない。YAML と JSON の spec は、読み込む時に検査する。
+When a spec written in TypeScript does not match the schema of its model, lint gives an error of the rule schema, and does not give that spec to lintRules of the model. The data that the rules see is what was written, and not the result of the transforms of the schema. A spec of YAML and JSON is checked when it is loaded.
 
 ### 8.5 Drift Check
 
@@ -433,7 +433,7 @@ Detect if artifacts (docs/, specs/) have been manually edited
 
 #### CHECK-600: External SSOT Consistency Check
 
-Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, IaC, etc.)
+Verify consistency between TS models (external SSOT references) and external SSOT (OpenAPI, DDL, and any format that a project adds a scanner for)
 
 - **CHECK-600-01**: Existence check (referenced items exist in external artifacts) [test]
 - **CHECK-600-02**: Type check (expected type/class/category matches) [test]
@@ -711,16 +711,16 @@ The global scan treats every source the same way: it lists the files of the path
 
 #### CHECK-1017: Source Path Fallback
 
-Both checkers use sourcePath from checker config, falling back to hardcoded defaults
+The source path of a spec is the path that the sourcePath of the externalChecker of its model returns. A model whose specs hold no path returns a fixed path of its own
 
-- **CHECK-1017-01**: Config sourcePath used when provided [test]
-- **CHECK-1017-02**: Default path used when no config [test]
+- **CHECK-1017-01**: When a spec holds a path, the sourcePath of its model returns that path [test]
+- **CHECK-1017-02**: When the specs of a model hold no path, the sourcePath of the model returns one fixed path for all of them [test]
 
 #### CHECK-1018: Minimal New Dependencies
 
-Only node-sql-parser added as new runtime dependency (>100K weekly downloads)
+node-sql-parser is the only external package added for the checkers, and it is included in the shipped files
 
-- **CHECK-1018-01**: Only node-sql-parser added as new dependency [review]
+- **CHECK-1018-01**: node-sql-parser is the only package added for the checkers. It is in devDependencies and not in dependencies [review]
 
 #### CHECK-1019: Checker Documentation Accuracy
 
@@ -729,24 +729,24 @@ The README describes the sources of the global scan, the built-in scanners and t
 - **CHECK-1019-01**: README checker table describes validation levels [review]
 - **CHECK-1019-02**: scaffold-mermaid-spec.md Section 7 describes validation levels [review]
 
-#### CHECK-606: annotation の source は、コメントの注釈から spec ID を読む
+#### CHECK-606: A source annotation reads spec IDs from the annotations in comments
 
-`annotation` の source は、`@verifies`・`@implements`・`@traces` の後の spec ID を、コメントの形（`//`・`#`・`--`・`/* */`・`<!-- -->`）に依らず、空白かカンマで区切った一覧として file と行とともに読む。ID は全体を読み（`FR-1.2` は `FR-1` でない）、spec ID でない `.` を含む語で一覧を終える。source の contentPatterns が在ると既定の形に代えてそれで読み、exclude の file は読まない。
+A source `annotation` reads the spec IDs after `@verifies`, `@implements` and `@traces`, in a comment of any form (`//`, `#`, `--`, `/* */` or `<!-- -->`), as a list separated by white space or commas, with the file and the line. An ID is read whole (`FR-1.2` is not `FR-1`), and a word with a `.` that is no spec ID ends the list. When the source has contentPatterns, they are used in place of the default forms, and the files of exclude are not read.
 
-- **CHECK-606-01**: test/unit/annotation-checker.test.ts の試験が成功する。 [test]
+- **CHECK-606-01**: The tests of test/unit/annotation-checker.test.ts pass. [test]
 
-#### CHECK-607: check --coverage は、関係をたどる網羅と閾値で成否を決める
+#### CHECK-607: check --coverage passes or fails by the coverage that follows the relations and by the threshold
 
-`check --coverage` は、source に在る spec を直接の網羅とし、coverage.transitiveRelations の関係で自分を指す spec の全部が網羅された spec を、段を重ねて網羅に数える。この割合とモデルの coverageChecker の割合を、丸めずに coverage.threshold（既定 80）と比べ、下回ると失敗にする。設定に無い種類を指した場合と、relationCoverage の targetModel が登録したモデルでも spec のモデルでもない場合も失敗にし、spec の無い登録済みのモデルは 100% とする。
+`check --coverage` takes a spec that is in a source as covered directly, and counts as covered too, step by step, a spec when all specs that point to it by the relations of coverage.transitiveRelations are covered. It compares this ratio, and those of coverageChecker of the models, without rounding, with coverage.threshold (80 by default), and fails when one is below it. It fails too when a type that is not in the config is named, and when targetModel of relationCoverage is neither a registered model nor a model of the specs. A registered model without a spec is 100%.
 
-- **CHECK-607-01**: test/core/dsl/checkers.test.ts の「computeTransitiveCoverage」の試験が成功する。 [test]
-- **CHECK-607-02**: test/cli/check-sources.test.ts の「check --coverage fails when it measures nothing or too little」と、test/cli/verification.test.ts の CHECK-604 の試験（丸めない比較・targetModel・source の無い場合）が成功する。 [test]
+- **CHECK-607-01**: The test "computeTransitiveCoverage" of test/core/dsl/checkers.test.ts passes. [test]
+- **CHECK-607-02**: The tests "check --coverage fails when it measures nothing or too little" of test/cli/check-sources.test.ts, and the tests of CHECK-604 of test/cli/verification.test.ts (the comparison without rounding, targetModel, and no source), pass. [test]
 
-#### CHECK-608: モデルの lookupKeys で、source の種類ごとに探す名前を変える
+#### CHECK-608: lookupKeys of a model changes the name that is looked for in each type of source
 
-モデルの lookupKeys が在る source の種類では、spec の ID でなく、その名前で source を探し、見つかった物を元の spec の ID の一致として報告と深い検査に渡す。lookupKeys の無い種類では ID で探す。同じ名前を持つ spec が複数在る時は、一致を全部の spec に数える。
+For a type of source that lookupKeys of the model has, the sources are searched for that name and not for the ID of the spec, and what is found is given to the report and to the deep validation as a match of the ID of the spec. For a type without lookupKeys, the ID is searched for. When several specs have the same name, a match counts for all of them.
 
-- **CHECK-608-01**: test/core/dsl/checkers.test.ts の「runGlobalScan with lookupKeyMap」と、test/cli/verification.test.ts の「specs that share a lookup key」の試験が成功する。 [test]
+- **CHECK-608-01**: The tests "runGlobalScan with lookupKeyMap" of test/core/dsl/checkers.test.ts and "specs that share a lookup key" of test/cli/verification.test.ts pass. [test]
 
 ### 8.7 Change Impact Analysis
 
@@ -885,17 +885,17 @@ implements and verifiedBy relations have edge-type-specific schemas (ImplementsR
 - **IMPACT-703-02**: Scaffold generates checker binding guidance comments when implements/verifiedBy edges are detected [test]
 - **IMPACT-703-03**: Edge-type-specific relation schemas are provided by core; no manual definition needed in model definitions [test]
 
-#### IMPACT-704: insights は、spec の関係を ExternalInsight の JSON で出す
+#### IMPACT-704: insights gives the relations of the specs in the JSON of ExternalInsight
 
-`speckeeper insights` と `speckeeper/insight-provider` の SpeckeeperInsightProvider は、spec の関係を、種別・影響の伝わる向き・根拠の file と行を持つ辺と、spec の ID と file の対応にして ExternalInsight の形で出す。changedFiles か artifactIds を渡すと、それに掛かる辺だけに絞る。
+`speckeeper insights` and SpeckeeperInsightProvider of `speckeeper/insight-provider` give the relations of the specs in the form of ExternalInsight, as edges with their type, the direction in which an impact goes, and the file and the line that they are based on, and as the files of the IDs of the specs. With changedFiles or artifactIds, only the edges at these are given.
 
-- **IMPACT-704-01**: test/cli/insights.test.ts と test/external/insight-provider.test.ts の試験が成功する。 [test]
+- **IMPACT-704-01**: The tests of test/cli/insights.test.ts and test/external/insight-provider.test.ts pass. [test]
 
-#### IMPACT-705: impact は、SSOT の要求の関係と、結ばれたコードと試験の場所を出す
+#### IMPACT-705: impact gives the relations of the requirements of the SSOT, and the places of the code and the tests tied to them
 
-設定に ssot の欄が在る時、`speckeeper impact <ID>` は、SSOT の Instance の関係もたどって影響する項目を挙げ、対象と影響する項目の ID（受け入れ条件の ID を含む）を名指す注釈の file と行を、実装か試験かの別とともに出す。ssot.fragments などの役の設定がある時は、check が読む断片と役の行から、その ID に結ばれたコードの断片（役 files と generated の file を含む）と試験の file と最初の行を出し、受け入れ条件を指す試験は、その条件を持つ項目の試験として出す。引けるのは ID からの向きだけで、コードの file と位置から要求の ID を引く問い合わせ（FR-018-02）は、この設計に含まない。
+When the config has the field ssot, `speckeeper impact <ID>` follows the relations of the Instances of the SSOT too to list the impacted items, and gives the file and the line of the annotations that name the IDs of the target and the impacted items (the IDs of their acceptance criteria included), with whether each is an implementation or a test. With the settings of the roles such as ssot.fragments, it gives, from the fragments and the lines of the roles that check reads, the file and the first line of the code fragments (the files of files and generated included) and of the tests tied to the ID, and a test that names an acceptance criterion is given as a test of the item that holds it. It can only start from an ID. To ask for the IDs of the requirements from a file and a place in the code (FR-018-02) is not part of this design item.
 
-- **IMPACT-705-01**: test/cli/check-ssot.test.ts の「impact lists the requirements that depend on the target and where annotations name them」と「impact keeps the relations of an Instance whose ID a spec of a model also has」の試験と、test/cli/impact.test.ts の「FR-018-01 lists the code and the tests of a requirement and of its design items, with ssot.fragments only」「lists each place once when sources read the same annotations」の試験が成功する。 [test]
+- **IMPACT-705-01**: The tests "impact lists the requirements that depend on the target and where annotations name them" and "impact keeps the relations of an Instance whose ID a spec of a model also has" of test/cli/check-ssot.test.ts, and "FR-018-01 lists the code and the tests of a requirement and of its design items, with ssot.fragments only" and "lists each place once when sources read the same annotations" of test/cli/impact.test.ts, pass. [test]
 
 ### 8.8 Artifact Export
 

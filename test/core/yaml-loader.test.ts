@@ -203,7 +203,7 @@ specs:
   });
 });
 
-// @verifies EXTENSIBILITY-005-02, EXTENSIBILITY-005-03
+// @verifies EXTENSIBILITY-005-02, EXTENSIBILITY-005-03, FR-039-02
 describe('EXTENSIBILITY-005: loadYamlDir', () => {
   beforeEach(() => {
     if (existsSync(testDir)) rmSync(testDir, { recursive: true });

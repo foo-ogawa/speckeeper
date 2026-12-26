@@ -74,7 +74,7 @@ const specs: Item[] = [
   { id: 'RR-002', name: 'Second' },
 ];
 
-// @verifies BUILD-301-01, BUILD-301-02, BUILD-301-03, BUILD-301-04, COMMON-104-04, EXTENSIBILITY-004-01, EXTENSIBILITY-004-02
+// @verifies BUILD-301-01, BUILD-301-02, BUILD-301-03, BUILD-301-04, COMMON-104-04, EXTENSIBILITY-004-01, EXTENSIBILITY-004-02, FR-043-01, FR-043-02
 describe('COMMON-104, BUILD-301, EXTENSIBILITY-004: Model renderers', () => {
   describe('BUILD-301-01: renderers are declared on the Model class', () => {
     it('BUILD-301-01 exposes every renderer declared in the subclass', () => {
@@ -129,6 +129,13 @@ describe('COMMON-104, BUILD-301, EXTENSIBILITY-004: Model renderers', () => {
 
       expect(model.render('list', specs, ctx)).toBe('- RR-001: First\n- RR-002: Second');
       expect(model.render('table', specs, ctx)).toContain('| ID | Name |');
+    });
+
+    it('FR-043-02 returns the same text when it is called twice with the same input', () => {
+      const [first, second] = [new RequirementLikeModel(), new RequirementLikeModel()].map((model) => [model.render('table', specs, ctx), model.render('table', specs, ctx)]);
+
+      expect(first![0]).toContain('| RR-001 | First |');
+      expect(new Set([...first!, ...second!]).size).toBe(1);
     });
 
     it('BUILD-301-04 returns null for a format no renderer declares', () => {

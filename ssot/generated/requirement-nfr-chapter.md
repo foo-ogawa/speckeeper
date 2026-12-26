@@ -25,9 +25,9 @@ Avoid OS dependencies and work on Linux/macOS
 - Verified on macOS
 - Eliminate OS-dependent code such as path separators
 
-**PORTABILITY-004: path の pattern を、1 つの規則で file に展開する**
+**PORTABILITY-004: The patterns of paths are expanded into files by one set of rules**
 
-設定・spec・呼び出し元の path の pattern（`*`・`?`・`[…]`・`**`・`{a,b}`）を、1 つの規則で file と folder に展開し、`/` 区切りの path を並べて返す。`.` で始まる名前は、pattern がその名前で `.` から始まる時だけ当たる。大文字と小文字は macOS と Windows で区別しない。拡張の glob（`@(…)` など）・`{1..3}`・`\` の escape は、文字のまま比べずに誤りにする。
+A pattern of paths of the config, of a spec or of a caller (`*`, `?`, `[…]`, `**` and `{a,b}`) is expanded into files and folders by one set of rules, and the paths are returned in order with `/` as the separator. A name that begins with `.` matches only when the pattern begins with `.` in that name. Upper and lower case are the same on macOS and Windows. An extended glob (such as `@(…)`), `{1..3}` and an escape by `\` are errors, and are not compared as they are.
 
 ### 9.3 Modifiability (Extensibility)
 
@@ -82,12 +82,12 @@ Provided in ES Modules format
 - Can be imported via import statement
 - Tree-shaking works
 
-**COMPATIBILITY-010: 公開した名前を、消すと決めるまで残す**
+**COMPATIBILITY-010: Published names stay until their removal is decided**
 
-package の入口（`speckeeper`・`speckeeper/dsl`・`speckeeper/insight-provider`・`speckeeper/ssot`）が公開した値と型の名前は、消すと決めるまで、同じ引数・返す値・型で公開する。製品の中で使わなくなった名前も残す。lint と同じ物を判定する関数は、判定を別に実装せず、lint の検査を呼ぶ。
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 
-- 公開版 0.21.1 の入口が公開した値と型の名前の全部を、同じ入口から公開する。
-- 関係の段階・循環・登録簿の参照を判定する関数と、関係の種別の制約の表が、公開版 0.21.1 と同じ値を返す。
+- All names of the values and the types that the entries of the published version 0.21.1 export are exported from the same entries.
+- The functions that judge the levels of relations, their cycles and the references of the registry, and the table of the constraints of each relation type, return the same values as in the published version 0.21.1.
 
 ### 9.6 Deployability
 
@@ -98,17 +98,17 @@ Can be distributed as npm package
 - Can publish package via npm publish
 - Can install via npm install speckeeper
 
-**DEPLOYABILITY-011: bin の bundle は、任意の依存の無い folder でも動く**
+**DEPLOYABILITY-011: The bundle of the bin runs in a folder without the optional dependencies too**
 
-配布する `speckeeper` の bin（dist/speckeeper.bundle.mjs）は、任意の依存（@aaac/runtime）を導入していない folder でも起動し、LLM を呼ばない機能（--version・--show-prompt）が動く。
+The shipped bin of `speckeeper` (dist/speckeeper.bundle.mjs) starts in a folder without the optional dependency (@aaac/runtime) too, and what calls no LLM (--version and --show-prompt) runs.
 
-- test/bundle/isolation.test.ts の「starts without @aaac/runtime installed」と「constructs LLM prompt from isolated directory (--show-prompt)」の試験が成功する。
+- The tests "starts without @aaac/runtime installed" and "constructs LLM prompt from isolated directory (--show-prompt)" of test/bundle/isolation.test.ts pass.
 
-**DEPLOYABILITY-012: 版の番号は、package.json の version だけから取る**
+**DEPLOYABILITY-012: The version number comes only from version of package.json**
 
---version・init が書く package.json の依存の版・insights の sourceVersion は、package.json の version を build の時に埋め込んだ値を使い、置いた場所に依らず同じ版を示す。
+--version, the version of the dependency in the package.json that init writes, and sourceVersion of insights use the value of version of package.json that the build embeds, and give the same version wherever they are placed.
 
-**DEPLOYABILITY-013: 依存の脆弱性の更新が、新しい脆弱性を入れない事を確かめる**
+**DEPLOYABILITY-013: An update of dependencies for a vulnerability is checked to bring in no new vulnerability**
 
-依存の更新の workflow は、repository の全部の lockfile の脆弱性を、更新の前と後で advisory の ID と lockfile の組で比べ、更新で増えた物が在れば失敗にし、残る物を一覧にする。
+The workflow that updates the dependencies compares the vulnerabilities of all lockfiles of the repository before and after the update, by the pairs of the ID of an advisory and a lockfile, fails when the update added one, and lists those that remain.
 

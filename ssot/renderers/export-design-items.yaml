@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-design-items
-description: docs/design/design-items.md。
+description: docs/design/design-items.md.
 renderer:
   engine: handlebars
   template:

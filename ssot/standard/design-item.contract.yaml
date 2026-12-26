@@ -3,12 +3,12 @@ version: 1.0.0
 typeName: DesignItem
 extends: speckeeper.trace-item@1.0.0
 authority: |
-  設計（L2 に相当する約束）。1 件が 1 つの約束を statement に持ち、それが掛かる言語を appliesTo に持つ。
-  derivedFrom は約束の出どころ: requirement は要求から導いた物（satisfiesTargets で要求〔speckeeper.requirement の系統〕に 1 件以上結ぶ）、
-  record は公開の文書・issue・決めの記録から書いた物（basis に kind が record か decision の行が 1 件以上要る）、standard は外の規格と公式の文書から書いた物（basis に kind が standard の行が 1 件以上要る）、
-  implementation は今のコードを読んで書いた物。
-  visibility は任意の印で、意味と形は visibility.schema.yaml の 1 か所で定める（decision と共有する）。
-  basis（根拠）と acceptanceCriteria（受け入れ条件の 1 件）の意味と形は、basis.schema.yaml と acceptance-criterion.schema.yaml の 1 か所で定める。
+  A design item (a commitment that corresponds to L2). One item holds one commitment in statement, and the languages that it applies to in appliesTo.
+  derivedFrom is where the commitment comes from: requirement is derived from a requirement (satisfiesTargets links it to at least one requirement, of the family of speckeeper.requirement);
+  record is written from a public document, an issue or a record of a decision (basis needs at least one entry whose kind is record or decision); standard is written from an external standard or an official document (basis needs at least one entry whose kind is standard);
+  implementation is written from reading the current code.
+  visibility is an optional mark. Its meaning and form are defined in one place, visibility.schema.yaml (shared with decision).
+  The meaning and the form of basis and of one entry of acceptanceCriteria (an acceptance criterion) are each defined in one place, basis.schema.yaml and acceptance-criterion.schema.yaml.
 schema:
   required: [derivedFrom, statement, appliesTo]
   properties:
@@ -25,7 +25,7 @@ relations:
 behaviors:
   hasBody:
     kind: invariant
-    description: statement が空白だけでない。
+    description: statement is not only white space.
     modifiers: [override]
     source: |
       @behavior static hasBody(self: Self): Verdict {
@@ -35,7 +35,7 @@ behaviors:
       }
   satisfiesWhenFromRequirement:
     kind: invariant
-    description: derivedFrom が requirement の時は、satisfiesTargets が 1 件以上ある（子の Contract の schema は if/then を持てないため不変条件で判定する）。
+    description: When derivedFrom is requirement, satisfiesTargets has at least one entry (an invariant decides it, because the schema of a child Contract cannot have if/then).
     source: |
       @behavior static satisfiesWhenFromRequirement(self: Self): Verdict {
         return self.derivedFrom !== "requirement" || (self.satisfiesTargets ?? []).length > 0
@@ -44,7 +44,7 @@ behaviors:
       }
   basisWhenFromRecordOrStandard:
     kind: invariant
-    description: derivedFrom が record の時は basis に kind が record か decision の行が、standard の時は kind が standard の行が 1 件以上ある（子の Contract の schema は if/then を持てないため不変条件で判定する）。
+    description: When derivedFrom is record, basis has at least one entry whose kind is record or decision, and when it is standard, at least one entry whose kind is standard (an invariant decides it, because the schema of a child Contract cannot have if/then).
     source: |
       @behavior static basisWhenFromRecordOrStandard(self: Self): Verdict {
         return (self.derivedFrom !== "record" || (self.basis ?? []).some((b) => b.kind === "record" || b.kind === "decision")) && (self.derivedFrom !== "standard" || (self.basis ?? []).some((b) => b.kind === "standard"))

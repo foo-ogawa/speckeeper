@@ -62,7 +62,7 @@ preconditions:
   - speckeeper is installed
   - REQ phase is complete
 postconditions:
-  - C4 diagram has been generated
+  - The documents of the exporters of the models have been generated
   - Lint has verified architecture consistency
 mainFlow:
   - stepNumber: 1
@@ -82,13 +82,13 @@ mainFlow:
     description: Run speckeeper build
   - stepNumber: 6
     type: system_response
-    description: Mermaid C4 diagram is generated in docs/architecture/
+    description: The documents of the exporters of the models are generated in docs/
   - stepNumber: 7
     type: user_action
     description: Run speckeeper lint
   - stepNumber: 8
     type: system_response
-    description: Layer violations, boundary crossings, etc. are verified
+    description: References, the levels of the relations, etc. are verified
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -116,7 +116,7 @@ preconditions:
   - speckeeper is installed
   - HLD phase is complete
 postconditions:
-  - ER diagram has been generated
+  - The documents of the exporters of the models have been generated
   - Common vocabulary JSON has been generated
 mainFlow:
   - stepNumber: 1
@@ -133,7 +133,7 @@ mainFlow:
     description: Run speckeeper build
   - stepNumber: 5
     type: system_response
-    description: Mermaid ER diagram is generated in docs/data-model/
+    description: The documents of the exporters of the models are generated in docs/
   - stepNumber: 6
     type: system_response
     description: Common vocabulary JSON is generated in specs/schemas/
@@ -320,79 +320,79 @@ relatedProcessFlows: []
 alternativeFlows: []
 exceptions: []
 ---
-# 提案。依頼者の確認前。要求の文の根拠になっている指示（2026-12-26 00:12・00:18・00:25・00:28）を読んで書き分けた設計で、依頼者がこの目的を決めた物ではない
+# Confirmed by the owner (the owner's instruction, 2026-12-26 14:52 JST). Written after reading the instructions that are the basis of the requirements (2026-12-26 00:12, 00:18, 00:25 and 00:28)
 id: UC-013
 level: L0
-name: 変更で生じた食い違いと、作り残し・確かめ残しを、出荷の前に見つける
-description: 開発者が、要求・コード・試験のどれかを変えた後に、合わせて見直す箇所と、まだ作っていない要求・まだ確かめていない要求・理由の分からないコードを知り、出荷の前に直すために使う。レビューする人は、変更の影響がどこまで及ぶかを、同じ関係を辿って知る。（提案。依頼者の確認前）
+name: Find mismatches caused by a change, and what is still not implemented or not verified, before release
+description: After changing a requirement, code or a test, a developer uses this to learn which places need to be reviewed along with the change, which requirements are not implemented yet, which requirements are not verified yet, and which code has no known reason, and to fix them before release. A reviewer learns how far the effect of a change reaches by tracing the same relations.
 actor: UC-ACTOR-003
 secondaryActors:
   - UC-ACTOR-005
   - UC-ACTOR-SYS-001
 preconditions:
-  - 要求が SSOT に書かれ、コードと試験が要求の ID を指している
+  - The requirements are written in the SSOT, and the code and the tests refer to the IDs of the requirements
 postconditions:
-  - 見直しの済んでいない変更と、コードか試験の無い要求が残っていれば、検査が失敗している
+  - If a change that has not been reviewed, or a requirement without code or without a test, remains, the check has failed
 mainFlow:
   - stepNumber: 1
     type: user_action
-    description: 開発者が、要求・コード・試験のどれかを変える
+    description: A developer changes a requirement, code or a test
   - stepNumber: 2
     type: user_action
-    description: 開発者か CI が検査を実行する
+    description: A developer or CI runs the check
   - stepNumber: 3
     type: system_response
-    description: 食い違う箇所、見直しの要る箇所、コードか試験の無い要求、要求に紐づかないコードを、位置と ID で示す
+    description: Shows, with their positions and IDs, the places that do not match, the places that need a review, the requirements without code or without a test, and the code that is linked to no requirement
   - stepNumber: 4
     type: user_action
-    description: 開発者が、示された箇所を直すか見直し、もう一度検査を実行する
+    description: The developer fixes or reviews the places shown, and runs the check again
 ---
-# 提案。依頼者の確認前。要求の文の根拠になっている指示（2026-12-26 00:12・00:18・00:25）を読んで書き分けた設計で、依頼者がこの目的を決めた物ではない
+# Confirmed by the owner (the owner's instruction, 2026-12-26 14:52 JST). Written after reading the instructions that are the basis of the requirements (2026-12-26 00:12, 00:18 and 00:25)
 id: UC-014
 level: L0
-name: 作った者と別の者が確かめた事を、後から第三者に示す
-description: 品質に責任を持つ人が、どの内容を、作った者とは別の誰が確かめたかを、記録だけから後で示すために使う。作業にエージェントを使う時も、確かめる役を省いた変更や、確かめた後に書き換えた変更を、そのまま出荷しない。（提案。依頼者の確認前）
+name: Show a third party later that someone other than the author verified the work
+description: A person responsible for quality uses this to show later, from the records alone, which content was verified, and by whom other than its author. Also when agents are used for the work, a change that skipped the verifying role, or a change that was rewritten after it was verified, is not released as it is.
 actor: UC-ACTOR-005
 secondaryActors:
   - UC-ACTOR-003
   - UC-ACTOR-SYS-001
 preconditions:
-  - 作る役と確かめる役が、別の者に割り当てられている
+  - The role that makes and the role that verifies are assigned to different parties
 postconditions:
-  - 確かめた内容と確かめた者の記録が、リポに残っている
+  - Records of what was verified and of who verified it remain in the repository
 mainFlow:
   - stepNumber: 1
     type: user_action
-    description: 作った者とは別の者が、変更の内容を確かめ、結果を記録する
+    description: A party other than the author verifies the content of the change and records the result
   - stepNumber: 2
     type: user_action
-    description: 品質に責任を持つ人か CI が検査を実行する
+    description: A person responsible for quality or CI runs the check
   - stepNumber: 3
     type: system_response
-    description: 確かめた記録の無い内容、記録の後に変わった内容、作った者が自分で確かめた内容を示す（この版には、この検査が無い）
+    description: Shows the content without a record of verification, the content that changed after it was recorded, and the content that its author verified (this version does not have this check)
   - stepNumber: 4
     type: user_action
-    description: 品質に責任を持つ人が、残った記録を、確かめた事の説明に使う
+    description: The person responsible for quality uses the remaining records to explain that the content was verified
 ---
-# 提案。依頼者の確認前。要求の文の根拠になっている指示（2026-12-25 23:54・2026-12-26 00:32）を読んで書き分けた設計で、依頼者がこの目的を決めた物ではない
+# Confirmed by the owner (the owner's instruction, 2026-12-26 14:52 JST). Written after reading the instructions that are the basis of the requirements (2026-12-25 23:54 and 2026-12-26 00:32)
 id: UC-015
 level: L0
-name: 文書を読む人に、今の仕様と同じ内容を渡す
-description: 文書を保守する人が、仕様を 1 か所で直すだけで、README などの人が読む文書を今の仕様に合わせるために使う。文書を読む利用者は、書き直し忘れた古い説明で製品を使い間違えずに済む。（提案。依頼者の確認前）
+name: Give the readers of the documents the same content as the current specifications
+description: A person who maintains the documents uses this to bring the README and other human-readable documents in line with the current specifications by fixing a specification in one place only. An old explanation that someone forgot to rewrite does not lead the users who read the documents to misuse the product.
 actor: UC-ACTOR-001
 secondaryActors:
   - UC-ACTOR-003
 preconditions:
-  - 文書の本文が、SSOT の項目を ID で差し込む形で書かれている
+  - The body of the documents is written in a form that embeds the items of the SSOT by their IDs
 postconditions:
-  - 文書の本文が、SSOT の今の文と一致している
+  - The body of the documents agrees with the current text of the SSOT
 mainFlow:
   - stepNumber: 1
     type: user_action
-    description: 文書を保守する人が、SSOT の項目の文を直す
+    description: A person who maintains the documents fixes the text of an item of the SSOT
   - stepNumber: 2
     type: user_action
-    description: 文書を保守する人が、文書を作り直す
+    description: A person who maintains the documents generates the documents again
   - stepNumber: 3
     type: system_response
-    description: 項目を差し込んだ文書の全部が、直した文になる
+    description: All the documents that embed the item have the fixed text

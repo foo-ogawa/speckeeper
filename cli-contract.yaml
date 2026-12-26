@@ -184,7 +184,7 @@ command_sets:
 
       # ── lint ──────────────────────────────────────────
       lint:
-        summary: Check design integrity (ID duplicates, references, layer violations, etc.).
+        summary: Check design integrity (ID duplicates, references, levels of relations, etc.).
         description: >-
           Validates design models for structural integrity. Checks include
           ID uniqueness, ID naming conventions, reference integrity, circular

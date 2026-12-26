@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-directory-entries
-description: docs/directory-entries.md。
+description: docs/directory-entries.md.
 renderer:
   engine: handlebars
   template:

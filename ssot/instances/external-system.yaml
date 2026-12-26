@@ -20,7 +20,7 @@ id: EXT-002
 level: L2
 name: Database Schema
 type: system
-description: External SSOT managing DB definitions via DDL/Prisma. speckeeper references via TableRef
+description: External SSOT managing DB definitions via DDL/Prisma. speckeeper references via TableRef and reads the DDL
 external: true
 implementsTargets: []
 satisfiesTargets: []
@@ -38,7 +38,7 @@ id: EXT-003
 level: L2
 name: Infrastructure as Code
 type: system
-description: IaC definitions like Terraform/CloudFormation. speckeeper references via IaCRef
+description: IaC definitions like Terraform/CloudFormation. speckeeper references via IaCRef and does not read their content
 external: true
 implementsTargets: []
 satisfiesTargets: []
