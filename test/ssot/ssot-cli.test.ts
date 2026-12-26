@@ -154,8 +154,8 @@ describe('SSOT-1300-01 speckeeper ssot generate gives what ssot-contracts genera
       ['generate', '--check'],
       1,
       project((directory) => {
-        for (const generated of ['docs', 'specs']) cpSync(join(repoRoot, generated), join(directory, generated), { recursive: true });
-        writeFileSync(join(directory, 'specs', 'index.json'), '{}\n');
+        cpSync(join(repoRoot, 'docs'), join(directory, 'docs'), { recursive: true });
+        writeFileSync(join(directory, 'docs', 'directory-entries.md'), '\n');
       }),
     ));
   it('SSOT-1300-01 generate --content returns the generated content', () => same(['generate', '--content'], 0));

@@ -179,16 +179,6 @@ describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifa
     }
   });
 
-  it('BUILD-302-01 the derivation of the schemas rejects an enum attribute that declares no values', () => {
-    const brokenEntity = {
-      id: 'E-902',
-      name: 'Broken',
-      description: 'Enum attribute without enumValues',
-      attributes: [{ name: 'status', type: 'enum', required: true }],
-    };
-    expect(() => entitySchemas([brokenEntity])).toThrow(/attribute of type "enum" requires enumValues/);
-  });
-
   it('BUILD-302-01 fails the build when an enum attribute declares no values', async () => {
     const brokenEntity = {
       id: 'E-902',
