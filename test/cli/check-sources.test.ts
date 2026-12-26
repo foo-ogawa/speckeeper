@@ -266,4 +266,39 @@ describe('FR-604: check --coverage fails when it measures nothing or too little'
     expect(output()).toContain('All coverage checks passed (≥33%)');
     expect(process.exitCode).toBeUndefined();
   });
+
+  it('does not count spec IDs outside the model toward transitive coverage', async () => {
+    // Five model specs; a custom scanner matches four of them plus an ID the model does not have.
+    const modelSpecIds = ['API-001', 'API-002', 'API-003', 'API-004', 'API-005'];
+    const model = { ...createMockModel(), getCoverageChecker: vi.fn().mockReturnValue(undefined) };
+    mockedLoadConfig.mockResolvedValue({
+      rootDir: process.cwd(),
+      designDir: 'design',
+      docsDir: 'docs',
+      specsDir: 'specs',
+      models: [model],
+      specs: [{ model: { id: model.id, register: model.register }, data: modelSpecIds.map(id => ({ id })) }],
+      sources: [{
+        type: 'custom',
+        paths: ['api/*.yaml'],
+        relation: 'implements',
+        scanner: {
+          findSpecIds: (_content: unknown, _specIds: string[], filePath: string) =>
+            ['API-001', 'API-002', 'API-003', 'API-004', 'OTHER-1'].map(specId => ({
+              specId,
+              location: filePath,
+              context: {},
+            })),
+        },
+      }],
+      coverage: { transitiveRelations: ['satisfies'], threshold: 90 },
+    } as never);
+
+    await checkCommand('all', { coverage: true });
+
+    // 4 of 5 real specs are covered (80%); OTHER-1 must not raise it to 5/5 (100%).
+    expect(output()).toContain('Transitive coverage 80% is below the 90% threshold (4/5)');
+    expect(output()).not.toContain('(5/5)');
+    expect(process.exitCode).toBe(1);
+  });
 });
