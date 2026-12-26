@@ -4,7 +4,6 @@
 
 | ID | Title | Area |
 |----|-------|------|
-| COMMON-100 | Common Requirements (All Models) | COMMON |
 | COMMON-101 | ID Management | COMMON |
 | COMMON-102 | Phase Management | COMMON |
 | COMMON-104 | Model Definition | COMMON |
@@ -50,7 +49,6 @@
 | CHECK-1016 | Checker Pattern Consistency | CHECK |
 | CHECK-1017 | Source Path Fallback | CHECK |
 | CHECK-1018 | Minimal New Dependencies | CHECK |
-| CHECK-1019 | Checker Documentation Accuracy | CHECK |
 | LLM-1100 | LLM-Powered Requirement Audit | LLM |
 | LLM-1101 | LLM-Powered Trace Link Proposal | LLM |
 | LLM-1102 | LLM-Powered Impact Explanation | LLM |
@@ -153,7 +151,7 @@
 | ROLE-3 | check compares the fingerprints of the keys of the checked signatures with the declared roles | ROLE |
 | ROLE-4 | The check of the roles takes checked signatures only | ROLE |
 | DOCS-6 | The reference of the API is generated from the types and the comments, and embedded | DOCS |
-| DOCS-7 | The code of the examples in the documents is embedded from regions of the test files | DOCS |
+| DOCS-7 | The code in the documents is embedded from regions of the test files and the source | DOCS |
 | TRACE-18 | The helpers of a test file are tied to the IDs that the tests of the same file verify | TRACE |
 | TRACE-19 | @implements of an implementation fragment may name design items, decisions and requirements | TRACE |
 | TYPE-11 | A field that a type does not declare fails | TYPE |
@@ -180,7 +178,6 @@
 | LLM-1105 | The LLM commands end with exit code 2 for an error of the config or the input | LLM |
 | LLM-1106 | An LLM command whose whole input is in the prompt gives no tools | LLM |
 | SSOT-1301 | The design of speckeeper itself is checked by ssot-contracts | SSOT |
-| SSOT-1302 | The design of this repository in the form for machines is generated into specs/ and shipped in the package | SSOT |
 | TRACE-20 | A setting asks each requirement to name a use case | TRACE |
 | TRACE-21 | The globs of the roles give one role to each file, and a glob that selects nothing fails | TRACE |
 | TRACE-22 | In a config without fragments, the requirements are compared with the annotation sources and the test results | TRACE |
@@ -191,7 +188,6 @@
 | TRACE-28 | What was read as a contradiction between the texts of two requirements is recorded, and fails until its resolution is recorded | TRACE |
 | TRACE-27 | The files of Contracts and schemas count as an implementation of a design item only when they are named by their path | TRACE |
 | TYPE-12 | Only the fields that carry the meaning of a requirement, a use case and a term are required | TYPE |
-| COMMON-114 | The types of the common vocabulary are exported (for the priority and the link, the schema too) | COMMON |
 | LINT-405 | A spec written in TypeScript is checked by the schema of its model | LINT |
 | CONFIG-4 | The TypeScript of the user is read without a build before it | CONFIG |
 | LLM-1107 | agents writes the resolved definitions of the agents | LLM |
@@ -199,10 +195,8 @@
 | BUILD-304 | Only files whose content changed are written, and those created, updated and unchanged are counted | BUILD |
 | DOCS-14 | A document whose embedded text of the SSOT is not the current text of the SSOT fails | DOCS |
 | DOCS-9 | The generated sections of the SSOT are embedded in the documents by embedoc | DOCS |
-| DOCS-10 | A range of lines of a file is embedded in the documents by embedoc | DOCS |
 | DOCS-11 | The tables of the commands are generated from the specs of the commands and embedded in the documents | DOCS |
 | DOCS-12 | The operations of the contract decide the order and the groups of the items of the documents, and the templates only put the text together | DOCS |
-| DOCS-13 | The rule between two chapters is written by an embedoc renderer | DOCS |
 | DOCS-15 | Keep the texts of the repository in English, with links to public repositories only | DOCS |
 
 ## Non-Functional
@@ -218,7 +212,7 @@
 | TRANSPARENCY-007 | Error Message Clarity | TRANSPARENCY |
 | COMPATIBILITY-008 | TypeScript Compatibility | COMPATIBILITY |
 | COMPATIBILITY-009 | ESM Support | COMPATIBILITY |
-| COMPATIBILITY-010 | Published names stay until their removal is decided | COMPATIBILITY |
+| COMPATIBILITY-010 | Published names stay until the changelog announces a change | COMPATIBILITY |
 | DEPLOYABILITY-010 | npm Distribution | DEPLOYABILITY |
 | TESTABILITY-011 | CLI Test Infrastructure | TESTABILITY |
 | TESTABILITY-012 | CLI Command Test Coverage | TESTABILITY |
@@ -242,18 +236,6 @@
 | SCOPE-003 | No Implementation Code Generation | SCOPE |
 | SCOPE-004 | Respect External SSOT | SCOPE |
 | SCOPE-005 | Traceability and verification at the level of DO-178C and LOBSTER claim no conformance to a standard | SCOPE |
-
----
-
-## COMMON-100: Common Requirements (All Models)
-
-**Derived from**: record | **Area**: COMMON
-
-Defines common requirements that apply to all models.
-
-### Acceptance Criteria
-
-- **COMMON-100-01**: All child requirements (COMMON-101, COMMON-102, COMMON-104) are satisfied [review]
 
 ---
 
@@ -461,7 +443,7 @@ To make model rendering functionality available to external programs (template e
 
 **Derived from**: record | **Area**: BUILD
 
-Generate JSON Schema and requirement definitions from concept model entities
+Generate the JSON of the exporters of the models under specs/ (for example, a JSON Schema of each entity), and the reference graph of all the specifications in specs/index.json
 
 ### Rationale
 
@@ -469,7 +451,7 @@ For use as contract definitions with external systems, validation, and input for
 
 ### Acceptance Criteria
 
-- **BUILD-302-01**: Entity attributes are mapped to JSON Schema properties [test]
+- **BUILD-302-01**: What an exporter of a model with the target specs writes is placed under specs/ (for example, specs/schemas/entities/<ID>.json) [test]
 - **BUILD-302-02**: Can output reference resolution graph (specs/index.json) [test]
 
 ---
@@ -749,7 +731,7 @@ speckeeper check validates the specs against OpenAPI and DDL files through the g
 
 ### Acceptance Criteria
 
-- **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1019) are satisfied [review]
+- **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1018) are satisfied [review]
 
 ---
 
@@ -986,19 +968,6 @@ node-sql-parser is the only external package added for the checkers, and it is i
 ### Acceptance Criteria
 
 - **CHECK-1018-01**: node-sql-parser is the only package added for the checkers. It is in devDependencies and not in dependencies [review]
-
----
-
-## CHECK-1019: Checker Documentation Accuracy
-
-**Derived from**: record | **Area**: CHECK
-
-The README describes the sources of the global scan, the built-in scanners and their deep validation, and scaffold-mermaid-spec.md describes the entries under sources that the checker binding comments point to
-
-### Acceptance Criteria
-
-- **CHECK-1019-01**: README checker table describes validation levels [review]
-- **CHECK-1019-02**: scaffold-mermaid-spec.md Section 7 describes validation levels [review]
 
 ---
 
@@ -1454,11 +1423,11 @@ Provided in ES Modules format
 
 ---
 
-## COMPATIBILITY-010: Published names stay until their removal is decided
+## COMPATIBILITY-010: Published names stay until the changelog announces a change
 
 **Derived from**: record | **Area**: COMPATIBILITY
 
-The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until the changelog announces a change. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 
 ### Acceptance Criteria
 
@@ -2756,11 +2725,11 @@ Proposed (awaiting an answer of the owner)
 
 ---
 
-## DOCS-7: The code of the examples in the documents is embedded from regions of the test files
+## DOCS-7: The code in the documents is embedded from regions of the test files and the source
 
 **Derived from**: requirement | **Area**: DOCS
 
-The code of the examples in the documents that people read (README included) is the region from `#region <name>` to `#endregion` of a test file, embedded by the embedoc renderer test_example (testExample of `src/embedoc/index.ts`). The common indentation of the lines of the region is taken out, and they are a code block of the language of the file. The build of embedoc fails when the region is missing, is not closed or is declared twice, and when the file is missing.
+The code in the documents that people read (README included) is the region from `#region <name>` to `#endregion` of a test file (for an example) or of a source file (for a definition), embedded by the embedoc renderer test_example (testExample of `src/embedoc/index.ts`). The common indentation of the lines of the region is taken out, and they are a code block of the language of the file. The build of embedoc fails when the region is missing, is not closed or is declared twice, and when the file is missing.
 
 ### Rationale
 
@@ -3118,19 +3087,6 @@ The requirements and the design of this repository are written as Contracts and 
 
 ---
 
-## SSOT-1302: The design of this repository in the form for machines is generated into specs/ and shipped in the package
-
-**Derived from**: record | **Area**: SSOT
-
-`ssot generate` writes the requirements and the design of this repository in the form for machines (specs/index.json, the graph of all items and relations, and specs/schemas/entities/<ID>.json, the JSON Schema of each entity) from the Instances of the SSOT, and they are shipped in the package. `ssot generate --check` fails for a file that does not match the Instances.
-
-### Acceptance Criteria
-
-- **SSOT-1302-01**: The test "the files ssot-contracts generate writes are up to date" of test/ssot/ssot-contracts.test.ts passes. [test]
-- **SSOT-1302-02**: The test "the machine-readable design in the packed package" of test/design/package.test.ts passes. [test]
-
----
-
 ## TRACE-20: A setting asks each requirement to name a use case
 
 **Derived from**: implementation | **Area**: TRACE
@@ -3146,7 +3102,7 @@ When requireUsecase of ssot is true, check fails, with the ID and the file of th
 
 ## TRACE-21: The globs of the roles give one role to each file, and a glob that selects nothing fails
 
-**Derived from**: implementation | **Area**: TRACE
+**Derived from**: requirement | **Area**: TRACE
 
 Of the globs of the roles of ssot, check fails for a file that two roles select (a file that both sources and tests select is of tests, and one that both tests and testSupport select is of testSupport, and these do not count here), for a glob that selects no file that git tracks, and for a glob of `!` that takes no file out of its list. A glob of `!` takes a file out of the role of its list only. It fails too when there is no fragment or no test at all.
 
@@ -3250,23 +3206,13 @@ The files of the SSOT itself are not counted by the globs of the roles (TRACE-11
 
 ## TYPE-12: Only the fields that carry the meaning of a requirement, a use case and a term are required
 
-**Derived from**: implementation | **Area**: TYPE
+**Derived from**: requirement | **Area**: TYPE
 
 Besides id and level, a use case requires only name, description, actor and mainFlow, and a term only term, definition and category, and the other fields may be left out. level may be left out with defaults of compose of the binding. An acceptance criterion of a requirement has the optional field kind (normal or robust) and verificationMethod (a list that includes analysis), and a requirement has the optional fields derived and derivedRationale. ssot-contracts validate fails for a value that is not in the list and for a required field that is missing.
 
 ### Acceptance Criteria
 
 - **TYPE-12-01**: The tests "the optional fields of a requirement" and "a use case and a term need only their meaningful fields" of test/ssot/standard-contracts.test.ts pass. [test]
-
----
-
-## COMMON-114: The types of the common vocabulary are exported (for the priority and the link, the schema too)
-
-**Derived from**: implementation | **Area**: COMMON
-
-The entry of the package exports the type and the schema of the priority (must, should, could and wont) and of the link to another element (its type, its ID and its display name), and only the type of a result of a check (severity, code, message, ID and suggestions) and of the lists of the models by kind.
-
-
 
 ---
 
@@ -3392,16 +3338,6 @@ The embedoc renderer ssot_output writes the content of a file that ssot-contract
 
 ---
 
-## DOCS-10: A range of lines of a file is embedded in the documents by embedoc
-
-**Derived from**: implementation | **Area**: DOCS
-
-The embedoc renderer code_snippet writes the lines from start to end of file into the marker of a document, as a code block of the language that the extension tells. A title, and the file and the range of the lines that it comes from, can be added. The build of embedoc fails when the file is missing.
-
-
-
----
-
 ## DOCS-11: The tables of the commands are generated from the specs of the commands and embedded in the documents
 
 **Derived from**: requirement | **Area**: DOCS
@@ -3423,18 +3359,6 @@ The operations of the Contract of the whole spec (speckeeper.design) decide the 
 ### Acceptance Criteria
 
 - **DOCS-12-01**: In the test "the templates of the documents hold no rule" of test/ssot/ssot-contracts.test.ts, every line of generate of ssot.config.yaml takes the value of an operation of a Contract as its input, and the expressions of the templates only put in values and use each, if and unless, and hold no value to compare and no ID of an item. [test]
-
----
-
-## DOCS-13: The rule between two chapters is written by an embedoc renderer
-
-**Derived from**: implementation | **Area**: DOCS
-
-The embedoc renderer thematic_break writes only the one line of the rule between two chapters (`---`) into the marker of a document. It takes no argument, and reads no item of the SSOT and no file.
-
-### Acceptance Criteria
-
-- **DOCS-13-01**: In the test "the rule between two chapters" of test/docs/embeds.test.ts, the output of the renderer is only the one line of the rule. [test]
 
 ---
 

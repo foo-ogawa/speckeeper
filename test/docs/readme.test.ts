@@ -438,7 +438,7 @@ describe('the text of the README', () => {
   });
 });
 
-// @verifies DOCS-15-01
+// @verifies DOCS-15-01, NFR-013-01
 describe('the texts of the repository', () => {
   /** The files that hold Japanese text, each with its reason */
   const JAPANESE_FILES: Record<string, string> = {

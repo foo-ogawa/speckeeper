@@ -64,21 +64,23 @@ All projects:
 - For a project without `ssot` in the config, only the items of this section and of "Fixes" change the behavior. The way to write annotations for `sources` does not change, and annotations inside JSDoc are read as before.
 - The parsing and checking of the CLI arguments is now done by a program that `cli-contracts` generates. The exit codes for wrong arguments do not change. The following changes:
   - A mistyped command or option gets no suggestion (`Did you mean ...?`). A later version will bring the suggestions back.
-  - The messages for wrong arguments do not show the given value or the name of the unknown command or option.
+  - The messages for wrong arguments do not show the given value or the name of the unknown command or option. The message for too many arguments (`error: too many arguments`) does not show the command and the number of arguments either.
   - The messages for a missing required option, and for wrong use of `--contract` and `--instance` of `ssot resolve`, change.
   - `review ingest --help` and `review rebaseline --help` show only the options of that command.
   - The help wraps at 80 columns, whatever the width of the terminal.
 - In the declarations that `speckeeper extract` prints, `file.exists` of `--config` and of `scaffold --source` is gone, and the `value_name` of an option that can be repeated has a form such as `id...`. The commands behave as before.
-- The transitive coverage of `check --coverage` counts only the IDs that are in the models. In a project with a custom `scanner`, the figure can go down after the upgrade.
+- The transitive coverage of `check --coverage` counts only the IDs that are in the models. In a project with a custom `scanner`, the figure can go down after the upgrade, and the check fails when it goes below the threshold.
 - For a finding on a spec written in YAML or JSON, `lint` shows its file and line (`File: design/requirements.yaml:12`). With `--format json`, they are in `locations`. The output of `--format github` does not change.
 - A failure of `check` shows the name of the field when the message does not have it (`Field:`), and, for a spec written in YAML or JSON, the file and the line (`File:`). The existing lines and fields of `lint` and `check` and their exit codes do not change.
 - `verifyTests` and `parseTestResults` read the output of `go test -json` in `resultPath`. The previous version could not read it, and gave `notFound` for every ID. A failed Go test is now in `failed`, so a check that uses the result can fail after the upgrade.
+- When the JSON file in `resultPath` does not have the form of a test report, the error of `verifyTests` names the file and the reason (`TestReportFormError: ...`), in place of an error such as `Cannot read properties of null`. The exit code of `check` does not change.
 - `RELATION_CONSTRAINTS` is now a table to read. Changing it does not change the result of `validateRelationLevel`. The constraints of each relation type are decided by the same Contract (`contracts/`) as those of `speckeeper lint`.
 - `detectCycles` is slower for input in which very many relations start from one item (with 20,000 relations from one item, it takes from more than ten times to several tens of times as long). The result does not change.
 - `handlebars` is no longer a dependency. If the code of your project uses `handlebars`, add it to the dependencies of the project.
 - When a label of the input flowchart of `speckeeper scaffold` contains a lone CR, it becomes LF in the generated files.
 - The declarations that `speckeeper agents` prints follow the internal structure of the package. Those of deleted files are gone, and those of the Contract for the checks of `speckeeper lint`, the Renderer Contracts of `speckeeper scaffold`, the files generated from them and others are added.
 - In `docs/design/` of the package, `functional-requirements.md`, `nonfunctional-requirements.md` and `constraints.md` are replaced by `design-items.md`.
+- The package no longer has the folder `specs/` (the design of speckeeper itself as JSON). `speckeeper build` writes the `specs/` of a project as before.
 - The common checks of `speckeeper lint` (duplicate IDs, targets of references, levels of relations, cycles, orphans, phase) are declared as Contracts in `contracts/` and are in the package. The diagnostics and the exit codes do not change.
 
 ### New features
@@ -121,7 +123,7 @@ All projects:
   - An ID in an argument, a subtest name or a data set name does not count, as before (`test_login[FR-001]`, `TestLogin/FR-001`, `testLogin with data set "FR-001"`).
   - When a test with an ID in its title failed or was skipped, an ID that passed in the previous version can become `failed`.
 - `docs/scaffold-mermaid-spec.md` described checker functions that do not exist. It now describes writing `sources` in the config. The options of `scaffold` (`-F`, `--format`), the level constraints of each relation type, and an example that did not fit these constraints are corrected too.
-- The documents and the help no longer promise features that never had an implementation: the generation of diagrams (C4, ER and state diagrams), the comparison with CloudFormation, Terraform, Prisma, Step Functions and EventBridge, and a check of layer violations. The behavior does not change.
+- The documents and the help no longer promise features that never had an implementation: the generation of diagrams (C4, ER and state diagrams), the comparison with CloudFormation, Terraform, Prisma, Step Functions and EventBridge, a check of layer violations, and a JSON Schema that is generated from the entities (an exporter of the model writes it). The behavior does not change.
 - The repository and the package now have the file `LICENSE` (MIT, as `package.json` and the README already said).
 - Outdated descriptions in `docs/` now match the current behavior. The example of `model-guide.md` uses `deepValidation` instead of the deprecated `externalChecker`, and the diagram of the overall flow and the links of `framework_requirements_spec.md` and the places of the models in `model_entity_catalog.md` are corrected.
 

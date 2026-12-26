@@ -179,3 +179,66 @@ acceptanceCriteria:
     verificationMethod: inspection
 satisfiesTargets:
   - UC-013
+---
+id: NFR-011
+level: L1
+name: Keep the published functions and types as they are until the changelog announces a change
+description: The published functions and types change neither their names nor their usage until the changelog announces it.
+type: non-functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:package.json:9
+    note: exports of package.json:9 of the published version 0.21.1 has the entries. No text of the published version promises to keep the names
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
+acceptanceCriteria:
+  - id: NFR-011-01
+    description: Every function and type that the entries of the published version 0.21.1 export can be used from the same entries in the same way, except for what the changelog announces.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: NFR-012
+level: L1
+name: Run on Linux and macOS
+description: speckeeper works on Linux and macOS.
+type: non-functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:docs/framework_requirements_spec.md:971
+    note: Stated in docs/framework_requirements_spec.md:971 of the published version 0.21.1
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
+acceptanceCriteria:
+  - id: NFR-012-01
+    description: The tests pass on Linux and on macOS.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-001
+---
+id: NFR-013
+level: L1
+name: Write the texts of the public repository in English, and link to public repositories only (a rule for the development)
+description: The texts in the public repository are written in English, and their links go to public repositories only. This is a rule for the development of speckeeper, and not a feature that a user asks for.
+type: non-functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 13:18 JST"
+    note: An instruction to correct the links to private repositories and the Japanese text mixed into the README of a public repository
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner confirmed the text of this requirement
+acceptanceCriteria:
+  - id: NFR-013-01
+    description: The check of the texts of the repository finds no Japanese text outside the list of exceptions, and no link to a repository outside the list of public ones.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-015

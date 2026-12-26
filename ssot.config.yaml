@@ -165,14 +165,3 @@ generate:
       contract: speckeeper.design@1.0.0
       operation: docDirectoryEntries
     output: docs/directory-entries.md
-  - renderer: ssot/renderers/export-spec-index.yaml
-    input:
-      contract: speckeeper.design@1.0.0
-      operation: specIndex
-    output: specs/index.json
-  - renderer: ssot/renderers/export-entity-schema.yaml
-    input:
-      contract: speckeeper.entity@1.0.0
-      forEach: instance
-      operation: jsonSchema
-    output: "specs/schemas/entities/{id}.json"

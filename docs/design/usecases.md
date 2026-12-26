@@ -60,7 +60,7 @@
 3. Define entities and relations
 4. Run speckeeper build
 5. The documents of the exporters of the models are generated in docs/
-6. Common vocabulary JSON is generated in specs/schemas/
+6. The JSON of the exporters of the models is generated in specs/
 
 ---
 

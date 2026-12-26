@@ -5,18 +5,10 @@ Created: 2026-02-03
 Version: 0.5
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 1. Overview
 
 <!--@embedoc:ssot_text id="CATALOG-102"-->
 This document is a catalog of models defined in speckeeper and registered in the framework.
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## 2. Registered Models
@@ -47,10 +39,6 @@ Models defined as Contracts in `ssot/contracts/` and `ssot/standard/`:
 | `test-ref` | TestRef | L3 | ✅ | ✅ | ✅ Test Code | ✅ | Test reference (association between test code and requirements) |
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 3. SSOT Types
 
 <!--@embedoc:ssot_text id="CATALOG-104"-->
@@ -61,10 +49,6 @@ Each entity has a clear SSOT (Single Source of Truth) type indicating where it s
 | **TS-SSOT** | Managed in this framework's TypeScript models | Requirements, concept model, screen specs |
 | **External SSOT** | Managed directly in existing tools/formats. TS only references them | OpenAPI, DDL, IaC |
 | **TS-Ref** | TS holds only reference information (ID, path, etc.) and links to external SSOT | APIRef, TableRef |
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## 4. Model Levels

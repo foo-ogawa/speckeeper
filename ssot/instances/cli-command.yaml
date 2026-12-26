@@ -1549,7 +1549,7 @@ subCommands: []
 relatedRequirements:
   - SSOT-1300
 examples:
-  - speckeeper ssot impact --target speckeeper.design-item:COMMON-100
+  - speckeeper ssot impact --target speckeeper.design-item:COMMON-101
 exitCodes:
   - code: 0
     description: The affected Instances were listed

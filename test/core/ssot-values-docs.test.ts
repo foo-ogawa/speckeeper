@@ -106,7 +106,7 @@ const SOURCES: Record<string, string> = {
 
 const FRAGMENTS = [{ sources: ['src/**/*.ts'], tests: ['test/**/*.test.ts'] }];
 
-// @verifies VALUE-1-01, VALUE-2-01, DOCS-3-01, DOCS-4-01, DOCS-5-01, DOCS-8-01, DOCS-14-01, TRACE-20-01, FR-005-03, FR-005-05
+// @verifies VALUE-1-01, VALUE-2-01, DOCS-3-01, DOCS-4-01, DOCS-5-01, DOCS-8-01, DOCS-14-01, TRACE-20-01, FR-005-03, FR-005-05, FR-060-01
 describe('check: values, documents and use cases of the SSOT', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];

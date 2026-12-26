@@ -1,19 +1,3 @@
-id: COMMON-100
-title: Common Requirements (All Models)
-statement: Defines common requirements that apply to all models.
-derivedFrom: record
-basis:
-  - kind: record
-    ref: v0.21.1:docs/framework_requirements_spec.md:232
-    note: Stated in docs/framework_requirements_spec.md:232 of the published version 0.21.1 (section FR-100; docs/design/functional-requirements.md:81 has the same text). It is a heading item and has no behavior to verify in the code
-appliesTo:
-  languages:
-    - ts
-acceptanceCriteria:
-  - id: COMMON-100-01
-    description: All child requirements (COMMON-101, COMMON-102, COMMON-104) are satisfied
-    verificationMethod: review
----
 id: COMMON-101
 title: ID Management
 statement: All model elements have a unique `id` and provide ID-based reference and consistency checking
@@ -350,21 +334,21 @@ acceptanceCriteria:
 ---
 id: BUILD-302
 title: Machine-readable Artifacts (specs/)
-statement: Generate JSON Schema and requirement definitions from concept model entities
+statement: "Generate the JSON of the exporters of the models under specs/ (for example, a JSON Schema of each entity), and the reference graph of all the specifications in specs/index.json"
 derivedFrom: record
 satisfiesTargets:
   - FR-033
 basis:
   - kind: record
     ref: v0.21.1:docs/framework_requirements_spec.md:466
-    note: Stated in docs/framework_requirements_spec.md:466 of the published version 0.21.1 (section FR-302; docs/design/functional-requirements.md:293 has the same text). The current code does what the text says. The binding export-entity-schema of ssot.config.yaml (the operation jsonSchema of the Contract of the entities) writes the JSON Schema of the entities to specs/schemas/entities/, and BUILD-302-01 of test/cli/build-specs.test.ts tests it. planBuildOutputs of src/core/model.ts writes the reference graph to specs/index.json
+    note: Stated in docs/framework_requirements_spec.md:466 of the published version 0.21.1 (section FR-302; docs/design/functional-requirements.md:293 has the same text). That text said that a JSON Schema is generated from the entities. No code of the product derives one; an exporter of the model writes it, and planBuildOutputs of src/core/model.ts places what it writes, and writes the reference graph
 appliesTo:
   languages:
     - ts
 rationale: For use as contract definitions with external systems, validation, and input for lint/check/impact analysis
 acceptanceCriteria:
   - id: BUILD-302-01
-    description: Entity attributes are mapped to JSON Schema properties
+    description: What an exporter of a model with the target specs writes is placed under specs/ (for example, specs/schemas/entities/<ID>.json)
     verificationMethod: test
   - id: BUILD-302-02
     description: Can output reference resolution graph (specs/index.json)
@@ -817,7 +801,7 @@ appliesTo:
     - ts
 acceptanceCriteria:
   - id: CHECK-1000-01
-    description: All child requirements (CHECK-1001~CHECK-1019) are satisfied
+    description: All child requirements (CHECK-1001~CHECK-1018) are satisfied
     verificationMethod: review
 dependsOnTargets:
   - CHECK-600
@@ -1302,34 +1286,6 @@ acceptanceCriteria:
     verificationMethod: review
     evidence:
       - package.json
-dependsOnTargets:
-  - CHECK-1000
----
-id: CHECK-1019
-title: Checker Documentation Accuracy
-statement: "The README describes the sources of the global scan, the built-in scanners and their deep validation, and scaffold-mermaid-spec.md describes the entries under sources that the checker binding comments point to"
-derivedFrom: record
-basis:
-  - kind: record
-    ref: v0.21.1:README.md:417
-    note: Stated in README.md:417 of the published version 0.21.1 (section "Built-in scanners")
-  - kind: record
-    ref: 65bd885
-    note: The commit of the published version 0.9.0 that removed the checker factories of each model and replaced them with the global scan of sources and deepValidation
-appliesTo:
-  languages:
-    - doc
-acceptanceCriteria:
-  - id: CHECK-1019-01
-    description: README checker table describes validation levels
-    verificationMethod: review
-    evidence:
-      - README.md
-  - id: CHECK-1019-02
-    description: scaffold-mermaid-spec.md Section 7 describes validation levels
-    verificationMethod: review
-    evidence:
-      - docs/scaffold-mermaid-spec.md
 dependsOnTargets:
   - CHECK-1000
 ---
@@ -1929,6 +1885,8 @@ id: PORTABILITY-003
 title: Multi-OS Support
 statement: Avoid OS dependencies and work on Linux/macOS
 derivedFrom: record
+satisfiesTargets:
+  - NFR-012
 basis:
   - kind: record
     ref: v0.21.1:docs/framework_requirements_spec.md:971
@@ -2099,9 +2057,11 @@ acceptanceCriteria:
     verificationMethod: inspection
 ---
 id: COMPATIBILITY-010
-title: Published names stay until their removal is decided
-statement: The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
+title: Published names stay until the changelog announces a change
+statement: The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until the changelog announces a change. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 derivedFrom: record
+satisfiesTargets:
+  - NFR-011
 basis:
   - kind: record
     ref: v0.21.1:package.json:9
@@ -2342,6 +2302,8 @@ id: USABILITY-002
 title: Zero-config Startup
 statement: Basic functionality works without config file
 derivedFrom: record
+satisfiesTargets:
+  - FR-058
 basis:
   - kind: record
     ref: v0.21.1:README.md:177
@@ -3791,8 +3753,8 @@ acceptanceCriteria:
 rationale: Proposed (awaiting an answer of the owner)
 ---
 id: DOCS-7
-title: The code of the examples in the documents is embedded from regions of the test files
-statement: The code of the examples in the documents that people read (README included) is the region from `#region <name>` to `#endregion` of a test file, embedded by the embedoc renderer test_example (testExample of `src/embedoc/index.ts`). The common indentation of the lines of the region is taken out, and they are a code block of the language of the file. The build of embedoc fails when the region is missing, is not closed or is declared twice, and when the file is missing.
+title: The code in the documents is embedded from regions of the test files and the source
+statement: The code in the documents that people read (README included) is the region from `#region <name>` to `#endregion` of a test file (for an example) or of a source file (for a definition), embedded by the embedoc renderer test_example (testExample of `src/embedoc/index.ts`). The common indentation of the lines of the region is taken out, and they are a code block of the language of the file. The build of embedoc fails when the region is missing, is not closed or is declared twice, and when the file is missing.
 derivedFrom: requirement
 satisfiesTargets:
   - FR-027
@@ -3888,9 +3850,11 @@ id: CONFIG-1
 title: An unknown field, and a value of another form, in the setting ssot fail
 statement: An unknown field and a value of another form in `ssot` of the speckeeper config (YAML, JSON, TypeScript or JavaScript) fail with the name of the field (a path such as `ssot.fragments[0].source`). An unknown field outside `ssot` is ignored.
 derivedFrom: implementation
+satisfiesTargets:
+  - FR-059
 basis:
   - kind: none
-    note: There is no requirement to link it to. No promise of this behavior was found in the words of the owner or in the public records (README, docs, CHANGELOG and the help of the CLI of v0.21.1). That an unknown field outside `ssot` is ignored is the behavior of the published version 0.21.1
+    note: No promise of this behavior was found in the words of the owner or in the public records (README, docs, CHANGELOG and the help of the CLI of v0.21.1). That an unknown field outside `ssot` is ignored is the behavior of the published version 0.21.1
 appliesTo:
   languages:
     - ts
@@ -4327,32 +4291,12 @@ acceptanceCriteria:
     description: The tests of test/ssot/ssot-baseline.test.ts pass.
     verificationMethod: test
 ---
-id: SSOT-1302
-title: The design of this repository in the form for machines is generated into specs/ and shipped in the package
-statement: '`ssot generate` writes the requirements and the design of this repository in the form for machines (specs/index.json, the graph of all items and relations, and specs/schemas/entities/<ID>.json, the JSON Schema of each entity) from the Instances of the SSOT, and they are shipped in the package. `ssot generate --check` fails for a file that does not match the Instances.'
-derivedFrom: record
-basis:
-  - kind: record
-    ref: v0.21.1:package.json:41
-    note: files of package.json:41 of the published version 0.21.1 has specs
-  - kind: record
-    ref: v0.21.1:ssot/README.md:15
-    note: ssot/README.md:15 of the published version 0.21.1 states that generate writes specs/. Line 37 of the same document states that a difference from what is generated fails
-appliesTo:
-  languages:
-    - file
-acceptanceCriteria:
-  - id: SSOT-1302-01
-    description: The test "the files ssot-contracts generate writes are up to date" of test/ssot/ssot-contracts.test.ts passes.
-    verificationMethod: test
-  - id: SSOT-1302-02
-    description: The test "the machine-readable design in the packed package" of test/design/package.test.ts passes.
-    verificationMethod: test
----
 id: TRACE-20
 title: A setting asks each requirement to name a use case
 statement: When requireUsecase of ssot is true, check fails, with the ID and the file of the requirement, for a requirement that names no use case in satisfiesTargets and whose derived (the mark of a requirement that comes from no purpose) is not true either. It fails too when a requirement that names no use case and has derived true has no derivedRationale (the reason) or only white space in it. A requirement that names a use case is asked for no reason, also with derived (the purpose is its reason). The summary has the number of the requirements that name a use case, and the number and the IDs of those that name none and are derived. It fails too when there is no requirement at all. Without the setting, none of this is looked at.
 derivedFrom: implementation
+satisfiesTargets:
+  - FR-060
 basis:
   - kind: none
     note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
@@ -4370,10 +4314,10 @@ acceptanceCriteria:
 id: TRACE-21
 title: The globs of the roles give one role to each file, and a glob that selects nothing fails
 statement: Of the globs of the roles of ssot, check fails for a file that two roles select (a file that both sources and tests select is of tests, and one that both tests and testSupport select is of testSupport, and these do not count here), for a glob that selects no file that git tracks, and for a glob of `!` that takes no file out of its list. A glob of `!` takes a file out of the role of its list only. It fails too when there is no fragment or no test at all.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+  - FR-017
 appliesTo:
   languages:
     - ts
@@ -4498,10 +4442,9 @@ acceptanceCriteria:
 id: TYPE-12
 title: Only the fields that carry the meaning of a requirement, a use case and a term are required
 statement: Besides id and level, a use case requires only name, description, actor and mainFlow, and a term only term, definition and category, and the other fields may be left out. level may be left out with defaults of compose of the binding. An acceptance criterion of a requirement has the optional field kind (normal or robust) and verificationMethod (a list that includes analysis), and a requirement has the optional fields derived and derivedRationale. ssot-contracts validate fails for a value that is not in the list and for a required field that is missing.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-001
 appliesTo:
   languages:
     - file
@@ -4509,17 +4452,6 @@ acceptanceCriteria:
   - id: TYPE-12-01
     description: The tests "the optional fields of a requirement" and "a use case and a term need only their meaningful fields" of test/ssot/standard-contracts.test.ts pass.
     verificationMethod: test
----
-id: COMMON-114
-title: The types of the common vocabulary are exported (for the priority and the link, the schema too)
-statement: The entry of the package exports the type and the schema of the priority (must, should, could and wont) and of the link to another element (its type, its ID and its display name), and only the type of a result of a check (severity, code, message, ID and suggestions) and of the lists of the models by kind.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
-appliesTo:
-  languages:
-    - ts
 ---
 id: LINT-405
 title: A spec written in TypeScript is checked by the schema of its model
@@ -4692,17 +4624,6 @@ appliesTo:
   languages:
     - ts
 ---
-id: DOCS-10
-title: A range of lines of a file is embedded in the documents by embedoc
-statement: The embedoc renderer code_snippet writes the lines from start to end of file into the marker of a document, as a code block of the language that the extension tells. A title, and the file and the range of the lines that it comes from, can be added. The build of embedoc fails when the file is missing.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
-appliesTo:
-  languages:
-    - ts
----
 id: DOCS-11
 title: The tables of the commands are generated from the specs of the commands and embedded in the documents
 statement: From ssot/instances/cli-command.yaml, the embedoc renderer command_table writes the usage (the command and its arguments) and the description of the commands listed in `ids` (Instances of speckeeper.cli-command), and the renderer command_exit_codes the exit codes of one command with their meanings, as tables into the marker of a document. The build of embedoc fails when no command has the ID.
@@ -4736,25 +4657,12 @@ acceptanceCriteria:
     description: In the test "the templates of the documents hold no rule" of test/ssot/ssot-contracts.test.ts, every line of generate of ssot.config.yaml takes the value of an operation of a Contract as its input, and the expressions of the templates only put in values and use each, if and unless, and hold no value to compare and no ID of an item.
     verificationMethod: test
 ---
-id: DOCS-13
-title: The rule between two chapters is written by an embedoc renderer
-statement: The embedoc renderer thematic_break writes only the one line of the rule between two chapters (`---`) into the marker of a document. It takes no argument, and reads no item of the SSOT and no file.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: A decision of the development without a promise in the public records. It is there so that, in a document whose body is written by embedding of embedoc only, a rule, which has no text, is embedded too. It comes from reading the current code (it does what the text says)
-appliesTo:
-  languages:
-    - ts
-acceptanceCriteria:
-  - id: DOCS-13-01
-    description: In the test "the rule between two chapters" of test/docs/embeds.test.ts, the output of the renderer is only the one line of the rule.
-    verificationMethod: test
----
 id: DOCS-15
 title: Keep the texts of the repository in English, with links to public repositories only
 statement: Every text file that git tracks, the lockfiles aside, is in English. A file that holds Japanese text on purpose is in a list in the test, with its reason. The documents and the SSOT link on GitHub only to the public repositories in a list in the test. No file holds the path of a person's home folder.
 derivedFrom: record
+satisfiesTargets:
+  - NFR-013
 basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 13:18 JST"

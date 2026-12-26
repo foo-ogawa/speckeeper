@@ -5,10 +5,6 @@ Created: 2026-02-03
 Version: 0.1
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 1. Background and Purpose
 
 <!--@embedoc:ssot_text id="SPEC-102"-->
@@ -23,10 +19,6 @@ Specifically:
 - **API specifications** (OpenAPI), **DB definitions** (DDL), etc. are directly managed as external SSOT, with **consistency checks** against TS models
 
 Design artifacts (API specifications, screen specifications, DB schemas, etc.) and requirements are linked by ID, establishing a state where **artifact existence and consistency** can be mechanically checked.
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## 2. Goals (Desired State)
@@ -45,10 +37,6 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 - **Existing artifact formats** (OpenAPI, DDL, etc.) can be leveraged, coexisting with the ecosystem
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 3. Non-Goals (Not Covered by This Framework)
 
 <!--@embedoc:ssot_text id="SPEC-104"-->
@@ -57,10 +45,6 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 - Completely replacing requirements management tools (Jama/DOORS, etc.)
   - However, **export to ReqIF, etc.** will be considered in the future (for audit, baseline, collaboration with external partners)
 - Complete management of review/approval workflows and audit trails (substituted by PR-based operations)
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## 4. Terms and Definitions
@@ -78,10 +62,6 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 - **User-defined Model (User-defined Model)**: Project-specific models defined by users inheriting from the Model base class. The standard way to use speckeeper
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 5. Stakeholders
 
 <!--@embedoc:ssot_output file="ssot/generated/actor-list-human.md"-->
@@ -90,10 +70,6 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 - 👤 **Implementation Engineer**: App/Infrastructure developer. Defines screen specifications and process flows, checks consistency with external SSOT
 - 👤 **Operations Engineer**: SRE/Operations staff. Manages observability requirements, Runbook and monitoring configuration consistency
 - 👤 **Reviewer**: Quality/Security staff. Performs design reviews and verifies consistency check results
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## 6. Expected Workflow (Standard)
@@ -138,14 +114,14 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
 │ Phase 2: ci:generate (Generation)                               │
 │   ⑦ compile-contracts.mjs   : Code compiled from the Contracts  │
 │   ⑧ ssot-contracts generate : docs/design/, ssot/generated/,    │
-│                               docs/directory-entries.md, specs/ │
+│                               docs/directory-entries.md         │
 │   ⑨ embedoc build           : Marker sections of README.md,     │
 │                               docs/ and ssot/README.md          │
 ├─────────────────────────────────────────────────────────────────┤
 │ Phase 3: ci:verify (Reconciliation)                             │
 │   ⑩ ssot-contracts generate --check,                            │
 │      compile-contracts.mjs --check : No drift from the SSOT     │
-│   ⑪ git diff --exit-code    : README.md, docs/, ssot/, specs/   │
+│   ⑪ git diff --exit-code    : README.md, docs/ and ssot/        │
 │                               are committed as generated        │
 └─────────────────────────────────────────────────────────────────┘
            ↓ Reference                        ↓ Consistency check
@@ -184,10 +160,6 @@ Design artifacts (API specifications, screen specifications, DB schemas, etc.) a
    - **UC-010** Check Design Consistency: CI/CD system verifies model consistency
    - **UC-011** Detect Drift: CI/CD system detects manual edits to generated artifacts
    - **UC-012** Check Contract Consistency: CI/CD system verifies consistency between implementation and contract
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## 7. Main Artifacts (Repository Artifacts)
@@ -235,7 +207,7 @@ docs/  # Human-readable documents (generated; embedoc updates marker sections)
 
 specs/  # Machine-readable artifacts (JSON Schema for consistency checking)
 ├── schemas/  # JSON Schema
-│   └── entities/  # Entity JSON Schema (E-001.json, etc.)
+│   └── entities/  # What the exporter of the entity model writes, for example a JSON Schema (E-001.json, etc.)
 └── index.json  # Aggregated data (reference graph for all models)
 
 src/  # Application implementation code (not managed by speckeeper)
@@ -271,10 +243,6 @@ src/  # Application implementation code (not managed by speckeeper)
   - `check` (External SSOT consistency check)
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 8. Functional Requirements
 
 <!--@embedoc:ssot_text id="SPEC-108"-->
@@ -286,12 +254,6 @@ This chapter defines the **common system functionality** that the speckeeper fra
 
 <!--@embedoc:ssot_output file="ssot/generated/requirement-spec-chapter.md"-->
 ### 8.1 Common Requirements (All Models)
-
-#### COMMON-100: Common Requirements (All Models)
-
-Defines common requirements that apply to all models.
-
-- **COMMON-100-01**: All child requirements (COMMON-101, COMMON-102, COMMON-104) are satisfied [review]
 
 #### COMMON-101: ID Management
 
@@ -512,10 +474,6 @@ For an option that is not in the contract, an extra argument, a missing required
 
 - **COMMON-113-01**: The tests "options the contract does not declare", "invocations that leave out or combine what the contract constrains" and "several values after one repeated option" of test/cli/declared-values.test.ts pass. [test]
 
-#### COMMON-114: The types of the common vocabulary are exported (for the priority and the link, the schema too)
-
-The entry of the package exports the type and the schema of the priority (must, should, could and wont) and of the link to another element (its type, its ID and its display name), and only the type of a result of a check (severity, code, message, ID and suggestions) and of the lists of the models by kind.
-
 ### 8.2 External SSOT Reference
 
 #### MODEL-200: External SSOT Reference
@@ -613,14 +571,14 @@ const list = myModel.render('list', specs, ctx);
 
 #### BUILD-302: Machine-readable Artifacts (specs/)
 
-Generate JSON Schema and requirement definitions from concept model entities
+Generate the JSON of the exporters of the models under specs/ (for example, a JSON Schema of each entity), and the reference graph of all the specifications in specs/index.json
 
-- **BUILD-302-01**: Entity attributes are mapped to JSON Schema properties [test]
+- **BUILD-302-01**: What an exporter of a model with the target specs writes is placed under specs/ (for example, specs/schemas/entities/<ID>.json) [test]
 - **BUILD-302-02**: Can output reference resolution graph (specs/index.json) [test]
 
 | Output | Content |
 |--------|---------|
-| `specs/schemas/entities/` | JSON Schema (concept Entity common vocabulary) |
+| `specs/schemas/entities/` | What the exporter of the entity model with `target: 'specs'` writes (for example, the JSON Schema of each entity) |
 | `specs/index.json` | Reference resolution graph (ID list and reference relations for all models) |
 
 > **Note**: speckeeper **does not generate implementation code**.
@@ -876,7 +834,7 @@ External SSOT and test verification logic is integrated into _models/ definition
 
 speckeeper check validates the specs against OpenAPI and DDL files through the global scan of the sources declared in speckeeper.config.ts (the openapi and ddl scanners) and the deepValidation of the models, which replaced the per-model checker factories
 
-- **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1019) are satisfied [review]
+- **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1018) are satisfied [review]
 
 #### CHECK-1001: OpenAPI YAML/JSON Parsing
 
@@ -1009,13 +967,6 @@ The source path of a spec is the path that the sourcePath of the externalChecker
 node-sql-parser is the only external package added for the checkers, and it is included in the shipped files
 
 - **CHECK-1018-01**: node-sql-parser is the only package added for the checkers. It is in devDependencies and not in dependencies [review]
-
-#### CHECK-1019: Checker Documentation Accuracy
-
-The README describes the sources of the global scan, the built-in scanners and their deep validation, and scaffold-mermaid-spec.md describes the entries under sources that the checker binding comments point to
-
-- **CHECK-1019-01**: README checker table describes validation levels [review]
-- **CHECK-1019-02**: scaffold-mermaid-spec.md Section 7 describes validation levels [review]
 
 #### CHECK-606: A source annotation reads spec IDs from the annotations in comments
 
@@ -1235,10 +1186,6 @@ Output aggregated JSON for machine processing
 
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 9. Non-Functional Requirements
 
 <!--@embedoc:ssot_output file="ssot/generated/requirement-nfr-chapter.md"-->
@@ -1328,9 +1275,9 @@ Provided in ES Modules format
 - Can be imported via import statement
 - Tree-shaking works
 
-**COMPATIBILITY-010: Published names stay until their removal is decided**
+**COMPATIBILITY-010: Published names stay until the changelog announces a change**
 
-The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until the changelog announces a change. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 
 - All names of the values and the types that the entries of the published version 0.21.1 export are exported from the same entries.
 - The functions that judge the levels of relations, their cycles and the references of the registry, and the table of the constraints of each relation type, return the same values as in the published version 0.21.1.
@@ -1360,20 +1307,12 @@ The workflow that updates the dependencies compares the vulnerabilities of all l
 
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## 10. Security Requirements
 
 <!--@embedoc:ssot_text id="SPEC-109"-->
 - Secrets embedded in repository are prohibited
 - External links such as Runbook URLs are allowed, but must not include authentication information
 - Care must be taken to prevent sensitive information from appearing in CI logs (configure to avoid exposing template contents)
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## 11. Acceptance Criteria

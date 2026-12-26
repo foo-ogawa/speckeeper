@@ -59,7 +59,7 @@ jobs:
       - name: Generated artifacts match the design
         run: |
           npm run docs
-          git diff --exit-code -- README.md docs/ ssot/ specs/
+          git diff --exit-code -- README.md docs/ ssot/
           if grep -rn '⚠️' docs/; then
             echo "::error::generated documentation contains an unresolved embed marker"
             exit 1

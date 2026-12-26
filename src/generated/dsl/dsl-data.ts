@@ -274,11 +274,12 @@ export const resolvedDsl: Record<string, unknown> = {
     },
     "ssot-contracts-definitions": {
       "type": "source",
-      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Renderer Contracts and templates, the list of models, and the configuration that binds them (ssot/README.md).",
+      "description": "ssot-contracts Contracts (the schemas of the specifications and their checks), Renderer Contracts and templates, the list of models, and the configuration that binds them (ssot/README.md); ssot/standard holds the Contracts that the package ships.",
       "authority": "canonical",
       "change_control": "approval-required",
       "path_patterns": [
         "ssot.config.yaml",
+        "ssot/standard/**/*",
         "ssot/contracts/**/*",
         "ssot/renderers/**/*",
         "ssot/models/**/*"
@@ -286,13 +287,13 @@ export const resolvedDsl: Record<string, unknown> = {
     },
     "ssot-contracts-generated": {
       "type": "generated-code",
-      "description": "What ssot-contracts writes from the design: the sections placed into docs/ by the ssot_output embed, docs/design, docs/directory-entries.md and specs/.",
+      "description": "What ssot-contracts writes from the design: the sections placed into docs/ by the ssot_output embed, docs/design and docs/directory-entries.md; and the Behaviors that scripts/compile-contracts.mjs writes from the Contracts (ssot/behaviors).",
       "authority": "generated",
       "path_patterns": [
         "ssot/generated/**/*",
+        "ssot/behaviors/**/*",
         "docs/design/**/*.md",
-        "docs/directory-entries.md",
-        "specs/**/*.json"
+        "docs/directory-entries.md"
       ]
     },
     "speckeeper-source-code": {
@@ -408,6 +409,10 @@ export const resolvedDsl: Record<string, unknown> = {
       "path_patterns": [
         "docs/**/*.md",
         "README.md"
+      ],
+      "exclude_patterns": [
+        "docs/design/**/*.md",
+        "docs/directory-entries.md"
       ]
     },
     "scaffold-templates": {

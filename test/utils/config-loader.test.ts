@@ -13,7 +13,7 @@ import {
   findConfigFile,
 } from '../../src/utils/config-loader.js';
 
-// @verifies USABILITY-002-01, CONFIG-2, CONFIG-3-01
+// @verifies USABILITY-002-01, CONFIG-2, CONFIG-3-01, FR-058-01
 describe('FR-103, USABILITY-002: config-loader', () => {
   const testDir = join(process.cwd(), '.test-config');
   

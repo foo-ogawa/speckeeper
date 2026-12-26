@@ -1168,3 +1168,63 @@ acceptanceCriteria:
     verificationMethod: test
 satisfiesTargets:
   - UC-013
+---
+id: FR-058
+level: L1
+name: Run the basic commands without a config file
+description: The basic commands work even when there is no config file.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: record
+    ref: v0.21.1:README.md:177
+    note: README.md:177 of the published version 0.21.1 states how paths are read without a config file
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
+acceptanceCriteria:
+  - id: FR-058-01
+    description: In a folder without a config file, build, lint and drift run with the default settings.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-059
+level: L1
+name: Fail for a mistake in the settings of the checks
+description: When the settings of the checks have a mistake, the check fails and does not ignore the mistake.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement. A mistake that is ignored would turn a check off without a word
+acceptanceCriteria:
+  - id: FR-059-01
+    description: When the field `ssot` of the config has a field that does not exist, or a value of another form, the command fails and reports the name of the field.
+    verificationMethod: test
+  - id: FR-059-02
+    description: When another setting of the checks, such as `sources` or `coverage`, has a field that does not exist, the command fails and reports the name of the field.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-010
+---
+id: FR-060
+level: L1
+name: Ask each requirement for its purpose
+description: A check can ask that every requirement names what it is needed for (its use case).
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 16:12 JST"
+    note: The owner decided to make this a requirement
+acceptanceCriteria:
+  - id: FR-060-01
+    description: When the setting is on, the check fails for a requirement that names no use case, and reports its ID.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013

@@ -6,6 +6,7 @@ import { UseCaseModel } from './usecase.ts';
 import { CLICommandModel } from './cli-command.ts';
 import { TestRefModel } from './test-ref.ts';
 
+// #region all-models
 export const allModels = [
   FunctionalRequirementModel.instance,
   NonFunctionalRequirementModel.instance,
@@ -13,3 +14,4 @@ export const allModels = [
   CLICommandModel.instance,
   TestRefModel.instance,
 ];
+// #endregion

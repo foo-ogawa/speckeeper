@@ -750,6 +750,8 @@ testCasePatterns:
     pattern: "a command run in a folder below the config file"
   - acceptanceCriteriaId: FR-040-01
     pattern: "a command run in a folder below the config file"
+  - acceptanceCriteriaId: FR-058-01
+    pattern: "succeeds when no config file exists"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1102,7 +1104,7 @@ relationNotes: []
 ---
 id: TEST-043
 level: L3
-description: Machine-readable build artifact verification test (Entity JSON Schema, reference resolution graph)
+description: Machine-readable build artifact verification test (the JSON of the exporters, reference resolution graph)
 source:
   path: test/cli/build-specs.test.ts
   framework: vitest
@@ -1115,8 +1117,8 @@ testCasePatterns:
     pattern: BUILD-300-02 writes every file under specsDir as machine-readable JSON
     description: Every artifact the build writes under specsDir parses as JSON
   - acceptanceCriteriaId: BUILD-302-01
-    pattern: BUILD-302-01.*maps entity attributes.*JSON Schema properties
-    description: Entity attributes become JSON Schema properties under specs/schemas/entities/
+    pattern: BUILD-302-01.*places the JSON of an exporter under specs
+    description: What an exporter of a model writes for the target specs is placed under specs/
   - acceptanceCriteriaId: BUILD-302-02
     pattern: BUILD-302-02.*reference resolution graph
     description: Reference resolution graph is written to specs/index.json
@@ -1574,6 +1576,8 @@ testCasePatterns:
     pattern: "PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines"
   - acceptanceCriteriaId: NFR-003-03
     pattern: "COMPATIBILITY-008: TypeScript compatibility"
+  - acceptanceCriteriaId: NFR-012-01
+    pattern: "PORTABILITY-003 covers each declared operating system"
   - acceptanceCriteriaId: NFR-004-01
     pattern: "TESTABILITY-015-01 CI runs both configured suites"
   - acceptanceCriteriaId: NFR-004-01
@@ -2340,6 +2344,8 @@ testCasePatterns:
     pattern: "the requirements implemented and tested through the design items"
   - acceptanceCriteriaId: CONFIG-1-01
     pattern: "the form of the settings ssot"
+  - acceptanceCriteriaId: FR-059-01
+    pattern: "the form of the settings ssot"
 ---
 id: TEST-092
 level: L3
@@ -2420,6 +2426,8 @@ testCasePatterns:
     pattern: "fails for a requirement that names no use case in satisfiesTargets"
   - acceptanceCriteriaId: FR-005-05
     pattern: "takes the documents of a pattern of ! out of the check"
+  - acceptanceCriteriaId: FR-060-01
+    pattern: "fails for a requirement that names no use case in satisfiesTargets"
 ---
 id: TEST-094
 level: L3
@@ -2757,13 +2765,10 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - SSOT-1301
-  - SSOT-1302
   - DOCS-12
 testCasePatterns:
   - acceptanceCriteriaId: SSOT-1301-01
     pattern: "the design of this repository passes"
-  - acceptanceCriteriaId: SSOT-1302-01
-    pattern: "the files ssot-contracts generate writes are up to date"
   - acceptanceCriteriaId: DOCS-12-01
     pattern: "the templates of the documents hold no rule"
 ---
@@ -2796,6 +2801,8 @@ testCasePatterns:
   - acceptanceCriteriaId: DOCS-7-01
     pattern: "the examples of the SSOT of the README"
   - acceptanceCriteriaId: DOCS-15-01
+    pattern: "the texts of the repository"
+  - acceptanceCriteriaId: NFR-013-01
     pattern: "the texts of the repository"
 ---
 id: TEST-118
@@ -2856,12 +2863,9 @@ verifiesRequirements:
   - DEPLOYABILITY-010
   - CHECK-1018
   - BUILD-303
-  - SSOT-1302
   - SSOT-1301
   - TESTABILITY-014
 testCasePatterns:
-  - acceptanceCriteriaId: SSOT-1302-02
-    pattern: "the machine-readable design in the packed package"
   - acceptanceCriteriaId: NFR-003-01
     pattern: "runs its bin, and loads every entry of exports"
 ---
@@ -2897,19 +2901,18 @@ source:
   framework: vitest
   resultPath: test-results/all.json
 verifiesRequirements:
-  - COMMON-114
+  - COMPATIBILITY-010
 testCasePatterns: []
 ---
 id: TEST-124
 level: L3
-description: "The embeds that write a file into a document"
+description: "The embed that writes a generated file into a document"
 source:
   path: test/embedoc/file-embeds.test.ts
   framework: vitest
   resultPath: test-results/all.json
 verifiesRequirements:
   - DOCS-9
-  - DOCS-10
 testCasePatterns: []
 ---
 id: TEST-125
@@ -2922,14 +2925,11 @@ source:
 verifiesRequirements:
   - DOCS-6
   - DOCS-11
-  - DOCS-13
 testCasePatterns:
   - acceptanceCriteriaId: DOCS-6-01
     pattern: "the API of a module from its types and comments"
   - acceptanceCriteriaId: DOCS-11-01
     pattern: "the commands from their specifications"
-  - acceptanceCriteriaId: DOCS-13-01
-    pattern: "the rule between two chapters"
 ---
 id: TEST-126
 level: L3
@@ -2944,6 +2944,10 @@ testCasePatterns:
   - acceptanceCriteriaId: COMPATIBILITY-010-01
     pattern: "COMPATIBILITY-010-01: the names that 0.21.1 exported"
   - acceptanceCriteriaId: COMPATIBILITY-010-02
+    pattern: "COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS"
+  - acceptanceCriteriaId: NFR-011-01
+    pattern: "COMPATIBILITY-010-01: the names that 0.21.1 exported"
+  - acceptanceCriteriaId: NFR-011-01
     pattern: "COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS"
 ---
 id: TEST-127

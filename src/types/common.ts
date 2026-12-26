@@ -25,9 +25,9 @@ export function getPhaseIndex(phase: Phase): number {
   return PhaseSchema.options.indexOf(phase);
 }
 
-// @implements COMMON-114
+// @implements COMPATIBILITY-010
 export const PrioritySchema = z.enum(['must', 'should', 'could', 'wont']);
-// @implements COMPATIBILITY-010, COMMON-114
+// @implements COMPATIBILITY-010
 export type Priority = z.infer<typeof PrioritySchema>;
 
 // ============================================================================
@@ -199,14 +199,14 @@ export function isSlotUnresolved(slot: ConcretizationSlot): boolean {
 // Link types
 // ============================================================================
 
-// @implements COMMON-114
+// @implements COMPATIBILITY-010
 export interface Link {
   type: 'requirement' | 'component' | 'entity' | 'screen' | 'usecase' | 'external';
   id: string;
   label?: string;
 }
 
-// @implements COMPATIBILITY-010, COMMON-114
+// @implements COMPATIBILITY-010
 export const LinkSchema = z.object({
   type: z.enum(['requirement', 'component', 'entity', 'screen', 'usecase', 'external']),
   id: z.string(),
@@ -217,10 +217,10 @@ export const LinkSchema = z.object({
 // Validation result types
 // ============================================================================
 
-// @implements COMMON-114
+// @implements COMPATIBILITY-010
 export type Severity = 'error' | 'warning' | 'info';
 
-// @implements COMMON-114
+// @implements COMPATIBILITY-010
 export interface ValidationError {
   severity: Severity;
   code: string;
@@ -230,7 +230,7 @@ export interface ValidationError {
   suggestions?: string[];
 }
 
-// @implements COMPATIBILITY-010, COMMON-114
+// @implements COMPATIBILITY-010
 export interface ValidationResult {
   valid: boolean;
   errors: ValidationError[];
@@ -242,7 +242,7 @@ export interface ValidationResult {
 // Note: Implementation is in utils/model-loader.ts
 // ============================================================================
 
-// @implements COMPATIBILITY-010, COMMON-114
+// @implements COMPATIBILITY-010
 export interface ModelRegistrySchema {
   requirements: Map<RequirementId, unknown>;
   components: Map<ComponentId, unknown>;

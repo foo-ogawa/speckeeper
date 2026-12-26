@@ -36,7 +36,6 @@ implementsDesignItems:
   - IMPACT-705
   - IMPACT-706
   - SSOT-1301
-  - SSOT-1302
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -61,10 +60,8 @@ boundaryId: BND-002
 layerId: LAYER-003
 implementsDesignItems:
   - COMMON-104
-  - COMMON-100
   - COMMON-101
   - COMMON-102
-  - COMMON-114
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -145,7 +142,6 @@ implementsDesignItems:
   - DOCS-2
   - DOCS-7
   - DOCS-9
-  - DOCS-10
   - DOCS-6
   - DOCS-11
   - DOCS-12
@@ -221,7 +217,6 @@ implementsDesignItems:
   - MODEL-200
   - CHECK-601
   - CHECK-604
-  - CHECK-1019
   - TRACE-1
   - TRACE-2
   - TRACE-3

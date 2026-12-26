@@ -29,7 +29,7 @@
 | TEST-040 | Relation level constraint and cycle detection verification test | vitest | 2 |
 | TEST-041 | Convert command verification test | vitest | 1 |
 | TEST-042 | Model-declared externalChecker and coverageChecker verification test | vitest | 2 |
-| TEST-043 | Machine-readable build artifact verification test (Entity JSON Schema, reference resolution graph) | vitest | 3 |
+| TEST-043 | Machine-readable build artifact verification test (the JSON of the exporters, reference resolution graph) | vitest | 3 |
 | TEST-044 | Model-declared lint rule verification test | vitest | 1 |
 | TEST-045 | Check command source filtering verification test | vitest | 2 |
 | TEST-050 | Scan diagnostic severity and opt-in deep validation verification test | vitest | 7 |
@@ -79,17 +79,17 @@
 | TEST-112 | The flowchart that scaffold reads | vitest | 1 |
 | TEST-113 | The form of the spec data that scaffold writes | vitest | 1 |
 | TEST-114 | The bundle of the CLI in a folder without the optional packages | vitest | 2 |
-| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 3 |
+| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 2 |
 | TEST-116 | The records of the violations and the generated files of the design of speckeeper | vitest | 1 |
 | TEST-117 | The examples of the README | vitest | 2 |
 | TEST-118 | The embed test_example | vitest | 1 |
 | TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 4 |
-| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 6 |
+| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 5 |
 | TEST-121 | The update of the lockfiles for npm audit | vitest | 1 |
 | TEST-122 | The expansion of a path pattern | vitest | 1 |
 | TEST-123 | The shared vocabulary of the package entry | vitest | 1 |
-| TEST-124 | The embeds that write a file into a document | vitest | 2 |
-| TEST-125 | The embeds of the API and of the commands | vitest | 3 |
+| TEST-124 | The embed that writes a generated file into a document | vitest | 1 |
+| TEST-125 | The embeds of the API and of the commands | vitest | 2 |
 | TEST-126 | The names that the entries of the package keep, and the results of the relation functions | vitest | 1 |
 | TEST-127 | The file and the line of a spec in the output of lint and check | vitest | 1 |
 | TEST-128 | The examples of the input specification of scaffold | vitest | 1 |
@@ -609,6 +609,7 @@
 | LINT-403-01 | `writes the whole -f json report into a pipe when lint fails` | - |
 | FR-039-02 | `a command run in a folder below the config file` | - |
 | FR-040-01 | `a command run in a folder below the config file` | - |
+| FR-058-01 | `succeeds when no config file exists` | - |
 
 ---
 
@@ -845,7 +846,7 @@
 
 ---
 
-## TEST-043: Machine-readable build artifact verification test (Entity JSON Schema, reference resolution graph)
+## TEST-043: Machine-readable build artifact verification test (the JSON of the exporters, reference resolution graph)
 
 ### Test Source
 
@@ -863,7 +864,7 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | BUILD-300-02 | `BUILD-300-02 writes every file under specsDir as machine-readable JSON` | Every artifact the build writes under specsDir parses as JSON |
-| BUILD-302-01 | `BUILD-302-01.*maps entity attributes.*JSON Schema properties` | Entity attributes become JSON Schema properties under specs/schemas/entities/ |
+| BUILD-302-01 | `BUILD-302-01.*places the JSON of an exporter under specs` | What an exporter of a model writes for the target specs is placed under specs/ |
 | BUILD-302-02 | `BUILD-302-02.*reference resolution graph` | Reference resolution graph is written to specs/index.json |
 | EXPORT-800-01 | `EXPORT-800-01.*aggregated JSON` | Aggregated JSON for machine processing is written on every build |
 | FR-033-01 | `BUILD-302-01 keeps markdown exporters in docsDir` | - |
@@ -1166,6 +1167,7 @@
 | SCOPE-005-01 | `SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user` | No output and no page for the user names the standard or the tool that the level of the verification is compared with |
 | NFR-003-02 | `PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines` | - |
 | NFR-003-03 | `COMPATIBILITY-008: TypeScript compatibility` | - |
+| NFR-012-01 | `PORTABILITY-003 covers each declared operating system` | - |
 | NFR-004-01 | `TESTABILITY-015-01 CI runs both configured suites` | - |
 | NFR-004-01 | `TESTABILITY-018: the sources are checked by the rules of eslint` | - |
 
@@ -1662,6 +1664,7 @@
 | TRACE-22-02 | `without fragments, by the annotations of the sources` | - |
 | COVER-9-01 | `the requirements implemented and tested through the design items` | - |
 | CONFIG-1-01 | `the form of the settings ssot` | - |
+| FR-059-01 | `the form of the settings ssot` | - |
 
 ---
 
@@ -1736,6 +1739,7 @@
 | DOCS-5-01 | `fails for an unknown comment style of embedoc` | - |
 | TRACE-20-01 | `fails for a requirement that names no use case in satisfiesTargets` | - |
 | FR-005-05 | `takes the documents of a pattern of ! out of the check` | - |
+| FR-060-01 | `fails for a requirement that names no use case in satisfiesTargets` | - |
 
 ---
 
@@ -2202,7 +2206,6 @@
 ### Verified Requirements
 
 - SSOT-1301
-- SSOT-1302
 - DOCS-12
 
 ### Test Case Patterns
@@ -2210,7 +2213,6 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | SSOT-1301-01 | `the design of this repository passes` | - |
-| SSOT-1302-01 | `the files ssot-contracts generate writes are up to date` | - |
 | DOCS-12-01 | `the templates of the documents hold no rule` | - |
 
 ---
@@ -2255,6 +2257,7 @@
 | FR-005-01 | `passes the check of the fragments, the documents, the values and the coverage` | - |
 | DOCS-7-01 | `the examples of the SSOT of the README` | - |
 | DOCS-15-01 | `the texts of the repository` | - |
+| NFR-013-01 | `the texts of the repository` | - |
 
 ---
 
@@ -2318,7 +2321,6 @@
 - DEPLOYABILITY-010
 - CHECK-1018
 - BUILD-303
-- SSOT-1302
 - SSOT-1301
 - TESTABILITY-014
 
@@ -2326,7 +2328,6 @@
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
-| SSOT-1302-02 | `the machine-readable design in the packed package` | - |
 | NFR-003-01 | `runs its bin, and loads every entry of exports` | - |
 
 ---
@@ -2375,11 +2376,11 @@
 
 ### Verified Requirements
 
-- COMMON-114
+- COMPATIBILITY-010
 
 ---
 
-## TEST-124: The embeds that write a file into a document
+## TEST-124: The embed that writes a generated file into a document
 
 ### Test Source
 
@@ -2390,7 +2391,6 @@
 ### Verified Requirements
 
 - DOCS-9
-- DOCS-10
 
 ---
 
@@ -2406,7 +2406,6 @@
 
 - DOCS-6
 - DOCS-11
-- DOCS-13
 
 ### Test Case Patterns
 
@@ -2414,7 +2413,6 @@
 |------------------------|---------|-------------|
 | DOCS-6-01 | `the API of a module from its types and comments` | - |
 | DOCS-11-01 | `the commands from their specifications` | - |
-| DOCS-13-01 | `the rule between two chapters` | - |
 
 ---
 
@@ -2436,6 +2434,8 @@
 |------------------------|---------|-------------|
 | COMPATIBILITY-010-01 | `COMPATIBILITY-010-01: the names that 0.21.1 exported` | - |
 | COMPATIBILITY-010-02 | `COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS` | - |
+| NFR-011-01 | `COMPATIBILITY-010-01: the names that 0.21.1 exported` | - |
+| NFR-011-01 | `COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS` | - |
 
 ---
 

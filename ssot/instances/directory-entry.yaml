@@ -165,7 +165,7 @@ children:
     children:
       - id: DIR-003-01-01
         path: entities/
-        description: Entity JSON Schema (E-001.json, etc.)
+        description: What the exporter of the entity model writes, for example a JSON Schema (E-001.json, etc.)
         filePattern: "*.json"
   - id: DIR-003-02
     path: index.json

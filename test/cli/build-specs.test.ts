@@ -1,7 +1,7 @@
 /**
  * Machine-readable build artifacts (specs/)
  *
- * BUILD-302: Entity JSON Schema + reference resolution graph
+ * BUILD-302: the JSON of the exporters + reference resolution graph
  * EXPORT-800: Aggregated JSON for machine processing
  */
 
@@ -13,11 +13,6 @@ import { z } from 'zod';
 import { buildCommand } from '../../src/cli/build.js';
 import { Model, RelationSchema } from '../../src/core/model.js';
 import { EntityModel } from '../fixtures/entity-model.ts';
-import { Entity } from '../../ssot/behaviors/speckeeper.entity@1.0.0.js';
-
-/** The derivation of the entity JSON Schemas that the generation of specs/ runs (the operation jsonSchema of speckeeper.entity, for each entity). */
-const entitySchemas = (entities: { id: string }[]): Record<string, any> =>
-  Object.fromEntries(entities.map((entity) => [entity.id, Entity.jsonSchema(entity as never)]));
 
 vi.mock('../../src/utils/config-loader.js');
 
@@ -46,34 +41,13 @@ class ProbeModel extends Model<typeof ProbeSchema> {
 // Fixtures
 // ============================================================================
 
-const everyTypeEntity = {
+const sampleEntity = {
   id: 'E-900',
   name: 'Sample',
-  description: 'Entity covering every logical attribute type',
+  description: 'An entity with a relation to another model',
   attributes: [
     { name: 'id', type: 'uuid', required: true },
-    {
-      name: 'title',
-      type: 'string',
-      required: true,
-      description: 'Display title',
-      constraints: { minLength: 1, maxLength: 80, pattern: '^[A-Z]' },
-    },
-    { name: 'count', type: 'integer', required: false, constraints: { minimum: 0, maximum: 10 } },
-    { name: 'ratio', type: 'number', required: false },
-    { name: 'active', type: 'boolean', required: true },
-    { name: 'startsOn', type: 'date', required: false },
-    { name: 'createdAt', type: 'datetime', required: false },
-    { name: 'openAt', type: 'time', required: false },
-    { name: 'contact', type: 'email', required: false },
-    { name: 'homepage', type: 'url', required: false },
-    { name: 'payload', type: 'json', required: false },
-    { name: 'tags', type: 'array', itemType: 'string', required: false },
-    { name: 'anything', type: 'array', required: false },
     { name: 'status', type: 'enum', enumValues: ['open', 'closed'], required: true },
-    { name: 'ownerId', type: 'reference', referenceTo: 'E-901', required: false },
-    { name: 'peerId', type: 'reference', required: false },
-    { name: 'implicit', type: 'string' },
   ],
   relations: [{ type: 'refines', target: 'PR-001' }],
 };
@@ -138,45 +112,14 @@ describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifa
     rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('BUILD-302-01 maps entity attributes to JSON Schema properties in specs/schemas/entities/', () => {
-    const schemas = entitySchemas([everyTypeEntity, plainEntity]);
-    expect(Object.keys(schemas)).toEqual(['E-900', 'E-901']);
+  it('BUILD-302-01 places the JSON of an exporter under specs, one file for each entity', async () => {
+    mockedLoadConfig.mockResolvedValue(configWith([sampleEntity, plainEntity]) as never);
 
-    const schema = JSON.parse(JSON.stringify(schemas['E-900']));
+    await buildCommand({});
 
-    expect(schema.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
-    expect(schema.$id).toBe('E-900.json');
-    expect(schema.title).toBe('Sample');
-    expect(schema.description).toBe('Entity covering every logical attribute type');
-    expect(schema.type).toBe('object');
-
-    expect(schema.properties).toEqual({
-      id: { type: 'string', format: 'uuid' },
-      title: {
-        type: 'string',
-        description: 'Display title',
-        minLength: 1,
-        maxLength: 80,
-        pattern: '^[A-Z]',
-      },
-      count: { type: 'integer', minimum: 0, maximum: 10 },
-      ratio: { type: 'number' },
-      active: { type: 'boolean' },
-      startsOn: { type: 'string', format: 'date' },
-      createdAt: { type: 'string', format: 'date-time' },
-      openAt: { type: 'string', format: 'time' },
-      contact: { type: 'string', format: 'email' },
-      homepage: { type: 'string', format: 'uri' },
-      payload: {},
-      tags: { type: 'array', items: { type: 'string' } },
-      anything: { type: 'array' },
-      status: { type: 'string', enum: ['open', 'closed'] },
-      ownerId: { type: 'string', $comment: 'Reference to E-901' },
-      peerId: { type: 'string' },
-      implicit: { type: 'string' },
-    });
-
-    expect(schema.required).toEqual(['id', 'title', 'active', 'status', 'implicit']);
+    const schema = (id: string) => JSON.parse(readFileSync(join(tempDir, 'specs', 'schemas', 'entities', `${id}.json`), 'utf-8'));
+    expect(schema('E-900')).toEqual({ $id: 'E-900.json', title: 'Sample', properties: ['id', 'status'] });
+    expect(schema('E-901')).toEqual({ $id: 'E-901.json', title: 'Owner', properties: ['id'] });
   });
 
   it('BUILD-302-01 keeps markdown exporters in docsDir', async () => {
@@ -188,7 +131,7 @@ describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifa
   });
 
   it('BUILD-302-02 writes the reference resolution graph to specs/index.json', async () => {
-    mockedLoadConfig.mockResolvedValue(configWith([everyTypeEntity, plainEntity]) as never);
+    mockedLoadConfig.mockResolvedValue(configWith([sampleEntity, plainEntity]) as never);
 
     await buildCommand({});
 
@@ -206,7 +149,7 @@ describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifa
   });
 
   it('EXPORT-800-01 writes the aggregated JSON identically on repeated builds', async () => {
-    mockedLoadConfig.mockResolvedValue(configWith([plainEntity, everyTypeEntity]) as never);
+    mockedLoadConfig.mockResolvedValue(configWith([plainEntity, sampleEntity]) as never);
 
     const indexPath = join(tempDir, 'specs', 'index.json');
 
@@ -221,7 +164,7 @@ describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifa
   });
 
   it('BUILD-300-02 writes every file under specsDir as machine-readable JSON', async () => {
-    mockedLoadConfig.mockResolvedValue(configWith([everyTypeEntity, plainEntity]) as never);
+    mockedLoadConfig.mockResolvedValue(configWith([sampleEntity, plainEntity]) as never);
 
     await buildCommand({});
 
@@ -234,16 +177,6 @@ describe('BUILD-300, BUILD-302, EXPORT-800: build writes machine-readable artifa
       const content = readFileSync(file, 'utf-8');
       expect(() => JSON.parse(content), file).not.toThrow();
     }
-  });
-
-  it('BUILD-302-01 the derivation of the schemas rejects an enum attribute that declares no values', () => {
-    const brokenEntity = {
-      id: 'E-902',
-      name: 'Broken',
-      description: 'Enum attribute without enumValues',
-      attributes: [{ name: 'status', type: 'enum', required: true }],
-    };
-    expect(() => entitySchemas([brokenEntity])).toThrow(/attribute of type "enum" requires enumValues/);
   });
 
   it('BUILD-302-01 fails the build when an enum attribute declares no values', async () => {

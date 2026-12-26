@@ -84,9 +84,9 @@ Provided in ES Modules format
 - Can be imported via import statement
 - Tree-shaking works
 
-**COMPATIBILITY-010: Published names stay until their removal is decided**
+**COMPATIBILITY-010: Published names stay until the changelog announces a change**
 
-The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until the changelog announces a change. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 
 - All names of the values and the types that the entries of the published version 0.21.1 export are exported from the same entries.
 - The functions that judge the levels of relations, their cycles and the references of the registry, and the table of the constraints of each relation type, return the same values as in the published version 0.21.1.
