@@ -377,11 +377,11 @@ describe('a judgment of the impact of a changed premise', { timeout: 60_000 }, (
   });
 
   it.each<[string, object, string]>([
-    ['a requirement of another packet', { requirements: ['FR-2', 'FR-1'] }, 'requirements names FR-1, which is none of this packet (FR-2, FR-3)'],
-    ['a requirement that is not there', { requirements: ['FR-2', 'FR-3', 'FR-9'] }, 'requirements names FR-9, which is none of this packet (FR-2, FR-3)'],
-    ['a star', { requirements: ['*'] }, 'requirements names *, which is none of this packet (FR-2, FR-3)'],
+    ['a requirement of another packet', { requirements: ['FR-2', 'FR-1'] }, 'FR-1 is not one of the requirements of this packet (FR-2, FR-3)'],
+    ['a requirement that is not there', { requirements: ['FR-2', 'FR-3', 'FR-9'] }, 'FR-9 is not one of the requirements of this packet (FR-2, FR-3)'],
+    ['a star', { requirements: ['*'] }, '* is not one of the requirements of this packet (FR-2, FR-3)'],
     ['a word for all', { requirements: 'all' }, 'requirements'],
-    ['a range', { requirements: ['FR-2..FR-3'] }, 'requirements names FR-2..FR-3, which is none of this packet (FR-2, FR-3)'],
+    ['a range', { requirements: ['FR-2..FR-3'] }, 'FR-2..FR-3 is not one of the requirements of this packet (FR-2, FR-3)'],
     ['no requirement', { requirements: [] }, 'requirements'],
     ['no list of them', { requirements: undefined }, 'requirements'],
     ['a field that is not known', { verified: true }, 'verified'],
@@ -404,13 +404,54 @@ describe('a judgment of the impact of a changed premise', { timeout: 60_000 }, (
     expect(project.files()).toEqual(before);
   });
 
+  it('of one requirement that is given again counts as taken before, as one for several does', async () => {
+    const { packet, form, path } = await shared();
+    project.at = '2026-01-03T00:00:00.000Z';
+    expect(await give(packet, { result: 'unaffected' }), printed()).toBe(0);
+    const files = project.files();
+
+    project.at = '2026-01-04T00:00:00.000Z';
+    expect(await project.ingest(), printed()).toBe(0);
+    expect(printed()).toContain('1 answer(s) were taken before');
+    // it is of one requirement, so nothing is said of the other one of the packet
+    expect(printed()).not.toContain('stay to be judged');
+    // beside an answer for the rest of them
+    expect(await giveSeveral(path, { ...form, requirements: ['FR-3'], result: 'unaffected' }), printed()).toBe(0);
+    expect(printed()).toContain('1 answer(s) were taken before');
+    expect(project.files()).toMatchObject(files);
+    expect([impactsOf('FR-2').length, impactsOf('FR-3').length]).toEqual([1, 1]);
+  });
+
+  it.each<[string, () => void, object, string]>([
+    ['with another result', () => {}, { result: 'reaudit' }, 'FR-2 was judged as unaffected before'],
+    ['with a field that is not known', () => {}, { requirements: ['FR-2'] }, 'requirements'],
+    ['after a change of the requirement', () => project.edit('src/b.ts', 'two = 2', 'two = 22'), {}, 'FR-2 is not one of the requirements of this packet (FR-3)'],
+    ['for another packet', () => {}, { packetHash: `sha256:${'0'.repeat(64)}` }, 'which no requirement awaits now'],
+  ])('of one requirement that is given again %s fails', async (_what, change, rest, problem) => {
+    const { packet } = await shared();
+    expect(await give(packet, { result: 'unaffected' }), printed()).toBe(0);
+    change();
+    const before = project.files();
+    expect(await give(packet, { result: 'unaffected', ...rest })).toBe(1);
+    expect(printed()).toMatch(/✗ \S*packets\/verification\/FR-2\.impact\.result\.yaml: /);
+    expect(printed()).toContain(problem);
+    expect(project.files()).toEqual(before);
+  });
+
+  it('of a requirement that is not there fails', async () => {
+    const { packet } = await shared();
+    expect(await give({ ...packet, result: packet.result.replace('FR-2', 'FR-9') }, { result: 'unaffected' })).toBe(1);
+    expect(printed()).toContain('FR-9 is not one of the requirements of this packet (FR-2, FR-3)');
+    expect(project.evidence('FR-9')).toEqual([]);
+  });
+
   it('takes no requirement for judged that changed after its judgment', async () => {
     const { form, path } = await shared();
     expect(await giveSeveral(path, { ...form, requirements: ['FR-3'], result: 'unaffected' }), printed()).toBe(0);
     project.edit('src/b.ts', 'three = 3', 'three = 33');
     const before = project.files();
     expect(await giveSeveral(path, { ...form, result: 'unaffected' })).toBe(1);
-    expect(printed()).toContain('requirements names FR-3, which is none of this packet (FR-2)');
+    expect(printed()).toContain('FR-3 is not one of the requirements of this packet (FR-2)');
     expect(project.files()).toEqual(before);
   });
 

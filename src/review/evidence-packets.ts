@@ -23,7 +23,7 @@ import type { ContextResult, ReviewRegistry } from './types.js';
 // @implements EVIDENCE-2
 export const VERIFICATION_CHECK = 'verification';
 
-/** A packet of a requirement: one for each kind of evidence. Those of the kind `impact` whose change is the same share one file, and may share one answer (`readSeveral`) */
+/** A packet of a requirement: one for each kind of evidence. Those of the kind `impact` whose change is the same share one file, and may share one answer (`readImpact`) */
 // @implements EVIDENCE-2
 export interface VerificationPacket {
   check: { id: typeof VERIFICATION_CHECK };
@@ -94,9 +94,12 @@ const impactHash = (judged: JudgedRequirement): string => hashOf(impactChanges(j
 /** The name of the packet, and of the answer for several, of a change, without the endings */
 // @implements EVIDENCE-2
 const sharedName = (hash: string): string => `impact-${hash.slice('sha256:'.length, 'sha256:'.length + 16)}`;
-/** Whether the name of an answer is that of one for several requirements; one for a single requirement ends with its kind */
+/** The requirement that an answer of the kind `impact` is of, by its name; none for one for several, which names them itself */
 // @implements EVIDENCE-2
-export const isForSeveral = (check: string, name: string): boolean => check === VERIFICATION_CHECK && /^impact-[0-9a-f]{16}$/.test(name);
+const ownerOf = (name: string): string | undefined => /^(.+)\.impact$/.exec(name)?.[1];
+/** Whether the name of an answer is that of one of the kind `impact`, for one requirement or for several */
+// @implements EVIDENCE-2
+export const isImpactAnswer = (check: string, name: string): boolean => check === VERIFICATION_CHECK && (ownerOf(name) !== undefined || /^impact-[0-9a-f]{16}$/.test(name));
 
 /** The requirement and the items that reach it, each with the blocks of code and the tests that name it; the paths of the other files that are tied to it; and what it rests on */
 // @implements EVIDENCE-2
@@ -231,23 +234,24 @@ const ANSWERS = {
 // @implements EVIDENCE-2
 const ANSWER_FOR_SEVERAL = ANSWERS.impact.extend({ requirements: z.array(text).min(1) });
 
-/** An answer for several requirements as one answer for each, which `evidenceOf` reads as any other */
+/** An answer of the kind `impact` as one answer for each of its requirements, which `evidenceOf` reads as any other */
 // @implements EVIDENCE-2
-export interface AnswerForSeveral {
+export interface ImpactAnswer {
   answers: { packet: VerificationPacket; value: object }[];
   /** The number of the requirements that have this judgment already */
   already: number;
-  /** The requirements that the packet has and the answer does not name */
+  /** The requirements that the packet has and an answer for several does not name */
   left: string[];
 }
 
 /**
- * Takes an answer for several requirements apart, or tells why nothing of it is taken: a name is there that the packet does not have. A requirement that has a judgment of the same change already has no
+ * Takes an answer of the kind `impact` apart by its requirements, those that it names or the one of its name, or tells why nothing of it is taken: one is there that the packet does not have. A requirement that has a judgment of the same change already has no
  * packet any more, and is one of it still, so that an answer that is corrected or made longer can be taken again.
  */
 // @implements EVIDENCE-2
-export function readSeveral(value: unknown, packets: readonly VerificationPacket[]): AnswerForSeveral | { problem: string } {
-  const parsed = ANSWER_FOR_SEVERAL.safeParse(value);
+export function readImpact(name: string, value: unknown, packets: readonly VerificationPacket[]): ImpactAnswer | { problem: string } {
+  const owner = ownerOf(name);
+  const parsed = owner === undefined ? ANSWER_FOR_SEVERAL.safeParse(value) : ANSWERS.impact.transform((own) => ({ ...own, requirements: [owner] })).safeParse(value);
   if (!parsed.success) return { problem: z.prettifyError(parsed.error) };
   const { requirements, ...answer } = parsed.data;
   const awaiting = new Map(packets.filter(({ kind, packet }) => kind === 'impact' && packet.hash === answer.packetHash).map((packet) => [packet.target.id, packet]));
@@ -255,12 +259,12 @@ export function readSeveral(value: unknown, packets: readonly VerificationPacket
   if (awaiting.size + before.size === 0) return { problem: `answers packet ${answer.packetHash}, which no requirement awaits now` };
   const named = [...new Set(requirements)];
   const other = named.filter((id) => !awaiting.has(id) && !before.has(id));
-  if (other.length > 0) return { problem: `requirements names ${other.join(', ')}, which is none of this packet (${[...awaiting.keys(), ...before.keys()].sort(compareStrings).join(', ')})` };
+  if (other.length > 0) return { problem: `${other.join(', ')} is not one of the requirements of this packet (${[...awaiting.keys(), ...before.keys()].sort(compareStrings).join(', ')})` };
   const turned = named.find((id) => before.get(id)?.includes(answer.result) === false);
   if (turned !== undefined) return { problem: `${turned} was judged as ${before.get(turned)!.join(' and ')} before: leave it out, as only an audit changes that (review --emit <dir> --force)` };
   return {
     answers: named.flatMap((id) => { const packet = awaiting.get(id); return packet === undefined ? [] : [{ packet, value: answer }]; }),
-    already: named.filter((id) => before.has(id)).length, left: [...awaiting.keys()].filter((id) => !named.includes(id)),
+    already: named.filter((id) => before.has(id)).length, left: owner === undefined ? [...awaiting.keys()].filter((id) => !named.includes(id)) : [],
   };
 }
 

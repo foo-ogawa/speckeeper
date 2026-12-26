@@ -40,7 +40,7 @@ import {
 } from '../review/judge.js';
 import { buildJudgeSchema } from '../review/output.js';
 import { evidenceDir, judgeRequirements, withChangedCode } from '../review/conformance-check.js';
-import { evidenceOf, isForSeveral, readSeveral, VERIFICATION_CHECK, verificationPackets, type VerificationPacket } from '../review/evidence-packets.js';
+import { evidenceOf, isImpactAnswer, readImpact, VERIFICATION_CHECK, verificationPackets, type VerificationPacket } from '../review/evidence-packets.js';
 import { writeEvidence, type Evidence, type NamedEvidence } from '../review/evidence.js';
 import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
 import { loadReviewProject, type ReviewProject } from '../review/registry.js';
@@ -303,15 +303,16 @@ export async function reviewIngestCommand(
         take(path, [{ packet, value: result }]);
         continue;
       }
-      if (context.verification !== undefined && isForSeveral(check, target)) {
-        const several = readSeveral(result, verification);
-        if ('problem' in several) {
-          rejected.push(`${path}: ${several.problem}`);
+      // one for several requirements, or of a requirement that awaits no judgment any more, as its answer was taken before
+      if (context.verification !== undefined && isImpactAnswer(check, target)) {
+        const answer = readImpact(target, result, verification);
+        if ('problem' in answer) {
+          rejected.push(`${path}: ${answer.problem}`);
           continue;
         }
-        already += several.already;
-        left.push({ path, requirements: several.left });
-        take(path, several.answers);
+        already += answer.already;
+        left.push({ path, requirements: answer.left });
+        take(path, answer.answers);
         continue;
       }
       const planned = byKey.get(`${check}/${target}`);
