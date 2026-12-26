@@ -1024,7 +1024,7 @@ codeChange:                           # only when the code was changed together 
   reason: Adjusted to the new limit
 ```
 
-- A changed requirement, a deleted acceptance criterion and a deleted requirement fail until the reason and the basis are written. A `basis` whose `ref` names only code, tests or generated files is not accepted, however the path is written. The same holds for a folder that has only such files. A `ref` with a path among other words, and a folder that has other files too, are accepted: whoever verifies the record has to read the basis.
+- A changed requirement, a deleted acceptance criterion and a deleted requirement fail until the reason and the basis are written. A `basis` whose `ref` names only code (the files of `ssot.files` included), tests or generated files is not accepted, and neither is a folder that has only such files. A line after the path (`src/a.ts:3`), an absolute path and `file:` make no difference. A path among other words, a glob (`src/*.ts`), a list of lines (`src/a.ts:3,5`), a path with a version (`src/a.ts@abc123`) and a folder that has other files too are accepted: whoever verifies the record has to read the basis.
 - Whether a requirement became weaker is not judged. The changed requirements are listed in the summary under `To be read first by an audit`.
 - `priority`, `confirmation` and `type` of a requirement are not compared, and neither are the fields that explain it (`rationale`, `notes` and `basis`).
 - When a requirement and its record are deleted together, `check` does not fail. Look for this in the git history.

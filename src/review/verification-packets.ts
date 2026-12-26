@@ -7,6 +7,7 @@
  */
 import { resolve } from 'node:path';
 import { z } from 'zod';
+import { compareStrings } from '../core/model.js';
 import { projectPath } from '../core/ssot-names.js';
 import type { SsotInventory } from '../core/ssot-inventory.js';
 import type { SsotSpecs } from '../core/ssot-specs.js';
@@ -57,7 +58,7 @@ export function verificationTargets(ssot: SsotSpecs, inventory: SsotInventory | 
       due: read === undefined || changes.length > 0,
       ...(read !== undefined && 'problem' in read ? { problem: read.problem } : {}),
       ...(record === undefined ? {} : { record }),
-      packet: { hash, text: packetText(id, hash, removed ? undefined : contextOf(id, current, registry), record, changes, sides) },
+      packet: { hash, text: packetText(id, hash, removed ? undefined : contextOf(id, current, inventory, registry), record, changes, sides) },
     };
   };
   const removed = listCheckFiles(dir, '.yaml')
@@ -67,11 +68,18 @@ export function verificationTargets(ssot: SsotSpecs, inventory: SsotInventory | 
   return [...[...units].map(([id, current]) => targetOf(id, current, false)), ...removed];
 }
 
-/** The requirement and the items that reach it, each with the blocks of code and the tests that name it */
+/** The requirement and the items that reach it, each with the blocks of code and the tests that name it, and the paths of the other files that the record holds */
 // @implements VERIFY-8
-function contextOf(id: string, { units }: CurrentUnits, registry: ReviewRegistry): string {
+function contextOf(id: string, { units }: CurrentUnits, inventory: SsotInventory | undefined, registry: ReviewRegistry): string {
   const specIds = [...new Set([id, ...Object.keys(units.commitments).map((unit) => unit.split(' ', 1)[0]!)])];
-  return (ssotTraceContext().build({ id, specIds }, registry) as ContextResult).body;
+  const files = (inventory?.itemFiles ?? []).flatMap(({ path, role, items }) => {
+    const own = items.filter((item) => specIds.includes(item)).sort(compareStrings);
+    return own.length === 0 ? [] : [`- ${path} (${role}; ${own.join(', ')})`];
+  });
+  return [
+    (ssotTraceContext().build({ id, specIds }, registry) as ContextResult).body.trimEnd(),
+    ...(files.length === 0 ? [] : ['', '## Other files of the record', 'The record holds these files too, so read them as well: their text is not in this packet, and a change of one asks for a new record.', ...files.sort(compareStrings)]),
+  ].join('\n');
 }
 
 // @implements VERIFY-8
@@ -161,7 +169,8 @@ export function answerRecord(target: VerificationTarget, value: unknown, { at, g
 
 /**
  * Whether a basis names only code of the project: a file that the inventory reads as code, tests, a helper of the tests or a generated file, or a folder of
- * which each tracked file is one, however the path is written. A path among other words is not read as one.
+ * which each tracked file is one. The path is compared after it is resolved, without a line after it. A path among other words, a glob, a list of lines
+ * (`src/a.ts:3,5`) and a path with a version (`src/a.ts@abc123`) are not read as one.
  */
 // @implements VERIFY-7
 function onlyCode(rootDir: string, inventory: SsotInventory | undefined): (basis: { ref: string }) => boolean {

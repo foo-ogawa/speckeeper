@@ -34,6 +34,12 @@ import { assessVerification, readVerification, recordDir, verificationRecord, ve
 import { loadConfig } from '../../src/utils/config-loader.js';
 import { writeSsotProject } from '../support/ssot-project.js';
 
+// the files that are read are counted
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>();
+  return { ...fs, readFileSync: vi.fn(fs.readFileSync) };
+});
+
 const criteria = (id: string) => [{ id: `${id}-01`, description: 'It is so.', verificationMethod: 'test' }];
 const ITEMS = {
   requirement: ['FR-1', 'FR-2'].map((id) => ({ id, name: id, description: `The need of ${id}.`, basis: [{ kind: 'decision', ref: 'r', note: 'n' }], acceptanceCriteria: criteria(id) })),
@@ -204,6 +210,16 @@ describe('the records of the verification of the requirements', { timeout: 60_00
     expect(await failures()).toEqual([stale('FR-1', `added ${second}#<file> (DS-1) (${second}:1)`), UNSIGNED[1]!]);
     rmSync(at(path));
     expect(await failures()).toEqual([stale('FR-1', `removed ${path}#<file> (DS-1)`, `added ${second}#<file> (DS-1) (${second}:1)`), UNSIGNED[1]!]);
+  });
+
+  it('reads a file once, however many requirements its items belong to', async () => {
+    configure({}, { verification: 'signed', testData: [{ files: ['data/**'], items: ['DS-1', 'FR-1', 'FR-2'] }] });
+    write('data/a.json', '1\n');
+    execFileSync('git', ['add', '-A'], { cwd: directory });
+    vi.mocked(readFileSync).mockClear();
+    const units = [...(await current()).values()].map(({ units: { tests } }) => Object.keys(tests).filter((unit) => unit.startsWith('data/')));
+    expect(units).toEqual([['data/a.json#<file> (DS-1, FR-1)'], ['data/a.json#<file> (FR-2)']]);
+    expect(vi.mocked(readFileSync).mock.calls.filter(([path]) => path === at('data/a.json'))).toHaveLength(1);
   });
 
   it('tells a change of a file whose bytes are no text, and passes over one that git tracks and the folder lacks', async () => {

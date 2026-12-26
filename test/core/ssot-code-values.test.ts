@@ -103,6 +103,17 @@ describe('the values that the code of an item holds', { timeout: 60_000 }, () =>
     expect((await check([LIMIT], { go: other, ssot: { requireRequirementTrace: { enforce: false, reason: 'none' } } })).errors).toContain(failure(10, 'go'));
   });
 
+  it.each([
+    ['shell', 'src/a.sh', '# @implements DS-1\ntries() {\n  for i in {1..N}; do try "$i"; done\n}\n'],
+    ['swift', 'src/a.swift', '// @implements DS-1\nfunc tries() {\n  for i in 1...N { attempt(i) }\n}\n'],
+    ['rust', 'src/a.rs', '// @implements DS-1\nfn tries() {\n    for i in 1..=N { attempt(i); }\n}\n'],
+  ])('finds the end of a range in %s, and its change', async (language, path, code) => {
+    write(path, code.replace('N', '5'));
+    expect((await check([{ ...LIMIT, value: 5 }], { languages: [language] })).errors).toEqual([]);
+    write(path, code.replace('N', '6'));
+    expect((await check([{ ...LIMIT, value: 5 }], { languages: [language] })).errors).toEqual([failure(5, language)]);
+  });
+
   it('fails nothing for a value without inCode, for one that is computed, and for a language without code', async () => {
     const { inCode: _inCode, ...plain } = LIMIT;
     expect(await check([{ ...plain, value: 20 }])).toEqual({ errors: [], summary: 'Values: 1 (conflicting pairs 0), error names: 0 (in no fragment 0)' });
@@ -130,6 +141,8 @@ describe('the values that the code of an item holds', { timeout: 60_000 }, () =>
     [0.5, ['0.5', '.5', '5e-1'], ['5', '10.5']],
     [1.5, ['1.5', '"1.5"', "'1.5.'", '1.5f'], ['"1.5.2"', '"^1.5.10"', '"0.1.5"', '1.50.1']],
     [1, ['1', '1..5'], ['"1.2"', '"1.2.3"']],
+    [5, ['{1..5}', '1...5', '1..5', '..5', '..<5'], ['1.5', '"1.5.2"', '"1.2.5"', '.5', 'v.5', '1..50', '1...5.2']],
+    [0.5, ['.5', '1...5 .5'], ['1..5', '1...5']],
     [-1, ['1'], ['11']],
     [true, ['true', 'True', 'TRUE'], ['trueish', '"is true"']],
     ['BIGINT', ['BIGINT', "'BIGINT'", '"CAST(x AS BIGINT)"'], ['BIGINTS', 'MY_BIGINT', '"bigint"']],

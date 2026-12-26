@@ -55,7 +55,7 @@ All projects:
 - `check` no longer fails when `paths` of `sources` also match a folder (such as `test/*`). Folders are left out.
 - `review --emit` no longer fails when there is nothing to write and the output folder does not exist.
 - `review ingest` no longer stops at a result file that is not valid YAML. It reports the path of the file, records the other results, and ends with the exit code 1 as before.
-- When an entry of `sources` has no `paths`, the error of `check` says which entry it is and what to write. Before, it was `TypeError: ... is not iterable`. The exit code is 1 as before.
+- When an entry of `sources` has no `paths`, the error of `check` and `impact` says which entry it is and what to write. Before, it was `TypeError: ... is not iterable`. The exit code is 1 as before.
 
 ## 0.22.0
 

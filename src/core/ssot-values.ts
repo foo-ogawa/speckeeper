@@ -11,9 +11,9 @@ import { WHOLE_LANGUAGES } from './ssot-coverage.js';
 import type { SsotInventory } from './ssot-inventory.js';
 import type { SsotItem, SsotValue } from './ssot-specs.js';
 
-/** The literals of numbers in a token, also of one in a string (`LIMIT 10`), with `_` between the digits, and a suffix of a type after them (`10usize`) */
+/** The literals of numbers in a token, also of one in a string (`LIMIT 10`), with `_` between the digits, and a suffix of a type after them (`10usize`); one after `..` is the end of a range (`1..5`, `1...5`) */
 // @implements VALUE-3
-const NUMBER = /(?<![\w.])(0[xX][\da-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|(?:\d[\d_]*)?\.?\d[\d_]*(?:[eE][+-]?\d+)?)/g;
+const NUMBER = /(?<!\w|(?<!\.)\.)(0[xX][\da-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|(?:\d[\d_]*)?(?:(?<!\.)\.)?\d[\d_]*(?:[eE][+-]?\d+)?)/g;
 
 /** The token holds the value: a number as a literal of the same number, a truth value as its word, a text between characters that are of no word */
 // @implements VALUE-3

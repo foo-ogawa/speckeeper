@@ -98,7 +98,7 @@ export interface ItemFile {
   path: string;
   role: 'generated' | 'vendored' | 'testData' | 'testSupport';
   items: string[];
-  /** Reads the file and gives its hash: that of a whole file of `files`, or of its bytes when they are no text */
+  /** Reads the file, once, and gives its hash: that of a whole file of `files`, or of its bytes when they are no text */
   fingerprint: () => string;
 }
 
@@ -474,7 +474,11 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     for (const line of fileLines) line.files++;
     // A file that is not read fragment by fragment is one fragment
     const oneFragment = (): void => fileLines.forEach((line) => line.fragments++);
-    const itemFile = (role: ItemFile['role']): void => void inventory.itemFiles.push({ path, role, items, fingerprint: () => fileFingerprint(join(rootDir, path)) });
+    const itemFile = (role: ItemFile['role']): void => {
+      // each requirement of its items asks for the hash
+      let hash: string | undefined;
+      inventory.itemFiles.push({ path, role, items, fingerprint: () => (hash ??= fileFingerprint(join(rootDir, path))) });
+    };
     if (role === 'vendored' || role === 'testData') {
       if (role === 'vendored') vendoredFiles++;
       oneFragment();
