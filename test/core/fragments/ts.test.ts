@@ -399,10 +399,12 @@ describe('the members of the TypeScript compiler API that the scanner reads with
     DiagnosticWithLocation.start Program.getSyntacticDiagnostics
     BindingElement.name CallExpression.arguments CallExpression.expression ClassDeclaration.modifiers ClassElement.name
     ClassLikeDeclarationBase.members DeclarationStatement.name ExpressionStatement.expression FunctionDeclaration.body
-    FunctionDeclaration.name Identifier.text ImportDeclaration.importClause LineAndCharacter.line LiteralLikeNode.text
-    MethodDeclaration.body Node.getEnd Node.getStart Node.getText ObjectBindingPattern.elements PropertyAccessExpression.name
-    ReadonlyTextRange.pos ScriptTarget.Latest SourceFile.endOfFileToken SourceFile.getLineAndCharacterOfPosition
-    SourceFile.statements TaggedTemplateExpression.tag TextRange.end TextRange.pos VariableDeclaration.name
+    FunctionDeclaration.name Identifier.text ImportDeclaration.importClause JsxAttribute.initializer LanguageVariant.Standard
+    LineAndCharacter.line LiteralLikeNode.text MethodDeclaration.body Node.getEnd Node.getStart Node.getText Node.kind
+    ObjectBindingPattern.elements PropertyAccessExpression.name ReadonlyTextRange.end ReadonlyTextRange.pos Scanner.getTextPos
+    Scanner.getTokenPos Scanner.scan Scanner.setText ScriptTarget.Latest SourceFile.endOfFileToken SourceFile.getLineAndCharacterOfPosition
+    SourceFile.statements SyntaxKind.EndOfFileToken SyntaxKind.JsxAttribute SyntaxKind.JsxText SyntaxKind.SemicolonToken
+    TaggedTemplateExpression.tag TextRange.end TextRange.pos VariableDeclaration.name
     VariableDeclarationList.declarations VariableStatement.declarationList
   `;
 

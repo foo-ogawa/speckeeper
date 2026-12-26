@@ -13,6 +13,7 @@ import type { Relation, SpecEntry } from './model.js';
 import { reachOfAll, type SsotInventory } from './ssot-inventory.js';
 import { asksForTest, checkSsotCoverage, reachingItems, requirementResults, takesCoverage, takesRequirementResults, tieSsotTests, verifiedWithoutTest } from './ssot-coverage.js';
 import { checkSsotRules, readDocuments, takesRules, type SsotDocument } from './ssot-rules.js';
+import { reporterOf, type SsotIssueCode } from './ssot-issues.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
 
 /** Globs (relative to the folder of the speckeeper config) of the sources that are read fragment by fragment */
@@ -276,8 +277,10 @@ export interface IdOwner {
   criterion: boolean;
 }
 
-// @implements TRACE-17
+// @implements TRACE-17, TRACE-24
 export interface SsotIssue {
+  /** The kind of the failure (`SSOT_ISSUES` of `ssot-issues.ts`), which `check` writes before the message */
+  code: SsotIssueCode;
   severity: 'error' | 'warning';
   message: string;
   specId?: string;
@@ -406,17 +409,15 @@ export function checkSsotSpecs(
     marks.flatMap(({ line, ids }) => ids.filter((id) => !known.has(id)).map((id) => ({ id, location: `${path}:${line}` }))),
   );
   const unknown = [...new Map([...scanned, ...(inventory?.unknown ?? []), ...marked].map((found) => [`${found.id} ${found.location}`, found])).values()];
-  const issues: SsotIssue[] = unknown.map(({ id, location }) => ({
-    severity: 'error' as const,
-    message: `Annotation names the unknown ID "${id}" (${location})`,
-    specId: id,
-  }));
+  const issues: SsotIssue[] = [];
+  const error = reporterOf(issues);
+  for (const { id, location } of unknown) error('ANNOTATION-001', `Annotation names the unknown ID "${id}" (${location})`, id);
   // The IDs that two Instances share, or an Instance and an acceptance criterion: a reference to the ID would name both
   const ssotRoot = ssotRootOf(rootDir, settings);
   for (const [id, owners] of specs.owners) {
     if (owners.length < 2) continue;
     const held = owners.map((o) => `${o.contract}${o.criterion ? ' (acceptance criterion)' : ''} in ${projectPath(rootDir, resolve(ssotRoot, o.location))}`);
-    issues.push({ severity: 'error', message: `The ID "${id}" is held by ${owners.length} items: ${held.join('; ')}`, specId: id });
+    error('INSTANCE-001', `The ID "${id}" is held by ${owners.length} items: ${held.join('; ')}`, id);
   }
   issues.push(...(inventory?.issues ?? []));
   const resultFiles = readResultFiles(rootDir, settings);
@@ -447,11 +448,10 @@ export function checkSsotSpecs(
   const saidByResults = (id: string): boolean => settings.coverage?.mode === 'results' && said?.result.has(id) === true;
   for (const requirement of specs.requirements) {
     const { id } = requirement;
-    const missing = (message: string): void => void issues.push({ severity: 'error', message, specId: id });
     if (reached.implemented.has(id)) implemented++;
     else {
       notImplemented++;
-      if (!said?.implementation.has(id)) missing('No implementation names the requirement');
+      if (!said?.implementation.has(id)) error('REQUIREMENT-001', 'No implementation names the requirement', id);
     }
     const languages = (reaching.get(id) ?? []).flatMap((each) => specs.items.get(each)!.languages);
     const asks = asksForTest(specs.items.get(id)!, reached.inCode.has(id) ? [] : languages);
@@ -463,14 +463,14 @@ export function checkSsotSpecs(
     if (hasTest) tested++;
     else if (asks) {
       notTested++;
-      if (!said?.test.has(id)) missing('No test names the requirement');
+      if (!said?.test.has(id)) error('REQUIREMENT-002', 'No test names the requirement', id);
     }
     if (failed.has(id)) {
       failing++;
       // with fragments, the error of the test itself says it (`tieSsotTests`)
-      if (!takesRequirementResults(settings)) missing('A test of the requirement failed or was skipped');
+      if (!takesRequirementResults(settings)) error('REQUIREMENT-003', 'A test of the requirement failed or was skipped', id);
     } else if ((settings.results ?? []).length > 0 && hasTest && asks && !passed.has(id) && !saidByResults(id)) {
-      missing('No test result names the requirement');
+      error('REQUIREMENT-004', 'No test result names the requirement', id);
     }
   }
 
@@ -573,16 +573,17 @@ function requirementsReached(
 function readResultFiles(rootDir: string, settings: SsotSettings): { files: ResultFile[]; issues: SsotIssue[] } {
   const files: ResultFile[] = [];
   const issues: SsotIssue[] = [];
+  const error = reporterOf(issues);
   for (const entry of settings.results ?? []) {
     const pattern = typeof entry === 'string' ? entry : entry.file;
     const matched = globSync(pattern, { cwd: rootDir });
-    if (matched.length === 0) issues.push({ severity: 'error', message: `No test result file matches: ${pattern}` });
+    if (matched.length === 0) error('RESULT-001', `No test result file matches: ${pattern}`);
     for (const file of matched) {
       let report: TestReport | undefined;
       try {
         report = readTestReport(resolve(rootDir, file));
       } catch {
-        issues.push({ severity: 'error', message: `Test result file not readable: ${file}` });
+        error('RESULT-002', `Test result file not readable: ${file}`);
       }
       files.push({ file, ...(typeof entry === 'string' ? {} : { tests: entry.tests }), ...(report === undefined ? {} : { report }) });
     }

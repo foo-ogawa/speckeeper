@@ -17,6 +17,7 @@ import { cScanner } from './c.js';
 
 export type { Fragment, FragmentLanguage, FragmentScanner, LeadingComment } from './types.js';
 export { UnreadableSyntaxError } from './types.js';
+export { wholeFileFingerprint } from './common.js';
 
 /** The scanner of each language */
 // @implements FRAG-1
@@ -199,7 +200,7 @@ export interface InvalidAnnotation {
   fragment: string;
 }
 
-// @implements TRACE-3, TRACE-4, TRACE-7
+// @implements TRACE-3, TRACE-4, TRACE-7, FINGERPRINT-2
 export interface FileFragments {
   path: string;
   language: FragmentLanguage;
@@ -208,6 +209,8 @@ export interface FileFragments {
   headComments: LeadingComment[];
   misplacedAnnotations: MisplacedAnnotation[];
   invalidAnnotations: InvalidAnnotation[];
+  /** The fingerprint of what the file holds besides its declarations and tests: of a test file without a test, which is one test */
+  fileFingerprint: () => string;
 }
 
 /**
@@ -215,7 +218,7 @@ export interface FileFragments {
  * whose lists hold words that are no ID. Undefined when the language of the file is not known (`detectLanguage`). The scanner of the
  * language has to be prepared (`prepareFragmentScanners`). Throws `UnreadableSyntaxError` for a file whose syntax the scanner cannot read.
  */
-// @implements TRACE-3, TRACE-4, TRACE-7
+// @implements TRACE-3, TRACE-4, TRACE-7, FINGERPRINT-2
 export function scanFile(path: string, content: string, options: { test: boolean }): FileFragments | undefined {
   const language = detectLanguage(path, content);
   if (!language) return undefined;
@@ -223,7 +226,9 @@ export function scanFile(path: string, content: string, options: { test: boolean
   const verifies = (comments: readonly LeadingComment[]): boolean =>
     comments.some((comment) => comment.style === 'line' && annotationsIn(comment).some(([tag]) => tag === 'verifies'));
   const comments: SourceComment[] = [];
-  const scanOptions = { test: options.test, path, verifies, ...(options.test ? { comments } : {}) };
+  let fileFingerprint!: () => string;
+  const file = (fingerprint: () => string): void => void (fileFingerprint = fingerprint);
+  const scanOptions = { test: options.test, path, verifies, file, ...(options.test ? { comments } : {}) };
   const misplacedAnnotations: MisplacedAnnotation[] = [];
   const invalidAnnotations: InvalidAnnotation[] = [];
   const fragments = fragmentScanners[language].scan(content, scanOptions).map((fragment): AnnotatedFragment => {
@@ -244,7 +249,7 @@ export function scanFile(path: string, content: string, options: { test: boolean
   });
   const head = fragments[0]?.line ?? Infinity;
   const headComments = comments.filter((comment) => comment.style === 'line' && !comment.trailing && comment.line < head);
-  return { path, language, fragments, headComments, misplacedAnnotations, invalidAnnotations };
+  return { path, language, fragments, headComments, misplacedAnnotations, invalidAnnotations, fileFingerprint };
 }
 
 /** The IDs that the annotations of line comments name, each once, and the languages that `verifies(<language>)` names for an ID */

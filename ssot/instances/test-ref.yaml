@@ -2831,3 +2831,67 @@ verifiesRequirements:
 testCasePatterns:
   - acceptanceCriteriaId: TRANSPARENCY-007-02
     pattern: TRANSPARENCY-007-02 finds every spec of a large file without reading its lines again for each
+---
+id: TEST-128
+level: L3
+description: "check: each kind of failure of ssot by its code, each with a sample of its fault"
+source:
+  path: test/core/ssot-issues.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - TRACE-24
+testCasePatterns:
+  - acceptanceCriteriaId: TRACE-24-01
+    pattern: "writes the code before the message, after the ID that the failure is of"
+  - acceptanceCriteriaId: TRACE-24-02
+    pattern: "%s: fails for %s"
+  - acceptanceCriteriaId: TRACE-24-03
+    pattern: "has a sample for each code"
+---
+id: TEST-129
+level: L3
+description: "The fingerprints of the fragments"
+source:
+  path: test/core/fragments/fingerprint.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - FINGERPRINT-1
+  - FINGERPRINT-2
+  - FINGERPRINT-4
+testCasePatterns:
+  - acceptanceCriteriaId: FINGERPRINT-1-01
+    pattern: "is the same after a change of %s only"
+  - acceptanceCriteriaId: FINGERPRINT-1-02
+    pattern: "is another after a change of any one token, taken at random"
+  - acceptanceCriteriaId: FINGERPRINT-2-01
+    pattern: "leaves out its methods, which have their own"
+  - acceptanceCriteriaId: FINGERPRINT-4-01
+    pattern: "is that of its whole text, with the comments and the white space, but for the line endings"
+---
+id: TEST-130
+level: L3
+description: "The fingerprints of what an item of the SSOT promises"
+source:
+  path: test/core/ssot-fingerprints.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - FINGERPRINT-5
+testCasePatterns:
+  - acceptanceCriteriaId: FINGERPRINT-5-01
+    pattern: "is the same after a change of the writing only"
+---
+id: TEST-131
+level: L3
+description: "The hash of a value and the one text of it"
+source:
+  path: test/utils/canonical.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - FINGERPRINT-3
+testCasePatterns:
+  - acceptanceCriteriaId: FINGERPRINT-3-01
+    pattern: "gives one text for a value, whatever the order of its keys"

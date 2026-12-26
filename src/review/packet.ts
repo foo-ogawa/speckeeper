@@ -5,12 +5,12 @@
  * judged. The model is not part of it; the judge signature is recorded
  * separately (see staleness).
  */
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ReviewOutputDefinition } from './output.js';
 import { outputJsonSchema } from './output.js';
 import type { ReferenceGraphEdge } from '../core/model.js';
+import { canonicalJson, normalizeLineEndings, sha256 } from '../utils/canonical.js';
 import type { ContextPart, ContextProvider, ReviewPrompt, ReviewRegistry, ReviewRule, ReviewTarget } from './types.js';
 
 /** The reviewer's role, shared by every packet */
@@ -165,33 +165,6 @@ export async function buildPacket(
 }
 
 // @implements REVIEW-1202, RELIABILITY-017
-export function sha256(text: string): string {
-  return `sha256:${createHash('sha256').update(text).digest('hex')}`;
-}
-
-/** JSON with object keys sorted at every level, so equal values serialize identically */
-// @implements REVIEW-1202, RELIABILITY-017
-export function canonicalJson(value: unknown): string {
-  return JSON.stringify(sortKeys(value));
-}
-
-// @implements REVIEW-1202, RELIABILITY-017
-function sortKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(
-      Object.keys(value)
-        .sort()
-        .filter(key => (value as Record<string, unknown>)[key] !== undefined)
-        .map(key => [key, sortKeys((value as Record<string, unknown>)[key])]),
-    );
-  }
-  return value;
-}
-
-/** Text with line endings normalized, so a checkout's line-ending policy does not change a hash */
-// @implements REVIEW-1202, RELIABILITY-017
 function readText(path: string): string {
-  return readFileSync(path, 'utf-8').replace(/\r\n/g, '\n');
+  return normalizeLineEndings(readFileSync(path, 'utf-8'));
 }

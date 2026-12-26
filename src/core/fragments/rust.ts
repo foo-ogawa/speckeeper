@@ -10,7 +10,10 @@
  * (the `test` option) they are returned too, as the helpers of its tests, as in the other languages. The attributes of an item
  * are in its fragment, and the comments before them, or between them, lead it.
  */
-import { OPENING_BRACKETS, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, type Lexed, type SourceComment } from './common.js';
+import {
+  CodeTokens, OPENING_BRACKETS, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, withFingerprints, type FoundFragment, type Lexed,
+  type SourceComment,
+} from './common.js';
 import type { Fragment, FragmentScanner, ScanOptions } from './types.js';
 
 /** The openings of a doc comment: `///` (not `////`), `//!`, `/**` (not `/***` nor the empty `/**\/`) and `/*!` */
@@ -37,6 +40,12 @@ interface Token {
   start: number;
   end: number;
 }
+
+/** The operators of more than one character (the reader takes them character by character), but those with `>` first: `Vec<Vec<u8>>` */
+// @implements FRAG-5, FINGERPRINT-1
+const OPERATORS: ReadonlySet<string> = new Set([
+  '->', '=>', '<-', '::', '..', '...', '..=', '&&', '||', '<<', '<=', '==', '!=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=',
+]);
 
 // @implements FRAG-5
 const ASCII_IDENT_START = /[A-Za-z_]/;
@@ -66,9 +75,10 @@ function isIdentPart(c: string | undefined): boolean {
   return c < '\x80' ? ASCII_IDENT_PART.test(c) : IDENT_PART.test(c);
 }
 
-// @implements FRAG-5
-function lex(s: string): Lexed<Token> {
+// @implements FRAG-5, FINGERPRINT-1
+function lex(s: string): Lexed<Token> & { code: CodeTokens } {
   const tokens: Token[] = [];
+  const code = new CodeTokens(s, OPERATORS);
   const comments: SourceComment[] = [];
   const before: number[] = [];
   const n = s.length;
@@ -85,6 +95,8 @@ function lex(s: string): Lexed<Token> {
   const push = (type: Token['type'], start: number, startLine: number, text = s.slice(start, i)): void => {
     before.push(comments.length);
     tokens.push({ type, text, line: startLine, endLine: line, start, end: i });
+    if (type === PUNCT) code.operator(start, i);
+    else code.add(start, i);
     codeLine = line;
   };
 
@@ -221,7 +233,7 @@ function lex(s: string): Lexed<Token> {
     push(PUNCT, start, startLine);
   }
 
-  return { tokens, match: matchBrackets(tokens, (t) => t.type === PUNCT), comments, commentsBefore: Int32Array.from(before) };
+  return { tokens, code, match: matchBrackets(tokens, (t) => t.type === PUNCT), comments, commentsBefore: Int32Array.from(before) };
 }
 
 /** Where the items being read are: the module path that prefixes their names, the type whose methods they are, and `#[cfg(test)]` */
@@ -242,7 +254,7 @@ export const rustScanner: FragmentScanner = {
     const lexed = lex(content);
     options.comments?.push(...lexed.comments);
     const { tokens, match } = lexed;
-    const fragments: Fragment[] = [];
+    const fragments: FoundFragment[] = [];
     const count = tokens.length;
     const isPunct = (k: number, text: string): boolean => tokens[k]?.type === PUNCT && tokens[k]!.text === text;
     const isWord = (k: number, text?: string): boolean => tokens[k]?.type === IDENT && (text === undefined || tokens[k]!.text === text);
@@ -375,7 +387,11 @@ export const rustScanner: FragmentScanner = {
         // under #[cfg(test)] only the tests are fragments, but in a file of a tests glob every item is (its helpers)
         const testOnly = !options.test && (scope.testOnly || cfgTest);
         const emit = (kind: Fragment['kind'], name: string, end: number): void => {
-          fragments.push({ line: tokens[first]!.line, endLine: tokens[end]!.endLine, kind, name, leadingComments: tokenLeadingComments(lexed, first, attributes, code) });
+          const { line, start } = tokens[first]!;
+          const last = tokens[end]!;
+          fragments.push({
+            line, endLine: last.endLine, start, end: last.end, kind, name, leadingComments: tokenLeadingComments(lexed, first, attributes, code),
+          });
         };
 
         // visibility and qualifiers
@@ -486,6 +502,6 @@ export const rustScanner: FragmentScanner = {
     }
 
     readItems(0, count, { path: '', testOnly: false });
-    return fragments;
+    return withFingerprints(fragments, () => lexed.code, options);
   },
 };

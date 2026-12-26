@@ -1,9 +1,11 @@
 /**
  * The parts that the readers of the languages share: the text and style of a comment, the choice of the comments that lead a fragment, the
- * joining of consecutive statements, line numbers, bracket matching and the characters of names. A reader passes what its language decides
- * (which comment openings mark a doc comment, which comments trail code, which code lies between a comment and its fragment).
+ * joining of consecutive statements, the fingerprints of the fragments, line numbers, bracket matching and the characters of names. A reader passes
+ * what its language decides (which comment openings mark a doc comment, which comments trail code, which code lies between a comment and its
+ * fragment, which characters are one operator, which line breaks end a statement).
  */
-import type { Fragment, LeadingComment } from './types.js';
+import { canonicalJson, normalizeLineEndings, sha256 } from '../../utils/canonical.js';
+import type { Fragment, LeadingComment, ScanOptions } from './types.js';
 
 /** A comment of the source, with what decides whether it leads a fragment */
 // @implements FRAG-2
@@ -121,13 +123,169 @@ export function tokenLeadingComments<T extends { line: number; endLine: number }
  * no other item lies between them, it has no leading comment, and no blank line lies between them.
  */
 // @implements FRAG-2
-export function pushStatement(fragments: Fragment[], statement: Fragment, run: boolean): void {
+export function pushStatement(fragments: FoundFragment[], statement: FoundFragment, run: boolean): void {
   const previous = fragments[fragments.length - 1];
   if (run && previous?.kind === 'statement' && statement.leadingComments.length === 0 && statement.line <= previous.endLine + 1) {
     previous.endLine = statement.endLine;
+    previous.end = statement.end;
   } else {
     fragments.push(statement);
   }
+}
+
+/** What stands among the tokens for the layout that has a meaning: the end of a statement, and a deeper and a shallower indentation (Python) */
+// @implements FINGERPRINT-1
+export const MARKS = { end: 0, indent: 1, dedent: -1 } as const;
+// @implements FINGERPRINT-1
+type Mark = (typeof MARKS)[keyof typeof MARKS];
+
+/**
+ * The tokens of a source as its fingerprints read them, in the order of the source: each with its text as it is written (a string, a template
+ * and a here-document with the white space in it), and the marks. Comments and the white space between tokens are not in it.
+ */
+// @implements FINGERPRINT-1
+export class CodeTokens {
+  // @implements FINGERPRINT-1
+  private readonly texts: (string | Mark)[] = [];
+  // @implements FINGERPRINT-1
+  private readonly starts: number[] = [];
+  /** The offset after the last token */
+  // @implements FINGERPRINT-1
+  private end = 0;
+  /** True when the last token is an operator, which the next characters may go on */
+  // @implements FINGERPRINT-1
+  private open = false;
+  // @implements FINGERPRINT-1
+  private readonly carriageReturns: boolean;
+
+  /**
+   * `operators` holds the operators of more than one character, each with its shorter beginnings, of a reader that reads an operator character by
+   * character: `a --b` and `a - -b` are other tokens. Without those that no code can hold apart (`>>` of a language with `A<B<C>>`), as
+   * nothing else tells the two. `closers` holds the brackets before which the end of a statement has no meaning.
+   */
+  // @implements FINGERPRINT-1
+  constructor(private readonly src: string, private readonly operators: ReadonlySet<string> = new Set(), private readonly closers = '') {
+    this.carriageReturns = src.includes('\r');
+  }
+
+  // @implements FINGERPRINT-1
+  add(start: number, end: number, text = this.src.slice(start, end)): void {
+    if (this.closers !== '' && this.closers.includes(text) && this.texts[this.texts.length - 1] === MARKS.end) {
+      this.texts.pop();
+      this.starts.pop();
+    }
+    this.texts.push(this.carriageReturns ? normalizeLineEndings(text) : text);
+    this.starts.push(start);
+    this.end = end;
+    this.open = false;
+  }
+
+  /** Add the characters of an operator, which are one token with those right before them when `operators` has both together */
+  // @implements FINGERPRINT-1
+  operator(start: number, end: number): void {
+    const last = this.texts.length - 1;
+    const joined = this.open && this.end === start ? `${this.texts[last]}${this.src.slice(start, end)}` : '';
+    if (this.operators.has(joined)) {
+      this.texts[last] = joined;
+      this.end = end;
+    } else {
+      this.add(start, end);
+      this.open = true;
+    }
+  }
+
+  /** Add a mark right after the last token */
+  // @implements FINGERPRINT-1
+  mark(mark: Mark = MARKS.end): void {
+    this.texts.push(mark);
+    this.starts.push(this.end);
+    this.open = false;
+  }
+
+  /** Take the last token back */
+  // @implements FINGERPRINT-1
+  drop(): void {
+    this.texts.pop();
+    this.starts.pop();
+  }
+
+  /** The texts of all tokens */
+  // @implements FINGERPRINT-1
+  all(): readonly (string | Mark)[] {
+    return this.texts;
+  }
+
+  /** The hash of the tokens from `start` to `end` without those of the ranges `inner` (in order). Marks at the end of a range tell nothing */
+  // @implements FINGERPRINT-1
+  fingerprint(start: number, end: number, inner: readonly { start: number; end: number }[]): string {
+    const { texts } = this;
+    const read: (string | Mark)[] = [];
+    let k = this.first(start);
+    for (const range of [...inner, { start: end, end }]) {
+      const to = this.first(range.start);
+      for (; k < to; k++) read.push(texts[k]!);
+      k = Math.max(k, this.first(range.end));
+      while (typeof texts[k] === 'number') k++;
+    }
+    while (typeof read[read.length - 1] === 'number') read.pop();
+    return sha256(canonicalJson(read));
+  }
+
+  /** The index of the first token at or after `offset` */
+  // @implements FINGERPRINT-1
+  private first(offset: number): number {
+    let lo = 0;
+    let hi = this.starts.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.starts[mid]! < offset) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+}
+
+/** A fragment as a reader finds it: with the offsets where its code begins and after its end, and without its fingerprint */
+// @implements FINGERPRINT-1
+export type FoundFragment = Omit<Fragment, 'fingerprint'> & { start: number; end: number };
+
+/** A value that is made at the first call, and once */
+// @implements FINGERPRINT-1
+function once<T>(make: () => T): () => T {
+  let made: { value: T } | undefined;
+  return () => (made ??= { value: make() }).value;
+}
+
+/**
+ * The fragments with their fingerprints, over the tokens that `tokens` gives. A fragment inside another one (a method of a class) has its own, so its
+ * tokens are not in that of the other: a change of a method is a change of the method only.
+ */
+// @implements FINGERPRINT-1, FINGERPRINT-2
+export function withFingerprints(found: readonly FoundFragment[], tokens: () => CodeTokens, options: ScanOptions): Fragment[] {
+  const code = once(tokens);
+  const byStart = once(() => [...found].sort((a, b) => a.start - b.start || b.end - a.end));
+  /** The outermost of the fragments of `among` from the index `from` that begin before `end` */
+  const outermost = (among: readonly FoundFragment[], from: number, end: number): FoundFragment[] => {
+    const inner: FoundFragment[] = [];
+    for (let k = from; k < among.length && among[k]!.start < end; k++) {
+      if (among[k]!.start >= (inner[inner.length - 1]?.end ?? 0)) inner.push(among[k]!);
+    }
+    return inner;
+  };
+  options.file?.(() => code().fingerprint(0, Infinity, outermost(byStart().filter(({ kind }) => kind !== 'statement'), 0, Infinity)));
+  return found.map((fragment) => {
+    const { start, end, ...rest } = fragment;
+    return { ...rest, fingerprint: once(() => code().fingerprint(start, end, outermost(byStart(), byStart().indexOf(fragment) + 1, end))) };
+  });
+}
+
+/**
+ * The fingerprint of a file that is not read fragment by fragment (YAML, SQL, a template): of its whole text, as nothing tells what in it is a
+ * comment and which white space has no meaning. Only the line endings, which a checkout may change, are made the same.
+ */
+// @implements FINGERPRINT-4
+export function wholeFileFingerprint(content: string): string {
+  return sha256(normalizeLineEndings(content));
 }
 
 /**

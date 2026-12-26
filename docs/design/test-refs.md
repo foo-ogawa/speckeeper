@@ -92,6 +92,10 @@
 | TEST-125 | The embeds of the API and of the commands | vitest | 2 |
 | TEST-126 | The names that the entries of the package keep, and the results of the relation functions | vitest | 1 |
 | TEST-127 | The file and the line of a spec in the output of lint and check | vitest | 1 |
+| TEST-128 | check: each kind of failure of ssot by its code, each with a sample of its fault | vitest | 1 |
+| TEST-129 | The fingerprints of the fragments | vitest | 3 |
+| TEST-130 | The fingerprints of what an item of the SSOT promises | vitest | 1 |
+| TEST-131 | The hash of a value and the one text of it | vitest | 1 |
 
 ---
 
@@ -2361,5 +2365,92 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | TRANSPARENCY-007-02 | `TRANSPARENCY-007-02 finds every spec of a large file without reading its lines again for each` | - |
+
+---
+
+## TEST-128: check: each kind of failure of ssot by its code, each with a sample of its fault
+
+### Test Source
+
+- **Path**: `test/core/ssot-issues.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- TRACE-24
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| TRACE-24-01 | `writes the code before the message, after the ID that the failure is of` | - |
+| TRACE-24-02 | `%s: fails for %s` | - |
+| TRACE-24-03 | `has a sample for each code` | - |
+
+---
+
+## TEST-129: The fingerprints of the fragments
+
+### Test Source
+
+- **Path**: `test/core/fragments/fingerprint.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FINGERPRINT-1
+- FINGERPRINT-2
+- FINGERPRINT-4
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FINGERPRINT-1-01 | `is the same after a change of %s only` | - |
+| FINGERPRINT-1-02 | `is another after a change of any one token, taken at random` | - |
+| FINGERPRINT-2-01 | `leaves out its methods, which have their own` | - |
+| FINGERPRINT-4-01 | `is that of its whole text, with the comments and the white space, but for the line endings` | - |
+
+---
+
+## TEST-130: The fingerprints of what an item of the SSOT promises
+
+### Test Source
+
+- **Path**: `test/core/ssot-fingerprints.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FINGERPRINT-5
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FINGERPRINT-5-01 | `is the same after a change of the writing only` | - |
+
+---
+
+## TEST-131: The hash of a value and the one text of it
+
+### Test Source
+
+- **Path**: `test/utils/canonical.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FINGERPRINT-3
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FINGERPRINT-3-01 | `gives one text for a value, whatever the order of its keys` | - |
 
 ---

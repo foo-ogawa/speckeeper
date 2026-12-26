@@ -30,6 +30,12 @@ export interface Fragment {
   name: string;
   leadingComments: LeadingComment[];
   /**
+   * Gives the hash of the tokens of the fragment, without its comments and white space (`CodeTokens`): the same after a change of the layout or of
+   * the comments, another after a change of a token. The tokens of the fragments inside it (the methods of a class) are not in it. It is made when it
+   * is asked for, as most runs read none. A test of a whole file, which the inventory makes, has `FileFragments.fileFingerprint`.
+   */
+  fingerprint: () => string;
+  /**
    * What the titles of the results of a test are, when they are not `name`: the texts around the values that a title of `.each` takes
    * (`['adds ', ' to ', '']` of `adds %i to $b`); `unknown`, for a title that is no string (a variable, a template with values); `shared`,
    * for a call of a function that holds the tests (`sharedSuite(make)`), whose titles are in that function. A file of any language that is one
@@ -76,4 +82,9 @@ export interface ScanOptions {
    */
   comments?: SourceComment[];
   verifies?: (comments: readonly LeadingComment[]) => boolean;
+  /**
+   * Takes the function that gives the fingerprint of what the file holds besides its declarations and tests (its statements and imports): of a test
+   * file without a test, which is one test
+   */
+  file?: (fingerprint: () => string) => void;
 }

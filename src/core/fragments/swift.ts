@@ -15,7 +15,10 @@
  * gives `Outer.Inner.name`). In a test file the tests are the `func test…` of a class that inherits XCTestCase (and of the extensions of
  * such a class in the file), named `Class.testName`, and the functions with a `@Test` attribute; the other fragments are its helpers.
  */
-import { leadingComments, lineIndex, pushStatement, sourceComment, type LeadingPiece } from './common.js';
+import {
+  CLOSING_BRACKETS, CodeTokens, OPENING_BRACKETS, leadingComments, lineIndex, pushStatement, sourceComment, withFingerprints, type FoundFragment,
+  type LeadingPiece,
+} from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 /** The openings of a doc comment: `///` (not `////`) and `/**` (not the empty `/**\/`) */
@@ -42,6 +45,7 @@ interface Token {
 // @implements FRAG-9
 interface Item {
   line: number;
+  start: number;
   last: number;
   leadingComments: LeadingComment[];
   /** while only attributes (and their arguments) have been read: the comments before and between them, and the attributes as code */
@@ -69,7 +73,7 @@ interface Container {
 
 // @implements FRAG-9
 interface Candidate {
-  fragment: Fragment;
+  fragment: FoundFragment;
   /** the function's own name */
   funcName: string;
   container: Container;
@@ -105,6 +109,17 @@ const IDENT = /[\p{L}_$][\p{L}\p{N}_$]*/uy;
 const NUMBER = /[0-9](?:[eEpP][+-]|[0-9a-zA-Z_.])*/y;
 // @implements FRAG-9
 const OPERATOR_CHARS = '/=-+!*%<>&|^~?.';
+/** operators whose place tells nothing: a member, and the signs of the grammar (`Array<Int> {` and `Array<Int>(…)` are the same type) */
+// @implements FRAG-9, FINGERPRINT-1
+const PLACED_ANYWHERE = /^(?:\.|=|->|<|>+)$/;
+/** words that are no operand: a line break after them ends no statement, and a regular expression may follow */
+// @implements FRAG-9, FINGERPRINT-1
+const NO_OPERAND = new Set([
+  'return', 'in', 'else', 'case', 'where', 'try', 'await', 'throw', 'let', 'var', 'is', 'as', 'if', 'guard', 'while', 'for', 'switch', 'defer', 'do', 'repeat',
+]);
+/** a regular expression between slashes: on one line, with no white space at its ends */
+// @implements FRAG-9, FINGERPRINT-1
+const REGEX = /\/(?![\s/*=])(?:\\.|[^\\/\n])*(?<!\s)\//y;
 // @implements FRAG-9
 const DIRECTIVE = /#(?:if|elseif|else|endif)\b/y;
 
@@ -146,13 +161,15 @@ function declaredName(keyword: string, header: Token[], at: number, depth: numbe
   return next.text;
 }
 
-// @implements FRAG-9
-function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
+// @implements FRAG-9, FINGERPRINT-1
+function scanSwift(src: string, options: ScanOptions): Fragment[] {
+  const { test, comments } = options;
+  const tokens = new CodeTokens(src);
   const lineOf = lineIndex(src);
   const n = src.length;
   const top: Container = { depth: 0, owner: '', item: null, xctest: false, extension: false };
   const containers: Container[] = [top];
-  const out: Fragment[] = [];
+  const out: FoundFragment[] = [];
   const candidates: Candidate[] = [];
   const xctestClasses = new Set<string>();
   let depth = 0;
@@ -170,11 +187,11 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
     const found = headerKeyword(it.header, container.depth);
     const keyword = found?.keyword ?? '';
     const endLine = lineOf(it.last);
-    const base = { line: it.line, endLine, leadingComments: it.leadingComments };
+    const base = { line: it.line, endLine, start: it.start, end: it.last + 1, leadingComments: it.leadingComments };
     if (container === top) {
       if (keyword === 'import') return;
       const declaration = OUTERMOST_DECLARATIONS.has(keyword);
-      const fragment: Fragment = declaration
+      const fragment: FoundFragment = declaration
         ? { ...base, kind: 'declaration', name: declaredName(keyword, it.header, found!.at, container.depth) }
         : { ...base, kind: 'statement', name: '<statement>' };
       if (fragment.kind === 'statement') {
@@ -189,7 +206,7 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
     }
     if (!METHOD_KEYWORDS.has(keyword)) return;
     const funcName = declaredName(keyword, it.header, found!.at, container.depth);
-    const fragment: Fragment = { ...base, kind: 'method', name: `${container.owner}.${funcName}` };
+    const fragment: FoundFragment = { ...base, kind: 'method', name: `${container.owner}.${funcName}` };
     out.push(fragment);
     if (keyword === 'func') candidates.push({ fragment, funcName, container, testAttribute: hasTestAttribute(it.header) });
   };
@@ -214,6 +231,7 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
     const line = lineOf(t.start);
     container.item = {
       line,
+      start: t.start,
       last: t.last,
       leadingComments: leadingComments(pieces, line),
       leading: [],
@@ -316,6 +334,29 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
     it.last = t.last;
   };
 
+  /** True when `t` may end an expression: a `(` or `[` on the next line then begins another statement */
+  const isOperand = (t: Token | undefined): boolean =>
+    t !== undefined &&
+    (t.type === 'ident' ? !NO_OPERAND.has(t.text) : t.type === 'number' || t.type === 'string' || CLOSING_BRACKETS.includes(t.text) || (/^[?!]$/.test(t.text) && !t.spaceBefore));
+
+  /**
+   * Add `t` to the tokens of the fingerprints. Two things of the layout have a meaning: whether an operator stands before, after or between its
+   * operands (`a` and `-b` on two lines, `a - b`), and a `(` or `[` that begins a line after an operand, which is no call and no subscript.
+   */
+  const record = (t: Token): void => {
+    const end = t.last + 1;
+    if (t.type === 'punct' && (t.text === '(' || t.text === '[') && t.firstOnLine && isOperand(prev)) tokens.mark();
+    if (t.type !== 'op' || PLACED_ANYWHERE.test(t.text)) {
+      tokens.add(t.start, end);
+      return;
+    }
+    const left = !(t.spaceBefore || (OPENING_BRACKETS + ',;:').includes(src[t.start - 1]!));
+    const right = !(t.spaceAfter || (CLOSING_BRACKETS + ',;:').includes(src[end]!));
+    if (left && (!right || /^[?!]$/.test(t.text))) tokens.add(t.start, end, `postfix ${t.text}`);
+    else if (right && !left) tokens.add(t.start, end, `prefix ${t.text}`);
+    else tokens.add(t.start, end);
+  };
+
   const token = (type: TokenType, start: number, end: number, text = src.slice(start, end)): void => {
     const opens = type === 'punct' && (text === '(' || text === '[' || text === '{');
     const closes = type === 'punct' && (text === ')' || text === ']' || text === '}');
@@ -331,6 +372,7 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
       spaceBefore: start === 0 || /\s/.test(src[start - 1]),
       spaceAfter: end >= n || /\s/.test(src[end]),
     };
+    record(t);
     code(t);
     // a `}` that returns to an item's level ends its body
     const container = containers[containers.length - 1];
@@ -436,7 +478,12 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
         if (depth === container.depth) finish(container);
         pieces = [];
         lastCodeLine = lineOf(i);
-        i = e < 0 ? n : e;
+        const end = e < 0 ? n : e;
+        // one token, with the spaces between its words only
+        const condition = src.slice(i, end).replace(/\/\*.*?\*\/|\/\/.*/g, ' ').trim().replace(/\s*(\W)\s*/g, '$1');
+        tokens.add(i, end, condition);
+        tokens.mark();
+        i = end;
         continue;
       }
       let j = i;
@@ -497,6 +544,13 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
       i += number[0].length;
       continue;
     }
+    REGEX.lastIndex = i;
+    const regex = c === '/' && !isOperand(prev) ? REGEX.exec(src) : null;
+    if (regex) {
+      token('string', i, i + regex[0].length);
+      i += regex[0].length;
+      continue;
+    }
     if (OPERATOR_CHARS.includes(c)) {
       let j = i + 1;
       if (c === '.') while (src[j] === '.' || (src[j] === '<' && src[j - 1] === '.')) j++;
@@ -523,7 +577,7 @@ function scanSwift(src: string, { test, comments }: ScanOptions): Fragment[] {
       : [],
   );
   const fragments = tests.size === 0 ? out : out.map((fragment) => (tests.has(fragment) ? { ...fragment, kind: 'test' as const } : fragment));
-  return fragments.sort((a, b) => a.line - b.line);
+  return withFingerprints(fragments.sort((a, b) => a.line - b.line), () => tokens, options);
 }
 
 // @implements FRAG-9

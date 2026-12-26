@@ -21,6 +21,7 @@ import {
   idsOfAnnotations,
   prepareFragmentScanners,
   scanFile,
+  wholeFileFingerprint,
   UnreadableSyntaxError,
   type AnnotatedFragment,
   type Annotation,
@@ -28,6 +29,7 @@ import {
   type FragmentLanguage,
 } from './fragments/index.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, idsOf, projectPath, REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
+import { reporterOf, type SsotIssueCode } from './ssot-issues.js';
 import type { SsotConfigFields, SsotIssue, SsotSettings, SsotSpecs } from './ssot-specs.js';
 
 // @implements TRACE-11
@@ -86,7 +88,7 @@ export interface WholeFile {
 }
 
 /** A fragment of a source, or a whole file of `files`, that names IDs with an annotation (`implements` or `verifies`), with its text */
-// @implements REVIEW-1214, VALUE-2
+// @implements REVIEW-1214, VALUE-2, FINGERPRINT-1, FINGERPRINT-4
 export interface TracedFragment {
   path: string;
   /** 1-based first and last lines of the text */
@@ -97,23 +99,26 @@ export interface TracedFragment {
   implements: string[];
   verifies: string[];
   text: string;
+  /** Gives the hash of its content without what has no meaning (`Fragment.fingerprint`; of a whole file, `wholeFileFingerprint`) */
+  fingerprint: () => string;
 }
 
 /** The fragments of the inventory that name an ID, each with its lines (a whole file with all of its lines), in the order of the inventory */
-// @implements REVIEW-1214, VALUE-2
+// @implements REVIEW-1214, VALUE-2, FINGERPRINT-1, FINGERPRINT-4
 export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
   const fragments: TracedFragment[] = [];
   for (const source of inventory.scanned) {
     const lines = source.content.split('\n');
-    for (const { line, endLine, name, implements: implemented, verifies } of source.fragments) {
+    for (const { line, endLine, name, implements: implemented, verifies, fingerprint } of source.fragments) {
       if (implemented.length + verifies.length === 0) continue;
-      fragments.push({ path: source.path, line, endLine, name, implements: implemented, verifies, text: lines.slice(line - 1, endLine).join('\n') });
+      fragments.push({ path: source.path, line, endLine, name, implements: implemented, verifies, text: lines.slice(line - 1, endLine).join('\n'), fingerprint });
     }
   }
   for (const file of inventory.wholeFiles) {
     if (file.implements.length === 0) continue;
     const text = file.content.replace(/\r?\n$/, '');
-    fragments.push({ path: file.path, line: 1, endLine: text.split('\n').length, name: '<file>', implements: file.implements, verifies: [], text });
+    const lines = { line: 1, endLine: text.split('\n').length };
+    fragments.push({ path: file.path, ...lines, name: '<file>', implements: file.implements, verifies: [], text, fingerprint: () => wholeFileFingerprint(file.content) });
   }
   return fragments;
 }
@@ -186,6 +191,16 @@ interface LanguageCount {
 // @implements TRACE-10, TRACE-15
 export type Reach = { kind: 'requirement'; requirements: string[] } | { kind: 'design'; derivedFrom: string } | { kind: 'none' };
 
+/** The code of what belongs to items or verifies them, and reaches no requirement, by its role */
+// @implements TRACE-10, TRACE-24
+const UNREACHED: Readonly<Record<Exclude<TracedRole, 'sources' | 'files'>, SsotIssueCode>> = {
+  tests: 'REACH-003',
+  testSupport: 'REACH-004',
+  generated: 'REACH-005',
+  vendored: 'REACH-006',
+  testData: 'REACH-006',
+};
+
 /** The values of `derivedFrom` of a design item that satisfies no requirement, in the order of the summary */
 // @implements TRACE-15
 const DESIGN_ORIGINS = ['record', 'standard', 'implementation'] as const;
@@ -256,12 +271,12 @@ const OUTPUT_PLACEHOLDER = /\{[^{}]*\}/g;
 // @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21
 export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string): Promise<SsotInventory> {
   const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], unchecked: [] };
-  const error = (message: string, specId?: string): void => void inventory.issues.push({ severity: 'error', message, ...(specId ? { specId } : {}) });
+  const error = reporterOf(inventory.issues);
   const ssotRoot = ssotRootOf(rootDir, settings);
 
   const modes = trackedModes(rootDir);
   if (typeof modes === 'string') {
-    error(`The files that git tracks cannot be listed in ${rootDir}: ${modes}`);
+    error('SOURCE-001', `The files that git tracks cannot be listed in ${rootDir}: ${modes}`);
     return inventory;
   }
   const trackedSet = new Set(modes.keys());
@@ -273,7 +288,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
         contents.set(path, readFileSync(join(rootDir, path), 'utf-8'));
       } catch (e) {
         contents.set(path, undefined);
-        error(`The tracked file cannot be read (${path}:1): ${e instanceof Error ? e.message : String(e)}`);
+        error('SOURCE-002', `The tracked file cannot be read (${path}:1): ${e instanceof Error ? e.message : String(e)}`);
       }
     }
     return contents.get(path);
@@ -292,16 +307,16 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       }
       const contract = contractOf(id);
       if (tag === 'implements' && contract !== DESIGN_CONTRACT && contract !== DECISION_CONTRACT && !REQUIREMENT_CONTRACTS.has(contract ?? '')) {
-        error(`@implements names "${id}", ${contract === undefined ? 'an acceptance criterion' : `an item of ${contract}`}: name a design item, a decision or a requirement (${path}:${line})`, id);
+        error('ANNOTATION-003', `@implements names "${id}", ${contract === undefined ? 'an acceptance criterion' : `an item of ${contract}`}: name a design item, a decision or a requirement (${path}:${line})`, id);
       }
       if (tag === 'verifies' && contract !== undefined && contract !== DESIGN_CONTRACT && contract !== DECISION_CONTRACT && !REQUIREMENT_CONTRACTS.has(contract)) {
-        error(`@verifies names "${id}", an item of ${contract}: name a design item, a decision, a requirement or an acceptance criterion (${path}:${line})`, id);
+        error('ANNOTATION-004', `@verifies names "${id}", an item of ${contract}: name a design item, a decision, a requirement or an acceptance criterion (${path}:${line})`, id);
       }
     }
   };
   // The words of the list of an annotation that are no ID (`annotationsIn`)
   const notIds = (path: string, line: number, tag: 'implements' | 'verifies', words: string[]): void =>
-    error(`@${tag} lists ${words.map((word) => JSON.stringify(word)).join(', ')}, which is no ID: write only IDs, separated by spaces or commas (${path}:${line})`);
+    error('ANNOTATION-002', `@${tag} lists ${words.map((word) => JSON.stringify(word)).join(', ')}, which is no ID: write only IDs, separated by spaces or commas (${path}:${line})`);
 
   // Where each implementation fragment reaches: the design item that its @implements names, or the decision it names and the design item that it refines
   const reached = { requirement: [] as string[], unconfirmed: [] as string[], design: new Map<string, string[]>(), none: [] as string[] };
@@ -311,7 +326,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   const reaches = (role: Exclude<TracedRole, 'sources' | 'files'>, ids: string[], named: (id: string) => boolean, what: string, at: string): void => {
     if (reachOfAll(specs, ids.map((id) => (specs.items.has(id) ? id : (specs.criteria.get(id) ?? id)))).kind === 'requirement') return;
     inventory.unreached[role]++;
-    if (enforced && ids.some(named)) error(`${what} items that reach no requirement (${ids.join(', ')})${at}`);
+    if (enforced && ids.some(named)) error(UNREACHED[role], `${what} items that reach no requirement (${ids.join(', ')})${at}`);
   };
   const isVerifiable = (id: string): boolean => {
     const contract = specs.items.get(specs.criteria.get(id) ?? id)?.contract ?? '';
@@ -327,7 +342,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     } else if (reach.kind === 'design') {
       reached.design.set(reach.derivedFrom, [...(reached.design.get(reach.derivedFrom) ?? []), entry]);
       if (enforced) {
-        error(`"${name}" reaches a design item that satisfies no requirement (derived from ${ORIGIN_LABELS[reach.derivedFrom] ?? reach.derivedFrom}) (${path}:${line})`);
+        error('REACH-001', `"${name}" reaches a design item that satisfies no requirement (derived from ${ORIGIN_LABELS[reach.derivedFrom] ?? reach.derivedFrom}) (${path}:${line})`);
       }
     } else reached.none.push(entry);
     return reach.kind;
@@ -340,8 +355,8 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   const lines = lists.flatMap((list) => (list.line === undefined ? [] : [list.line]));
   for (const line of lines) {
     const at = `${line.role}[${line.index}]`;
-    if (line.items.length === 0) error(`${at} names no ID in items: name the SSOT items that its files belong to`);
-    for (const id of line.items) if (!instanceIds.has(id)) error(`${at} names the ID "${id}" in items, which no Instance has`, id);
+    if (line.items.length === 0) error('SOURCE-010', `${at} names no ID in items: name the SSOT items that its files belong to`);
+    for (const id of line.items) if (!instanceIds.has(id)) error('SOURCE-011', `${at} names the ID "${id}" in items, which no Instance has`, id);
   }
 
   // The SSOT itself: the files that the bindings of instances select, ssot.config.yaml, the speckeeper config, the Contract and schema files and
@@ -392,7 +407,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     if (given.has('tests') && given.has('testSupport')) given.delete('tests');
     const roles = [...given];
     if (roles.length > 1) {
-      error(`The file is in the globs of ${roles.join(' and ')}, which give it different roles (${path}:1)`);
+      error('SOURCE-004', `The file is in the globs of ${roles.join(' and ')}, which give it different roles (${path}:1)`);
       continue;
     }
     const role = roles[0];
@@ -408,7 +423,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
         inventory.unchecked.push(path);
       } else if (!(await isBound(path))) {
         const place = unread === undefined ? '' : `; ${unread} is of no fragment language: put it in files, vendored or another role of files`;
-        error(`The file is in no glob of fragments, files, generated, vendored, testSupport or testData${place} (${path}:1)`);
+        error('SOURCE-003', `The file is in no glob of fragments, files, generated, vendored, testSupport or testData${place} (${path}:1)`);
       }
       continue;
     }
@@ -431,7 +446,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
         // a file that is not read is one helper of the tests, of the items of its line
         oneFragment();
         reaches('testSupport', items, (id) => instanceIds.has(id), 'The file of testSupport belongs to', ` (${path}:1)`);
-      } else if (language === undefined) error(`The file of ${role} is of no fragment language (${path}:1)`);
+      } else if (language === undefined) error('SOURCE-005', `The file of ${role} is of no fragment language (${path}:1)`);
       else {
         // the targets of the globs of tests hold for a test file of testSupport too
         const targets = [...new Set(hits.filter((glob) => (glob.role === 'sources') === (role === 'sources')).flatMap((glob) => glob.targets ?? []))];
@@ -441,7 +456,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       wholeFiles++;
       oneFragment();
       if (language !== undefined) {
-        error(`files takes a file without declarations, and this file is of the language ${language}: put it in fragments (${path}:1)`);
+        error('SOURCE-006', `files takes a file without declarations, and this file is of the language ${language}: put it in fragments (${path}:1)`);
         continue;
       }
       // the IDs of its line, and those that the comments at its head name
@@ -456,7 +471,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       // its line names items that an Instance has, and none is a design item, a decision or a requirement (an external item, an explanation); an
       // ID that no Instance has is an error of the line
       if (trace('files', path, line, '<file>', ids) === 'none' && enforced && ids.some((id) => instanceIds.has(id))) {
-        error(`"<file>" belongs to items that reach no requirement (${ids.join(', ')}) (${path}:${line})`);
+        error('REACH-002', `"<file>" belongs to items that reach no requirement (${ids.join(', ')}) (${path}:${line})`);
       }
     } else {
       generatedFiles++;
@@ -466,9 +481,10 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       const registered = registeredHash(path, trackedSet, registries, read);
       const hash = registered === undefined ? undefined : createHash('sha256').update(content).digest('hex');
       if (registered !== undefined && registered !== hash) {
-        error(`The sha256 of the generated file differs from the one that the registry of ssot-contracts lists (${path}:1)`);
+        error('SOURCE-012', `The sha256 of the generated file differs from the one that the registry of ssot-contracts lists (${path}:1)`);
       } else if (registered === undefined && !hasGeneratedMark(content) && !outputOf?.(path)) {
         error(
+          'SOURCE-013',
           `The generated file has no mark of a generated file (\`generated\` and \`do not edit\` on one of its first 10 lines) and is no output of ssot-contracts (${path}:1)`,
         );
       }
@@ -485,7 +501,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     } catch (e) {
       if (!(e instanceof UnreadableSyntaxError)) throw e;
       // its fragments are not known, so it counts none
-      error(`${e.message} (${path}:${e.line})`);
+      error('SOURCE-007', `${e.message} (${path}:${e.line})`);
       continue;
     }
     // The annotations of the comments before the fragments; those of the head of a test file are among them when they are right before the first
@@ -507,7 +523,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     if (units.length > 0) {
       const named = new Set(units.flatMap((unit) => unit.leadingComments.map((comment) => comment.line)));
       for (const line of new Set(head.map((entry) => entry.line))) {
-        if (!named.has(line)) error(`@verifies at the head of a test file is of the whole file only when the file has no test: write it right before a test (${path}:${line})`);
+        if (!named.has(line)) error('ANNOTATION-006', `@verifies at the head of a test file is of the whole file only when the file has no test: write it right before a test (${path}:${line})`);
       }
     } else if (role !== 'sources' && (head.length > 0 || scanned.language === 'shell')) {
       // A test file without a test unit that names at its head what it verifies is one test: its statements are the test, and its declarations the
@@ -515,7 +531,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       const endLine = content.replace(/\r?\n$/, '').split('\n').length;
       const ids = idsOfAnnotations(head.map(({ annotation }) => annotation));
       scanned.fragments = [
-        { line: 1, endLine, kind: 'test', name: head.length > 0 ? path : '<file>', leadingComments: [], titles: 'shared', ...ids },
+        { line: 1, endLine, kind: 'test', name: head.length > 0 ? path : '<file>', leadingComments: [], titles: 'shared', ...ids, fingerprint: scanned.fileFingerprint },
         ...scanned.fragments.filter((fragment) => fragment.kind !== 'statement'),
       ];
     }
@@ -537,20 +553,20 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       if (fragment.implements.length + fragment.verifies.length > 0) annotated++;
       if (test) {
         count.tests++;
-        if (fragment.verifies.length === 0) error(`The test "${fragment.name}" has no @verifies (${path}:${fragment.line})`);
+        if (fragment.verifies.length === 0) error('ANNOTATION-008', `The test "${fragment.name}" has no @verifies (${path}:${fragment.line})`);
         reaches('tests', fragment.verifies, isVerifiable, `The test "${fragment.name}" verifies`, ` (${path}:${fragment.line})`);
       } else if (testFile) {
         count.helpers++;
-        if (owners.length === 0) error(`The helper "${fragment.name}" of the tests belongs to no ID: no test of its file has @verifies (${path}:${fragment.line})`);
+        if (owners.length === 0) error('ANNOTATION-009', `The helper "${fragment.name}" of the tests belongs to no ID: no test of its file has @verifies (${path}:${fragment.line})`);
         fragment.verifies = [...new Set([...fragment.verifies, ...owners])];
       } else {
         count.implementations++;
-        if (fragment.implements.length === 0) error(`The ${fragment.kind} "${fragment.name}" has no @implements (${path}:${fragment.line})`);
+        if (fragment.implements.length === 0) error('ANNOTATION-007', `The ${fragment.kind} "${fragment.name}" has no @implements (${path}:${fragment.line})`);
         trace('sources', path, fragment.line, fragment.name, fragment.implements);
       }
     }
     for (const misplaced of scanned.misplacedAnnotations) {
-      error(`@${misplaced.tag} in a ${misplaced.style} comment is not read: write it in a line comment (${path}:${misplaced.line})`);
+      error('ANNOTATION-005', `@${misplaced.tag} in a ${misplaced.style} comment is not read: write it in a line comment (${path}:${misplaced.line})`);
     }
     for (const invalid of scanned.invalidAnnotations) notIds(path, invalid.line, invalid.tag, invalid.words);
   }
@@ -561,18 +577,18 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   }
 
   for (const glob of globs) {
-    if (glob.selected === 0) error(`No tracked file matches the glob of ${glob.role}: ${glob.pattern}`);
+    if (glob.selected === 0) error('SOURCE-008', `No tracked file matches the glob of ${glob.role}: ${glob.pattern}`);
   }
   for (const exclusion of exclusions) {
-    if (exclusion.selected === 0) error(`The glob of ${exclusion.role} ${exclusion.pattern} takes out no tracked file that the other globs of its list select`);
+    if (exclusion.selected === 0) error('SOURCE-009', `The glob of ${exclusion.role} ${exclusion.pattern} takes out no tracked file that the other globs of its list select`);
   }
   const total = [...counts.values()].reduce((sum, count) => ({ implementations: sum.implementations + count.implementations, tests: sum.tests + count.tests }), { implementations: 0, tests: 0 });
-  const nothing = (kind: string): void => error(`No ${kind} was seen`);
-  if (globs.some((glob) => glob.role === 'sources') && total.implementations === 0) nothing('implementation fragment');
-  if (globs.some((glob) => glob.role === 'tests') && total.tests === 0) nothing('test fragment');
+  const nothing = (code: SsotIssueCode, kind: string): void => error(code, `No ${kind} was seen`);
+  if (globs.some((glob) => glob.role === 'sources') && total.implementations === 0) nothing('ANNOTATION-010', 'implementation fragment');
+  if (globs.some((glob) => glob.role === 'tests') && total.tests === 0) nothing('ANNOTATION-011', 'test fragment');
   if (settings.fragments !== undefined) {
-    if (annotated === 0) nothing('annotated fragment');
-    if (seen.size === 0) nothing('ID in an annotation');
+    if (annotated === 0) nothing('ANNOTATION-012', 'annotated fragment');
+    if (seen.size === 0) nothing('ANNOTATION-013', 'ID in an annotation');
   }
 
   const languages = (Object.keys(fragmentScanners) as FragmentLanguage[]).filter((language) => counts.has(language));

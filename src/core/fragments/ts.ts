@@ -7,7 +7,9 @@
  */
 import { extname } from 'node:path';
 import type * as TS from 'typescript';
-import { leadingComments, pushStatement, sourceComment, unquote, type LeadingPiece, type SourceComment } from './common.js';
+import {
+  CodeTokens, leadingComments, pushStatement, sourceComment, unquote, withFingerprints, type FoundFragment, type LeadingPiece, type SourceComment,
+} from './common.js';
 import { UnreadableSyntaxError, type Fragment, type FragmentScanner, type LeadingComment, type ScanOptions } from './types.js';
 
 /** The openings of a doc comment: `///` (not `////`), `//!` and `/**` (JSDoc; not the empty `/**\/`) */
@@ -21,7 +23,7 @@ const DOC_COMMENT = /^\/\/(?:\/(?!\/)|!)|^\/\*\*(?!\/)/;
  */
 // @implements FRAG-3
 const API = [
-  'ScriptKind', 'ScriptTarget', 'canHaveDecorators', 'createProgram', 'createSourceFile', 'forEachChild', 'getLeadingCommentRanges',
+  'LanguageVariant', 'ScriptKind', 'ScriptTarget', 'SyntaxKind', 'canHaveDecorators', 'createProgram', 'createScanner', 'createSourceFile', 'forEachChild', 'getLeadingCommentRanges',
   'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',
   'isExportAssignment', 'isExportDeclaration', 'isExpressionStatement', 'isFunctionDeclaration', 'isGetAccessorDeclaration',
   'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isInterfaceDeclaration', 'isMethodDeclaration',
@@ -114,15 +116,17 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
     const lineOf = (pos: number): number => file.getLineAndCharacterOfPosition(pos).line + 1;
     // a `#!` script is parsed as TypeScript, and is JavaScript as often
     refuseUnreadable(api, file, lineOf, SCRIPT_KINDS[extension]?.startsWith('TS') ?? false);
-    const fragmentOf = (node: TS.Node, first: TS.Node, kind: Fragment['kind'], name: string): Fragment => ({
+    const fragmentOf = (node: TS.Node, first: TS.Node, kind: Fragment['kind'], name: string): FoundFragment => ({
       line: lineOf(first.getStart(file)),
       endLine: lineOf(node.getEnd()),
+      start: first.getStart(file),
+      end: node.getEnd(),
       kind,
       name,
       leadingComments: commentsOf(api, file, content, first, lineOf),
     });
 
-    const fragments: Fragment[] = [];
+    const fragments: FoundFragment[] = [];
     const statements = file.statements;
 
     /** True while the last fragment is a run of statements that the next statement may go on */
@@ -174,9 +178,81 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
       if (api.isClassDeclaration(statement)) fragments.push(...methodsOf(api, file, statement, name, fragmentOf));
     }
     options.comments?.push(...commentsBefore(api, file, content, fragments[0]?.line, lineOf));
-    return fragments;
+    return withFingerprints(fragments, tokensOf(api, file, content), options);
   },
 };
+
+/** The statements and the members that a line break may end in place of a `;` */
+// @implements FRAG-3, FINGERPRINT-1
+const ENDED_BY_LINE_BREAK = [
+  'VariableStatement', 'ExpressionStatement', 'ReturnStatement', 'ThrowStatement', 'BreakStatement', 'ContinueStatement', 'DebuggerStatement', 'DoStatement',
+  'ImportDeclaration', 'ImportEqualsDeclaration', 'ExportDeclaration', 'ExportAssignment', 'NamespaceExportDeclaration', 'TypeAliasDeclaration',
+  'FunctionDeclaration', 'ModuleDeclaration', 'PropertyDeclaration', 'MethodDeclaration', 'Constructor', 'GetAccessor', 'SetAccessor',
+  'PropertySignature', 'MethodSignature', 'CallSignature', 'ConstructSignature', 'IndexSignature',
+] as const satisfies readonly (keyof typeof TS.SyntaxKind)[];
+/** The literals that a scanner reads right only where the parser asks for them: one token each, with the white space in it */
+// @implements FRAG-3, FINGERPRINT-1
+const LITERALS = [
+  'RegularExpressionLiteral', 'NoSubstitutionTemplateLiteral', 'TemplateHead', 'TemplateMiddle', 'TemplateTail',
+] as const satisfies readonly (keyof typeof TS.SyntaxKind)[];
+/** The text between JSX elements that JSX leaves out: white space with a line break */
+// @implements FRAG-3, FINGERPRINT-1
+const JSX_LAYOUT = /^[ \t\r]*\n[ \t\r\n]*$/;
+
+/**
+ * The tokens of the file, read with the scanner of the compiler API: the literals are those that the parser found, and the end of a statement or
+ * of a member is one mark, whether a `;` or a line break ends it (`return` and `a` on two lines are two statements).
+ */
+// @implements FRAG-3, FINGERPRINT-1
+function tokensOf(api: TypeScript, file: TS.SourceFile, content: string): () => CodeTokens {
+  const { JsxAttribute, JsxText } = api.SyntaxKind;
+  const kindsOf = (names: readonly (keyof typeof TS.SyntaxKind)[]): Set<TS.SyntaxKind> => new Set(names.map((name) => api.SyntaxKind[name]));
+  const endedByLineBreak = kindsOf(ENDED_BY_LINE_BREAK);
+  const literalKinds = kindsOf(LITERALS);
+  const literals: { pos: number; end: number }[] = [];
+  const ends = new Set<number>();
+  const visit = (node: TS.Node): void => {
+    const { kind, end } = node;
+    // the text of JSX begins right after the token before it
+    if (kind === JsxText) literals.push({ pos: node.pos, end });
+    else if (literalKinds.has(kind)) literals.push({ pos: node.getStart(file), end });
+    else if (kind === JsxAttribute) {
+      // a string of an attribute has no escapes and may have line breaks
+      const { initializer } = node as TS.JsxAttribute;
+      if (initializer !== undefined && api.isStringLiteral(initializer)) literals.push({ pos: initializer.getStart(file), end });
+    }
+    if (endedByLineBreak.has(kind) && (node as TS.FunctionDeclaration).body === undefined && !';,'.includes(content[end - 1]!)) ends.add(end);
+    api.forEachChild(node, visit);
+  };
+  visit(file);
+  // The tree is not kept: the scanner reads with the places of the literals and of the ends alone
+  return () => readTokens(api, content, literals, ends);
+}
+
+// @implements FRAG-3, FINGERPRINT-1
+function readTokens(api: TypeScript, content: string, literals: readonly { pos: number; end: number }[], ends: ReadonlySet<number>): CodeTokens {
+  const code = new CodeTokens(content);
+  const { EndOfFileToken, SemicolonToken } = api.SyntaxKind;
+  const scanner = api.createScanner(api.ScriptTarget.Latest, true, api.LanguageVariant.Standard, content);
+  let end = 0;
+  for (let next = 0; ;) {
+    const literal = literals[next];
+    // the text of JSX begins with its white space, so it is there before the scanner reads on
+    const kind = literal?.pos === end ? undefined : scanner.scan();
+    if (literal !== undefined && (kind === undefined || literal.pos === scanner.getTokenPos())) {
+      next++;
+      ({ end } = literal);
+      if (!JSX_LAYOUT.test(content.slice(literal.pos, end))) code.add(literal.pos, end);
+      scanner.setText(content, end);
+    } else {
+      if (kind === EndOfFileToken) return code;
+      end = scanner.getTextPos();
+      if (kind === SemicolonToken) code.mark();
+      else code.add(scanner.getTokenPos(), end);
+    }
+    if (ends.has(end)) code.mark();
+  }
+}
 
 /**
  * The codes of the diagnostics of a JavaScript file whose fragments the parser reads right: of what TypeScript refuses and a script of Node.js or
@@ -262,9 +338,9 @@ function methodsOf(
   file: TS.SourceFile,
   owner: TS.ClassDeclaration,
   ownerName: string,
-  fragmentOf: (node: TS.Node, first: TS.Node, kind: Fragment['kind'], name: string) => Fragment,
-): Fragment[] {
-  const methods: Fragment[] = [];
+  fragmentOf: (node: TS.Node, first: TS.Node, kind: Fragment['kind'], name: string) => FoundFragment,
+): FoundFragment[] {
+  const methods: FoundFragment[] = [];
   const members = owner.members;
   for (let i = 0; i < members.length; i++) {
     const member = members[i]!;

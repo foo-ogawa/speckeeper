@@ -297,7 +297,7 @@ describe('check: the lists, the settings and the requirements through the design
       project(FRAGMENTS, 'ts');
       // only the requirement that nothing implements and tests fails (question 3)
       const failures = (await check()).split('\n').filter((line) => line.includes('✗'));
-      expect(failures.map((line) => line.trim())).toEqual(['✗ [FR-003] No implementation names the requirement', '✗ [FR-003] No test names the requirement']);
+      expect(failures.map((line) => line.trim())).toEqual(['✗ [FR-003] REQUIREMENT-001 No implementation names the requirement', '✗ [FR-003] REQUIREMENT-002 No test names the requirement']);
     });
   });
 
@@ -306,12 +306,12 @@ describe('check: the lists, the settings and the requirements through the design
       project();
       const text = await check();
       expect(text).toContain('Requirements: 3, implemented: 2, tested: 2');
-      expect(text).toContain('✗ [FR-003] No implementation names the requirement');
-      expect(text).toContain('✗ [FR-003] No test names the requirement');
+      expect(text).toContain('✗ [FR-003] REQUIREMENT-001 No implementation names the requirement');
+      expect(text).toContain('✗ [FR-003] REQUIREMENT-002 No test names the requirement');
       expect(process.exitCode).toBe(1);
       for (const id of ['FR-001', 'FR-002']) {
-        expect(text).not.toContain(`[${id}] No implementation names the requirement`);
-        expect(text).not.toContain(`[${id}] No test names the requirement`);
+        expect(text).not.toContain(`[${id}] REQUIREMENT-001 No implementation names the requirement`);
+        expect(text).not.toContain(`[${id}] REQUIREMENT-002 No test names the requirement`);
       }
     });
 
@@ -347,8 +347,8 @@ describe('check: the lists, the settings and the requirements through the design
       });
 
       it('still fails a requirement whose design item is there and no annotation names, each side for itself', async () => {
-        expect((await failuresOf('@implements DS-2', '@verifies DS-1, DS-2')).lines).toEqual(['✗ [FR-001] No implementation names the requirement']);
-        expect((await failuresOf('@implements DS-1, DS-2', '@verifies DS-2-1')).lines).toEqual(['✗ [FR-001] No test names the requirement']);
+        expect((await failuresOf('@implements DS-2', '@verifies DS-1, DS-2')).lines).toEqual(['✗ [FR-001] REQUIREMENT-001 No implementation names the requirement']);
+        expect((await failuresOf('@implements DS-1, DS-2', '@verifies DS-2-1')).lines).toEqual(['✗ [FR-001] REQUIREMENT-002 No test names the requirement']);
       });
 
       it('asks a requirement verified otherwise than by a test for none, and counts only a test that names it itself', async () => {
@@ -364,8 +364,8 @@ describe('check: the lists, the settings and the requirements through the design
         expect((await failuresOf(...all, { results: [['DS-1-01 adds', true], ['DS-2-1 orders', true]] })).lines).toEqual([]);
         expect((await failuresOf(...all, { results: [['FR-001 adds', true], ['FR-002-01 orders', true]] })).lines).toEqual([]);
         // negative controls: a failed result, and none
-        expect((await failuresOf(...all, { results: [['DS-1 adds', false], ['DS-2-1 orders', true]] })).lines).toEqual(['✗ [FR-001] A test of the requirement failed or was skipped']);
-        expect((await failuresOf(...all, { results: [['DS-2-1 orders', true]] })).lines).toEqual(['✗ [FR-001] No test result names the requirement']);
+        expect((await failuresOf(...all, { results: [['DS-1 adds', false], ['DS-2-1 orders', true]] })).lines).toEqual(['✗ [FR-001] REQUIREMENT-003 A test of the requirement failed or was skipped']);
+        expect((await failuresOf(...all, { results: [['DS-2-1 orders', true]] })).lines).toEqual(['✗ [FR-001] REQUIREMENT-004 No test result names the requirement']);
       });
     });
 
@@ -374,8 +374,8 @@ describe('check: the lists, the settings and the requirements through the design
       const text = await check();
       expect(text).toContain('Requirements: 3, implemented: 0, tested: 0');
       for (const id of ['FR-001', 'FR-002', 'FR-003']) {
-        expect(text).toContain(`✗ [${id}] No implementation names the requirement`);
-        expect(text).toContain(`✗ [${id}] No test names the requirement`);
+        expect(text).toContain(`✗ [${id}] REQUIREMENT-001 No implementation names the requirement`);
+        expect(text).toContain(`✗ [${id}] REQUIREMENT-002 No test names the requirement`);
       }
       expect(process.exitCode).toBe(1);
     });

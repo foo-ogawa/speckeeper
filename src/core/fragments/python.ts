@@ -6,7 +6,9 @@
  * comments. A logical line's indentation decides which lines belong to a compound statement: the outermost statements are the logical lines
  * at indentation 0 with the deeper lines that follow them, and the methods of an outermost class are the `def`s at the indentation of its body.
  */
-import { isDigit, isNamePart, isNameStart, leadingComments, pushStatement, sourceComment, type LeadingPiece } from './common.js';
+import {
+  CodeTokens, MARKS, isDigit, isNamePart, isNameStart, leadingComments, pushStatement, sourceComment, withFingerprints, type FoundFragment, type LeadingPiece,
+} from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 // @implements FRAG-7
@@ -15,6 +17,9 @@ interface Token {
   text: string;
   line: number;
   endLine: number;
+  /** Offsets of the token in the source */
+  start: number;
+  end: number;
   /** The bracket depth of the token; an opening and its closing bracket have the depth outside them */
   depth: number;
   /** An f- or t-string, which runs the code in its replacement fields */
@@ -73,10 +78,16 @@ const COMPOUND = new Set(['if', 'elif', 'else', 'while', 'for', 'try', 'except',
 const CLAUSES = new Set(['elif', 'else', 'except', 'finally']);
 
 
-/** The logical lines, comment lines and blank lines of a Python source, in order */
-// @implements FRAG-7
-function lex(source: string): Item[] {
+/**
+ * The logical lines, comment lines and blank lines of a Python source, in order, and its tokens: with the end of each logical line, and with each
+ * change of the indentation as one deeper or shallower level, whatever its width
+ */
+// @implements FRAG-7, FINGERPRINT-1
+function lex(source: string): { items: Item[]; code: CodeTokens } {
   const items: Item[] = [];
+  const code = new CodeTokens(source);
+  /** The indentations of the open blocks */
+  const indents = [0];
   const length = source.length;
   let i = source.charCodeAt(0) === 0xfeff ? 1 : 0;
   let line = 1;
@@ -197,8 +208,19 @@ function lex(source: string): Item[] {
     return j;
   };
 
-  const push = (kind: Token['kind'], text: string, start: number, tokenDepth: number, formatted = false): void => {
-    const token: Token = { kind, text, line: start, endLine: line, depth: tokenDepth, formatted };
+  /** The indentation of the logical line that begins, after the end of the one before it */
+  const indentation = (indent: number): void => {
+    if (code.all().length > 0) code.mark();
+    for (; indent < indents[indents.length - 1]!; indents.pop()) code.mark(MARKS.dedent);
+    if (indent === indents[indents.length - 1]) return;
+    indents.push(indent);
+    code.mark(MARKS.indent);
+  };
+
+  /** Push the token from `from` to `to`, which begins on the line `startLine` */
+  const push = (kind: Token['kind'], from: number, to: number, startLine: number, tokenDepth: number, formatted = false): void => {
+    code.add(from, to);
+    const token: Token = { kind, text: source.slice(from, to), line: startLine, endLine: line, start: from, end: to, depth: tokenDepth, formatted };
     current!.tokens.push(token);
     current!.endLine = line;
   };
@@ -233,14 +255,16 @@ function lex(source: string): Item[] {
           i = end;
           continue;
         }
+        indentation(column);
         current = { type: 'code', tokens: [], line, endLine: line, indent: column };
         items.push(current);
         i = j;
       }
     }
     const c = source[i]!;
-    const code = source.charCodeAt(i);
+    const character = source.charCodeAt(i);
     const start = line;
+    const from = i;
     if (c === '\n' || c === '\r') {
       i++;
       if (c === '\r' && source[i] === '\n') i++;
@@ -262,20 +286,20 @@ function lex(source: string): Item[] {
       i = endOfLine(i);
     } else if (c === '"' || c === "'") {
       i = string(i, false, false);
-      push('string', '', start, depth);
-    } else if (isNameStart(code)) {
+      push('string', from, i, start, depth);
+    } else if (isNameStart(character)) {
       let j = i + 1;
       while (j < length && isNamePart(source.charCodeAt(j))) j++;
       const word = source.slice(i, j);
       const prefix = word.toLowerCase();
       if (STRING_PREFIXES.has(prefix) && (source[j] === '"' || source[j] === "'")) {
         i = string(j, prefix.includes('f') || prefix.includes('t'), prefix.includes('r'));
-        push('string', '', start, depth, prefix.includes('f') || prefix.includes('t'));
+        push('string', from, i, start, depth, prefix.includes('f') || prefix.includes('t'));
       } else {
         i = j;
-        push('name', word, start, depth);
+        push('name', from, i, start, depth);
       }
-    } else if (isDigit(code) || (c === '.' && isDigit(source.charCodeAt(i + 1)))) {
+    } else if (isDigit(character) || (c === '.' && isDigit(source.charCodeAt(i + 1)))) {
       let j = i + 1;
       const hex = c === '0' && (source[j] === 'x' || source[j] === 'X');
       while (j < length) {
@@ -284,7 +308,7 @@ function lex(source: string): Item[] {
         else if ((d === '+' || d === '-') && !hex && (source[j - 1] === 'e' || source[j - 1] === 'E')) j++;
         else break;
       }
-      push('number', source.slice(i, j), start, depth);
+      push('number', from, j, start, depth);
       i = j;
     } else {
       const three = source.slice(i, i + 3);
@@ -292,21 +316,24 @@ function lex(source: string): Item[] {
       const op = OPERATORS_3.has(three) ? three : OPERATORS_2.has(two) ? two : c;
       i += op.length;
       if (op === '(' || op === '[' || op === '{') {
-        push('op', op, start, depth);
+        push('op', from, i, start, depth);
         depth++;
       } else if (op === ')' || op === ']' || op === '}') {
         if (depth > 0) depth--;
-        push('op', op, start, depth);
+        push('op', from, i, start, depth);
       } else {
-        push('op', op, start, depth);
+        push('op', from, i, start, depth);
       }
     }
   }
-  return items;
+  return { items, code };
 }
 
 // @implements FRAG-7
 const first = (code: CodeLine): string | undefined => code.tokens[0]?.text;
+/** The offset after the last of `tokens` */
+// @implements FRAG-7
+const endOf = (tokens: readonly Token[]): number => tokens[tokens.length - 1]!.end;
 // @implements FRAG-7
 const isDecorator = (code: CodeLine): boolean => first(code) === '@';
 
@@ -392,7 +419,7 @@ function simpleStatements(code: CodeLine): Token[][] {
 export const pythonScanner: FragmentScanner = {
   language: 'python',
   scan(content: string, options: ScanOptions): Fragment[] {
-    const items = lex(content);
+    const { items, code: tokens } = lex(content);
     options.comments?.push(...items.flatMap((item) => (item.type === 'comment' ? sourceComment(item.raw, undefined, item.line, item.line, false) : [])));
     const codes: CodeLine[] = [];
     /** The index of each logical line in `items` */
@@ -454,9 +481,11 @@ export const pythonScanner: FragmentScanner = {
       }
     };
 
-    const fragment = (start: number, head: number, end: number, kind: Fragment['kind'], name: string): Fragment => ({
+    const fragment = (start: number, head: number, end: number, kind: Fragment['kind'], name: string): FoundFragment => ({
       line: codes[start]!.line,
       endLine: codes[end - 1]!.endLine,
+      start: codes[start]!.tokens[0]!.start,
+      end: endOf(codes[end - 1]!.tokens),
       kind,
       name,
       leadingComments: commentsOf(start, head),
@@ -471,7 +500,7 @@ export const pythonScanner: FragmentScanner = {
       });
     };
 
-    const fragments: Fragment[] = [];
+    const fragments: FoundFragment[] = [];
 
     // In a test file the tests are the outermost `def test_*` and the `def test_*` of a `class Test*`; the other fragments are its helpers
     /** True while the last fragment is a run of statements that the next statement may go on */
@@ -493,9 +522,10 @@ export const pythonScanner: FragmentScanner = {
       const code = codes[head]!;
       // a compound statement, or a run of decorators without a definition, is one statement; a logical line of simple statements has one or more
       const parts = start === head && end === head + 1 ? simpleStatements(code) : [code.tokens];
-      parts.forEach((tokens, index) => {
-        const role = start === head && end === head + 1 ? simpleRole(tokens) : { role: 'statement' as const };
-        const endLine = parts.length === 1 ? codes[end - 1]!.endLine : tokens[tokens.length - 1]!.endLine;
+      parts.forEach((part, index) => {
+        const role = start === head && end === head + 1 ? simpleRole(part) : { role: 'statement' as const };
+        const last = parts.length === 1 ? codes[end - 1]!.tokens : part;
+        const { endLine } = last[last.length - 1]!;
         if (role.role === 'none') {
           run = false;
           return;
@@ -503,13 +533,19 @@ export const pythonScanner: FragmentScanner = {
         const leading = index === 0 ? commentsOf(start, head) : [];
         if (role.role === 'declaration') {
           run = false;
-          fragments.push({ line: tokens[0]!.line, endLine, kind: 'declaration', name: role.name, leadingComments: leading });
+          const { line, start } = part[0]!;
+          fragments.push({ line, endLine, start, end: endOf(last), kind: 'declaration', name: role.name, leadingComments: leading });
           return;
         }
-        pushStatement(fragments, { line: index === 0 ? codes[start]!.line : tokens[0]!.line, endLine, kind: 'statement', name: '<statement>', leadingComments: leading }, run);
+        const first = index === 0 ? codes[start]!.tokens[0]! : part[0]!;
+        pushStatement(
+          fragments,
+          { line: first.line, endLine, start: first.start, end: endOf(last), kind: 'statement', name: '<statement>', leadingComments: leading },
+          run,
+        );
         run = true;
       });
     });
-    return fragments;
+    return withFingerprints(fragments, () => tokens, options);
   },
 };

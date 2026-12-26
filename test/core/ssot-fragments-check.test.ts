@@ -797,7 +797,7 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
         write(path, content);
         const text = await check();
         const errors = text.split('\n').filter((entry) => entry.includes(path));
-        expect(errors).toEqual([expect.stringMatching(new RegExp(`✗ The installed TypeScript \\d+\\.\\d+\\.\\d+ cannot read the syntax of the file: .+ \\(${path.replaceAll('.', '\\.')}:${line}\\)$`))]);
+        expect(errors).toEqual([expect.stringMatching(new RegExp(`✗ SOURCE-007 The installed TypeScript \\d+\\.\\d+\\.\\d+ cannot read the syntax of the file: .+ \\(${path.replaceAll('.', '\\.')}:${line}\\)$`))]);
         expect(process.exitCode).toBe(1);
         const config = { root: '.', ...inventory() } as SsotSettings;
         const { scanned } = await checkSsotInventory(await loadSsotSpecs(directory, config), directory, config);
@@ -1253,10 +1253,10 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       const text = await check();
       // before the change, a project without the setting only counted them
       expect(text.split('\n').filter((line) => line.includes('✗')).map((line) => line.trim())).toEqual([
-        '✗ "<file>" reaches a design item that satisfies no requirement (derived from a record) (deploy/app.yaml:2)',
-        '✗ "LIMIT" reaches a design item that satisfies no requirement (derived from a record) (src/a.ts:9)',
-        '✗ "MODE" reaches a design item that satisfies no requirement (derived from the implementation) (src/a.ts:12)',
-        '✗ The line vendored[0] names items that reach no requirement (EXT-1)',
+        '✗ REACH-001 "<file>" reaches a design item that satisfies no requirement (derived from a record) (deploy/app.yaml:2)',
+        '✗ REACH-001 "LIMIT" reaches a design item that satisfies no requirement (derived from a record) (src/a.ts:9)',
+        '✗ REACH-001 "MODE" reaches a design item that satisfies no requirement (derived from the implementation) (src/a.ts:12)',
+        '✗ REACH-006 The line vendored[0] names items that reach no requirement (EXT-1)',
       ]);
       expect(text).not.toContain(NOT_ENFORCED);
       expect(process.exitCode).toBe(1);
@@ -1288,8 +1288,8 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       const text = await check();
       // before the change, such a file was only listed as reaching no design item
       expect(text.split('\n').filter((line) => line.includes('✗')).map((line) => line.trim())).toEqual([
-        '✗ "<file>" belongs to items that reach no requirement (DOC-1) (deploy/doc.yaml:1)',
-        '✗ "<file>" belongs to items that reach no requirement (EXT-1) (deploy/ext.yaml:1)',
+        '✗ REACH-002 "<file>" belongs to items that reach no requirement (DOC-1) (deploy/doc.yaml:1)',
+        '✗ REACH-002 "<file>" belongs to items that reach no requirement (EXT-1) (deploy/ext.yaml:1)',
       ]);
       expect(process.exitCode).toBe(1);
 
@@ -1335,12 +1335,12 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       const text = await check();
       // before the change, none of them failed or was counted
       expect(failures(text).sort()).toEqual([
-        '✗ The generated file belongs to items that reach no requirement (DS-3) (gen/design.ts:1)',
-        '✗ The generated file belongs to items that reach no requirement (EXT-1) (gen/ext.ts:1)',
-        '✗ The helpers of the file of testSupport belong to items that reach no requirement (DS-3) (bench/tools.ts:1)',
-        '✗ The test "a design item" verifies items that reach no requirement (DS-3) (test/b.test.ts:4)',
-        '✗ The test "its acceptance criterion" verifies items that reach no requirement (DS-3-01) (test/b.test.ts:7)',
-        '✗ The test "its decision" verifies items that reach no requirement (DS-3-1) (test/b.test.ts:10)',
+        '✗ REACH-003 The test "a design item" verifies items that reach no requirement (DS-3) (test/b.test.ts:4)',
+        '✗ REACH-003 The test "its acceptance criterion" verifies items that reach no requirement (DS-3-01) (test/b.test.ts:7)',
+        '✗ REACH-003 The test "its decision" verifies items that reach no requirement (DS-3-1) (test/b.test.ts:10)',
+        '✗ REACH-004 The helpers of the file of testSupport belong to items that reach no requirement (DS-3) (bench/tools.ts:1)',
+        '✗ REACH-005 The generated file belongs to items that reach no requirement (DS-3) (gen/design.ts:1)',
+        '✗ REACH-005 The generated file belongs to items that reach no requirement (EXT-1) (gen/ext.ts:1)',
       ]);
       expect(process.exitCode).toBe(1);
 
@@ -1367,9 +1367,9 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       const failures = (text: string) => text.split('\n').filter((line) => line.includes('✗')).map((line) => line.trim());
       // before the change, these roles were only counted: the external item of a line reaches a requirement by another item of the line
       expect(failures(await check())).toEqual([
-        '✗ The line vendored[1] names items that reach no requirement (EXT-1)',
-        '✗ The line testData[0] names items that reach no requirement (DS-3)',
-        '✗ The line testData[1] names items that reach no requirement (DOC-1, EXT-1)',
+        '✗ REACH-006 The line vendored[1] names items that reach no requirement (EXT-1)',
+        '✗ REACH-006 The line testData[0] names items that reach no requirement (DS-3)',
+        '✗ REACH-006 The line testData[1] names items that reach no requirement (DOC-1, EXT-1)',
       ]);
       expect(process.exitCode).toBe(1);
 

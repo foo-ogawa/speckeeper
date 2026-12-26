@@ -243,6 +243,7 @@ implementsDesignItems:
   - TRACE-21
   - TRACE-22
   - TRACE-23
+  - TRACE-24
   - FRAG-1
   - FRAG-2
   - FRAG-3
@@ -253,6 +254,10 @@ implementsDesignItems:
   - FRAG-8
   - FRAG-9
   - FRAG-10
+  - FINGERPRINT-1
+  - FINGERPRINT-2
+  - FINGERPRINT-4
+  - FINGERPRINT-5
   - COVER-1
   - COVER-2
   - COVER-3
@@ -300,6 +305,7 @@ boundaryId: BND-002
 layerId: LAYER-004
 implementsDesignItems:
   - COMMON-101
+  - FINGERPRINT-3
   - MODEL-201
   - CONFIG-1
   - CONFIG-2

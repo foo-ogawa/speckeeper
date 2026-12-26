@@ -2761,6 +2761,91 @@ acceptanceCriteria:
     description: test/core/fragments/c.test.ts の試験が成功する。
     verificationMethod: test
 ---
+id: FINGERPRINT-1
+title: 断片のフィンガープリントは、コメントと空白を除いた字句の列の hash とする
+statement: |-
+  断片の中身の同一は、その断片の字句（token）の列の sha256 で表す。字句は各言語の読み取り（FRAG-3〜FRAG-10）が渡し、hash の計算は src/core/fragments/common.ts の 1 か所で行う。コメント（`@implements`・`@verifies` の行を含む）と、字句の間の空白と、意味の無い改行は列に入れない。文字列・雛形の文字列・ヒアドキュメント・正規表現・PHP の `?>` の外・JSX の文は、中の空白を含めて 1 つの字句とする。改行の符号（CRLF と LF）の違いは、取り出しの設定で替わるため、どこでも区別しない。空白でだけ見分けられる別の字句の並び（`a+ ++b` と `a++ +b` など）は、別の列にする。
+
+  意味を持つ配置は、字句でない印として列に入れる。
+  - Go・TypeScript・shell: 文の終わり。`;` と、文を終える改行は、同じ印とする（Go は自動の `;` の規則、TypeScript は構文木の文と型の部材の終わり、shell は読み取りがコマンドの終わりと判定した改行）。
+  - Python: 論理行の終わりと、字下げの段の増減。字下げの幅は区別しない。
+  - C: 前処理の行の終わりと、引数の在るマクロの定義の始まり（`F(` と `F (` の別）。
+  - Swift: 演算子が前置・後置・中置のどれか（空白で決まる）と、行の頭の `(`・`[` が前の式に続かない事。`#if` などの行は 1 つの字句とする。
+  - Rust・PHP: 無い。
+
+  フィンガープリントは、読む時に計算する。review の文脈 ssot-trace の記録の hash（REVIEW-1215）は、判定する者に渡した本文の同一を表す別の値で、これを使わない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-015
+  - FR-017
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FINGERPRINT-1-01
+    description: test/core/fragments/fingerprint.test.ts の、言語ごと（8 言語）の「is the same after a change of %s only」（配置・コメント・改行の符号）の試験が成功する。
+    verificationMethod: test
+  - id: FINGERPRINT-1-02
+    description: test/core/fragments/fingerprint.test.ts の、言語ごと（8 言語）の「is another after a change of %s」「tells %j from %j」「is another after a change of any one token, taken at random」の試験が成功する（1 字句・文字列の中の空白・意味を持つ改行と字下げの変更で値が変わる）。
+    verificationMethod: test
+---
+id: FINGERPRINT-2
+title: 断片の中の別の断片は、外側の断片のフィンガープリントに入れない
+statement: クラス・impl などの断片のフィンガープリントは、中のメソッドなど、それ自身が断片である部分の字句を除いて計算する。中の断片は自分のフィンガープリントを持つので、メソッドだけの変更ではメソッドの値だけが、フィールドだけの変更ではクラスの値だけが変わる。試験の単位が無く file 全体が 1 つの試験になる試験の file（TRACE-9）の値は、宣言（試験の補助）を除いた、文と import の字句から計算する。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-012
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FINGERPRINT-2-01
+    description: test/core/fragments/fingerprint.test.ts の「the fingerprint of a fragment that holds others」（ts・python・php・swift・rust）と「the fingerprint of a test file without a test」の試験が成功する。
+    verificationMethod: test
+---
+id: FINGERPRINT-3
+title: 正規の JSON と hash の計算は 1 か所に置き、review の記録とフィンガープリントが共に使う
+statement: 値を、対応の鍵を全部の段で並べ替えた JSON にする canonicalJson と、文字列の sha256 は src/utils/canonical.ts の 1 か所に置き、review の packet と記録（REVIEW-1202・REVIEW-1208）、断片のフィンガープリント（FINGERPRINT-1）、項目のフィンガープリント（FINGERPRINT-5）が共に使う。公開版 0.21.1 の review の記録の hash は変えない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-014
+  - FR-015
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FINGERPRINT-3-01
+    description: test/utils/canonical.test.ts の試験が成功する（同じ値は鍵の順に依らず同じ文字列になり、値・型・一覧の順が違えば違う文字列になり、sha256 が既知の値と一致する）。
+    verificationMethod: test
+---
+id: FINGERPRINT-4
+title: 断片に分けて読まない file のフィンガープリントは、file の全文の hash とする
+statement: files の file（YAML・SQL・雛形・Dockerfile など）は中を読まず、何がコメントで、どの空白に意味が無いかを決められないため、全文の sha256 とする。取り除くのは改行の符号の違いだけとし、コメント・空白・末尾の改行の変更でも値が変わる。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-015
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FINGERPRINT-4-01
+    description: test/core/fragments/fingerprint.test.ts の「the fingerprint of a file that is not read fragment by fragment」の試験が成功する。
+    verificationMethod: test
+---
+id: FINGERPRINT-5
+title: 要求・設計・細かい決めは、約束の欄の単位ごとにフィンガープリントを持つ
+statement: 項目の単位は、文（要求は name と description、設計と細かい決めは statement）、受け入れ条件の 1 件ずつ、values、appliesTo とし、単位ごとに、値の正規の JSON の sha256 を計算する。欄の無い単位と空の values は値を持たない。title・rationale・notes・basis・confirmation・priority と関係の欄、受け入れ条件の evidence（確かめた後に書く記録）は、約束でないため入れない。受け入れ条件のほかの欄は、後から足す欄も含めて入れる。YAML の書き方（引用符・鍵の順・折り返し・コメント・block の書き方で付く末尾の改行）と、順に意味の無い一覧（languages・dialects・values）の順では変わらない。
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-014
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FINGERPRINT-5-01
+    description: test/core/ssot-fingerprints.test.ts の試験が成功する（書き方だけの変更で全部の単位が同じ値になり、約束の 1 か所の変更でその単位だけが変わる）。
+    verificationMethod: test
+---
 id: COVER-1
 title: 設計と細かい決めは、掛かる言語ごとに実装の断片と試験を持つ
 statement: ssot の coverage の欄が在る時、各設計と各細かい決めについて、appliesTo の言語ごとに実装が在るかを数える（断片の言語では、その ID を `@implements` で指す断片。file では files の file、doc では docs の md）。断片の言語では、その ID かその受け入れ条件を `@verifies` で指す試験も求める（試験以外で確かめる項目には求めない。COVER-11）。欠けた言語を、check で項目の ID と言語と欠けた物を挙げて失敗にする。細かい決めの実装は、それが詳しくする設計の実装に数えない。試験の file の補助は、実装に数えない。
@@ -3660,6 +3745,26 @@ appliesTo:
 acceptanceCriteria:
   - id: TRACE-23-01
     description: test/core/ssot-fragments-check.test.ts の「the files that nothing tells to be source code」の試験が成功する。
+    verificationMethod: test
+---
+id: TRACE-24
+title: SSOT の照合の失敗は、種類ごとに決まった code を持ち、code ごとの見本で必ず見つかる
+statement: check の SSOT の照合の失敗は、種類ごとに 1 つの code（群の名前と 3 桁の番号。例は SOURCE-003）を持つ。code・意味・重大度は 1 つの一覧で宣言し、一覧に無い code の失敗と code の無い失敗は型の誤りになる。check は code を、失敗が指す ID の後、文の前に出す。code は版が変わっても同じ種類の失敗を指し、無くした種類の番号を別の種類に使わない。正しい project に 1 か所だけ誤りを入れた見本を code ごとに 1 件以上持ち、毎回の試験で、その code の失敗が 1 件だけ出る事を確かめる。
+derivedFrom: requirement
+satisfiesTargets:
+  - NFR-002
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: TRACE-24-01
+    description: test/core/ssot-issues.test.ts の「writes the code before the message, after the ID that the failure is of」で、ID の在る失敗と無い失敗の行に、ID の後、文の前に code が出る。
+    verificationMethod: test
+  - id: TRACE-24-02
+    description: test/core/ssot-issues.test.ts の見本の表（SAMPLES）の全部の行で、その行の code の失敗が 1 件だけ出て、行に書いた避けられない連れのほかの code が出ず、終了コードが 1 になる。誤りを入れない project では、見本が使う 3 通りの設定のどれでも失敗が 0 件になる。
+    verificationMethod: test
+  - id: TRACE-24-03
+    description: test/core/ssot-issues.test.ts の「has a sample for each code」で、一覧の code のうち見本の無い物が 0 件になる。
     verificationMethod: test
 ---
 id: TYPE-12

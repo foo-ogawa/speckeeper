@@ -9,7 +9,8 @@
  * helpers, read as in any file.
  */
 import {
-  OPENING_BRACKETS, isDigit, isNamePart, isNameStart, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, type Lexed, type SourceComment,
+  CodeTokens, OPENING_BRACKETS, isDigit, isNamePart, isNameStart, lineBreaks, matchBrackets, sourceComment, tokenLeadingComments, withFingerprints,
+  type FoundFragment, type Lexed, type SourceComment,
 } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
@@ -33,7 +34,19 @@ interface Token {
   text: string;
   line: number;
   endLine: number;
+  /** Offsets of the token in the source */
+  start: number;
+  end: number;
 }
+
+/** The operators of more than one character (the reader takes them character by character) */
+// @implements FRAG-10, FINGERPRINT-1
+const OPERATORS: ReadonlySet<string> = new Set([
+  '->', '++', '--', '<<', '>>', '<=', '>=', '==', '!=', '&&', '||', '..', '...', '*=', '/=', '%=', '+=', '-=', '<<=', '>>=', '&=', '^=', '|=', '##', '::',
+]);
+/** The start of a macro with parameters: `F(` without a space, as `F (` begins the text of a macro without them */
+// @implements FRAG-10, FINGERPRINT-1
+const FUNCTION_LIKE_MACRO = /^define\s+[\w$\u0080-\uffff]+\(/;
 
 /** A C name also takes `$` (an extension of the common compilers) */
 // @implements FRAG-10
@@ -46,9 +59,10 @@ function isIdentPart(code: number): boolean {
   return isNamePart(code) || code === 36;
 }
 
-// @implements FRAG-10
-function lex(s: string): Lexed<Token> {
+// @implements FRAG-10, FINGERPRINT-1
+function lex(s: string): Lexed<Token> & { code: CodeTokens } {
   const tokens: Token[] = [];
+  const code = new CodeTokens(s, OPERATORS);
   const comments: SourceComment[] = [];
   const before: number[] = [];
   let line = 1;
@@ -59,9 +73,11 @@ function lex(s: string): Lexed<Token> {
   let lineStart = true;
   const n = s.length;
 
-  const push = (type: Token['type'], text: string, startLine: number): void => {
+  const push = (type: Token['type'], text: string, startLine: number, start: number): void => {
     before.push(comments.length);
-    tokens.push({ type, text, line: startLine, endLine: line });
+    tokens.push({ type, text, line: startLine, endLine: line, start, end: i });
+    if (type === PUNCT) code.operator(start, i);
+    else if (type !== DIRECTIVE) code.add(start, i);
     codeLine = line;
     lineStart = false;
   };
@@ -127,6 +143,7 @@ function lex(s: string): Lexed<Token> {
     if (c === '#' && lineStart) {
       // a directive: to the end of the line, across `\` continuations and block comments, with the comments recorded and left out of the text
       let text = '';
+      const start = i;
       i++;
       while (i < n && s[i] !== '\n') {
         if (s[i] === '\\' && (s[i + 1] === '\n' || (s[i + 1] === '\r' && s[i + 2] === '\n'))) {
@@ -143,21 +160,26 @@ function lex(s: string): Lexed<Token> {
           continue;
         }
         if (s[i] === '"' || s[i] === "'") {
-          const start = i;
+          const quote = i;
           quoted();
-          text += s.slice(start, i);
+          text += s.slice(quote, i);
           continue;
         }
         text += s[i];
         i++;
       }
-      push(DIRECTIVE, text.trim(), startLine);
+      text = text.trim();
+      push(DIRECTIVE, text, startLine, start);
+      // the end of its line ends a directive
+      code.add(start, i, FUNCTION_LIKE_MACRO.test(text) ? '#()' : '#');
+      for (const part of lex(text).code.all()) if (typeof part === 'string') code.add(start, i, part);
+      code.mark();
       continue;
     }
     if (c === '"' || c === "'") {
       const start = i;
       quoted();
-      push(LITERAL, s.slice(start, i), startLine);
+      push(LITERAL, s.slice(start, i), startLine, start);
       continue;
     }
     if (isDigit(s.charCodeAt(i)) || (c === '.' && isDigit(s.charCodeAt(i + 1)))) {
@@ -172,20 +194,20 @@ function lex(s: string): Lexed<Token> {
         else if (isIdentPart(s.charCodeAt(i)) || d === '.') i++;
         else break;
       }
-      push(LITERAL, s.slice(start, i), startLine);
+      push(LITERAL, s.slice(start, i), startLine, start);
       continue;
     }
     if (isIdentStart(s.charCodeAt(i))) {
       const start = i;
       while (i < n && isIdentPart(s.charCodeAt(i))) i++;
-      push(IDENT, s.slice(start, i), startLine);
+      push(IDENT, s.slice(start, i), startLine, start);
       continue;
     }
     i++;
-    push(PUNCT, c, startLine);
+    push(PUNCT, c, startLine, i - 1);
   }
 
-  return { tokens, match: matchBrackets(tokens, (t) => t.type === PUNCT), comments, commentsBefore: Int32Array.from(before) };
+  return { tokens, code, match: matchBrackets(tokens, (t) => t.type === PUNCT), comments, commentsBefore: Int32Array.from(before) };
 }
 
 /** Words that are not the names of declarations */
@@ -230,7 +252,7 @@ export const cScanner: FragmentScanner = {
     const lexed = lex(content);
     options.comments?.push(...lexed.comments);
     const { tokens, match } = lexed;
-    const fragments: Fragment[] = [];
+    const fragments: FoundFragment[] = [];
     const isPunct = (k: number, text: string): boolean => tokens[k]?.type === PUNCT && tokens[k]!.text === text;
     const isIdent = (k: number): boolean => tokens[k]?.type === IDENT;
     const leading = (first: number): LeadingComment[] => tokenLeadingComments(lexed, first, [], first);
@@ -310,7 +332,7 @@ export const cScanner: FragmentScanner = {
       if (t.type === DIRECTIVE) {
         const { name, macro } = directiveParts(t.text);
         if (name === 'define' && macro !== undefined && i !== guard) {
-          fragments.push({ line: t.line, endLine: t.endLine, kind: 'declaration', name: macro, leadingComments: leading(i) });
+          fragments.push({ line: t.line, endLine: t.endLine, start: t.start, end: t.end, kind: 'declaration', name: macro, leadingComments: leading(i) });
         }
         i++;
         continue;
@@ -383,8 +405,11 @@ export const cScanner: FragmentScanner = {
       if (end < start) continue;
       // in a test file the tests are the function definitions named test_*; the other fragments are its helpers
       const test = options.test && body >= 0 && name.startsWith('test_');
-      fragments.push({ line: t.line, endLine: tokens[end]!.endLine, kind: test ? 'test' : 'declaration', name, leadingComments: leading(start) });
+      const last = tokens[end]!;
+      fragments.push({
+        line: t.line, endLine: last.endLine, start: t.start, end: last.end, kind: test ? 'test' : 'declaration', name, leadingComments: leading(start),
+      });
     }
-    return fragments;
+    return withFingerprints(fragments, () => lexed.code, options);
   },
 };

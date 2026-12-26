@@ -14,6 +14,7 @@ import { runGlobalScan, runDeepValidation, findUnknownAnnotationIds, type Lookup
 import { idsOf } from '../core/ssot-names.js';
 import { loadSsotSpecs, checkSsotSpecs } from '../core/ssot-specs.js';
 import { checkSsotInventory, takesInventory } from '../core/ssot-inventory.js';
+import type { SsotIssueCode } from '../core/ssot-issues.js';
 import { coveragePercentOf } from '../core/dsl/checkers.js';
 import type { SourceConfig } from '../core/config-api.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
@@ -34,6 +35,8 @@ export interface CheckCommandOptions {
 
 // @implements CHECK-602
 export interface CheckIssue {
+  /** The kind of a failure of `ssot` (`SSOT_ISSUES`), written before the message; the other issues have none */
+  code?: SsotIssueCode;
   severity: 'error' | 'warning';
   message: string;
   specId?: string;
@@ -446,7 +449,7 @@ function runLegacyChecks(models: any[], specs: SpecEntry[] | undefined, rootDir:
 }
 
 /** An error also states the file of its spec, and the field when its message does not name it */
-// @implements CHECK-602, TRANSPARENCY-007
+// @implements CHECK-602, TRANSPARENCY-007, TRACE-24
 function outputCheckResults(results: CheckResult[], locate: ReturnType<typeof specLocator>): void {
   console.log('');
   
@@ -467,7 +470,7 @@ function outputCheckResults(results: CheckResult[], locate: ReturnType<typeof sp
       else totalWarnings++;
       
       const prefix = issue.specId ? `[${issue.specId}] ` : '';
-      console.log(color(`  ${icon} ${prefix}${issue.message}`));
+      console.log(color(`  ${icon} ${prefix}${issue.code === undefined ? '' : `${issue.code} `}${issue.message}`));
       if (issue.severity !== 'error') continue;
       if (issue.field && !issue.message.includes(issue.field)) console.log(chalk.gray(`    Field: ${issue.field}`));
       const locations = locate(issue.specId);

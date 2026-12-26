@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
-import { canonicalJson, sha256 } from './packet.js';
 import { compareStrings } from '../core/model.js';
+import { canonicalJson, sha256 } from '../utils/canonical.js';
 import { normalizeWhitespace, ReviewFindingSchema, type ReviewFinding } from './output.js';
 
 // @implements REVIEW-1208

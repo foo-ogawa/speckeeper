@@ -279,6 +279,7 @@ describe('rustScanner: leading comments', () => {
           { line: 1, text: '@implements SPEC-1', style: 'line' },
           { line: 3, text: 'between the attributes', style: 'line' },
         ],
+        fingerprint: expect.any(Function),
       },
     ]);
   });

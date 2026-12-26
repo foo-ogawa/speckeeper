@@ -7,7 +7,7 @@
  * group is one fragment. A function with a receiver is a declaration named `Type.Method`. `package` and imports are not fragments, except an
  * import that only runs its package (`import _ "x"`, or a group that contains one), which is a statement.
  */
-import { leadingComments, lineIndex, pushStatement, sourceComment, type LeadingPiece } from './common.js';
+import { CodeTokens, leadingComments, lineIndex, pushStatement, sourceComment, withFingerprints, type FoundFragment, type LeadingPiece } from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 // @implements FRAG-4
@@ -27,6 +27,16 @@ const WHOLE_IDENT = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 // @implements FRAG-4
 const NUMBER = /\.?[0-9](?:[eEpP][+-]|[0-9a-zA-Z_.])*/y;
 
+/** The operators of more than one character (the reader takes most of them character by character) */
+// @implements FRAG-4, FINGERPRINT-1
+const OPERATORS: ReadonlySet<string> = new Set([
+  '&&', '||', '<-', '<<', '>>', '&^', '==', '!=', '<=', '>=', ':=', '..', '...', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=', '&^=',
+]);
+
+/** The characters that an operator of more than one begins with */
+// @implements FRAG-4, FINGERPRINT-1
+const OPERATOR_CHARACTERS = '&|<>=!:.+-*/%^';
+
 // @implements FRAG-4
 interface Token {
   text: string;
@@ -37,6 +47,7 @@ interface Token {
 // @implements FRAG-4
 interface Item {
   line: number;
+  start: number;
   leadingComments: LeadingComment[];
   /** tokens at depth 0 and 1 of the header (until the body of a func or a non-grouped type), with `;` for the end of a grouped spec */
   tokens: Token[];
@@ -84,10 +95,13 @@ function funcName(tokens: Token[]): string {
   return receiver ? `${receiver}.${name}` : name;
 }
 
-// @implements FRAG-4
-function scanGo(src: string, { test, comments }: ScanOptions): Fragment[] {
+// @implements FRAG-4, FINGERPRINT-1
+function scanGo(src: string, options: ScanOptions): Fragment[] {
+  const { test, comments } = options;
   const lineOf = lineIndex(src);
-  const out: Fragment[] = [];
+  /** The end of a statement, at a `;` or a line break, tells nothing before `)` and `}` */
+  const code = new CodeTokens(src, OPERATORS, ')}');
+  const out: FoundFragment[] = [];
   const n = src.length;
   let depth = 0;
   let ends = false;
@@ -121,7 +135,7 @@ function scanGo(src: string, { test, comments }: ScanOptions): Fragment[] {
       kind = 'statement';
       name = '<statement>';
     }
-    const fragment: Fragment = { line: it.line, endLine, kind, name, leadingComments: it.leadingComments };
+    const fragment: FoundFragment = { line: it.line, endLine, start: it.start, end: it.lastEnd + 1, kind, name, leadingComments: it.leadingComments };
     if (kind === 'statement') pushStatement(out, fragment, true);
     else out.push(fragment);
   };
@@ -131,6 +145,7 @@ function scanGo(src: string, { test, comments }: ScanOptions): Fragment[] {
       const line = lineOf(start);
       item = {
         line,
+        start,
         leadingComments: leadingComments(pieces, line),
         tokens: [],
         collecting: true,
@@ -147,10 +162,13 @@ function scanGo(src: string, { test, comments }: ScanOptions): Fragment[] {
     it.lastEnd = end - 1;
     lastTokenLine = lineOf(end - 1);
     ends = endsStatement;
+    if (end - start === 1 && OPERATOR_CHARACTERS.includes(text)) code.operator(start, end);
+    else code.add(start, end);
   };
 
   const newline = (): void => {
     if (!ends || !item) return;
+    code.mark();
     if (depth === 0) finish();
     else if (depth === 1 && item.collecting) item.tokens.push({ text: ';', depth: 1 });
     ends = false;
@@ -217,6 +235,7 @@ function scanGo(src: string, { test, comments }: ScanOptions): Fragment[] {
         token(i, i + 1, c, true);
         i++;
       } else if (c === ';') {
+        code.mark();
         if (item && depth === 0) {
           item.lastEnd = i;
           finish();
@@ -233,7 +252,7 @@ function scanGo(src: string, { test, comments }: ScanOptions): Fragment[] {
     }
   }
   if (item) finish();
-  return out;
+  return withFingerprints(out, () => code, options);
 }
 
 // @implements FRAG-4

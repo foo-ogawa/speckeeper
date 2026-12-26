@@ -2200,6 +2200,78 @@
         "reason": "Test result file not readable: test-results/all.json"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-24' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-1' not mentioned in test file(s), Requirement 'FINGERPRINT-2' not mentioned in test file(s), Requirement 'FINGERPRINT-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
@@ -4458,6 +4530,78 @@
         "reason": "Test result file not readable: test-results/all.json"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-24' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-1' not mentioned in test file(s), Requirement 'FINGERPRINT-2' not mentioned in test file(s), Requirement 'FINGERPRINT-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
@@ -4493,7 +4637,7 @@
       },
       {
         "contract": "speckeeper.design-item@1.0.0",
-        "file": "ssot/instances/design-item.yaml[198]",
+        "file": "ssot/instances/design-item.yaml[204]",
         "instance": "COMMON-9001",
         "kind": "schema",
         "keyword": "required",
@@ -4673,7 +4817,7 @@
         "kind": "relation",
         "severity": "error",
         "relation": "designItems",
-        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[198] violates its Schema"
+        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[204] violates its Schema"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -6879,6 +7023,78 @@
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
         "reason": "Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-24' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-1' not mentioned in test file(s), Requirement 'FINGERPRINT-2' not mentioned in test file(s), Requirement 'FINGERPRINT-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       }
     ]
   },
@@ -9309,7 +9525,7 @@
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
-        "instance": "TEST-X",
+        "instance": "TEST-128",
         "file": "ssot/instances/test-ref.yaml[90]",
         "kind": "invariant",
         "severity": "info",
@@ -9318,8 +9534,80 @@
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
-        "instance": "TEST-X",
+        "instance": "TEST-128",
         "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-24' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-1' not mentioned in test file(s), Requirement 'FINGERPRINT-2' not mentioned in test file(s), Requirement 'FINGERPRINT-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-X",
+        "file": "ssot/instances/test-ref.yaml[94]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-X",
+        "file": "ssot/instances/test-ref.yaml[94]",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testRefIdFormat",
@@ -9328,7 +9616,7 @@
       {
         "contract": "speckeeper.test-ref@1.0.0",
         "instance": "TEST-X",
-        "file": "ssot/instances/test-ref.yaml[90]",
+        "file": "ssot/instances/test-ref.yaml[94]",
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
@@ -11591,6 +11879,78 @@
         "reason": "Test result file not readable: test-results/all.json"
       },
       {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-128",
+        "file": "ssot/instances/test-ref.yaml[90]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'TRACE-24' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-129",
+        "file": "ssot/instances/test-ref.yaml[91]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-1' not mentioned in test file(s), Requirement 'FINGERPRINT-2' not mentioned in test file(s), Requirement 'FINGERPRINT-4' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-130",
+        "file": "ssot/instances/test-ref.yaml[92]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-5' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "noOrphan",
+        "reason": "the element takes part in no relation"
+      },
+      {
+        "contract": "speckeeper.test-ref@1.0.0",
+        "instance": "TEST-131",
+        "file": "ssot/instances/test-ref.yaml[93]",
+        "kind": "invariant",
+        "severity": "warning",
+        "behavior": "testSourceHasNoWarning",
+        "reason": "Requirement 'FINGERPRINT-3' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+      },
+      {
         "contract": "speckeeper.design@1.0.0",
         "instance": "design",
         "file": "ssot/models/design.yaml",
@@ -11606,7 +11966,7 @@
         "kind": "invariant",
         "severity": "error",
         "behavior": "coverageAboveThreshold",
-        "reason": "coverage below the threshold: container → design-item 0% (0/170)"
+        "reason": "coverage below the threshold: container → design-item 0% (0/176)"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -11615,7 +11975,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, SSOT-1302, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TYPE-12, COMMON-114, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-9, DOCS-10, DOCS-11, DOCS-12"
+        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, FINGERPRINT-1, FINGERPRINT-2, FINGERPRINT-3, FINGERPRINT-4, FINGERPRINT-5, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, SSOT-1302, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TRACE-24, TYPE-12, COMMON-114, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-9, DOCS-10, DOCS-11, DOCS-12"
       }
     ]
   },
@@ -11635,15 +11995,15 @@
       "docs/design/arch-actors.md": "sha256:766cfe10599235087a756c59f03cf877f1c3ce0563f31b8c727cba64ffc6506b (43 lines)",
       "docs/design/artifacts.md": "sha256:f15e406ccfe0ef62a68b932f80c78f5063f6f00193847f963d16107915927de0 (70 lines)",
       "docs/design/cli-commands.md": "sha256:2b7e466e06b5cf2e8185233a3dfc27abf546e2d205203b2bc3f2512a48934903 (894 lines)",
-      "docs/design/design-items.md": "sha256:b02efd46a7578e85a53a4e2c02f35a0875ce25a8c06809c72a9103a12304c117 (2950 lines)",
+      "docs/design/design-items.md": "sha256:cdb250d7f324d389c6ca8aee6300c1b626e53b9e784818671f37d3259cc29615 (3040 lines)",
       "docs/design/containers.md": "sha256:aef6757e6e2a790cb9bdbde1bb7e578f544f1fbaae8329ed37d568a3309ec770 (107 lines)",
       "docs/design/entities.md": "sha256:bc93c58ce36bbd698c1466a43a0424b5b8e20bbdbc0c13fa10f1f205b75287c9 (162 lines)",
       "docs/design/external-systems.md": "sha256:2a4b2c28af092ce5f0c29e258b4e4d7b4e8d6ad7f17bdafd00737c4056f8f3aa (43 lines)",
       "docs/design/glossary.md": "sha256:30e8b207913753b7872d4a7ee53fa45c30a5b7c2a697a0c4c53b92fb889d0c4a (242 lines)",
-      "docs/design/test-refs.md": "sha256:64a950c695343ffcb753961fea783508d4dd1d75321e4c7e4dd4bed237bafc41 (2366 lines)",
+      "docs/design/test-refs.md": "sha256:29087b1fbde6950ec06635c1fef2c10f4cfab5f29ade3f573bffab91f45bea02 (2457 lines)",
       "docs/design/usecases.md": "sha256:e1c45f9611c93cab8200aafb808e512be8d7a1ab604e2af73113b4dc3e87f335 (114 lines)",
       "docs/directory-entries.md": "sha256:8afe2d32675cfdaea814c4d30226ead61b7259840f502c82883cc77efd3f6aff (26 lines)",
-      "specs/index.json": "sha256:fd144300229a8ba49c2d61322063ca9e1b8cd5ddde781078701126c86fcaca96 (4206 lines)",
+      "specs/index.json": "sha256:afb3253ef70e016da4afbe313b8db95e8e386e400b70eb58109582e8df6f271b (4306 lines)",
       "specs/schemas/entities/E-001.json": "sha256:5695b57c12e957d2ad37e90d9ad762d4b73ed3a4d1f26f167218971504a0b304 (52 lines)",
       "specs/schemas/entities/E-010.json": "sha256:77f1e4f9c3606c476c0777bda6b41ae77eb1a396af6202ab6926e9d03173c28b (50 lines)",
       "specs/schemas/entities/E-011.json": "sha256:0d9679bf10986ab173b8615b735a6d20cab2350e664073e87aeea4c46175b61b (35 lines)",

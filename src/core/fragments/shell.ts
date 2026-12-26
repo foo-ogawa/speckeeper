@@ -11,7 +11,9 @@
  * (`@test "name" { … }`); in a test file without them, the outermost functions whose names begin with `test_`. The other fragments of a test
  * file are its helpers.
  */
-import { leadingComments, lineIndex, pushStatement, sourceComment, unquote, type LeadingPiece } from './common.js';
+import {
+  CodeTokens, leadingComments, lineIndex, pushStatement, sourceComment, unquote, withFingerprints, type FoundFragment, type LeadingPiece,
+} from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 // @implements FRAG-6
@@ -36,6 +38,7 @@ type Frame =
 // @implements FRAG-6
 interface Item {
   line: number;
+  start: number;
   last: number;
   kind: 'function' | 'test' | 'command';
   name: string;
@@ -54,15 +57,32 @@ const ARRAY_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=$/;
 const OPERATORS = [';;&', ';;', ';&', ';', '&&', '&', '||', '|&', '|', '(', ')'];
 // @implements FRAG-6
 const REDIRECTIONS = ['<<<', '<<-', '<<', '<&', '<>', '<', '&>>', '&>', '>>', '>&', '>|', '>'];
+/** reserved words that a line break may follow without a meaning */
+// @implements FRAG-6, FINGERPRINT-1
+const OPENING_WORDS = new Set(['if', 'then', 'else', 'elif', 'while', 'until', 'do', '{']);
 /** words after which a command begins */
 // @implements FRAG-6
 const LIST_STARTERS = new Set(['then', 'else', 'elif', 'while', 'until', '!', 'time']);
 
-// @implements FRAG-6
-function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
+/** The operators that end a command or open a list: a line break after them ends nothing */
+// @implements FRAG-6, FINGERPRINT-1
+const BREAKS = new Set([';;&', ';;', ';&', ';', '&&', '&', '||', '|&', '|', '(']);
+
+// @implements FRAG-6, FINGERPRINT-1
+function scanShell(src: string, options: ScanOptions): Fragment[] {
+  const { test, comments } = options;
   const lineOf = lineIndex(src);
   const n = src.length;
   let i = 0;
+  // the end of a command, at a `;` or a line break, tells nothing before the `)` of a list
+  const code = new CodeTokens(src, undefined, ')');
+  /**
+   * Where the part of a word that is not in `code` yet begins: a word is one token, but for the commands of its `$( … )` and the words of the array
+   * that it assigns, which are tokens of their own between the parts of the word
+   */
+  let part = 0;
+  /** True where a command begins, so that a line break ends none */
+  let fresh = true;
   const heredocs: { delimiter: string; stripTabs: boolean }[] = [];
 
   // ---------------------------------------------------------------- lexer
@@ -106,8 +126,13 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
   };
   /** after `$(`: the commands to the matching `)` */
   const skipCommandSubstitution = (from: number): number => {
+    code.add(part, from);
     i = from;
+    fresh = true;
     commands(true);
+    // its `)` begins the rest of the word
+    if (src[i - 1] === ')') code.drop();
+    part = i - 1;
     return i;
   };
   /** at `$`: the expansion it begins, or the `$` alone */
@@ -148,8 +173,9 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
     }
     return j + 1;
   }
-  /** a parenthesised list of words: an array of an assignment, or an extended glob */
-  const skipWordList = (from: number): number => {
+  /** a parenthesised list of words: an array of an assignment (`array`: its words are tokens), or an extended glob */
+  const skipWordList = (from: number, array: boolean): number => {
+    if (array) code.add(part, from);
     let j = from;
     while (j < n && src[j] !== ')') {
       const c = src[j];
@@ -157,8 +183,13 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
       else if (c === '#' && /[\s(]/.test(src[j - 1] ?? ' ')) {
         const e = src.indexOf('\n', j);
         j = e < 0 ? n : e;
-      } else j = Math.max(readWord(j).end, j + 1);
+      } else {
+        if (array) part = j;
+        j = Math.max(readWord(j).end, j + 1);
+        if (array) code.add(part, j);
+      }
     }
+    if (array) part = j;
     return j + 1;
   };
   const readWord = (from: number): { end: number; plain: boolean } => {
@@ -184,10 +215,10 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
         j = skipDollar(j);
       } else if (c === '(' && ARRAY_ASSIGNMENT.test(src.slice(from, j))) {
         plain = false;
-        j = skipWordList(j + 1);
+        j = skipWordList(j + 1, true);
       } else if ((c === '@' || c === '?' || c === '*' || c === '+' || c === '!') && src[j + 1] === '(' && (c !== '!' || j > from)) {
         plain = false;
-        j = skipWordList(j + 2);
+        j = skipWordList(j + 2, false);
       } else if (META.has(c)) {
         break;
       } else j++;
@@ -200,17 +231,21 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
       while (i < n) {
         const e = src.indexOf('\n', i);
         const end = e < 0 ? n : e;
+        const start = i;
         let text = src.slice(i, end);
         if (stripTabs) text = text.replace(/^\t+/, '');
         last = end - 1;
         i = end + 1;
+        // the line break of each line of the body is a part of it
+        code.add(start, Math.min(i, n));
         if (text === delimiter) break;
       }
     }
     i = Math.min(i, n);
     return last;
   };
-  const next = (commandPosition: boolean): Token => {
+  /** `descriptor`: where the file descriptor right before a redirection begins */
+  const next = (commandPosition: boolean, descriptor?: number): Token => {
     for (;;) {
       const c = src[i];
       if (c === ' ' || c === '\t' || c === '\r') i++;
@@ -222,6 +257,8 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
     const c = src[i];
     if (c === '\n') {
       i++;
+      if (!fresh) code.mark();
+      fresh = true;
       const last = heredocs.length > 0 ? readHeredocBodies() : start;
       return { type: 'newline', text: '\n', start, last, plain: false };
     }
@@ -231,14 +268,21 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
       return { type: 'comment', text: src.slice(start, i), start, last: i - 1, plain: false };
     }
     if (commandPosition && c === '(' && src[i + 1] === '(') {
+      part = i;
       i = skipArithmetic(i + 2);
+      code.add(part, i);
+      fresh = false;
       return { type: 'word', text: src.slice(start, i), start, last: i - 1, plain: false };
     }
     const redirect = REDIRECTIONS.find((r) => src.startsWith(r, i) && !(r.length === 1 && src[i + 1] === '('));
     if (redirect) {
       i += redirect.length;
+      code.add(descriptor ?? start, i);
       while (src[i] === ' ' || src[i] === '\t') i++;
+      part = i;
       const target = readWord(i);
+      code.add(part, target.end);
+      fresh = false;
       if (redirect === '<<' || redirect === '<<-') {
         heredocs.push({ delimiter: src.slice(i, target.end).replace(/['"\\]/g, ''), stripTabs: redirect === '<<-' });
       }
@@ -248,15 +292,21 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
     const operator = OPERATORS.find((o) => src.startsWith(o, i));
     if (operator) {
       i += operator.length;
+      if (operator === ';') code.mark();
+      else code.add(start, i);
+      fresh = BREAKS.has(operator);
       return { type: 'op', text: operator, start, last: i - 1, plain: false };
     }
+    part = i;
     const word = readWord(i);
     i = word.end;
     // a file descriptor before a redirection: `2>&1`
     if (/^[0-9]+$/.test(src.slice(start, i)) && (src[i] === '<' || src[i] === '>')) {
-      const redirectToken = next(false);
+      const redirectToken = next(false, start);
       return { ...redirectToken, start };
     }
+    code.add(part, i);
+    fresh = false;
     return { type: 'word', text: src.slice(start, i), start, last: i - 1, plain: word.plain };
   };
   /** `(` `)` after a word, with blanks around them: the rest of a function header */
@@ -268,12 +318,15 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
     while (src[j] === ' ' || src[j] === '\t') j++;
     if (src[j] !== ')') return false;
     i = j + 1;
+    code.add(j, i, '()');
+    // the body may begin on the next line
+    fresh = true;
     return true;
   };
 
   // ---------------------------------------------------------------- reader
 
-  const out: Fragment[] = [];
+  const out: FoundFragment[] = [];
   // assigned inside the closures below, so the declared type is kept for the loop (no narrowing to null)
   let item = null as Item | null;
   let pieces: LeadingPiece[] = [];
@@ -285,7 +338,9 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
     item = null;
     const endLine = lineOf(it.last);
     const kind: Fragment['kind'] = it.kind === 'function' ? 'declaration' : it.kind === 'test' && test ? 'test' : 'statement';
-    const fragment: Fragment = { line: it.line, endLine, kind, name: kind === 'statement' ? '<statement>' : it.name, leadingComments: it.leadingComments };
+    const fragment: FoundFragment = {
+      line: it.line, endLine, start: it.start, end: it.last + 1, kind, name: kind === 'statement' ? '<statement>' : it.name, leadingComments: it.leadingComments,
+    };
     if (kind === 'statement') pushStatement(out, fragment, true);
     else out.push(fragment);
   };
@@ -328,11 +383,12 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
       // a token of code
       if (!substitution && !item && stack.length === 0) {
         const line = lineOf(tok.start);
-        item = { line, last: tok.last, kind: 'command', name: '', awaitingBody: false, leadingComments: leadingComments(pieces, line) };
+        item = { line, start: tok.start, last: tok.last, kind: 'command', name: '', awaitingBody: false, leadingComments: leadingComments(pieces, line) };
         if (tok.type === 'word' && tok.plain && commandPosition) {
           if (tok.text === 'function') {
             const name = next(false);
             takeFunctionParens();
+            fresh = true;
             Object.assign(item, { kind: 'function', name: name.text, awaitingBody: true, last: i - 1 });
             commandPosition = true;
             lastCodeLine = lineOf(i - 1);
@@ -341,6 +397,7 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
           }
           if (tok.text === '@test') {
             const title = next(false);
+            fresh = true;
             Object.assign(item, { kind: 'test', name: unquote(title.text), awaitingBody: true, last: title.last });
             bats = true;
             commandPosition = true;
@@ -375,6 +432,7 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
           if (op === ')') {
             top.phase = 'body';
             commandPosition = true;
+            fresh = true;
           }
           continue;
         }
@@ -407,7 +465,10 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
         continue;
       }
       if (top?.type === 'case' && top.phase === 'word') {
-        if (w === 'in') top.phase = 'pattern';
+        if (w === 'in') {
+          top.phase = 'pattern';
+          fresh = true;
+        }
         continue;
       }
       if (top?.type === 'case' && top.phase === 'pattern') {
@@ -418,6 +479,7 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
         continue;
       }
       if (!commandPosition) continue;
+      if (OPENING_WORDS.has(w)) fresh = true;
       if (w === 'if') stack.push({ type: 'if' });
       else if (w === 'fi') {
         if (top?.type === 'if') stack.pop();
@@ -445,6 +507,7 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
       } else if (w === 'function') {
         next(false);
         takeFunctionParens();
+        fresh = true;
       } else if (LIST_STARTERS.has(w)) {
         // the next word begins a command
       } else if (w !== '' && takeFunctionParens()) {
@@ -456,9 +519,10 @@ function scanShell(src: string, { test, comments }: ScanOptions): Fragment[] {
   commands(false);
   if (item) finish();
 
-  if (!test) return out;
+  const fragments = withFingerprints(out, () => code, options);
+  if (!test) return fragments;
   // in a test file the tests are its bats blocks, or else its outermost test_ functions; the other fragments are its helpers
-  return bats ? out : out.map((f) => (f.kind === 'declaration' && f.name.startsWith('test_') ? { ...f, kind: 'test' as const } : f));
+  return bats ? fragments : fragments.map((f) => (f.kind === 'declaration' && f.name.startsWith('test_') ? { ...f, kind: 'test' as const } : f));
 }
 
 // @implements FRAG-6

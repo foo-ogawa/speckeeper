@@ -110,7 +110,7 @@ describe('CHECK-602: check and impact with the requirements of ssot.config.yaml'
     project({ results: ['build/*.xml'] });
     requirements();
     write('build/junit.xml', PASSING.replace('<testcase name="FR_102_01__b"/>', '<testcase name="FR_102_01__b"><failure/></testcase>'));
-    expect(await check()).toContain('[FR-102] A test of the requirement failed or was skipped');
+    expect(await check()).toContain('[FR-102] REQUIREMENT-003 A test of the requirement failed or was skipped');
     expect(process.exitCode).toBe(1);
   });
 
@@ -127,7 +127,7 @@ describe('CHECK-602: check and impact with the requirements of ssot.config.yaml'
     write('test/e.rs', '// @verifies FR-999, SHA-256 is text\n');
     const text = await check();
     expect(text).toContain('Annotation names the unknown ID "FR-999" (test/e.rs:1)');
-    expect(text).toContain('✗ [FR-105] No test names the requirement');
+    expect(text).toContain('✗ [FR-105] REQUIREMENT-002 No test names the requirement');
     expect(process.exitCode).toBe(1);
   });
 
@@ -142,13 +142,13 @@ describe('CHECK-602: check and impact with the requirements of ssot.config.yaml'
     project({});
     requirements();
     write('test/e.rs', '// nothing\n');
-    expect(await failures()).toEqual(['✗ [FR-105] No test names the requirement']);
+    expect(await failures()).toEqual(['✗ [FR-105] REQUIREMENT-002 No test names the requirement']);
     project({});
     write('src/a.ts', '// nothing\n');
-    expect(await failures()).toEqual(['✗ [FR-101] No implementation names the requirement']);
+    expect(await failures()).toEqual(['✗ [FR-101] REQUIREMENT-001 No implementation names the requirement']);
     project({ results: ['build/*.xml'] });
     write('build/junit.xml', PASSING.replace(/<testcase name="[^"]*102_01__b"\/>/, ''));
-    expect(await failures()).toEqual(['✗ [FR-102] No test result names the requirement']);
+    expect(await failures()).toEqual(['✗ [FR-102] REQUIREMENT-004 No test result names the requirement']);
   });
 
   it('asks a requirement whose criteria are all verified otherwise than by a test for no test, without fragments too', async () => {

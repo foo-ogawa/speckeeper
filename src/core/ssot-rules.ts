@@ -27,6 +27,7 @@ import {
 import { annotationsIn } from './fragments/index.js';
 import { docsMatcher, generatedMatcher, trackedFiles, tracedFragments, type SsotInventory } from './ssot-inventory.js';
 import { REQUIREMENT_CONTRACTS } from './ssot-names.js';
+import { reporterOf, type Report } from './ssot-issues.js';
 import type { SsotIssue, SsotSettings, SsotSpecs, SsotValue } from './ssot-specs.js';
 
 // @implements TRACE-20
@@ -48,15 +49,12 @@ export function checkSsotRules(
 ): { issues: SsotIssue[]; summary: string[] } {
   const issues: SsotIssue[] = [];
   const summary: string[] = [];
-  const error = (message: string, specId?: string): void => void issues.push({ severity: 'error', message, ...(specId ? { specId } : {}) });
+  const error = reporterOf(issues);
   if (settings.values === true) summary.push(checkValues(specs, inventory, error));
   if (settings.docs !== undefined) summary.push(checkDocs(documents ?? [], settings.docs, error));
   if (settings.requireUsecase === true) summary.push(checkUsecases(specs, error));
   return { issues, summary };
 }
-
-// @implements VALUE-1, DOCS-3, TRACE-20
-type Report = (message: string, specId?: string) => void;
 
 // @implements VALUE-1
 interface PlacedValue extends SsotValue {
@@ -83,7 +81,7 @@ function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, err
       bySubject.set(key, [...(bySubject.get(key) ?? []), { ...value, id, file: item.file }]);
     }
   }
-  if (count === 0) error('No value of a design item or a decision was seen');
+  if (count === 0) error('VALUES-001', 'No value of a design item or a decision was seen');
 
   let conflicts = 0;
   for (const values of bySubject.values()) {
@@ -93,6 +91,7 @@ function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, err
         if (!overlaps(a.language, b.language) || !overlaps(a.dialect, b.dialect) || JSON.stringify(a.value) === JSON.stringify(b.value)) continue;
         conflicts++;
         error(
+          'VALUES-002',
           `The ${a.property} of ${a.subject} is ${JSON.stringify(a.value)} in ${a.id} (${a.file}; ${scopeOf(a)}) and ${JSON.stringify(b.value)} in ${b.id} (${b.file}; ${scopeOf(b)})`,
           a.id,
         );
@@ -115,7 +114,7 @@ function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, err
       const name = String(value.value);
       if ((texts.get(id) ?? []).some((text) => text.includes(name))) continue;
       missing++;
-      error(`The error ${JSON.stringify(name)} of ${id} is written in no fragment whose @implements names ${id} (${item.file})`, id);
+      error('VALUES-003', `The error ${JSON.stringify(name)} of ${id} is written in no fragment whose @implements names ${id} (${item.file})`, id);
     }
   }
   return `Values: ${count} (conflicting pairs ${conflicts}), error names: ${errors} (in no fragment ${missing})`;
@@ -181,9 +180,9 @@ export function readDocuments(
   tracked: Iterable<string> | string = trackedFiles(rootDir),
 ): { documents: SsotDocument[]; issues: SsotIssue[] } {
   const issues: SsotIssue[] = [];
-  const error = (message: string): void => void issues.push({ severity: 'error', message });
+  const error = reporterOf(issues);
   if (typeof tracked === 'string') {
-    error(`The files that git tracks cannot be listed in ${rootDir}: ${tracked}`);
+    error('SOURCE-001', `The files that git tracks cannot be listed in ${rootDir}: ${tracked}`);
     return { documents: [], issues };
   }
   const selects = docsMatcher(settings);
@@ -197,7 +196,7 @@ export function readDocuments(
     try {
       content = readFileSync(join(rootDir, path), 'utf-8');
     } catch (e) {
-      error(`The document cannot be read (${path}:1): ${e instanceof Error ? e.message : String(e)}`);
+      error('DOCUMENT-001', `The document cannot be read (${path}:1): ${e instanceof Error ? e.message : String(e)}`);
       documents.push({ path, style, blocks: [], outside: [], marks: [], implements: [] });
       continue;
     }
@@ -217,10 +216,10 @@ function checkDocs(documents: SsotDocument[], patterns: string[], error: Report)
     for (const { line, text } of lines) {
       if (line <= frontMatterLines) continue;
       outside++;
-      error(`The line is outside the embedoc marker blocks (${path}:${line}): ${text.trim()}`);
+      error('DOCUMENT-002', `The line is outside the embedoc marker blocks (${path}:${line}): ${text.trim()}`);
     }
   }
-  if (documents.length === 0) error(`No tracked document matches the globs of docs: ${patterns.join(', ')}`);
+  if (documents.length === 0) error('DOCUMENT-003', `No tracked document matches the globs of docs: ${patterns.join(', ')}`);
   return `Documents: ${documents.length} (lines outside the marker blocks ${outside})`;
 }
 
@@ -229,7 +228,7 @@ function checkDocs(documents: SsotDocument[], patterns: string[], error: Report)
  * speckeeper config) whose pattern matches it, by the styles of embedoc and the `comment_styles` of the file; `html` without the file or a target.
  */
 // @implements DOCS-5
-function embedocStyles(rootDir: string, error: (message: string) => void): (path: string) => MarkerCommentStyle {
+function embedocStyles(rootDir: string, error: Report): (path: string) => MarkerCommentStyle {
   const file = join(rootDir, 'embedoc.config.yaml');
   if (!existsSync(file)) return () => HTML_COMMENT_STYLE;
   const config = (parseYaml(readFileSync(file, 'utf-8')) ?? {}) as {
@@ -241,7 +240,7 @@ function embedocStyles(rootDir: string, error: (message: string) => void): (path
     const name = target.comment_style ?? 'html';
     const style = styles[name];
     if (style === undefined) {
-      error(`embedoc.config.yaml names the unknown comment style ${JSON.stringify(name)} for ${target.pattern}`);
+      error('DOCUMENT-004', `embedoc.config.yaml names the unknown comment style ${JSON.stringify(name)} for ${target.pattern}`);
       return [];
     }
     return [{ matches: globMatcher(target.pattern.replace(/^\.\//, '')), style }];
@@ -256,8 +255,8 @@ function checkUsecases(specs: SsotSpecs, error: Report): string {
   let tied = 0;
   for (const [id, item] of requirements) {
     if (item.satisfiesTargets.some((target) => usecases.has(target))) tied++;
-    else error(`The requirement names no use case (${USECASE_CONTRACT}) in satisfiesTargets (${item.file})`, id);
+    else error('INSTANCE-004', `The requirement names no use case (${USECASE_CONTRACT}) in satisfiesTargets (${item.file})`, id);
   }
-  if (requirements.length === 0) error('No requirement was seen for requireUsecase');
+  if (requirements.length === 0) error('INSTANCE-005', 'No requirement was seen for requireUsecase');
   return `Requirements that name a use case: ${tied} of ${requirements.length} (use cases ${usecases.size})`;
 }

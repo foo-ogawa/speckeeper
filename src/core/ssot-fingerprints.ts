@@ -1,0 +1,48 @@
+/**
+ * The fingerprints of what an item of the SSOT promises: a hash of each unit of a requirement, a design item or a decision that its code and its tests
+ * have to keep. The fields that explain the item (`title`, `rationale`, `notes`, `basis`, `confirmation`) and its relations are in none.
+ */
+import { canonicalJson, sha256 } from '../utils/canonical.js';
+import { DECISION_CONTRACT, DESIGN_CONTRACT, REQUIREMENT_CONTRACTS } from './ssot-names.js';
+
+/**
+ * The fingerprints of an Instance by its units: `statement` (the name and the description of a requirement, the statement of a design item and of
+ * a decision), the ID of each acceptance criterion, `values` and `appliesTo`. A unit whose field is absent or empty has none, and so has an Instance
+ * of another Contract. They are made of the values, so another way to write the same YAML does not change them.
+ */
+// @implements FINGERPRINT-5
+export function itemFingerprints(contract: string, item: Readonly<Record<string, unknown>>): Map<string, string> {
+  const units = new Map<string, string>();
+  const requirement = REQUIREMENT_CONTRACTS.has(contract);
+  if (!requirement && contract !== DESIGN_CONTRACT && contract !== DECISION_CONTRACT) return units;
+  const add = (unit: string, value: unknown): void => void units.set(unit, sha256(canonicalJson(value)));
+
+  add('statement', requirement ? { name: prose(item['name']), description: prose(item['description']) } : { statement: prose(item['statement']) });
+  for (const criterion of (item['acceptanceCriteria'] as Record<string, unknown>[] | undefined) ?? []) {
+    // the evidence is the record of the verification, which comes after the promise
+    const { evidence: _evidence, ...promise } = criterion;
+    add(String(criterion['id']), { ...promise, description: prose(criterion['description']) });
+  }
+  const values = (item['values'] as unknown[] | undefined) ?? [];
+  if (values.length > 0) add('values', unordered(values));
+  const appliesTo = item['appliesTo'] as Record<string, unknown> | undefined;
+  if (appliesTo !== undefined) {
+    add('appliesTo', Object.fromEntries(Object.entries(appliesTo).map(([field, value]) => [field, Array.isArray(value) ? unordered(value) : value])));
+  }
+  return units;
+}
+
+/** A text without the line breaks at its end, which the block styles of YAML (`|`, `>`) add to the text of a plain one */
+// @implements FINGERPRINT-5
+function prose(text: unknown): unknown {
+  return typeof text === 'string' ? text.replace(/\n+$/, '') : text;
+}
+
+/** The elements of a list whose order tells nothing (languages, dialects, values), in one order */
+// @implements FINGERPRINT-5
+function unordered(list: readonly unknown[]): unknown[] {
+  return list
+    .map((value) => [canonicalJson(value), value] as const)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, value]) => value);
+}

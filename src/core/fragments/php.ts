@@ -6,7 +6,10 @@
  * interpolated ones, which may hold strings of their own). `#[` opens an attribute and is not a comment. The statements are then cut at
  * their `;`, at the `}` of a block statement, and at `?>`; a braced `namespace` or `declare` holds outermost statements.
  */
-import { isDigit, isNamePart, isNameStart, leadingComments, lineBreaks, pushStatement, sourceComment, type LeadingPiece, type SourceComment } from './common.js';
+import {
+  CodeTokens, isDigit, isNamePart, isNameStart, leadingComments, lineBreaks, pushStatement, sourceComment, withFingerprints, type FoundFragment,
+  type LeadingPiece, type SourceComment,
+} from './common.js';
 import type { Fragment, FragmentScanner, LeadingComment, ScanOptions } from './types.js';
 
 /** The opening of a doc comment (PHPDoc): `/**` and a white space */
@@ -21,6 +24,9 @@ interface Token {
   lower: string;
   line: number;
   endLine: number;
+  /** Offsets of the token in the source */
+  start: number;
+  end: number;
   /** The bracket depth of the token; an opening and its closing bracket have the depth outside them */
   depth: number;
   /** A comment: its style, its text without markers, and whether it trails the code on the line where it starts */
@@ -31,26 +37,38 @@ interface Token {
 // @implements FRAG-8
 const HEREDOC_HEAD = /<<<[ \t]*(["']?)([A-Za-z_\u0080-\uffff][A-Za-z0-9_\u0080-\uffff]*)\1\r?\n/y;
 
-/** The tokens of a PHP file, in order */
-// @implements FRAG-8
-function lex(source: string): Token[] {
+/** The operators of more than one character (the reader takes most of them character by character) */
+// @implements FRAG-8, FINGERPRINT-1
+const OPERATORS: ReadonlySet<string> = new Set([
+  '++', '--', '&&', '||', '==', '===', '!=', '!==', '<=', '>=', '<=>', '<>', '<<', '>>', '**', '??', '..', '...', '|>',
+  '+=', '-=', '*=', '/=', '.=', '%=', '&=', '|=', '^=', '<<=', '>>=', '**=', '??=',
+]);
+
+/** The tokens of a PHP file, in order, and those of its fingerprints: without the comments, and with the white space of the HTML */
+// @implements FRAG-8, FINGERPRINT-1
+function lex(source: string): { all: Token[]; tokens: CodeTokens } {
   const tokens: Token[] = [];
+  const code = new CodeTokens(source, OPERATORS);
   const length = source.length;
   let line = 1;
   let depth = 0;
   /** The line where the last token of code (not a comment) ends */
   let codeLine = 0;
 
-  const push = (kind: Token['kind'], text: string, start: number, tokenDepth: number): void => {
-    tokens.push({ kind, text, lower: text.toLowerCase(), line: start, endLine: line, depth: tokenDepth });
+  /** Push the token from `from` to `to`, which begins on the line `startLine` */
+  const push = (kind: Token['kind'], from: number, to: number, startLine: number, tokenDepth: number): void => {
+    const text = source.slice(from, to);
+    tokens.push({ kind, text, lower: text.toLowerCase(), line: startLine, endLine: line, start: from, end: to, depth: tokenDepth });
     codeLine = line;
+    if (kind === 'op') code.operator(from, to);
+    else if (kind !== 'html') code.add(from, to);
   };
 
   /** Push the comment from `from` to `to`, which starts on the line `start` */
   const pushComment = (from: number, to: number, start: number): void => {
     const raw = source.slice(from, to);
     const comment = sourceComment(raw, DOC_COMMENT, start, line, start === codeLine);
-    tokens.push({ kind: 'comment', text: raw, lower: raw.toLowerCase(), line: start, endLine: line, depth, comment });
+    tokens.push({ kind: 'comment', text: raw, lower: raw.toLowerCase(), line: start, endLine: line, start: from, end: to, depth, comment });
   };
 
   /** Count the line breaks from `from` to `to` */
@@ -80,10 +98,12 @@ function lex(source: string): Token[] {
       advance(from, first);
       const start = line;
       advance(first, last);
-      push('html', source.slice(first, last), start, depth);
+      push('html', first, last, start, depth);
       advance(last, end);
+      code.add(first, end, body);
     } else {
       advance(from, end);
+      if (from < end) code.add(from, end);
     }
     return end;
   };
@@ -199,14 +219,15 @@ function lex(source: string): Token[] {
   let i = html(0);
   while (i < length) {
     const c = source[i]!;
-    const code = source.charCodeAt(i);
+    const character = source.charCodeAt(i);
     const start = line;
+    const from = i;
     if (c === '<' && source[i + 1] === '?') {
       const end = source[i + 2] === '=' ? i + 3 : i + 5;
-      push('open', source.slice(i, end), start, depth);
+      push('open', from, end, start, depth);
       i = end;
     } else if (c === '?' && source[i + 1] === '>') {
-      push('close', '?>', start, depth);
+      push('close', from, i + 2, start, depth);
       i += 2;
       // the line break right after `?>` belongs to it
       if (source[i] === '\r') i++;
@@ -232,16 +253,16 @@ function lex(source: string): Token[] {
       i = end;
     } else if (c === "'" || c === '"' || c === '`') {
       i = quoted(i);
-      push('string', '', start, depth);
+      push('string', from, i, start, depth);
     } else if (c === '<' && (heredocHead = headOfHeredoc(i))) {
       i = heredoc(i, heredocHead);
-      push('string', '', start, depth);
+      push('string', from, i, start, depth);
     } else if (c === '$' && isNameStart(source.charCodeAt(i + 1))) {
       let j = i + 2;
       while (j < length && isNamePart(source.charCodeAt(j))) j++;
-      push('variable', source.slice(i, j), start, depth);
+      push('variable', from, j, start, depth);
       i = j;
-    } else if (isNameStart(code) || (c === '\\' && isNameStart(source.charCodeAt(i + 1)))) {
+    } else if (isNameStart(character) || (c === '\\' && isNameStart(source.charCodeAt(i + 1)))) {
       // a name, qualified with `\` or not
       let j = i + 1;
       for (;;) {
@@ -249,33 +270,33 @@ function lex(source: string): Token[] {
         if (source[j] === '\\' && isNameStart(source.charCodeAt(j + 1))) j++;
         else break;
       }
-      push('name', source.slice(i, j), start, depth);
+      push('name', from, j, start, depth);
       i = j;
-    } else if (isDigit(code) || (c === '.' && isDigit(source.charCodeAt(i + 1)))) {
+    } else if (isDigit(character) || (c === '.' && isDigit(source.charCodeAt(i + 1)))) {
       let j = i + 1;
       while (j < length && (isNamePart(source.charCodeAt(j)) || source[j] === '.')) j++;
-      push('number', source.slice(i, j), start, depth);
+      push('number', from, j, start, depth);
       i = j;
     } else if (c === '#') {
       // `#[` opens an attribute
-      push('op', '#[', start, depth);
+      push('op', from, i + 2, start, depth);
       depth++;
       i += 2;
     } else if (c === '(' || c === '[' || c === '{') {
-      push('op', c, start, depth);
+      push('op', from, i + 1, start, depth);
       depth++;
       i++;
     } else if (c === ')' || c === ']' || c === '}') {
       if (depth > 0) depth--;
-      push('op', c, start, depth);
+      push('op', from, i + 1, start, depth);
       i++;
     } else {
       const op = source.startsWith('::', i) ? '::' : source.startsWith('?->', i) ? '?->' : source.startsWith('->', i) ? '->' : source.startsWith('=>', i) ? '=>' : c;
-      push('op', op, start, depth);
+      push('op', from, i + op.length, start, depth);
       i += op.length;
     }
   }
-  return tokens;
+  return { all: tokens, tokens: code };
 }
 
 /** The modifiers that may precede a declaration or a member */
@@ -317,7 +338,7 @@ interface Statement {
 export const phpScanner: FragmentScanner = {
   language: 'php',
   scan(content: string, options: ScanOptions): Fragment[] {
-    const all = lex(content);
+    const { all, tokens } = lex(content);
     options.comments?.push(...all.flatMap((token) => token.comment ?? []));
     const code = all.filter((token) => token.kind !== 'comment');
     /** The index of each token of code in `all` */
@@ -442,9 +463,11 @@ export const phpScanner: FragmentScanner = {
       }
     };
 
-    const fragment = (statement: Statement, kind: Fragment['kind'], name: string): Fragment => ({
+    const fragment = (statement: Statement, kind: Fragment['kind'], name: string): FoundFragment => ({
       line: code[statement.start]!.line,
       endLine: code[statement.end - 1]!.endLine,
+      start: code[statement.start]!.start,
+      end: code[statement.end - 1]!.end,
       kind,
       name,
       leadingComments: commentsOf(statement.start, statement.head),
@@ -495,7 +518,7 @@ export const phpScanner: FragmentScanner = {
       return parent?.kind === 'name' && (parent.text.split('\\').pop() ?? '').endsWith('TestCase');
     };
 
-    const fragments: Fragment[] = [];
+    const fragments: FoundFragment[] = [];
 
     // In a test file the tests are the methods of a class that extends a `TestCase` whose names begin with `test` or that have the attribute
     // `#[Test]`; the other fragments are its helpers
@@ -526,7 +549,7 @@ export const phpScanner: FragmentScanner = {
       pushStatement(fragments, fragment(statement, 'statement', '<statement>'), run === statement.start);
       run = statement.end;
     });
-    return fragments;
+    return withFingerprints(fragments, () => tokens, options);
 
     /** The names of a `const A = 1, B = 2;` statement */
     function constNames(statement: Statement): string {

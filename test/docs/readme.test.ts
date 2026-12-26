@@ -221,7 +221,7 @@ describe('the examples of the SSOT of the README', { timeout: 120_000 }, () => {
     const code = join(folder, 'src/orders.ts');
     writeFileSync(code, readFileSync(code, 'utf-8').replace('// @implements DS-1\n', ''));
     const unnamed = run(folder, 'npx speckeeper check --config requirements.config.yaml');
-    expect(unnamed.output).toContain('[FR-001] No implementation names the requirement');
+    expect(unnamed.output).toContain('[FR-001] REQUIREMENT-001 No implementation names the requirement');
     expect(unnamed.status).toBe(1);
   });
 

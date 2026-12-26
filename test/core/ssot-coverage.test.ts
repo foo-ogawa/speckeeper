@@ -309,8 +309,8 @@ describe('check: the coverage by language and the ties of the test results', { t
     });
 
     it('does not take an ID in the name of a subtest for a result of the requirement, in go test -json and in JUnit, whether it passed or failed', async () => {
-      const UNNAMED = '[FR-001] No test result names the requirement';
-      const FAILED = '[FR-001] A test of the requirement failed or was skipped';
+      const UNNAMED = '[FR-001] REQUIREMENT-004 No test result names the requirement';
+      const FAILED = '[FR-001] REQUIREMENT-003 A test of the requirement failed or was skipped';
       const read = async (format: 'go' | 'junit', test: string, passed: boolean) => {
         output.length = 0;
         // without fragments, the names of the results name the requirements
@@ -575,8 +575,8 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(text).toContain('Coverage of design items: ts 1/1, go 0/1 (unmet: DS-1)');
       // each failed test is one error, and the items that lack a passing test for it are in the counts only
       expect(text.split('\n').filter((line) => line.includes('✗')).map((line) => line.trim())).toEqual([
-        '✗ The test "TestAdd" failed or was skipped: it verifies DS-1, FR-001-01, DS-1-01 (go/add_test.go:6)',
-        '✗ The test "add" failed or was skipped: it verifies DS-1, FR-001-01 (test/add.test.ts:4)',
+        '✗ RESULT-003 The test "TestAdd" failed or was skipped: it verifies DS-1, FR-001-01, DS-1-01 (go/add_test.go:6)',
+        '✗ RESULT-003 The test "add" failed or was skipped: it verifies DS-1, FR-001-01 (test/add.test.ts:4)',
       ]);
       expect(text).toContain('Coverage of acceptance criteria verified by test: 0/2 (unmet: FR-001-01, DS-1-01)');
       // the decision has its own test, which passed
@@ -1354,11 +1354,11 @@ describe('check: the coverage by language and the ties of the test results', { t
       const text = await ran(cases);
       expect(text).toContain(`Verification of design items: by a test with a passed result 0, otherwise with a record 0; not yet: ${counted}, without a test 0, without a record 0`);
       expect(text).toContain('Coverage of design items: ts 0/1 (unmet: DS-1), go 0/1 (unmet: DS-1)');
-      const failures = text.split('\n').filter((line) => line.includes('[DS-1] The design item') || line.includes('The test ')).map((line) => line.trim());
+      const failures = text.split('\n').filter((line) => line.includes('[DS-1] COVERAGE-007 The design item') || line.includes('The test ')).map((line) => line.trim());
       expect(failures).toEqual(
         counted.startsWith('with a failed or skipped result 1')
-          ? ['✗ The test "scripts/check.ts" failed or was skipped: it verifies DS-1, DS-1-01, FR-001-01 (scripts/check.ts:1)']
-          : ['✗ [DS-1] The design item is not covered in ts: no passing test', '✗ [DS-1] The design item is not covered in go: no passing test'],
+          ? ['✗ RESULT-003 The test "scripts/check.ts" failed or was skipped: it verifies DS-1, DS-1-01, FR-001-01 (scripts/check.ts:1)']
+          : ['✗ [DS-1] COVERAGE-007 The design item is not covered in ts: no passing test', '✗ [DS-1] COVERAGE-007 The design item is not covered in go: no passing test'],
       );
       expect(process.exitCode).toBe(1);
     });
@@ -1392,13 +1392,13 @@ describe('check: the coverage by language and the ties of the test results', { t
 
       const failed = await byLanguage(targets, names, 'failure');
       expect(failed).not.toContain('[DS-G]');
-      expect(failed).toContain('✗ The test "scripts/livedb.ts" failed or was skipped in rust: it verifies DS-R (scripts/livedb.ts:1)');
+      expect(failed).toContain('✗ RESULT-003 The test "scripts/livedb.ts" failed or was skipped in rust: it verifies DS-R (scripts/livedb.ts:1)');
       expect(failed).toContain('with a passed result 2 (DS-1, DS-G), otherwise with a record 0; not yet: with a failed or skipped result 1 (DS-R), with a test and no result 0');
 
       // without the names of the languages, or without the languages of the glob, a failure is one in each language
       for (const [glob, coverage] of [[targets, {}], [{}, names], [{}, {}]] as const) {
         const together = await byLanguage(glob, coverage, 'failure');
-        expect(together).toContain('✗ The test "scripts/livedb.ts" failed or was skipped: it verifies DS-G, DS-R (scripts/livedb.ts:1)');
+        expect(together).toContain('✗ RESULT-003 The test "scripts/livedb.ts" failed or was skipped: it verifies DS-G, DS-R (scripts/livedb.ts:1)');
       }
     });
   });
@@ -1541,8 +1541,8 @@ describe('check: the coverage by language and the ties of the test results', { t
           'not yet: with a failed or skipped result 3 (DS-F, DS-S, DS-X), with a test and no result 1 (DS-M), without a test 2 (DS-N, DS-G), without a record 0',
       );
       // the failures are as before: a test without a result does not pass
-      expect(text).toContain('[DS-M] The design item is not covered in ts: no implementation fragment, no passing test');
-      expect(text).toContain('[DS-N] The design item is not covered in ts: no implementation fragment, no test');
+      expect(text).toContain('[DS-M] COVERAGE-007 The design item is not covered in ts: no implementation fragment, no passing test');
+      expect(text).toContain('[DS-N] COVERAGE-007 The design item is not covered in ts: no implementation fragment, no test');
       // in the mode markers the results are not read
       expect(await counted(markers)).toContain('Verification of design items: by a test 5, otherwise with a record 0; not yet: without a test 3 (DS-N, DS-G, DS-X), without a record 0');
     });
@@ -1562,11 +1562,11 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(await documents(['doc'], '<!-- @implements DS-1 -->\n')).toEqual([]);
       expect(process.exitCode).toBeUndefined();
       // negative control: a language of fragments asks for one
-      expect(await documents(['doc', 'ts'], '<!-- @implements DS-1 -->\n')).toContain('✗ No test fragment was seen for the coverage');
+      expect(await documents(['doc', 'ts'], '<!-- @implements DS-1 -->\n')).toContain('✗ COVERAGE-003 No test fragment was seen for the coverage');
     });
 
     it('asks a project whose items ask for no test for no acceptance criterion verified by test, in the default setting of criteria', async () => {
-      const NONE = '✗ No acceptance criterion verified by test was seen for the coverage';
+      const NONE = '✗ COVERAGE-004 No acceptance criterion verified by test was seen for the coverage';
       const failures = async (...designs: [languages: string[], acceptanceCriteria: object[]][]) => {
         output.length = 0;
         process.exitCode = undefined;
@@ -1650,7 +1650,7 @@ describe('check: the coverage by language and the ties of the test results', { t
 
   describe('14. the results of each requirement, by the tests that they tie to', () => {
     const NO_RESULT = 'No test result names the requirement';
-    const FAILED = '✗ The test "add" failed or was skipped: it verifies DS-1, FR-001-01 (test/add.test.ts:4)';
+    const FAILED = '✗ RESULT-003 The test "add" failed or was skipped: it verifies DS-1, FR-001-01 (test/add.test.ts:4)';
     const warnings = (text: string) => text.split('\n').filter((line) => /[⚠✗]/.test(line)).map((line) => line.trim());
     /** `check --strict` of the project: FR-001 is reached by DS-1 (and by its criterion FR-001-01), and no title holds an ID */
     const strict = async (cases: [string, Status][], options: { ssot?: Record<string, unknown>; instances?: Record<string, object[]>; sources?: Record<string, string> } = {}) => {
@@ -1693,13 +1693,13 @@ describe('check: the coverage by language and the ties of the test results', { t
       };
       const text = await strict([['add > sums', 'passed'], ['FR-002 orders', 'passed']], { instances, sources });
       // the coverage says it, once
-      expect(warnings(text).filter((line) => line.includes('[FR-002]'))).toEqual(['✗ [FR-002] The requirement is not covered in ts: no passing test']);
+      expect(warnings(text).filter((line) => line.includes('[FR-002]'))).toEqual(['✗ [FR-002] COVERAGE-007 The requirement is not covered in ts: no passing test']);
       expect(text).not.toContain(NO_RESULT);
       expect(text).toContain('with a test and no result 1 (FR-002)');
       // and its failure is none of FR-002
       const failing = warnings(await strict([['add > sums', 'passed'], ['FR-002 orders', 'failed']], { instances, sources }));
-      expect(failing).toContain('✗ The test "FR-002 orders" failed or was skipped: it verifies DS-1-1, DS-1-01 (test/add.test.ts:9)');
-      expect(failing.filter((line) => line.includes('[FR-002]'))).toEqual(['✗ [FR-002] The requirement is not covered in ts: no passing test']);
+      expect(failing).toContain('✗ RESULT-003 The test "FR-002 orders" failed or was skipped: it verifies DS-1-1, DS-1-01 (test/add.test.ts:9)');
+      expect(failing.filter((line) => line.includes('[FR-002]'))).toEqual(['✗ [FR-002] COVERAGE-007 The requirement is not covered in ts: no passing test']);
     });
 
     it.each<[string, Record<string, unknown>]>([
@@ -1711,11 +1711,11 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(warnings(await strict([['add > sums', 'skipped'], ['orders', 'passed']], { ssot }))).toEqual([FAILED]);
       // no result ties to a test of FR-001: the one of go is of another package, and a title that names it is of no test
       const sources = { ...SOURCES, 'go.mod': 'module example.com/other\n\ngo 1.22\n' };
-      expect(warnings(await strict([['FR-001 sums', 'passed']], { ssot, sources }))).toEqual([`✗ [FR-001] ${NO_RESULT}`]);
+      expect(warnings(await strict([['FR-001 sums', 'passed']], { ssot, sources }))).toEqual([`✗ [FR-001] REQUIREMENT-004 ${NO_RESULT}`]);
       // a title of two tests is of neither: the result is said to be undecided
       const twice = { ...SOURCES, 'test/add.test.ts': `${SOURCES['test/add.test.ts']}\n// @verifies DS-1-1\nit('orders', () => {});\n` };
       expect(warnings(await strict(PASSED, { ssot, sources: twice }))).toEqual([
-        '✗ The test result "orders" (build/vitest.json) ties to 2 tests: test/add.test.ts:9 orders; test/add.test.ts:12 orders',
+        '✗ RESULT-004 The test result "orders" (build/vitest.json) ties to 2 tests: test/add.test.ts:9 orders; test/add.test.ts:12 orders',
       ]);
     });
 
@@ -1723,7 +1723,7 @@ describe('check: the coverage by language and the ties of the test results', { t
       const text = await strict([['add > sums', 'failed'], ['orders', 'failed']], { ssot: { results: RESULTS, ...markers } });
       expect(text).toContain('Coverage of design items: ts 1/1, go 1/1');
       expect(text).toContain('Verification of design items: by a test 1, otherwise with a record 0; not yet: without a test 0, without a record 0');
-      expect(warnings(text)).toEqual([FAILED, '✗ The test "orders" failed or was skipped: it verifies DS-1-1, DS-1-01 (test/add.test.ts:9)']);
+      expect(warnings(text)).toEqual([FAILED, '✗ RESULT-003 The test "orders" failed or was skipped: it verifies DS-1-1, DS-1-01 (test/add.test.ts:9)']);
     });
 
     it('asks a requirement verified otherwise than by a test for no test and no result, and still fails one without a criterion, once', async () => {
@@ -1733,9 +1733,9 @@ describe('check: the coverage by language and the ties of the test results', { t
       });
       expect(warnings(await strict(PASSED, inspected([{ id: 'FR-002-01', description: 'd', verificationMethod: 'inspection' }])))).toEqual([]);
       const text = await strict(PASSED, inspected([]));
-      expect(warnings(text)).toEqual(['✗ [FR-002] The requirement is not covered in ts: no test']);
+      expect(warnings(text)).toEqual(['✗ [FR-002] COVERAGE-007 The requirement is not covered in ts: no test']);
       const uncovered = await strict(PASSED, { ...inspected([]), ssot: { results: RESULTS } });
-      expect(warnings(uncovered)).toEqual(['✗ [FR-002] No test names the requirement']);
+      expect(warnings(uncovered)).toEqual(['✗ [FR-002] REQUIREMENT-002 No test names the requirement']);
     });
 
     it('counts what the coverage counts as an implementation, and asks for no test of a requirement of files and documents only, without coverage too', async () => {
@@ -1755,9 +1755,9 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(failures(await strict(PASSED, { ...whole, ssot: { ...ssot, ...markers } }))).toEqual([]);
       // negative control: without the files and the document
       expect(failures(await strict(PASSED, { ...whole, ssot: { generated: [{ files: ['gen/**'], items: ['DS-1'] }] } }))).toEqual([
-        '✗ [FR-002] No implementation names the requirement',
-        '✗ [FR-003] No implementation names the requirement',
-        '✗ [FR-004] No implementation names the requirement',
+        '✗ [FR-002] REQUIREMENT-001 No implementation names the requirement',
+        '✗ [FR-003] REQUIREMENT-001 No implementation names the requirement',
+        '✗ [FR-004] REQUIREMENT-001 No implementation names the requirement',
       ]);
     });
 
@@ -1769,9 +1769,9 @@ describe('check: the coverage by language and the ties of the test results', { t
         write('build/vitest.json', vitest('test/add.test.ts', [[title, status]]));
         return check();
       };
-      expect(await only('add > sums')).toContain(`[FR-001] ${NO_RESULT}`);
+      expect(await only('add > sums')).toContain(`[FR-001] REQUIREMENT-004 ${NO_RESULT}`);
       expect(await only('FR-001 sums')).not.toContain(NO_RESULT);
-      expect(await only('FR-001 sums', 'failed')).toContain('[FR-001] A test of the requirement failed or was skipped');
+      expect(await only('FR-001 sums', 'failed')).toContain('[FR-001] REQUIREMENT-003 A test of the requirement failed or was skipped');
     });
   });
   describe('15. results that would pass, or fail, a test that they are not of', () => {
@@ -1988,7 +1988,7 @@ describe('check: the coverage by language and the ties of the test results', { t
         return { exit: process.exitCode, lines: text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim()) };
       };
       const failure = (title: string, report = 'build/v.json') =>
-        `✗ The failed or skipped result "${title}" (${report}) ties to no test, and may be of a test whose title is not known: title (test/a.test.ts:5), \`the \${name}\` (test/a.test.ts:8); write the title of each as a string`;
+        `✗ RESULT-006 The failed or skipped result "${title}" (${report}) ties to no test, and may be of a test whose title is not known: title (test/a.test.ts:5), \`the \${name}\` (test/a.test.ts:8); write the title of each as a string`;
 
       it.each(settings)('fails for it, once for each outermost title, %s (before the change, it was in a count only)', async (_, options) => {
         for (const status of ['failed', 'skipped'] as const) {
@@ -2011,10 +2011,10 @@ describe('check: the coverage by language and the ties of the test results', { t
         expect(await failuresOf(OWN + UNTITLED, { 'build/v.json': other })).toEqual(passes);
         // a test without @verifies is an error of its own, and no owner of the failure
         const unnamed = await failuresOf(`${OWN}\nit(title, () => {});\n`, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'failed']]) });
-        expect(unnamed.lines).toEqual(['✗ The test "title" has no @verifies (test/a.test.ts:4)']);
+        expect(unnamed.lines).toEqual(['✗ ANNOTATION-008 The test "title" has no @verifies (test/a.test.ts:4)']);
         // the title of a class is its name, to which the result ties
         const named = await failuresOf(`${OWN}\n// @verifies DS-1\ndescribe(Store, () => {});\n`, { 'build/v.json': vitest(file, [['own', 'passed'], ['Store > x', 'failed']]) });
-        expect(named.lines).toEqual(['✗ The test "Store" failed or was skipped: it verifies DS-1 (test/a.test.ts:5)']);
+        expect(named.lines).toEqual(['✗ RESULT-003 The test "Store" failed or was skipped: it verifies DS-1 (test/a.test.ts:5)']);
       });
 
       it('does not say it again beside a call or a .each whose results cannot be told from those of the test', async () => {
@@ -2136,7 +2136,7 @@ describe('check: the coverage by language and the ties of the test results', { t
     for (const [setting, settings] of SETTINGS) {
       it.each(NAMED)(`${setting}: %s`, async (_, named, instances) => {
         for (const status of ['failed', 'skipped'] as const) {
-          expect(await failuresOf(named, instances, settings, status)).toEqual({ exit: 1, lines: [`✗ The test "one" failed or was skipped: it verifies ${named} (test/a.test.ts:5)`] });
+          expect(await failuresOf(named, instances, settings, status)).toEqual({ exit: 1, lines: [`✗ RESULT-003 The test "one" failed or was skipped: it verifies ${named} (test/a.test.ts:5)`] });
         }
         // negative control: the same tests, passed
         expect(await failuresOf(named, instances, settings, 'passed')).toEqual({ exit: undefined, lines: [] });
@@ -2168,7 +2168,7 @@ describe('check: the coverage by language and the ties of the test results', { t
       for (const status of ['failed', 'skipped'] as const) {
         const { exit, lines } = await run(status, 'go');
         // before the change, the check passed and said nothing of it
-        expect({ exit, lines }).toEqual({ exit: 1, lines: ['✗ The test "emit" failed or was skipped in go: it verifies DS-1 (test/a.test.ts:2)'] });
+        expect({ exit, lines }).toEqual({ exit: 1, lines: ['✗ RESULT-003 The test "emit" failed or was skipped in go: it verifies DS-1 (test/a.test.ts:2)'] });
       }
       // the annotation tells the language that a success counts for: the one of go is the other test's
       expect((await run('passed', 'go')).text).toContain('Coverage of design items: ts 1/1, go 1/1');
@@ -2197,9 +2197,9 @@ describe('check: the coverage by language and the ties of the test results', { t
       };
       const cases: [string, 'pass' | 'fail' | 'skip'][] = [['TestEmit/ts', 'pass'], ['TestEmit/go', 'skip'], ['TestEmit', 'pass']];
       expect(await one('ts', cases)).toEqual([]);
-      expect(await one('go', cases)).toEqual(['✗ The test "TestEmit" failed or was skipped in go: it verifies DS-1 (test/a_test.go:4)']);
+      expect(await one('go', cases)).toEqual(['✗ RESULT-003 The test "TestEmit" failed or was skipped in go: it verifies DS-1 (test/a_test.go:4)']);
       // not told apart, the skip is one of the test
-      expect(await one('ts', cases, null)).toEqual(['✗ The test "TestEmit" failed or was skipped: it verifies DS-1 (test/a_test.go:4)']);
+      expect(await one('ts', cases, null)).toEqual(['✗ RESULT-003 The test "TestEmit" failed or was skipped: it verifies DS-1 (test/a_test.go:4)']);
     });
   });
   describe('16. the ratios of the requirements', () => {

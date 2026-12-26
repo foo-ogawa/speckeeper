@@ -21,6 +21,7 @@ import { detectLanguage, fragmentScanners, type AnnotatedFragment, type Fragment
 import { reachOfAll, trackedFiles, type ScannedSource, type SsotInventory } from './ssot-inventory.js';
 import type { SsotDocument } from './ssot-rules.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, projectPath, REQUIREMENT_CONTRACTS } from './ssot-names.js';
+import { reporterOf, type Report } from './ssot-issues.js';
 import type { CoverageSettings, ResultFile, SsotCriterion, SsotIssue, SsotItem, SsotSettings, SsotSpecs } from './ssot-specs.js';
 
 // @implements COVER-8
@@ -136,7 +137,7 @@ export function tieSsotTests(specs: SsotSpecs, rootDir: string, settings: SsotSe
   }
   const counted = settings.coverage?.mode === 'results';
   const tied = counted || takesRequirementResults(settings);
-  const error = (message: string): void => void tests.issues.push({ severity: 'error', message });
+  const error = reporterOf(tests.issues);
   if (tied) tests.summary.push(tieResults(rootDir, resultFiles, tests.units, inventory?.scanned ?? [], counted, error));
   const runs = languageRuns(settings.coverage?.languageNames);
   const reaching = reachingItems(specs);
@@ -168,7 +169,7 @@ export function tieSsotTests(specs: SsotSpecs, rootDir: string, settings: SsotSe
     // A test with a failed or skipped result fails the check once, whatever the items that it names are, and whatever else tests them
     if (failedIds.size === 0) continue;
     const { name, line } = unit.fragment;
-    error(`The test "${name}" failed or was skipped${split ? ` in ${[...failedIn].join(', ')}` : ''}: it verifies ${[...failedIds].join(', ')} (${unit.path}:${line})`);
+    error('RESULT-003', `The test "${name}" failed or was skipped${split ? ` in ${[...failedIn].join(', ')}` : ''}: it verifies ${[...failedIds].join(', ')} (${unit.path}:${line})`);
   }
   return tests;
 }
@@ -224,9 +225,9 @@ export function checkSsotCoverage(
 ): SsotCoverage {
   const coverage = settings.coverage!;
   const issues: SsotIssue[] = [];
-  const error = (message: string, specId?: string): void => void issues.push({ severity: 'error', message, ...(specId ? { specId } : {}) });
+  const error = reporterOf(issues);
   if (coverage.mode !== 'markers' && coverage.mode !== 'results') {
-    error(`ssot.coverage.mode is ${JSON.stringify(coverage.mode)}: write markers or results`);
+    error('COVERAGE-001', `ssot.coverage.mode is ${JSON.stringify(coverage.mode)}: write markers or results`);
     return { issues, head: `Coverage mode: ${String(coverage.mode)} (not counted)`, summary: [] };
   }
   const results = coverage.mode === 'results';
@@ -261,7 +262,7 @@ export function checkSsotCoverage(
     implementations++;
     for (const id of document.implements) add(implemented, id, DOC);
   }
-  if (implementations === 0) error('No implementation fragment was seen for the coverage');
+  if (implementations === 0) error('COVERAGE-002', 'No implementation fragment was seen for the coverage');
 
   // The languages in which each ID has a test, a passing one, and one with a result that did not pass: in the mode markers, a test passes by its
   // annotation, and no result is read
@@ -329,19 +330,19 @@ export function checkSsotCoverage(
   // tests of the languages together, not one test in all of them). An item of `file` and `doc` only asks for a test of any language. A check
   // apart from the coverage of the items: `criteria: count` counts them and fails none.
   const failsCriteria = (coverage.criteria ?? 'error') === 'error';
-  const criterionError = (message: string, specId: string): void => (failsCriteria ? error(message, specId) : undefined);
+  const criterionError: Report = (...failure) => (failsCriteria ? error(...failure) : undefined);
   const criteria = [...requirementEntries, ...designs.map(ownEntry)].flatMap(({ testCriteria, languages }) => testCriteria.map((id) => ({ id, languages })));
   const unmetCriteria = new Set<string>();
   for (const { id, languages } of criteria) {
-    if (languages.length === 0) criterionError('The acceptance criterion verified by test applies to no language (its item applies to none)', id);
+    if (languages.length === 0) criterionError('COVERAGE-008', 'The acceptance criterion verified by test applies to no language (its item applies to none)', id);
     const inFragments = languages.filter(isFragmentLanguage);
     const gaps = inFragments.map((language) => ({ language, gaps: testGap([id], language) })).filter((gap) => gap.gaps.length > 0);
     for (const { language } of gaps) {
       const unsaid = unsaidGap([id], language);
-      if (unsaid.length > 0) criterionError(`The acceptance criterion verified by test is not covered in ${language}: ${unsaid.join(', ')}`, id);
+      if (unsaid.length > 0) criterionError('COVERAGE-009', `The acceptance criterion verified by test is not covered in ${language}: ${unsaid.join(', ')}`, id);
     }
     const anyGap = languages.length > 0 && inFragments.length === 0 && !passing.has(id) ? [verified.has(id) ? NO_PASSING_TEST : NO_TEST] : [];
-    if (anyGap.length > 0 && !failing.has(id)) criterionError(`The acceptance criterion verified by test has ${anyGap[0]}`, id);
+    if (anyGap.length > 0 && !failing.has(id)) criterionError('COVERAGE-010', `The acceptance criterion verified by test has ${anyGap[0]}`, id);
     if (languages.length === 0 || gaps.length > 0 || anyGap.length > 0) unmetCriteria.add(id);
   }
 
@@ -354,7 +355,7 @@ export function checkSsotCoverage(
   ];
   // A coverage without a test, or without a criterion verified by one, is an error only when an item asks for a test
   const asked = kinds.some((kind) => kind.entries.some(({ id, languages }) => asksForTest(specs.items.get(id)!, languages)));
-  if (tests.units.length === 0 && asked) error('No test fragment was seen for the coverage');
+  if (tests.units.length === 0 && asked) error('COVERAGE-003', 'No test fragment was seen for the coverage');
   const lines = kinds.flatMap((kind) => countKind(kind, unmetCriteria, results, error));
   const languagesOf = new Map(kinds.flatMap((kind) => kind.entries.map((entry) => [entry.id, entry.languages])));
   const traced = [...requirements, ...designs, ...decisions];
@@ -363,7 +364,7 @@ export function checkSsotCoverage(
     if (criterion.method !== 'test') return [criterion.id, 'unnamed'];
     return [criterion.id, testState([criterion.id], languagesOf.get(itemId) ?? [])];
   });
-  if (criteria.length === 0 && failsCriteria && asked) error('No acceptance criterion verified by test was seen for the coverage');
+  if (criteria.length === 0 && failsCriteria && asked) error('COVERAGE-004', 'No acceptance criterion verified by test was seen for the coverage');
   const unmet = [...unmetCriteria];
   lines.push(
     `Coverage of acceptance criteria verified by test${failsCriteria ? '' : ' (counted, not failed)'}: ${criteria.length === 0 ? 'none' : count(criteria.length - unmet.length, criteria.length, unmet)}`,
@@ -424,13 +425,13 @@ function verificationLine(label: string, states: [id: string, state: Verificatio
  * entry is an error, whatever the method of its criterion, and so is one that names the item of the criterion or one of the criteria of the item. `tracked` is asked only when an entry is no ID.
  */
 // @implements COVER-3
-function recordedCriteria(specs: SsotSpecs, tracked: () => ReadonlySet<string> | string[] | string, error: (message: string, specId?: string) => void): Set<string> {
+function recordedCriteria(specs: SsotSpecs, tracked: () => ReadonlySet<string> | string[] | string, error: Report): Set<string> {
   const recorded = new Set<string>();
   let files: ReadonlySet<string> | undefined;
   const isTracked = (path: string): boolean => {
     if (files === undefined) {
       const listed = tracked();
-      if (typeof listed === 'string') error(`The files that git tracks cannot be listed for the evidence of the acceptance criteria: ${listed}`);
+      if (typeof listed === 'string') error('SOURCE-001', `The files that git tracks cannot be listed for the evidence of the acceptance criteria: ${listed}`);
       files = new Set(typeof listed === 'string' ? [] : listed);
     }
     return files.has(posix.normalize(path));
@@ -440,10 +441,10 @@ function recordedCriteria(specs: SsotSpecs, tracked: () => ReadonlySet<string> |
     for (const { id, evidence } of item.criteria) {
       const itself = evidence.filter((entry) => own.has(entry));
       for (const entry of itself) {
-        error(`The evidence "${entry}" is the item of the acceptance criterion itself, or one of its acceptance criteria: name the record of its verification (${item.file})`, id);
+        error('INSTANCE-002', `The evidence "${entry}" is the item of the acceptance criterion itself, or one of its acceptance criteria: name the record of its verification (${item.file})`, id);
       }
       const unknown = evidence.filter((entry) => !own.has(entry) && !specs.items.has(entry) && !isTracked(entry));
-      for (const entry of unknown) error(`The evidence "${entry}" is neither a file that git tracks nor the ID of an item of the SSOT (${item.file})`, id);
+      for (const entry of unknown) error('INSTANCE-003', `The evidence "${entry}" is neither a file that git tracks nor the ID of an item of the SSOT (${item.file})`, id);
       if (evidence.length > 0 && itself.length + unknown.length === 0) recorded.add(id);
     }
   }
@@ -464,10 +465,10 @@ interface Kind {
  * that are covered in all their languages and still have acceptance criteria without a test (`unmetCriteria`), with those criteria
  */
 // @implements COVER-8
-function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: boolean, error: (message: string, specId?: string) => void): string[] {
+function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: boolean, error: Report): string[] {
   if (kind.entries.length === 0) {
     if (!kind.bound) return [`Coverage of ${kind.label}: none (no instances)`];
-    error(`No ${kind.singular} was seen for the coverage`);
+    error('COVERAGE-005', `No ${kind.singular} was seen for the coverage`);
     return [`Coverage of ${kind.label}: none`];
   }
   // `others`: the items of the language that lack nothing there and are verified otherwise than by a test, which the ratio does not count as met
@@ -484,7 +485,7 @@ function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: bool
     if (entry.languages.length === 0) {
       tally(NO_LANGUAGE).total++;
       tally(NO_LANGUAGE).unmet.push(entry.id);
-      error(`The ${kind.singular} applies to no language${kind.singular === 'requirement' ? ' (no design item or decision satisfies it, and no fragment implements it)' : ''}`, entry.id);
+      error('COVERAGE-006', `The ${kind.singular} applies to no language${kind.singular === 'requirement' ? ' (no design item or decision satisfies it, and no fragment implements it)' : ''}`, entry.id);
       continue;
     }
     let covered = true;
@@ -499,7 +500,7 @@ function countKind(kind: Kind, unmetCriteria: ReadonlySet<string>, results: bool
       covered = false;
       t.unmet.push(entry.id);
       const unsaid = entry.unsaid(language);
-      if (unsaid.length > 0) error(`The ${kind.singular} is not covered in ${language}: ${unsaid.join(', ')}`, entry.id);
+      if (unsaid.length > 0) error('COVERAGE-007', `The ${kind.singular} is not covered in ${language}: ${unsaid.join(', ')}`, entry.id);
     }
     const left = entry.testCriteria.filter((id) => unmetCriteria.has(id));
     if (covered && left.length > 0) {
@@ -624,7 +625,7 @@ function languagesIn(child: string, runs: LanguageRuns): FragmentLanguage[] {
  * `unknownTests`), such a result may be of either: the call is an error and has no result.
  */
 // @implements COVER-5
-function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[], scanned: ScannedSource[], counted: boolean, error: (message: string) => void): string {
+function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[], scanned: ScannedSource[], counted: boolean, error: Report): string {
   const index = new Map<string, TestUnit[]>();
   const goPackages = new Map<string, string | undefined>();
   const context: TieContext = { rootDir, goPackages };
@@ -656,6 +657,7 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
         // a test that names no ID covers nothing
         if (verifies.length === 0) continue;
         error(
+          'RESULT-005',
           `The results of the ${kind} "${name}" cannot be told from those of other tests of the file whose titles are not known: ${places}; ` +
             `write each test of the file at the outermost level with a string as its title${advice}, or put the ${kind} in another file (${path}:${line})`,
         );
@@ -731,7 +733,7 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
       const found = new Map(ties.filter(([, tie]) => tie.text === most).map(([unit, tie]) => [unit, tie.child]));
       if (found.size > 1) {
         const places = [...found.keys()].map((unit) => `${unit.path}:${unit.fragment.line} ${unit.fragment.name}`).join('; ');
-        if (!reported.has(places)) error(`The test result "${result.name}" (${file}) ties to ${found.size} tests: ${places}`);
+        if (!reported.has(places)) error('RESULT-004', `The test result "${result.name}" (${file}) ties to ${found.size} tests: ${places}`);
         reported.add(places);
         continue;
       }
@@ -752,6 +754,7 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
     const owners = untitled.filter((unit) => unit.results.length === 0 && inScope(unit));
     if (owners.length === 0) continue;
     error(
+      'RESULT-006',
       `The failed or skipped result "${title}" (${file}) ties to no test, and may be of a test whose title is not known: ` +
         `${owners.map((unit) => `${unit.fragment.name} (${unit.path}:${unit.fragment.line})`).join(', ')}; write the title of each as a string`,
     );
@@ -760,9 +763,9 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
     `Test results: ${files} file${files === 1 ? '' : 's'}, ${cases} result${cases === 1 ? '' : 's'}, tied to a test ${tied}, tied to none ${untied}`;
   // the coverage needs results; for the requirements, one without a result is said by its warning
   if (!counted) return tieLine();
-  if (files === 0) error('The coverage of mode results has no test result file to read');
-  else if (cases === 0) error('No test result was seen for the coverage');
-  else if (tied === 0) error('No test result ties to a test fragment');
+  if (files === 0) error('COVERAGE-011', 'The coverage of mode results has no test result file to read');
+  else if (cases === 0) error('COVERAGE-012', 'No test result was seen for the coverage');
+  else if (tied === 0) error('COVERAGE-013', 'No test result ties to a test fragment');
   return tieLine();
 }
 
