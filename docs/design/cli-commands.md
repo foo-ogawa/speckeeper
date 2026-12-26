@@ -880,7 +880,7 @@ speckeeper ssot.impact [options]
 ### Examples
 
 ```bash
-speckeeper ssot impact --target speckeeper.design-item:COMMON-100
+speckeeper ssot impact --target speckeeper.design-item:COMMON-101
 ```
 
 ### Exit Codes

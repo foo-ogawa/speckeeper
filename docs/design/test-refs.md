@@ -88,8 +88,8 @@
 | TEST-121 | The update of the lockfiles for npm audit | vitest | 1 |
 | TEST-122 | The expansion of a path pattern | vitest | 1 |
 | TEST-123 | The shared vocabulary of the package entry | vitest | 1 |
-| TEST-124 | The embeds that write a file into a document | vitest | 2 |
-| TEST-125 | The embeds of the API and of the commands | vitest | 3 |
+| TEST-124 | The embed that writes a generated file into a document | vitest | 1 |
+| TEST-125 | The embeds of the API and of the commands | vitest | 2 |
 | TEST-126 | The names that the entries of the package keep, and the results of the relation functions | vitest | 1 |
 | TEST-127 | The file and the line of a spec in the output of lint and check | vitest | 1 |
 | TEST-128 | The examples of the input specification of scaffold | vitest | 1 |
@@ -2343,11 +2343,11 @@
 
 ### Verified Requirements
 
-- COMMON-114
+- COMPATIBILITY-010
 
 ---
 
-## TEST-124: The embeds that write a file into a document
+## TEST-124: The embed that writes a generated file into a document
 
 ### Test Source
 
@@ -2358,7 +2358,6 @@
 ### Verified Requirements
 
 - DOCS-9
-- DOCS-10
 
 ---
 
@@ -2374,7 +2373,6 @@
 
 - DOCS-6
 - DOCS-11
-- DOCS-13
 
 ### Test Case Patterns
 
@@ -2382,7 +2380,6 @@
 |------------------------|---------|-------------|
 | DOCS-6-01 | `the API of a module from its types and comments` | - |
 | DOCS-11-01 | `the commands from their specifications` | - |
-| DOCS-13-01 | `the rule between two chapters` | - |
 
 ---
 

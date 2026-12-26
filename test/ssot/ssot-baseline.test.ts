@@ -55,7 +55,7 @@ const injections: Record<string, (root: string) => void> = {
   'schema errors': (root) => {
     instances(root, 'design-item', (list) => {
       append(list, 'COMMON-9001', (copy) => delete copy['derivedFrom']);
-      delete byId(list, 'COMMON-100')['appliesTo'];
+      delete byId(list, 'COMMON-101')['appliesTo'];
     });
     instances(root, 'artifact', (list) => {
       append(list, 'ARTX-1');
@@ -107,7 +107,7 @@ const injections: Record<string, (root: string) => void> = {
     });
     instances(root, 'design-item', (list) => {
       append(list, 'NOAREA-1');
-      byId(list, 'COMMON-100')['dependsOnTargets'] = ['COMMON-100'];
+      byId(list, 'COMMON-101')['dependsOnTargets'] = ['COMMON-101'];
       byId(list, 'COMMON-101')['statement'] = ' ';
     });
   },

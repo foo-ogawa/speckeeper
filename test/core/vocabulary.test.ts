@@ -3,7 +3,7 @@
  *
  * Test design:
  *  - Question: can a model of a user take the priority and the link into its schema, and do they accept the declared values only? Source: the
- *    design item COMMON-114. Method: a schema built from the exports of the entry. Criterion: the values that pass, and the field of each
+ *    design item COMPATIBILITY-010. Method: a schema built from the exports of the entry. Criterion: the values that pass, and the field of each
  *    value that fails.
  *  - Question: does the entry export the types of the priority, the link and the result of a validation? Method: the TypeScript compiler
  *    reads a source of a user that imports them. Criterion: no error for the declared values, and an error for each value outside them.
@@ -16,7 +16,7 @@ import { LinkSchema, PrioritySchema } from '../../src/index.js';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
 
-// @verifies COMMON-114
+// @verifies COMPATIBILITY-010
 describe('the shared vocabulary of the package entry', () => {
   const schema = z.object({ priority: PrioritySchema, links: z.array(LinkSchema) });
   const link = { type: 'usecase', id: 'UC-001' };

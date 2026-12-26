@@ -141,10 +141,6 @@
       "model": "design-item"
     },
     {
-      "id": "CHECK-1019",
-      "model": "design-item"
-    },
-    {
       "id": "CHECK-600",
       "model": "design-item"
     },
@@ -273,10 +269,6 @@
       "model": "cli-command"
     },
     {
-      "id": "COMMON-100",
-      "model": "design-item"
-    },
-    {
       "id": "COMMON-101",
       "model": "design-item"
     },
@@ -322,10 +314,6 @@
     },
     {
       "id": "COMMON-113",
-      "model": "design-item"
-    },
-    {
-      "id": "COMMON-114",
       "model": "design-item"
     },
     {
@@ -501,19 +489,11 @@
       "model": "design-item"
     },
     {
-      "id": "DOCS-10",
-      "model": "design-item"
-    },
-    {
       "id": "DOCS-11",
       "model": "design-item"
     },
     {
       "id": "DOCS-12",
-      "model": "design-item"
-    },
-    {
-      "id": "DOCS-13",
       "model": "design-item"
     },
     {
@@ -1910,11 +1890,6 @@
       "to": "CHECK-1000"
     },
     {
-      "from": "CHECK-1019",
-      "type": "dependsOn",
-      "to": "CHECK-1000"
-    },
-    {
       "from": "CHECK-604",
       "type": "dependsOn",
       "to": "CHECK-600"
@@ -2082,11 +2057,6 @@
     {
       "from": "CONT-002",
       "type": "implements",
-      "to": "COMMON-100"
-    },
-    {
-      "from": "CONT-002",
-      "type": "implements",
       "to": "COMMON-101"
     },
     {
@@ -2098,11 +2068,6 @@
       "from": "CONT-002",
       "type": "implements",
       "to": "COMMON-104"
-    },
-    {
-      "from": "CONT-002",
-      "type": "implements",
-      "to": "COMMON-114"
     },
     {
       "from": "CONT-003",
@@ -2249,11 +2214,6 @@
     {
       "from": "CONT-004",
       "type": "implements",
-      "to": "DOCS-10"
-    },
-    {
-      "from": "CONT-004",
-      "type": "implements",
       "to": "DOCS-11"
     },
     {
@@ -2337,11 +2297,6 @@
       "type": "dependsOn",
       "to": "CONT-007",
       "description": "Depends on utilities"
-    },
-    {
-      "from": "CONT-006",
-      "type": "implements",
-      "to": "CHECK-1019"
     },
     {
       "from": "CONT-006",
@@ -4299,12 +4254,7 @@
     {
       "from": "TEST-123",
       "type": "verifies",
-      "to": "COMMON-114"
-    },
-    {
-      "from": "TEST-124",
-      "type": "verifies",
-      "to": "DOCS-10"
+      "to": "COMPATIBILITY-010"
     },
     {
       "from": "TEST-124",
@@ -4315,11 +4265,6 @@
       "from": "TEST-125",
       "type": "verifies",
       "to": "DOCS-11"
-    },
-    {
-      "from": "TEST-125",
-      "type": "verifies",
-      "to": "DOCS-13"
     },
     {
       "from": "TEST-125",

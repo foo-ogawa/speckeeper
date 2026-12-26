@@ -1,19 +1,3 @@
-id: COMMON-100
-title: Common Requirements (All Models)
-statement: Defines common requirements that apply to all models.
-derivedFrom: record
-basis:
-  - kind: record
-    ref: v0.21.1:docs/framework_requirements_spec.md:232
-    note: Stated in docs/framework_requirements_spec.md:232 of the published version 0.21.1 (section FR-100; docs/design/functional-requirements.md:81 has the same text). It is a heading item and has no behavior to verify in the code
-appliesTo:
-  languages:
-    - ts
-acceptanceCriteria:
-  - id: COMMON-100-01
-    description: All child requirements (COMMON-101, COMMON-102, COMMON-104) are satisfied
-    verificationMethod: review
----
 id: COMMON-101
 title: ID Management
 statement: All model elements have a unique `id` and provide ID-based reference and consistency checking
@@ -817,7 +801,7 @@ appliesTo:
     - ts
 acceptanceCriteria:
   - id: CHECK-1000-01
-    description: All child requirements (CHECK-1001~CHECK-1019) are satisfied
+    description: All child requirements (CHECK-1001~CHECK-1018) are satisfied
     verificationMethod: review
 dependsOnTargets:
   - CHECK-600
@@ -1302,34 +1286,6 @@ acceptanceCriteria:
     verificationMethod: review
     evidence:
       - package.json
-dependsOnTargets:
-  - CHECK-1000
----
-id: CHECK-1019
-title: Checker Documentation Accuracy
-statement: "The README describes the sources of the global scan, the built-in scanners and their deep validation, and scaffold-mermaid-spec.md describes the entries under sources that the checker binding comments point to"
-derivedFrom: record
-basis:
-  - kind: record
-    ref: v0.21.1:README.md:417
-    note: Stated in README.md:417 of the published version 0.21.1 (section "Built-in scanners")
-  - kind: record
-    ref: 65bd885
-    note: The commit of the published version 0.9.0 that removed the checker factories of each model and replaced them with the global scan of sources and deepValidation
-appliesTo:
-  languages:
-    - doc
-acceptanceCriteria:
-  - id: CHECK-1019-01
-    description: README checker table describes validation levels
-    verificationMethod: review
-    evidence:
-      - README.md
-  - id: CHECK-1019-02
-    description: scaffold-mermaid-spec.md Section 7 describes validation levels
-    verificationMethod: review
-    evidence:
-      - docs/scaffold-mermaid-spec.md
 dependsOnTargets:
   - CHECK-1000
 ---
@@ -3371,8 +3327,8 @@ acceptanceCriteria:
 rationale: Proposed (awaiting an answer of the owner)
 ---
 id: DOCS-7
-title: The code of the examples in the documents is embedded from regions of the test files
-statement: The code of the examples in the documents that people read (README included) is the region from `#region <name>` to `#endregion` of a test file, embedded by the embedoc renderer test_example (testExample of `src/embedoc/index.ts`). The common indentation of the lines of the region is taken out, and they are a code block of the language of the file. The build of embedoc fails when the region is missing, is not closed or is declared twice, and when the file is missing.
+title: The code in the documents is embedded from regions of the test files and the source
+statement: The code in the documents that people read (README included) is the region from `#region <name>` to `#endregion` of a test file (for an example) or of a source file (for a definition), embedded by the embedoc renderer test_example (testExample of `src/embedoc/index.ts`). The common indentation of the lines of the region is taken out, and they are a code block of the language of the file. The build of embedoc fails when the region is missing, is not closed or is declared twice, and when the file is missing.
 derivedFrom: requirement
 satisfiesTargets:
   - FR-027
@@ -3884,10 +3840,10 @@ acceptanceCriteria:
 id: TRACE-21
 title: The globs of the roles give one role to each file, and a glob that selects nothing fails
 statement: Of the globs of the roles of ssot, check fails for a file that two roles select (a file that both sources and tests select is of tests, and one that both tests and testSupport select is of testSupport, and these do not count here), for a glob that selects no file that git tracks, and for a glob of `!` that takes no file out of its list. A glob of `!` takes a file out of the role of its list only. It fails too when there is no fragment or no test at all.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-011
+  - FR-017
 appliesTo:
   languages:
     - ts
@@ -3932,10 +3888,9 @@ acceptanceCriteria:
 id: TYPE-12
 title: Only the fields that carry the meaning of a requirement, a use case and a term are required
 statement: Besides id and level, a use case requires only name, description, actor and mainFlow, and a term only term, definition and category, and the other fields may be left out. level may be left out with defaults of compose of the binding. An acceptance criterion of a requirement has the optional field kind (normal or robust) and verificationMethod (a list that includes analysis), and a requirement has the optional fields derived and derivedRationale. ssot-contracts validate fails for a value that is not in the list and for a required field that is missing.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-001
 appliesTo:
   languages:
     - ts
@@ -3944,17 +3899,6 @@ acceptanceCriteria:
     description: The tests "the optional fields of a requirement" and "a use case and a term need only their meaningful fields" of test/ssot/standard-contracts.test.ts pass.
     verificationMethod: test
 rationale: The Contracts of ssot/standard/ refuse the values
----
-id: COMMON-114
-title: The types of the common vocabulary are exported (for the priority and the link, the schema too)
-statement: The entry of the package exports the type and the schema of the priority (must, should, could and wont) and of the link to another element (its type, its ID and its display name), and only the type of a result of a check (severity, code, message, ID and suggestions) and of the lists of the models by kind.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
-appliesTo:
-  languages:
-    - ts
 ---
 id: LINT-405
 title: A spec written in TypeScript is checked by the schema of its model
@@ -4108,17 +4052,6 @@ appliesTo:
   languages:
     - ts
 ---
-id: DOCS-10
-title: A range of lines of a file is embedded in the documents by embedoc
-statement: The embedoc renderer code_snippet writes the lines from start to end of file into the marker of a document, as a code block of the language that the extension tells. A title, and the file and the range of the lines that it comes from, can be added. The build of embedoc fails when the file is missing.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: There is no promise in the public records (README.md, CHANGELOG.md and docs/ of the published version 0.21.1 were searched). It comes from reading the current code (it does what the text says)
-appliesTo:
-  languages:
-    - ts
----
 id: DOCS-11
 title: The tables of the commands are generated from the specs of the commands and embedded in the documents
 statement: From ssot/instances/cli-command.yaml, the embedoc renderer command_table writes the usage (the command and its arguments) and the description of the commands listed in `ids` (Instances of speckeeper.cli-command), and the renderer command_exit_codes the exit codes of one command with their meanings, as tables into the marker of a document. The build of embedoc fails when no command has the ID.
@@ -4150,21 +4083,6 @@ appliesTo:
 acceptanceCriteria:
   - id: DOCS-12-01
     description: In the test "the templates of the documents hold no rule" of test/ssot/ssot-contracts.test.ts, every line of generate of ssot.config.yaml takes the value of an operation of a Contract as its input, and the expressions of the templates only put in values and use each, if and unless, and hold no value to compare and no ID of an item.
-    verificationMethod: test
----
-id: DOCS-13
-title: The rule between two chapters is written by an embedoc renderer
-statement: The embedoc renderer thematic_break writes only the one line of the rule between two chapters (`---`) into the marker of a document. It takes no argument, and reads no item of the SSOT and no file.
-derivedFrom: implementation
-basis:
-  - kind: none
-    note: A decision of the development without a promise in the public records. It is there so that, in a document whose body is written by embedding of embedoc only, a rule, which has no text, is embedded too. It comes from reading the current code (it does what the text says)
-appliesTo:
-  languages:
-    - ts
-acceptanceCriteria:
-  - id: DOCS-13-01
-    description: In the test "the rule between two chapters" of test/docs/embeds.test.ts, the output of the renderer is only the one line of the rule.
     verificationMethod: test
 ---
 id: DOCS-15

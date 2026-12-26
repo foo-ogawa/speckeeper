@@ -76,11 +76,11 @@ function tree(directory: string): Record<string, string> {
 /** A copy of the design whose relation REL-A001 refers to itself (one violation of severity error). */
 const violating = (): string => project((directory) => replaceInFile(directory, 'ssot/instances/relation.yaml', 'from: CONT-001\nto: CONT-004', 'from: CONT-001\nto: CONT-001'));
 
-/** The location of the document that holds COMMON-100 (the file holds one design item per document). */
+/** The location of the document that holds COMMON-101 (the file holds one design item per document). */
 function locationOfCommon100(): string {
   const file = 'ssot/instances/design-item.yaml';
   const documents = parseAllDocuments(readFileSync(join(repoRoot, file), 'utf8'));
-  const index = documents.findIndex((document) => (document.toJSON() as { id?: string }).id === 'COMMON-100');
+  const index = documents.findIndex((document) => (document.toJSON() as { id?: string }).id === 'COMMON-101');
   return `${file}[${index}]`;
 }
 
@@ -164,7 +164,7 @@ describe('SSOT-1300-01 speckeeper ssot generate gives what ssot-contracts genera
 
 // @verifies SSOT-1300-01, FR-038-01
 describe('SSOT-1300-01 speckeeper ssot impact gives what ssot-contracts impact gives', { timeout: 120_000 }, () => {
-  it('SSOT-1300-01 impact --target lists the affected Instances', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-100'], 0));
+  it('SSOT-1300-01 impact --target lists the affected Instances', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-101'], 0));
   it('SSOT-1300-01 impact --relation follows the given Relation', async () => {
     const { ssotContracts: expected, speckeeper: actual } = await both(['impact', '--target', 'speckeeper.design-item:COMMON-104', '--relation', 'dependsOnTargets']);
     expect(actual).toEqual(expected);
@@ -172,8 +172,8 @@ describe('SSOT-1300-01 speckeeper ssot impact gives what ssot-contracts impact g
     expect(JSON.parse(actual.stdout).impacted.length).toBeGreaterThan(0);
   });
   it('SSOT-1300-01 impact --relation refuses a Relation that is not defined', () =>
-    same(['impact', '--target', 'speckeeper.design-item:COMMON-100', '--relation', 'satisfies'], 2));
-  it('SSOT-1300-01 impact --file names the document that holds the target', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-100', '--file', locationOfCommon100()], 0));
+    same(['impact', '--target', 'speckeeper.design-item:COMMON-101', '--relation', 'satisfies'], 2));
+  it('SSOT-1300-01 impact --file names the document that holds the target', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-101', '--file', locationOfCommon100()], 0));
   it('SSOT-1300-01 impact without --target ends with the usage error (exit 2)', async () => {
     const { ssotContracts: expected, speckeeper: actual } = await both(['impact']);
     expect([expected.status, actual.status]).toEqual([2, 2]);

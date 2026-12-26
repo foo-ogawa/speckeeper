@@ -2877,19 +2877,18 @@ source:
   framework: vitest
   resultPath: test-results/all.json
 verifiesRequirements:
-  - COMMON-114
+  - COMPATIBILITY-010
 testCasePatterns: []
 ---
 id: TEST-124
 level: L3
-description: "The embeds that write a file into a document"
+description: "The embed that writes a generated file into a document"
 source:
   path: test/embedoc/file-embeds.test.ts
   framework: vitest
   resultPath: test-results/all.json
 verifiesRequirements:
   - DOCS-9
-  - DOCS-10
 testCasePatterns: []
 ---
 id: TEST-125
@@ -2902,14 +2901,11 @@ source:
 verifiesRequirements:
   - DOCS-6
   - DOCS-11
-  - DOCS-13
 testCasePatterns:
   - acceptanceCriteriaId: DOCS-6-01
     pattern: "the API of a module from its types and comments"
   - acceptanceCriteriaId: DOCS-11-01
     pattern: "the commands from their specifications"
-  - acceptanceCriteriaId: DOCS-13-01
-    pattern: "the rule between two chapters"
 ---
 id: TEST-126
 level: L3

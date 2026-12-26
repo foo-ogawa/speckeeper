@@ -1,6 +1,5 @@
 /**
- * The embeds that write the API and the commands into the README (embeds/api-table.ts, embeds/command-table.ts), and the rule between two
- * chapters (embeds/layout.ts).
+ * The embeds that write the API and the commands into the README (embeds/api-table.ts, embeds/command-table.ts).
  *
  * Test design:
  *  - Question: does `type_fields` write each field of an interface with its type and its comment, and `module_exports` each exported value with
@@ -9,8 +8,6 @@
  *    a type that the file does not declare fails the build, naming the document.
  *  - Question: does `command_table` write the usage and the description of the commands from their specifications? Method: a command with an
  *    argument, one with a subcommand, and an unknown ID, on the Instances of this repository. Criterion: the exact rows, and an error.
- *  - Question: does `thematic_break` write the rule and nothing else? Source: the design item DOCS-13. Method: rendered without a parameter.
- *    Criterion: the exact content.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,7 +16,6 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { createMarkdownHelper, type EmbedDefinition } from 'embedoc';
 import { moduleExports, typeFields } from '../../embeds/api-table.ts';
 import { commandExitCodes, commandTable } from '../../embeds/command-table.ts';
-import { thematicBreak } from '../../embeds/layout.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'speckeeper-embeds-'));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
@@ -92,12 +88,5 @@ describe('the commands from their specifications', () => {
 
   it('fails for an unknown command', async () => {
     await expect(render(commandTable, { ids: 'CMD-NONE' })).rejects.toThrow('command_table in README.md: no command has the ID CMD-NONE');
-  });
-});
-
-// @verifies DOCS-13-01
-describe('the rule between two chapters', () => {
-  it('writes one horizontal rule and no other text', async () => {
-    expect(await render(thematicBreak, {})).toEqual({ content: '---' });
   });
 });

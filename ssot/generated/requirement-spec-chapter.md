@@ -1,11 +1,5 @@
 ### 8.1 Common Requirements (All Models)
 
-#### COMMON-100: Common Requirements (All Models)
-
-Defines common requirements that apply to all models.
-
-- **COMMON-100-01**: All child requirements (COMMON-101, COMMON-102, COMMON-104) are satisfied [review]
-
 #### COMMON-101: ID Management
 
 All model elements have a unique `id` and provide ID-based reference and consistency checking
@@ -224,10 +218,6 @@ scaffold takes the level of a model, L0 to L3, from the words of the title of th
 For an option that is not in the contract, an extra argument, a missing required argument or option, and options that cannot be used together, the CLI ends before the command runs with the exit code of an input error of the contract (2 for a command that declares 2, and 1 for the others). The ssot commands write the error in JSON. A repeatable option takes all values written after it and all values of its repetitions, in the order in which they are written.
 
 - **COMMON-113-01**: The tests "options the contract does not declare", "invocations that leave out or combine what the contract constrains" and "several values after one repeated option" of test/cli/declared-values.test.ts pass. [test]
-
-#### COMMON-114: The types of the common vocabulary are exported (for the priority and the link, the schema too)
-
-The entry of the package exports the type and the schema of the priority (must, should, could and wont) and of the link to another element (its type, its ID and its display name), and only the type of a result of a check (severity, code, message, ID and suggestions) and of the lists of the models by kind.
 
 ### 8.2 External SSOT Reference
 
@@ -588,7 +578,7 @@ External SSOT and test verification logic is integrated into _models/ definition
 
 speckeeper check validates the specs against OpenAPI and DDL files through the global scan of the sources declared in speckeeper.config.ts (the openapi and ddl scanners) and the deepValidation of the models, which replaced the per-model checker factories
 
-- **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1019) are satisfied [review]
+- **CHECK-1000-01**: All child requirements (CHECK-1001~CHECK-1018) are satisfied [review]
 
 #### CHECK-1001: OpenAPI YAML/JSON Parsing
 
@@ -721,13 +711,6 @@ The source path of a spec is the path that the sourcePath of the externalChecker
 node-sql-parser is the only external package added for the checkers, and it is included in the shipped files
 
 - **CHECK-1018-01**: node-sql-parser is the only package added for the checkers. It is in devDependencies and not in dependencies [review]
-
-#### CHECK-1019: Checker Documentation Accuracy
-
-The README describes the sources of the global scan, the built-in scanners and their deep validation, and scaffold-mermaid-spec.md describes the entries under sources that the checker binding comments point to
-
-- **CHECK-1019-01**: README checker table describes validation levels [review]
-- **CHECK-1019-02**: scaffold-mermaid-spec.md Section 7 describes validation levels [review]
 
 #### CHECK-606: A source annotation reads spec IDs from the annotations in comments
 

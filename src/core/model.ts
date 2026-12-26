@@ -21,6 +21,7 @@ export { RELATION_TYPES, RelationSchema, RelationsFieldSchema } from './relation
 // Type Definitions
 // ============================================================================
 
+// #region type-definitions
 /**
  * Lint rule definition
  */
@@ -164,6 +165,7 @@ export interface DeepValidationConfig<T> {
 export interface LookupKeyConfig<T> {
   [sourceType: string]: ((spec: T) => string) | undefined;
 }
+// #endregion
 
 /**
  * Coverage result
@@ -244,7 +246,7 @@ export interface Renderer<T> {
  * 
  * @template TSchema - Zod schema type
  */
-// @implements COMMON-100, COMMON-104, EXTENSIBILITY-004
+// @implements COMMON-104, EXTENSIBILITY-004
 export abstract class Model<TSchema extends ZodType> {
   /** Singleton instance storage (per subclass) */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -264,6 +266,7 @@ export abstract class Model<TSchema extends ZodType> {
     return this._instances.get(ctor)!;
   }
 
+  // #region model-properties
   /** Model ID ('requirement', 'usecase', etc.) */
   abstract readonly id: string;
   
@@ -313,6 +316,7 @@ export abstract class Model<TSchema extends ZodType> {
   
   /** Renderers (for embeds, override in subclass) */
   protected renderers: Renderer<z.infer<TSchema>>[] = [];
+  // #endregion
   
   /**
    * Get model level

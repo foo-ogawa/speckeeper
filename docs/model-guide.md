@@ -103,9 +103,7 @@ protected lookupKeys: LookupKeyConfig<Entity> = {
 After adding a model, register it in the `allModels` array in `design/_models/index.ts`:
 <!--@embedoc:end-->
 
-<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/index.ts" start="9" end="15" lang="typescript" title="design/_models/index.ts (excerpt)" no_source="true"-->
-**design/_models/index.ts (excerpt)**
-
+<!--@embedoc:test_example file="test/fixtures/project/design/_models/index.ts" region="all-models"-->
 ```typescript
 export const allModels = [
   FunctionalRequirementModel.instance,
@@ -117,10 +115,6 @@ export const allModels = [
 ```
 <!--@embedoc:end-->
 
-<!--@embedoc:thematic_break-->
----
-<!--@embedoc:end-->
-
 ## Model Base Class
 
 <!--@embedoc:ssot_text id="GUIDE-106"-->
@@ -129,9 +123,7 @@ All models extend the `Model` base class from `src/core/model.ts`.
 
 ### Type Definitions
 
-<!--@embedoc:code_snippet file="src/core/model.ts" start="24" end="166" lang="typescript" title="src/core/model.ts (Type Definitions)" no_source="true"-->
-**src/core/model.ts (Type Definitions)**
-
+<!--@embedoc:test_example file="src/core/model.ts" region="type-definitions"-->
 ```typescript
 /**
  * Lint rule definition
@@ -281,59 +273,57 @@ export interface LookupKeyConfig<T> {
 
 ### Model Class
 
-<!--@embedoc:code_snippet file="src/core/model.ts" start="267" end="315" lang="typescript" title="src/core/model.ts (Model Class Properties)" no_source="true"-->
-**src/core/model.ts (Model Class Properties)**
-
+<!--@embedoc:test_example file="src/core/model.ts" region="model-properties"-->
 ```typescript
-  /** Model ID ('requirement', 'usecase', etc.) */
-  abstract readonly id: string;
-  
-  /** Model name ('Requirement', 'UseCase', etc.) */
-  abstract readonly name: string;
-  
-  /** ID prefix ('REQ', 'UC', etc.) */
-  abstract readonly idPrefix: string;
-  
-  /** Zod schema */
-  abstract readonly schema: TSchema;
-  
-  /** Model description (optional) */
-  readonly description?: string;
-  
-  /** External SSOT type (optional, e.g. 'OpenAPI', 'DDL/Prisma') */
-  readonly externalSsotType?: string;
-  
-  /** Spec instance type */
-  // @implements COMMON-104, EXTENSIBILITY-004
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  protected get specType(): z.infer<TSchema> { return undefined as any; }
-  
-  /** Lint rules (override in subclass) */
-  protected lintRules: LintRule<z.infer<TSchema>>[] = [];
-  
-  /** Review checks judged per target by an LLM (override in subclass); targets default to one per spec */
-  protected reviewChecks: ReviewCheck[] = [];
-  
-  /** Exporters (override in subclass) */
-  protected exporters: Exporter<z.infer<TSchema>>[] = [];
-  
-  /** External checker (optional) — deprecated, use deepValidation instead */
-  protected externalChecker?: ExternalChecker<z.infer<TSchema>>;
-  
-  /** Deep validation rules keyed by source type (replaces externalChecker) */
-  protected deepValidation?: DeepValidationConfig<z.infer<TSchema>>;
-  
-  /** Lookup key overrides per source type (when spec ID differs from external identifier) */
-  protected lookupKeys?: LookupKeyConfig<z.infer<TSchema>>;
-  
-  /** Coverage checker (optional) */
-  protected coverageChecker?: CoverageChecker<z.infer<TSchema>>;
-  
-  /** Model level (set in _models/) */
-  protected modelLevel?: ModelLevel;
-  
-  /** Renderers (for embeds, override in subclass) */
-  protected renderers: Renderer<z.infer<TSchema>>[] = [];
+/** Model ID ('requirement', 'usecase', etc.) */
+abstract readonly id: string;
+
+/** Model name ('Requirement', 'UseCase', etc.) */
+abstract readonly name: string;
+
+/** ID prefix ('REQ', 'UC', etc.) */
+abstract readonly idPrefix: string;
+
+/** Zod schema */
+abstract readonly schema: TSchema;
+
+/** Model description (optional) */
+readonly description?: string;
+
+/** External SSOT type (optional, e.g. 'OpenAPI', 'DDL/Prisma') */
+readonly externalSsotType?: string;
+
+/** Spec instance type */
+// @implements COMMON-104, EXTENSIBILITY-004
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+protected get specType(): z.infer<TSchema> { return undefined as any; }
+
+/** Lint rules (override in subclass) */
+protected lintRules: LintRule<z.infer<TSchema>>[] = [];
+
+/** Review checks judged per target by an LLM (override in subclass); targets default to one per spec */
+protected reviewChecks: ReviewCheck[] = [];
+
+/** Exporters (override in subclass) */
+protected exporters: Exporter<z.infer<TSchema>>[] = [];
+
+/** External checker (optional) — deprecated, use deepValidation instead */
+protected externalChecker?: ExternalChecker<z.infer<TSchema>>;
+
+/** Deep validation rules keyed by source type (replaces externalChecker) */
+protected deepValidation?: DeepValidationConfig<z.infer<TSchema>>;
+
+/** Lookup key overrides per source type (when spec ID differs from external identifier) */
+protected lookupKeys?: LookupKeyConfig<z.infer<TSchema>>;
+
+/** Coverage checker (optional) */
+protected coverageChecker?: CoverageChecker<z.infer<TSchema>>;
+
+/** Model level (set in _models/) */
+protected modelLevel?: ModelLevel;
+
+/** Renderers (for embeds, override in subclass) */
+protected renderers: Renderer<z.infer<TSchema>>[] = [];
 ```
 <!--@embedoc:end-->
 
@@ -354,10 +344,6 @@ Defines the abstraction level of a model:
 
 <!--@embedoc:ssot_text id="GUIDE-108"-->
 Each relation type allows only some levels for its source and target, and `speckeeper lint` reports a relation that joins other levels (`relation-level`). The levels each type allows are listed in the README's [Relation Types](../README.md#relation-types).
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## Other Model Examples
@@ -406,103 +392,97 @@ flowchart LR
 An example of a coverage checker. The existence of the tests is checked by a source of the type `annotation` (see [Source configuration](../README.md#source-configuration)):
 <!--@embedoc:end-->
 
-<!--@embedoc:code_snippet file="test/fixtures/project/design/_models/test-ref.ts" start="152" end="239" lang="typescript" title="design/_models/test-ref.ts (excerpt)" no_source="true"-->
-**design/_models/test-ref.ts (excerpt)**
-
+<!--@embedoc:test_example file="test/fixtures/project/design/_models/test-ref.ts" region="coverage-checker"-->
 ```typescript
-  /**
-   * Coverage Checker
-   * 
-   * Verifies that Requirement acceptanceCriteria (verificationMethod: 'test')
-   * are covered by TestRef.testCasePatterns.
-   * 
-   * Note: verificationMethod is a property defined in requirement.ts
-   */
-  protected coverageChecker: CoverageChecker<TestRef> = {
-    targetModel: 'requirement',
-    description: 'TestRef coverage verification for acceptanceCriteria (verificationMethod: test)',
-    check: (specs, registry): CoverageResult => {
-      interface AcceptanceCriteriaSpec {
-        id: string;
-        description: string;
-        verificationMethod?: string;
-      }
+/**
+ * Coverage Checker
+ * 
+ * Verifies that Requirement acceptanceCriteria (verificationMethod: 'test')
+ * are covered by TestRef.testCasePatterns.
+ * 
+ * Note: verificationMethod is a property defined in requirement.ts
+ */
+protected coverageChecker: CoverageChecker<TestRef> = {
+  targetModel: 'requirement',
+  description: 'TestRef coverage verification for acceptanceCriteria (verificationMethod: test)',
+  check: (specs, registry): CoverageResult => {
+    interface AcceptanceCriteriaSpec {
+      id: string;
+      description: string;
+      verificationMethod?: string;
+    }
 
-      interface RequirementSpec {
-        id: string;
-        acceptanceCriteria?: AcceptanceCriteriaSpec[];
-      }
+    interface RequirementSpec {
+      id: string;
+      acceptanceCriteria?: AcceptanceCriteriaSpec[];
+    }
 
-      // 1. Extract acceptanceCriteria with verificationMethod: 'test' from every
-      //    registered requirement model. A model missing from the registry is a
-      //    misconfiguration, not full coverage.
-      const requirements: RequirementSpec[] = [];
-      for (const modelId of REQUIREMENT_MODEL_IDS) {
-        const registered = registry[modelId];
-        if (!registered) {
-          throw new Error(
-            `TestRef coverage check requires the '${modelId}' model in the registry`,
-          );
-        }
-        requirements.push(...(registered.values() as IterableIterator<RequirementSpec>));
+    // 1. Extract acceptanceCriteria with verificationMethod: 'test' from every
+    //    registered requirement model. A model missing from the registry is a
+    //    misconfiguration, not full coverage.
+    const requirements: RequirementSpec[] = [];
+    for (const modelId of REQUIREMENT_MODEL_IDS) {
+      const registered = registry[modelId];
+      if (!registered) {
+        throw new Error(
+          `TestRef coverage check requires the '${modelId}' model in the registry`,
+        );
       }
+      requirements.push(...(registered.values() as IterableIterator<RequirementSpec>));
+    }
 
-      const testableACs: Array<{ id: string; description: string; sourceId: string }> = [];
-      for (const req of requirements) {
-        if (!req.acceptanceCriteria) continue;
-        for (const ac of req.acceptanceCriteria) {
-          // only target verificationMethod: 'test'
-          if (ac.verificationMethod === 'test') {
-            testableACs.push({
-              id: ac.id,
-              description: ac.description,
-              sourceId: req.id,
-            });
-          }
-        }
-      }
-
-      // 2. Collect acceptanceCriteriaId from TestRef.testCasePatterns
-      const coveredACIds = new Set<string>();
-      for (const ref of specs) {
-        if (!ref.testCasePatterns) continue;
-        for (const pattern of ref.testCasePatterns) {
-          coveredACIds.add(pattern.acceptanceCriteriaId);
+    const testableACs: Array<{ id: string; description: string; sourceId: string }> = [];
+    for (const req of requirements) {
+      if (!req.acceptanceCriteria) continue;
+      for (const ac of req.acceptanceCriteria) {
+        // only target verificationMethod: 'test'
+        if (ac.verificationMethod === 'test') {
+          testableACs.push({
+            id: ac.id,
+            description: ac.description,
+            sourceId: req.id,
+          });
         }
       }
+    }
 
-      // 3. Determine coverage
-      const coveredItems: CoverageResult['coveredItems'] = [];
-      const uncoveredItems: CoverageResult['uncoveredItems'] = [];
-
-      for (const ac of testableACs) {
-        if (coveredACIds.has(ac.id)) {
-          coveredItems.push({ id: ac.id, description: ac.description });
-        } else {
-          uncoveredItems.push({ id: ac.id, description: ac.description, sourceId: ac.sourceId });
-        }
+    // 2. Collect acceptanceCriteriaId from TestRef.testCasePatterns
+    const coveredACIds = new Set<string>();
+    for (const ref of specs) {
+      if (!ref.testCasePatterns) continue;
+      for (const pattern of ref.testCasePatterns) {
+        coveredACIds.add(pattern.acceptanceCriteriaId);
       }
+    }
 
-      const total = testableACs.length;
-      const covered = coveredItems.length;
-      const uncovered = uncoveredItems.length;
-      const coveragePercent = total > 0 ? (covered * 100) / total : 100;
+    // 3. Determine coverage
+    const coveredItems: CoverageResult['coveredItems'] = [];
+    const uncoveredItems: CoverageResult['uncoveredItems'] = [];
 
-      return {
-        total,
-        covered,
-        uncovered,
-        coveragePercent,
-        coveredItems,
-        uncoveredItems,
-      };
-    },
-  };
+    for (const ac of testableACs) {
+      if (coveredACIds.has(ac.id)) {
+        coveredItems.push({ id: ac.id, description: ac.description });
+      } else {
+        uncoveredItems.push({ id: ac.id, description: ac.description, sourceId: ac.sourceId });
+      }
+    }
+
+    const total = testableACs.length;
+    const covered = coveredItems.length;
+    const uncovered = uncoveredItems.length;
+    const coveragePercent = total > 0 ? (covered * 100) / total : 100;
+
+    return {
+      total,
+      covered,
+      uncovered,
+      coveragePercent,
+      coveredItems,
+      uncoveredItems,
+    };
+  },
+};
 ```
-<!--@embedoc:end-->
-
-<!--@embedoc:thematic_break-->
----
 <!--@embedoc:end-->
 
 ## Notes
