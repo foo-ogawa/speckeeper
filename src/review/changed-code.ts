@@ -4,9 +4,9 @@
  * values alone (src/review/conformance.ts), and without the commit (a shallow clone, a squashed branch) the failure says only that the code changed.
  */
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { compareStrings } from '../core/model.js';
 import { checkSsotInventory } from '../core/ssot-inventory.js';
 import { loadSsotSpecs } from '../core/ssot-specs.js';
@@ -146,9 +146,29 @@ function writeCommit(commit: string, rootDir: string, folder: string): boolean {
   git(folder, ['add', '-A', '-f']);
   for (const { path } of files) {
     const packages = join(dirname(path), 'node_modules');
-    if (path.endsWith('package.json') && existsSync(join(rootDir, packages))) symlinkSync(join(rootDir, packages), join(folder, packages));
+    if (basename(path) === 'package.json' && existsSync(join(rootDir, packages))) linkPackages(join(rootDir, packages), join(folder, packages), { from: realpathSync(rootDir), to: folder });
   }
   return true;
+}
+
+/**
+ * Links the packages that are installed. One that is itself a link to a folder of the project (a workspace) is linked to that folder of the commit: the code of now would be read in its place, and no
+ * change of it be found
+ */
+// @implements CONFORM-5
+function linkPackages(source: string, target: string, project: { from: string; to: string }): void {
+  mkdirSync(target, { recursive: true });
+  for (const entry of readdirSync(source, { withFileTypes: true })) {
+    const [from, to] = [join(source, entry.name), join(target, entry.name)];
+    if (entry.name.startsWith('@') && entry.isDirectory()) {
+      linkPackages(from, to, project);
+      continue;
+    }
+    const real = entry.isSymbolicLink() && existsSync(from) ? realpathSync(from) : from;
+    const own = relative(project.from, real);
+    const isOwn = entry.isSymbolicLink() && !own.startsWith('..') && !own.split(sep).includes('node_modules');
+    symlinkSync(isOwn ? join(project.to, own) : from, to);
+  }
 }
 
 /** The version of typescript that the lock file of a project has */

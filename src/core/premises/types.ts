@@ -81,13 +81,26 @@ export interface Use {
   widened?: { to: WidenedTo; by: WidenedBy; line: number };
 }
 
+/**
+ * A text that may hold a path. The graph looks for its files, and what is asked for and not found is a place that is not decided: only the graph knows whether a file was found, so
+ * that no reader says of a path that it is known
+ */
+// @implements FINGERPRINT-7, FINGERPRINT-8
+export interface WrittenPath {
+  text: string;
+  line: number;
+  folder?: string;
+  /** What reads the path, when a part of it is in a variable: a place that is not decided when `begins` is not known, and else when no file and no folder is found by the rest */
+  asks?: { what: Undecided['what']; begins: boolean };
+}
+
 // @implements FINGERPRINT-7, FINGERPRINT-8
 export interface BlockUses {
   uses: Use[];
   /** The strings of the block that may be the name of a declaration */
   names: string[];
   /** The texts of the block that may hold a path, each with the folder that it is read from besides the root: that of its file, or of the one that a constant in it is of */
-  paths: { text: string; line: number; folder?: string }[];
+  paths: WrittenPath[];
   undecided: { line: number; what: Undecided['what'] }[];
 }
 
@@ -97,6 +110,8 @@ export interface LoadUses {
   /** The files that it loads in turn */
   loads: string[];
   uses: Use[];
+  /** The imports of files outside the project, of which no value tells a change */
+  undecided: { line: number; what: Undecided['what'] }[];
 }
 
 /** What a language tells. All that is not decided has to be in `widened` of a use or in `undecided`: a reader that drops it narrows the range in silence */

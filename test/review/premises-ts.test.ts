@@ -39,6 +39,8 @@ interface Row {
   keeps?: Record<string, Change>;
   /** The widened places; none when it is not said */
   widened?: Widened[];
+  /** A reason that one of the widened places has, when it does not matter where they are */
+  somewhere?: Widened['by'];
 }
 
 /** A package without a type for what it takes */
@@ -245,11 +247,12 @@ const ROWS: Row[] = [
   {
     title: 'the test reads a file below a folder that a constant has, and one below the folder of another file',
     files: {
-      'src/a.ts': main('return 1;'), 'data/x.json': '[1]\n', 'test/data/x.json': '[2]\n', 'test/data/y.json': '[3]\n', 'test/support/root.ts': "import { join } from 'node:path';\nexport const ROOT = join(__dirname, '..', '..');\n",
+      'src/a.ts': main('return 1;'), 'far/x.json': '[1]\n', 'test/data/x.json': '[2]\n', 'test/data/y.json': '[3]\n', 'test/support/root.ts': "import { join } from 'node:path';\nexport const ROOT = join(__dirname, '..', '..');\n",
       'test/a.test.ts': "import { readFileSync } from 'node:fs';\nimport { join } from 'node:path';\nimport { ROOT } from './support/root';\nconst DATA = join(__dirname, 'data');\n\n// @verifies FR-1-01\nit('reads', () => [readFileSync(join(DATA, 'x.json')), readFileSync(join(ROOT, 'docs', 'seen.md'))]);\n",
     },
-    changes: { 'the file': ['test/data/x.json', '[2]', '[4]'], 'the file from the root': ['docs/seen.md', 'seen', 'new'] },
-    keeps: { 'a file beside it': ['test/data/y.json', '[3]', '[4]'] },
+    // the constant names the folder, and what else is read from it is not known where it stands
+    changes: { 'the file': ['test/data/x.json', '[2]', '[4]'], 'a file beside it, in the folder of the constant': ['test/data/y.json', '[3]', '[4]'], 'the file from the root': ['docs/seen.md', 'seen', 'new'] },
+    keeps: { 'a file of the same name in another folder': ['far/x.json', '[1]', '[4]'] },
   },
   {
     title: 'a script of JavaScript takes its modules by require, and gives an object',
@@ -306,6 +309,122 @@ const ROWS: Row[] = [
     keeps: { 'one of another file': ['src/far.ts', '=> 7', '=> 8'] },
     widened: [{ file: 'src/a.ts', line: 5, to: 'file', by: 'import-missing' }],
   },
+  ...([
+    ['beside the test, in a call of join', "readFileSync(join(__dirname, 'one.json'))", 'test/one.json'],
+    ['beside the test, in a URL', "readFileSync(new URL('one.json', import.meta.url))", 'test/one.json'],
+    ['in the root, by its name alone', "readFileSync('one.json')", 'one.json'],
+    ['in a folder, by a name that is made', "['one'].map((name) => readFileSync(join(__dirname, 'cases', `${name}.json`)))", 'test/cases/one.json'],
+    ['in the folder of a constant, by a name that is made', "['one.json'].map((name) => readFileSync(join(CASES, name)))", 'test/cases/one.json'],
+    ['in the folder of a constant, which is read as a whole', 'readdirSync(CASES)', 'test/cases/one.json'],
+    ['in the folder of a constant, in a template', 'readFileSync(`${CASES}/one.json`)', 'test/cases/one.json'],
+    ['in a folder that is one word', "readdirSync('cases')", 'test/cases/one.json'],
+    ['that a process runs', "fork(join(__dirname, 'one.json'))", 'test/one.json'],
+  ] as const).map(([what, call, path]): Row => ({
+    title: `the test reads a file ${what}`,
+    files: {
+      'src/a.ts': main('return 1;'), [path]: '[1]\n', 'far/one.json': '[7]\n',
+      'test/a.test.ts': `import { fork } from 'node:child_process';\nimport { readdirSync, readFileSync } from 'node:fs';\nimport { join } from 'node:path';\n\nconst CASES = join(__dirname, 'cases');\n\n// @verifies FR-1-01\nit('reads', () => ${call});\n`,
+    },
+    changes: { 'the file': [path, '[1]', '[2]'] },
+    keeps: { 'a file of the same name elsewhere': ['far/one.json', '[7]', '[8]'] },
+  })),
+  ...([
+    ['a script', './b.js', 'src/b'], ['a module script', './b.mjs', 'src/b', 'mjs', 'd.mts'], ['the index of a folder', './lib', 'src/lib/index'],
+  ] as const).map(([what, from, base, script = 'js', types = 'd.ts']): Row => ({
+    title: `the types of ${what} are in a file beside it`,
+    files: { ...TEST, 'src/a.ts': main('return add();', `import { add } from '${from}';`), [`${base}.${script}`]: `import { deep } from '${base === 'src/b' ? '.' : '..'}/deep.js';\nexport const add = () => deep();\n`, [`${base}.${types}`]: 'export declare const add: () => number;\n', 'src/deep.js': 'export const deep = () => 1;\nexport const far = () => 7;\n' },
+    changes: { 'the script': [`${base}.${script}`, 'deep();\n', 'deep() + 1;\n'], 'what the script calls': ['src/deep.js', '=> 1', '=> 2'], 'the types': [`${base}.${types}`, 'number', 'string'] },
+    keeps: { 'a function that the script does not call': ['src/deep.js', '=> 7', '=> 8'] },
+  })),
+  ...([
+    ['an option that is null at first', 'export function main({ impl = null } = {}) { return impl.run(); }', 'a.main({ impl: new L() })'],
+    ['a parameter whose first value is of another class', 'export function main(impl = new B()) { return impl.run(); }', 'a.main(new L())'],
+    ['a field that is set later', 'export const main = () => state.impl.run();', '{ a.state.impl = new L(); a.main(); }'],
+  ] as const).map(([what, code, body]): Row => ({
+    title: `the receiver is ${what}, in JavaScript that no type is checked in`,
+    files: {
+      'src/a.js': `class B { run() { return 3; } }\nexport const state = { impl: null, b: B };\n\n// @implements FR-1\n${code}\n`, 'src/b.js': 'export class L { run() { return 5; } stop() { return 7; } }\n',
+      'test/a.test.js': `import * as a from '../src/a.js';\nimport { L } from '../src/b.js';\n\n// @verifies FR-1-01\nit('works', () => ${body});\n`,
+    },
+    options: { settings: { fragments: [{ sources: ['src/**'], tests: ['test/**/*.test.js'] }] } },
+    changes: { 'the method of the class': ['src/b.js', 'return 5', 'return 6'] },
+    somewhere: 'receiver-unknown',
+  })),
+  {
+    title: 'the receiver is of an interface, and an object has more members than that',
+    files: {
+      'src/a.ts': main('return check.run() + check.users.list();', "import type { Check } from './b';", 'main(check: Check)'), 'src/b.ts': 'export interface Check { run(): number; users: { list(): number }; stop?(): void }\n',
+      'src/c.ts': 'export const links = { id: 1, run() { return 5; }, users: { list() { return 3; }, drop() {} } };\n', 'src/d.ts': 'export const far = { run() { return 7; } };\n',
+    },
+    options: { requirements: [requirement('FR-1', {}, 'inspection'), requirement('FR-2')] },
+    changes: { 'its method': ['src/c.ts', 'return 5', 'return 6'], 'the method of an object in it': ['src/c.ts', 'return 3', 'return 4'] },
+    keeps: { 'the method of an object that lacks a member': ['src/d.ts', 'return 7', 'return 8'] },
+  },
+  ...([
+    ['a receiver of no type', 'main(check: any)', 'export function main(this: any) { this.run = () => { return 5; }; this.stop = () => 7; }'],
+    ['a receiver of an interface', 'main(check: Check)', 'export function make() { const made = {} as Check; made.run = () => { return 5; }; return made; }\nexport const stop = () => 7;'],
+  ] as const).map(([what, signature, code]): Row => ({
+    title: `a method is put in a value later, and called by ${what}`,
+    files: { 'src/a.ts': main('return check.run();', "import type { Check } from './b';", signature), 'src/b.ts': 'export interface Check { run(): number }\n', 'src/c.ts': `import type { Check } from './b';\n${code}\nexport const far = () => 9;\n` },
+    options: { requirements: [requirement('FR-1', {}, 'inspection'), requirement('FR-2')] },
+    changes: { 'the method': ['src/c.ts', 'return 5', 'return 6'] },
+    keeps: { 'a function beside it': ['src/c.ts', '=> 9', '=> 8'] },
+    ...(signature.includes('any') ? { somewhere: 'receiver-unknown' as const } : {}),
+  })),
+  {
+    title: 'the receiver is of an interface, and nothing of the project is told to fit it',
+    files: { 'src/a.ts': main('return check.run();', "import type { Check } from './b';", 'main(check: Check)'), 'src/b.ts': 'export interface Check { run(): number; stop(): void }\n', 'src/c.ts': 'export class Part { run() { return 5; } more() { return 7; } }\n' },
+    options: { requirements: [requirement('FR-1', {}, 'inspection'), requirement('FR-2')] },
+    changes: { 'a method of the name': ['src/c.ts', 'return 5', 'return 6'] },
+    keeps: { 'another method': ['src/c.ts', 'return 7', 'return 8'] },
+    widened: [{ file: 'src/a.ts', line: 5, to: 'name', by: 'receiver-unknown' }],
+  },
+  {
+    title: 'a value is put in a setter by an interface',
+    files: { 'src/a.ts': main('check.size = 3;', "import type { Check } from './b';", 'main(check: Check)'), 'src/b.ts': 'export interface Check { size: number }\nexport class Links implements Check { set size(value: number) { console.log(value + 5); } stop() { return 7; } }\n' },
+    options: { requirements: [requirement('FR-1', {}, 'inspection'), requirement('FR-2')] },
+    changes: { 'the setter': ['src/b.ts', '+ 5', '+ 6'] },
+    keeps: { 'a method of the class': ['src/b.ts', 'return 7', 'return 8'] },
+  },
+  ...([['by its path', '../src/b'], ['by an alias', '@/b']] as const).map(([what, name]): Row => ({
+    title: `L7 the test takes the mock of a module, ${what}`,
+    files: {
+      'tsconfig.json': '{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "paths": { "@/*": ["./src/*"] } } }\n', 'src/a.ts': main('return 1;'), 'src/b.ts': 'export const add = () => 1;\n', 'src/__mocks__/b.ts': 'export const add = () => 5;\n',
+      'src/__mocks__/c.ts': 'export const c = () => 7;\n', 'test/a.test.ts': `import { main } from '../src/a';\n\nvi.mock('${name}');\n\n// @verifies FR-1-01\nit('works', () => main());\n`,
+    },
+    changes: { 'the mock': ['src/__mocks__/b.ts', '=> 5', '=> 6'], 'the module': ['src/b.ts', '=> 1', '=> 2'] },
+    keeps: { 'the mock of another module': ['src/__mocks__/c.ts', '=> 7', '=> 8'] },
+  })),
+  ...([
+    ['in an object, by the name of its variable', 'const storage = new Memory();\n  return createServer({ storage });'],
+    ['in an object that another one takes in', 'const base = { storage: new Memory() };\n  return createServer({ ...base });'],
+    ['in an object that a constant has', 'return createServer(OPTIONS);'],
+    ['as a value of a type of the package', 'const storage: Storage = new Memory();\n  return use(storage);'],
+    ['in a template', 'return text`x ${new Memory()}`;'],
+    ['in a member of its value', 'server.storage = new Memory();'],
+    ['by a class that makes it', 'return make(new Factory());'],
+    ['in an element of JSX', 'return <Provider storage={new Memory()} />;', 'src/a.tsx'],
+  ] as const).map(([what, body, path = 'src/a.ts']): Row => ({
+    title: `an instance goes to a package ${what}`,
+    files: {
+      ...LIB, 'node_modules/lib/index.d.ts': 'export interface Storage { save(value: number): number }\nexport declare function createServer(options: { storage: Storage }): void;\nexport declare function use(storage: Storage): void;\nexport declare function text(parts: TemplateStringsArray, ...values: unknown[]): string;\nexport declare const server: { storage: Storage };\nexport declare function make(factory: { create(): Storage }): void;\nexport declare function Provider(options: { storage: Storage }): unknown;\n',
+      'test/a.test.ts': "import { main } from '../src/a';\n\n// @verifies FR-1-01\nit('works', () => main());\n",
+      [path]: `${main(body, "import { createServer, make, Provider, server, text, use, type Storage } from 'lib'; import { Memory } from './b';")}\nconst OPTIONS = { storage: new Memory() };\nclass Factory { create() { return new Memory(); } }\n`, 'src/b.ts': 'export class Memory { save(value: number) { return 5; } }\nexport class Far { stop() { return 7; } }\n',
+    },
+    changes: { 'its method': ['src/b.ts', 'return 5', 'return 6'] },
+    keeps: { 'a method of another class': ['src/b.ts', 'return 7', 'return 8'] },
+    somewhere: 'escapes',
+  })),
+  ...([['said to be of the type `never`', 'a.main(new Fake() as never)'], ['on a line whose errors are ignored', '{\n  // @ts-expect-error a part only\n  a.main(new Fake());\n}'], ['whose type does not fit', 'a.main(new Fake())']] as const).map(([what, body]): Row => ({
+    title: `the test passes an instance of a part of the type, ${what}`,
+    files: {
+      'src/a.ts': 'export interface Check { run(): number; stop(): void }\n\n// @implements FR-1\nexport function main(check: Check) { return check.run(); }\n', 'src/b.ts': 'export class Fake { run() { return 5; } }\nexport class Far { stop() { return 7; } }\n',
+      'test/a.test.ts': `import * as a from '../src/a';\nimport { Fake } from '../src/b';\n\n// @verifies FR-1-01\nit('works', () => ${body});\n`,
+    },
+    changes: { 'its method': ['src/b.ts', 'return 5', 'return 6'] },
+    keeps: { 'a method of another class': ['src/b.ts', 'return 7', 'return 8'] },
+    somewhere: 'escapes',
+  })),
   {
     title: 'L17 a comment tells a tool what to do',
     files: {
@@ -318,7 +437,7 @@ const ROWS: Row[] = [
 ];
 
 // @verifies FINGERPRINT-7-01
-describe.each(ROWS)('$title', ({ files, options, changes, keeps = {}, widened = [] }) => {
+describe.each(ROWS)('$title', ({ files, options, changes, keeps = {}, widened = [], somewhere }) => {
   it.each(Object.entries(changes))('changes with %s', async (_what, [path, from, to, values = 'both']) => {
     expect(await make(files, options).alters([path, from, to])).toBe(values);
   });
@@ -329,6 +448,7 @@ describe.each(ROWS)('$title', ({ files, options, changes, keeps = {}, widened = 
 
   it('says each place that was widened, and no other', async () => {
     const states = await make(files, options).states();
+    if (somewhere !== undefined) return expect(states.widened.map(({ by }) => by)).toContain(somewhere);
     expect(states.widened).toEqual(widened);
     // the blocks are of the languages of the project: what a script of the shell may run is not in TypeScript only
     expect(Object.values(states.precision).some((each) => each.widened > 0)).toBe(widened.length > 0);
@@ -417,6 +537,14 @@ describe('what the summary has of the premises', () => {
     expect(joined.undecided).toEqual([{ file: 'src/a.ts', line: 5, what: 'read' }]);
   });
 
+  it.each([
+    ['the promises of fs', 'src/a.ts', "import fs from 'node:fs';", 'fs.promises.readFile(path)'], ['fs that a script requires', 'src/a.js', "const fs = require('fs');", 'fs.readFileSync(path)'],
+    ['a function that a script takes from fs', 'src/a.js', "const { readFileSync } = require('node:fs');", 'readFileSync(path)'], ['fs where it is required', 'src/a.js', '', "require('fs').readFileSync(path)"],
+  ])('a variable path that is read by %s is such a place', async (_what, path, imports, call) => {
+    const { undecided } = await make({ [path]: main(`return ${call};`, imports === '' ? "'use strict';" : imports, 'main(path)') }, { requirements: [requirement('FR-1', {}, 'inspection')] }).states();
+    expect(undecided).toEqual([{ file: path, line: 5, what: 'read' }]);
+  });
+
   it('a path or a command that a constant holds is decided', async () => {
     const body = 'return [readFileSync(CASES), execFileSync(COMMAND, [])];';
     const states = await make({ ...TEST, 'src/a.ts': `${main(body, "import { readFileSync } from 'node:fs'; import { execFileSync } from 'node:child_process';")}\nconst CASES = 'data/cases.json';\nconst COMMAND = 'node';\n`, 'data/cases.json': '[1]\n' }).states();
@@ -454,11 +582,52 @@ describe('what the summary has of the premises', () => {
     expect(await it.values()).toEqual(before);
   });
 
+  it.each([
+    ['the folder by its path', "readdirSync('./dist')"], ['a file in it by a name that is made', "readFileSync(`dist/${'a'}.mjs`)"], ['the folder in a constant', 'readdirSync(DIST)'], ['the folder by one word', "readdirSync('dist')"],
+  ])('L2 building the output changes no state, when the test names %s', async (_what, call) => {
+    const it = make({ ...CLI, 'test/a.test.ts': `import { readdirSync, readFileSync } from 'node:fs';\nimport { join } from 'node:path';\nconst DIST = join(__dirname, '..', 'dist');\n\n// @verifies FR-1-01\nit('runs', () => ${call});\n` });
+    const before = await it.values();
+    expect(new Set((await it.states()).widened.map(({ to, by }) => `${by} ${to}`))).toEqual(new Set(['build-output all']));
+    it.write('dist/a.mjs', 'console.log(1);\n');
+    it.add();
+    expect(await it.values()).toEqual(before);
+  });
+
+  it('a package of the project whose types are in another folder than its code is the whole project', async () => {
+    const it = make({
+      'packages/app/src/a.ts': main('return add();', "import { add } from '@sample/lib';"), 'packages/lib/types/index.d.ts': 'export declare const add: () => number;\n', 'packages/lib/src/index.js': 'export const add = () => 1;\n',
+      'packages/lib/package.json': '{ "name": "@sample/lib", "version": "1.0.0", "main": "src/index.js", "types": "types/index.d.ts" }\n',
+    }, { requirements: [requirement('FR-1', {}, 'inspection')], settings: { fragments: [{ sources: ['packages/*/src/**'], tests: [] }] } });
+    mkdirSync(join(it.directory, 'node_modules/@sample'), { recursive: true });
+    symlinkSync('../../packages/lib', join(it.directory, 'node_modules/@sample/lib'));
+    expect(await it.alters(['packages/lib/src/index.js', '=> 1', '=> 2'])).toBe('both');
+  });
+
   it('L27 an evidence file that is added changes no state, although the range is all files', async () => {
     const it = make({ ...CLI, 'test/a.test.ts': DIST_TEST });
     expect(await it.alters(['review/evidence/FR-1/note.yaml', '', 'a: 1\n'])).toBe('none');
     // positive control: another file that is added does
     expect(await it.alters(['templates/more.txt', '', 'more\n'])).toBe('both');
+  });
+});
+
+// @verifies FINGERPRINT-7-01
+describe.each([1, 2, 3])('many classes with some of the members of an interface (%i)', (seed) => {
+  it('are used when they have all that it needs, and no other class is', async () => {
+    let state = seed;
+    const next = (count: number): number => (state = (state * 1_103_515_245 + 12_345) % 2_147_483_648) % count;
+    const some = (): string[] => NAMES.filter(() => next(3) > 0);
+    const NAMES = ['m1', 'm2', 'm3', 'm4', 'm5'];
+    const classes = Array.from({ length: 90 }, (_, index) => ({ name: `C${index}`, members: ['run', ...some()] }));
+    const asked = some().slice(0, 3);
+    const members = (names: string[], body: string): string => names.map((name) => `${name}(): number${body}`).join(' ');
+    const { sources } = await make({
+      'src/a.ts': main('return check.run();', "import type { Check } from './b';", 'main(check: Check)'),
+      // every object has toString, also when its class does not say so
+      'src/b.ts': `export interface Check { ${members(['run', ...asked], ';')} m6?(): number; toString(): string }\n${classes.map((each) => `export class ${each.name} { ${members(each.members, ' { return 1; }')} }`).join('\n')}\n`,
+    }, { requirements: [requirement('FR-1', {}, 'inspection')] }).states();
+    const used = [...sources.get('FR-1')!.code.units().keys()].filter((unit) => unit.endsWith('.run'));
+    expect(used.sort()).toEqual(classes.filter((each) => asked.every((name) => each.members.includes(name))).map(({ name }) => `src/b.ts#${name}.run`).sort());
   });
 });
 

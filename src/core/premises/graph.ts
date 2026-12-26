@@ -6,7 +6,7 @@
  */
 import { posix } from 'node:path';
 import type { FragmentLanguage } from '../fragments/index.js';
-import type { BlockUses, LanguageReader, ProjectBlocks, Undecided, Use, Widened } from './types.js';
+import type { BlockUses, LanguageReader, ProjectBlocks, Undecided, Use, Widened, WrittenPath } from './types.js';
 
 /** The number of all files, which is reached by a place only and leads to nothing: what is behind it is in it */
 // @implements FINGERPRINT-8
@@ -131,7 +131,7 @@ export class PremiseGraph {
     let next = [...new Set(starts)].filter((start) => !this.edges.has(start));
     const seen = new Set<readonly number[]>();
     while (next.length > 0) {
-      const found = next.map((number) => ({ number, ...(number < this.project.blocks.length ? this.ofBlock(number) : this.ofFile(this.files[number - this.project.blocks.length]!)) }));
+      const found = next.map((number) => ({ number, ...(number < this.project.blocks.length ? this.ofBlock(number) : this.ofFile(number)) }));
       this.takePaths(found);
       const ahead = new Set<number>();
       for (const { number, uses, file } of found) {
@@ -159,15 +159,22 @@ export class PremiseGraph {
     if (kind === 'rest') return { file, uses: [load], paths: [] };
     if (reader === undefined || kind === 'file') return { file, uses: [load, { files: [file] }, anything], paths: [] };
     const { uses, names, paths, undecided } = reader.usesOf(number);
-    if (undecided.length > 0) this.undecided.set(number, undecided.map(({ line, what }) => ({ file, line, what })));
+    this.notDecided(number, file, undecided);
     return { file, uses: [load, ...uses, { blocks: names.flatMap((name) => this.named.get(`${language} ${name}`) ?? []) }], paths };
   }
 
+  // @implements FINGERPRINT-8
+  private notDecided(number: number, file: string, places: readonly Omit<Undecided, 'file'>[]): void {
+    if (places.length > 0) this.undecided.set(number, [...(this.undecided.get(number) ?? []), ...places.map(({ line, what }) => ({ file, line, what }))]);
+  }
+
   // @implements FINGERPRINT-7
-  private ofFile(file: string): { file: string; uses: Use[]; paths: BlockUses['paths'] } {
+  private ofFile(number: number): { file: string; uses: Use[]; paths: BlockUses['paths'] } {
+    const file = this.files[number - this.project.blocks.length]!;
     const reader = this.readers[this.project.sources.get(file)!.language];
     if (reader === undefined) return { file, uses: [], paths: [] };
-    const { loads, uses } = reader.loadOf(file);
+    const { loads, uses, undecided } = reader.loadOf(file);
+    this.notDecided(number, file, undecided);
     return { file, uses: [{ blocks: loads.flatMap((path) => this.fileNumbers.get(path) ?? []) }, ...uses], paths: [] };
   }
 
@@ -194,22 +201,32 @@ export class PremiseGraph {
 
   /**
    * Adds the files of the paths: a file that git tracks, the files below a folder, or all files for a path that the project ignores, which is of a build. Whether an ignored file
-   * is there is not looked at, as the value would be another after the build. What is neither is no path.
+   * is there is not looked at, as the value would be another after the build. What is neither is no path: nothing is taken for it, and when it is asked for with a part in a variable it is a
+   * place that is not decided.
    */
   // @implements FINGERPRINT-7, FINGERPRINT-8
-  private takePaths(found: { file: string; uses: Use[]; paths: BlockUses['paths'] }[]): void {
-    const open: { uses: Use[]; path: string; line: number }[] = [];
-    for (const { file, uses, paths } of found) {
-      for (const { text, line, folder = posix.dirname(file) } of paths) {
+  private takePaths(found: { number: number; file: string; uses: Use[]; paths: BlockUses['paths'] }[]): void {
+    const open: { uses: Use[]; path: string; line: number; taken: { any: boolean } }[] = [];
+    const asked: { number: number; file: string; line: number; asks: NonNullable<WrittenPath['asks']>; taken: { any: boolean } }[] = [];
+    for (const { number, file, uses, paths } of found) {
+      for (const { text, line, folder = posix.dirname(file), asks } of paths) {
+        const taken = { any: false };
+        if (asks !== undefined) asked.push({ number, file, line, asks, taken });
         for (const path of pathsIn(text, folder)) {
           const files = this.project.tracked.has(path) ? [path] : this.project.below(path);
           if (files.length > 0) uses.push({ files });
-          else open.push({ uses, path, line });
+          else open.push({ uses, path, line, taken });
+          taken.any ||= files.length > 0;
         }
       }
     }
     const ignored = open.length === 0 ? new Set<string>() : this.project.ignored([...new Set(open.map(({ path }) => path))]);
-    for (const { uses, path, line } of open) if (ignored.has(path)) uses.push({ all: true, widened: { to: 'all', by: 'build-output', line } });
+    for (const { uses, path, line, taken } of open) {
+      if (!ignored.has(path)) continue;
+      uses.push({ all: true, widened: { to: 'all', by: 'build-output', line } });
+      taken.any = true;
+    }
+    for (const { number, file, line, asks, taken } of asked) if (!asks.begins || !taken.any) this.notDecided(number, file, [{ line, what: asks.what }]);
   }
 }
 
@@ -225,7 +242,7 @@ function namesOf(name: string): string[] {
  * folder before its first sign. One of dots only (`../..`) names nothing: another path is made of it.
  */
 // @implements FINGERPRINT-7
-export function pathsIn(text: string, folder: string): string[] {
+function pathsIn(text: string, folder: string): string[] {
   const found = new Set<string>();
   for (const part of text.split(/[\s'"`]+|\$\{[^}]*\}/)) {
     if (!part.includes('/') || part.includes('node_modules')) continue;

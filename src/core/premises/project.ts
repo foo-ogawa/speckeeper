@@ -64,7 +64,7 @@ export async function projectFiles(inventory: SsotInventory, { rootDir, settings
     for (let folder = posix.dirname(path); folder !== '.'; folder = posix.dirname(folder)) void (folders.get(folder)?.push(path) ?? folders.set(folder, [path]));
   }
   return {
-    project: { rootDir: realpathSync(rootDir), blocks, ofFile, sources, tracked, below: (folder) => folders.get(folder) ?? [], ignored: (paths) => ignoredPaths(rootDir, paths) },
+    project: { rootDir: realpathSync(rootDir), blocks, ofFile, sources, tracked, below: (folder) => folders.get(folder) ?? [], ignored: (paths) => ignoredByBuild(rootDir, paths) },
     inAll: (path) => !isOut(path), readsTypeScript: readsTypeScript(inventory),
   };
 }
@@ -108,6 +108,13 @@ async function sourcesOf(inventory: SsotInventory, rootDir: string, tracked: Rea
 function once<T>(make: () => T): () => T {
   let made: { value: T } | undefined;
   return () => (made ??= { value: make() }).value;
+}
+
+/** Of the paths, those that are ignored as a file or as a folder: what is not there tells not which it is, and `dist/` of a `.gitignore` is of a folder only */
+// @implements FINGERPRINT-8
+function ignoredByBuild(rootDir: string, paths: readonly string[]): Set<string> {
+  const found = ignoredPaths(rootDir, paths.flatMap((path) => [path, `${path}/`]));
+  return new Set(paths.filter((path) => found.has(path) || found.has(`${path}/`)));
 }
 
 /** The paths that a `.gitignore` of the project ignores, whether they are there or not. The settings of git of the user are not asked: the same content would have other values */

@@ -2172,10 +2172,12 @@ The code that a requirement rests on is found from the fragments that are tied t
 These are the rules.
 - A name stands for the fragment that declares it, through the imports and the files that give it on to others.
 - A string that is the name of a declaration of the same language stands for that declaration, as a tool may call it by its name.
-- A path that is written in a string, in the parts of a string between white space and quotes, or in the strings of one call that follow one another (also when a constant has the first of them, as in `join(FIXTURES, 'a.json')`), stands for the file or for all files below the folder. It is read from the root of the project and from the folder of the file that begins it. A path of dots only (`../..`) names nothing.
+- A path that is written in a string, in the parts of a string between white space and quotes, or in the strings of one call that follow one another, stands for the file or for all files below the folder. What a function of path, url, fs, child_process or worker_threads is given is a path also when it is one word. Its text is put together from strings, templates and constants up to the first part that is in a variable, and then stands for the folder that is known (`join(FIXTURES, name)` for all of the folder). It is read from the root of the project and from the folder of the file that begins it. A path of dots only (`../..`) names nothing.
 - A fragment comes with what its file does when it is loaded, and with what the files that its file imports do, and so on: the outermost statements, the variables whose first value is made by a call, and the classes with a decorator or a static part.
 
-src/core/premises/ts.ts is the reader of TypeScript and JavaScript. It makes one program of the type checker of the installed typescript for all files, so that a class of one package is found for an interface of another. For a member of a value (`x.save()`, `x.save` as a value, `const { save } = x`), it takes the member of every class and object of the project that can be assigned to the type of the value. A type parameter is taken by its bound, and the parameters of a generic type or class by `any`. A value that is said to be of another type (`as`, `x is T`) may be what it was before too. A class comes with its methods that are called without their names (a constructor, `toString`, `toJSON`, an iterator, a getter), and with those that a type outside the project has.
+src/core/premises/ts.ts is the reader of TypeScript and JavaScript. It makes one program of the type checker of the installed typescript for all files, so that a class of one package is found for an interface of another. For a member of a value (`x.save()`, `x.save` as a value, `const { save } = x`), it takes the member of every class and object of the project that can be assigned to the type of the value, and of every place that puts one in such a value (`x.save = …`). An object may have more members than the type. Which of them have the names that the type needs is looked at first, as the names are compared much faster than the types. A type parameter is taken by its bound, and the parameters of a generic type or class by `any`. A value that is said to be of another type (`as`, `x is T`) may be what it was before too. A class comes with its methods that are called without their names (a constructor, `toString`, `toJSON`, an iterator, a getter), and with those that a type outside the project has.
+
+A declaration file (`.d.ts`) has the types only. The script beside it with the same name comes with it. A module that the test tool is told of (`vi.mock`, `jest.mock`) comes with its mock in `__mocks__`.
 
 The settings of a file are those of the nearest tsconfig.json for the modules that it imports. The types of all files are read with the settings that most files have. Files that git does not track are not read, so that a build output changes nothing. A package that is asked for and not installed is an error, as the types would be others after the installation.
 
@@ -2190,24 +2192,28 @@ The settings of a file are those of the nearest tsconfig.json for the modules th
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-A range is never made narrower without a word. Where the code does not tell what is used, the range is every declaration of the name (name), all of a file (file), of a folder (folder), or all files (all), and the place is reported with the reason. A name that is declared nowhere in the project widens nothing. The reader has to report each such place, and the graph takes the range.
+A range is never made narrower without a word. Where the code does not tell what is used, the range is every declaration of the name (name), all of a file (file), of a folder (folder), or all files (all), and the place is reported with the reason. A name that is declared nowhere in the project widens nothing. The reader has to report each such place, and the graph takes the range. Whether something was found is told in one place for each kind of use, by what was found and not by how the code is written:
+- of a path, by the graph, which knows the files;
+- of a member that is called, by the declarations and the members that were found. A call for which there is neither the code of a declaration nor any member is not decided;
+- of the types, by whether their errors are told. In JavaScript that is not checked, and on a line whose errors are ignored, a type is not believed;
+- of a value that leaves the code that is read, by its type: with it go the methods of all that it may be and of all that is in it.
 
 | Reason | Range | When |
 |---|---|---|
-| receiver-unknown | name | A member of a value whose type is `any` or `unknown`, or on a line whose errors are ignored |
+| receiver-unknown | name | A member of a value whose type is `any` or `unknown`, in JavaScript without `checkJs` and `@ts-check`, or on a line whose errors are ignored, and a member that is called and of which no code is found |
 | member-unknown | name, all | A member whose name is made (`x[name]()`). All files when the type of x is not known either |
-| escapes | name | An instance or a class that goes to code outside the project, or to a value without a type: all of its methods |
+| escapes | name | An instance or a class that goes to code outside the project, or to what has a type that it does not fit or that says nothing (`any`), by itself or in an object, a list or the result of a function: all of its methods |
 | namespace-value | file | `import * as a` that is used as a value |
 | import-unknown | folder, all | `import()` or `require()` of a name that is made. The folder when the name begins with it |
-| import-missing | file, all | An import of a file that is not there: all files. An import of a name that the file does not have: the file |
-| build-output | all | A path that .gitignore of the project ignores. Whether the file is there makes no difference |
+| import-missing | file, all | An import of a file that is not there, and types with values whose script is not found: all files. An import of a name that the file does not have: the file |
+| build-output | all | A path that .gitignore of the project ignores, as a file or as a folder. Whether it is there makes no difference |
 | evaluated | all | `eval` and `new Function` |
 | global | all | A function that is assigned to a global, or to a member of what is imported |
 | no-reader | all | A file of a language whose uses are not read. These are all languages but TypeScript and JavaScript |
 
 The range of all files leaves out the SSOT, the folder of the review, the documents, the licence, the changelog, and the settings of git, linters and formatters. With the evidence in it, an evidence that is written would change the state that it is of.
 
-Two kinds of places are not widened, as every requirement would change with every change: a file that is read by a path in a variable, and a process that is started by a command in a variable. They are listed (CONFORM-5).
+Two kinds of places are not widened, as every requirement would change with every change: a file that is read by a path in a variable (a path of which no file and no folder is found, or whose beginning is not known; also a file outside the project that is imported), and a process that is started by a command in a variable. They are listed (CONFORM-5).
 
 ### Acceptance Criteria
 
@@ -2392,7 +2398,7 @@ When the subject is the one that an audit approved and the premises, the data or
 
 **Derived from**: requirement | **Area**: CONFORM
 
-An evidence holds one value for all the code that a requirement rests on. When this value differs, check reads the content of the commit that the evidence names in the same way as the current content, in a folder that it removes again, and compares the two. Below the failure, each block that was changed, added or removed has a line with the way from it to the requirement, up to ten blocks and the number of the others. The way is the shortest one, the same in each run, and one without a widened place when there is one. A widened step has its reason and its place. When the lock file has another version of typescript, one more line says so, as another version may tell other callees of the same code. The packets of review have the same lines, and an evidence of the kind impact has the names of the changed blocks with their values.
+An evidence holds one value for all the code that a requirement rests on. When this value differs, check reads the content of the commit that the evidence names in the same way as the current content, in a folder that it removes again, and compares the two. A package of the project that node_modules has by a link is read from the commit too. Below the failure, each block that was changed, added or removed has a line with the way from it to the requirement, up to ten blocks and the number of the others. The way is the shortest one, the same in each run, and one without a widened place when there is one. A widened step has its reason and its place. When the lock file has another version of typescript, one more line says so, as another version may tell other callees of the same code. The packets of review have the same lines, and an evidence of the kind impact has the names of the changed blocks with their values.
 
 Without the commit (a shallow clone, or a commit that is gone after a squash), and when the commit does not hold what was approved (the evidence was written before the commit), the failure says only that the code changed. The judgment itself needs no commit.
 

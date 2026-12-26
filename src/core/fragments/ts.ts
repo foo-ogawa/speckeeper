@@ -25,9 +25,9 @@ const DOC_COMMENT = /^\/\/(?:\/(?!\/)|!)|^\/\*\*(?!\/)/;
 const API = [
   'LanguageVariant', 'ModuleDetectionKind', 'ModuleKind', 'ModuleResolutionKind', 'ObjectFlags', 'ScriptKind', 'ScriptTarget', 'SymbolFlags', 'SyntaxKind', 'TypeFlags', 'canHaveDecorators', 'createCompilerHost', 'createModuleResolutionCache', 'createProgram', 'createScanner', 'createSourceFile',
   'flattenDiagnosticMessageText', 'forEachChild', 'getDecorators', 'getLeadingCommentRanges', 'getModeForUsageLocation',
-  'isAsExpression', 'isBinaryExpression', 'isBindingElement', 'isClassLike', 'isClassStaticBlockDeclaration', 'isComputedPropertyName', 'isElementAccessExpression', 'isExternalModuleReference',
-  'isFunctionLike', 'isImportTypeNode', 'isJsxOpeningLikeElement', 'isLiteralTypeNode', 'isNamespaceImport', 'isNewExpression', 'isNoSubstitutionTemplateLiteral', 'isObjectBindingPattern',
-  'isObjectLiteralExpression', 'isParenthesizedExpression', 'isPropertyAssignment', 'isPropertyDeclaration', 'isQualifiedName', 'isReturnStatement', 'isShorthandPropertyAssignment', 'isSourceFile',
+  'isArrowFunction', 'isAsExpression', 'isBinaryExpression', 'isBlock', 'isBindingElement', 'isClassLike', 'isClassStaticBlockDeclaration', 'isComputedPropertyName', 'isElementAccessExpression', 'isExternalModuleReference',
+  'isFunctionLike', 'isImportTypeNode', 'isJsxAttribute', 'isJsxExpression', 'isJsxOpeningLikeElement', 'isLiteralTypeNode', 'isMethodSignature', 'isNamespaceImport', 'isNewExpression', 'isNoSubstitutionTemplateLiteral', 'isObjectBindingPattern', 'isParameter',
+  'isObjectLiteralExpression', 'isParenthesizedExpression', 'isPropertyAssignment', 'isPropertyDeclaration', 'isPropertySignature', 'isQualifiedName', 'isReturnStatement', 'isShorthandPropertyAssignment', 'isSourceFile',
   'isArrayLiteralExpression', 'isSpreadAssignment', 'isSpreadElement', 'isStatement', 'isTemplateExpression', 'isTypeAssertionExpression', 'isTypePredicateNode', 'isVariableDeclaration', 'parseJsonConfigFileContent', 'readConfigFile',
   'resolveModuleName', 'sys',
   'isAwaitExpression', 'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',

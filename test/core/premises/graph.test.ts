@@ -40,7 +40,7 @@ function make(size: number, seed: number): Made {
       const found: Use[] = [{ blocks: decided }, ...(widened.length > 0 ? [{ blocks: widened, widened: { to: 'name', by: 'receiver-unknown', line: 7 } } as const] : [])];
       return { uses: found, names: [], paths: [], undecided: [] };
     },
-    loadOf: () => ({ loads: [], uses: [] }), holding: () => [],
+    loadOf: () => ({ loads: [], uses: [], undecided: [] }), holding: () => [],
   };
   return { graph: new PremiseGraph(project, { ts: reader }, () => true), uses };
 }

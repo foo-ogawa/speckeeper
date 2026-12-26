@@ -10,21 +10,28 @@ import { isBuiltin } from 'node:module';
 import { dirname, extname, join, posix, relative, sep } from 'node:path';
 import type * as TS from 'typescript';
 import { SCRIPT_KINDS, typescript, type TypeScript } from '../fragments/ts.js';
-import { pathsIn } from './graph.js';
-import { PremiseError, type BlockUses, type LanguageReader, type LoadUses, type ProjectBlocks, type Use, type WidenedBy, type WidenedTo } from './types.js';
+import { PremiseError, type BlockUses, type LanguageReader, type LoadUses, type ProjectBlocks, type Undecided, type Use, type WidenedBy, type WidenedTo, type WrittenPath } from './types.js';
 
 /** What an import or a path of a module is of */
 // @implements FINGERPRINT-7
-type Resolved = { file: string } | { is: 'package' | 'build' | 'missing' } | { is: 'absent'; name: string };
+type Resolved = { file: string } | { is: 'package' | 'build' | 'missing' | 'outside' } | { is: 'absent'; name: string };
 
-/** A class or an object of the project with a member of a name: the block that is reached with it */
+/** A class or an object of the project with a member of a name, or a place that puts one in a value (`value.run = …`): the block that is reached with it */
 // @implements FINGERPRINT-8
 interface Holder {
-  /** The class, or the object as it is written */
-  node: TS.ClassLikeDeclaration | TS.ObjectLiteralExpression;
+  /** The class, the object as it is written, or the assignment */
+  node: TS.ClassLikeDeclaration | TS.ObjectLiteralExpression | TS.BinaryExpression;
   member: TS.Node;
   block: number;
   isStatic: boolean;
+}
+
+/** The names of the members of a type, and of those that a value of it has to have; `isWeak` when it has members and needs none */
+// @implements FINGERPRINT-8
+interface MemberNames {
+  all: ReadonlySet<string>;
+  needed: readonly string[];
+  isWeak: boolean;
 }
 
 /** A value of the type `from` that is said to be of the type `to`. The type that it had is not known when `from` is undefined */
@@ -40,11 +47,23 @@ const CALLED_UNNAMED = new Set(['constructor', 'toString', 'toJSON', 'valueOf', 
 /** The objects whose members are globals */
 // @implements FINGERPRINT-8
 const GLOBAL_OBJECTS = new Set(['globalThis', 'window', 'global', 'self']);
-/** The functions of Node.js that read a path, and those that start a process by a command */
+/** The functions of fs that only write, remove or take no path: with a path in a variable, no other function of it is taken for one */
 // @implements FINGERPRINT-8
-const READS = /^(?:readFile|readFileSync|createReadStream|readdir|readdirSync|opendir|opendirSync|open|openSync)$/;
+const WRITES = /^(?:write|append|mkdir|mkdtemp|rm|unlink|chmod|chown|lchmod|lchown|utimes|lutimes|truncate|symlink|close|f(?:chmod|chown|datasync|stat|sync|truncate|utimes)|read(?:Sync|v|vSync)?$|writev|constants)/;
+/** The modules of Node.js whose functions make, read or run a path */
 // @implements FINGERPRINT-8
-const STARTS = /^(?:exec|execSync|execFile|execFileSync|spawn|spawnSync|fork)$/;
+const SYSTEM = new Set(['path', 'url', 'fs', 'fs/promises', 'child_process', 'worker_threads']);
+/** The part of a path that is in a variable */
+// @implements FINGERPRINT-8
+const MADE = '\0';
+
+/** A function of Node.js: its module without `node:`, and its name there */
+// @implements FINGERPRINT-8
+interface SystemFunction {
+  module: string;
+  name: string;
+}
+
 /** The name of a declaration that is added after the text of a file: a type of the file with `any` for each of its parameters */
 // @implements FINGERPRINT-8
 const ANY = '__speckeeper_any_';
@@ -89,6 +108,11 @@ class TsReader implements LanguageReader {
   // @implements FINGERPRINT-8
   private readonly ids = new Map<TS.Type, number>();
   // @implements FINGERPRINT-8
+  private readonly names = new Map<TS.Type, MemberNames>();
+  /** The classes and the objects by the names of their members */
+  // @implements FINGERPRINT-8
+  private byMember: Map<string, Set<Holder['node']>> | undefined;
+  // @implements FINGERPRINT-8
   private readonly standing = new Map<TS.Type, Map<string | undefined, readonly Holder[]>>();
   // @implements FINGERPRINT-8
   private readonly membersIn = new Map<readonly Holder[], Members>();
@@ -96,6 +120,8 @@ class TsReader implements LanguageReader {
   private readonly unsure = new Map<TS.Node, boolean>();
   // @implements FINGERPRINT-8
   private readonly escaping = new Map<TS.Type, number[]>();
+  // @implements FINGERPRINT-8
+  private readonly within = new Map<TS.Type, { inside: readonly TS.Type[]; methods: readonly number[] }>();
   /** What each member of a type may be: one list for all that use it */
   // @implements FINGERPRINT-8
   private readonly members = new Map<TS.Type, Map<string | undefined, Members | 'unknown'>>();
@@ -129,7 +155,10 @@ class TsReader implements LanguageReader {
       if (text !== undefined && block !== undefined) void (this.holders.get(text)?.push({ node, member, block, isStatic }) ?? this.holders.set(text, [{ node, member, block, isStatic }]));
     };
     const visit = (node: TS.Node): void => {
-      if (api.isClassLike(node)) {
+      if (api.isBinaryExpression(node) && node.operatorToken.kind === api.SyntaxKind.EqualsToken) {
+        if (api.isPropertyAccessExpression(node.left)) hold(node, node, node.left.name as TS.PropertyName, false);
+        else if (api.isElementAccessExpression(node.left) && api.isStringLiteralLike(node.left.argumentExpression)) hold(node, node, node.left.argumentExpression, false);
+      } else if (api.isClassLike(node)) {
         for (const member of node.members) hold(node, member, member.name, ((member as { modifiers?: readonly TS.ModifierLike[] }).modifiers ?? []).some(({ kind }) => kind === api.SyntaxKind.StaticKeyword));
       } else if (api.isObjectLiteralExpression(node)) {
         for (const member of node.properties) hold(node, member, member.name, false);
@@ -226,7 +255,7 @@ class TsReader implements LanguageReader {
     const { api } = this;
     if (api.isMethodDeclaration(member) || api.isGetAccessorDeclaration(member) || api.isSetAccessorDeclaration(member)) return true;
     if (api.isShorthandPropertyAssignment(member)) return this.callable(this.checker.getTypeAtLocation(member.name));
-    const value = (member as TS.PropertyDeclaration | TS.PropertyAssignment).initializer;
+    const value = api.isBinaryExpression(member) ? member.right : (member as TS.PropertyDeclaration | TS.PropertyAssignment).initializer;
     return this.callable(this.checker.getTypeAtLocation(value ?? member));
   }
 
@@ -294,8 +323,34 @@ class TsReader implements LanguageReader {
     const [from, target] = [this.shapeOf(type), this.shapeOf(to)];
     let known = this.related.get(target);
     if (known === undefined) this.related.set(target, (known = new Map()));
-    if (!known.has(from)) known.set(from, this.checker.isTypeAssignableTo(from, target));
+    if (!known.has(from)) known.set(from, this.hasAllOf(from, target) && this.checker.isTypeAssignableTo(from, target));
     return known.get(from)!;
+  }
+
+  /**
+   * Whether a type has a member of each name that the other one needs, and one at least of a type that needs none. Without them it cannot be assigned, and this is told by the names alone, much faster
+   * than by the types
+   */
+  // @implements FINGERPRINT-8
+  private hasAllOf(type: TS.Type, to: TS.Type): boolean {
+    const { Object: ObjectType } = this.api.TypeFlags;
+    // a function and a value of the language have members that their types do not list
+    if ((type.flags & ObjectType) === 0 || (to.flags & ObjectType) === 0 || type.getCallSignatures().length > 0 || type.getConstructSignatures().length > 0) return true;
+    const names = this.namesOf(type).all;
+    const { all, needed, isWeak } = this.namesOf(to);
+    return needed.every((name) => names.has(name)) && (!isWeak || names.size === 0 || [...all].some((name) => names.has(name)));
+  }
+
+  /** The names of the members of a type, and of those that a value of it has to have. Every object has the members of `Object` */
+  // @implements FINGERPRINT-8
+  private namesOf(type: TS.Type): MemberNames {
+    let names = this.names.get(type);
+    if (names === undefined) {
+      const properties = this.checker.getPropertiesOfType(type);
+      const needed = properties.filter(({ name, flags }) => (flags & this.api.SymbolFlags.Optional) === 0 && !(name in Object.prototype)).map(({ name }) => name);
+      this.names.set(type, (names = { all: new Set(properties.map(({ name }) => name)), needed, isWeak: properties.length > 0 && properties.every(({ flags }) => (flags & this.api.SymbolFlags.Optional) !== 0) }));
+    }
+    return names;
   }
 
   /**
@@ -356,21 +411,48 @@ class TsReader implements LanguageReader {
     const shape = this.shapeOf(type);
     let known = this.standing.get(shape);
     if (known === undefined) this.standing.set(shape, (known = new Map()));
-    if (!known.has(name)) known.set(name, this.callables(name).filter((holder) => this.standsFor(holder, [shape])));
+    if (!known.has(name)) {
+      const stands = new Map<TS.Node, boolean>();
+      const nodes = this.nodesWith(shape);
+      known.set(name, this.callables(name).filter((holder) => {
+        if (holder.isStatic) return this.standsFor(holder, [shape]);
+        if (nodes !== undefined && !nodes.has(holder.node) && !this.isUnsure(holder.node)) return false;
+        if (!stands.has(holder.node)) stands.set(holder.node, this.standsFor(holder, [shape]));
+        return stands.get(holder.node)!;
+      }));
+    }
     return known.get(name)!;
+  }
+
+  /** The classes and the objects that have the member that fewest have of those that a type needs: no other one can stand for it. Undefined when the type needs none */
+  // @implements FINGERPRINT-8
+  private nodesWith(type: TS.Type): ReadonlySet<Holder['node']> | undefined {
+    if ((type.flags & this.api.TypeFlags.Object) === 0) return undefined;
+    if (this.byMember === undefined) {
+      this.byMember = new Map();
+      for (const node of new Set(this.callables().map((holder) => holder.node))) {
+        if (this.isUnsure(node)) continue;
+        for (const name of this.namesOf(this.typeOf(node, false)).all) void (this.byMember.get(name)?.add(node) ?? this.byMember.set(name, new Set([node])));
+      }
+    }
+    return this.namesOf(type).needed.map((name) => this.byMember!.get(name) ?? new Set<Holder['node']>()).sort((a, b) => a.size - b.size)[0];
   }
 
   /** Whether an instance of the class, or the object, may be a value of one of the types. One whose type is not known is */
   // @implements FINGERPRINT-8
   private standsFor({ node, isStatic }: Holder, types: readonly TS.Type[]): boolean {
-    if (this.isUnsure(node)) return true;
     const own = this.typeOf(node, isStatic);
-    return types.some((type) => this.fits(own, type));
+    // of what takes types from the code around it the names of the members are known, and nothing of what goes on from a class of no known type
+    if (this.isUnsure(node)) return this.api.isBinaryExpression(node) || this.goesOnFromUnknown(node) || types.some((type) => this.hasAllOf(own, type));
+    // an object that is written is refused for one more member than the type has, and a value of it is not
+    // and a value that a member is put in may be of a type that has less than it will have
+    return types.some((type) => this.fits(own, type) || (this.api.isObjectLiteralExpression(node) && this.hasAllOf(own, type)) || (this.api.isBinaryExpression(node) && this.fits(type, own)));
   }
 
   // @implements FINGERPRINT-8
   private typeOf(node: Holder['node'], isStatic: boolean): TS.Type {
     if (this.api.isObjectLiteralExpression(node)) return this.checker.getTypeAtLocation(node);
+    if (this.api.isBinaryExpression(node)) return this.checker.getTypeAtLocation((node.left as TS.PropertyAccessExpression | TS.ElementAccessExpression).expression);
     // a class without a name is told by its type, which is that of an instance for a declaration, and that of the class for an expression
     const symbol = node.name !== undefined ? this.checker.getSymbolAtLocation(node.name) : this.api.isClassDeclaration(node) ? this.checker.getTypeAtLocation(node).getSymbol() : undefined;
     const ofClass = symbol === undefined ? this.checker.getTypeAtLocation(node) : this.checker.getTypeOfSymbolAtLocation(symbol, node);
@@ -385,11 +467,24 @@ class TsReader implements LanguageReader {
     if (known !== undefined) return known;
     const { api } = this;
     const hasParameters = (each: TS.Node): boolean => (api.isFunctionLike(each) || api.isClassLike(each)) && ((each as TS.FunctionLikeDeclaration).typeParameters?.length ?? 0) > 0;
-    let unsure = api.isClassLike(node) && hasParameters(node) && this.withAny(node) === undefined;
+    let unsure = (api.isBinaryExpression(node) && this.valuesOf(this.typeOf(node, false)) === undefined) || (api.isClassLike(node) && hasParameters(node) && this.withAny(node) === undefined);
     for (let around: TS.Node | undefined = node.parent; around !== undefined && !unsure; around = around.parent) unsure = hasParameters(around);
-    if (api.isClassLike(node)) for (const base of this.basesOf(node)) unsure ||= (base.flags & api.TypeFlags.Any) !== 0;
+    unsure ||= this.goesOnFromUnknown(node);
     this.unsure.set(node, unsure);
     return unsure;
+  }
+
+  /** Whether a class or an object is a value of a type by what is known of it, and not because it is not known */
+  // @implements FINGERPRINT-8
+  private isTold(node: Holder['node'], isStatic: boolean, type: TS.Type): boolean {
+    const own = this.typeOf(node, isStatic);
+    if ((own.flags & this.api.TypeFlags.Any) !== 0) return false;
+    return !(this.api.isBinaryExpression(node) || this.goesOnFromUnknown(node)) || this.fits(own, type);
+  }
+
+  // @implements FINGERPRINT-8
+  private goesOnFromUnknown(node: Holder['node']): boolean {
+    return this.api.isClassLike(node) && this.basesOf(node).some((base) => (base.flags & this.api.TypeFlags.Any) !== 0);
   }
 
   // @implements FINGERPRINT-8
@@ -439,7 +534,8 @@ class TsReader implements LanguageReader {
     return new BlockReader(this.api, this.checker, this.project, this.modules, number, {
       blocksOf: (symbol) => this.blocksOf(symbol), moduleOf: (symbol) => this.moduleOf(symbol), wholeModule: (path) => this.wholeModule(path), nameOf: (name) => this.nameOf(name),
       memberOf: (type, name, node) => this.memberOf(type, name, node), escapesOf: (type) => this.escapesOf(type), ofClass: (node) => this.ofClass(node), callable: (type) => this.callable(type),
-      throughImports: (symbol) => this.throughImports(symbol),
+      throughImports: (symbol) => this.throughImports(symbol), accessorsOf: (name) => this.callables(name).filter((holder) => this.isAccessor(holder)).map(({ block }) => block),
+      tells: (type, to) => this.isOpen(type) || this.isOpen(to) || this.fits(type, to),
     }).read();
   }
 
@@ -474,29 +570,60 @@ class TsReader implements LanguageReader {
 
   // @implements FINGERPRINT-8
   private toMembers(found: readonly Holder[]): Members {
-    return { blocks: found.map(({ block }) => block), accessors: found.filter(({ member }) => this.api.isGetAccessorDeclaration(member) || this.api.isSetAccessorDeclaration(member)).map(({ block }) => block) };
+    return { blocks: found.map(({ block }) => block), accessors: found.filter((holder) => this.isAccessor(holder)).map(({ block }) => block) };
   }
 
-  /** The methods of every class and object that may be a value of the type, when it has a member that can be called: all of them may be called where the value goes */
+  // @implements FINGERPRINT-8
+  private isAccessor({ member }: Holder): boolean {
+    return this.api.isGetAccessorDeclaration(member) || this.api.isSetAccessorDeclaration(member);
+  }
+
+  /**
+   * The methods of all that goes with a value where its calls are not seen: of every class and object that may be a value of its type, and of what is in it. The type tells it, however the value is
+   * written: what an object, a list, a map or a promise holds, what a function gives, and the instances of a class
+   */
   // @implements FINGERPRINT-8
   private escapesOf(type: TS.Type): number[] {
-    const known = this.escaping.get(type);
-    if (known !== undefined) return known;
-    this.escaping.set(type, []);
-    const { Object: ObjectType } = this.api.TypeFlags;
-    const { Reference } = this.api.ObjectFlags;
-    const found = (this.valuesOf(type) ?? []).flatMap((value): number[] => {
-      if ((value.flags & ObjectType) === 0 && !value.isIntersection()) return [];
-      const isOutside = (value.getSymbol()?.declarations ?? []).every((declaration) => this.modules.pathOf(declaration.getSourceFile()) === undefined);
-      // what is in a list, a map or a promise goes with it
-      if (isOutside && ((value as TS.ObjectType).objectFlags & Reference) !== 0) return this.checker.getTypeArguments(value as TS.TypeReference).flatMap((each) => this.escapesOf(each));
-      // a class that goes out is made there
-      const made = isOutside ? [] : value.getConstructSignatures().flatMap((signature) => this.escapesOf(signature.getReturnType()));
-      const calls = this.checker.getPropertiesOfType(value).some((property) => (property.declarations ?? []).some((declaration) => this.modules.pathOf(declaration.getSourceFile()) !== undefined) && this.callable(this.checker.getTypeOfSymbol(property)));
-      return [...made, ...(calls ? this.holdersFor(value, undefined).filter(({ isStatic }) => !isStatic || made.length > 0).map(({ block }) => block) : [])];
-    });
-    this.escaping.set(type, [...new Set(found)]);
-    return this.escaping.get(type)!;
+    let found = this.escaping.get(type);
+    if (found === undefined) {
+      const seen = new Set([type]);
+      const blocks = new Set<number>();
+      for (const each of seen) {
+        const { inside, methods } = this.goingWith(each);
+        for (const one of inside) seen.add(one);
+        for (const block of methods) blocks.add(block);
+      }
+      this.escaping.set(type, (found = [...blocks]));
+    }
+    return found;
+  }
+
+  /** What a value of a type has in it, and the methods of what the value may be */
+  // @implements FINGERPRINT-8
+  private goingWith(type: TS.Type): { inside: readonly TS.Type[]; methods: readonly number[] } {
+    let known = this.within.get(type);
+    if (known === undefined) {
+      const { checker } = this;
+      const inside: TS.Type[] = [];
+      const methods: number[] = [];
+      for (const value of this.valuesOf(type) ?? []) {
+        if ((value.flags & this.api.TypeFlags.Object) === 0 && !value.isIntersection()) continue;
+        const declarations = value.getSymbol()?.declarations ?? [];
+        const isOutside = declarations.every((declaration) => this.modules.pathOf(declaration.getSourceFile()) === undefined);
+        const isClass = declarations.some((declaration) => this.api.isClassLike(declaration));
+        if (isOutside && ((value as TS.ObjectType).objectFlags & this.api.ObjectFlags.Reference) !== 0) inside.push(...checker.getTypeArguments(value as TS.TypeReference));
+        if (!isOutside) for (const signature of [...value.getCallSignatures(), ...value.getConstructSignatures()]) inside.push(signature.getReturnType());
+        // a type of the language holds nothing of the project but what its arguments tell, and a class that goes on from one comes with the methods that it has of it
+        if (declarations.length === 0 || declarations.some((declaration) => this.modules.isLibrary(declaration.getSourceFile()))) continue;
+        const members = checker.getPropertiesOfType(value).map((property) => checker.getTypeOfSymbol(property));
+        // the fields of a class are used by its own methods, whose results go out
+        inside.push(...members.filter((each) => (isClass ? each.getCallSignatures().length > 0 : !isOutside || each.getCallSignatures().length === 0)));
+        // what has no known type would stand for every type that goes out, and is there with the code that writes it
+        if (members.some((each) => this.callable(each))) methods.push(...this.holdersFor(value, undefined).filter(({ node, isStatic }) => (!isStatic || value.getConstructSignatures().length > 0) && this.isTold(node, isStatic, value)).map(({ block }) => block));
+      }
+      this.within.set(type, (known = { inside, methods }));
+    }
+    return known;
   }
 
   /** The members of a class that come with it: those that are called without their names, and those that code outside the project calls by its own type */
@@ -519,10 +646,11 @@ class TsReader implements LanguageReader {
     });
   }
 
-  /** Whether the types of the statement around the node hold: no comment tells to ignore its errors */
+  /** Whether the types of the statement around the node hold: its errors are told, so that what does not fit them is known. They are not in JavaScript that is not checked, and where a comment tells to ignore them */
   // @implements FINGERPRINT-8
   private isTrusted(node: TS.Node): boolean {
     const file = node.getSourceFile();
+    if (!this.modules.isChecked(file)) return false;
     if (!this.distrusted.has(file)) {
       const lines = new Set<number>();
       file.text.split('\n').forEach((text, index, all) => {
@@ -548,7 +676,9 @@ class TsReader implements LanguageReader {
     const file = this.modules.sourceOf(path);
     const loads: string[] = [];
     const uses: Use[] = [];
-    if (file === undefined) return { loads, uses };
+    const undecided: LoadUses['undecided'] = [];
+    if (file === undefined) return { loads, uses, undecided };
+    if (file.isDeclarationFile) uses.push(...this.codeOfTypes(path, file));
     const length = this.project.sources.get(path)!.content.length;
     const lineOf = (node: TS.Node): number => file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
     const load = (specifier: TS.StringLiteralLike, statement: TS.Node, isType: boolean): void => {
@@ -557,7 +687,8 @@ class TsReader implements LanguageReader {
         if (isType) return;
         if (this.project.sources.has(module.file)) loads.push(module.file);
         else uses.push({ files: [module.file] });
-      } else uses.push(...unresolved(module, lineOf(statement)));
+      } else if (module.is === 'outside') undecided.push({ line: lineOf(statement), what: 'read' });
+      else uses.push(...unresolved(module, lineOf(statement)));
     };
     for (const statement of file.statements) {
       if (statement.getStart(file) >= length) break;
@@ -569,7 +700,17 @@ class TsReader implements LanguageReader {
       else if (api.isImportEqualsDeclaration(statement) && api.isExternalModuleReference(statement.moduleReference) && api.isStringLiteral(statement.moduleReference.expression)) load(statement.moduleReference.expression, statement, statement.isTypeOnly);
       else if (this.runsOnLoad(statement)) uses.push({ blocks: this.at(path, statement.getStart(file)) });
     }
-    return { loads, uses };
+    return { loads, uses, undecided };
+  }
+
+  /** What runs for a file that holds types only: the script beside it, or, when it has values and their script is not found, all of the project */
+  // @implements FINGERPRINT-7, FINGERPRINT-8
+  private codeOfTypes(path: string, file: TS.SourceFile): Use[] {
+    const script = this.modules.scriptOf(path);
+    if (script !== undefined) return [this.wholeModule(script)];
+    const module = this.checker.getSymbolAtLocation(file);
+    const hasValues = module !== undefined && this.checker.getExportsOfModule(module).some((each) => ((this.throughImports(each)?.flags ?? 0) & this.api.SymbolFlags.Value) !== 0);
+    return hasValues ? [{ all: true, widened: { to: 'all', by: 'import-missing', line: 1 } }] : [];
   }
 
   // @implements FINGERPRINT-7
@@ -600,7 +741,7 @@ class TsReader implements LanguageReader {
 // @implements FINGERPRINT-8
 function unresolved(module: Exclude<Resolved, { file: string }>, line: number): Use[] {
   if (module.is === 'absent') throw new PremiseError(`The package ${module.name} is imported and is not in node_modules, so the types do not tell what the code calls: install the packages first (npm ci)`);
-  return module.is === 'package' ? [] : [{ all: true, widened: { to: 'all', by: module.is === 'build' ? 'build-output' : 'import-missing', line } }];
+  return module.is === 'package' || module.is === 'outside' ? [] : [{ all: true, widened: { to: 'all', by: module.is === 'build' ? 'build-output' : 'import-missing', line } }];
 }
 
 /** The blocks of what a member may be, and those of them that run when it is only read */
@@ -622,6 +763,9 @@ interface Types {
   escapesOf: (type: TS.Type) => number[];
   ofClass: (node: TS.ClassLikeDeclaration) => number[];
   callable: (type: TS.Type) => boolean;
+  accessorsOf: (name: string) => number[];
+  /** Whether the type of what takes a value tells what the value may be: a value that does not fit it is there all the same */
+  tells: (type: TS.Type, to: TS.Type) => boolean;
 }
 
 /** Reads the nodes of one block */
@@ -713,10 +857,12 @@ class BlockReader {
     else if (api.isImportTypeNode(node)) this.importType(node);
     else if (api.isBinaryExpression(node) && node.operatorToken.kind === api.SyntaxKind.EqualsToken) this.assignment(node);
     else if (api.isClassLike(node)) this.use(this.types.ofClass(node));
-    else if (api.isVariableDeclaration(node) && node.initializer !== undefined && node.type !== undefined) this.given(node.initializer, this.checker.getTypeFromTypeNode(node.type));
-    else if (api.isAsExpression(node) || api.isTypeAssertionExpression(node)) this.given(node.expression, this.checker.getTypeFromTypeNode(node.type));
+    else if ((api.isVariableDeclaration(node) || api.isPropertyDeclaration(node) || api.isParameter(node)) && node.initializer !== undefined && node.type !== undefined) this.given(node.initializer, this.checker.getTypeFromTypeNode(node.type));
+    else if (api.isAsExpression(node) || api.isTypeAssertionExpression(node)) this.given(node.expression, this.checker.getTypeFromTypeNode(node.type), true);
     else if (api.isReturnStatement(node) && node.expression !== undefined) this.given(node.expression, this.checker.getContextualType(node.expression));
+    else if (api.isArrowFunction(node) && !api.isBlock(node.body)) this.given(node.body, this.checker.getContextualType(node.body));
     else if (api.isJsxOpeningLikeElement(node)) this.jsx(node);
+    else if (api.isTaggedTemplateExpression(node) && api.isTemplateExpression(node.template)) this.handOver(node, node.template.templateSpans.map(({ expression }) => expression));
     const wasIn = this.inModuleName;
     this.inModuleName ||= api.isCallExpression(node) && this.isLoad(node);
     api.forEachChild(node, (child) => this.visit(child));
@@ -767,8 +913,7 @@ class BlockReader {
     this.found.names.push(node.text);
     this.found.paths.push({ text: node.text, line: this.lineOf(node) });
     if (!/^\.\.?\/\S+$/.test(node.text)) return;
-    const module = this.modules.resolve(this.path, node.text);
-    if ('file' in module) this.found.uses.push(this.types.wholeModule(module.file));
+    this.mocked(node.text);
   }
 
   /** A member with a written name of a value */
@@ -783,16 +928,27 @@ class BlockReader {
       return inside === undefined ? this.widen('file', 'namespace-value', node, this.types.wholeModule(module)) : undefined;
     }
     this.use(this.types.blocksOf(symbol));
-    if (this.isWritten(node)) return;
-    this.memberOf(this.checker.getTypeAtLocation(value), (name as TS.StringLiteralLike).text, name, this.checker.getTypeAtLocation(node));
+    this.memberOf({ type: this.checker.getTypeAtLocation(value), name: (name as TS.StringLiteralLike).text, node: name, own: this.checker.getTypeAtLocation(node), symbol, isWritten: this.isWritten(node) });
   }
 
-  /** The members of what a value may be. One whose type is known and cannot be called is read, and runs no code but that of an accessor */
+  /**
+   * The members of what a value may be. One whose type is known and cannot be called is read or written, and runs no code but that of an accessor. Where nothing at all is found to be called, not even
+   * outside the project, the types do not tell what is: every declaration of the name is taken
+   */
   // @implements FINGERPRINT-8
-  private memberOf(type: TS.Type, name: string, node: TS.Node, own: TS.Type): void {
+  private memberOf({ type, name, node, own, symbol, isWritten = false }: { type: TS.Type; name: string; node: TS.Node; own: TS.Type; symbol: TS.Symbol | undefined; isWritten?: boolean }): void {
     const members = this.types.memberOf(type, name, node);
-    if (members === 'unknown') this.widen('name', 'receiver-unknown', node, { name });
-    else this.use(this.types.callable(own) ? members.blocks : members.accessors);
+    const isCalled = !isWritten && (symbol === undefined || this.types.callable(own));
+    if (members === 'unknown' || (isCalled && members.blocks.length === 0 && !this.hasCode(symbol))) this.widen('name', 'receiver-unknown', node, isWritten ? { blocks: this.types.accessorsOf(name) } : { name });
+    else this.use(isCalled ? members.blocks : members.accessors);
+  }
+
+  /** Whether a declaration of a member has the code of it, or is of a package or the language: one of an interface has not */
+  // @implements FINGERPRINT-8
+  private hasCode(symbol: TS.Symbol | undefined): boolean {
+    const { api } = this;
+    return (symbol?.declarations ?? []).some((declaration) => this.modules.pathOf(declaration.getSourceFile()) === undefined || !(api.isPropertySignature(declaration) || api.isMethodSignature(declaration) ||
+      ((api.isMethodDeclaration(declaration) || api.isPropertyDeclaration(declaration)) && (declaration as { body?: TS.Node; initializer?: TS.Node }).body === undefined && (declaration as { initializer?: TS.Node }).initializer === undefined)));
   }
 
   // @implements FINGERPRINT-8
@@ -832,8 +988,9 @@ class BlockReader {
     const text = api.isIdentifier(name) || api.isStringLiteralLike(name) ? name.text : undefined;
     if (text === undefined) return;
     const type = checker.getTypeAtLocation(node.parent);
-    this.use(this.types.blocksOf(checker.getPropertyOfType(type, text)));
-    this.memberOf(type, text, name, checker.getTypeAtLocation(node));
+    const symbol = checker.getPropertyOfType(type, text);
+    this.use(this.types.blocksOf(symbol));
+    this.memberOf({ type, name: text, node: name, own: checker.getTypeAtLocation(node), symbol });
   }
 
   // @implements FINGERPRINT-7, FINGERPRINT-8
@@ -841,24 +998,26 @@ class BlockReader {
     const { api, checker } = this;
     const callee = node.expression;
     const args = node.arguments ?? [];
-    if (args.some((arg) => api.isStringLiteralLike(arg))) this.found.paths.push(...this.joined(args).map((path) => ({ ...path, line: this.lineOf(node) })));
+    this.pathsOf(node, args);
+    const told = args[0] !== undefined && api.isCallExpression(args[0]) && this.isLoad(args[0]) ? args[0].arguments[0] : args[0];
+    if (this.isOfTestTool(callee) && told !== undefined && api.isStringLiteralLike(told)) this.mocked(told.text);
     const isGlobal = api.isIdentifier(callee) && this.types.blocksOf(checker.getSymbolAtLocation(callee)).length === 0;
     if (this.isLoad(node)) return this.loads(node, args[0]);
     if (isGlobal && (callee.text === 'eval' || callee.text === 'Function')) this.widen('all', 'evaluated', node, { all: true });
-    this.system(node, args[0]);
 
-    if (args.length === 0) return;
-    const signature = checker.getResolvedSignature(node);
-    const isOutside = signature?.declaration === undefined || this.modules.pathOf(signature.declaration.getSourceFile()) === undefined;
-    args.forEach((arg, index) => {
-      const parameter = signature?.parameters[Math.min(index, signature.parameters.length - 1)];
-      if (isOutside) this.escape(arg);
-      else if (parameter !== undefined) {
-        const type = checker.getTypeOfSymbolAtLocation(parameter, node);
-        const isRest = index >= signature!.parameters.length - 1 && (parameter.valueDeclaration as TS.ParameterDeclaration | undefined)?.dotDotDotToken !== undefined;
-        this.given(arg, isRest ? checker.getTypeArguments(type as TS.TypeReference)[0] : type);
-      }
-    });
+    this.handOver(node, args);
+  }
+
+  /** The values that a call, an element of JSX or a template with a function hands over: to what is outside the project, or to what takes them by a type */
+  // @implements FINGERPRINT-8
+  private handOver(node: TS.CallLikeExpression, values: readonly TS.Expression[]): void {
+    if (values.length === 0) return;
+    const declaration = this.checker.getResolvedSignature(node)?.declaration;
+    const isOutside = declaration === undefined || this.modules.pathOf(declaration.getSourceFile()) === undefined;
+    for (const value of values) {
+      if (isOutside) this.escape(value);
+      else this.given(value, this.checker.getContextualType(value));
+    }
   }
 
   /** `import(…)` and `require(…)` */
@@ -878,135 +1037,148 @@ class BlockReader {
     else this.widen('folder', 'import-unknown', node, { files: this.project.below(folder) });
   }
 
-  /** The functions of Node.js that read a path or start a process: a path or a command that is in a variable is not known */
-  // @implements FINGERPRINT-8
-  private system(node: TS.CallExpression | TS.NewExpression, first: TS.Expression | undefined): void {
-    const { api, checker } = this;
-    const callee = node.expression;
-    const named = api.isPropertyAccessExpression(callee) ? callee.name : callee;
-    if (!api.isIdentifier(named) || first === undefined) return;
-    const what = READS.test(named.text) ? 'read' : STARTS.test(named.text) ? 'process' : undefined;
-    if (what === undefined) return;
-    const binding = checker.getSymbolAtLocation(api.isPropertyAccessExpression(callee) ? callee.expression : callee)?.declarations?.[0];
-    let declaration: TS.Node | undefined = binding;
-    while (declaration !== undefined && !api.isImportDeclaration(declaration)) declaration = declaration.parent;
-    if (declaration === undefined || !api.isStringLiteral(declaration.moduleSpecifier)) return;
-    if (!(what === 'read' ? /^(?:node:)?fs(?:\/promises)?$/ : /^(?:node:)?child_process$/).test(declaration.moduleSpecifier.text)) return;
-    if (!(what === 'read' ? this.isKnownPath(first) : this.isWrittenCommand(first))) this.found.undecided.push({ line: this.lineOf(node), what });
+  /**
+   * The paths of a call. What makes, reads or runs a path is told by the module of the function, and not by its name. Whether a file is found by what is written of the path is told by the graph, and a
+   * place where none is found is one that is not decided
+   */
+  // @implements FINGERPRINT-7, FINGERPRINT-8
+  private pathsOf(node: TS.CallExpression | TS.NewExpression, args: readonly TS.Expression[]): void {
+    const { api } = this;
+    const line = this.lineOf(node);
+    const called = this.systemFunction(node.expression);
+    // of any other function, the strings that follow one another are the parts of a path
+    if (called === undefined) return void this.found.paths.push(...(args.filter((arg) => api.isStringLiteralLike(arg)).length > 1 ? [this.writtenPath(this.joined(args), line)] : []));
+    if (called.module === 'path' || called.module === 'url') return void this.found.paths.push(this.writtenPath(this.textOf(node), line));
+    const isRead = called.module === 'fs' || called.module === 'fs/promises';
+    if (isRead) {
+      if (args[0] !== undefined) this.found.paths.push(this.writtenPath(this.textOf(args[0]), line, WRITES.test(called.name) ? undefined : 'read'));
+      return;
+    }
+    // a process: its command, and each text that it is given
+    const command = args[0] === undefined ? undefined : this.textOf(args[0]);
+    if (command !== undefined && command.text.split(MADE).every((part) => /^[\s/]*$/.test(part))) this.found.undecided.push({ line, what: 'process' });
+    const each = (value: TS.Node): void => {
+      if (api.isArrayLiteralExpression(value)) value.elements.forEach(each);
+      else if (api.isObjectLiteralExpression(value)) value.properties.forEach((property) => { if (api.isPropertyAssignment(property)) each(property.initializer); });
+      else this.found.paths.push(this.writtenPath(this.textOf(value as TS.Expression), line));
+    };
+    args.forEach(each);
+  }
+
+  /** The text of a path up to the part of it that is in a variable, as a path also when it is one word */
+  // @implements FINGERPRINT-7, FINGERPRINT-8
+  private writtenPath({ text, folder }: { text: string; folder?: string }, line: number, what?: Undecided['what']): WrittenPath {
+    const begins = !text.startsWith(MADE);
+    // a path that begins with a variable goes on after its first `/`
+    const rest = begins ? text : text.replace(new RegExp(`^${MADE}+(?:/|$)`), '');
+    const made = rest.indexOf(MADE);
+    const known = made < 0 ? rest : rest.slice(0, rest.lastIndexOf('/', made) + 1);
+    const isMade = !begins || made >= 0;
+    return { text: `./${known}`, line, ...(folder === undefined ? {} : { folder }), ...(what !== undefined && isMade ? { asks: { what, begins } } : {}) };
+  }
+
+  // @implements FINGERPRINT-7
+  private joined(args: readonly TS.Expression[], depth = 0): { text: string; folder?: string } {
+    const parts = args.map((arg) => this.textOf(arg, depth + 1));
+    const folder = parts.find((part) => part.folder !== undefined)?.folder;
+    return { text: parts.map(({ text }) => text).join('/'), ...(folder === undefined ? {} : { folder }) };
   }
 
   /**
-   * The strings of one call that follow one another are the parts of one path (`join(__dirname, '..', 'dist')`), also when the first ones are in a constant: `join(FIXTURES, 'a.json')`. What is no string is
-   * where the path begins
+   * The text that an expression gives, with `MADE` for each part that is not written: of strings that are put together, of a function that makes a path, and of a constant, whose folder is that of its file. The
+   * folder of the file and that of the process are `.`, as each path is read from both
    */
   // @implements FINGERPRINT-7
-  private joined(args: readonly TS.Expression[]): { text: string; folder?: string }[] {
-    const found: { text: string; folder?: string }[] = [];
-    let parts: string[] = [];
-    let folder: string | undefined;
-    const end = (): void => {
-      if (parts.length > 1) found.push({ text: parts.join('/'), ...(folder === undefined ? {} : { folder }) });
-      parts = [];
-      folder = undefined;
-    };
-    for (const arg of args) {
-      const before = this.constantPath(arg);
-      if (before === undefined || (before.folder !== undefined && parts.length > 0)) end();
-      if (before === undefined) continue;
-      parts.push(...before.parts);
-      folder ??= before.folder;
+  private textOf(node: TS.Node, depth = 0): { text: string; folder?: string } {
+    const { api, checker } = this;
+    if (depth > 12) return { text: MADE };
+    if (api.isStringLiteralLike(node)) return { text: node.text };
+    if (api.isParenthesizedExpression(node) || api.isAsExpression(node)) return this.textOf(node.expression, depth + 1);
+    if (api.isTemplateExpression(node) || (api.isBinaryExpression(node) && node.operatorToken.kind === api.SyntaxKind.PlusToken)) {
+      const parts = api.isTemplateExpression(node) ? [{ text: node.head.text }, ...node.templateSpans.flatMap(({ expression, literal }) => [this.textOf(expression, depth + 1), { text: literal.text }])] : [this.textOf(node.left, depth + 1), this.textOf(node.right, depth + 1)];
+      const folder = parts.find((part): part is { text: string; folder: string } => 'folder' in part)?.folder;
+      return { text: parts.map(({ text }) => text).join(''), ...(folder === undefined ? {} : { folder }) };
     }
-    end();
-    return found;
-  }
-
-  /** The strings that an expression joins, and the folder of the file of the constant that has them; undefined when it has none */
-  // @implements FINGERPRINT-7
-  private constantPath(node: TS.Expression, depth = 0): { parts: string[]; folder?: string } | undefined {
-    const { api } = this;
-    if (api.isStringLiteralLike(node)) return { parts: [node.text] };
-    if (depth > 4) return undefined;
-    if (api.isCallExpression(node)) {
-      const parts = node.arguments.map((arg) => this.constantPath(arg, depth + 1));
-      const known = parts.filter((part) => part !== undefined);
-      // what is not known may be where the path begins, and nothing else
-      if (known.length === 0 || parts.slice(1).includes(undefined)) return undefined;
-      const folder = known.find((part) => part.folder !== undefined)?.folder;
-      return { parts: known.flatMap((part) => part.parts), ...(folder === undefined ? {} : { folder }) };
+    const own = node.getText();
+    if (/^(?:__dirname|import\.meta\.(?:dirname|url)|process\.cwd\(\))$/.test(own)) return { text: '.' };
+    if (/^(?:__filename|import\.meta\.filename)$/.test(own)) return { text: './_' };
+    if (api.isCallExpression(node) || api.isNewExpression(node)) {
+      const called = this.systemFunction(node.expression);
+      const args = node.arguments ?? [];
+      if (called?.module === 'url') return args[0] === undefined ? { text: MADE } : this.textOf(args[0], depth + 1);
+      if (called?.module === 'path' && called.name === 'dirname') return { ...this.joined(args, depth), text: `${this.joined(args, depth).text}/..`.replace(/^\.\/\.\.$/, '.') };
+      return called?.module === 'path' ? this.joined(args, depth) : { text: MADE };
     }
-    const constant = this.constantOf(node);
-    const found = constant === undefined ? undefined : this.constantPath(constant.value, depth + 1);
-    return found === undefined ? undefined : { folder: posix.dirname(constant!.path), ...found };
-  }
-
-  /** The first value of the constant that a name stands for, in the project */
-  // @implements FINGERPRINT-7
-  private constantOf(node: TS.Node): { value: TS.Expression; path: string } | undefined {
-    if (!this.api.isIdentifier(node)) return undefined;
-    const declaration = this.types.throughImports(this.checker.getSymbolAtLocation(node))?.declarations?.[0];
+    const name = api.isPropertyAccessExpression(node) ? node.name : node;
+    if (!api.isIdentifier(name)) return { text: MADE };
+    const declaration = this.types.throughImports(checker.getSymbolAtLocation(name))?.declarations?.[0];
     const path = declaration === undefined ? undefined : this.modules.pathOf(declaration.getSourceFile());
-    return path === undefined || !this.api.isVariableDeclaration(declaration!) || declaration.initializer === undefined ? undefined : { value: declaration.initializer, path };
+    if (path === undefined || !(api.isVariableDeclaration(declaration!) || api.isPropertyAssignment(declaration!)) || declaration.initializer === undefined) return { text: MADE };
+    return { folder: posix.dirname(path), ...this.textOf(declaration.initializer, depth + 1) };
   }
 
-  /** Whether a path that is read is told by its texts: it is one of a file of the project or of a build, or no part of it is in a variable */
-  // @implements FINGERPRINT-8
-  private isKnownPath(node: TS.Expression): boolean {
-    const { api, project } = this;
-    const texts: { text: string; folder?: string }[] = [];
-    let isVariable = false;
-    const collect = (each: TS.Node): void => {
-      if (api.isStringLiteralLike(each)) texts.push({ text: each.text.includes('/') ? each.text : `./${each.text}` });
-      else if (api.isTemplateExpression(each)) {
-        isVariable = true;
-        for (const { text } of [each.head, ...each.templateSpans.map(({ literal }) => literal)]) texts.push({ text });
-      } else if (api.isIdentifier(each)) {
-        const constant = this.constantPath(each);
-        if (constant === undefined) isVariable = true;
-        else texts.push({ text: `./${constant.parts.join('/')}`, ...(constant.folder === undefined ? {} : { folder: constant.folder }) });
-      }
-      if (api.isCallExpression(each) || api.isNewExpression(each)) {
-        texts.push(...this.joined(each.arguments ?? []));
-        each.arguments?.forEach(collect);
-      }
-    };
-    collect(node);
-    if (!isVariable) return true;
-    const paths = texts.flatMap(({ text, folder = posix.dirname(this.path) }) => pathsIn(text, folder));
-    return paths.some((path) => project.tracked.has(path) || project.below(path).length > 0) || (paths.length > 0 && project.ignored(paths).size > 0);
-  }
-
-  /** Whether a part of a command is a text, or a constant whose value has one */
-  // @implements FINGERPRINT-8
-  private isWrittenCommand(node: TS.Node, depth = 0): boolean {
-    const { api } = this;
-    if (api.isStringLiteralLike(node)) return node.text !== '';
-    if (api.isTemplateExpression(node)) return [node.head, ...node.templateSpans.map(({ literal }) => literal)].some(({ text }) => text.trim() !== '');
-    if (api.isIdentifier(node)) {
-      const constant = this.constantOf(node);
-      return depth < 3 && constant !== undefined && this.isWrittenCommand(constant.value, depth + 1);
+  /** The function of a module of Node.js that is called: by an import, by `require`, by a member of the module, or as a global */
+  // @implements FINGERPRINT-7, FINGERPRINT-8
+  private systemFunction(callee: TS.Expression): SystemFunction | undefined {
+    const { api, checker } = this;
+    let root: TS.Expression = callee;
+    let name = '';
+    let within = '';
+    while (api.isPropertyAccessExpression(root)) {
+      if (name === '') name = root.name.text;
+      else if (root.name.text === 'promises') within = '/promises';
+      root = root.expression;
     }
-    return api.forEachChild(node, (child) => this.isWrittenCommand(child, depth)) ?? false;
+    const of = (module: string, own: string): SystemFunction | undefined => {
+      const known = module.replace(/^node:/, '').replace(/^(?:graceful-fs|fs-extra)$/, 'fs').replace(/^path\/(?:posix|win32)$/, 'path');
+      return SYSTEM.has(known) ? { module: `${known}${within}`, name: name === '' ? own : name } : undefined;
+    };
+    if (api.isCallExpression(root)) return this.isLoad(root) && root.arguments[0] !== undefined && api.isStringLiteralLike(root.arguments[0]) ? of(root.arguments[0].text, '') : undefined;
+    if (!api.isIdentifier(root)) return undefined;
+    const declaration = checker.getSymbolAtLocation(root)?.declarations?.[0];
+    if (declaration === undefined || this.modules.pathOf(declaration.getSourceFile()) === undefined) return root.text === 'URL' ? { module: 'url', name: 'URL' } : root.text === 'Worker' ? { module: 'worker_threads', name: 'Worker' } : undefined;
+    const own = (declaration as { propertyName?: TS.Node }).propertyName?.getText() ?? root.text;
+    let around: TS.Node | undefined = declaration;
+    while (around !== undefined && !api.isImportDeclaration(around) && !api.isVariableDeclaration(around)) around = around.parent;
+    if (around === undefined) return undefined;
+    if (api.isImportDeclaration(around)) return api.isStringLiteral(around.moduleSpecifier) ? of(around.moduleSpecifier.text, own) : undefined;
+    let value: TS.Expression | undefined = around.initializer;
+    while (value !== undefined && (api.isAwaitExpression(value) || api.isParenthesizedExpression(value) || api.isPropertyAccessExpression(value))) {
+      if (api.isPropertyAccessExpression(value) && value.name.text === 'promises') within = '/promises';
+      value = value.expression;
+    }
+    return value !== undefined && api.isCallExpression(value) && this.isLoad(value) && value.arguments[0] !== undefined && api.isStringLiteralLike(value.arguments[0]) ? of(value.arguments[0].text, own) : undefined;
   }
 
-  /** An instance that is given to what has no type: any of its methods may be called there */
+  /** Whether a function is one of the object of the test tool that takes the place of modules (`vi`, `jest`, `mock`): it takes the name of a module of any form */
+  // @implements FINGERPRINT-7
+  private isOfTestTool(callee: TS.Expression): boolean {
+    return this.api.isPropertyAccessExpression(callee) && this.api.isIdentifier(callee.expression) && /^(?:vi|vitest|jest|mock)$/.test(callee.expression.text);
+  }
+
+  /** A module that a string names and no import, as a test tool is told of it: the module, and its mock, which the tool takes by its place in `__mocks__` beside the module, or in the root for a package */
+  // @implements FINGERPRINT-7
+  private mocked(name: string): void {
+    const module = this.modules.resolve(this.path, name);
+    if ('file' in module) this.found.uses.push(this.types.wholeModule(module.file));
+    const place = ('file' in module ? posix.join(posix.dirname(module.file), '__mocks__', posix.basename(module.file)) : `__mocks__/${name}`).replace(/\.\w+$/, '');
+    for (const path of this.project.below(posix.dirname(place))) if (path.replace(/\.\w+$/, '') === place) this.found.uses.push(this.project.sources.has(path) ? this.types.wholeModule(path) : { files: [path] });
+  }
+
+  /** A value that is given to what has a type which does not tell it: one that says nothing (`any`), or one that the value does not fit. Any of its methods may be called there */
   // @implements FINGERPRINT-8
-  private given(value: TS.Expression, to: TS.Type | undefined): void {
-    const { Any, Unknown } = this.api.TypeFlags;
-    if (to !== undefined && (to.flags & (Any | Unknown)) !== 0) this.escape(value);
+  private given(value: TS.Expression, to: TS.Type | undefined, isSaid = false): void {
+    const { Any, Never, Unknown } = this.api.TypeFlags;
+    if (to === undefined) return;
+    // a value that is said to be of a type is followed from there by what it was
+    if ((to.flags & (Any | Never | Unknown)) !== 0 || (!isSaid && !this.types.tells(this.checker.getTypeAtLocation(value), to))) this.escape(value);
   }
 
-  /** An instance that goes where its calls are not seen; in an object or a list as it is written, each of its values */
+  /** A value that goes where its calls are not seen */
   // @implements FINGERPRINT-8
   private escape(value: TS.Expression): void {
-    const { api, checker } = this;
-    if (api.isParenthesizedExpression(value) || api.isSpreadElement(value)) return this.escape(value.expression);
-    if (api.isObjectLiteralExpression(value)) {
-      for (const each of value.properties) if (api.isPropertyAssignment(each)) this.escape(each.initializer);
-      return;
-    }
-    if (api.isArrayLiteralExpression(value)) return value.elements.forEach((each) => this.escape(each));
-    if (api.isStringLiteralLike(value) || api.isFunctionLike(value) || this.types.moduleOf(checker.getSymbolAtLocation(value)) !== undefined) return;
-    const blocks = this.types.escapesOf(checker.getTypeAtLocation(value));
+    if (this.types.moduleOf(this.checker.getSymbolAtLocation(value)) !== undefined) return;
+    const blocks = this.types.escapesOf(this.checker.getTypeAtLocation(value));
     if (blocks.length > 0) this.widen('name', 'escapes', value, { blocks });
   }
 
@@ -1023,7 +1195,10 @@ class BlockReader {
   // @implements FINGERPRINT-8
   private assignment(node: TS.BinaryExpression): void {
     const { api, checker } = this;
-    this.given(node.right, checker.getTypeAtLocation(node.left));
+    // a member of a value that is not of the project is read where its calls are not seen
+    const member = checker.getSymbolAtLocation(api.isPropertyAccessExpression(node.left) ? node.left.name : node.left)?.declarations ?? [];
+    if (member.length > 0 && member.every((declaration) => this.modules.pathOf(declaration.getSourceFile()) === undefined)) this.escape(node.right);
+    else this.given(node.right, checker.getTypeAtLocation(node.left));
     const bare = (each: TS.Expression): TS.Expression => (api.isParenthesizedExpression(each) || api.isAsExpression(each) || api.isTypeAssertionExpression(each) ? bare(each.expression) : each);
     const target = bare(node.left);
     const isImported = (each: TS.Expression): boolean => ((checker.getSymbolAtLocation(each)?.flags ?? 0) & api.SymbolFlags.Alias) !== 0;
@@ -1039,9 +1214,14 @@ class BlockReader {
     if (written) this.widen('all', 'global', node, { all: true });
   }
 
-  /** The function that makes the elements, by the comment `@jsx` of the file or the settings */
+  /** The values of the attributes, and the function that makes the elements, by the comment `@jsx` of the file or the settings */
   // @implements FINGERPRINT-7
-  private jsx(node: TS.Node): void {
+  private jsx(node: TS.JsxOpeningLikeElement): void {
+    this.handOver(node, node.attributes.properties.flatMap((property) => {
+      const value = this.api.isJsxAttribute(property) ? property.initializer : property.expression;
+      const given = value !== undefined && this.api.isJsxExpression(value) ? value.expression : value;
+      return given === undefined ? [] : [given];
+    }));
     const head = this.file.text.slice(0, this.file.statements[0]?.getStart(this.file) ?? 0);
     const factory = (/@jsx\s+([\w$]+)/.exec(head)?.[1] ?? this.program().jsxFactory ?? 'React').split('.')[0]!;
     const { Value, Alias } = this.api.SymbolFlags;
@@ -1142,6 +1322,25 @@ class Modules {
     return this.program.getSourceFile(this.nameOf(path));
   }
 
+  /** Whether the errors of the types of a file are told: of TypeScript, and of JavaScript that asks for it */
+  // @implements FINGERPRINT-8
+  isChecked(file: TS.SourceFile): boolean {
+    const path = this.pathOf(file)!;
+    return (SCRIPT_KINDS[extname(file.fileName)] ?? '').startsWith('TS') || this.optionsOf(path).checkJs === true || /^\s*\/\/\s*@ts-check(?![\w-])/m.test(file.text);
+  }
+
+  /** The script whose types a declaration file has: that of its name beside it */
+  // @implements FINGERPRINT-7
+  scriptOf(path: string): string | undefined {
+    const [, base, kind] = /^(.*)\.d\.([cm]?)ts$/.exec(path) ?? [];
+    return base === undefined ? undefined : [`${base}.${kind}js`, `${base}.jsx`].find((each) => this.project.sources.has(each));
+  }
+
+  // @implements FINGERPRINT-8
+  isLibrary(file: TS.SourceFile): boolean {
+    return this.program.isSourceFileDefaultLibrary(file);
+  }
+
   /** The path of a file of the project; undefined for one of a package or of the language */
   // @implements FINGERPRINT-7
   pathOf(file: TS.SourceFile): string | undefined {
@@ -1216,7 +1415,7 @@ class Modules {
     const resolved = this.lookUp(name, this.nameOf(path), options, mode).resolvedModule?.resolvedFileName;
     if (resolved !== undefined) {
       const own = this.byName.get(resolved) ?? relative(rootDir, resolved).split(sep).join('/');
-      return tracked.has(own) ? { file: own } : { is: 'package' };
+      return tracked.has(own) ? { file: own } : { is: resolved.includes('/node_modules/') || !name.startsWith('.') ? 'package' : 'outside' };
     }
     if (name.startsWith('.') || name.startsWith('/')) {
       // a file that is no code (`./page.html?raw`), as the compiler knows none
