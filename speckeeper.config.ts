@@ -110,7 +110,7 @@ export default {
       { files: ['test/core/dsl/fixtures/*.{yaml,sql}'], items: ['CHECK-1000'] },
       { files: ['test/fixtures/cli-baseline/**', 'test/fixtures/project/**', 'test/fixtures/entity-model.ts'], items: ['TESTABILITY-015'] },
     ],
-    requireRequirementTrace: { enforce: false, reason: '13 design items, such as the settings of ssot and the published names, satisfy none of the confirmed requirements' },
+    requireRequirementTrace: { enforce: false, reason: '14 design items, such as the settings of ssot and the published names, satisfy none of the confirmed requirements' },
     values: true,
     docs: ['README.md', 'docs/**/*.md', 'ssot/*.md'],
     requireUsecase: true,

@@ -162,7 +162,7 @@ satisfiesTargets:
 id: FR-009
 level: L1
 name: For each requirement, check the coverage, that is, whether linked code and tests exist
-description: For all requirements, the check verifies that both linked source code and a test that verifies the requirement exist, and fails when a requirement lacks either of them. It reports the coverage rate and the list of requirements without a link.
+description: For all requirements, the check verifies that both linked source code and a test that verifies the requirement exist, and fails when a requirement lacks either of them. What FR-052 allowed is left out of this, and its number and its list are reported separately. It reports the coverage rate and the list of requirements without a link.
 type: functional
 priority: must
 confirmation: confirmed
@@ -177,18 +177,21 @@ basis:
     ref: "the owner's instruction, 2026-12-26 00:18 JST"
     note: A reply that accepts the policy for tracing requirements, code and tests
   - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to allow a requirement without an implementation or a test, one by one with a reason
+  - kind: decision
     ref: "the owner's instruction, 2026-12-26 14:52 JST"
     note: The owner confirmed the text of this requirement
 notes: Combines FR-009 (coverage from requirements to code) and FR-010 (coverage from requirements to tests).
 acceptanceCriteria:
   - id: FR-009-01
-    description: When there is a requirement that no source code refers to, the check fails and reports the ID of that requirement.
+    description: When there is a requirement that no source code refers to, except for what FR-052 allowed, the check fails and reports the ID of that requirement.
     verificationMethod: test
   - id: FR-009-02
     description: The result of the check shows the number and the rate of the requirements that have linked code, out of all requirements.
     verificationMethod: test
   - id: FR-009-03
-    description: When there is a requirement that no test is linked to, the check fails and reports the ID of that requirement.
+    description: When there is a requirement that no test is linked to, except for what FR-052 allowed, the check fails and reports the ID of that requirement.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
@@ -829,6 +832,7 @@ basis:
   - kind: decision
     ref: "the owner's instruction, 2026-12-26 14:52 JST"
     note: The owner decided to make this promise of the published version a requirement
+notes: README.md:177 and README.md:200 of the published version 0.21.1 state what this leaves out. The `ssot` commands read the folder of `--root` (the current folder by default), and with `--config` the config is not searched for. A path given on the command line is relative to the current folder.
 acceptanceCriteria:
   - id: FR-040-01
     description: When a command runs in a folder below the config file, the result is the same as when it runs in the folder of the config file.
@@ -920,6 +924,247 @@ notes: Not implemented yet.
 acceptanceCriteria:
   - id: FR-048-01
     description: When a component depends on another component across the layers in a way that is not allowed, the check detects the dependency and reports the two components.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-050
+level: L1
+name: Tie the results of verification to the fingerprints of what was verified and of everything it depends on
+description: The results of tests and audits are recorded, tied to a fingerprint made from the requirements, the design, the code and the tests at the time of the verification, and from everything that these depend on directly or indirectly. When any of them changes, the earlier result does not count as evidence for the current state. The name of what changed, and the path from the requirement to it, are shown. Where what it depends on cannot be determined completely, a wide range is taken as what it depends on, and it is shown that the range was widened.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to tie the results of tests and audits to what was verified and what it depends on
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:52 JST"
+    note: An instruction to show how wide the range of an impact is, and how much of it was widened
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-050-01
+    description: When only a function of another file that a function linked to a requirement calls is changed, the earlier results of the tests and the audits of that requirement no longer count, and the name of the changed function and the path to it are shown.
+    verificationMethod: test
+  - id: FR-050-02
+    description: When a dependency two or more steps away, the content of an external package, test data, or the text of a requirement that it depends on is changed, one at a time, it is shown in the same way.
+    verificationMethod: test
+  - id: FR-050-03
+    description: For a way of writing in which the name does not determine what is called, a wide range is taken as what it depends on, and the number of what was added by widening and the reason are shown.
+    verificationMethod: test
+  - id: FR-050-04
+    description: When the tests pass after a change, the result of an audit from before the change does not count as an audit of the current state.
+    verificationMethod: test
+  - id: FR-050-05
+    description: No command that runs rewrites or deletes a file of existing evidence.
+    verificationMethod: test
+  - id: FR-050-06
+    description: When only the policy is changed, none of the evidence changes, and only the verdict on conformity changes.
+    verificationMethod: test
+  - id: FR-050-07
+    description: The number of what is in the range of the impact, and the number of what is in it because the range was widened where it could not be determined, are shown for each language as numbers in the output.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+  - UC-014
+---
+id: FR-051
+level: L1
+name: Let anyone measure the detection of errors again with published samples
+description: For each scene of an error in tracing and verification, a sample with the error, a sample without it and the correct answer are published. Anyone can measure again, with the same input, how well speckeeper and other tools find errors.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to publish samples with which the detection of errors can be measured again
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-051-01
+    description: When speckeeper runs on the samples as the published steps say, a table of found, not found and wrongly found for each scene is output, and it is the same as the published table.
+    verificationMethod: test
+  - id: FR-051-02
+    description: The table of the results also gives the names and the versions of the other tools, how they were run, and the date and time when the correct answers were decided.
+    verificationMethod: inspection
+satisfiesTargets:
+  - UC-014
+---
+id: FR-052
+level: L1
+name: Allow requirements without an implementation or a test, one by one with a reason
+description: For each requirement, what is missing, the reason and the basis are recorded, and only those with the signature of an audit are allowed. When the content of a requirement changes after it was allowed, the allowance becomes invalid. Code that is linked to no requirement is not allowed in this way.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to allow a requirement without an implementation or a test, one by one with a reason
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-052-01
+    description: When evidence with a reason and the signature of an audit is attached to a requirement without a test, the failure for what is missing disappears, and the number and the list of what is allowed are in the report.
+    verificationMethod: test
+  - id: FR-052-02
+    description: Without the signature of an audit, it fails.
+    verificationMethod: test
+  - id: FR-052-03
+    description: When the text of the requirement is changed after it was allowed, it fails again.
+    verificationMethod: test
+  - id: FR-052-04
+    description: It cannot be used for code that is linked to no requirement, which still fails.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+  - UC-014
+---
+id: FR-053
+level: L1
+name: List the tests to run again after a change
+description: When a requirement or code is changed, the tests that the change affects are listed. When the range of the impact cannot be determined, the wider list is output and the reason for widening it is shown. That the range becomes wider is accepted, but no test that the change affects is missed.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to list the tests to run again after a change
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:52 JST"
+    note: An instruction to accept a wider range, and to miss no test that the change affects
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-053-01
+    description: When one function is changed in code in which what is called can be determined, all tests of the requirements that directly or indirectly rely on that function are in the list, and the tests of the requirements that do not rely on it are not.
+    verificationMethod: test
+  - id: FR-053-02
+    description: When the text of a requirement is changed, the tests of that requirement are listed.
+    verificationMethod: test
+  - id: FR-053-03
+    description: For a change whose impact cannot be determined, the widened range and the reason are output.
+    verificationMethod: test
+  - id: FR-053-04
+    description: In all of the samples, the number of tests that rely on the changed code and were not in the list is 0.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-054
+level: L1
+name: Let the strictness of the verification differ by requirement
+description: A level of strictness can be written on a requirement, and the verification that each level requires can be written in the settings. The user decides the names, the number and the content of the levels, and speckeeper has no levels of its own.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to make the strictness of the verification differ by requirement
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-054-01
+    description: When two levels are set, and one requirement with the same thing missing is placed at each, only the requirement at the strict level fails.
+    verificationMethod: test
+  - id: FR-054-02
+    description: When the name of a level that is not in the settings is written, it fails.
+    verificationMethod: test
+  - id: FR-054-03
+    description: The verdict on a requirement without a level does not change with whether levels are set.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-055
+level: L1
+name: Write hazards and countermeasures, and link them to requirements
+description: Hazards (what can cause an accident or damage) and countermeasures can be written as items with an ID, and linked to the requirements that realize the countermeasures. The items may be in another file, or in a file that another tool wrote in a set form.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to write hazards and their countermeasures, and to link them to requirements
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-055-01
+    description: When there is a hazard that is linked to no requirement of a countermeasure, it fails and outputs the ID of the hazard.
+    verificationMethod: test
+  - id: FR-055-02
+    description: When a linked requirement has no test, it fails, and it can be traced from the ID of the hazard.
+    verificationMethod: test
+  - id: FR-055-03
+    description: A hazard in another file is checked in the same way.
+    verificationMethod: test
+satisfiesTargets:
+  - UC-013
+---
+id: FR-056
+level: L1
+name: Have a manual that lists the range of use, the errors that can occur and the tests that find them
+description: One manual lists what misses and wrong passes can occur when speckeeper is used in what way, and the tests that find them.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to write a manual of the range of use and of the errors that can occur
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-056-01
+    description: Every item of an error in the manual is linked to a test in which that error was planted.
+    verificationMethod: test
+  - id: FR-056-02
+    description: The manual has a list of the ways of use that are not verified.
+    verificationMethod: inspection
+satisfiesTargets:
+  - UC-014
+---
+id: FR-057
+level: L1
+name: Link the number of a defect or of a change request to a change of a requirement
+description: The record of a change of a requirement can hold a number together with the reason. It can be checked that the number is written in a set form. What the number refers to is not read.
+type: functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to link the number of a defect or of a change request to a change of a requirement
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Not implemented yet.
+acceptanceCriteria:
+  - id: FR-057-01
+    description: When the form of the number is set, and a change of a requirement is about to be recorded without a number, it is refused.
+    verificationMethod: test
+  - id: FR-057-02
+    description: From a number, the list of the requirements that were changed for it can be output.
     verificationMethod: test
 satisfiesTargets:
   - UC-013

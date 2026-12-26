@@ -16,11 +16,14 @@ basis:
     ref: "the owner's instruction, 2026-12-26 00:20 JST"
     note: A reply that something like certification to the standard is not needed
   - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction to give a reason for the items that are out of scope
+  - kind: decision
     ref: "the owner's instruction, 2026-12-26 14:52 JST"
     note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: NFR-001-01
-    description: Make a comparison table that lists the IDs of the corresponding requirements of speckeeper for each item of tracing and independence of verification of DO-178C and for each item of the features of tracing and coverage of LOBSTER, and confirm that no item is without a counterpart.
+    description: Make a comparison table that lists the IDs of the corresponding requirements of speckeeper for each item of tracing and independence of verification of DO-178C and for each item of the features of tracing and coverage of LOBSTER, and confirm that every item without a counterpart has a reason why it is out of scope.
     verificationMethod: analysis
 satisfiesTargets:
   - UC-013
@@ -151,3 +154,28 @@ acceptanceCriteria:
 satisfiesTargets:
   - UC-006
   - UC-010
+---
+id: NFR-010
+level: L1
+name: Handle five languages by units such as functions
+description: Code and tests in TypeScript and JavaScript, Go, Rust, Python and PHP can be handled in units such as functions. Other languages can be added later without changing the current behavior.
+type: non-functional
+priority: must
+confirmation: confirmed
+basis:
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 12:30 JST"
+    note: An instruction on the languages to handle
+  - kind: decision
+    ref: "the owner's instruction, 2026-12-26 14:52 JST"
+    note: The owner confirmed the text of this requirement
+notes: Whether the current functions meet it is not verified yet.
+acceptanceCriteria:
+  - id: NFR-010-01
+    description: For each of the five languages, the tests of the links, the fingerprints and the ties of the test results by unit pass.
+    verificationMethod: test
+  - id: NFR-010-02
+    description: Confirm that what changes when a language is added is only one table and a part that reads the language.
+    verificationMethod: inspection
+satisfiesTargets:
+  - UC-013

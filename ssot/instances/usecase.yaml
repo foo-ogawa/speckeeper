@@ -221,7 +221,7 @@ mainFlow:
     description: Verify reference integrity
   - stepNumber: 4
     type: system_response
-    description: Verify layer dependency direction
+    description: Verify the levels of the relations
   - stepNumber: 5
     type: system_response
     description: Display verification results to stdout

@@ -813,6 +813,38 @@
       "model": "functional-requirement"
     },
     {
+      "id": "FR-050",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-051",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-052",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-053",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-054",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-055",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-056",
+      "model": "functional-requirement"
+    },
+    {
+      "id": "FR-057",
+      "model": "functional-requirement"
+    },
+    {
       "id": "FRAG-1",
       "model": "design-item"
     },
@@ -982,6 +1014,10 @@
     },
     {
       "id": "NFR-006",
+      "model": "nonfunctional-requirement"
+    },
+    {
+      "id": "NFR-010",
       "model": "nonfunctional-requirement"
     },
     {

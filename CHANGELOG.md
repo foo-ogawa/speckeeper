@@ -69,7 +69,7 @@ All projects:
   - `review ingest --help` and `review rebaseline --help` show only the options of that command.
   - The help wraps at 80 columns, whatever the width of the terminal.
 - In the declarations that `speckeeper extract` prints, `file.exists` of `--config` and of `scaffold --source` is gone, and the `value_name` of an option that can be repeated has a form such as `id...`. The commands behave as before.
-- The transitive coverage of `check --coverage` counts only the IDs that are in the models. In the previous version, when a custom `scanner` returned an ID that is not in the models, that ID was counted too, and the figure was too high. In a project with a custom `scanner`, the figure can go down after the upgrade.
+- The transitive coverage of `check --coverage` counts only the IDs that are in the models. In a project with a custom `scanner`, the figure can go down after the upgrade.
 - For a finding on a spec written in YAML or JSON, `lint` shows its file and line (`File: design/requirements.yaml:12`). With `--format json`, they are in `locations`. The output of `--format github` does not change.
 - A failure of `check` shows the name of the field when the message does not have it (`Field:`), and, for a spec written in YAML or JSON, the file and the line (`File:`). The existing lines and fields of `lint` and `check` and their exit codes do not change.
 - `verifyTests` and `parseTestResults` read the output of `go test -json` in `resultPath`. The previous version could not read it, and gave `notFound` for every ID. A failed Go test is now in `failed`, so a check that uses the result can fail after the upgrade.

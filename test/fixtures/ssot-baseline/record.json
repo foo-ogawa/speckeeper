@@ -337,6 +337,78 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-050",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-051",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-052",
+        "file": "ssot/instances/functional-requirement.yaml[39]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-053",
+        "file": "ssot/instances/functional-requirement.yaml[40]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-054",
+        "file": "ssot/instances/functional-requirement.yaml[41]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-055",
+        "file": "ssot/instances/functional-requirement.yaml[42]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-056",
+        "file": "ssot/instances/functional-requirement.yaml[43]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-057",
+        "file": "ssot/instances/functional-requirement.yaml[44]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -385,6 +457,15 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-010",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -2638,7 +2719,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-04, FR-050-05, FR-050-06, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-054-01, FR-054-02, FR-054-03, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -3018,6 +3099,78 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-050",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-051",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-052",
+        "file": "ssot/instances/functional-requirement.yaml[39]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-053",
+        "file": "ssot/instances/functional-requirement.yaml[40]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-054",
+        "file": "ssot/instances/functional-requirement.yaml[41]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-055",
+        "file": "ssot/instances/functional-requirement.yaml[42]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-056",
+        "file": "ssot/instances/functional-requirement.yaml[43]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-057",
+        "file": "ssot/instances/functional-requirement.yaml[44]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -3066,6 +3219,15 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-010",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -5328,7 +5490,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-04, FR-050-05, FR-050-06, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-054-01, FR-054-02, FR-054-03, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -5909,6 +6071,78 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-050",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-051",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-052",
+        "file": "ssot/instances/functional-requirement.yaml[39]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-053",
+        "file": "ssot/instances/functional-requirement.yaml[40]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-054",
+        "file": "ssot/instances/functional-requirement.yaml[41]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-055",
+        "file": "ssot/instances/functional-requirement.yaml[42]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-056",
+        "file": "ssot/instances/functional-requirement.yaml[43]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-057",
+        "file": "ssot/instances/functional-requirement.yaml[44]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -5957,6 +6191,15 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-010",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -8516,6 +8759,78 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-050",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-051",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-052",
+        "file": "ssot/instances/functional-requirement.yaml[39]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-053",
+        "file": "ssot/instances/functional-requirement.yaml[40]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-054",
+        "file": "ssot/instances/functional-requirement.yaml[41]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-055",
+        "file": "ssot/instances/functional-requirement.yaml[42]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-056",
+        "file": "ssot/instances/functional-requirement.yaml[43]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-057",
+        "file": "ssot/instances/functional-requirement.yaml[44]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -8564,6 +8879,15 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-010",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -11069,7 +11393,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-030-01, FR-048-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-030-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-04, FR-050-05, FR-050-06, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-054-01, FR-054-02, FR-054-03, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01, COMMON-104-01, COMMON-104-08, COMMON-104-09, LINT-400-01, LINT-401-01, LINT-401-03, LINT-402-01, LINT-402-03"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -11438,6 +11762,78 @@
         "reason": "rationale must not be empty"
       },
       {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-050",
+        "file": "ssot/instances/functional-requirement.yaml[37]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-051",
+        "file": "ssot/instances/functional-requirement.yaml[38]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-052",
+        "file": "ssot/instances/functional-requirement.yaml[39]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-053",
+        "file": "ssot/instances/functional-requirement.yaml[40]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-054",
+        "file": "ssot/instances/functional-requirement.yaml[41]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-055",
+        "file": "ssot/instances/functional-requirement.yaml[42]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-056",
+        "file": "ssot/instances/functional-requirement.yaml[43]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.functional-requirement@1.0.0",
+        "instance": "FR-057",
+        "file": "ssot/instances/functional-requirement.yaml[44]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-001",
         "file": "ssot/instances/nonfunctional-requirement.yaml[0]",
@@ -11486,6 +11882,15 @@
         "contract": "speckeeper.nonfunctional-requirement@1.0.0",
         "instance": "NFR-006",
         "file": "ssot/instances/nonfunctional-requirement.yaml[5]",
+        "kind": "invariant",
+        "severity": "info",
+        "behavior": "hasRationale",
+        "reason": "rationale must not be empty"
+      },
+      {
+        "contract": "speckeeper.nonfunctional-requirement@1.0.0",
+        "instance": "NFR-010",
+        "file": "ssot/instances/nonfunctional-requirement.yaml[6]",
         "kind": "invariant",
         "severity": "info",
         "behavior": "hasRationale",
@@ -13757,7 +14162,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testsCoverAcceptanceCriteria",
-        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, TECHNICAL-001-09"
+        "reason": "acceptance criteria that no test case pattern names: FR-005-04, FR-019-01, FR-019-02, FR-020-01, FR-021-01, FR-022-01, FR-023-01, FR-026-01, FR-048-01, FR-050-01, FR-050-02, FR-050-03, FR-050-04, FR-050-05, FR-050-06, FR-050-07, FR-051-01, FR-052-01, FR-052-02, FR-052-03, FR-052-04, FR-053-01, FR-053-02, FR-053-03, FR-053-04, FR-054-01, FR-054-02, FR-054-03, FR-055-01, FR-055-02, FR-055-03, FR-056-01, FR-057-01, FR-057-02, NFR-010-01, TECHNICAL-001-09"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -13801,9 +14206,9 @@
       "docs/design/external-systems.md": "sha256:8e6f179a745cda389254f8ba964317afabfb62cb78b6427d6f21bffcca6e3abb (43 lines)",
       "docs/design/glossary.md": "sha256:6b3ae7a92341cb953484968cd939e72efa9d5a6e37f2a88ccf02f40f7c53dcb9 (242 lines)",
       "docs/design/test-refs.md": "sha256:cbf04fc54f31af00ee33231c3fbceb472a0300125f51461e63176ac164a798b5 (2924 lines)",
-      "docs/design/usecases.md": "sha256:327d03fdaf5ea5ce46f7b8f6d19449ab2bb568c906bef4e95476f14163e51ccc (155 lines)",
+      "docs/design/usecases.md": "sha256:8024f6ef8eeb832c72486978a8fd15ba6b9a3d2e3433e2e5b68482f407136b04 (155 lines)",
       "docs/directory-entries.md": "sha256:aebc54881c589f9e4e6aa513dd50557f545ede69cda22b66858cd2557659911b (42 lines)",
-      "specs/index.json": "sha256:87f3f5fc2cb398cad2948a0ba29a22e5c5c587bec646066d7fbbc587e8258541 (4893 lines)",
+      "specs/index.json": "sha256:dfe39d88ac66d54281ef8ff3eac7179190b81f2bddb93e45b452e6826bd62314 (4929 lines)",
       "specs/schemas/entities/E-001.json": "sha256:5695b57c12e957d2ad37e90d9ad762d4b73ed3a4d1f26f167218971504a0b304 (52 lines)",
       "specs/schemas/entities/E-010.json": "sha256:77f1e4f9c3606c476c0777bda6b41ae77eb1a396af6202ab6926e9d03173c28b (50 lines)",
       "specs/schemas/entities/E-011.json": "sha256:0d9679bf10986ab173b8615b735a6d20cab2350e664073e87aeea4c46175b61b (35 lines)",
