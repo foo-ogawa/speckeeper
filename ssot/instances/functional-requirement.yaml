@@ -940,7 +940,10 @@ basis:
     note: The owner decided to make this a requirement. A mistake that is ignored would turn a check off without a word
 acceptanceCriteria:
   - id: FR-059-01
-    description: When the setting of the checks of the SSOT has a field that does not exist, or a value of another form, the command fails and reports the name of the field.
+    description: When the field `ssot` of the config has a field that does not exist, or a value of another form, the command fails and reports the name of the field.
+    verificationMethod: test
+  - id: FR-059-02
+    description: When another setting of the checks, such as `sources` or `coverage`, has a field that does not exist, the command fails and reports the name of the field.
     verificationMethod: test
 satisfiesTargets:
   - UC-010

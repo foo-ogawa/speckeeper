@@ -29,13 +29,15 @@ const bundlePath = join(repoRoot, 'dist', 'speckeeper.bundle.mjs');
 describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, COMPATIBILITY-009: speckeeper CLI config loading', () => {
   let projectDir: string;
 
-  const runLint = (env: Record<string, string> = {}): SpawnSyncReturns<string> =>
-    spawnSync(process.execPath, [bundlePath, 'lint'], {
+  const run = (command: string, env: Record<string, string> = {}): SpawnSyncReturns<string> =>
+    spawnSync(process.execPath, [bundlePath, command], {
       cwd: projectDir,
       encoding: 'utf8',
       timeout: 60_000,
       env: { ...process.env, ...env },
     });
+
+  const runLint = (env: Record<string, string> = {}): SpawnSyncReturns<string> => run('lint', env);
 
   const writeConfig = (filename: string, content: string): void => {
     for (const entry of readdirSync(projectDir)) {
@@ -65,15 +67,19 @@ describe('COMMON-104, EXTENSIBILITY-004, EXTENSIBILITY-005, COMPATIBILITY-009: s
     if (projectDir) rmSync(projectDir, { recursive: true, force: true });
   });
 
-  it('succeeds when no config file exists', () => {
+  it.each([
+    ['lint', 'No issues found'],
+    ['build', 'No models registered'],
+    ['drift', 'No drift detected'],
+  ])('%s succeeds when no config file exists', (command, output) => {
     for (const entry of readdirSync(projectDir)) {
       if (entry.startsWith('speckeeper.config.')) unlinkSync(join(projectDir, entry));
     }
 
-    const result = runLint();
+    const result = run(command);
 
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain('No issues found');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout + result.stderr).toContain(output);
   }, 90_000);
 
   it('fails without a success line when the config has a syntax error', () => {

@@ -255,7 +255,6 @@ For edges involving speckeeper-managed nodes, labels with modifiers are normaliz
 
 ## 7. Checker Binding
 
-
 <!--@embedoc:ssot_text id="SCAFFOLD-117"-->
 When scaffold detects `implements` or `verifiedBy` edges from speckeeper-managed nodes to external nodes, it emits **checker binding guidance as a comment** in the generated model file: the edges of the model, and a reminder to declare a matching entry under `sources` in `speckeeper.config.ts` — its `type`, `paths` and `relation` — so that `speckeeper check` scans that external SSOT for the model's spec IDs. No separate `_checkers/` directory is generated, and no checker code is generated.
 

@@ -210,7 +210,7 @@ basis:
     note: The owner confirmed the text of this requirement
 acceptanceCriteria:
   - id: NFR-013-01
-    description: The check of the texts of the repository finds no text in another language outside the list of exceptions, and no link to a repository outside the list of public ones.
+    description: The check of the texts of the repository finds no Japanese text outside the list of exceptions, and no link to a repository outside the list of public ones.
     verificationMethod: test
 satisfiesTargets:
   - UC-015

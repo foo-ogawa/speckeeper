@@ -750,6 +750,8 @@ testCasePatterns:
     pattern: "a command run in a folder below the config file"
   - acceptanceCriteriaId: FR-040-01
     pattern: "a command run in a folder below the config file"
+  - acceptanceCriteriaId: FR-058-01
+    pattern: "succeeds when no config file exists"
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -1571,6 +1573,8 @@ testCasePatterns:
     pattern: "PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines"
   - acceptanceCriteriaId: NFR-003-03
     pattern: "COMPATIBILITY-008: TypeScript compatibility"
+  - acceptanceCriteriaId: NFR-012-01
+    pattern: "PORTABILITY-003 covers each declared operating system"
   - acceptanceCriteriaId: NFR-004-01
     pattern: "TESTABILITY-015-01 CI runs both configured suites"
   - acceptanceCriteriaId: NFR-004-01
@@ -2325,6 +2329,8 @@ testCasePatterns:
     pattern: "the requirements implemented and tested through the design items"
   - acceptanceCriteriaId: CONFIG-1-01
     pattern: "the form of the settings ssot"
+  - acceptanceCriteriaId: FR-059-01
+    pattern: "the form of the settings ssot"
 ---
 id: TEST-092
 level: L3
@@ -2400,6 +2406,8 @@ testCasePatterns:
     pattern: "fails for a requirement that names no use case in satisfiesTargets"
   - acceptanceCriteriaId: FR-005-05
     pattern: "takes the documents of a pattern of ! out of the check"
+  - acceptanceCriteriaId: FR-060-01
+    pattern: "fails for a requirement that names no use case in satisfiesTargets"
 ---
 id: TEST-094
 level: L3
@@ -2774,6 +2782,8 @@ testCasePatterns:
     pattern: "the examples of the SSOT of the README"
   - acceptanceCriteriaId: DOCS-15-01
     pattern: "the texts of the repository"
+  - acceptanceCriteriaId: NFR-013-01
+    pattern: "the texts of the repository"
 ---
 id: TEST-118
 level: L3
@@ -2914,6 +2924,10 @@ testCasePatterns:
   - acceptanceCriteriaId: COMPATIBILITY-010-01
     pattern: "COMPATIBILITY-010-01: the names that 0.21.1 exported"
   - acceptanceCriteriaId: COMPATIBILITY-010-02
+    pattern: "COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS"
+  - acceptanceCriteriaId: NFR-011-01
+    pattern: "COMPATIBILITY-010-01: the names that 0.21.1 exported"
+  - acceptanceCriteriaId: NFR-011-01
     pattern: "COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS"
 ---
 id: TEST-127

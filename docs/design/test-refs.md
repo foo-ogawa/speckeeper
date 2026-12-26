@@ -590,6 +590,7 @@
 | LINT-403-01 | `writes the whole -f json report into a pipe when lint fails` | - |
 | FR-039-02 | `a command run in a folder below the config file` | - |
 | FR-040-01 | `a command run in a folder below the config file` | - |
+| FR-058-01 | `succeeds when no config file exists` | - |
 
 ---
 
@@ -1145,6 +1146,7 @@
 | SCOPE-005-01 | `SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user` | No output and no page for the user names the standard or the tool that the level of the verification is compared with |
 | NFR-003-02 | `PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines` | - |
 | NFR-003-03 | `COMPATIBILITY-008: TypeScript compatibility` | - |
+| NFR-012-01 | `PORTABILITY-003 covers each declared operating system` | - |
 | NFR-004-01 | `TESTABILITY-015-01 CI runs both configured suites` | - |
 | NFR-004-01 | `TESTABILITY-018: the sources are checked by the rules of eslint` | - |
 
@@ -1633,6 +1635,7 @@
 | TRACE-22-02 | `without fragments, by the annotations of the sources` | - |
 | COVER-9-01 | `the requirements implemented and tested through the design items` | - |
 | CONFIG-1-01 | `the form of the settings ssot` | - |
+| FR-059-01 | `the form of the settings ssot` | - |
 
 ---
 
@@ -1704,6 +1707,7 @@
 | DOCS-5-01 | `fails for an unknown comment style of embedoc` | - |
 | TRACE-20-01 | `fails for a requirement that names no use case in satisfiesTargets` | - |
 | FR-005-05 | `takes the documents of a pattern of ! out of the check` | - |
+| FR-060-01 | `fails for a requirement that names no use case in satisfiesTargets` | - |
 
 ---
 
@@ -2221,6 +2225,7 @@
 | FR-005-01 | `passes the check of the fragments, the documents, the values and the coverage` | - |
 | DOCS-7-01 | `the examples of the SSOT of the README` | - |
 | DOCS-15-01 | `the texts of the repository` | - |
+| NFR-013-01 | `the texts of the repository` | - |
 
 ---
 
@@ -2397,6 +2402,8 @@
 |------------------------|---------|-------------|
 | COMPATIBILITY-010-01 | `COMPATIBILITY-010-01: the names that 0.21.1 exported` | - |
 | COMPATIBILITY-010-02 | `COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS` | - |
+| NFR-011-01 | `COMPATIBILITY-010-01: the names that 0.21.1 exported` | - |
+| NFR-011-01 | `COMPATIBILITY-010-02: validateRelationLevel and RELATION_CONSTRAINTS` | - |
 
 ---
 
