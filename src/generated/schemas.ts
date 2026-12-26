@@ -1401,7 +1401,8 @@ export const schemas = {
           "unsigned",
           "blocks",
           "requirements",
-          "unseen"
+          "unseen",
+          "premises"
         ],
         "properties": {
           "level": {
@@ -1675,6 +1676,129 @@ export const schemas = {
               },
               "files": {
                 "type": "integer"
+              }
+            }
+          },
+          "premises": {
+            "type": "object",
+            "description": "What the summary says of the code that the requirements rest on.",
+            "required": [
+              "languages",
+              "widened",
+              "undecided",
+              "premiseOfNone"
+            ],
+            "properties": {
+              "languages": {
+                "type": "array",
+                "description": "By language, the blocks of the project, those that a requirement rests on besides the ones that are tied to it, those of them that are there for a requirement only because a place is not decided, and the number of these places.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "language",
+                    "blocks",
+                    "inRange",
+                    "widened",
+                    "places"
+                  ],
+                  "properties": {
+                    "language": {
+                      "type": "string"
+                    },
+                    "blocks": {
+                      "type": "integer"
+                    },
+                    "inRange": {
+                      "type": "integer"
+                    },
+                    "widened": {
+                      "type": "integer"
+                    },
+                    "places": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "widened": {
+                "type": "array",
+                "description": "Each place where the code does not tell what is used, with the range that is taken for it: every declaration of the name, a file, a folder, or all files.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "file",
+                    "line",
+                    "to",
+                    "by"
+                  ],
+                  "properties": {
+                    "file": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "integer"
+                    },
+                    "to": {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "file",
+                        "folder",
+                        "all"
+                      ]
+                    },
+                    "by": {
+                      "type": "string",
+                      "enum": [
+                        "receiver-unknown",
+                        "member-unknown",
+                        "escapes",
+                        "namespace-value",
+                        "import-unknown",
+                        "import-missing",
+                        "build-output",
+                        "evaluated",
+                        "global",
+                        "no-reader"
+                      ]
+                    }
+                  }
+                }
+              },
+              "undecided": {
+                "type": "array",
+                "description": "Each place that is not decided and for which no range is taken: a file that is read by a path in a variable, and a process that is started by a command in a variable. A change of what is used there is not told.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "file",
+                    "line",
+                    "what"
+                  ],
+                  "properties": {
+                    "file": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "integer"
+                    },
+                    "what": {
+                      "type": "string",
+                      "enum": [
+                        "read",
+                        "call",
+                        "process"
+                      ]
+                    }
+                  }
+                }
+              },
+              "premiseOfNone": {
+                "type": "array",
+                "description": "The tracked files that no requirement is made of or rests on, without the SSOT, the documents, and the settings of linters and formatters.",
+                "items": {
+                  "type": "string"
+                }
               }
             }
           }

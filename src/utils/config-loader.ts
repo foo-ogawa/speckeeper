@@ -17,10 +17,7 @@ export interface SpeckeeperConfig {
   version?: string;
   
   // Source paths
-  srcDir: string;
-  requirementsDir?: string;
   designDir?: string;
-  usecasesDir?: string;
   
   // Output paths
   docsDir: string;
@@ -31,32 +28,9 @@ export interface SpeckeeperConfig {
   
   // Lint configuration
   lint?: {
-    architecture?: {
-      allowCrossBoundaryDependencies?: boolean;
-      allowCrossLayerViolations?: boolean;
-      maxComponentsPerDiagram?: number;
-    };
-    conceptModel?: {
-      requireEntityDescription?: boolean;
-      requireAggregateRoot?: boolean;
-      warnOnOrphanEntities?: boolean;
-      namingConvention?: 'PascalCase' | 'camelCase' | 'snake_case' | 'none';
-    };
-    screen?: {
-      warnOnOrphanScreens?: boolean;
-      warnOnDeadEnds?: boolean;
-      checkAuthPaths?: boolean;
-    };
     phaseGate?: {
       currentPhase?: Phase;
-      strictMode?: boolean;
     };
-  };
-  
-  // Build configuration
-  build?: {
-    generateMermaidImages?: boolean;
-    mermaidCliPath?: string;
   };
   
   // Custom model definitions
@@ -90,7 +64,6 @@ export type LoadedConfig = SpeckeeperConfig & {
 // Default configuration
 // @implements USABILITY-002
 const defaultConfig: SpeckeeperConfig = {
-  srcDir: 'src',
   designDir: 'design',  // Directory for requirements/design TS models
   docsDir: 'docs',
   specsDir: 'specs',
@@ -109,12 +82,21 @@ const CONFIG_FILES = [
   'speckeeper.config.js',
 ];
 
+/** Names that look like a config and are not read: alone in a folder, one would leave the project with the defaults */
+// @implements CONFIG-3
+const UNREAD_CONFIG_FILES = ['speckeeper.config.mjs', 'speckeeper.config.cjs'];
+
 // @implements CONFIG-2
 export function findConfigFile(startDir: string = process.cwd()): string | null {
+  return findUpwards(startDir, CONFIG_FILES);
+}
+
+// @implements CONFIG-2
+function findUpwards(startDir: string, names: readonly string[]): string | null {
   let currentDir = startDir;
   
   while (currentDir !== dirname(currentDir)) {
-    for (const configFile of CONFIG_FILES) {
+    for (const configFile of names) {
       const configPath = resolve(currentDir, configFile);
       if (existsSync(configPath)) {
         return configPath;
@@ -166,6 +148,8 @@ export async function loadConfig(
   const resolvedPath = configPath !== undefined ? resolve(cwd, configPath) : findConfigFile(cwd);
 
   if (!resolvedPath) {
+    const unread = findUpwards(cwd, UNREAD_CONFIG_FILES);
+    if (unread) throw new Error(`${unread} is not read: name the config ${CONFIG_FILES.slice(0, -1).join(', ')} or ${CONFIG_FILES.at(-1)}`);
     return { ...defaultConfig, rootDir: cwd };
   }
 
@@ -187,6 +171,7 @@ export async function loadConfig(
       const module = await import(pathToFileURL(resolvedPath).href);
       // An ES module in a .js file of a package without "type": "module" is loaded as CommonJS: its exports are the default export then
       const exported = module.default?.__esModule === true ? module.default : module;
+      if (Object.keys(exported).length === 0) throw new Error('It exports nothing: write "export default" before the settings');
       return mergeOverDefaults(exported.default ?? exported, resolvedPath, rootDir);
     }
   } catch (error) {

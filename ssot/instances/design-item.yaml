@@ -2937,7 +2937,7 @@ title: The fingerprint of a fragment is the hash of its tokens without the comme
 statement: |-
   The content of a fragment is identified by the sha256 of the sequence of its tokens. The reader of each language (FRAG-3 to FRAG-10) gives the tokens, and src/core/fragments/common.ts is the one place that computes the hash. Comments (the lines of `@implements` and `@verifies` included, those of the next paragraph aside), the white space between tokens and line breaks without a meaning are not in the sequence. A string, a template string, a here-document, a regular expression, what is outside `?>` of PHP and a text of JSX are one token each, with the white space inside. The line endings (CRLF and LF) are told apart nowhere, as they change with the settings of a checkout (they are made one before the reading, so they have no effect on the ends of the fragments either). Two sequences of tokens that only white space tells apart (such as `a+ ++b` and `a++ +b`) are different sequences.
 
-  A comment that changes what a tool does is in the sequence as a token. `//go:…`, `//export …` and `// +build …` of Go, and the annotations of PHPUnit in the doc comments of a test file (those that PHPUnit had until version 11 and that decide which tests run and how, such as `@dataProvider`, `@depends`, `@requires`, `@test` and `@before`) are tokens of the fragment that comes next.
+  A comment that changes what a tool does is in the sequence as a token. `//go:…`, `//export …` and `// +build …` of Go, and the annotations of PHPUnit in the doc comments of a test file (those that PHPUnit had until version 11 and that decide which tests run and how, such as `@dataProvider`, `@depends`, `@requires`, `@test` and `@before`) are tokens of the fragment that comes next. In TypeScript and JavaScript, `@ts-ignore`, `@ts-expect-error`, `@vite-ignore` and the comments of webpack for an import (`webpackChunkName: …`) are tokens of the code after them. The comments before the first statement that hold for the whole file (`@jsx` and the others that begin with it, `/// <reference …>`, `@ts-nocheck`, `@vitest-environment` and `@jest-environment`) are part of the file header (FINGERPRINT-6).
 
   A layout that has a meaning is in the sequence as a mark that is no token.
   - Go, TypeScript, shell and Python: the end of a statement. `;` and a line break that ends a statement are the same mark (in Go by the rule of the automatic `;`, in TypeScript by the ends of the statements and of the members of types in the syntax tree, in shell by the line breaks that the reader takes as the end of a command, and in Python by the end of a logical line). `,` between the members of a type of TypeScript is the same mark, and an end before `}` is left out. Of shell, the end before `;;` and the `(` before a pattern of `case` are left out too.
@@ -2948,7 +2948,7 @@ statement: |-
 
   These are the known limits.
   - A change of the form alone changes the value: a trailing `,`, the kind of the quotes of a string, the white space in a docstring and in `{…}` of an f-string of Python, `if a: b` on one line or on two, the indentation of a text of JSX over several lines, the white space in `$(( ))` and in backquotes of shell, and `>>` and `> >` of Swift.
-  - A change of the content does not change the value: other comments that a tool reads (`@jsx` and `webpackChunkName` of TypeScript, the declaration of the encoding of Python, and directives of a linter), the white space between tokens that a macro turns into a string (`#x` of C and `stringify!` of Rust), and CRLF and LF in a string.
+  - A change of the content does not change the value: other comments that a tool reads (the declaration of the encoding of Python, and directives of a linter), the white space between tokens that a macro turns into a string (`#x` of C and `stringify!` of Rust), and CRLF and LF in a string.
 
   The fingerprint is computed when it is read. The hash of a record of the review context ssot-trace (REVIEW-1215) is another value, which identifies the text that was given to the judge, and does not use it.
 derivedFrom: requirement
@@ -3031,7 +3031,7 @@ title: The imports that a fragment uses are tied to it by their names
 statement: |-
   An import is in the tokens of no fragment. When the tokens of a fragment hold a name that an import binds, that name and what it stands for (the module and the name in it) are an import of the fragment. The readers of ts, go, python, rust and php take the names from all forms of import of the language (aliases, lists and nested ones).
 
-  A line that holds for the whole file (the `#!` line, and `//go:build` and `// +build` of Go) is taken as an import of every fragment of the file. For `import "C"` of cgo, what it stands for includes the C code in the comment right before it.
+  A line that holds for the whole file (the `#!` line, `//go:build` and `// +build` of Go, and the comments of TypeScript and JavaScript for the whole file) is taken as an import of every fragment of the file. For `import "C"` of cgo, what it stands for includes the C code in the comment right before it.
 
   What cannot be tied by a name is counted for each file, as places where the values of the fragments do not tell a change. These are an import whose names do not appear in the code (such as `import *` and a trait of Rust), the declarations of a package and a namespace, a re-export of another file, #include and the lines of the preprocessor outside the fragments of C, an import of Swift, and the braces of a mod of Rust.
 derivedFrom: requirement
@@ -3049,9 +3049,72 @@ acceptanceCriteria:
     description: In the same test, the number of the imports that no name ties and of the places of code outside the fragments is that counted by hand, and it is 0 in "are none that is not seen in a file whose code is all in fragments and in imports that they use". The test "give the lines that are of the whole file to every fragment" passes.
     verificationMethod: test
 ---
+id: FINGERPRINT-7
+title: What a fragment uses is told by the reader of its language, and followed in one place for all languages
+statement: |-
+  The code that a requirement rests on is found from the fragments that are tied to it (FINGERPRINT-11), by what each fragment uses, and by what these use in turn. src/core/premises/graph.ts is the one place that follows it. The reader of a language only tells what one fragment uses and what a file does when it is loaded, so that the reader of another language is added without a change of the rest. Every file that git tracks is a part of the graph, whether the settings name it or not. A file that is no code is one block.
+
+  These are the rules.
+  - A name stands for the fragment that declares it, through the imports and the files that give it on to others.
+  - A string that is the name of a declaration of the same language stands for that declaration, as a tool may call it by its name.
+  - A path that is written in a string, in the parts of a string between white space and quotes, or in the strings of one call that follow one another (also when a constant has the first of them, as in `join(FIXTURES, 'a.json')`), stands for the file or for all files below the folder. It is read from the root of the project and from the folder of the file that begins it. A path of dots only (`../..`) names nothing.
+  - A fragment comes with what its file does when it is loaded, and with what the files that its file imports do, and so on: the outermost statements, the variables whose first value is made by a call, and the classes with a decorator or a static part.
+
+  src/core/premises/ts.ts is the reader of TypeScript and JavaScript. It makes one program of the type checker of the installed typescript for all files, so that a class of one package is found for an interface of another. For a member of a value (`x.save()`, `x.save` as a value, `const { save } = x`), it takes the member of every class and object of the project that can be assigned to the type of the value. A type parameter is taken by its bound, and the parameters of a generic type or class by `any`. A value that is said to be of another type (`as`, `x is T`) may be what it was before too. A class comes with its methods that are called without their names (a constructor, `toString`, `toJSON`, an iterator, a getter), and with those that a type outside the project has.
+
+  The settings of a file are those of the nearest tsconfig.json for the modules that it imports. The types of all files are read with the settings that most files have. Files that git does not track are not read, so that a build output changes nothing. A package that is asked for and not installed is an error, as the types would be others after the installation.
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-050
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FINGERPRINT-7-01
+    description: "Of the rows of test/review/premises-ts.test.ts, the state of the requirement changes with each change of what the code uses, and with no change that stands beside it."
+    verificationMethod: test
+  - id: FINGERPRINT-7-02
+    description: "The test \"a block that is added to the range, or gone from it\" of test/review/premises-ts.test.ts and the tests of test/core/premises/graph.test.ts pass (graphs made at random, with circles, compared with a slow and simple way to follow them)."
+    verificationMethod: test
+---
+id: FINGERPRINT-8
+title: What is not decided widens the range, and has its place and its reason
+statement: |-
+  A range is never made narrower without a word. Where the code does not tell what is used, the range is every declaration of the name (name), all of a file (file), of a folder (folder), or all files (all), and the place is reported with the reason. A name that is declared nowhere in the project widens nothing. The reader has to report each such place, and the graph takes the range.
+
+  | Reason | Range | When |
+  |---|---|---|
+  | receiver-unknown | name | A member of a value whose type is `any` or `unknown`, or on a line whose errors are ignored |
+  | member-unknown | name, all | A member whose name is made (`x[name]()`). All files when the type of x is not known either |
+  | escapes | name | An instance or a class that goes to code outside the project, or to a value without a type: all of its methods |
+  | namespace-value | file | `import * as a` that is used as a value |
+  | import-unknown | folder, all | `import()` or `require()` of a name that is made. The folder when the name begins with it |
+  | import-missing | file, all | An import of a file that is not there: all files. An import of a name that the file does not have: the file |
+  | build-output | all | A path that .gitignore of the project ignores. Whether the file is there makes no difference |
+  | evaluated | all | `eval` and `new Function` |
+  | global | all | A function that is assigned to a global, or to a member of what is imported |
+  | no-reader | all | A file of a language whose uses are not read. These are all languages but TypeScript and JavaScript |
+
+  The range of all files leaves out the SSOT, the folder of the review, the documents, the licence, the changelog, and the settings of git, linters and formatters. With the evidence in it, an evidence that is written would change the state that it is of.
+
+  Two kinds of places are not widened, as every requirement would change with every change: a file that is read by a path in a variable, and a process that is started by a command in a variable. They are listed (CONFORM-5).
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-050
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: FINGERPRINT-8-01
+    description: "For each form of \"widening\" of test/review/premises-ts.test.ts, a decided form widens nothing, the form widens one place with its reason and its line, the state changes with a block of the range that is named nowhere, and it does not change with what is outside the range."
+    verificationMethod: test
+  - id: FINGERPRINT-8-02
+    description: "The tests of \"what TypeScript needs to tell the callees\" of test/review/premises-ts.test.ts pass (without a tsconfig.json, and with a package that is not installed)."
+    verificationMethod: test
+---
 id: FINGERPRINT-10
 title: The way in which the content is read has a number for each language, which is a part of the state of a requirement
-statement: The reader of each language, of a file that is not read into fragments and of the items of the SSOT has a number of its way of reading, in one list (READING of src/review/state.ts). The state of a requirement holds the numbers of what it is made of only. A number is raised with a change of the reading that gives the same content another fingerprint, so that what an upgrade of speckeeper changed is told from a change of the project, and only the requirements that have content of this language are concerned.
+statement: The reader of each language, of a file that is not read into fragments, of the items of the SSOT and of what the code uses (graph) has a number of its way of reading, in one list (READING of src/review/state.ts). The state of a requirement holds the numbers of what it is made of only. A number is raised with a change of the reading that gives the same content another fingerprint, so that what an upgrade of speckeeper changed is told from a change of the project, and only the requirements that have content of this language are concerned.
 derivedFrom: requirement
 satisfiesTargets:
   - FR-050
@@ -3068,7 +3131,7 @@ title: The state of a requirement holds what it is made of and what it rests on,
 statement: |-
   A state is made of what a requirement is itself and of what it rests on. What it is itself is its subject, with a value for each unit. These are the units of the commitments of the requirement and of the design items and decisions that reach it (FINGERPRINT-5), the fragments that name them, the fragments of the tests and of their helpers, each other file that a line gives to them by items (files, generated, vendored, and the files of testSupport in no fragment language; a whole file is one unit), and the file header of each file of these fragments (the imports that they use and the lines that hold for the whole file; FINGERPRINT-6). The name of the unit of a fragment has the IDs of the items that reach the requirement, so that a change of the item that it names is seen too. The value of a fragment is made of its fingerprint and of the IDs that lead to the requirement as they are written, so that a test that is tied to another acceptance criterion of the same requirement is another one. Line numbers are left out.
 
-  What it rests on, its premises, has one value for each of eight kinds (code, items, packages, generators, config, risks, data and environment), made of the list of all that was reached and not of the values of other states, as the relations can go in a circle. A kind of which the requirement has nothing is null. This version reads two kinds. The items are those at the end of dependsOn, uses, refines and includes of the requirement and of the items that reach it, those at the end of satisfies of a requirement (its use cases), and those that these rest on in turn. The relations traces and relatedTo, and satisfies of a design item, say nothing of what a change means, so they are not followed. The data are the files of testData whose items reach the requirement. The other six kinds are null for every requirement, and a change of them is not told.
+  What it rests on, its premises, has one value for each of eight kinds (code, items, packages, generators, config, risks, data and environment), made of the list of all that was reached and not of the values of other states, as the relations can go in a circle. A kind of which the requirement has nothing is null. This version reads three kinds. The code is what the fragments that are tied to the requirement use, directly or by other code, without these fragments themselves (FINGERPRINT-7 and FINGERPRINT-8). The items are those at the end of dependsOn, uses, refines and includes of the requirement and of the items that reach it, those at the end of satisfies of a requirement (its use cases), and those that these rest on in turn. The relations traces and relatedTo, and satisfies of a design item, say nothing of what a change means, so they are not followed. The data are the files of testData whose items reach the requirement. The other five kinds are null for every requirement, and a change of them is not told.
 
   Two values are made of a state. The one for the results of the tests leaves out risks, and the one for an audit leaves out environment. The documents of docs that implement an item by a mark (`<!-- @implements <ID> -->`) are in no state. The summary gives their number.
 derivedFrom: requirement
@@ -3267,7 +3330,7 @@ acceptanceCriteria:
 ---
 id: CONFORM-4
 title: A change of the premises alone asks for a judgment of its impact from the approved state
-statement: When the subject is the one that an audit approved and the premises, the data or the way of reading differ, a judgment of the impact is asked for, from this approved state to the current one. No evidence is made without an audit, and two judgments in a row do not add up, so the whole difference from what was approved is always the one that is judged. When several approved states have the same subject, the one that differs in the fewest kinds is taken. A change of the subject is settled by no judgment of an impact. This version says which kinds of premises changed, and not which file or item.
+statement: When the subject is the one that an audit approved and the premises, the data or the way of reading differ, a judgment of the impact is asked for, from this approved state to the current one. No evidence is made without an audit, and two judgments in a row do not add up, so the whole difference from what was approved is always the one that is judged. When several approved states have the same subject, the one that differs in the fewest kinds is taken. A change of the subject is settled by no judgment of an impact. Of the code, the changed blocks are named (CONFORM-5). Of the other kinds, only the kind is named.
 derivedFrom: requirement
 satisfiesTargets:
   - FR-050
@@ -3283,6 +3346,25 @@ acceptanceCriteria:
     verificationMethod: test
   - id: CONFORM-4-03
     description: The tests of "a judgment of the impact of a changed premise" of test/review/evidence-packets.test.ts pass.
+    verificationMethod: test
+---
+id: CONFORM-5
+title: A failure names the code that changed and the way to the requirement, and the summary counts how wide the premises are
+statement: |-
+  An evidence holds one value for all the code that a requirement rests on. When this value differs, check reads the content of the commit that the evidence names in the same way as the current content, in a folder that it removes again, and compares the two. Below the failure, each block that was changed, added or removed has a line with the way from it to the requirement, up to ten blocks and the number of the others. The way is the shortest one, the same in each run, and one without a widened place when there is one. A widened step has its reason and its place. When the lock file has another version of typescript, one more line says so, as another version may tell other callees of the same code. The packets of review have the same lines, and an evidence of the kind impact has the names of the changed blocks with their values.
+
+  Without the commit (a shallow clone, or a commit that is gone after a squash), and when the commit does not hold what was approved (the evidence was written before the commit), the failure says only that the code changed. The judgment itself needs no commit.
+
+  The summary has, for each language, the number of the blocks of the project, of those that a requirement rests on besides its own, of those that are there for a requirement only by widening, and of the widened places. It also has the languages whose uses are not read, the number of the places that are not decided and not widened, and the number of the tracked files that no requirement rests on. With --verbose they are listed, and the JSON has all of them (verification.premises).
+derivedFrom: requirement
+satisfiesTargets:
+  - FR-050
+appliesTo:
+  languages:
+    - ts
+acceptanceCriteria:
+  - id: CONFORM-5-01
+    description: "The tests of \"the way to a changed premise\" and \"the judgments of one change are shown in one packet, and written for each requirement\" of test/review/conformance-check.test.ts and of \"what the summary has of the premises\" of test/review/premises-ts.test.ts pass."
     verificationMethod: test
 ---
 id: COVER-1
@@ -3902,7 +3984,8 @@ acceptanceCriteria:
 ---
 id: CONFIG-1
 title: An unknown field in the config, and a value of another form in the settings of the checks, fail
-statement: Every command that reads the speckeeper config (YAML, JSON, TypeScript or JavaScript) fails for a field that is not known, at the top of the config and in `ssot`, `sources`, `coverage`, `lint` and `review`, and for a value of another form than its field takes in these five. The failure gives the place of each mistake (such as `ssot.fragments[0]`), the name of the field and the right name, or the names of all the fields there when none is near to it. Fields of your own at the top of the config fail too. The code in the config (the models, the specs, the scanners, and the context providers and outputs of a review) is not looked into.
+statement: |-
+  Every command that reads the speckeeper config (YAML, JSON, TypeScript or JavaScript) fails for a field that is not known, at the top of the config and in `ssot`, `sources`, `coverage`, `lint` and `review`, and for a value of another form than its field takes in these five. So does a source whose `type` is no built-in one and that has no `scanner`. The failure gives the place of each mistake (such as `ssot.fragments[0]`), the name of the field and the right name, or the names of all the fields there when none is near to it. It has no value of the config, which may be secret, only the kind of the value or what can be written. Fields of your own at the top of the config fail too, and a field that had no effect and was removed is told to be deleted. The code in the config (the models, the specs, the scanners, and the context providers and outputs of a review) is not looked into. Every field that can be written has an effect, but for two: `projectName` and `version`, which `speckeeper init` writes, are labels for the reader, and no check uses them. One mistake is not found: a `speckeeper.config.js` that exports nothing, in a package without `"type": "module"`, is the same as an empty config, so make sure that it has `export default`.
 derivedFrom: requirement
 satisfiesTargets:
   - FR-059
@@ -3915,7 +3998,7 @@ appliesTo:
     - ts
 acceptanceCriteria:
   - id: CONFIG-1-01
-    description: The tests "the form of the settings ssot" of test/core/ssot-annotations-settings.test.ts and those of test/utils/config-fields.test.ts pass. In the latter, every command that reads the config fails for its mistakes, each kind of mistake is found, and the code in the config is not looked into.
+    description: The tests "the form of the settings ssot" of test/core/ssot-annotations-settings.test.ts and those of test/utils/config-fields.test.ts pass. In the latter, every command that reads the config fails for its mistakes, each kind of mistake is found, no value of the config is written, and the code in the config is not looked into.
     verificationMethod: test
 ---
 id: CHECK-606
@@ -4152,7 +4235,7 @@ acceptanceCriteria:
 ---
 id: CONFIG-3
 title: A config file that is there and cannot be read fails
-statement: The config is read from YAML, JSON, TypeScript or JavaScript, and the fields that it does not have take their defaults. A syntax error, an exception while it loads, an import that cannot be resolved, a content that is no object and an unknown extension make the command fail, and are not replaced by the defaults.
+statement: The config is read from YAML, JSON, TypeScript or JavaScript, and the fields that it does not have take their defaults. A syntax error, an exception while it loads, an import that cannot be resolved, a content that is no object, a module that exports nothing and an unknown extension make the command fail, and are not replaced by the defaults. So does a file speckeeper.config.mjs or speckeeper.config.cjs, which is not read, when there is no config file that is.
 derivedFrom: implementation
 satisfiesTargets:
   - FR-040

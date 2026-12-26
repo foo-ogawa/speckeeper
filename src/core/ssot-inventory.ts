@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, extname, join, posix, resolve } from 'node:path';
+import { normalizeLineEndings } from '../utils/canonical.js';
 import { globMatcher } from '../utils/glob.js';
 import {
   annotationsIn,
@@ -63,6 +64,8 @@ export interface SsotInventory {
   wholeFiles: WholeFile[];
   /** The other files that are not read fragment by fragment, with the IDs of the `items` of their lines: for the states of the requirements */
   itemFiles: ItemFile[];
+  /** Whether a file is one of the SSOT itself: an Instance, a Contract, a setting or the evidence of the verification */
+  isSsotFile: (path: string) => boolean;
 }
 
 /** The roles that have to reach a requirement (`requireRequirementTrace`): each but `docs` */
@@ -83,6 +86,8 @@ export interface ScannedSource {
   unseen: () => number;
   /** The text of the file, whose lines `line` to `endLine` are a fragment: for the values and the review, which read no source again */
   content: string;
+  /** Gives the hash of what the file holds besides its declarations and tests (`FileFragments.fileFingerprint`) */
+  rest: () => string;
 }
 
 // @implements TRACE-12
@@ -307,7 +312,7 @@ const OUTPUT_PLACEHOLDER = /\{[^{}]*\}/g;
 
 // @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21, TRACE-27
 export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string, evidence?: string): Promise<SsotInventory> {
-  const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], itemFiles: [], unchecked: [] };
+  const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], itemFiles: [], unchecked: [], isSsotFile: () => false };
   const error = reporterOf(inventory.issues);
   const ssotRoot = ssotRootOf(rootDir, settings);
 
@@ -410,7 +415,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
   const isContract = (path: string): boolean => contractFolders.some((folder) => isContractFile(folder, path));
   // The evidence of the verification is written by speckeeper, and compared with what it is of
   const isEvidence = (path: string): boolean => evidence !== undefined && path.startsWith(`${evidence}/`) && path.endsWith('.yaml');
-  const isSsotFile = (path: string): boolean => ssotFiles.has(path) || isContract(path) || isEvidence(path);
+  const isSsotFile = (inventory.isSsotFile = (path) => ssotFiles.has(path) || isContract(path) || isEvidence(path));
   // A file that a binding selects and that holds no Instance yet (a `select` that picks no value) is not in specs.files. Only ssot-contracts
   // resolves the bindings, and each question resolves them again, so it is asked only about a file that would otherwise be in no role.
   let engine: { resolveInstance: SsotEngine['resolveInstance']; ResolveError: SsotEngine['ResolveError']; source: ReturnType<SsotEngine['directorySource']> } | undefined;
@@ -585,13 +590,13 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       const ids = idsOfAnnotations(head.map(({ annotation }) => annotation));
       const { fragments } = scanned;
       scanned.fragments = [
-        { line: 1, endLine, kind: 'test', name: head.length > 0 ? path : '<file>', leadingComments: [], titles: 'shared', ...ids, fingerprint: scanned.fileFingerprint, imports: () => [], tokens: () => fragments.flatMap((fragment) => fragment.tokens()) },
+        { line: 1, endLine, start: 0, end: normalizeLineEndings(content).length, kind: 'test', name: head.length > 0 ? path : '<file>', leadingComments: [], titles: 'shared', ...ids, fingerprint: scanned.fileFingerprint, imports: () => [], tokens: () => fragments.flatMap((fragment) => fragment.tokens()) },
         ...fragments.filter((fragment) => fragment.kind !== 'statement'),
       ];
     }
     for (const line of fileLines) line.fragments += scanned.fragments.length;
     const testFile = role !== 'sources';
-    inventory.scanned.push({ path, language: scanned.language, test: testFile, ...(targets === undefined ? {} : { targets }), fragments: scanned.fragments, unseen: scanned.unseen, content });
+    inventory.scanned.push({ path, language: scanned.language, test: testFile, ...(targets === undefined ? {} : { targets }), fragments: scanned.fragments, unseen: scanned.unseen, content, rest: scanned.fileFingerprint });
     const count = counts.get(scanned.language) ?? { files: 0, implementations: 0, tests: 0, helpers: 0 };
     counts.set(scanned.language, count);
     count.files++;
@@ -701,7 +706,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
 
 /** The hash of a whole file: of its text (`wholeFileFingerprint`), or of its bytes when they are no text, as two of them may be read as one text */
 // @implements FINGERPRINT-4, FINGERPRINT-11
-function fileFingerprint(path: string): string {
+export function fileFingerprint(path: string): string {
   const bytes = readFileSync(path);
   const text = bytes.toString('utf-8');
   return Buffer.from(text, 'utf-8').equals(bytes) ? wholeFileFingerprint(text) : `sha256:${createHash('sha256').update(bytes).digest('hex')}`;

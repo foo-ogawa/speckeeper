@@ -5119,6 +5119,23 @@ Type: `object`
 | `verification.unseen` | `object` | Yes | The code that no state tells a change of: what is outside the blocks, and the imports that no name ties to one. |
 | `verification.unseen.places` | `integer` | Yes |  |
 | `verification.unseen.files` | `integer` | Yes |  |
+| `verification.premises` | `object` | Yes | What the summary says of the code that the requirements rest on. |
+| `verification.premises.languages` | `object[]` | Yes | By language, the blocks of the project, those that a requirement rests on besides the ones that are tied to it, those of them that are there for a requirement only because a place is not decided, and the number of these places. |
+| `verification.premises.languages[].language` | `string` | Yes |  |
+| `verification.premises.languages[].blocks` | `integer` | Yes |  |
+| `verification.premises.languages[].inRange` | `integer` | Yes |  |
+| `verification.premises.languages[].widened` | `integer` | Yes |  |
+| `verification.premises.languages[].places` | `integer` | Yes |  |
+| `verification.premises.widened` | `object[]` | Yes | Each place where the code does not tell what is used, with the range that is taken for it: every declaration of the name, a file, a folder, or all files. |
+| `verification.premises.widened[].file` | `string` | Yes |  |
+| `verification.premises.widened[].line` | `integer` | Yes |  |
+| `verification.premises.widened[].to` | `"name" \| "file" \| "folder" \| "all"` | Yes |  |
+| `verification.premises.widened[].by` | `enum(10 values)` | Yes |  |
+| `verification.premises.undecided` | `object[]` | Yes | Each place that is not decided and for which no range is taken: a file that is read by a path in a variable, and a process that is started by a command in a variable. A change of what is used there is not told. |
+| `verification.premises.undecided[].file` | `string` | Yes |  |
+| `verification.premises.undecided[].line` | `integer` | Yes |  |
+| `verification.premises.undecided[].what` | `"read" \| "call" \| "process"` | Yes |  |
+| `verification.premises.premiseOfNone` | `string[]` | Yes | The tracked files that no requirement is made of or rests on, without the SSOT, the documents, and the settings of linters and formatters. |
 | `ssot` | `object` | No | What check counted of the SSOT Instances (projects with ssot). |
 | `ssot.mode` | `"markers" \| "results" \| "none"` | Yes | ssot.coverage.mode; none without ssot.coverage. A test then counts by its annotation, and no language is counted. |
 | `ssot.criteria` | `"error" \| "count" \| null` | Yes | ssot.coverage.criteria: whether an acceptance criterion without its test fails. Null with the mode none. |
@@ -5432,7 +5449,8 @@ Type: `object`
         "unsigned",
         "blocks",
         "requirements",
-        "unseen"
+        "unseen",
+        "premises"
       ],
       "properties": {
         "level": {
@@ -5706,6 +5724,129 @@ Type: `object`
             },
             "files": {
               "type": "integer"
+            }
+          }
+        },
+        "premises": {
+          "type": "object",
+          "description": "What the summary says of the code that the requirements rest on.",
+          "required": [
+            "languages",
+            "widened",
+            "undecided",
+            "premiseOfNone"
+          ],
+          "properties": {
+            "languages": {
+              "type": "array",
+              "description": "By language, the blocks of the project, those that a requirement rests on besides the ones that are tied to it, those of them that are there for a requirement only because a place is not decided, and the number of these places.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "language",
+                  "blocks",
+                  "inRange",
+                  "widened",
+                  "places"
+                ],
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "blocks": {
+                    "type": "integer"
+                  },
+                  "inRange": {
+                    "type": "integer"
+                  },
+                  "widened": {
+                    "type": "integer"
+                  },
+                  "places": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "widened": {
+              "type": "array",
+              "description": "Each place where the code does not tell what is used, with the range that is taken for it: every declaration of the name, a file, a folder, or all files.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "line",
+                  "to",
+                  "by"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "name",
+                      "file",
+                      "folder",
+                      "all"
+                    ]
+                  },
+                  "by": {
+                    "type": "string",
+                    "enum": [
+                      "receiver-unknown",
+                      "member-unknown",
+                      "escapes",
+                      "namespace-value",
+                      "import-unknown",
+                      "import-missing",
+                      "build-output",
+                      "evaluated",
+                      "global",
+                      "no-reader"
+                    ]
+                  }
+                }
+              }
+            },
+            "undecided": {
+              "type": "array",
+              "description": "Each place that is not decided and for which no range is taken: a file that is read by a path in a variable, and a process that is started by a command in a variable. A change of what is used there is not told.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "line",
+                  "what"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer"
+                  },
+                  "what": {
+                    "type": "string",
+                    "enum": [
+                      "read",
+                      "call",
+                      "process"
+                    ]
+                  }
+                }
+              }
+            },
+            "premiseOfNone": {
+              "type": "array",
+              "description": "The tracked files that no requirement is made of or rests on, without the SSOT, the documents, and the settings of linters and formatters.",
+              "items": {
+                "type": "string"
+              }
             }
           }
         }

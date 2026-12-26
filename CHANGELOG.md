@@ -7,9 +7,13 @@
 **A mistake in the config fails. The previous version ignored it without a message, unless it was in `ssot`.** Every command that reads the config fails for a field that it does not know, at the top of the config and in `sources`, `coverage`, `lint`, `review` and `ssot`, and for a value of another form in these five. The failure names the place, the field and the right name, so correct the name there. For example, with `covrage: { threshold: 80 }`, which had no effect, the command says `the config has the field "covrage", which is not known: write "coverage"`.
 
 - A field of your own at the top of the config, which only your code reads, fails too. Move it to a file of your own.
+- These fields had no effect and are removed. A config that has one fails, and you can delete it: `srcDir`, `requirementsDir`, `usecasesDir`, `build`, `lint.architecture`, `lint.conceptModel`, `lint.screen` and `lint.phaseGate.strictMode`. They are gone from the type `SpeckeeperConfig` and from what `loadConfig` returns too.
+- A source with an unknown `type` (`anotation`) and no `scanner` fails. The previous version printed a warning and did not read the source.
+- A number that is NaN fails, such as `threshold: Number(process.env.MIN)` without the variable. The previous version did not check the coverage then.
+- A config that exports nothing fails (but for a `speckeeper.config.js` in a package without `"type": "module"`, which cannot be told from an empty one), and so does a project whose only config is `speckeeper.config.mjs` or `speckeeper.config.cjs`, which are not read. The previous version used the defaults.
 - A setting that is written without a value fails (`sources:` alone in YAML). Remove the line, or write `sources: []`.
 - Mistakes in `ssot` fail in the commands that do not use it too, such as `build` and `drift`. The message begins with `Failed to load config from <file>`.
-- A `speckeeper.config.js` written with `export default`, in a package without `"type": "module"`, takes effect. The previous version ignored all of its settings without a message.
+- A `speckeeper.config.js` written with `export default`, in a package without `"type": "module"`, takes effect. The previous version ignored all of its settings without a message. In such a project the checks run for the first time after the upgrade, so failures can appear that were there before.
 
 Projects with `ssot` in the config:
 
@@ -46,7 +50,10 @@ All projects:
   - A bad result holds until an approval answers it (`PROOF-004`).
   - A changed or removed requirement fails until a reason and a basis other than code and tests are written, also when the new text is approved (`PROOF-006`, `PROOF-007`).
   - `policy` decides what a change of each part asks for. With `ssot.rigor` and the field `rigor` of a requirement, a requirement can ask for more or for less than the others.
-  - Changes of the code that the linked code calls, of external packages, of generators, of configuration files and of the environment are not found yet.
+  - In TypeScript and JavaScript, the code that the linked code calls is part of what a requirement rests on. When a function changes that is linked to nothing, each requirement whose code or tests reach it asks for its tests and for a judgment of the impact, and the failure shows the way from the function to the requirement. Where the code does not tell what it calls, a wider range is taken, and the summary counts the places (`--verbose` lists them with the reasons).
+  - For these projects, `check` runs the type checker of your `typescript`, so it takes longer (in a sample of 1,000 files about 2 seconds instead of 1), and it fails when the packages are not installed. Run `npm ci` before it.
+  - **In Go, Rust, Python, PHP, shell, Swift and C, what the code calls is not read yet.** A requirement with code of these languages rests on all files, so every change of a file asks for its tests and for a judgment. The summary names the languages. With `premises: [test]` in `policy`, no judgment is asked for. When a later version reads what one of these languages calls, the requirements with code of that language get another state, and their verification has to be done again once.
+  - Changes of external packages, of generators, of configuration files and of the environment are not found yet.
   - In a project with this setting, a check of `review` cannot have the ID `verification`.
 - With `testedState` in a line of `ssot.results`, the results count for each requirement whose state is the one in which they were taken, in another commit too. The state is the output of `check --format json` before the run of the tests.
 - The new standard type `speckeeper.role` holds the roles, and the pairs of roles that one person must not hold together.

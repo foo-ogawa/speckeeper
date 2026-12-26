@@ -14,7 +14,7 @@ import type { SsotInventory } from '../core/ssot-inventory.js';
 import type { SsotSpecs } from '../core/ssot-specs.js';
 import { canonicalJson, sha256 } from '../utils/canonical.js';
 import { VERSION } from '../utils/version.js';
-import { changesSince, describeChanges, premisesSince, type JudgedRequirement } from './conformance-check.js';
+import { changesSince, codeLines, describeChanges, premisesSince, type JudgedRequirement } from './conformance-check.js';
 import { ssotTraceContext } from './context.js';
 import { BasisSchema, evidenceState, REMOVED, type AuditEvidence, type Evidence, type EvidenceState, type ImpactEvidence } from './evidence.js';
 import type { ContextResult, ReviewRegistry } from './types.js';
@@ -71,14 +71,18 @@ export function verificationPackets(judged: readonly JudgedRequirement[], contex
 // @implements EVIDENCE-2
 const now = ({ state }: JudgedRequirement): EvidenceState => (state === undefined ? REMOVED : evidenceState(state));
 
-/** What changed of the premises since the approved state, by the kinds: the part of an evidence of the kind `impact` that is the same for each requirement of a packet */
-// @implements CONFORM-4
+/**
+ * What changed of the premises since the approved state, by the kinds, and of the code by its blocks when they are told: the part of an evidence of the kind `impact` that is the same for each
+ * requirement of a packet
+ */
+// @implements CONFORM-4, CONFORM-5
 function impactChanges(judged: JudgedRequirement): ImpactEvidence['changes'] {
   const [before, after] = [judged.conformance.base!.state, now(judged)];
   const reading = (state: EvidenceState): string => sha256(canonicalJson(state.reading));
-  return premisesSince(before, after).map((input) => {
+  return premisesSince(before, after).flatMap((input) => {
     const kind = input as keyof EvidenceState['premises'];
-    return kind in after.premises ? { input, from: before.premises[kind] ?? null, to: after.premises[kind] ?? null } : { input, from: reading(before), to: reading(after) };
+    if (kind === 'code' && judged.code !== undefined && judged.code.changes.length > 0) return judged.code.changes.map(({ unit, from, to }) => ({ input: unit, from, to })).sort((a, b) => compareStrings(a.input, b.input));
+    return [kind in after.premises ? { input, from: before.premises[kind] ?? null, to: after.premises[kind] ?? null } : { input, from: reading(before), to: reading(after) }];
   });
 }
 
@@ -116,7 +120,7 @@ const answerHead = (hash: string): string[] => [
 function changedText(judged: JudgedRequirement): string[] {
   const since = changesSince(judged);
   const approval = judged.evidence.find(({ name }) => name === since?.file)?.evidence;
-  const changes = since === undefined ? ['There is no approved state yet.'] : [...describeChanges(since.changes), ...premisesSince(approval!.state, now(judged)).map((kind) => `changed ${kind}`)].map((change) => `- ${change}`);
+  const changes = since === undefined ? ['There is no approved state yet.'] : [...describeChanges(since.changes), ...premisesSince(approval!.state, now(judged)).map((kind) => `changed ${kind}`), ...codeLines(judged)].map((change) => `- ${change}`);
   return ['## Changed since the approved state', ...(changes.length === 0 ? ['Nothing.'] : changes), ''];
 }
 
@@ -175,10 +179,13 @@ function impactText(judged: readonly JudgedRequirement[], hash: string, { specs 
     '# Verification packet: impact', '',
     'What these requirements rest on changed since an audit approved them, and they did not change themselves. Tell for each whether the change leaves what was approved as it was (`unaffected`), or asks for a new audit (`reaudit`).',
     '', '## Changed', ...impactChanges(judged[0]!).map(({ input, from, to }) => `- ${input}: ${from ?? 'none'} -> ${to ?? 'none'}`), '',
-    ...judged.flatMap(({ id, sources }) => {
+    ...judged.flatMap((each) => {
+      const { id, sources } = each;
+      const ways = codeLines(each);
       const { name, description } = specs.items.get(id)!.fields as { name?: string; description?: string };
       return [
         `## Requirement: ${id}`, ...[name, description].filter((text) => text !== undefined), 'Its code and its tests:', ...[...sources!.blocks.values()].map((block) => `- ${block.place} ${block.name}`),
+        ...(ways.length === 0 ? [] : ['The way from each changed block to it:', ...ways.map((way) => `- ${way}`)]),
         ...(sources!.items.length === 0 ? [] : [`It rests on: ${sources!.items.join(', ')}`]), ...(sources!.data.length === 0 ? [] : [`Its tests read: ${sources!.data.join(', ')}`]), '',
       ];
     }),

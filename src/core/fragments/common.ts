@@ -294,9 +294,9 @@ export class CodeTokens {
   }
 }
 
-/** A fragment as a reader finds it: with the offsets where its code begins and after its end, and without what is made of its tokens */
+/** A fragment as a reader finds it, without what is made of its tokens */
 // @implements FINGERPRINT-1
-export type FoundFragment = Omit<Fragment, 'fingerprint' | 'tokens' | 'imports'> & Range;
+export type FoundFragment = Omit<Fragment, 'fingerprint' | 'tokens' | 'imports'>;
 
 /** An import as a reader finds it, with the names that it binds; one that binds none that is known has none */
 // @implements FINGERPRINT-6
@@ -341,13 +341,13 @@ export function withFingerprints(found: readonly FoundFragment[], tokens: () => 
   };
   const innerOf = (fragment: FoundFragment): FoundFragment[] => outermost(byStart(), byStart().indexOf(fragment) + 1, fragment.end);
   const fragments = found.map((fragment) => {
-    const { start, end, ...rest } = fragment;
+    const { start, end } = fragment;
     const importsOf = (): ImportedName[] => {
       if (imports.length === 0) return ofFile();
       const held = namesIn(code().read(start, end, innerOf(fragment)));
       return [...ofFile(), ...imports.flatMap(({ names }) => names.filter(({ name }) => held.has(name)))];
     };
-    return { ...rest, tokens: once(() => code().between(start, end)), fingerprint: once(() => code().fingerprint(start, end, innerOf(fragment))), imports: once(importsOf) };
+    return { ...fragment, tokens: once(() => code().between(start, end)), fingerprint: once(() => code().fingerprint(start, end, innerOf(fragment))), imports: once(importsOf) };
   });
   const unseen = (): number => {
     const used = new Set(fragments.flatMap((fragment) => fragment.imports()));

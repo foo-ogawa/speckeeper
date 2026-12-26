@@ -23,7 +23,13 @@ const DOC_COMMENT = /^\/\/(?:\/(?!\/)|!)|^\/\*\*(?!\/)/;
  */
 // @implements FRAG-3
 const API = [
-  'LanguageVariant', 'ScriptKind', 'ScriptTarget', 'SyntaxKind', 'canHaveDecorators', 'createProgram', 'createScanner', 'createSourceFile', 'forEachChild', 'getLeadingCommentRanges',
+  'LanguageVariant', 'ModuleDetectionKind', 'ModuleKind', 'ModuleResolutionKind', 'ObjectFlags', 'ScriptKind', 'ScriptTarget', 'SymbolFlags', 'SyntaxKind', 'TypeFlags', 'canHaveDecorators', 'createCompilerHost', 'createModuleResolutionCache', 'createProgram', 'createScanner', 'createSourceFile',
+  'flattenDiagnosticMessageText', 'forEachChild', 'getDecorators', 'getLeadingCommentRanges', 'getModeForUsageLocation',
+  'isAsExpression', 'isBinaryExpression', 'isBindingElement', 'isClassLike', 'isClassStaticBlockDeclaration', 'isComputedPropertyName', 'isElementAccessExpression', 'isExternalModuleReference',
+  'isFunctionLike', 'isImportTypeNode', 'isJsxOpeningLikeElement', 'isLiteralTypeNode', 'isNamespaceImport', 'isNewExpression', 'isNoSubstitutionTemplateLiteral', 'isObjectBindingPattern',
+  'isObjectLiteralExpression', 'isParenthesizedExpression', 'isPropertyAssignment', 'isPropertyDeclaration', 'isQualifiedName', 'isReturnStatement', 'isShorthandPropertyAssignment', 'isSourceFile',
+  'isArrayLiteralExpression', 'isSpreadAssignment', 'isSpreadElement', 'isStatement', 'isTemplateExpression', 'isTypeAssertionExpression', 'isTypePredicateNode', 'isVariableDeclaration', 'parseJsonConfigFileContent', 'readConfigFile',
+  'resolveModuleName', 'sys',
   'isAwaitExpression', 'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',
   'isExportAssignment', 'isExportDeclaration', 'isExpressionStatement', 'isFunctionDeclaration', 'isGetAccessorDeclaration',
   'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isNamedImports', 'isInterfaceDeclaration', 'isMethodDeclaration',
@@ -33,7 +39,7 @@ const API = [
 ] as const satisfies readonly (keyof typeof TS)[];
 
 // @implements FRAG-3
-type TypeScript = Pick<typeof TS, (typeof API)[number]>;
+export type TypeScript = Pick<typeof TS, (typeof API)[number]>;
 
 // @implements FRAG-3
 let ts: TypeScript | undefined;
@@ -68,6 +74,13 @@ export async function loadTypeScript(): Promise<void> {
   program = ts.createProgram([], { noLib: true, types: [] });
 }
 
+/** The compiler API that `loadTypeScript` loaded, for the reader of what the code uses (src/core/premises/ts.ts) */
+// @implements FRAG-3
+export function typescript(): TypeScript {
+  if (!ts) throw new Error('The TypeScript compiler API is not loaded: await loadTypeScript() before reading what TypeScript sources use');
+  return ts;
+}
+
 /** Options of `tsScanner.scan`: the path decides how the file is parsed (JSX in .tsx .jsx .js .mjs .cjs, type assertions in .ts .mts .cts) */
 // @implements FRAG-3
 export interface TsScanOptions extends ScanOptions {
@@ -77,7 +90,7 @@ export interface TsScanOptions extends ScanOptions {
 
 /** The extensions of TypeScript and JavaScript files and how each is parsed */
 // @implements FRAG-3
-const SCRIPT_KINDS: Readonly<Record<string, keyof typeof TS.ScriptKind>> = {
+export const SCRIPT_KINDS: Readonly<Record<string, keyof typeof TS.ScriptKind>> = {
   '.ts': 'TS', '.mts': 'TS', '.cts': 'TS', '.tsx': 'TSX', '.js': 'JS', '.mjs': 'JS', '.cjs': 'JS', '.jsx': 'JSX',
 };
 
@@ -184,9 +197,19 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
       if (api.isClassDeclaration(statement)) fragments.push(...methodsOf(api, file, statement, name, fragmentOf));
     }
     options.comments?.push(...commentsBefore(api, file, content, fragments[0]?.line, lineOf));
-    return withFingerprints(fragments, tokensOf(api, file, content), options, importsOf(api, file));
+    return withFingerprints(fragments, tokensOf(api, file, content), options, importsOf(api, file), fileDirectives(content.slice(0, statements[0]?.getStart(file) ?? content.length)));
   },
 };
+
+/** The comments that tell a tool what to do with the whole file: how JSX is built, which types are read, that no error is told, and in what the tests run. They are before its first statement */
+// @implements FRAG-3, FINGERPRINT-1
+const FILE_DIRECTIVE = /@(?:jsx\w*|ts-nocheck|(?:vitest|jest)-environment[\w-]*)(?![\w-])[^\n*]*|\/\/\/\s*<reference[^\n]*/g;
+// @implements FRAG-3, FINGERPRINT-1
+const fileDirectives = (head: string): string[] => [...head.matchAll(FILE_DIRECTIVE)].map(([directive]) => directive.trim());
+
+/** The comments that tell a tool what to do with the code after them: the errors of a line, and how a build loads a module. Those of a linter or a formatter change nothing that runs */
+// @implements FRAG-3, FINGERPRINT-1
+const DIRECTIVE = /(?<=(?:\/\/|\/\*|\*)\s*)@ts-(?:ignore|expect-error)(?![\w-])|@vite-ignore(?![\w-])|(?<=\/\*[^*]*)webpack[A-Z]\w*\s*:[^,*]*/g;
 
 /** The imports of the file with the names that they bind, each with the module and the name there (`default`, `*`) */
 // @implements FRAG-3, FINGERPRINT-6
@@ -262,6 +285,11 @@ function readTokens(api: TypeScript, content: string, literals: readonly { pos: 
   const code = new CodeTokens(content, undefined, ['}']);
   const { EndOfFileToken, SemicolonToken } = api.SyntaxKind;
   const scanner = api.createScanner(api.ScriptTarget.Latest, true, api.LanguageVariant.Standard, content);
+  /** Adds the directives of the comments before a token as tokens of the code that begins with it */
+  const directed = /@ts-|webpack|@vite-/.test(content);
+  const directives = (from: number, to: number): void => {
+    if (directed) for (const [directive] of content.slice(from, to).matchAll(DIRECTIVE)) code.add(to, to, directive.trim());
+  };
   let end = 0;
   for (let next = 0; ;) {
     const literal = literals[next];
@@ -269,11 +297,13 @@ function readTokens(api: TypeScript, content: string, literals: readonly { pos: 
     const kind = literal?.pos === end ? undefined : scanner.scan();
     if (literal !== undefined && (kind === undefined || literal.pos === scanner.getTokenPos())) {
       next++;
+      if (kind !== undefined) directives(end, literal.pos);
       ({ end } = literal);
       if (!JSX_LAYOUT.test(content.slice(literal.pos, end))) code.add(literal.pos, end);
       scanner.setText(content, end);
     } else {
       if (kind === EndOfFileToken) return code;
+      directives(end, scanner.getTokenPos());
       end = scanner.getTextPos();
       if (kind === SemicolonToken || commas.has(end)) code.mark();
       else code.add(scanner.getTokenPos(), end);

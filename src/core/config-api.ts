@@ -91,9 +91,9 @@ export interface SourceConfig {
  */
 // @implements COMMON-104, MODEL-201
 export interface SpeckeeperConfigInput {
-  /** Project name */
+  /** The name of the project: a label for the reader. No check uses it */
   projectName?: string;
-  /** Project version */
+  /** The version of the project: a label for the reader. No check uses it */
   version?: string;
   /** Design files directory */
   designDir?: string;

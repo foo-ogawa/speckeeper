@@ -111,7 +111,7 @@ describe('check: the records and the methods of the acceptance criteria', { time
     });
 
     it('refuses another value', async () => {
-      await expect(check({}, { coverage: { mode: 'markers', evidence: 'all' } })).rejects.toThrow('ssot.coverage.evidence is "all": write one of error, count');
+      await expect(check({}, { coverage: { mode: 'markers', evidence: 'all' } })).rejects.toThrow('ssot.coverage.evidence is not one of error, count');
     });
   });
 

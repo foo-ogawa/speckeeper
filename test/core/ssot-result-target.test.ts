@@ -317,7 +317,7 @@ describe('check: what the test results are of', { timeout: 60_000 }, () => {
 
   it('refuses a field of another form', async () => {
     project({ ...COMMIT, testedCommit: 1 });
-    await expect(errors()).rejects.toThrow('testedCommit is 1: write a string');
+    await expect(errors()).rejects.toThrow('testedCommit is a number: write a string');
     project({ ...ARTIFACT, testedArtifact: { sha256: 'x' } });
     await expect(errors()).rejects.toThrow('testedArtifact has no field "file"');
   });

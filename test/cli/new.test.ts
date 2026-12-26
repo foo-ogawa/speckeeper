@@ -25,7 +25,6 @@ function createMockModel(overrides: {
 /** A config registering the models, each with the elements of the given IDs */
 function useConfig(models: Array<ReturnType<typeof createMockModel> & { ids?: string[] }>) {
   mockedLoadConfig.mockResolvedValue({
-    srcDir: 'src',
     rootDir: process.cwd(),
     designDir: 'design',
     docsDir: 'docs',

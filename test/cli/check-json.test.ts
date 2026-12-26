@@ -76,7 +76,6 @@ const SETTINGS: Record<string, object> = {
   'in the mode markers': { ssot: { fragments: FRAGMENTS, coverage: { mode: 'markers' } } },
   'in the mode markers, the criteria counted and the trace relaxed': { ssot: { fragments: FRAGMENTS, coverage: { mode: 'markers', criteria: 'count' }, ...RELAXED } },
   'in the mode results': { ssot: { fragments: FRAGMENTS, results: ['build/results.xml'], coverage: { mode: 'results' } } },
-  'in a mode that is not known': { ssot: { fragments: FRAGMENTS, coverage: { mode: 'all' } } },
 };
 
 // @verifies CHECK-609-01, CHECK-609-02, CHECK-609-03, CHECK-609-04, FR-009-02, FR-029-02

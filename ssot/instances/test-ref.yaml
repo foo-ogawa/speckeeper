@@ -3384,7 +3384,10 @@ verifiesRequirements:
   - EVIDENCE-2
   - EVIDENCE-3
   - CONFORM-2
+  - CONFORM-5
 testCasePatterns:
+  - acceptanceCriteriaId: CONFORM-5-01
+    pattern: "leads from the changed block to the requirement, by each block between"
   - acceptanceCriteriaId: EVIDENCE-2-02
     pattern: "an evidence of who made it names those before it that no other one names"
   - acceptanceCriteriaId: EVIDENCE-3-01
@@ -3395,3 +3398,34 @@ testCasePatterns:
     pattern: "is changed and removed by no command"
   - acceptanceCriteriaId: FR-054-02
     pattern: "fail the requirement that names one that is not there, and no other"
+---
+id: TEST-150
+level: L3
+description: "The code that a requirement rests on, in TypeScript and JavaScript"
+source:
+  path: test/review/premises-ts.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - FINGERPRINT-7
+  - FINGERPRINT-8
+testCasePatterns:
+  - acceptanceCriteriaId: FINGERPRINT-7-01
+    pattern: "changes with %s"
+  - acceptanceCriteriaId: FINGERPRINT-8-01
+    pattern: "3. the state changes with a block of the range that is named nowhere"
+  - acceptanceCriteriaId: FINGERPRINT-8-02
+    pattern: "fails when a package that is imported is not installed"
+---
+id: TEST-151
+level: L3
+description: "What is reached in a graph of what the code uses"
+source:
+  path: test/core/premises/graph.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - FINGERPRINT-7
+testCasePatterns:
+  - acceptanceCriteriaId: FINGERPRINT-7-02
+    pattern: "is reached as far as it is by joining what is used until nothing is added"

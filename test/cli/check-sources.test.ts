@@ -200,9 +200,8 @@ describe('CHECK-602: a source without paths', () => {
     expect(await check([{ type: 'annotation', relation: 'implements' }])).toEqual({ exit: 1, error: expect.stringContaining(says(0, 'annotation')) });
     expect(await check([GOOD, { type: 'openapi', relation: 'implements', paths: null }])).toEqual({ exit: 1, error: expect.stringContaining(says(1, 'openapi')) });
     expect(await check([GOOD, { type: 'openapi', relation: 'implements' }], 'openapi')).toEqual({ exit: 1, error: expect.stringContaining(says(1, 'openapi')) });
-    // negative control: the entry of another type is not read, and one with a type that no scanner reads is a warning as before
+    // negative control: the entry of another type is not read
     expect((await check([GOOD, { type: 'openapi', relation: 'implements' }], 'annotation')).exit).toBeUndefined();
-    expect((await check([GOOD, { type: 'other', relation: 'implements' }])).exit).toBeUndefined();
   });
 });
 

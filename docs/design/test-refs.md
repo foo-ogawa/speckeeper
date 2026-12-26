@@ -113,7 +113,9 @@
 | TEST-146 | The roles, those that one must not hold together, and the checked signatures of the evidence | vitest | 3 |
 | TEST-147 | What a requirement lacks under a policy: the state, the evidence and the signatures, without a project | vitest | 4 |
 | TEST-148 | The files of the evidence, the text of a signature and the values of a state | vitest | 2 |
-| TEST-149 | The evidence and the state in the commands check, review --emit and review ingest | vitest | 3 |
+| TEST-149 | The evidence and the state in the commands check, review --emit and review ingest | vitest | 4 |
+| TEST-150 | The code that a requirement rests on, in TypeScript and JavaScript | vitest | 2 |
+| TEST-151 | What is reached in a graph of what the code uses | vitest | 1 |
 
 ---
 
@@ -2978,15 +2980,60 @@
 - EVIDENCE-2
 - EVIDENCE-3
 - CONFORM-2
+- CONFORM-5
 
 ### Test Case Patterns
 
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
+| CONFORM-5-01 | `leads from the changed block to the requirement, by each block between` | - |
 | EVIDENCE-2-02 | `an evidence of who made it names those before it that no other one names` | - |
 | EVIDENCE-3-01 | `count in another commit for a requirement whose state is the same` | - |
 | EVIDENCE-3-02 | `are not taken when one of them failed, whatever the audit says` | - |
 | FR-050-05 | `is changed and removed by no command` | - |
 | FR-054-02 | `fail the requirement that names one that is not there, and no other` | - |
+
+---
+
+## TEST-150: The code that a requirement rests on, in TypeScript and JavaScript
+
+### Test Source
+
+- **Path**: `test/review/premises-ts.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FINGERPRINT-7
+- FINGERPRINT-8
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FINGERPRINT-7-01 | `changes with %s` | - |
+| FINGERPRINT-8-01 | `3. the state changes with a block of the range that is named nowhere` | - |
+| FINGERPRINT-8-02 | `fails when a package that is imported is not installed` | - |
+
+---
+
+## TEST-151: What is reached in a graph of what the code uses
+
+### Test Source
+
+- **Path**: `test/core/premises/graph.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- FINGERPRINT-7
+
+### Test Case Patterns
+
+| Acceptance Criteria ID | Pattern | Description |
+|------------------------|---------|-------------|
+| FINGERPRINT-7-02 | `is reached as far as it is by joining what is used until nothing is added` | - |
 
 ---

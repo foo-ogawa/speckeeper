@@ -125,26 +125,26 @@ describe('the form of the settings ssot', () => {
     expect(ssotSettingsErrors({ requireRequirementTrace: false })).toEqual(["ssot.requireRequirementTrace is false: write true or { enforce: false, reason: '<why>' }"]);
     expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: false } })).toEqual(['ssot.requireRequirementTrace has no field "reason"']);
     for (const reason of ['', '  ']) {
-      expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: false, reason } })).toEqual([`ssot.requireRequirementTrace.reason is "${reason}": write a text that is not empty`]);
+      expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: false, reason } })).toEqual([`ssot.requireRequirementTrace.reason is a string: write a text that is not empty`]);
     }
     expect(ssotSettingsErrors({ requireRequirementTrace: { enforce: true, reason: 'r' } })).toEqual(['ssot.requireRequirementTrace.enforce is true: write false']);
   });
 
   it('names a value of another form, with its path', () => {
     expect(ssotSettingsErrors(true)).toEqual(['ssot is true: write an object']);
-    expect(ssotSettingsErrors({ docs: 'README.md' })).toEqual(['ssot.docs is "README.md": write a list']);
-    expect(ssotSettingsErrors({ fragments: [{ tests: ['test/**', 1] }] })).toEqual(['ssot.fragments[0].tests[1] is 1: write a string']);
+    expect(ssotSettingsErrors({ docs: 'README.md' })).toEqual(['ssot.docs is a string: write a list']);
+    expect(ssotSettingsErrors({ fragments: [{ tests: ['test/**', 1] }] })).toEqual(['ssot.fragments[0].tests[1] is a number: write a string']);
     expect(ssotSettingsErrors({ fragments: [{ targets: ['typescript'] }] })).toEqual([
-      expect.stringMatching(/^ssot\.fragments\[0\]\.targets\[0\] is "typescript": write one of ts, go, /),
+      expect.stringMatching(/^ssot\.fragments\[0\]\.targets\[0\] is not one of ts, go, /),
     ]);
-    expect(ssotSettingsErrors({ results: [3] })).toEqual(['ssot.results[0] is 3: write a string or an object']);
+    expect(ssotSettingsErrors({ results: [3] })).toEqual(['ssot.results[0] is a number: write a string or an object']);
     expect(ssotSettingsErrors({ coverage: { mode: 'markers', languageNames: { ts: 3, go: ['go', 1] } } })).toEqual([
-      'ssot.coverage.languageNames.ts is 3: write a string or a list',
-      'ssot.coverage.languageNames.go is ["go",1]: write a string or a list',
+      'ssot.coverage.languageNames.ts is a number: write a string or a list',
+      'ssot.coverage.languageNames.go is a list: write a string or a list',
     ]);
-    expect(ssotSettingsErrors({ requireUsecase: 'yes' })).toEqual(['ssot.requireUsecase is "yes": write true or false']);
+    expect(ssotSettingsErrors({ requireUsecase: 'yes' })).toEqual(['ssot.requireUsecase is a string: write true or false']);
     expect(ssotSettingsErrors({ generated: [{ files: ['gen/**'] }] })).toEqual(['ssot.generated[0] has no field "items"']);
-    expect(ssotSettingsErrors({ coverage: { mode: 'markers', criteria: 'warn' } })).toEqual(['ssot.coverage.criteria is "warn": write one of error, count']);
+    expect(ssotSettingsErrors({ coverage: { mode: 'markers', criteria: 'warn' } })).toEqual(['ssot.coverage.criteria is not one of error, count']);
     expect(ssotSettingsErrors({ fragments: null })).toEqual(['ssot.fragments is null: write a list']);
   });
 });
@@ -288,8 +288,8 @@ describe('check: the lists, the settings and the requirements through the design
       const text = await check().then(() => '', (error: Error) => error.message);
       expect(text).toContain('The settings are not valid');
       expect(text).toContain('ssot has the field "fragment", which is not known');
-      expect(text).toContain('ssot.docs is "README.md": write a list');
-      expect(text).toContain('ssot.fragments[0].sources is "src/**/*.ts": write a list');
+      expect(text).toContain('ssot.docs is a string: write a list');
+      expect(text).toContain('ssot.fragments[0].sources is a string: write a list');
     });
 
     it('passes the well-formed settings in the TypeScript config', async () => {

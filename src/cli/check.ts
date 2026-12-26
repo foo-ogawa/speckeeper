@@ -24,7 +24,7 @@ import { resolveReviewSetup, type ReviewModel } from '../review/checks.js';
 import { checkConformance, currentSignatures, evidenceDir } from '../review/conformance-check.js';
 import { VERIFICATION_CHECK } from '../review/evidence-packets.js';
 import { checkRoles } from '../review/roles.js';
-import { readStates, stateValue } from '../review/state.js';
+import { PremiseError, readStates, stateValue } from '../review/state.js';
 import { noticeNoSpecs } from './no-specs-notice.js';
 import { formatLocations, specLocator, withSsotFiles } from './spec-files.js';
 
@@ -254,10 +254,10 @@ async function runCheck(type: string | undefined, options: CheckCommandOptions):
     const evidence = reviewDir === undefined ? undefined : projectPath(config.rootDir, evidenceDir(reviewDir));
     // The inventory of the sources (fragments, files, generated, vendored of `ssot`) only when the settings ask for it
     const inventory = ssot !== undefined && takesInventory(config.ssot!) ? await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile, evidence) : undefined;
-    const states = ssot === undefined || reviewDir === undefined ? undefined : await readStates(ssot, inventory, { rootDir: config.rootDir, settings: config.ssot! });
+    const states = ssot === undefined || reviewDir === undefined ? undefined : await readStates(ssot, inventory, { rootDir: config.rootDir, settings: config.ssot!, reviewDir: projectPath(config.rootDir, reviewDir) });
     const testStates = states === undefined ? undefined : new Map([...states.states].map(([id, state]) => [id, stateValue(state, 'test')]));
     const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!, inventory, testStates);
-    const verification = states === undefined ? undefined : checkConformance(ssot!, inventory, states, { rootDir: config.rootDir, reviewDir: reviewDir!, settings: config.ssot!, tested: ssotResult!.tested, markedDocuments: ssotResult!.markedDocuments });
+    const verification = states === undefined ? undefined : await checkConformance(ssot!, inventory, states, { rootDir: config.rootDir, configFile: config.configFile, reviewDir: reviewDir!, settings: config.ssot!, tested: ssotResult!.tested, markedDocuments: ssotResult!.markedDocuments });
     const signed = verification?.requirements.filter(({ state }) => state !== undefined).map((judged) => ({
       id: judged.id, level: judged.rule.level, signatures: currentSignatures(judged), audited: !judged.conformance.lacks.some((lack) => lack === 'audit' || lack === 'impact' || lack === 'returned'),
     }));
@@ -271,6 +271,7 @@ async function runCheck(type: string | undefined, options: CheckCommandOptions):
     if (verification !== undefined) print(chalk.gray(`  ${verification.summary}`));
     if (roles !== undefined) print(chalk.gray(`  ${roles.summary}`));
     if (options.verbose && ssotResult !== undefined && ssotResult.details.length > 0) print(chalk.gray(`  ${ssotResult.details.join('\n  ')}`));
+    if (options.verbose && verification !== undefined && verification.details.length > 0) print(chalk.gray(`  ${verification.details.join('\n  ')}`));
     if (options.verbose && inventory !== undefined && inventory.unchecked.length > 0) print(chalk.gray(`  Not checked (no known source type):\n${inventory.unchecked.map((path) => `    ${path}`).join('\n')}`));
 
     // The JSON has the issues that the text has, and for each coverage that decides the exit code one that says so, in place of the items (which `coverage` lists)
@@ -376,7 +377,7 @@ async function runCheck(type: string | undefined, options: CheckCommandOptions):
     }
 
   } catch (error) {
-    console.error(chalk.red('Check failed:'), error);
+    console.error(chalk.red('Check failed:'), error instanceof PremiseError ? error.message : error);
     process.exitCode = 1;
   }
   return undefined;

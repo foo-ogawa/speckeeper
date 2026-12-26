@@ -34,7 +34,7 @@ describe('FR-103, USABILITY-002: config-loader', () => {
     it('should return default config when no config file exists', async () => {
       const config = await loadConfig(undefined, testDir);
       
-      expect(config.srcDir).toBe('src');
+      expect(config.designDir).toBe('design');
       expect(config.docsDir).toBe('docs');
       expect(config.specsDir).toBe('specs');
     });
@@ -42,14 +42,14 @@ describe('FR-103, USABILITY-002: config-loader', () => {
     it('should load YAML config', async () => {
       const configPath = join(testDir, 'speckeeper.config.yaml');
       writeFileSync(configPath, `
-srcDir: custom-src
+designDir: custom-design
 docsDir: custom-docs
 specsDir: custom-specs
 `);
       
       const config = await loadConfig(configPath);
       
-      expect(config.srcDir).toBe('custom-src');
+      expect(config.designDir).toBe('custom-design');
       expect(config.docsDir).toBe('custom-docs');
       expect(config.specsDir).toBe('custom-specs');
     });
@@ -57,14 +57,14 @@ specsDir: custom-specs
     it('should load JSON config', async () => {
       const configPath = join(testDir, 'speckeeper.config.json');
       writeFileSync(configPath, JSON.stringify({
-        srcDir: 'json-src',
+        designDir: 'json-design',
         docsDir: 'json-docs',
         specsDir: 'json-specs',
       }));
       
       const config = await loadConfig(configPath);
       
-      expect(config.srcDir).toBe('json-src');
+      expect(config.designDir).toBe('json-design');
       expect(config.docsDir).toBe('json-docs');
       expect(config.specsDir).toBe('json-specs');
     });
@@ -77,7 +77,7 @@ docsDir: custom-docs
       
       const config = await loadConfig(configPath);
 
-      expect(config.srcDir).toBe('src'); // default
+      expect(config.designDir).toBe('design'); // default
       expect(config.docsDir).toBe('custom-docs'); // custom
       expect(config.specsDir).toBe('specs'); // default
     });
@@ -86,14 +86,14 @@ docsDir: custom-docs
   describe('loadConfig rejects a config that exists but cannot be loaded', () => {
     it('rejects malformed YAML', async () => {
       const configPath = join(testDir, 'speckeeper.config.yaml');
-      writeFileSync(configPath, 'srcDir: [unterminated\n');
+      writeFileSync(configPath, 'designDir: [unterminated\n');
 
       await expect(loadConfig(configPath)).rejects.toThrow(/Failed to load config/);
     });
 
     it('rejects malformed JSON', async () => {
       const configPath = join(testDir, 'speckeeper.config.json');
-      writeFileSync(configPath, '{ "srcDir": ');
+      writeFileSync(configPath, '{ "designDir": ');
 
       await expect(loadConfig(configPath)).rejects.toThrow(/Failed to load config/);
     });
@@ -112,9 +112,35 @@ docsDir: custom-docs
       await expect(loadConfig(configPath)).rejects.toThrow(/must export an object/);
     });
 
+    it('rejects a config that exports nothing, and takes an empty one', async () => {
+      const forgotten = join(testDir, 'forgotten.config.ts');
+      writeFileSync(forgotten, "const config = { designDir: 'custom-design' };\n");
+      await expect(loadConfig(forgotten)).rejects.toThrow(`Failed to load config from ${forgotten}: It exports nothing: write "export default" before the settings`);
+
+      const empty = join(testDir, 'empty.config.ts');
+      writeFileSync(empty, 'export default {};\n');
+      expect((await loadConfig(empty)).designDir).toBe('design');
+    });
+
+    it.each(['speckeeper.config.mjs', 'speckeeper.config.cjs'])('rejects a folder whose only config is %s, which is not read', async (name) => {
+      // outside this repository, whose config would be found above the folder
+      const folder = mkdtempSync(join(tmpdir(), 'speckeeper-unread-'));
+      writeFileSync(join(folder, name), '');
+      mkdirSync(join(folder, 'below'));
+      for (const cwd of [folder, join(folder, 'below')]) {
+        await expect(loadConfig(undefined, cwd)).rejects.toThrow(
+          `${join(folder, name)} is not read: name the config speckeeper.config.yaml, speckeeper.config.yml, speckeeper.config.json, speckeeper.config.ts or speckeeper.config.js`,
+        );
+      }
+
+      writeFileSync(join(folder, 'speckeeper.config.yaml'), 'designDir: custom-design\n');
+      expect((await loadConfig(undefined, folder)).designDir).toBe('custom-design');
+      rmSync(folder, { recursive: true, force: true });
+    });
+
     it('rejects an unsupported config file extension', async () => {
       const configPath = join(testDir, 'speckeeper.config.toml');
-      writeFileSync(configPath, 'srcDir = "custom-src"\n');
+      writeFileSync(configPath, 'designDir = "custom-design"\n');
 
       await expect(loadConfig(configPath)).rejects.toThrow(/Unsupported config file extension/);
     });
@@ -122,22 +148,22 @@ docsDir: custom-docs
 
   describe('loadConfig resolves a relative config path against the working directory', () => {
     it.each([
-      ['a TypeScript config', 'relative.config.ts', "export default { srcDir: 'from-relative' };\n"],
-      ['a TypeScript config written with ./', './relative.config.ts', "export default { srcDir: 'from-relative' };\n"],
-      ['a JavaScript config', 'relative.config.js', "export default { srcDir: 'from-relative' };\n"],
-      ['a YAML config', 'relative.config.yaml', 'srcDir: from-relative\n'],
+      ['a TypeScript config', 'relative.config.ts', "export default { designDir: 'from-relative' };\n"],
+      ['a TypeScript config written with ./', './relative.config.ts', "export default { designDir: 'from-relative' };\n"],
+      ['a JavaScript config', 'relative.config.js', "export default { designDir: 'from-relative' };\n"],
+      ['a YAML config', 'relative.config.yaml', 'designDir: from-relative\n'],
     ])('loads %s given as %s', async (_kind, given, content) => {
       writeFileSync(join(testDir, given), content);
 
       const config = await loadConfig(given, testDir);
 
-      expect(config.srcDir).toBe('from-relative');
+      expect(config.designDir).toBe('from-relative');
     });
   });
 
   describe('findConfigFile', () => {
     it('should find YAML config', () => {
-      writeFileSync(join(testDir, 'speckeeper.config.yaml'), 'srcDir: src');
+      writeFileSync(join(testDir, 'speckeeper.config.yaml'), 'designDir: design');
       
       const found = findConfigFile(testDir);
       
@@ -155,7 +181,7 @@ docsDir: custom-docs
     it('should search in specified directory', () => {
       // Note: findConfigFile may also search parent directories
       // This test verifies it can find config in the specified directory
-      writeFileSync(join(testDir, 'speckeeper.config.yaml'), 'srcDir: test');
+      writeFileSync(join(testDir, 'speckeeper.config.yaml'), 'designDir: test');
       
       const found = findConfigFile(testDir);
       

@@ -52,15 +52,19 @@ const EXTENSIONS: ReadonlyMap<string, FragmentLanguage> = new Map<string, Fragme
  * they hold is mostly code or a template. Documents and values (`.md`, `.json`, `.toml`, `.csv`) are not here: the summary of `check` counts them.
  */
 // @implements FRAG-1, TRACE-11
-const UNREAD_EXTENSIONS: ReadonlySet<string> = new Set([
+const UNREAD_PROGRAMS: readonly string[] = [
   '.rb', '.pl', '.pm', '.java', '.kt', '.kts', '.lua', '.cs', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx', '.m', '.mm', '.scala', '.dart', '.ex', '.exs', '.R', '.r',
   '.groovy', '.clj', '.cljs', '.erl', '.hs', '.jl', '.zig',
   '.ksh', '.fish', '.ps1', '.psm1', '.awk', '.bat', '.cmd',
   '.vue', '.svelte', '.astro',
+  '.mk', '.cmake',
+];
+// @implements FRAG-1, TRACE-11
+const UNREAD_EXTENSIONS: ReadonlySet<string> = new Set([
+  ...UNREAD_PROGRAMS,
   '.sql', '.prisma', '.graphql', '.gql', '.proto', '.tf', '.hcl',
   '.hbs', '.handlebars', '.mustache', '.ejs', '.njk', '.liquid', '.jinja', '.jinja2', '.j2', '.pug', '.haml', '.erb', '.twig', '.tpl', '.tmpl', '.template',
   '.css', '.scss', '.sass', '.less', '.html', '.htm',
-  '.mk', '.cmake',
 ]);
 
 /** The names of source code whose language is not read: the rules of a build, and the scripts of tools that take them by their name */
@@ -99,6 +103,10 @@ export function codeOf(path: string, content: () => string, executable = false):
   const language = INTERPRETERS.get(interpreter.replace(/-?\d[\d.]*$/, ''));
   return language === undefined ? { unread: `the interpreter "${interpreter}" of its #! line` } : { language };
 }
+
+/** Whether a file whose language is not read (`unread`) is a program, which may use any other file, and no definition of data, template, style or page */
+// @implements FINGERPRINT-8
+export const isUnreadProgram = (path: string): boolean => UNREAD_PROGRAMS.includes(extname(path)) || !UNREAD_EXTENSIONS.has(extname(path));
 
 /** The fragment language of a file (`codeOf`); undefined when it is no code, or code of a language that is not read */
 // @implements FRAG-1

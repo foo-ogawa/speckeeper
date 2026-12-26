@@ -13,6 +13,7 @@ import { projectPath } from '../core/ssot-names.js';
 import type { SsotIssue, SsotSettings, SsotSpecs, TestedRequirement } from '../core/ssot-specs.js';
 import type { CheckReport } from '../generated/types.js';
 import { assessConformance, changedPremises, DEFAULT_POLICY, readOtherwise, type Conformance, type Lack, type VerificationLevel, type VerificationPolicy } from './conformance.js';
+import { changedCode, describeWay, type ChangedCode } from './changed-code.js';
 import { evidenceState, evidenceTargets, readEvidence, REMOVED, type AuditEvidence, type EvidenceState, type NamedEvidence } from './evidence.js';
 import { checkedSignatures, type CheckedSignature } from './signatures.js';
 import { stateValue, subjectValue, type ProjectStates, type RequirementState, type StateSources } from './state.js';
@@ -43,6 +44,8 @@ export interface JudgedRequirement {
   signatures: ReadonlyMap<string, CheckedSignature>;
   rule: Rule;
   conformance: Conformance;
+  /** With a change of the code that it rests on: which code, when the commit of the approved state tells it (`withChangedCode`) */
+  code?: ChangedCode;
 }
 
 // @implements CONFORM-2
@@ -68,6 +71,38 @@ export function judgeRequirements(specs: SsotSpecs, { states, sources }: Project
     const conformance: Conformance = rule.unknown ? { ...assessed, conforms: false, lacks: [...assessed.lacks, 'rigor'] } : assessed;
     return { id, ...(state === undefined ? {} : { state, sources: sources.get(id)! }), evidence, problems, signatures, rule, conformance };
   });
+}
+
+/** The requirements that lack an audit or a judgment, with the code that they rest on and that changed since the approved state (src/review/changed-code.ts) */
+// @implements CONFORM-5
+export async function withChangedCode(requirements: readonly JudgedRequirement[], at: { rootDir: string; configFile: string | undefined }): Promise<JudgedRequirement[]> {
+  const compared = requirements.flatMap((judged) => {
+    const { id, state, sources } = judged;
+    const approved = approvalOf(judged);
+    return state === undefined || approved === undefined || !changedPremises(approved.state, evidenceState(state)).includes('code') ? [] : [{ id, sources: sources!, approved }];
+  });
+  const found = compared.length === 0 ? new Map<string, ChangedCode>() : await changedCode(compared, at);
+  return requirements.map((judged) => ({ ...judged, ...(found.has(judged.id) ? { code: found.get(judged.id)! } : {}) }));
+}
+
+/** The approved state that a change of the premises is told from: that of a judgment of the impact, or the nearest one with the same subject; none when nothing is lacking */
+// @implements CONFORM-5
+function approvalOf(judged: JudgedRequirement): AuditEvidence | undefined {
+  const { conformance: { base, lacks }, evidence } = judged;
+  if (base !== undefined || !lacks.includes('audit')) return base;
+  const since = changesSince(judged);
+  return since === undefined || since.sides.length > 0 ? undefined : (evidence.find(({ name }) => name === since.file)!.evidence as AuditEvidence);
+}
+
+/** The lines of the changed code below a failure, and in a packet: by which way each block is reached */
+// @implements CONFORM-5
+export function codeLines({ id, code }: JudgedRequirement): string[] {
+  if (code === undefined) return [];
+  const { changes, typescript } = code;
+  return [
+    ...changes.slice(0, LISTED).map((change) => describeWay(change, id)), ...(changes.length > LISTED ? [`and ${changes.length - LISTED} more changed blocks`] : []),
+    ...(typescript === undefined ? [] : [`typescript ${typescript.from} -> ${typescript.to}: the callees may be told otherwise`]),
+  ];
 }
 
 /** One unit of the promises or the blocks that differs from what an evidence says */
@@ -132,6 +167,8 @@ export interface VerificationReport {
   /** The level with what it asks for, for the head of the summary */
   head: string;
   summary: string;
+  /** The lists behind the counts of the summary, for `--verbose` */
+  details: string[];
   requirements: JudgedRequirement[];
   json: NonNullable<CheckReport['verification']>;
 }
@@ -157,24 +194,24 @@ const EMIT = 'write it with "speckeeper review --emit <dir>"';
 /**
  * The failures of a requirement, one for each lack. `markedDocuments` is the number of the documents that implement an item by a mark, which no state holds
  */
-// @implements CONFORM-1, CONFORM-2
-export function checkConformance(
+// @implements CONFORM-1, CONFORM-2, CONFORM-5
+export async function checkConformance(
   specs: SsotSpecs,
   inventory: SsotInventory | undefined,
   states: ProjectStates,
-  { rootDir, reviewDir, settings, tested, markedDocuments }: { rootDir: string; reviewDir: string; settings: SsotSettings; tested: ReadonlyMap<string, TestedRequirement>; markedDocuments: number },
-): VerificationReport {
+  { rootDir, configFile, reviewDir, settings, tested, markedDocuments }: { rootDir: string; configFile: string | undefined; reviewDir: string; settings: SsotSettings; tested: ReadonlyMap<string, TestedRequirement>; markedDocuments: number },
+): Promise<VerificationReport> {
   const issues: SsotIssue[] = [];
   const error = reporterOf(issues);
   if ((inventory?.scanned.length ?? 0) + (inventory?.wholeFiles.length ?? 0) === 0) error('PROOF-011', 'No code was read for the verification: write its globs in fragments');
   const dir = evidenceDir(reviewDir);
-  const requirements = judgeRequirements(specs, states, settings, dir, tested);
+  const requirements = await withChangedCode(judgeRequirements(specs, states, settings, dir, tested), { rootDir, configFile });
   for (const judged of requirements) {
     const file = (name: string): string => projectPath(rootDir, join(dir, judged.id, name));
     for (const { name, problem } of judged.problems) error('PROOF-009', `An evidence file was changed by hand, and counts as none: ${problem} (${file(name)})`, judged.id);
     for (const lack of judged.conformance.lacks) {
       const said = failureOf(lack, judged, { tested: tested.get(judged.id), rigor: Object.keys(settings.rigor ?? {}), item: specs.items.get(judged.id)?.file, file });
-      if (said !== undefined) error(said.code, said.message, judged.id);
+      if (said !== undefined) error(said.code, [said.message, ...(lack === 'impact' || lack === 'audit' ? codeLines(judged) : [])].join('\n      '), judged.id);
     }
   }
 
@@ -192,8 +229,37 @@ export function checkConformance(
       `an answer to a bad result ${lacking('returned')}, the evidence of who made or changed them ${lacking('authored', 'change-reason', 'removal-reason')}`,
     `  Policy: ${Object.entries(policy).map(([part, asked]) => `${part} ${asked.join(' and ')}`).join(', ')}`,
     `  Code that no state tells a change of (outside the blocks, and imports that no name ties to one): ${unseen.places} places in ${unseen.files} files${markedDocuments === 0 ? '' : `; documents that implement an item by a mark: ${markedDocuments}`}`,
+    ...premiseLines(states),
   ].join('\n');
-  return { issues, head, summary, requirements, json: { level, policy, unsigned: audits.length, ...jsonOf(requirements), unseen } };
+  const { precision, widened, undecided, premiseOfNone } = states;
+  const premises = { languages: Object.entries(precision).map(([language, counts]) => ({ language, ...counts })), widened, undecided, premiseOfNone };
+  return { issues, head, summary, details: premiseDetails(states), requirements, json: { level, policy, unsigned: audits.length, ...jsonOf(requirements), unseen, premises } };
+}
+
+/** What the summary says of the code that the requirements rest on: how much of it is there, and how much of that because a place is not decided */
+// @implements FINGERPRINT-8, CONFORM-5
+function premiseLines({ precision, undecided, premiseOfNone, withoutTsconfig, unreadLanguages }: ProjectStates): string[] {
+  const languages = Object.entries(precision);
+  if (languages.length === 0) return [];
+  const said = (what: string): number => undecided.filter((place) => place.what === what).length;
+  return [
+    `  Premises: ${languages.map(([language, { blocks, inRange, widened, places }]) => `${language} ${inRange} of ${blocks} blocks, ${widened} of them widened at ${places} places`).join('; ')}`,
+    ...(unreadLanguages.length === 0 ? [] : [`  Languages whose uses are not read, so that a requirement with a block of them rests on all files: ${unreadLanguages.join(', ')}`]),
+    ...(undecided.length === 0 ? [] : [`  Places that are not decided, and that no premise tells: files read by a path in a variable ${said('read')}, processes started by a command in a variable ${said('process')}`]),
+    `  Files that are a premise of no requirement: ${premiseOfNone.length}`,
+    ...(withoutTsconfig ? ['  There is no tsconfig.json: more of the types may be unknown, and the premises wider'] : []),
+  ];
+}
+
+/** The places and the files behind the counts of `premiseLines` */
+// @implements FINGERPRINT-8, CONFORM-5
+function premiseDetails({ widened, undecided, premiseOfNone }: ProjectStates): string[] {
+  const list = (title: string, lines: string[]): string[] => (lines.length === 0 ? [] : [title, ...lines.map((line) => `  ${line}`)]);
+  return [
+    ...list('Widened premises:', widened.map(({ file, line, to, by }) => `${file}:${line} ${by} -> ${to}`)),
+    ...list('Places that are not decided:', undecided.map(({ file, line, what }) => `${file}:${line} ${what}`)),
+    ...list('Files that are a premise of no requirement:', premiseOfNone),
+  ];
 }
 
 /** What a failure of a requirement is made of besides its judgment */

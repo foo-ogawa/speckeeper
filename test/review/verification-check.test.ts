@@ -71,6 +71,12 @@ describe('a change of a requirement, its design, its code or its tests', { timeo
   /** The blocks of FR-1 */
   const LINKED = ['src/a.ts:4 total (DS-1)', 'src/a.ts:7 step (DS-2)', 'test/a.test.ts:3 ONE (DS-1, FR-1)', 'test/a.test.ts:6 sums (DS-1, FR-1)', 'deploy/a.sql:1 <file> (DS-1)'];
 
+  /** What FR-1 lacks after a change of the function of FR-2 that its code calls: its tests are run again, and the impact is judged */
+  const CALLS = [
+    'FR-1 PROOF-001 The tests of the requirement have no passed result of what it is now, so they are to be run again: since the state in build/state.json, ',
+    'FR-1 PROOF-003 The impact of a changed premise is to be judged: code changed since the approved state: write it with "speckeeper review --emit <dir>"',
+  ];
+
   it('is told by the promises, the blocks, the tests with their helpers, and the heads of the files', async () => {
     project = new VerificationProject(FILES, { design: DESIGN, ssot: SQL });
     const { states } = await project.states();
@@ -79,9 +85,11 @@ describe('a change of a requirement, its design, its code or its tests', { timeo
     expect(Object.keys(blocks)).toEqual([
       'src/a.ts#total (DS-1)', 'src/a.ts#step (DS-2)', 'test/a.test.ts#ONE (DS-1, FR-1)', 'test/a.test.ts#sums (DS-1, FR-1)', 'deploy/a.sql#<file> (DS-1)', 'src/a.ts#<head>', 'test/a.test.ts#<head>',
     ]);
-    expect(reading).toEqual({ file: 1, items: 1, ts: 1 });
-    expect(states.get('FR-2')!.reading).toEqual({ items: 1, ts: 1 });
-    expect(new Set(Object.values(premises))).toEqual(new Set([null]));
+    // it calls a function of FR-2, which calls nothing
+    expect(reading).toEqual({ file: 1, graph: 1, items: 1, ts: 2 });
+    expect(states.get('FR-2')!.reading).toEqual({ items: 1, ts: 2 });
+    expect(Object.entries(premises).filter(([, value]) => value !== null).map(([kind]) => kind)).toEqual(['code']);
+    expect(new Set(Object.values(states.get('FR-2')!.premises))).toEqual(new Set([null]));
   });
 
   it.each<[string, string, string, string, () => string[]]>([
@@ -91,7 +99,7 @@ describe('a change of a requirement, its design, its code or its tests', { timeo
     ]],
     ['an acceptance criterion of the design', 'design.yaml', 'It is so.', 'It is not so.', () => changed('FR-1', 'the design', LINKED.filter((block) => block.includes('DS-1')), 'changed DS-1 DS-1-01')],
     ['a block of code', 'src/a.ts', 'step = 1', 'step = 2', () => changed('FR-1', 'the code', [], 'changed src/a.ts#step (DS-2) (src/a.ts:7)')],
-    ['a block that names a requirement itself', 'src/b.ts', 'a + b', 'a - b', () => changed('FR-2', 'the code', [], 'changed src/b.ts#add (FR-2) (src/b.ts:2)')],
+    ['a block that names a requirement itself', 'src/b.ts', 'a + b', 'a - b', () => [...CALLS, ...changed('FR-2', 'the code', [], 'changed src/b.ts#add (FR-2) (src/b.ts:2)')]],
     ['a helper of a test', 'test/a.test.ts', '[1]', '[2]', () => changed('FR-1', 'the code', [], 'changed test/a.test.ts#ONE (DS-1, FR-1) (test/a.test.ts:3)')],
     ['a file that is one block', 'deploy/a.sql', '1', '2', () => changed('FR-1', 'the code', [], 'changed deploy/a.sql#<file> (DS-1) (deploy/a.sql:1)')],
     ['the module of an import that a block uses', 'src/a.ts', "'./b'", "'./c'", () => changed('FR-1', 'the code', [], 'changed the head (imports) of src/a.ts')],
@@ -99,7 +107,7 @@ describe('a change of a requirement, its design, its code or its tests', { timeo
     ['a block that is new', 'src/b.ts', 'a + b;\n', 'a + b;\n\n// @implements DS-1\nconst more = 1;\n', () => changed('FR-1', 'the code', [], 'added src/b.ts#more (DS-1) (src/b.ts:5)')],
     ['the requirement and its code', 'src/b.ts', 'a + b', 'a - b', () => {
       project.edit('requirement.yaml', 'The need of FR-2.', 'x');
-      return [expect.stringContaining('FR-2 PROOF-006') as string, ...changed('FR-2', 'the requirement and the code', ['src/b.ts:2 add (FR-2)', 'test/b.test.ts:2 adds (FR-2)'], 'changed FR-2 statement', 'changed src/b.ts#add (FR-2) (src/b.ts:2)')];
+      return [...CALLS, expect.stringContaining('FR-2 PROOF-006') as string, ...changed('FR-2', 'the requirement and the code', ['src/b.ts:2 add (FR-2)', 'test/b.test.ts:2 adds (FR-2)'], 'changed FR-2 statement', 'changed src/b.ts#add (FR-2) (src/b.ts:2)')];
     }],
   ])('fails for the requirement alone after a change of %s, and names what changed', async (_what, path, from, to, expected) => {
     await conforming();
@@ -158,7 +166,7 @@ describe('a change of a requirement, its design, its code or its tests', { timeo
     ['the layout', 'src/a.ts', 'const step = 1;', 'const   step =\n  1;'],
     ['the title of a design item', 'design.yaml', 'title: DS-1', 'title: Sum'],
     ['the way the YAML is written', 'design.yaml', 'By a loop.', '"By a loop."'],
-    ['an import that no block uses', 'src/a.ts', "import { add } from './b';", "import { add } from './b';\nimport { other } from './other';"],
+    ['an import that no block uses', 'src/a.ts', "import { add } from './b';", "import { add } from './b';\nimport { join } from 'node:path';"],
     ['the notes of the requirement', 'requirement.yaml', 'name: FR-1\n', 'name: FR-1\nnotes: seen\n'],
   ])('is none after a change of %s', async (_what, path, from, to) => {
     await conforming();
@@ -280,7 +288,7 @@ describe('the results of the tests', { timeout: 60_000 }, () => {
 
   it('count for the requirement whose state is the same, of a test of an item that two requirements share', async () => {
     await conforming(FILES, { design: SHARED });
-    project.edit('src/b.ts', 'a + b', 'b + a');
+    project.edit('test/b.test.ts', '() => {}', '() => { 1; }');
     expect(await project.lacks()).toEqual({ 'FR-1': [], 'FR-2': ['audit', 'test'] });
     const { requirements } = (await project.report()).ssot!;
     expect(requirements.map(({ id, result }) => [id, result])).toEqual([['FR-1', 'passed'], ['FR-2', 'none']]);
@@ -290,11 +298,11 @@ describe('the results of the tests', { timeout: 60_000 }, () => {
     await conforming(FILES, { ssot: { coverage: { mode: 'results' } } });
     const uncovered = async () => [...(await project.check()).matchAll(/✗ \[(\S+)\] (COVERAGE-009|RESULT-003)/g)].map(([, id, code]) => `${id} ${code}`);
     expect(await uncovered()).toEqual([]);
-    project.edit('src/b.ts', 'a + b', 'b + a');
+    project.edit('test/b.test.ts', '() => {}', '() => { 1; }');
     expect(await uncovered()).toEqual(['FR-2-01 COVERAGE-009']);
     await project.runTests(TITLES, ['adds']);
     expect(await project.check()).toContain('RESULT-003 The test "adds" failed');
-    project.edit('src/b.ts', 'b + a', 'a + b');
+    project.edit('test/b.test.ts', '() => { 1; }', '() => {}');
     expect(await project.check()).not.toContain('RESULT-003');
   });
 
@@ -467,13 +475,13 @@ describe('the settings and the output of the verification', { timeout: 60_000 },
   });
 
   it.each<[string, (ssot: Record<string, unknown>) => void, string]>([
-    ['the name of a level alone', (ssot) => { ssot['verification'] = 'recorded'; }, 'ssot.verification is "recorded": write { level: recorded }, or the level signed or audited'],
+    ['the name of a level alone', (ssot) => { ssot['verification'] = 'recorded'; }, 'ssot.verification is a string: write { level: recorded }, or the level signed or audited'],
     ['true', (ssot) => { ssot['verification'] = true; }, 'ssot.verification is true: write { level: recorded }, or the level signed or audited'],
-    ['another level', (ssot) => { ssot['verification'] = { level: 'audit' }; }, 'ssot.verification.level is "audit": write one of recorded, signed, audited'],
+    ['another level', (ssot) => { ssot['verification'] = { level: 'audit' }; }, 'ssot.verification.level is not one of recorded, signed, audited'],
     ['a policy without the level', (ssot) => { ssot['verification'] = { policy: {} }; }, 'ssot.verification has no field "level"'],
-    ['a part of the policy that asks for no test', (ssot) => { ssot['verification'] = { level: 'recorded', policy: { data: ['impact'] } }; }, 'ssot.verification.policy.data is ["impact"]: write a list with test'],
-    ['a judgment of an impact for the subject', (ssot) => { ssot['verification'] = { level: 'recorded', policy: { subject: ['test', 'impact'] } }; }, 'ssot.verification.policy.subject[1] is "impact": write one of test, audit'],
-    ['an audit for the environment', (ssot) => { ssot['verification'] = { level: 'recorded', policy: { environment: ['test', 'audit'] } }; }, 'ssot.verification.policy.environment[1] is "audit": write one of test'],
+    ['a part of the policy that asks for no test', (ssot) => { ssot['verification'] = { level: 'recorded', policy: { data: ['impact'] } }; }, 'ssot.verification.policy.data is a list: write a list with test'],
+    ['a judgment of an impact for the subject', (ssot) => { ssot['verification'] = { level: 'recorded', policy: { subject: ['test', 'impact'] } }; }, 'ssot.verification.policy.subject[1] is not one of test, audit'],
+    ['an audit for the environment', (ssot) => { ssot['verification'] = { level: 'recorded', policy: { environment: ['test', 'audit'] } }; }, 'ssot.verification.policy.environment[1] is not one of test'],
     ['an unknown field of a level of strictness', (ssot) => { ssot['rigor'] = { strict: { audits: 2 } }; }, 'ssot.rigor.strict has the field "audits", which is not known (the fields: verification)'],
     ['levels of strictness without the verification', (ssot) => { delete ssot['verification']; ssot['results'] = []; ssot['rigor'] = { strict: {} }; }, 'ssot.rigor is there without ssot.verification'],
     ['a state of the tests without the verification', (ssot) => { delete ssot['verification']; }, 'ssot.results[0] has testedState without ssot.verification'],

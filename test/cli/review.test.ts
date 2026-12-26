@@ -87,7 +87,6 @@ let project: Project;
 function useProject(p: Omit<Project, 'dir'>): void {
   project = { ...p, dir: project.dir };
   mockedLoadConfig.mockImplementation(async () => ({
-    srcDir: 'src',
     rootDir: project.dir,
     designDir: 'design',
     docsDir: 'docs',

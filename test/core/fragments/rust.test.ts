@@ -273,6 +273,8 @@ describe('rustScanner: leading comments', () => {
       {
         line: 2,
         endLine: 5,
+        start: source.indexOf('#[derive'),
+        end: source.length,
         kind: 'declaration',
         name: 'Tagged',
         leadingComments: [

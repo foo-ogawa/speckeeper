@@ -319,10 +319,6 @@ export function checkSsotCoverage(
   const coverage = settings.coverage!;
   const issues: SsotIssue[] = [];
   const error = reporterOf(issues);
-  if (coverage.mode !== 'markers' && coverage.mode !== 'results') {
-    error('COVERAGE-001', `ssot.coverage.mode is ${JSON.stringify(coverage.mode)}: write markers or results`);
-    return { issues, head: `Coverage mode: ${String(coverage.mode)} (not counted)`, summary: [] };
-  }
   const results = coverage.mode === 'results';
   const head = results ? 'Coverage mode: results (a test counts when its results all passed)' : 'Coverage mode: markers (a test counts by its @verifies)';
   // The inventory writes the line when it runs

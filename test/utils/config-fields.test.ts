@@ -9,7 +9,10 @@
  *    writes no file; one that does not read it gives what it gives in the copy without them. The control is `check` in the copy without the
  *    mistakes, which reads the config (it names the design folder that the config sets, which is not the default).
  *  - Question 2: is each kind of mistake found, in each setting of the checks? Source: CONFIG-1. Method: one config with one mistake each.
- *  - Question 3: is what is no mistake left alone? Source: CONFIG-1. Method: a config with every field, and the code of the user (models, specs,
+ *  - Question 3: does a failure leave out the values of the config, which may be secret? Source: CONFIG-1. Method: the text of a key in a field that is
+ *    not known, in values of another form and in a field of a choice; and values that cannot be written as text. Criterion: the failure names the
+ *    field, and has no part of the value.
+ *  - Question 4: is what is no mistake left alone? Source: CONFIG-1. Method: a config with every field, and the code of the user (models, specs,
  *    a scanner and a context provider with fields of their own).
  *
  * The fields of `ssot`: test/core/ssot-annotations-settings.test.ts. A config without a mistake gives what it gave before: test/cli-baseline.test.ts.
@@ -183,35 +186,86 @@ describe('each kind of mistake in the settings of the checks', () => {
 
   it.each<[string, string, string]>([
     ['an unknown field at the top', '{ covrage: { threshold: 80 } }', 'the config has the field "covrage", which is not known: write "coverage"'],
-    ['one that no known field is near to', "{ team: 'orders' }", 'the config has the field "team", which is not known (the fields: projectName, version, srcDir, requirementsDir, designDir, usecasesDir, docsDir, specsDir, sources, lint, build, models, ssot, specs, review, coverage)'],
+    ['one that no known field is near to', "{ team: 'orders' }", 'the config has the field "team", which is not known (the fields: projectName, version, designDir, docsDir, specsDir, sources, lint, models, ssot, specs, review, coverage)'],
     ['one of a source', "{ sources: [{ type: 'annotation', paths: ['src/**'], exclud: ['src/gen/**'], relation: 'implements' }] }", 'sources[0] has the field "exclud", which is not known: write "exclude"'],
     ['one of the coverage', '{ coverage: { minimum: 80 } }', 'coverage has the field "minimum", which is not known (the fields: transitiveRelations, threshold)'],
     ['one of lint', "{ lint: { phaseGate: { curentPhase: 'HLD' } } }", 'lint.phaseGate has the field "curentPhase", which is not known: write "currentPhase"'],
     ['one of the gate of the review', "{ review: { gate: { stael: 'warning' } } }", 'review.gate has the field "stael", which is not known: write "stale"'],
     ['one of a check of the review', "{ review: { checks: [{ id: 'a', description: 'd', promt: 'Judge.', select: () => [] }] } }", 'review.checks[0] has the field "promt", which is not known: write "prompt"'],
-    ['a text for a number', "{ coverage: { threshold: '80' } }", 'coverage.threshold is "80": write a number'],
-    ['a text for a list', "{ sources: [{ type: 'annotation', paths: 'src/**', relation: 'implements' }] }", 'sources[0].paths is "src/**": write a list'],
+    ['a text for a number', "{ coverage: { threshold: '80' } }", 'coverage.threshold is a string: write a number'],
+    ['a number that is none', '{ coverage: { threshold: Number(undefined) } }', 'coverage.threshold is NaN: write a number'],
+    ['a number without an end', '{ review: { timeoutSeconds: 1 / 0 } }', 'review.timeoutSeconds is Infinity: write a number'],
+    ['a text for a list', "{ sources: [{ type: 'annotation', paths: 'src/**', relation: 'implements' }] }", 'sources[0].paths is a string: write a list'],
     ['nothing for a list', '{ sources: null }', 'sources is null: write a list'],
-    ['a value that is none of those of the field', "{ sources: [{ type: 'annotation', paths: ['src/**'], relation: 'implement' }] }", 'sources[0].relation is "implement": write one of implements, verifiedBy'],
-    ['another phase', "{ lint: { phaseGate: { currentPhase: 'HDL' } } }", 'lint.phaseGate.currentPhase is "HDL": write one of REQ, HLD, LLD, IMPL, OPS, CI'],
-    ['a text for a regular expression', "{ sources: [{ type: 'annotation', paths: ['src/**'], relation: 'implements', contentPatterns: ['covers: (.+)'] }] }", 'sources[0].contentPatterns[0] is "covers: (.+)": write a regular expression'],
-    ['a text for a function', "{ review: { checks: [{ id: 'a', description: 'd', prompt: 'Judge.', select: 'requirement' }] } }", 'review.checks[0].select is "requirement": write a function'],
-    ['a text for true or false', "{ review: { allowApiKey: 'no' } }", 'review.allowApiKey is "no": write true or false'],
+    ['a value that is none of those of the field', "{ sources: [{ type: 'annotation', paths: ['src/**'], relation: 'implement' }] }", 'sources[0].relation is not one of implements, verifiedBy'],
+    ['a type of source that nothing reads', "{ sources: [{ type: 'anotation', paths: ['src/**'], relation: 'implements' }] }", 'sources[0].type is not one of openapi, ddl, annotation: write one of them, or give the source a scanner'],
+    ['a source without a type', "{ sources: [{ paths: ['src/**'], relation: 'implements' }] }", 'sources[0].type is not one of openapi, ddl, annotation: write one of them, or give the source a scanner'],
+    ['another mode of the coverage of ssot', "{ ssot: { coverage: { mode: 'marker' } } }", 'ssot.coverage.mode is not one of markers, results'],
+    ['another phase', "{ lint: { phaseGate: { currentPhase: 'HDL' } } }", 'lint.phaseGate.currentPhase is not one of REQ, HLD, LLD, IMPL, OPS, CI'],
+    ['a text for a regular expression', "{ sources: [{ type: 'annotation', paths: ['src/**'], relation: 'implements', contentPatterns: ['covers: (.+)'] }] }", 'sources[0].contentPatterns[0] is a string: write a regular expression'],
+    ['a text for a function', "{ review: { checks: [{ id: 'a', description: 'd', prompt: 'Judge.', select: 'requirement' }] } }", 'review.checks[0].select is a string: write a function'],
+    ['a text for true or false', "{ review: { allowApiKey: 'no' } }", 'review.allowApiKey is a string: write true or false'],
   ])('finds %s', async (_what, config, mistake) => {
     expect(await mistakes(config)).toEqual([mistake]);
   });
 
+  it.each([
+    ['the config', 'srcDir', "{ srcDir: 'src' }"],
+    ['the config', 'requirementsDir', "{ requirementsDir: 'requirements' }"],
+    ['the config', 'usecasesDir', "{ usecasesDir: 'usecases' }"],
+    ['the config', 'build', '{ build: { generateMermaidImages: true } }'],
+    ['lint', 'architecture', '{ lint: { architecture: { maxComponentsPerDiagram: 9 } } }'],
+    ['lint', 'conceptModel', '{ lint: { conceptModel: { requireAggregateRoot: true } } }'],
+    ['lint', 'screen', '{ lint: { screen: { checkAuthPaths: true } } }'],
+    ['lint.phaseGate', 'strictMode', '{ lint: { phaseGate: { strictMode: true } } }'],
+  ])('tells for %s to delete %s, a field that had no effect', async (place, field, config) => {
+    expect(await mistakes(config)).toEqual([`${place} has the field "${field}", which has no effect and was removed: delete it`]);
+  });
+
+  it('writes no value of the config, wherever it is', async () => {
+    const KEY = 'sk-ant-api03-SECRET';
+    expect(await mistakes(`{
+      apiKey: '${KEY}',
+      coverage: { threshold: '${KEY}', transitiveRelations: { key: '${KEY}' } },
+      sources: [{ type: '${KEY}', paths: '${KEY}', relation: '${KEY}', exclude: [/${KEY}/], contentPatterns: ['${KEY}'] }],
+      review: { adapter: { name: 'openai', apiKey: '${KEY}' }, dir: ['${KEY}'], timeoutSeconds: () => '${KEY}', gate: { stale: '${KEY}', blocking: ['${KEY}'] } },
+      lint: { phaseGate: { currentPhase: '${KEY}' } },
+      ssot: { root: 5, docs: '${KEY}', verification: '${KEY}', coverage: { mode: '${KEY}' }, requireRequirementTrace: '${KEY}' },
+    }`)).toEqual([
+      expect.stringMatching(/^the config has the field "apiKey", which is not known \(/),
+      'coverage.threshold is a string: write a number',
+      'coverage.transitiveRelations is an object: write a list',
+      'sources[0].paths is a string: write a list',
+      'sources[0].relation is not one of implements, verifiedBy',
+      'sources[0].exclude[0] is a regular expression: write a string',
+      'sources[0].contentPatterns[0] is a string: write a regular expression',
+      'review.adapter is not one of claude, openai, gemini, mock',
+      'review.dir is a list: write a string',
+      'review.timeoutSeconds is a function: write a number',
+      'review.gate.stale is not one of error, warning, off',
+      'review.gate.blocking[0] is not one of error, warning, info',
+      'lint.phaseGate.currentPhase is not one of REQ, HLD, LLD, IMPL, OPS, CI',
+      'sources[0].type is not one of openapi, ddl, annotation: write one of them, or give the source a scanner',
+      'ssot.root is a number: write a string',
+      'ssot.docs is a string: write a list',
+      'ssot.verification is a string: write { level: recorded }, or the level signed or audited',
+      'ssot.coverage.mode is not one of markers, results',
+      "ssot.requireRequirementTrace is a string: write true or { enforce: false, reason: '<why>' }",
+    ]);
+  });
+
+  it('names the field of a value that has no text: one that holds itself, and a bigint', async () => {
+    expect(await mistakes('{ coverage: { threshold: loop }, designDir: \'d\', review: { timeoutSeconds: 60n } }', 'const loop = {};\nloop.self = loop;\n')).toEqual([
+      'coverage.threshold is an object: write a number',
+      'review.timeoutSeconds is a bigint: write a number',
+    ]);
+  });
+
   it('finds none in a config with every field', async () => {
     expect(await mistakes(`{
-      projectName: 'p', version: '1', srcDir: 'src', requirementsDir: 'r', designDir: 'd', usecasesDir: 'u', docsDir: 'docs', specsDir: 'specs',
+      projectName: 'p', version: '1', designDir: 'd', docsDir: 'docs', specsDir: 'specs',
       sources: [{ type: 'annotation', paths: ['src/**'], exclude: ['src/gen/**'], relation: 'verifiedBy', contentPatterns: [/covers: (.+)/g] }],
-      lint: {
-        architecture: { allowCrossBoundaryDependencies: true, allowCrossLayerViolations: false, maxComponentsPerDiagram: 9 },
-        conceptModel: { requireEntityDescription: true, requireAggregateRoot: true, warnOnOrphanEntities: true, namingConvention: 'camelCase' },
-        screen: { warnOnOrphanScreens: true, warnOnDeadEnds: true, checkAuthPaths: true },
-        phaseGate: { currentPhase: 'LLD', strictMode: true },
-      },
-      build: { generateMermaidImages: true, mermaidCliPath: 'mmdc' },
+      lint: { phaseGate: { currentPhase: 'LLD' } },
       models: [], specs: [], ssot: { values: true },
       review: {
         checks: [{ id: 'a', description: 'd', select: () => [], context: 'relations', prompt: { file: 'a.md' }, rules: [{ code: 'A', severity: 'info', description: 'd' }], output: {}, modelClass: 'fast', verify: { prompt: 'Again.', modelClass: 'thinking' } }],

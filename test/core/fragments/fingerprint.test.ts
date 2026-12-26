@@ -253,6 +253,7 @@ const ALIKE: [string, string, string, string][] = [
   ['the separators of an interface', 'a.ts', 'interface A { a: string; b(): void; readonly [k: string]: unknown }', 'interface A {\n  a: string,\n  b(): void,\n  readonly [k: string]: unknown,\n}'],
   ['the separators of a type', 'a.ts', 'type A = { a: string; b?: number };', 'type A = { a: string, b?: number };'],
   ['the end of a mapped type', 'a.ts', 'type A = { [K in B]: C };', 'type A = { [K in B]: C; };'],
+  ['a directive of a linter, and a word of a directive in a sentence', 'a.ts', 'function f() {\n  // eslint-disable-next-line no-new\n  return a.b(); // as with @ts-ignore\n}', 'function f() {\n  return a.b();\n}'],
   ['the case of the reserved words', 'a.php', '<?php\nfunction f() { return new A(NULL, true); }', '<?php\nFUNCTION f() { Return NEW A(null, TRUE); }'],
 ];
 /** Two codes that differ in what a tool obeys, or in an order that has a meaning */
@@ -261,6 +262,10 @@ const APART: [string, string, string, string][] = [
   ['a directive that is gone', 'a.go', '//go:embed a.txt\nvar text string', 'var text string'],
   ['the pattern of an embed, with a comment between', 'a.go', '//go:embed a.txt\n// The text.\nvar text string', '//go:embed b.txt\n// The text.\nvar text string'],
   ['the name of an export of cgo', 'a.go', '//export A\nfunc f() {}', '//export B\nfunc f() {}'],
+  ['a line whose errors are ignored', 'a.ts', 'function f() {\n  // @ts-ignore\n  return a.b();\n}', 'function f() {\n  return a.b();\n}'],
+  ['a declaration whose errors are ignored', 'a.ts', '// @ts-expect-error\nconst a = b;', 'const a = b;'],
+  ['the name of the part of a build that an import is in', 'a.ts', "const a = () => import(/* webpackChunkName: 'one' */ './b');", "const a = () => import(/* webpackChunkName: 'two' */ './b');"],
+  ['an import that a build leaves as it is', 'a.ts', "const a = () => import(/* @vite-ignore */ './b');", "const a = () => import('./b');"],
   ['the data provider of a test', 'ATest.php', PHP_TEST('/** @dataProvider one */'), PHP_TEST('/** @dataProvider two */')],
   ['the annotation that makes a method a test', 'ATest.php', PHP_TEST('/**\n   * Adds.\n   * @test\n   */'), PHP_TEST('/**\n   * Adds.\n   */')],
   ['a row of the data of a test', 'ATest.php', PHP_TEST('/**\n   * @testWith [1, 2]\n   *           [3, 4]\n   */'), PHP_TEST('/**\n   * @testWith [1, 2]\n   *           [3, 5]\n   */')],

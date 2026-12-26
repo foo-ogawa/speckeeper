@@ -74,7 +74,6 @@ export const SSOT_ISSUES = {
   'REQUIREMENT-004': { severity: 'error', meaning: 'no result is of a requirement' },
 
   // The coverage by language
-  'COVERAGE-001': { severity: 'error', meaning: 'the mode of the coverage is unknown' },
   'COVERAGE-002': { severity: 'error', meaning: 'there is no implementation to count' },
   'COVERAGE-003': { severity: 'error', meaning: 'there is no test to count' },
   'COVERAGE-004': { severity: 'error', meaning: 'there is no acceptance criterion verified by test to count' },

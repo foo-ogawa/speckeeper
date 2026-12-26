@@ -390,7 +390,6 @@ const SAMPLES: Sample[] = [
   { code: 'REQUIREMENT-004', fault: 'results that tie to no test', says: '[FR-001]', base: 'traced', change: (p) => { p.results = [[TESTS, 'adds', 'passed']]; } },
 
   // The coverage by language
-  { code: 'COVERAGE-001', fault: 'a mode that is not known', says: '"all"', change: (p) => { p.settings.coverage!.mode = 'all'; } },
   {
     code: 'COVERAGE-002', fault: 'the coverage of a project without sources and without items', says: 'No implementation fragment was seen for the coverage', base: 'plain',
     change: (p) => { p.settings = { coverage: { mode: 'markers' } }; p.sources = []; for (const file of ['fr.yaml', 'design.yaml', 'decision.yaml']) delete p.instances[file]; },

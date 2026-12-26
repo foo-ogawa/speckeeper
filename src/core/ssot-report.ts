@@ -105,7 +105,7 @@ export interface RequirementReport {
 /** The part of the summary that the settings decide: what is counted, and what does not fail */
 // @implements CHECK-609
 export interface SsotReport {
-  /** `coverage.mode`; `none` without `coverage` (or with a mode that is not known): a test counts by its annotation, and no language is counted */
+  /** `coverage.mode`; `none` without `coverage`: a test counts by its annotation, and no language is counted */
   mode: 'markers' | 'results' | 'none';
   /** `coverage.criteria`: whether an acceptance criterion without its test fails; null with the mode `none` */
   criteria: 'error' | 'count' | null;

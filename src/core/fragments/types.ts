@@ -30,6 +30,9 @@ export interface Fragment {
   line: number;
   /** 1-based last line */
   endLine: number;
+  /** The offsets of its code in the text of the file with `\n` at the ends of its lines, from the first token (an attribute or a decorator too) */
+  start: number;
+  end: number;
   /** declaration: an outermost declaration; method: a member of a class, struct, impl, trait, protocol or extension; statement: a run of outermost statements; test: a test */
   kind: 'declaration' | 'method' | 'statement' | 'test';
   /**

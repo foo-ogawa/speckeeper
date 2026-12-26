@@ -7,6 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join, isAbsolute } from 'node:path';
+import type { SOURCE_TYPES } from '../utils/config-settings.js';
 import { globSync } from '../utils/glob.js';
 import { parse as parseYaml } from 'yaml';
 import nodeSqlParser from 'node-sql-parser';
@@ -381,11 +382,11 @@ export function createAnnotationScanner(contentPatterns: RegExp[]): SourceScanne
 // ============================================================================
 
 // @implements CHECK-1016, EXTENSIBILITY-006
-const BUILT_IN_SCANNERS: Record<string, SourceScanner> = {
+const BUILT_IN_SCANNERS: Readonly<Record<string, SourceScanner>> = {
   openapi: openapiScanner,
   ddl: ddlScanner,
   annotation: annotationScanner,
-};
+} satisfies Record<(typeof SOURCE_TYPES)[number], SourceScanner>;
 
 // @implements CHECK-1016, EXTENSIBILITY-006
 function getScannerForSource(source: SourceConfig): SourceScanner | null {

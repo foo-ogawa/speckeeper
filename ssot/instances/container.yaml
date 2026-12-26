@@ -260,6 +260,8 @@ implementsDesignItems:
   - FINGERPRINT-4
   - FINGERPRINT-5
   - FINGERPRINT-6
+  - FINGERPRINT-7
+  - FINGERPRINT-8
   - COVER-1
   - COVER-2
   - COVER-3
@@ -392,6 +394,7 @@ implementsDesignItems:
   - CONFORM-2
   - CONFORM-3
   - CONFORM-4
+  - CONFORM-5
   - ROLE-2
   - ROLE-3
   - ROLE-4

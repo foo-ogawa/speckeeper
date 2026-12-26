@@ -670,8 +670,7 @@ describe('check: the coverage by language and the ties of the test results', { t
 
     it('fails a mode that is not known', async () => {
       project({ ssot: { coverage: { mode: 'all' } } });
-      expect(await check()).toContain('ssot.coverage.mode is "all": write markers or results');
-      expect(process.exitCode).toBe(1);
+      await expect(check()).rejects.toThrow('ssot.coverage.mode is not one of markers, results');
     });
   });
 

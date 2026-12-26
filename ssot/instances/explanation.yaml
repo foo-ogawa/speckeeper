@@ -1215,17 +1215,36 @@ text: |-
   - A change of these settings changes no evidence. Only the judgment is another. A change of `rigor` in a requirement is a change of the requirement.
   - Every part needs `test`. `subject` takes no `impact`, and `environment` neither `audit` nor `impact`.
 
-  A requirement rests on the items that it or its design names in `dependsOnTargets`, `usesTargets`, `refinesTargets` and `includesTargets`, on its use cases, and on the files of `testData` that are linked to it. `tracesTargets` and `relatedToTargets` do not count, so write `dependsOnTargets` for what a change should reach.
+  **The code that the linked code calls** is part of what a requirement rests on, in TypeScript and JavaScript. `check` finds it with the type checker of your `typescript`, across files and packages, and through interfaces and classes. When a function that is linked to nothing changes, each requirement whose code or tests reach it asks for its tests and for a judgment. The failure shows the way:
+
+  ```text
+  ✗ [FR-1] PROOF-003 The impact of a changed premise is to be judged: code changed since the approved state: …
+      src/carry.ts:3 carry (changed) <- src/add.ts:4 add (DS-2) <- src/total.ts:4 total (DS-1) <- FR-1
+  ```
+
+  - The way is there when the commit that the evidence names can be read, so fetch the history in the CI (`fetch-depth: 0`) and commit the evidence after the content that it is of.
+  - Where the code does not tell what it calls, a wider range is taken: every declaration of the name, a file, a folder or all files. Examples are a value of the type `any`, `import(name)`, `eval`, and a test that runs a build output (`dist/cli.js`). The summary counts these places, and `--verbose` lists each with its reason (`widened`). Types make the range narrower.
+  - Install the packages first (`npm ci`), or `check` fails: without them the types are unknown.
+  - **In Go, Rust, Python, PHP, shell, Swift and C, what the code calls is not read yet.** A requirement with a block of these languages rests on all files, so every change of a file asks for its tests and for a judgment. The summary names the languages. If this is too much for now, write `premises: [test]` in the policy. A later version that reads what a language calls gives the requirements with code of that language another state, so their verification has to be done again once.
+
+  A requirement also rests on the items that it or its design names in `dependsOnTargets`, `usesTargets`, `refinesTargets` and `includesTargets`, on its use cases, and on the files of `testData` that are linked to it. `tracesTargets` and `relatedToTargets` do not count, so write `dependsOnTargets` for what a change should reach.
 
   **This version does not find these changes** of what a requirement rests on. Link the code to the requirement too when a change of it has to be seen:
 
-  - code that the linked code calls or imports
-  - external packages and lock files, generators and their inputs, configuration files, and the environment of the tests
-  - code outside functions and tests, as far as it is in no linked block. The summary shows the number of these places
+  - external packages and lock files, generators and their inputs, configuration files, snapshots, and the environment of the tests
+  - a file that is read by a path in a variable (`readFileSync(path)`), and a process that is started by a command in a variable (`spawnSync(command)`). The summary shows the number of these places. A file is found once it is listed under `testData`
+  - a folder that is read by one bare word (`readdirSync('fixtures')`). It is found when written as `'./fixtures'`
+  - what a process runs that is started by a name (`npm run build`, `make`)
+  - the callers of the linked code. A requirement that is linked to `requireAuth` does not change when `app.use(requireAuth)` is removed. Link the place that registers it as well, or a test that goes through it
+  - what a method calls in truth when a declaration of a package is wrong, or when a method is replaced while the program runs
+  - code outside functions and tests of the linked files, as far as it is in no linked block. The summary shows the number of these places
   - a document that names an item with `<!-- @implements <ID> -->`. The summary shows the number of these documents
 describesTargets:
   - CONFORM-2
   - CONFORM-4
+  - CONFORM-5
+  - FINGERPRINT-7
+  - FINGERPRINT-8
   - FINGERPRINT-10
   - FINGERPRINT-11
 ---

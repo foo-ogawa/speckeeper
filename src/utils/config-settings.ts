@@ -29,6 +29,10 @@ const MODEL_CLASS: SettingShape = { in: ['fast', 'standard', 'thinking'] };
 // @implements CONFIG-1
 const PROMPT: SettingShape = { oneOf: ['string', { fields: { file: 'string' } }] };
 
+/** The types of the sources that speckeeper reads itself; a source of another type has its `scanner` */
+// @implements CONFIG-1, CHECK-1016
+export const SOURCE_TYPES = ['openapi', 'ddl', 'annotation'] as const;
+
 // @implements CONFIG-1
 const SOURCE: SettingShape = {
   fields: {
@@ -41,23 +45,20 @@ const SOURCE: SettingShape = {
   } satisfies FieldsOf<SourceConfig>,
 };
 
+/** The fields that no part of speckeeper read, which are removed, by the place they had: a config that still has one is told to delete it */
+// @implements CONFIG-1
+const REMOVED = {
+  config: ['srcDir', 'requirementsDir', 'usecasesDir', 'build'],
+  lint: ['architecture', 'conceptModel', 'screen'],
+  phaseGate: ['strictMode'],
+};
+
 // @implements CONFIG-1
 const LINT: SettingShape = {
   fields: {
-    architecture: {
-      fields: { allowCrossBoundaryDependencies: 'boolean', allowCrossLayerViolations: 'boolean', maxComponentsPerDiagram: 'number' } satisfies FieldsOf<NonNullable<LintSettings['architecture']>>,
-    },
-    conceptModel: {
-      fields: {
-        requireEntityDescription: 'boolean',
-        requireAggregateRoot: 'boolean',
-        warnOnOrphanEntities: 'boolean',
-        namingConvention: { in: ['PascalCase', 'camelCase', 'snake_case', 'none'] },
-      } satisfies FieldsOf<NonNullable<LintSettings['conceptModel']>>,
-    },
-    screen: { fields: { warnOnOrphanScreens: 'boolean', warnOnDeadEnds: 'boolean', checkAuthPaths: 'boolean' } satisfies FieldsOf<NonNullable<LintSettings['screen']>> },
-    phaseGate: { fields: { currentPhase: { in: PhaseSchema.options }, strictMode: 'boolean' } satisfies FieldsOf<NonNullable<LintSettings['phaseGate']>> },
+    phaseGate: { fields: { currentPhase: { in: PhaseSchema.options } } satisfies FieldsOf<NonNullable<LintSettings['phaseGate']>>, removed: REMOVED.phaseGate },
   } satisfies FieldsOf<LintSettings>,
+  removed: REMOVED.lint,
 };
 
 // @implements CONFIG-1
@@ -138,10 +139,9 @@ const SSOT: SettingShape = {
     rigor: { value: { fields: { verification: { fields: VERIFICATION_FIELDS } } satisfies FieldsOf<RigorSettings> } },
     docs: STRINGS,
     requireUsecase: 'boolean',
-    // the value of `mode` is checked by the coverage (`ssot-coverage.ts`)
     coverage: {
       fields: {
-        mode: 'string',
+        mode: { in: ['markers', 'results'] },
         languageNames: { keys: FRAGMENT_LANGUAGES, value: { oneOf: ['string', { list: 'string' }] } },
         criteria: { in: ['error', 'count'] },
         evidence: { in: ['error', 'count'] },
@@ -173,26 +173,34 @@ const CONFIG: SettingShape = {
   fields: {
     projectName: 'any',
     version: 'any',
-    srcDir: 'any',
-    requirementsDir: 'any',
     designDir: 'any',
-    usecasesDir: 'any',
     docsDir: 'any',
     specsDir: 'any',
     sources: { list: SOURCE },
     lint: LINT,
-    build: 'any',
     models: 'any',
     ssot: 'any',
     specs: 'any',
     review: REVIEW,
     coverage: { fields: { transitiveRelations: STRINGS, threshold: 'number' } satisfies FieldsOf<NonNullable<SpeckeeperConfig['coverage']>> },
   } satisfies FieldsOf<SpeckeeperConfig>,
+  removed: REMOVED.config,
 };
 
-/** The mistakes in the settings of a config, each with the path of its field: a field that is not known, and a value of another form than the field takes */
+/** The sources that nothing reads: their type is none of `SOURCE_TYPES`, and they have no scanner. A list or a source of another form is told by its form */
+// @implements CONFIG-1
+function unreadSources(sources: unknown): string[] {
+  return (Array.isArray(sources) ? (sources as unknown[]) : []).flatMap((source, index) => {
+    if (source === null || typeof source !== 'object') return [];
+    const { type, scanner } = source as { type?: unknown; scanner?: unknown };
+    if (scanner || (SOURCE_TYPES as readonly unknown[]).includes(type)) return [];
+    return [`sources[${index}].type is not one of ${SOURCE_TYPES.join(', ')}: write one of them, or give the source a scanner`];
+  });
+}
+
+/** The mistakes in the settings of a config, each with the path of its field: a field that is not known, a value of another form than the field takes, and a source that nothing reads */
 // @implements CONFIG-1
 export function configErrors(config: object): string[] {
-  const { ssot } = config as { ssot?: unknown };
-  return [...settingErrors(config, CONFIG, ''), ...(ssot === undefined ? [] : ssotSettingsErrors(ssot))];
+  const { sources, ssot } = config as { sources?: unknown; ssot?: unknown };
+  return [...settingErrors(config, CONFIG, ''), ...unreadSources(sources), ...(ssot === undefined ? [] : ssotSettingsErrors(ssot))];
 }

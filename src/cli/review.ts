@@ -39,13 +39,14 @@ import {
   type AdapterFactory,
 } from '../review/judge.js';
 import { buildJudgeSchema } from '../review/output.js';
-import { evidenceDir, judgeRequirements } from '../review/conformance-check.js';
+import { evidenceDir, judgeRequirements, withChangedCode } from '../review/conformance-check.js';
 import { evidenceOf, VERIFICATION_CHECK, verificationPackets, type VerificationPacket } from '../review/evidence-packets.js';
 import { writeEvidence, type Evidence, type NamedEvidence } from '../review/evidence.js';
 import { listCheckFiles, writeRecord, type JudgmentRecord } from '../review/record.js';
 import { loadReviewProject, type ReviewProject } from '../review/registry.js';
 import { readStates, type ProjectStates } from '../review/state.js';
 import type { ReviewAdapterName, ReviewRegistry } from '../review/types.js';
+import { projectPath } from '../core/ssot-names.js';
 import type { SsotSettings } from '../core/ssot-specs.js';
 import { canonicalJson } from '../utils/canonical.js';
 
@@ -129,7 +130,7 @@ async function runReview(opts: ReviewCommandOptions, environment: ReviewEnvironm
 
   // The evidence of the verification is made of the answers of those who audit and make, so no run judges it: its packets are shown and written only
   const shown = opts.showPacket || opts.showPrompt;
-  const packets = shown || opts.emit !== undefined ? packetsOf(context) : [];
+  const packets = shown || opts.emit !== undefined ? await packetsOf(context) : [];
   if (packets.length === 0 && context.verification !== undefined && opts.check?.includes(VERIFICATION_CHECK)) {
     throw new ReviewConfigError(`The check "${VERIFICATION_CHECK}" is not judged: write its packets with --emit <dir>, and take the answers with "speckeeper review ingest <dir>"`);
   }
@@ -253,7 +254,7 @@ export async function reviewIngestCommand(
     const { setup, registry } = context;
     const plan = await planReview(setup, registry);
     const byKey = new Map(plan.targets.map(t => [`${t.check.id}/${t.target.id}`, t]));
-    const packets = new Map(packetsOf(context).map(t => [`${t.answer}.result.yaml`, t]));
+    const packets = new Map((await packetsOf(context)).map(t => [`${t.answer}.result.yaml`, t]));
     const ResultFileSchema = z.object({ packetHash: z.string(), output: z.unknown() }).strict();
 
     let recorded = 0;
@@ -404,15 +405,15 @@ interface ReviewContext {
   /** The config file the project uses, when one is found */
   configFile?: string;
   /** What the packets of the verification are made of, with `ssot.verification` */
-  verification?: { settings: SsotSettings; states: ProjectStates } & Required<Pick<ReviewProject, 'ssot'>> & Pick<ReviewProject, 'inventory'>;
+  verification?: { settings: SsotSettings; states: ProjectStates; configFile: string | undefined } & Required<Pick<ReviewProject, 'ssot'>> & Pick<ReviewProject, 'inventory'>;
 }
 
 /** The packets of the check `verification`; none without `ssot.verification` */
 // @implements EVIDENCE-2
-function packetsOf({ verification, registry, setup }: ReviewContext): VerificationPacket[] {
+async function packetsOf({ verification, registry, setup }: ReviewContext): Promise<VerificationPacket[]> {
   if (verification === undefined) return [];
-  const { settings, states, ssot: specs, inventory } = verification;
-  return verificationPackets(judgeRequirements(specs, states, settings, evidenceDir(setup.dir)), { specs, inventory, registry });
+  const { settings, states, ssot: specs, inventory, configFile } = verification;
+  return verificationPackets(await withChangedCode(judgeRequirements(specs, states, settings, evidenceDir(setup.dir)), { rootDir: setup.rootDir, configFile }), { specs, inventory, registry });
 }
 
 // @implements REVIEW-1200
@@ -426,7 +427,7 @@ async function loadReviewContext(configPath: string | undefined, cwd: string): P
   return {
     setup,
     registry,
-    ...(verifies ? { verification: { settings: config.ssot!, states: await readStates(ssot!, inventory, { rootDir: config.rootDir, settings: config.ssot! }), ssot: ssot!, inventory } } : {}),
+    ...(verifies ? { verification: { settings: config.ssot!, configFile: config.configFile, states: await readStates(ssot!, inventory, { rootDir: config.rootDir, settings: config.ssot!, reviewDir: projectPath(config.rootDir, setup.dir) }), ssot: ssot!, inventory } } : {}),
     designDir: config.designDir ?? 'design',
     ...(configFile ? { configFile } : {}),
   };
