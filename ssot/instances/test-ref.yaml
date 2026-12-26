@@ -1499,6 +1499,7 @@ verifiesRequirements:
   - PORTABILITY-002
   - PORTABILITY-003
   - TESTABILITY-018
+  - SCOPE-005
 testCasePatterns:
   - acceptanceCriteriaId: CHECK-605-04
     pattern: CHECK-605-04 no speckeeper source file references the retired checker directory
@@ -1527,6 +1528,9 @@ testCasePatterns:
   - acceptanceCriteriaId: PORTABILITY-003-02
     pattern: PORTABILITY-003 covers each declared operating system
     description: The matrix covers the declared operating system
+  - acceptanceCriteriaId: SCOPE-005-01
+    pattern: SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user
+    description: No output and no page for the user names the standard or the tool that the level of the verification is compared with
 implementsTargets: []
 satisfiesTargets: []
 refinesTargets: []
@@ -2542,7 +2546,7 @@ testCasePatterns:
   - acceptanceCriteriaId: COVER-5-06
     pattern: "a test with a failed or skipped result fails the check, once"
   - acceptanceCriteriaId: COVER-5-07
-    pattern: "a failed or skipped result that ties to no test, beside tests with @verifies whose titles are no strings"
+    pattern: "a failed or skipped result that ties to no test"
   - acceptanceCriteriaId: COVER-5-05
     pattern: "results that would pass, or fail, a test that they are not of"
   - acceptanceCriteriaId: COVER-5-04
@@ -2551,6 +2555,8 @@ testCasePatterns:
     pattern: "does not ask for a test of a design item whose only acceptance criterion is verified by"
   - acceptanceCriteriaId: COVER-12-01
     pattern: "counts apart the items verified by a test, otherwise with a record, and not yet"
+  - acceptanceCriteriaId: FR-029-02
+    pattern: "lists every design item and every requirement by its ID, each on the lines of its own kind"
 ---
 id: TEST-108
 level: L3
@@ -2656,11 +2662,14 @@ source:
 verifiesRequirements:
   - SSOT-1301
   - SSOT-1302
+  - DOCS-12
 testCasePatterns:
   - acceptanceCriteriaId: SSOT-1301-01
     pattern: "the design of this repository passes"
   - acceptanceCriteriaId: SSOT-1302-01
     pattern: "the files ssot-contracts generate writes are up to date"
+  - acceptanceCriteriaId: DOCS-12-01
+    pattern: "the templates of the documents hold no rule"
 ---
 id: TEST-116
 level: L3
@@ -2711,6 +2720,8 @@ source:
 verifiesRequirements:
   - REVIEW-1215
   - REVIEW-1212
+  - SCOPE-003
+  - SCOPE-004
 testCasePatterns:
   - acceptanceCriteriaId: FR-014-01
     pattern: "fails after a change of %s of a requirement, until the record is updated"
@@ -2723,9 +2734,17 @@ testCasePatterns:
   - acceptanceCriteriaId: FR-017-02
     pattern: "fails after a change of %s of a requirement, until the record is updated"
   - acceptanceCriteriaId: CR-002-01
-    pattern: "leaves the files of the requirements as they are"
+    pattern: "leaves the files of the requirements, the code and the external sources as they are"
   - acceptanceCriteriaId: CR-002-02
     pattern: "names the side that changed, after a change of %s only"
+  - acceptanceCriteriaId: SCOPE-003-01
+    pattern: "leaves the files of the requirements, the code and the external sources as they are"
+  - acceptanceCriteriaId: SCOPE-004-01
+    pattern: "leaves the files of the requirements, the code and the external sources as they are"
+  - acceptanceCriteriaId: SCOPE-004-02
+    pattern: "leaves the files of the requirements, the code and the external sources as they are"
+  - acceptanceCriteriaId: SCOPE-004-03
+    pattern: "leaves the files of the requirements, the code and the external sources as they are"
 ---
 id: TEST-120
 level: L3
@@ -2739,6 +2758,8 @@ verifiesRequirements:
   - CHECK-1018
   - BUILD-303
   - SSOT-1302
+  - SSOT-1301
+  - TESTABILITY-014
 testCasePatterns:
   - acceptanceCriteriaId: SSOT-1302-02
     pattern: "the machine-readable design in the packed package"
@@ -2798,11 +2819,14 @@ source:
 verifiesRequirements:
   - DOCS-6
   - DOCS-11
+  - DOCS-13
 testCasePatterns:
   - acceptanceCriteriaId: DOCS-6-01
     pattern: "the API of a module from its types and comments"
   - acceptanceCriteriaId: DOCS-11-01
     pattern: "the commands from their specifications"
+  - acceptanceCriteriaId: DOCS-13-01
+    pattern: "the rule between two chapters"
 ---
 id: TEST-126
 level: L3
@@ -2831,3 +2855,14 @@ verifiesRequirements:
 testCasePatterns:
   - acceptanceCriteriaId: TRANSPARENCY-007-02
     pattern: TRANSPARENCY-007-02 finds every spec of a large file without reading its lines again for each
+---
+id: TEST-128
+level: L3
+description: "The examples of the input specification of scaffold"
+source:
+  path: test/docs/scaffold-spec.test.ts
+  framework: vitest
+  resultPath: test-results/all.json
+verifiesRequirements:
+  - DOCS-7
+testCasePatterns: []

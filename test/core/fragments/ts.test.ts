@@ -397,7 +397,7 @@ describe('the members of the TypeScript compiler API that the scanner reads with
   const IN_TYPESCRIPT_5_0 = `
     DiagnosticMessageChain.messageText DiagnosticRelatedInformation.code DiagnosticRelatedInformation.messageText
     DiagnosticWithLocation.start Program.getSyntacticDiagnostics
-    BindingElement.name CallExpression.arguments CallExpression.expression ClassDeclaration.modifiers ClassElement.name
+    AwaitExpression.expression BindingElement.name CallExpression.arguments CallExpression.expression ClassDeclaration.modifiers ClassElement.name
     ClassLikeDeclarationBase.members DeclarationStatement.name ExpressionStatement.expression FunctionDeclaration.body
     FunctionDeclaration.name Identifier.text ImportDeclaration.importClause LineAndCharacter.line LiteralLikeNode.text
     MethodDeclaration.body Node.getEnd Node.getStart Node.getText ObjectBindingPattern.elements PropertyAccessExpression.name

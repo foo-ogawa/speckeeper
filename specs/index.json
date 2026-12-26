@@ -509,6 +509,10 @@
       "model": "design-item"
     },
     {
+      "id": "DOCS-13",
+      "model": "design-item"
+    },
+    {
       "id": "DOCS-2",
       "model": "design-item"
     },
@@ -1477,6 +1481,10 @@
       "model": "test-ref"
     },
     {
+      "id": "TEST-128",
+      "model": "test-ref"
+    },
+    {
       "id": "TESTABILITY-011",
       "model": "design-item"
     },
@@ -1670,6 +1678,18 @@
     },
     {
       "id": "UC-012",
+      "model": "usecase"
+    },
+    {
+      "id": "UC-013",
+      "model": "usecase"
+    },
+    {
+      "id": "UC-014",
+      "model": "usecase"
+    },
+    {
+      "id": "UC-015",
       "model": "usecase"
     },
     {
@@ -3449,6 +3469,11 @@
     {
       "from": "TEST-062",
       "type": "verifies",
+      "to": "SCOPE-005"
+    },
+    {
+      "from": "TEST-062",
+      "type": "verifies",
       "to": "TESTABILITY-015"
     },
     {
@@ -4099,6 +4124,11 @@
     {
       "from": "TEST-115",
       "type": "verifies",
+      "to": "DOCS-12"
+    },
+    {
+      "from": "TEST-115",
+      "type": "verifies",
       "to": "SSOT-1301"
     },
     {
@@ -4132,6 +4162,16 @@
       "to": "REVIEW-1215"
     },
     {
+      "from": "TEST-119",
+      "type": "verifies",
+      "to": "SCOPE-003"
+    },
+    {
+      "from": "TEST-119",
+      "type": "verifies",
+      "to": "SCOPE-004"
+    },
+    {
       "from": "TEST-120",
       "type": "verifies",
       "to": "BUILD-303"
@@ -4149,7 +4189,17 @@
     {
       "from": "TEST-120",
       "type": "verifies",
+      "to": "SSOT-1301"
+    },
+    {
+      "from": "TEST-120",
+      "type": "verifies",
       "to": "SSOT-1302"
+    },
+    {
+      "from": "TEST-120",
+      "type": "verifies",
+      "to": "TESTABILITY-014"
     },
     {
       "from": "TEST-121",
@@ -4184,6 +4234,11 @@
     {
       "from": "TEST-125",
       "type": "verifies",
+      "to": "DOCS-13"
+    },
+    {
+      "from": "TEST-125",
+      "type": "verifies",
       "to": "DOCS-6"
     },
     {
@@ -4195,6 +4250,11 @@
       "from": "TEST-127",
       "type": "verifies",
       "to": "TRANSPARENCY-007"
+    },
+    {
+      "from": "TEST-128",
+      "type": "verifies",
+      "to": "DOCS-7"
     },
     {
       "from": "TESTABILITY-013",

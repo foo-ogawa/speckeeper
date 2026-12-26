@@ -22,7 +22,7 @@ const DOC_COMMENT = /^\/\/(?:\/(?!\/)|!)|^\/\*\*(?!\/)/;
 // @implements FRAG-3
 const API = [
   'ScriptKind', 'ScriptTarget', 'canHaveDecorators', 'createProgram', 'createSourceFile', 'forEachChild', 'getLeadingCommentRanges',
-  'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',
+  'isAwaitExpression', 'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',
   'isExportAssignment', 'isExportDeclaration', 'isExpressionStatement', 'isFunctionDeclaration', 'isGetAccessorDeclaration',
   'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isInterfaceDeclaration', 'isMethodDeclaration',
   'isModuleDeclaration', 'isNamespaceExportDeclaration', 'isNumericLiteral', 'isOmittedExpression', 'isPropertyAccessExpression',
@@ -151,12 +151,17 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
         run = false;
         continue;
       }
+      const text = (): string => statement.getText(file).split(/\r?\n/, 1)[0]!;
+      /** The mark of an outermost statement with `@verifies` that is no test and runs tests: no result can be tied to it by a name */
+      const heldTests = (fragment: Fragment): Pick<Fragment, 'holdsTests'> =>
+        options.test && options.verifies?.(fragment.leadingComments) && (holdsTestCall(api, statement) || awaitsTests(api, statement)) ? { holdsTests: text() } : {};
       if (role === 'statement') {
-        pushStatement(fragments, fragmentOf(statement, statement, 'statement', '<statement>'), run);
+        const own = fragmentOf(statement, statement, 'statement', '<statement>');
+        pushStatement(fragments, { ...own, ...heldTests(own) }, run);
         run = true;
         if (options.test && mayRunTests(api, statement)) {
           const last = fragments[fragments.length - 1]!;
-          (last.unknownTests ??= []).push({ line: lineOf(statement.getStart(file)), name: statement.getText(file).split(/\r?\n/, 1)[0]! });
+          (last.unknownTests ??= []).push({ line: lineOf(statement.getStart(file)), name: text() });
         }
         continue;
       }
@@ -170,7 +175,8 @@ export const tsScanner: FragmentScanner & { scan(content: string, options: TsSca
         i++;
       }
       const name = declarationName(api, file, statement);
-      fragments.push(fragmentOf(last, statement, 'declaration', name));
+      const declared = fragmentOf(last, statement, 'declaration', name);
+      fragments.push({ ...declared, ...(api.isVariableStatement(statement) ? heldTests(declared) : {}) });
       if (api.isClassDeclaration(statement)) fragments.push(...methodsOf(api, file, statement, name, fragmentOf));
     }
     options.comments?.push(...commentsBefore(api, file, content, fragments[0]?.line, lineOf));
@@ -323,13 +329,27 @@ function calleeOf(api: TypeScript, call: TS.CallExpression): { root: string; mem
 /** True when an outermost statement that is no test may run tests: it holds a call of a test, or is a call that is no hook and none of `vi` or `jest` */
 // @implements FRAG-3
 function mayRunTests(api: TypeScript, statement: TS.Statement): boolean {
-  if (api.isExpressionStatement(statement) && api.isCallExpression(statement.expression)) {
-    const { root, members } = calleeOf(api, statement.expression);
-    if (!(members.length === 0 ? HOOK_CALLS : MOCK_OBJECTS).has(root)) return true;
-  }
-  const holdsTest = (node: TS.Node): boolean =>
-    (api.isCallExpression(node) && TEST_CALLS.has(calleeOf(api, node).root)) || (api.forEachChild(node, holdsTest) ?? false);
-  return holdsTest(statement);
+  return (api.isExpressionStatement(statement) && callsTests(api, statement.expression)) || holdsTestCall(api, statement);
+}
+
+/** True for a call that may run tests: no hook, and none of `vi` or `jest` */
+// @implements FRAG-3
+function callsTests(api: TypeScript, expression: TS.Expression): boolean {
+  if (!api.isCallExpression(expression)) return false;
+  const { root, members } = calleeOf(api, expression);
+  return !(members.length === 0 ? HOOK_CALLS : MOCK_OBJECTS).has(root);
+}
+
+/** True for `await suite(…)`: an awaited call that may run tests */
+// @implements FRAG-3
+function awaitsTests(api: TypeScript, statement: TS.Statement): boolean {
+  return api.isExpressionStatement(statement) && api.isAwaitExpression(statement.expression) && callsTests(api, statement.expression.expression);
+}
+
+/** True when a call of a test is anywhere in the node */
+// @implements FRAG-3
+function holdsTestCall(api: TypeScript, node: TS.Node): boolean {
+  return (api.isCallExpression(node) && TEST_CALLS.has(calleeOf(api, node).root)) || (api.forEachChild(node, (child) => holdsTestCall(api, child)) ?? false);
 }
 
 /**

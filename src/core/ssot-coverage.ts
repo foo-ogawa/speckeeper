@@ -213,7 +213,7 @@ export function reachingItems(specs: SsotSpecs): Map<string, string[]> {
 }
 
 /** `documents` are the documents of `docs` as the check read them, and `tests` the tests with their results (`tieSsotTests`) */
-// @implements COVER-1, COVER-2, COVER-3, COVER-4, COVER-6, COVER-7, COVER-10
+// @implements COVER-1, COVER-2, COVER-3, COVER-4, COVER-6, COVER-7, COVER-10, COVER-12
 export function checkSsotCoverage(
   specs: SsotSpecs,
   rootDir: string,
@@ -402,11 +402,11 @@ interface Entry {
  * result of one (both only in the mode `results`), and `unrecorded`, without a record. No test is asked of an item of files and
  * documents only without a criterion verified by test (`unasked`), and a criterion may name no method that is known (`unnamed`).
  */
-// @implements COVER-3
+// @implements COVER-3, COVER-12
 type Verification = 'tested' | 'recorded' | 'untested' | 'failed' | 'unresulted' | 'unrecorded' | 'unasked' | 'unnamed';
 
 /** The line of the items or the criteria by how they are verified: the counts are of different things, so they are never added up */
-// @implements COVER-8
+// @implements COVER-8, COVER-12
 function verificationLine(label: string, states: [id: string, state: Verification][], results: boolean): string {
   const of = (state: Verification): string[] => states.filter(([, each]) => each === state).map(([id]) => id);
   const listed = (state: Verification): string => `${of(state).length}${of(state).length > 0 ? ` (${of(state).join(', ')})` : ''}`;
@@ -423,7 +423,7 @@ function verificationLine(label: string, states: [id: string, state: Verificatio
  * The acceptance criteria that have a record: each entry of their `evidence` (at least one) is a file that git tracks or the ID of an Instance. Another
  * entry is an error, whatever the method of its criterion, and so is one that names the item of the criterion or one of the criteria of the item. `tracked` is asked only when an entry is no ID.
  */
-// @implements COVER-3
+// @implements COVER-3, COVER-12
 function recordedCriteria(specs: SsotSpecs, tracked: () => ReadonlySet<string> | string[] | string, error: (message: string, specId?: string) => void): Set<string> {
   const recorded = new Set<string>();
   let files: ReadonlySet<string> | undefined;
@@ -616,10 +616,11 @@ function languagesIn(child: string, runs: LanguageRuns): FragmentLanguage[] {
 /**
  * Tie each result of the files of `results` to a test fragment: in the test file of the result when it has one, or else in the test files of
  * the `tests` of the entry (all test files for the string form), by the outermost name of its path that names a fragment. A name that ties
- * to two fragments there is an error; a result that ties to none is counted. The result of a whole file (Vitest, Jest) is no result of a test.
+ * to two fragments there is an error; a result that ties to none is counted, and a failed one is an error (`reportLeftovers`). The result of a whole file (Vitest, Jest) is no result of a test.
  * A test of `.each` is of the results whose names hold the texts of its title (`valuesInTitle`); a name that is the title of another test, or that
- * holds more text of the title of another, is of that one. A failed or skipped result that ties to none, where a test that names an ID has a title
- * that is not known, is an error, as it may be of that test. A file or a package that failed with no failed result is a failure of each of its tests. A call of shared tests has no title: every result with its test file that ties to no other
+ * holds more text of the title of another, is of that one. A skipped result that ties to none is an error only where it may be of a test that
+ * names an ID and has no title that is known. A file or a package that failed with no failed result is a failure of each of its tests, or ties to none
+ * when no test is known there. A call of shared tests has no title: every result with its test file that ties to no other
  * test is a result of it, and of each other such call of the file; a test file that is one test is tied the same way. Beside a test whose title is not known (`titles`,
  * `unknownTests`), such a result may be of either: the call is an error and has no result.
  */
@@ -673,10 +674,7 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
   let tied = 0;
   let untied = 0;
   const reported = new Set<string>();
-  // The tests that name an ID and whose titles are not known: a failure that ties to no test may be of one of them
-  const untitled = units.filter((unit) => unit.fragment.titles === 'unknown' && unit.fragment.verifies.length > 0 && !saidFiles.has(unit.path));
-  // and one that has a result of its own is known by it, which the results of all files tell
-  const untiedFailures: { title: string; file: string; inScope: (unit: TestUnit) => boolean }[] = [];
+  const leftovers: Leftover[] = [];
   for (const { file, tests, report } of resultFiles) {
     if (report === undefined) continue; // reported by the check of the result files
     const inTests = tests?.map(globMatcher);
@@ -684,20 +682,20 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
     const testFiles = testFilesOf(testPaths.filter(inEntry), rootDir);
     files++;
     // The files and the packages with a failure, and those of them of which a result failed: the failure of the others is outside their tests
-    const failures = new Set<string>();
+    const failures = new Map<string, string | undefined>();
     const explained = new Set<string>();
     for (const result of report.cases) {
       const place = placeOf(result, testFiles);
       const failed = !result.passed && !result.skipped;
       const whole = place.path ?? (report.format === 'go' ? `package ${result.suite}` : undefined);
       if (result.name === undefined || place.titles.length === 0) {
-        if (failed && whole !== undefined) failures.add(whole);
+        if (failed && whole !== undefined) failures.set(whole, result.reason);
         continue;
       }
       if (failed && whole !== undefined) explained.add(whole);
       cases++;
       const { path } = place;
-      const inScope = (unit: TestUnit): boolean => (place.files !== undefined ? place.files.has(unit.path) : inEntry(unit.path));
+      const inScope = (unit: { path: string }): boolean => (place.files !== undefined ? place.files.has(unit.path) : inEntry(unit.path));
       const candidates = new Map<TestUnit, Tie>();
       const named = [...resultKeys(place.titles)].map((key) => index.get(key) ?? []);
       for (const units of [...named, ...(path === undefined ? repeated.values() : [repeated.get(path) ?? []])]) {
@@ -716,11 +714,11 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
           continue;
         }
         untied++;
-        if (result.passed || report.format === 'go') continue;
-        // once for each outermost title, where the report has the titles each by itself
-        const key = [file, path ?? '', ...(result.titled ? place.titles.slice(0, 1) : place.titles)].join('\0');
-        if (!reported.has(key)) untiedFailures.push({ title: place.titles.join(' > '), file, inScope });
-        reported.add(key);
+        if (result.passed) continue;
+        // by the outermost title, where the report has the titles each by itself
+        const key = [path ?? '', ...(result.titled ? place.titles.slice(0, 1) : report.format === 'go' ? [result.suite, place.titles[0]!.split('/', 1)[0]] : place.titles)].join('\0');
+        const named = path ?? (report.format === 'go' ? whole : undefined);
+        leftovers.push({ file, key, failed, title: place.titles.join(' > '), ...(named === undefined ? {} : { place: named }), ...(result.reason === undefined ? {} : { reason: result.reason }), inScope });
         continue;
       }
       // the fragment is the outermost suite or test: a fragment named by a suite inside it is not the one
@@ -740,22 +738,15 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
       tied++;
     }
     // A file or a package that failed outside its tests (a hook of the file, `TestMain`): none of its tests passed for sure
-    for (const whole of failures) {
+    for (const [whole, reason] of failures) {
       if (explained.has(whole)) continue;
-      for (const unit of units) {
-        const place = report.format === 'go' ? (unit.language === 'go' ? `package ${goPackageOf(unit.path, context)}` : undefined) : unit.path;
-        if (place === whole) unit.results.push({ passed: false, failed: true, child: '' });
-      }
+      const within = units.filter((unit) => (report.format !== 'go' ? unit.path : unit.language === 'go' ? `package ${goPackageOf(unit.path, context)}` : undefined) === whole);
+      for (const unit of within) unit.results.push({ passed: false, failed: true, child: '' });
+      // and one in which no test is known is a failure that ties to none
+      if (within.length === 0) leftovers.push({ file, key: whole, failed: true, title: whole, ...(reason === undefined ? {} : { reason }), inScope: (unit) => unit.path === whole });
     }
   }
-  for (const { title, file, inScope } of untiedFailures) {
-    const owners = untitled.filter((unit) => unit.results.length === 0 && inScope(unit));
-    if (owners.length === 0) continue;
-    error(
-      `The failed or skipped result "${title}" (${file}) ties to no test, and may be of a test whose title is not known: ` +
-        `${owners.map((unit) => `${unit.fragment.name} (${unit.path}:${unit.fragment.line})`).join(', ')}; write the title of each as a string`,
-    );
-  }
+  reportLeftovers(leftovers, unnamedTests(units, scanned), saidFiles, error);
   const tieLine = (): string =>
     `Test results: ${files} file${files === 1 ? '' : 's'}, ${cases} result${cases === 1 ? '' : 's'}, tied to a test ${tied}, tied to none ${untied}`;
   // the coverage needs results; for the requirements, one without a result is said by its warning
@@ -764,6 +755,91 @@ function tieResults(rootDir: string, resultFiles: ResultFile[], units: TestUnit[
   else if (cases === 0) error('No test result was seen for the coverage');
   else if (tied === 0) error('No test result ties to a test fragment');
   return tieLine();
+}
+
+/** A failed or skipped result that ties to no test */
+// @implements COVER-5
+interface Leftover {
+  /** The result file */
+  file: string;
+  /** What is said once: the file or the package of the result and its outermost title */
+  key: string;
+  /** It failed; else it was skipped */
+  failed: boolean;
+  title: string;
+  /** The test file or the package that the result names */
+  place?: string;
+  reason?: string;
+  /** The result may be of a test of this file */
+  inScope: (test: { path: string }) => boolean;
+}
+
+/** A test that names an ID and to which no result ties by a name, with the text that names it in an error */
+// @implements COVER-5
+interface UnnamedTest {
+  path: string;
+  line: number;
+  name: string;
+}
+
+/**
+ * The tests that name an ID and of which a result may be that ties to no test: those whose title is no string and that have no result of their own
+ * (one that has is known by it, which the results of all files tell), and the outermost statements that hold tests (`holdsTests`)
+ */
+// @implements COVER-5
+function unnamedTests(units: TestUnit[], scanned: ScannedSource[]): UnnamedTest[] {
+  return [
+    ...units
+      .filter((unit) => unit.fragment.titles === 'unknown' && unit.fragment.verifies.length > 0 && unit.results.length === 0)
+      .map(({ path, fragment }) => ({ path, line: fragment.line, name: fragment.name })),
+    ...scanned.flatMap(({ path, fragments }) =>
+      fragments.flatMap(({ holdsTests, line }) => (holdsTests === undefined ? [] : [{ path, line, name: holdsTests }])),
+    ),
+  ];
+}
+
+/** The most titles that one error lists; the number of the results is given in any case */
+// @implements COVER-5
+const LISTED_TITLES = 10;
+
+/**
+ * The errors of the results that tie to no test. A failure is one whatever the tests are, as results that hold a failed test are no success: one
+ * error for each result file, with the number of its failures. A skip is one only where it may be of a test that names an ID
+ * (`unnamedTests`); in the files of `saidFiles`, another error says already that the results cannot be told apart.
+ */
+// @implements COVER-5
+function reportLeftovers(leftovers: Leftover[], unnamed: UnnamedTest[], saidFiles: ReadonlySet<string>, error: (message: string) => void): void {
+  const listed = (tests: UnnamedTest[]): string => tests.map(({ name, path, line }) => `${name} (${path}:${line})`).join(', ');
+  const told = unnamed.filter((test) => !saidFiles.has(test.path));
+  const failures = new Map<string, Leftover[]>();
+  const skips = new Map<string, Leftover>();
+  for (const each of leftovers) {
+    if (each.failed) {
+      const ofFile = failures.get(each.file);
+      if (ofFile === undefined) failures.set(each.file, [each]);
+      else ofFile.push(each);
+    } else if (!skips.has(`${each.file}\0${each.key}`)) skips.set(`${each.file}\0${each.key}`, each);
+  }
+  for (const [file, failed] of failures) {
+    const firsts = new Map<string, Leftover>();
+    for (const each of failed) if (!firsts.has(each.key)) firsts.set(each.key, each);
+    const titles = [...firsts.values()];
+    const shown = titles.slice(0, LISTED_TITLES).map(({ title, place, reason }) => {
+      const more = [place, reason?.slice(0, 120)].filter((part) => part !== undefined).join(': ');
+      return `"${title}"${more === '' ? '' : ` (${more})`}`;
+    });
+    if (titles.length > shown.length) shown.push(`and ${titles.length - shown.length} more`);
+    const owners = told.filter((test) => failed.some((each) => each.inScope(test)));
+    error(
+      `${failed.length} failed result${failed.length === 1 ? ' ties' : 's tie'} to no test (${file}): ${shown.join(', ')}` +
+        (owners.length === 0 ? '' : `; of these, some may be of a test whose title is not known: ${listed(owners)}`),
+    );
+  }
+  for (const { title, file, inScope } of skips.values()) {
+    const owners = told.filter(inScope);
+    if (owners.length === 0) continue;
+    error(`The skipped result "${title}" (${file}) ties to no test, and may be of a test whose title is not known: ${listed(owners)}; write the title of each as a string, in a test at the outermost level`);
+  }
 }
 
 /** The fragment is a test of `.each` whose title has no text besides the values: any title is one of it */

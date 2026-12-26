@@ -81,7 +81,7 @@ export async function runDesignLint(
 }
 
 /** Run the invariants of speckeeper.spec-set over the reference graph of the design */
-// @implements LINT-401
+// @implements LINT-401, PERFORMANCE-001
 async function runSpecSetChecks(
   specs: SpecEntry[] | undefined,
   { phase, models = [] }: DesignLintOptions,

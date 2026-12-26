@@ -37,6 +37,8 @@ acceptanceCriteria:
   - id: FR-002-01
     description: 2 件の要求の間に関係を書き、検査を実行すると、その関係が読み込まれ、関係の両端の ID を取り出せる。
     verificationMethod: test
+satisfiesTargets:
+  - UC-010
 ---
 id: FR-003
 level: L1
@@ -118,6 +120,8 @@ acceptanceCriteria:
   - id: FR-007-01
     description: ソースコードに SSOT の項目の ID を書いて検査を実行すると、そのソースコードの箇所とその項目の関係が読み込まれる。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-008
 level: L1
@@ -134,6 +138,8 @@ acceptanceCriteria:
   - id: FR-008-01
     description: ソースコードが存在しない ID を参照している場合、検査は失敗し、その file と位置と ID を報告する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-009
 level: L1
@@ -163,6 +169,8 @@ acceptanceCriteria:
   - id: FR-009-03
     description: どの試験からも紐づかない要求が在る場合、検査は失敗し、その要求の ID を報告する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-011
 level: L1
@@ -186,6 +194,8 @@ acceptanceCriteria:
   - id: FR-011-02
     description: 全部のブロックが 1 件以上の要求に紐づく状態では、この検査は成功する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-012
 level: L1
@@ -205,6 +215,8 @@ acceptanceCriteria:
   - id: FR-012-02
     description: 1 つのブロックだけを変更した場合、フィンガープリントの不一致は変更したブロックだけに出る。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-014
 level: L1
@@ -227,6 +239,8 @@ acceptanceCriteria:
   - id: FR-014-02
     description: 要求の内容を変えなければ、何度計算しても同じフィンガープリントになる。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-015
 level: L1
@@ -246,6 +260,8 @@ acceptanceCriteria:
   - id: FR-015-01
     description: 要求に紐づくブロックのフィンガープリントを記録した後、そのブロックの内容を変えると、記録したフィンガープリントと現在のフィンガープリントが異なると判定される。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-016
 level: L1
@@ -274,6 +290,8 @@ acceptanceCriteria:
   - id: FR-016-03
     description: 見直しの結果として新しいフィンガープリントの記録を更新すると、同じ箇所による失敗は出なくなる。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-017
 level: L1
@@ -297,6 +315,8 @@ acceptanceCriteria:
   - id: FR-017-02
     description: 検証済みの試験のブロックを変えて検査を実行すると、検査は失敗する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-018
 level: L1
@@ -319,6 +339,8 @@ acceptanceCriteria:
   - id: FR-018-02
     description: コードの file と位置を指定して問い合わせると、そのブロックが紐づく要求の ID の一覧が出る。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-019
 level: L1
@@ -338,6 +360,8 @@ acceptanceCriteria:
   - id: FR-019-02
     description: 確認者の署名が無い検証済みの記録が在る場合、検査は失敗する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-014
 ---
 id: FR-020
 level: L1
@@ -354,6 +378,8 @@ acceptanceCriteria:
   - id: FR-020-01
     description: フィンガープリントの記録を作ると、署名付きの記録がリポの中の file として作られ、commit できる。
     verificationMethod: test
+satisfiesTargets:
+  - UC-014
 ---
 id: FR-021
 level: L1
@@ -370,6 +396,8 @@ acceptanceCriteria:
   - id: FR-021-01
     description: 監査結果が、監査エージェントの署名付きで、commit または PR に記録されている。
     verificationMethod: test
+satisfiesTargets:
+  - UC-014
 ---
 id: FR-022
 level: L1
@@ -392,6 +420,8 @@ acceptanceCriteria:
   - id: FR-022-02
     description: 署名の無いフィンガープリントの記録が在る場合、検査は失敗する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-014
 ---
 id: FR-023
 level: L1
@@ -415,6 +445,8 @@ acceptanceCriteria:
   - id: FR-023-02
     description: 提供された仕組みに従い、作成のエージェントと監査のエージェントを別に動かすと、監査のエージェントの署名付きの監査結果が記録される。
     verificationMethod: demo
+satisfiesTargets:
+  - UC-014
 ---
 id: FR-026
 level: L1
@@ -431,6 +463,8 @@ acceptanceCriteria:
   - id: FR-026-01
     description: speckeeper のリポで speckeeper の検査を実行すると、speckeeper の要求・仕様が読み込まれ、検査が成功する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: FR-027
 level: L1
@@ -448,6 +482,8 @@ acceptanceCriteria:
   - id: FR-027-01
     description: README の全部の段落が embedoc の参照で生成されており、embedoc の照合で差分が無い事を確認する。
     verificationMethod: inspection
+satisfiesTargets:
+  - UC-015
 ---
 id: FR-029
 level: L1
@@ -474,3 +510,5 @@ acceptanceCriteria:
   - id: FR-029-03
     description: 要求の置き場に設計の種別の項目を書くと、検査は失敗する。
     verificationMethod: test
+satisfiesTargets:
+  - UC-010

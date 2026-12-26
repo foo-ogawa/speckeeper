@@ -41,7 +41,7 @@
 | TEST-074 | External SSOT path configuration test | vitest | 1 |
 | TEST-060 | Model-integrated external SSOT check verification test (declared checkers and source path resolution) | vitest | 2 |
 | TEST-061 | CLI test traceability verification test (command coverage, TestRef linkage, definition consistency) | vitest | 3 |
-| TEST-062 | Repository invariant verification test (retired checker locations, TypeScript settings, suite wiring) | vitest | 6 |
+| TEST-062 | Repository invariant verification test (retired checker locations, TypeScript settings, suite wiring) | vitest | 7 |
 | TEST-063 | Insights command verification test (ExternalInsight JSON export) | vitest | 2 |
 | TEST-064 | Drift verification test over the machine-readable artifacts (specs/) | vitest | 1 |
 | TEST-080 | LLM-backed command verification test (prompt construction, --show-prompt, report format, proposed link schema) | vitest | 5 |
@@ -79,19 +79,20 @@
 | TEST-112 | The flowchart that scaffold reads | vitest | 1 |
 | TEST-113 | The form of the spec data that scaffold writes | vitest | 1 |
 | TEST-114 | The bundle of the CLI in a folder without the optional packages | vitest | 2 |
-| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 2 |
+| TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 3 |
 | TEST-116 | The records of the violations and the generated files of the design of speckeeper | vitest | 1 |
 | TEST-117 | The examples of the README | vitest | 1 |
 | TEST-118 | The embed test_example | vitest | 1 |
-| TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 2 |
-| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 4 |
+| TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 4 |
+| TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 6 |
 | TEST-121 | The update of the lockfiles for npm audit | vitest | 1 |
 | TEST-122 | The expansion of a path pattern | vitest | 1 |
 | TEST-123 | The shared vocabulary of the package entry | vitest | 1 |
 | TEST-124 | The embeds that write a file into a document | vitest | 2 |
-| TEST-125 | The embeds of the API and of the commands | vitest | 2 |
+| TEST-125 | The embeds of the API and of the commands | vitest | 3 |
 | TEST-126 | The names that the entries of the package keep, and the results of the relation functions | vitest | 1 |
 | TEST-127 | The file and the line of a spec in the output of lint and check | vitest | 1 |
+| TEST-128 | The examples of the input specification of scaffold | vitest | 1 |
 
 ---
 
@@ -1108,6 +1109,7 @@
 - PORTABILITY-002
 - PORTABILITY-003
 - TESTABILITY-018
+- SCOPE-005
 
 ### Test Case Patterns
 
@@ -1122,6 +1124,7 @@
 | PORTABILITY-002-02 | `PORTABILITY-002 covers each declared Node.js line, and each one satisfies engines` | The matrix covers the declared Node.js line |
 | PORTABILITY-003-01 | `PORTABILITY-003 covers each declared operating system` | The matrix covers the declared operating system |
 | PORTABILITY-003-02 | `PORTABILITY-003 covers each declared operating system` | The matrix covers the declared operating system |
+| SCOPE-005-01 | `SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user` | No output and no page for the user names the standard or the tool that the level of the verification is compared with |
 
 ---
 
@@ -1967,11 +1970,12 @@
 | COVER-5-03 | `the results of a test of .each` | - |
 | COVER-13-01 | `the ratios of the requirements` | - |
 | COVER-5-06 | `a test with a failed or skipped result fails the check, once` | - |
-| COVER-5-07 | `a failed or skipped result that ties to no test, beside tests with @verifies whose titles are no strings` | - |
+| COVER-5-07 | `a failed or skipped result that ties to no test` | - |
 | COVER-5-05 | `results that would pass, or fail, a test that they are not of` | - |
 | COVER-5-04 | `a test file without a test unit, one test by the annotation at its head` | - |
 | COVER-11-01 | `does not ask for a test of a design item whose only acceptance criterion is verified by` | - |
 | COVER-12-01 | `counts apart the items verified by a test, otherwise with a record, and not yet` | - |
+| FR-029-02 | `lists every design item and every requirement by its ID, each on the lines of its own kind` | - |
 
 ---
 
@@ -2129,6 +2133,7 @@
 
 - SSOT-1301
 - SSOT-1302
+- DOCS-12
 
 ### Test Case Patterns
 
@@ -2136,6 +2141,7 @@
 |------------------------|---------|-------------|
 | SSOT-1301-01 | `the design of this repository passes` | - |
 | SSOT-1302-01 | `the files ssot-contracts generate writes are up to date` | - |
+| DOCS-12-01 | `the templates of the documents hold no rule` | - |
 
 ---
 
@@ -2206,6 +2212,8 @@
 
 - REVIEW-1215
 - REVIEW-1212
+- SCOPE-003
+- SCOPE-004
 
 ### Test Case Patterns
 
@@ -2216,8 +2224,12 @@
 | FR-015-01 | `fails after a change of %s of a requirement, until the record is updated` | - |
 | FR-016-03 | `fails after a change of %s of a requirement, until the record is updated` | - |
 | FR-017-02 | `fails after a change of %s of a requirement, until the record is updated` | - |
-| CR-002-01 | `leaves the files of the requirements as they are` | - |
+| CR-002-01 | `leaves the files of the requirements, the code and the external sources as they are` | - |
 | CR-002-02 | `names the side that changed, after a change of %s only` | - |
+| SCOPE-003-01 | `leaves the files of the requirements, the code and the external sources as they are` | - |
+| SCOPE-004-01 | `leaves the files of the requirements, the code and the external sources as they are` | - |
+| SCOPE-004-02 | `leaves the files of the requirements, the code and the external sources as they are` | - |
+| SCOPE-004-03 | `leaves the files of the requirements, the code and the external sources as they are` | - |
 
 ---
 
@@ -2235,6 +2247,8 @@
 - CHECK-1018
 - BUILD-303
 - SSOT-1302
+- SSOT-1301
+- TESTABILITY-014
 
 ### Test Case Patterns
 
@@ -2313,6 +2327,7 @@
 
 - DOCS-6
 - DOCS-11
+- DOCS-13
 
 ### Test Case Patterns
 
@@ -2320,6 +2335,7 @@
 |------------------------|---------|-------------|
 | DOCS-6-01 | `the API of a module from its types and comments` | - |
 | DOCS-11-01 | `the commands from their specifications` | - |
+| DOCS-13-01 | `the rule between two chapters` | - |
 
 ---
 
@@ -2361,5 +2377,19 @@
 | Acceptance Criteria ID | Pattern | Description |
 |------------------------|---------|-------------|
 | TRANSPARENCY-007-02 | `TRANSPARENCY-007-02 finds every spec of a large file without reading its lines again for each` | - |
+
+---
+
+## TEST-128: The examples of the input specification of scaffold
+
+### Test Source
+
+- **Path**: `test/docs/scaffold-spec.test.ts`
+- **Framework**: vitest
+- **Result JSON**: `test-results/all.json`
+
+### Verified Requirements
+
+- DOCS-7
 
 ---

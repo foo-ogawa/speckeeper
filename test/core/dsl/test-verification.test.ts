@@ -358,7 +358,7 @@ describe('COMMON-107-04: the JUnit report of node:test', () => {
       cases: [
         { name: 'FR-001-01 stores the order', path: ['FR-001 orders', 'FR-001-01 stores the order'], file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: true },
         { name: 'FR-001-02 rejects', path: ['FR-001 orders', 'FR-001-02 rejects'], file: '/p/test/orders.test.mjs', suite: 'FR-001 orders', passed: false, skipped: true },
-        { name: 'FR-002 ships', path: ['FR-002 ships'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false },
+        { name: 'FR-002 ships', path: ['FR-002 ships'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false, reason: 'no' },
         { name: 'FR-003 todo', path: ['FR-003 todo'], file: '/p/test/orders.test.mjs', suite: 'test', passed: false, skipped: true },
       ],
     });
@@ -369,6 +369,43 @@ describe('COMMON-107-04: the JUnit report of node:test', () => {
     writeFileSync(path, '<testsuites name="run"><testsuite><testsuite name="a"><testsuite name="b"><testcase name="t"/></testsuite></testsuite><testcase name="u"/></testsuite></testsuites>');
 
     expect(readTestReport(path).cases.map((result) => result.path)).toEqual([['a', 'b', 't'], ['u']]);
+  });
+});
+
+// Test design of what a runner takes for no failure:
+//  - Question: is the failure of a test that is still to be done (node:test writes `skipped` and `failure`), and the status `focused` or `skipped` of
+//    a file of Jest, told from a failure, while the IDs that they name are no passed ones, as in 0.21.1? Source: the reports of node:test 24
+//    and `formatTestResults` of Jest; the outcome of the IDs in 0.21.1. Method: such reports, and the ones of real failures. Criterion: `skipped`
+//    of each result, and the lists of parseTestResults.
+// @verifies COMMON-107-04
+describe('COMMON-107-04: a result that is no failure of the run', () => {
+  const read = (name: string, content: string, ids: string[]) => {
+    const path = join(tempDir, name);
+    writeFileSync(path, content);
+    const { passed, failed, notFound } = parseTestResults(path, ids);
+    return { cases: readTestReport(path).cases.map((result) => [result.passed, result.skipped === true, result.reason]), passed, failed, notFound };
+  };
+
+  it('COMMON-107-04 takes the failure of a test to be done of node:test for a skip, and one after another skip for a failure', () => {
+    const testcase = (inner: string) => `<testsuites><testcase name="test_fr_001">${inner}</testcase></testsuites>`;
+    const no = { passed: [], failed: ['FR-001'], notFound: [] };
+    expect(read('todo.xml', testcase('<skipped type="todo" message="later"/><failure message="1 == 2">x</failure>'), ['FR-001'])).toEqual({ cases: [[false, true, undefined]], ...no });
+    // pytest: a test that was skipped and whose teardown failed
+    expect(read('error.xml', testcase('<skipped type="pytest.skip" message="s"/><error><![CDATA[\n  boom\nmore]]></error>'), ['FR-001'])).toEqual({ cases: [[false, false, 'boom']], ...no });
+    // the mark is of its test case only
+    const two = '<testsuites><testcase name="a"><skipped type="todo"/></testcase><testcase name="test_fr_001"><skipped/><failure message="m"/></testcase></testsuites>';
+    expect(read('two.xml', two, ['FR-001'])).toEqual({ cases: [[false, true, undefined], [false, false, 'm']], ...no });
+  });
+
+  it('COMMON-107-04 takes only the status failed of Vitest and Jest for a failure, and only passed for a pass', () => {
+    const report = (status: string) => JSON.stringify({ testResults: [{ name: 'FR-001.test.ts', status, message: 'why', assertionResults: [{ fullName: 'FR-002 ships', status }] }] });
+    for (const status of ['focused', 'skipped', 'pending', 'todo', 'failed']) {
+      const results = read('v.json', report(status), ['FR-001', 'FR-002']);
+      expect([status, results]).toEqual([status, {
+        cases: [[false, status !== 'failed', status === 'failed' ? 'why' : undefined], [false, status !== 'failed', undefined]],
+        passed: [], failed: ['FR-001', 'FR-002'], notFound: [],
+      }]);
+    }
   });
 });
 

@@ -546,7 +546,10 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       } else {
         count.implementations++;
         if (fragment.implements.length === 0) error(`The ${fragment.kind} "${fragment.name}" has no @implements (${path}:${fragment.line})`);
-        trace('sources', path, fragment.line, fragment.name, fragment.implements);
+        // it names a decision that belongs to no design item that is there; an ID that no Instance has, or that an annotation may not name, is an error of its own
+        if (trace('sources', path, fragment.line, fragment.name, fragment.implements) === 'none' && enforced && fragment.implements.some((id) => specs.items.has(id) && isVerifiable(id))) {
+          error(`"${fragment.name}" implements items that reach no requirement (${fragment.implements.join(', ')}) (${path}:${fragment.line})`);
+        }
       }
     }
     for (const misplaced of scanned.misplacedAnnotations) {

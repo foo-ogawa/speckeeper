@@ -41,6 +41,11 @@ export interface Fragment {
    * condition), or a call of a function that may hold tests (no hook, and none of `vi` or `jest`), each with its line and its first line of text
    */
   unknownTests?: { line: number; name: string }[];
+  /**
+   * The first line of the text of an outermost statement of a TS test file that is no test, has `@verifies` before it and runs tests: a loop, a
+   * condition or a constant that holds a call of a test, or an awaited call (`await suite(1)`)
+   */
+  holdsTests?: string;
 }
 
 // @implements FRAG-2

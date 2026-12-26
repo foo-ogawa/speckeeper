@@ -19,6 +19,9 @@ acceptanceCriteria:
   - id: NFR-001-01
     description: DO-178C の追跡と検証の独立性の項目、および LOBSTER の追跡と網羅の機能の各項目に対し、speckeeper の対応する要求の ID を並べた対照の表を作り、対応の無い項目が無い事を確認する。
     verificationMethod: analysis
+satisfiesTargets:
+  - UC-013
+  - UC-014
 ---
 id: NFR-002
 level: L1
