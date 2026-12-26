@@ -83,14 +83,35 @@ const term = {
 /** Instances of one more Contract of the project: the file is named after the Contract. */
 type Binding = { contract: string; specs: object[] };
 
-/** Writes a project that has nothing but a copy of the shipped Contracts under node_modules, and returns its directory. */
-/** With `defaults`, every binding applies the `default` of its Contract to the Instances (`compose: { defaults: true }`). */
-function writeProject(requirements: object[], termSpec: object, bindings: Binding[], defaults = false): string {
+let compiled: string | undefined;
+
+/**
+ * The checks of the shipped Contracts as code, compiled once for all the projects. Without them, each run of `validate` compiles the same
+ * Contracts again, which takes almost all of its time.
+ */
+function compiledChecks(): string {
+  if (compiled === undefined) {
+    const directory = writeProject([], term, [], { compile: true });
+    const { status, stderr } = ssot(['compile-behaviors', '--out', 'behaviors'], directory);
+    if (status !== 0) throw new Error(`the shipped Contracts do not compile: ${stderr}`);
+    compiled = join(directory, 'behaviors');
+  }
+  return compiled;
+}
+
+/**
+ * Writes a project that has nothing but a copy of the shipped Contracts under node_modules, and returns its directory.
+ * With `defaults`, every binding applies the `default` of its Contract to the Instances (`compose: { defaults: true }`). With `compile`, the
+ * project has no compiled checks, and `validate` compiles the Contracts itself, as in a project that writes no `behaviors` (the compiled checks
+ * do not fit a project with defaults).
+ */
+function writeProject(requirements: object[], termSpec: object, bindings: Binding[], { defaults = false, compile = false } = {}): string {
   const compose = defaults ? { compose: { defaults: true } } : {};
   const directory = mkdtempSync(join(tmpdir(), 'speckeeper-standard-'));
   const shipped = join(directory, 'node_modules', 'speckeeper', 'ssot', 'standard');
   mkdirSync(shipped, { recursive: true });
   cpSync(join(repoRoot, 'ssot', 'standard'), shipped, { recursive: true });
+  if (!compile) cpSync(compiledChecks(), join(directory, 'behaviors'), { recursive: true });
   writeFileSync(join(directory, 'fr.yaml'), requirements.map((r) => stringify(r)).join('---\n'));
   writeFileSync(join(directory, 'term.yaml'), stringify(termSpec));
   for (const { contract, specs } of bindings) writeFileSync(join(directory, `${contract}.yaml`), specs.map((s) => stringify(s)).join('---\n'));
@@ -98,6 +119,7 @@ function writeProject(requirements: object[], termSpec: object, bindings: Bindin
     join(directory, 'ssot.config.yaml'),
     stringify({
       contracts: ['node_modules/speckeeper/ssot/standard'],
+      ...(compile ? {} : { behaviors: 'behaviors' }),
       instances: [
         { files: ['fr.yaml'], contract: 'speckeeper.functional-requirement@1.0.0', ...compose },
         { files: ['term.yaml'], contract: 'speckeeper.term@1.0.0', ...compose },
@@ -122,7 +144,12 @@ function validate(requirements: object[], bindings: Binding[] = []) {
 // @verifies TYPE-5-01, TYPE-6-01, TYPE-7-01, FR-003-01
 describe('SSOT-1300: the shipped Contracts stand alone', { timeout: 180_000 }, () => {
   it('passes a project that has nothing but the shipped Contracts', () => {
-    expect(validate([requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')])).toEqual({ status: 0, errors: [] });
+    const requirements = [requirement('FR-001', [{ type: 'satisfies', target: 'FR-002' }]), requirement('FR-002')];
+    const { status, report } = validateReport(writeProject(requirements, term, [], { compile: true }));
+    expect(report.violations.filter((v) => v.severity === 'error')).toEqual([]);
+    expect(status).toBe(0);
+    // the compiled checks that the other tests use give the same report
+    expect(validateReport(writeProject(requirements, term, []))).toEqual({ status, report });
   });
 
   it('negative control: a relation to a level that its type does not allow', () => {
@@ -522,7 +549,7 @@ describe('SSOT-1300: a use case and a term need only their meaningful fields', {
     const { level: _r, ...requirementSpec } = satisfying;
     const { level: _u, ...useCase } = minimalUseCase;
     const { level: _t, ...termSpec } = minimalTerm;
-    const directory = writeProject([requirementSpec], termSpec, [{ contract: 'usecase', specs: [useCase] }], true);
+    const directory = writeProject([requirementSpec], termSpec, [{ contract: 'usecase', specs: [useCase] }], { defaults: true, compile: true });
     expect(validateReport(directory)).toMatchObject({ status: 0, report: { summary: { errors: 0 } } });
   });
 
