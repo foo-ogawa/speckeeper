@@ -3,8 +3,8 @@ version: 1.0.0
 typeName: FunctionalRequirement
 extends: speckeeper.requirement@1.0.0
 authority: |
-  機能要件（モデル functional-requirement、ID の接頭辞 FR）。
-  機能要件がコンテナの implements の対象になっているかの検査は、コンテナを持つ設計の側（speckeeper.design）に置く。
+  A functional requirement (model functional-requirement, ID prefix FR).
+  The check that a functional requirement is a target of implements of a container is placed on the side of the design that has the containers (speckeeper.design).
 schema:
   properties:
     id: { type: string }
@@ -12,7 +12,7 @@ behaviors:
   reqIdFormat:
     kind: invariant
     severity: warning
-    description: ID が FR-NNN または FR-NNNN の形式である（speckeeper の req-id-format）。
+    description: The ID has the form FR-NNN or FR-NNNN (speckeeper's req-id-format).
     modifiers: [override]
     source: |
       @behavior static reqIdFormat(self: Self): Verdict {

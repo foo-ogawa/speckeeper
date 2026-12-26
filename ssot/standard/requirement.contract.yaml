@@ -3,17 +3,17 @@ version: 1.0.0
 typeName: Requirement
 extends: speckeeper.element@1.0.0
 authority: |
-  要件の共通の親。ID の接頭辞が違う 3 つのモデル（機能要件・非機能要件・制約）が継承する。
-  ID の形式（reqIdFormat）は接頭辞ごとに子が実装する。親は抽象のため、Instance を持たない。
-  basis は根拠の一覧で必須。kind が decision（決めた人の記録）の行を 1 件以上持つ（basisHasDecision）。kind の意味と形は basis.schema.yaml の 1 か所で定める。
-  confirmation は確認の状態（unconfirmed: 確認前、confirmed: 確認済み）。unconfirmed から confirmed に替えてよいのは、決める人が文を見た後だけである。
-  acceptanceCriteria の 1 件の形は acceptance-criterion.schema.yaml の 1 か所で定める。
-  derived は、目的（ユースケース）から来ない要求の印で、derivedRationale にその訳を書く。acceptsInput は、外からの入力を受ける要求の印で、
-  正常でない入力の受け入れ条件（kind: robust）を 1 件以上求める。どちらも省け、省いた要求には掛からない（speckeeper の check が見る）。
-  excludesTargets は、同時には成り立たない要求の ID（どちらか片方に書けばよい）。両方が確認済みの時を矛盾とする（speckeeper の check が見る）。
-  relationFindings は、ほかの要求との文を読み比べた結果（矛盾か、関係なし）の記録で、1 件の形は relation-finding.schema.yaml の 1 か所で定める。
-  解消の記録の無い矛盾は、speckeeper の check の失敗になる。
-  level は L1 に決まっており、binding に compose: { defaults: true } を書くと省ける。
+  The common parent of the requirements. The three models with different ID prefixes (functional requirement, non-functional requirement and constraint) extend it.
+  Each child implements the form of the ID (reqIdFormat) for its prefix. The parent is abstract, so it has no Instances.
+  basis is the list of what the requirement is based on, and is required. It has at least one entry whose kind is decision (a record of the person who decided) (basisHasDecision). The meaning and the form of kind are defined in one place, basis.schema.yaml.
+  confirmation is the state of the confirmation (unconfirmed: not confirmed yet, confirmed: confirmed). It may be changed from unconfirmed to confirmed only after the person who decides has seen the text.
+  The form of one entry of acceptanceCriteria is defined in one place, acceptance-criterion.schema.yaml.
+  derived is the mark of a requirement that does not come from a purpose (a use case), and derivedRationale holds the reason. acceptsInput is the mark of a requirement that takes input from outside,
+  and it asks for at least one acceptance criterion for abnormal input (kind: robust). Both can be omitted, and they do not apply to a requirement that omits them (check of speckeeper looks at this).
+  excludesTargets holds the IDs of the requirements that cannot hold at the same time (it is enough to write it on either side). It is a contradiction when both are confirmed (check of speckeeper looks at this).
+  relationFindings is the record of the results of comparing the text with other requirements (a contradiction, or no relation). The form of one entry is defined in one place, relation-finding.schema.yaml.
+  A contradiction without a record of its resolution fails check of speckeeper.
+  level is fixed to L1, and can be omitted when the binding has compose: { defaults: true }.
 schema:
   required: [name, description, type, priority, acceptanceCriteria, basis, confirmation]
   properties:
@@ -63,7 +63,7 @@ relations:
 behaviors:
   basisHasDecision:
     kind: invariant
-    description: basis に kind が decision（決めた人の記録）の行が 1 件以上ある。
+    description: basis has at least one entry whose kind is decision (a record of the person who decided).
     source: |
       @behavior static basisHasDecision(self: Self): Verdict {
         return self.basis.some((b) => b.kind === "decision")
@@ -72,7 +72,7 @@ behaviors:
       }
   acceptanceCriteriaMin1:
     kind: invariant
-    description: acceptanceCriteria が 1 件以上ある（speckeeper の acceptanceCriteria-min-1）。
+    description: acceptanceCriteria has at least one entry (speckeeper's acceptanceCriteria-min-1).
     source: |
       @behavior static acceptanceCriteriaMin1(self: Self): Verdict {
         return self.acceptanceCriteria.length > 0
@@ -82,7 +82,7 @@ behaviors:
   acceptanceCriteriaIdFormat:
     kind: invariant
     severity: warning
-    description: 受け入れ基準の ID が親の ID に続く形式である（speckeeper の acceptanceCriteria-id-format）。
+    description: The ID of each acceptance criterion has the form that continues the ID of its parent (speckeeper's acceptanceCriteria-id-format).
     source: |
       @behavior static acceptanceCriteriaIdFormat(self: Self): Verdict {
         const ids: string[] = self.acceptanceCriteria.map((a) => a.id);
@@ -93,14 +93,14 @@ behaviors:
   reqIdFormat:
     kind: invariant
     severity: warning
-    description: ID が {接頭辞}-NNN または {接頭辞}-NNNN の形式である（speckeeper の req-id-format。接頭辞は子が定める）。
+    description: The ID has the form {prefix}-NNN or {prefix}-NNNN (speckeeper's req-id-format; the child defines the prefix).
     modifiers: [abstract]
     source: |
       @behavior static reqIdFormat(self: Self): Verdict;
   hasRationale:
     kind: invariant
     severity: info
-    description: rationale が空でない（speckeeper の has-rationale）。
+    description: rationale is not empty (speckeeper's has-rationale).
     source: |
       @behavior static hasRationale(self: Self): Verdict {
         return Std.matches(self.rationale ?? "", "\\S")

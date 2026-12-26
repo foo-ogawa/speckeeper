@@ -1,42 +1,42 @@
 id: CR-002
 level: L1
-name: 食い違いを、要求を実装に合わせて書き換える事で消さず、どちらが替わったかを分けて出す
-description: 要求とコードの不一致を、実装の内容から要求を生成・更新して解消しない。要求の変更は、要求の正本を直接変える操作でだけ行う。不一致を報告する時は、要求の側が変わったのか、コードの側が変わったのかを区別して報告する。
+name: Do not remove a mismatch by rewriting requirements to fit the implementation, and report separately which side changed
+description: A mismatch between requirements and code is not resolved by generating or updating the requirements from the content of the implementation. A requirement is changed only by an operation that directly changes the source of the requirements. A report of a mismatch distinguishes whether the requirement side or the code side changed.
 type: constraint
 priority: must
 confirmation: unconfirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:28"
-    note: 実装に要求を合わせる事と要求に実装を合わせる事は別物で、前者は危険である旨の指示。実装から要求へ書き戻す機能を持たない事の根拠
+    ref: "the owner's instruction, 2026-12-26 00:28 JST"
+    note: An instruction that fitting requirements to the implementation and fitting the implementation to requirements are different things, and that the former is dangerous. The basis for not having a feature that writes back from the implementation to the requirements
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:28"
-    note: 同じ指示。どちらが替わったかを区別して扱う事の根拠
-notes: CR-002（実装から要求へ書き戻さない制約）と FR-025（変更の向きの区別）をまとめた。
+    ref: "the owner's instruction, 2026-12-26 00:28 JST"
+    note: The same instruction. The basis for distinguishing which side changed
+notes: Combines CR-002 (the constraint not to write back from the implementation to the requirements) and FR-025 (distinguishing the direction of a change).
 acceptanceCriteria:
   - id: CR-002-01
-    description: 実装の内容から要求を生成・更新する機能（実装から要求へ書き戻す機能）を持たない。要求とコードのフィンガープリントが不一致の状態で、どの命令を実行しても、要求の文が自動で変更されない事を確認する。
+    description: There is no feature that generates or updates requirements from the content of the implementation (a feature that writes back from the implementation to the requirements). Confirm that no command, when it runs while the fingerprints of the requirements and the code do not match, automatically changes the text of a requirement.
     verificationMethod: test
   - id: CR-002-02
-    description: 要求だけを変えた場合と、コードだけを変えた場合で、検査の報告がどちらの側の変更かを示す。
+    description: When only a requirement is changed and when only code is changed, the report of the check shows which side the change is on.
     verificationMethod: test
 satisfiesTargets:
   - UC-013
 ---
 id: CR-003
 level: L1
-name: 規格の認証・適合の表明を目的にしない
-description: speckeeper は、規格の認証の取得や適合の表明を目的にしない。認証に要る組織の体制や当局の審査は、speckeeper の範囲に含めない。
+name: Do not aim at certification to a standard or at a statement of conformity
+description: speckeeper does not aim at obtaining certification to a standard or at stating conformity. The organization and the review by an authority that certification needs are outside the scope of speckeeper.
 type: constraint
 priority: must
 confirmation: unconfirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00 時 20 分台"
-    note: 規格の認証のような物は不要である旨の指示
+    ref: "the owner's instruction, between 2026-12-26 00:20 and 00:29 JST"
+    note: An instruction that something like certification to a standard is not needed
 acceptanceCriteria:
   - id: CR-003-01
-    description: speckeeper の文書と出力に、規格の認証の取得や適合を表明する文が無い事を確認する。
+    description: Confirm that the documents and the output of speckeeper contain no text that states that certification to a standard was obtained or that states conformity.
     verificationMethod: inspection
 satisfiesTargets:
   - UC-014

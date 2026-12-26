@@ -2713,11 +2713,14 @@ source:
   resultPath: test-results/all.json
 verifiesRequirements:
   - DOCS-7
+  - DOCS-15
 testCasePatterns:
   - acceptanceCriteriaId: FR-005-01
     pattern: "passes the check of the fragments, the documents, the values and the coverage"
   - acceptanceCriteriaId: DOCS-7-01
     pattern: "the examples of the SSOT of the README"
+  - acceptanceCriteriaId: DOCS-15-01
+    pattern: "the texts of the repository"
 ---
 id: TEST-118
 level: L3

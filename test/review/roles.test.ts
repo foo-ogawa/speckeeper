@@ -57,10 +57,10 @@ describe('the Contract of the roles', { timeout: 180_000 }, () => {
   it('takes the roles of the example, with those that one must not hold together and the one of people only', () => {
     expect(violations(() => {})).toEqual({ status: 0, errors: [] });
     const roles = exampleRoles();
-    expect(roles.map(({ name }) => name)).toEqual(['計画', '要件', '設計', '実装', '試験', '監査', '記録の更新', '構成管理', '品質保証', '公開の承認']);
+    expect(roles.map(({ name }) => name)).toEqual(['Planning', 'Requirements', 'Design', 'Implementation', 'Test', 'Audit', 'Update of the records', 'Configuration management', 'Quality assurance', 'Release approval']);
     expect(roles.filter(({ heldBy }) => heldBy === 'human').map(({ id }) => id)).toEqual(['ROLE-RELEASE']);
     // the roles without a decision have none to be held apart from
-    expect(roles.filter(({ separatedFrom }) => separatedFrom === undefined).map(({ name }) => name)).toEqual(['計画', '設計', '構成管理', '品質保証', '公開の承認']);
+    expect(roles.filter(({ separatedFrom }) => separatedFrom === undefined).map(({ name }) => name)).toEqual(['Planning', 'Design', 'Configuration management', 'Quality assurance', 'Release approval']);
   });
 
   it.each<[string, (role: (id: string) => Role) => void, string]>([

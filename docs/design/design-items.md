@@ -71,138 +71,139 @@
 | REVIEW-1212 | Review Rebaseline | REVIEW |
 | REVIEW-1213 | Review Rules | REVIEW |
 | SSOT-1300 | SSOT Contracts Engine | SSOT |
-| TYPE-1 | 要求の型は決めた人の記録の根拠と確認の状態を必須にする | TYPE |
-| TYPE-2 | 設計は要求と別の型で、出どころと、出どころに応じた結び先を必須にする | TYPE |
-| TYPE-3 | 設計と細かい決めの関係は、参照先の型を固定する | TYPE |
-| TYPE-4 | 設計・細かい決めの依存の輪を失敗にする | TYPE |
-| TYPE-5 | 要素どうしの関係は、種別が許すレベルと向きに従う | TYPE |
-| TYPE-6 | 要求どうしの関係を、種別ごとの欄で持って読む | TYPE |
-| TYPE-7 | 関係の 2 つの形の食い違いを失敗にする | TYPE |
-| TYPE-8 | 説明は、説明してよい種類の項目だけを説明の対象にとる | TYPE |
-| TYPE-9 | 設計と細かい決めは、約束を実現する言語を必須にする | TYPE |
-| TRACE-1 | check は speckeeper の設定の ssot から SSOT の Instance を ID 付きで読む | TRACE |
-| TRACE-2 | 2 件の項目が持つ ID を失敗にする | TRACE |
-| TRACE-3 | 断片の直前の行のコメントの @implements と @verifies を ID の一覧として読む | TRACE |
-| TRACE-4 | 読まれない形のコメントに書いた注釈を失敗にする | TRACE |
-| TRACE-5 | SSOT に無い ID を指す注釈を失敗にする | TRACE |
-| TRACE-6 | 試験の @verifies が、試験してよい種類でない項目を指すと失敗にする | TRACE |
-| TRACE-7 | 注釈の一覧の、ID として読めない語を失敗にする | TRACE |
-| TRACE-8 | 実装の断片のうち @implements の無い物を失敗にする | TRACE |
-| TRACE-9 | 試験の断片のうち @verifies の無い物を失敗にする | TRACE |
-| TRACE-10 | 要求に届かない実装の断片・試験・生成物を失敗にし、理由を書いて緩めた時だけ数える | TRACE |
-| TRACE-11 | どの役の glob にも入らない、git で管理している file を失敗にする | TRACE |
-| TRACE-12 | 宣言の単位の無い file は、頭のコメントの @implements で結ぶ | TRACE |
-| TRACE-13 | 生成物として断片の検査から外す file は、生成物である事を確かめる | TRACE |
-| TRACE-14 | 役の行の items が指す ID は SSOT の Instance に在る | TRACE |
-| TRACE-15 | 実装の断片を、届く先ごとに、断片 1 つずつ file と行で一覧にする | TRACE |
-| TRACE-16 | 要求を、確認・根拠・設計の有無の状態ごとに数える | TRACE |
-| TRACE-17 | SSOT の照合の結果は、終了コードで成否を返す | TRACE |
-| FRAG-1 | file の言語を、拡張子と `#!` の行で決める | FRAG |
-| FRAG-2 | ソースを宣言・メソッド・文・試験の断片に分け、直前のコメントを断片に付ける | FRAG |
-| FRAG-3 | TypeScript と JavaScript の断片を、TypeScript の compiler API で読む | FRAG |
-| FRAG-4 | Go の断片を読む | FRAG |
-| FRAG-5 | Rust の断片を読む | FRAG |
-| FRAG-6 | シェルの断片を読む | FRAG |
-| FRAG-7 | Python の断片を読む | FRAG |
-| FRAG-8 | PHP の断片を読む | FRAG |
-| FRAG-9 | Swift の断片を読む | FRAG |
-| FRAG-10 | C の断片を読む | FRAG |
-| FINGERPRINT-1 | 断片のフィンガープリントは、コメントと空白を除いた字句の列の hash とする | FINGERPRINT |
-| FINGERPRINT-2 | 断片の中の別の断片は、外側の断片のフィンガープリントに入れない | FINGERPRINT |
-| FINGERPRINT-3 | 正規の JSON と hash の計算は 1 か所に置き、review の記録とフィンガープリントが共に使う | FINGERPRINT |
-| FINGERPRINT-4 | 断片に分けて読まない file のフィンガープリントは、file の全文の hash とする | FINGERPRINT |
-| FINGERPRINT-5 | 要求・設計・細かい決めは、約束の欄の単位ごとにフィンガープリントを持つ | FINGERPRINT |
-| FINGERPRINT-6 | 断片が使う import を、名前で断片に結ぶ | FINGERPRINT |
-| VERIFY-1 | 検証の記録は、要求ごとに 1 つの file に、約束・コード・試験・import の値を持つ | VERIFY |
-| VERIFY-2 | 検証の状態は、記録と今の中身と、照らした署名から 1 か所で決める | VERIFY |
-| VERIFY-3 | 手で直した記録は失敗にする | VERIFY |
-| VERIFY-4 | check は、ssot.verification を書いた時だけ、全部の要求の記録を照らす | VERIFY |
-| VERIFY-5 | 記録の置き場は、project の外の絶対の path でもよい | VERIFY |
-| VERIFY-6 | 署名の欄の形と、署名の対象の文字列を決める | VERIFY |
-| VERIFY-7 | 要求の変更と削除は、理由と、コードの外の根拠を記録に書くまで失敗にする | VERIFY |
-| VERIFY-8 | 検証の記録は、review の --emit で出した物への答えから作る | VERIFY |
-| VERIFY-9 | 記録に求める署名は、使う側が選んだ段で決める | VERIFY |
-| COVER-1 | 設計と細かい決めは、掛かる言語ごとに実装の断片と試験を持つ | COVER |
-| COVER-2 | 要求は、それを満たす設計を通して、言語ごとに実装と試験を持つ | COVER |
-| COVER-3 | 試験で確かめる受け入れ条件は、試験を持つ | COVER |
-| COVER-4 | results の形では、結果が全部成功した試験だけを数える | COVER |
-| COVER-5 | 試験の結果を、試験の断片に結ぶ | COVER |
-| COVER-6 | 他の言語のコードを生成する glob の断片と生成物を、生成先の言語に数える | COVER |
-| COVER-7 | 試験の @verifies の括弧の言語で、試験を数える言語を指定する | COVER |
-| COVER-8 | カバレッジの数を、言語ごとに、満たした数と全体の数と未達の ID で出す | COVER |
-| COVER-11 | 受け入れ条件の全部を試験以外で確かめる項目には、試験を求めない | COVER |
-| COVER-12 | 試験以外で確かめた記録を照らし、確かめ方ごとの数を足し合わせずに出す | COVER |
-| COVER-13 | コードの在る要求と試験の在る要求の、件数と割合を出す | COVER |
-| COVER-14 | 別の commit の試験の結果と、何の結果かが分からない結果を、結果が無いのと同じに扱う | COVER |
-| COVER-15 | 試験以外で確かめる受け入れ条件の記録を、設定で必須にし、確かめ方を複数書ける | COVER |
-| COVER-9 | 要求の実装と試験を、要求を満たす設計を通して数える | COVER |
-| VALUE-1 | 同じ対象の同じ性質に、重なる範囲で違う値を書いた 2 件を失敗にする | VALUE |
-| VALUE-2 | 設計に書いたエラーの名前を、その設計を実装する断片に求める | VALUE |
-| DOCS-1 | embedoc の部品 ssot_text で、SSOT の項目の文を md に差し込む | DOCS |
-| DOCS-2 | ssot_text の印が SSOT と合わない場合は embedoc の build を失敗にする | DOCS |
-| DOCS-3 | embedoc の差し込みの印の外の文を失敗にする | DOCS |
-| DOCS-4 | 機械が読む md と生成物の md を、印の外の文の検査から外す | DOCS |
-| DOCS-5 | 差し込みの印は、embedoc と同じ規則で読む | DOCS |
-| REVIEW-1214 | review の文脈 ssot-trace は、項目と、それに結ばれた断片と試験の本文を渡す | REVIEW |
-| REVIEW-1215 | ssot-trace の review の記録は、項目・断片・試験の本文が変わると古くなる | REVIEW |
-| REVIEW-1216 | 不一致の解消に要る見直しの記録を、要求の変更とコードの変更で別にする | REVIEW |
-| TYPE-10 | 互いに排他と宣言した項目が同時に有効である事を失敗にする | TYPE |
-| VALUE-3 | ソースコードと SSOT の矛盾に、項目の値・エラーの名前とコードの食い違いを含める | VALUE |
-| ROLE-1 | 役割をエージェントに割り当てる仕組みは、役割ごとの依頼の形と結果の受け渡しの形を持つ | ROLE |
-| ROLE-2 | 役割と、1 人が兼ねてはいけない役割の組は、標準の型 speckeeper.role の Instance に書く | ROLE |
-| ROLE-3 | check は、照合の済んだ署名の鍵の指紋を、役割の宣言と照らす | ROLE |
-| ROLE-4 | 役割の検査は、照合の済んだ署名だけを受け取る | ROLE |
-| DOCS-6 | API の説明を、型情報とコメントから機械的に生成して差し込む | DOCS |
-| DOCS-7 | 文書の例のコードを、試験の file の区間から差し込む | DOCS |
-| TRACE-18 | 試験の file の補助は、同じ file の試験が確かめる ID に結ぶ | TRACE |
-| TRACE-19 | 実装の断片の @implements は、設計・細かい決め・要求を指せる | TRACE |
-| TYPE-11 | 型が宣言していない欄を失敗にする | TYPE |
-| COVER-10 | 受け入れ条件の網羅を、失敗にするか数えるだけにするかを設定で選ぶ | COVER |
-| DOCS-8 | md の実装の印を、その md が実装する ID として読む | DOCS |
-| CONFIG-1 | ssot の設定の知らない欄と、違う形の値を失敗にする | CONFIG |
-| CHECK-606 | annotation の source は、コメントの注釈から spec ID を読む | CHECK |
-| CHECK-607 | check --coverage は、関係をたどる網羅と閾値で成否を決める | CHECK |
-| CHECK-608 | モデルの lookupKeys で、source の種類ごとに探す名前を変える | CHECK |
-| CHECK-609 | check は、text と同じ判定を JSON でも出す | CHECK |
-| COMMON-108 | scaffold は、Markdown の Mermaid の flowchart を読む | COMMON |
-| COMMON-109 | scaffold は、辺の題を関係の種別に読み替え、合わない辺を警告する | COMMON |
-| COMMON-110 | scaffold は、subgraph の題から model のレベルを決める | COMMON |
-| COMMON-111 | scaffold は、--format の形で spec の data の file を書く | COMMON |
-| COMMON-112 | new は、次の番号の ID を持つ要素の file を 1 つ作る | COMMON |
-| COMMON-113 | 契約に合わない引数の組み合わせを、command を動かす前に失敗にする | COMMON |
-| CONFIG-2 | 設定の中の相対の path は、設定の file の folder から読む | CONFIG |
-| CONFIG-3 | 在るのに読めない設定の file を失敗にする | CONFIG |
-| IMPACT-704 | insights は、spec の関係を ExternalInsight の JSON で出す | IMPACT |
-| IMPACT-705 | impact は、SSOT の要求の関係と、結ばれたコードと試験の場所を出す | IMPACT |
-| IMPACT-706 | impact は、コードの場所と試験の名前からも、紐づく要求を出す | IMPACT |
-| LINT-403 | lint は、結果を text・json・github の形で出す | LINT |
-| LINT-404 | 登録したモデルの spec が 1 件も無い事を知らせる | LINT |
-| LLM-1105 | LLM の command は、設定と入力の誤りを終了コード 2 で終える | LLM |
-| LLM-1106 | 入力の全部が prompt に在る LLM の command は、道具を渡さない | LLM |
-| SSOT-1301 | speckeeper 自身の設計を、ssot-contracts で検査する | SSOT |
-| SSOT-1302 | この repository の設計の、機械が読む形を specs/ に生成して package に含める | SSOT |
-| TRACE-20 | 要求がユースケースを名指すことを、設定で求める | TRACE |
-| TRACE-21 | 役の glob は、1 つの file に 1 つの役を与え、何も選ばない glob を失敗にする | TRACE |
-| TRACE-22 | fragments の無い設定では、annotation の source と試験の結果で要求を照合する | TRACE |
-| TRACE-23 | ソースコードと分からない file を、要約で種類ごとに数える | TRACE |
-| TRACE-24 | SSOT の照合の失敗は、種類ごとに決まった code を持ち、code ごとの見本で必ず見つかる | TRACE |
-| TRACE-25 | 入力を受ける要求に、正常でない入力の受け入れ条件を求める | TRACE |
-| TRACE-26 | 共通の物を持つのに関係を決めていない要求の組を、手がかりごとに数える | TRACE |
-| TRACE-28 | 要求どうしの文の矛盾を読んだ結果を記録し、解消の記録が無い間は失敗にする | TRACE |
-| TRACE-27 | Contract と schema の file を、path で名指した時だけ、設計の実装に数える | TRACE |
-| TYPE-12 | 要求・ユースケース・用語は、意味を持つ欄だけを必須にする | TYPE |
-| COMMON-114 | 共通の語彙の型を公開する（優先度とリンクは schema も） | COMMON |
-| LINT-405 | TypeScript で書いた spec を、モデルの schema で検査する | LINT |
-| CONFIG-4 | 利用者の TypeScript を、事前の build なしに読む | CONFIG |
-| LLM-1107 | agents は、解決した agent の定義を出力する | LLM |
-| BUILD-303 | 製品が動かす検査と雛形を、契約から事前に生成する | BUILD |
-| BUILD-304 | 内容の変わった file だけを書き、作成・更新・変更なしを数える | BUILD |
-| DOCS-14 | 差し込んだ SSOT の文が、SSOT の今の文と違う md を失敗にする | DOCS |
-| DOCS-9 | 生成した SSOT の節を、embedoc で文書に差し込む | DOCS |
-| DOCS-10 | file の行の範囲を、embedoc で文書に差し込む | DOCS |
-| DOCS-11 | 命令の表を、命令の仕様から生成して文書に差し込む | DOCS |
-| DOCS-12 | 文書に出す項目の並びと組は契約の操作が決め、雛形は文章の組み立てだけをする | DOCS |
-| DOCS-13 | 章の間の区切り線を、embedoc の部品で書く | DOCS |
+| TYPE-1 | The type of a requirement requires a basis of the person who decided it, and the state of its confirmation | TYPE |
+| TYPE-2 | A design item has a type of its own, and requires its origin and the links that its origin asks for | TYPE |
+| TYPE-3 | The relations of design items and decisions have a fixed target type | TYPE |
+| TYPE-4 | A cycle in the dependencies of design items and decisions fails | TYPE |
+| TYPE-5 | The relations between elements follow the levels and the direction that their type allows | TYPE |
+| TYPE-6 | The relations between requirements are held and read in a field for each type | TYPE |
+| TYPE-7 | A disagreement between the two forms of the relations fails | TYPE |
+| TYPE-8 | An explanation describes only items of the kinds that it may describe | TYPE |
+| TYPE-9 | Design items and decisions require the languages that realize them | TYPE |
+| TRACE-1 | check reads the Instances of the SSOT with their IDs from ssot of the speckeeper config | TRACE |
+| TRACE-2 | An ID that two items hold fails | TRACE |
+| TRACE-3 | @implements and @verifies in the line comments right before a fragment are read as a list of IDs | TRACE |
+| TRACE-4 | An annotation in a comment of a form that is not read fails | TRACE |
+| TRACE-5 | An annotation that names an ID that the SSOT does not have fails | TRACE |
+| TRACE-6 | A @verifies that names an item of a kind that a test may not name fails | TRACE |
+| TRACE-7 | A word that cannot be read as an ID in the list of an annotation fails | TRACE |
+| TRACE-8 | An implementation fragment without @implements fails | TRACE |
+| TRACE-9 | A test fragment without @verifies fails | TRACE |
+| TRACE-10 | An implementation fragment, a test or a generated file that reaches no requirement fails, and is only counted when the check is relaxed with a reason | TRACE |
+| TRACE-11 | A file that git tracks and that is in no glob of a role fails | TRACE |
+| TRACE-12 | A file without declarations is tied by the @implements of its head comments | TRACE |
+| TRACE-13 | A file that is left out of the check of the fragments as a generated one is checked to be generated | TRACE |
+| TRACE-14 | The IDs in items of the lines of the roles are those of Instances of the SSOT | TRACE |
+| TRACE-15 | The implementation fragments are listed by what they reach, one by one, with their file and line | TRACE |
+| TRACE-16 | The requirements are counted by their state of confirmation, basis and design | TRACE |
+| TRACE-17 | The result of the checks of the SSOT is given by the exit code | TRACE |
+| FRAG-1 | The language of a file is told by its extension and its `#!` line | FRAG |
+| FRAG-2 | A source is split into fragments of declarations, methods, statements and tests, with the comments right before each | FRAG |
+| FRAG-3 | The fragments of TypeScript and JavaScript are read by the compiler API of TypeScript | FRAG |
+| FRAG-4 | The fragments of Go are read | FRAG |
+| FRAG-5 | The fragments of Rust are read | FRAG |
+| FRAG-6 | The fragments of shell are read | FRAG |
+| FRAG-7 | The fragments of Python are read | FRAG |
+| FRAG-8 | The fragments of PHP are read | FRAG |
+| FRAG-9 | The fragments of Swift are read | FRAG |
+| FRAG-10 | The fragments of C are read | FRAG |
+| FINGERPRINT-1 | The fingerprint of a fragment is the hash of its tokens without the comments and the white space | FINGERPRINT |
+| FINGERPRINT-2 | A fragment inside another one is not in the fingerprint of the outer one | FINGERPRINT |
+| FINGERPRINT-3 | The canonical JSON and the hash are computed in one place, which the records of review and the fingerprints both use | FINGERPRINT |
+| FINGERPRINT-4 | The fingerprint of a file that is not read into fragments is the hash of its whole text | FINGERPRINT |
+| FINGERPRINT-5 | Requirements, design items and decisions have a fingerprint for each unit of their commitments | FINGERPRINT |
+| FINGERPRINT-6 | The imports that a fragment uses are tied to it by their names | FINGERPRINT |
+| VERIFY-1 | A verification record is one file for each requirement, with the values of its commitments, code, tests and imports | VERIFY |
+| VERIFY-2 | The state of a verification is decided in one place, from the record, the current content and the checked signatures | VERIFY |
+| VERIFY-3 | A record that was changed by hand fails | VERIFY |
+| VERIFY-4 | check compares the records of all requirements, only when ssot.verification is set | VERIFY |
+| VERIFY-5 | The folder of the records may be an absolute path outside the project | VERIFY |
+| VERIFY-6 | The form of the signatures and the text that they are over are fixed | VERIFY |
+| VERIFY-7 | A change or a removal of a requirement fails until its reason and a basis outside the code are recorded | VERIFY |
+| VERIFY-8 | The verification records are made from the answers to what --emit of review writes | VERIFY |
+| VERIFY-9 | The level that the user chooses decides which signatures a record needs | VERIFY |
+| COVER-1 | A design item and a decision have an implementation fragment and a test in each language that they apply to | COVER |
+| COVER-2 | A requirement has an implementation and a test in each language, through the design items that satisfy it | COVER |
+| COVER-3 | An acceptance criterion verified by test has a test | COVER |
+| COVER-4 | In the mode results, only a test whose results all passed counts | COVER |
+| COVER-5 | The results of the tests tie to the test fragments | COVER |
+| COVER-6 | The fragments of a glob that generates the code of other languages, and the generated files, count for the languages of their targets | COVER |
+| COVER-7 | The languages in the parentheses of @verifies of a test tell the languages that it counts for | COVER |
+| COVER-8 | The numbers of the coverage are given by language, as the number met, the number of all and the unmet IDs | COVER |
+| COVER-11 | An item whose acceptance criteria are all verified otherwise than by a test is asked for no test | COVER |
+| COVER-12 | The records of a verification otherwise than by a test are checked, and the numbers of each way are given without adding them up | COVER |
+| COVER-13 | The number and the ratio of the requirements that have code and of those that have a test are given | COVER |
+| COVER-14 | The test results of another commit, and results of which it is not known what they are of, are taken as no result | COVER |
+| COVER-15 | A setting makes the record of an acceptance criterion verified otherwise than by a test required, and a criterion may have several methods | COVER |
+| COVER-9 | The implementations and the tests of a requirement are counted through the design items that satisfy it | COVER |
+| VALUE-1 | Two items with different values of one property of one subject in ranges that overlap fail | VALUE |
+| VALUE-2 | The name of an error that a design item has is asked for in the fragments that implement it | VALUE |
+| DOCS-1 | The text of an item of the SSOT is embedded in a document by the embedoc renderer ssot_text | DOCS |
+| DOCS-2 | A ssot_text marker that does not match the SSOT makes the build of embedoc fail | DOCS |
+| DOCS-3 | Text outside the embedoc markers fails | DOCS |
+| DOCS-4 | Documents that machines read and generated documents are left out of the check of the text outside the markers | DOCS |
+| DOCS-5 | The embedding markers are read by the same rules as in embedoc | DOCS |
+| REVIEW-1214 | The review context ssot-trace gives the item, and the text of the fragments and the tests tied to it | REVIEW |
+| REVIEW-1215 | A record of a review with ssot-trace is stale when the text of the item, a fragment or a test changes | REVIEW |
+| REVIEW-1216 | The record of the review that settles a mismatch is another one for a change of the requirement and for a change of the code | REVIEW |
+| TYPE-10 | Items declared to exclude each other that are in force at the same time fail | TYPE |
+| VALUE-3 | A contradiction between the code and the SSOT includes a value or an error name of an item that the code does not agree with | VALUE |
+| ROLE-1 | The means to assign roles to agents has the form of the request and the form of handing over the result for each role | ROLE |
+| ROLE-2 | Roles, and the pairs of roles that one must not hold together, are Instances of the standard type speckeeper.role | ROLE |
+| ROLE-3 | check compares the fingerprints of the keys of the checked signatures with the declared roles | ROLE |
+| ROLE-4 | The check of the roles takes checked signatures only | ROLE |
+| DOCS-6 | The reference of the API is generated from the types and the comments, and embedded | DOCS |
+| DOCS-7 | The code of the examples in the documents is embedded from regions of the test files | DOCS |
+| TRACE-18 | The helpers of a test file are tied to the IDs that the tests of the same file verify | TRACE |
+| TRACE-19 | @implements of an implementation fragment may name design items, decisions and requirements | TRACE |
+| TYPE-11 | A field that a type does not declare fails | TYPE |
+| COVER-10 | A setting chooses whether the coverage of the acceptance criteria fails or is only counted | COVER |
+| DOCS-8 | An implementation mark in a document is read as the ID that the document implements | DOCS |
+| CONFIG-1 | An unknown field, and a value of another form, in the setting ssot fail | CONFIG |
+| CHECK-606 | A source annotation reads spec IDs from the annotations in comments | CHECK |
+| CHECK-607 | check --coverage passes or fails by the coverage that follows the relations and by the threshold | CHECK |
+| CHECK-608 | lookupKeys of a model changes the name that is looked for in each type of source | CHECK |
+| CHECK-609 | check gives the same judgment as in text in JSON too | CHECK |
+| COMMON-108 | scaffold reads the Mermaid flowcharts of Markdown | COMMON |
+| COMMON-109 | scaffold turns the label of an edge into a relation type, and warns for an edge that does not fit | COMMON |
+| COMMON-110 | scaffold takes the level of a model from the title of its subgraph | COMMON |
+| COMMON-111 | scaffold writes the data files of the specs in the form of --format | COMMON |
+| COMMON-112 | new makes one file of an element with the ID of the next number | COMMON |
+| COMMON-113 | A combination of arguments that does not match the contract fails before the command runs | COMMON |
+| CONFIG-2 | A relative path in the config is read from the folder of the config file | CONFIG |
+| CONFIG-3 | A config file that is there and cannot be read fails | CONFIG |
+| IMPACT-704 | insights gives the relations of the specs in the JSON of ExternalInsight | IMPACT |
+| IMPACT-705 | impact gives the relations of the requirements of the SSOT, and the places of the code and the tests tied to them | IMPACT |
+| IMPACT-706 | impact gives the requirements tied to a place in the code and to the name of a test too | IMPACT |
+| LINT-403 | lint gives its results in the forms text, json and github | LINT |
+| LINT-404 | It is reported when the registered models have no spec at all | LINT |
+| LLM-1105 | The LLM commands end with exit code 2 for an error of the config or the input | LLM |
+| LLM-1106 | An LLM command whose whole input is in the prompt gives no tools | LLM |
+| SSOT-1301 | The design of speckeeper itself is checked by ssot-contracts | SSOT |
+| SSOT-1302 | The design of this repository in the form for machines is generated into specs/ and shipped in the package | SSOT |
+| TRACE-20 | A setting asks each requirement to name a use case | TRACE |
+| TRACE-21 | The globs of the roles give one role to each file, and a glob that selects nothing fails | TRACE |
+| TRACE-22 | In a config without fragments, the requirements are compared with the annotation sources and the test results | TRACE |
+| TRACE-23 | The files that are not known to be source code are counted by kind in the summary | TRACE |
+| TRACE-24 | Each kind of failure of the checks of the SSOT has a fixed code, and a sample of each code is always found | TRACE |
+| TRACE-25 | A requirement that takes input is asked for an acceptance criterion of input that is not normal | TRACE |
+| TRACE-26 | The pairs of requirements that have something in common and no decided relation are counted by clue | TRACE |
+| TRACE-28 | What was read as a contradiction between the texts of two requirements is recorded, and fails until its resolution is recorded | TRACE |
+| TRACE-27 | The files of Contracts and schemas count as an implementation of a design item only when they are named by their path | TRACE |
+| TYPE-12 | Only the fields that carry the meaning of a requirement, a use case and a term are required | TYPE |
+| COMMON-114 | The types of the common vocabulary are exported (for the priority and the link, the schema too) | COMMON |
+| LINT-405 | A spec written in TypeScript is checked by the schema of its model | LINT |
+| CONFIG-4 | The TypeScript of the user is read without a build before it | CONFIG |
+| LLM-1107 | agents writes the resolved definitions of the agents | LLM |
+| BUILD-303 | The checks and the templates that the product runs are generated from the contracts in advance | BUILD |
+| BUILD-304 | Only files whose content changed are written, and those created, updated and unchanged are counted | BUILD |
+| DOCS-14 | A document whose embedded text of the SSOT is not the current text of the SSOT fails | DOCS |
+| DOCS-9 | The generated sections of the SSOT are embedded in the documents by embedoc | DOCS |
+| DOCS-10 | A range of lines of a file is embedded in the documents by embedoc | DOCS |
+| DOCS-11 | The tables of the commands are generated from the specs of the commands and embedded in the documents | DOCS |
+| DOCS-12 | The operations of the contract decide the order and the groups of the items of the documents, and the templates only put the text together | DOCS |
+| DOCS-13 | The rule between two chapters is written by an embedoc renderer | DOCS |
+| DOCS-15 | Keep the texts of the repository in English, with links to public repositories only | DOCS |
 
 ## Non-Functional
 
@@ -217,7 +218,7 @@
 | TRANSPARENCY-007 | Error Message Clarity | TRANSPARENCY |
 | COMPATIBILITY-008 | TypeScript Compatibility | COMPATIBILITY |
 | COMPATIBILITY-009 | ESM Support | COMPATIBILITY |
-| COMPATIBILITY-010 | 公開した名前を、消すと決めるまで残す | COMPATIBILITY |
+| COMPATIBILITY-010 | Published names stay until their removal is decided | COMPATIBILITY |
 | DEPLOYABILITY-010 | npm Distribution | DEPLOYABILITY |
 | TESTABILITY-011 | CLI Test Infrastructure | TESTABILITY |
 | TESTABILITY-012 | CLI Command Test Coverage | TESTABILITY |
@@ -226,11 +227,11 @@
 | TESTABILITY-015 | CLI Backward Compatibility | TESTABILITY |
 | RELIABILITY-016 | Lint Without Network or LLM Credentials | RELIABILITY |
 | RELIABILITY-017 | Deterministic Review Packets | RELIABILITY |
-| DEPLOYABILITY-011 | bin の bundle は、任意の依存の無い folder でも動く | DEPLOYABILITY |
-| DEPLOYABILITY-012 | 版の番号は、package.json の version だけから取る | DEPLOYABILITY |
-| DEPLOYABILITY-013 | 依存の脆弱性の更新が、新しい脆弱性を入れない事を確かめる | DEPLOYABILITY |
-| PORTABILITY-004 | path の pattern を、1 つの規則で file に展開する | PORTABILITY |
-| TESTABILITY-018 | ソースを eslint の規則で検査する | TESTABILITY |
+| DEPLOYABILITY-011 | The bundle of the bin runs in a folder without the optional dependencies too | DEPLOYABILITY |
+| DEPLOYABILITY-012 | The version number comes only from version of package.json | DEPLOYABILITY |
+| DEPLOYABILITY-013 | An update of dependencies for a vulnerability is checked to bring in no new vulnerability | DEPLOYABILITY |
+| PORTABILITY-004 | The patterns of paths are expanded into files by one set of rules | PORTABILITY |
+| TESTABILITY-018 | The sources are checked by the rules of eslint | TESTABILITY |
 
 ## Constraints
 
@@ -240,7 +241,7 @@
 | USABILITY-002 | Zero-config Startup | USABILITY |
 | SCOPE-003 | No Implementation Code Generation | SCOPE |
 | SCOPE-004 | Respect External SSOT | SCOPE |
-| SCOPE-005 | DO-178C・LOBSTER と同じ水準の追跡と検証は、規格への適合を表さない | SCOPE |
+| SCOPE-005 | Traceability and verification at the level of DO-178C and LOBSTER claim no conformance to a standard | SCOPE |
 
 ---
 
@@ -967,12 +968,12 @@ The global scan treats every source the same way: it lists the files of the path
 
 **Derived from**: record | **Area**: CHECK
 
-Both checkers use sourcePath from checker config, falling back to hardcoded defaults
+The source path of a spec is the path that the sourcePath of the externalChecker of its model returns. A model whose specs hold no path returns a fixed path of its own
 
 ### Acceptance Criteria
 
-- **CHECK-1017-01**: Config sourcePath used when provided [test]
-- **CHECK-1017-02**: Default path used when no config [test]
+- **CHECK-1017-01**: When a spec holds a path, the sourcePath of its model returns that path [test]
+- **CHECK-1017-02**: When the specs of a model hold no path, the sourcePath of the model returns one fixed path for all of them [test]
 
 ---
 
@@ -980,11 +981,11 @@ Both checkers use sourcePath from checker config, falling back to hardcoded defa
 
 **Derived from**: record | **Area**: CHECK
 
-Only node-sql-parser added as new runtime dependency (>100K weekly downloads)
+node-sql-parser is the only external package added for the checkers, and it is included in the shipped files
 
 ### Acceptance Criteria
 
-- **CHECK-1018-01**: Only node-sql-parser added as new dependency [review]
+- **CHECK-1018-01**: node-sql-parser is the only package added for the checkers. It is in devDependencies and not in dependencies [review]
 
 ---
 
@@ -1453,16 +1454,16 @@ Provided in ES Modules format
 
 ---
 
-## COMPATIBILITY-010: 公開した名前を、消すと決めるまで残す
+## COMPATIBILITY-010: Published names stay until their removal is decided
 
 **Derived from**: record | **Area**: COMPATIBILITY
 
-package の入口（`speckeeper`・`speckeeper/dsl`・`speckeeper/insight-provider`・`speckeeper/ssot`）が公開した値と型の名前は、消すと決めるまで、同じ引数・返す値・型で公開する。製品の中で使わなくなった名前も残す。lint と同じ物を判定する関数は、判定を別に実装せず、lint の検査を呼ぶ。
+The names of the values and the types that the entries of the package (`speckeeper`, `speckeeper/dsl`, `speckeeper/insight-provider` and `speckeeper/ssot`) export stay exported with the same arguments, return values and types until their removal is decided. A name that the product itself no longer uses stays too. A function that judges the same thing as lint calls the check of lint and does not implement the judgment again.
 
 ### Acceptance Criteria
 
-- **COMPATIBILITY-010-01**: 公開版 0.21.1 の入口が公開した値と型の名前の全部を、同じ入口から公開する。 [test]
-- **COMPATIBILITY-010-02**: 関係の段階・循環・登録簿の参照を判定する関数と、関係の種別の制約の表が、公開版 0.21.1 と同じ値を返す。 [test]
+- **COMPATIBILITY-010-01**: All names of the values and the types that the entries of the published version 0.21.1 export are exported from the same entries. [test]
+- **COMPATIBILITY-010-02**: The functions that judge the levels of relations, their cycles and the references of the registry, and the table of the constraints of each relation type, return the same values as in the published version 0.21.1. [test]
 
 ---
 
@@ -1513,7 +1514,7 @@ To prevent regression bugs in CLI commands that directly affect all users and CI
 
 **Derived from**: record | **Area**: TESTABILITY
 
-TestRef definitions in design/test-refs.yaml provide bidirectional traceability between tests and specifications
+TestRef definitions in ssot/instances/test-ref.yaml provide bidirectional traceability between tests and specifications
 
 ### Rationale
 
@@ -1521,7 +1522,7 @@ To ensure all acceptance criteria are covered by test cases and maintain spec-te
 
 ### Acceptance Criteria
 
-- **TESTABILITY-013-01**: TestRef definitions (TEST-020~025) exist in design/test-refs.yaml for each CLI test file [test]
+- **TESTABILITY-013-01**: TestRef definitions (TEST-020~025) exist in ssot/instances/test-ref.yaml for each CLI test file [test]
 - **TESTABILITY-013-02**: TestRefs are linked to corresponding command IDs via implementsCommand [test]
 - **TESTABILITY-013-03**: speckeeper check succeeds for all TestRefs [test]
 - **TESTABILITY-013-04**: speckeeper check --coverage achieves 100% for target acceptance criteria [test]
@@ -1532,7 +1533,7 @@ To ensure all acceptance criteria are covered by test cases and maintain spec-te
 
 **Derived from**: record | **Area**: TESTABILITY
 
-CLI command definitions in design/cli-commands.yaml match cli-contract.yaml and generated code in src/generated/
+CLI command definitions in ssot/instances/cli-command.yaml match cli-contract.yaml and generated code in src/generated/
 
 ### Rationale
 
@@ -1540,7 +1541,7 @@ To ensure specification, DSL contract, and generated implementation stay synchro
 
 ### Acceptance Criteria
 
-- **TESTABILITY-014-01**: All command definitions in design/cli-commands.yaml match cli-contract.yaml and generated code (parameters, subcommands, exit codes) [test]
+- **TESTABILITY-014-01**: All command definitions in ssot/instances/cli-command.yaml match cli-contract.yaml and generated code (parameters, subcommands, exit codes) [test]
 - **TESTABILITY-014-02**: The CLI rejects an option or argument value outside the values cli-contract.yaml declares for it (enum, integer, minimum) before the command runs, and ends with the contract's input-error exit (2 where the command declares it, 1 otherwise) [test]
 
 ---
@@ -1598,12 +1599,12 @@ A record is current only while its packet hash matches; a hash that varied by en
 
 **Derived from**: record | **Area**: TECHNICAL
 
-Limit external dependencies to stable libraries like Zod, Commander, Chalk
+Limit the runtime dependencies (dependencies of package.json) to stable libraries like Zod. ssot-contracts is a package of the same maintainers and is used while it is 0.x
 
 ### Acceptance Criteria
 
 - **TECHNICAL-001-01**: Keep dependency package count under 20 [inspection]
-- **TECHNICAL-001-02**: Use only packages with stable major versions [review]
+- **TECHNICAL-001-02**: Every package of dependencies except ssot-contracts has a stable major version (1.0 or later) [review]
 
 ---
 
@@ -1650,1785 +1651,1799 @@ Treat API specs, DB definitions, IaC definitions as external SSOT, speckeeper on
 
 ---
 
-## TYPE-1: 要求の型は決めた人の記録の根拠と確認の状態を必須にする
+## TYPE-1: The type of a requirement requires a basis of the person who decided it, and the state of its confirmation
 
 **Derived from**: requirement | **Area**: TYPE
 
-要求の型（機能要件・非機能要件・制約）は basis（根拠の一覧）と confirmation（unconfirmed・confirmed）を必須の欄に持ち、basis に kind が decision（決めた人の記録）の行が 1 件も無い要求を、不変条件 basisHasDecision で ssot-contracts validate の失敗にする。
+The types of the requirements (functional requirement, nonfunctional requirement and constraint) have the required fields basis (the list of what the requirement is based on) and confirmation (unconfirmed or confirmed). ssot-contracts validate fails by the invariant basisHasDecision for a requirement whose basis has no entry of the kind decision (the record of the person who decided it).
 
 ### Acceptance Criteria
 
-- **TYPE-1-01**: test/ssot/standard-contracts.test.ts の「the basis and the confirmation of a requirement」で、decision の行の無い basis・空の basis・record の行だけの basis を持つ要求が basisHasDecision の失敗になり、basis・confirmation の無い要求と列挙に無い confirmation が schema の失敗になり、decision の行を含む確認前の要求が成功する。 [test]
+- **TYPE-1-01**: In "the basis and the confirmation of a requirement" of test/ssot/standard-contracts.test.ts, a requirement with a basis without an entry decision, with an empty basis and with a basis of entries record only fails by basisHasDecision, a requirement without basis or without confirmation and one with a confirmation that is not listed fail by the schema, and an unconfirmed requirement with an entry decision passes. [test]
 
 ---
 
-## TYPE-2: 設計は要求と別の型で、出どころと、出どころに応じた結び先を必須にする
+## TYPE-2: A design item has a type of its own, and requires its origin and the links that its origin asks for
 
 **Derived from**: requirement | **Area**: TYPE
 
-設計（speckeeper.design-item）は要求とは別の型で、derivedFrom（requirement・record・standard・implementation）・statement・appliesTo を必須の欄に持つ。derivedFrom が requirement の設計は satisfiesTargets に要求を 1 件以上持ち（不変条件 satisfiesWhenFromRequirement）、record の設計は basis に kind が record か decision の行を、standard の設計は kind が standard の行を持つ（不変条件 basisWhenFromRecordOrStandard）。
+A design item (speckeeper.design-item) has another type than a requirement, with the required fields derivedFrom (requirement, record, standard or implementation), statement and appliesTo. A design item with derivedFrom requirement has one or more requirements in satisfiesTargets (the invariant satisfiesWhenFromRequirement), one with record has an entry of the kind record or decision in basis, and one with standard has an entry of the kind standard (the invariant basisWhenFromRecordOrStandard).
 
 ### Acceptance Criteria
 
-- **TYPE-2-01**: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、出どころごとの設計を持つ project が成功し、derivedFrom の無い設計・列挙に無い derivedFrom が schema の失敗に、satisfiesTargets の無い（または空の）requirement の設計が satisfiesWhenFromRequirement の失敗に、対応する basis の無い record・standard の設計が basisWhenFromRecordOrStandard の失敗になる。 [test]
+- **TYPE-2-01**: In "the shipped types of the trace" of test/ssot/standard-contracts.test.ts, a project with a design item of each origin passes, a design item without derivedFrom and one with a derivedFrom that is not listed fail by the schema, a design item from a requirement without satisfiesTargets (or with an empty one) fails by satisfiesWhenFromRequirement, and a design item from a record or a standard without the matching basis fails by basisWhenFromRecordOrStandard. [test]
 
 ---
 
-## TYPE-3: 設計と細かい決めの関係は、参照先の型を固定する
+## TYPE-3: The relations of design items and decisions have a fixed target type
 
 **Derived from**: requirement | **Area**: TYPE
 
-設計の satisfiesTargets は要求の系統（speckeeper.requirement を継承する型）の Instance だけを、細かい決め（speckeeper.decision）の refinesTargets は設計 1 件だけを参照先にとり、ほかの型の Instance・存在しない ID・2 件以上を指す関係を ssot-contracts validate の失敗にする。
+satisfiesTargets of a design item takes only Instances of the requirement types (those that extend speckeeper.requirement), and refinesTargets of a decision (speckeeper.decision) takes exactly one design item. ssot-contracts validate fails for a relation to an Instance of another type, to an ID that does not exist, or to two or more.
 
 ### Acceptance Criteria
 
-- **TYPE-3-01**: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、用語・ユースケース・存在しない ID を満たす設計と、要求・細かい決め・説明を詳しくする細かい決めが relation の失敗に、2 件の設計を詳しくする細かい決めが schema の失敗になる。 [test]
+- **TYPE-3-01**: In "the shipped types of the trace" of test/ssot/standard-contracts.test.ts, a design item that satisfies a term, a use case or an ID that does not exist, and a decision that refines a requirement, a decision or an explanation fail by the relation, and a decision that refines two design items fails by the schema. [test]
 
 ---
 
-## TYPE-4: 設計・細かい決めの依存の輪を失敗にする
+## TYPE-4: A cycle in the dependencies of design items and decisions fails
 
 **Derived from**: requirement | **Area**: TYPE
 
-設計・細かい決め・説明の dependsOnTargets を推移的にたどって自分に戻る項目（自分自身への参照を含む）を、不変条件 dependsOnNoCycle で ssot-contracts validate の失敗にし、存在しない ID への依存を relation の失敗にする。
+ssot-contracts validate fails by the invariant dependsOnNoCycle for a design item, a decision or an explanation whose dependsOnTargets leads back to itself through any number of steps (a reference to itself included), and by the relation for a dependency on an ID that does not exist.
 
 ### Acceptance Criteria
 
-- **TYPE-4-01**: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、自分に依存する設計と、互いに依存する 2 件の設計が dependsOnNoCycle の失敗に、存在しない ID に依存する細かい決めが relation の失敗になる。 [test]
+- **TYPE-4-01**: In "the shipped types of the trace" of test/ssot/standard-contracts.test.ts, a design item that depends on itself and two design items that depend on each other fail by dependsOnNoCycle, and a decision that depends on an ID that does not exist fails by the relation. [test]
 
 ---
 
-## TYPE-5: 要素どうしの関係は、種別が許すレベルと向きに従う
+## TYPE-5: The relations between elements follow the levels and the direction that their type allows
 
 **Derived from**: requirement | **Area**: TYPE
 
-要素（要求・ユースケース・用語ほか speckeeper.element を継承する型）どうしの関係（<種別>Targets）が、種別の許す対象のレベルと向きに従わない場合と、自分自身を指す場合を、不変条件 relationLevel で ssot-contracts validate の失敗にする。
+ssot-contracts validate fails by the invariant relationLevel for a relation between elements (requirements, use cases, terms and the other types that extend speckeeper.element, in <type>Targets) that does not follow the target levels and the direction that its type allows, and for one to the element itself.
 
 ### Acceptance Criteria
 
-- **TYPE-5-01**: test/ssot/standard-contracts.test.ts の「the shipped Contracts stand alone」で、種別の許さないレベルの用語を includes で指す要求と、自分自身を uses で指す要求が relationLevel の失敗になる。 [test]
+- **TYPE-5-01**: In "the shipped Contracts stand alone" of test/ssot/standard-contracts.test.ts, a requirement that names a term of a level that the type does not allow in includes, and one that names itself in uses, fail by relationLevel. [test]
 
 ---
 
-## TYPE-6: 要求どうしの関係を、種別ごとの欄で持って読む
+## TYPE-6: The relations between requirements are held and read in a field for each type
 
 **Derived from**: requirement | **Area**: TYPE
 
-要素（要求を含む）は、ほかの要素との関係を種別（implements・satisfies・refines・verifies・verifiedBy・dependsOn・uses・includes・traces・relatedTo）ごとの <種別>Targets に書く。relationNotes（種別・対象・説明の注記）は、説明を添えたい関係にだけ書く任意の欄である。値の無い関係の欄は省けて、省いた場合と空の一覧の場合で、validate・check・impact が読む関係は同じになる。
+An element (a requirement included) has its relations to other elements in the <type>Targets of each type (implements, satisfies, refines, verifies, verifiedBy, dependsOn, uses, includes, traces and relatedTo). relationNotes (notes with a type, a target and a description) is an optional field, only for the relations that need a description. A relation field without a value may be left out, and validate, check and impact read the same relations whether it is left out or an empty list.
 
 ### Acceptance Criteria
 
-- **TYPE-6-01**: test/ssot/standard-contracts.test.ts の「the shipped Contracts stand alone」で、要求 FR-001 から要求 FR-002 への satisfies の関係を持つ project が成功する。 [test]
-- **TYPE-6-02**: test/ssot/standard-contracts.test.ts の「a relation field with no value may be left out」で、値の無い関係の欄を省いた project と空の一覧で書いた project の validate の結果・check の ID と要求・impact の関係の図が一致し、書いた関係（存在しない ID への uses）は省いた場合も失敗になる。 [test]
+- **TYPE-6-01**: In "the shipped Contracts stand alone" of test/ssot/standard-contracts.test.ts, a project with a relation satisfies from the requirement FR-001 to the requirement FR-002 passes. [test]
+- **TYPE-6-02**: In "a relation field with no value may be left out" of test/ssot/standard-contracts.test.ts, the result of validate, the IDs and the requirements of check, and the relation graph of impact are the same for a project that leaves the relation fields without a value out and for one that has them as empty lists, and a relation that is written (uses to an ID that does not exist) fails when the others are left out too. [test]
 
 ---
 
-## TYPE-7: 関係の 2 つの形の食い違いを失敗にする
+## TYPE-7: A disagreement between the two forms of the relations fails
 
 **Derived from**: requirement | **Area**: TYPE
 
-要素の relationNotes の行が、その種別の <種別>Targets に無い対象を指す場合と、知らない種別を持つ場合を、不変条件 relationNotesAgree で ssot-contracts validate の失敗にする。注記の無い関係は誤りにしない。
+ssot-contracts validate fails by the invariant relationNotesAgree for an entry of relationNotes of an element that names a target that is not in the <type>Targets of its type, or that has an unknown type. A relation without a note is no error.
 
 ### Acceptance Criteria
 
-- **TYPE-7-01**: test/ssot/standard-contracts.test.ts の「negative control: a note whose target is not in the <type>Targets of its type, and a note of an unknown type」で、Targets に無い対象を指す注記と知らない種別の注記が relationNotesAgree の失敗になり、「passes a relation written in <type>Targets only, without a note」で注記の無い関係が成功する。 [test]
+- **TYPE-7-01**: In "negative control: a note whose target is not in the <type>Targets of its type, and a note of an unknown type" of test/ssot/standard-contracts.test.ts, a note with a target that is not in Targets and a note of an unknown type fail by relationNotesAgree, and in "passes a relation written in <type>Targets only, without a note" a relation without a note passes. [test]
 
 ---
 
-## TYPE-8: 説明は、説明してよい種類の項目だけを説明の対象にとる
+## TYPE-8: An explanation describes only items of the kinds that it may describe
 
 **Derived from**: requirement | **Area**: TYPE
 
-説明（speckeeper.explanation）は text と describesTargets を持ち、要求・設計・細かい決め・外部の物・ユースケース・用語を説明の対象にとる。説明を説明する場合、存在しない ID を説明する場合（不変条件 describesKnownTargets）と、対象が無い場合（schema）を ssot-contracts validate の失敗にする。
+An explanation (speckeeper.explanation) has text and describesTargets, and describes requirements, design items, decisions, external items, use cases and terms. ssot-contracts validate fails for one that describes an explanation or an ID that does not exist (the invariant describesKnownTargets), and for one without a target (the schema).
 
 ### Acceptance Criteria
 
-- **TYPE-8-01**: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」と「an explanation describes every kind of item that it may name」で、要求・設計・細かい決め・外部の物・ユースケース・用語を説明する説明が成功し、説明を説明する説明と存在しない ID を説明する説明が describesKnownTargets の失敗に、対象の無い説明が schema の失敗になる。 [test]
+- **TYPE-8-01**: In "the shipped types of the trace" and "an explanation describes every kind of item that it may name" of test/ssot/standard-contracts.test.ts, explanations that describe requirements, design items, decisions, external items, use cases and terms pass, one that describes an explanation and one that describes an ID that does not exist fail by describesKnownTargets, and one without a target fails by the schema. [test]
 
 ---
 
-## TYPE-9: 設計と細かい決めは、約束を実現する言語を必須にする
+## TYPE-9: Design items and decisions require the languages that realize them
 
 **Derived from**: requirement | **Area**: TYPE
 
-設計と細かい決めは appliesTo.languages（約束を実現する言語・file・doc の 1 件以上の一覧）を必須の欄に持ち、appliesTo の無い項目、空の一覧、列挙に無い言語を ssot-contracts validate の失敗にする。言語ごとのカバレッジ（COVER-1）は、この一覧を母数にする。
+A design item and a decision have the required field appliesTo.languages (a list of one or more of the languages, file and doc that realize the commitment). ssot-contracts validate fails for an item without appliesTo, for an empty list and for a language that is not listed. The coverage by language (COVER-1) counts against this list.
 
 ### Acceptance Criteria
 
-- **TYPE-9-01**: test/ssot/standard-contracts.test.ts の「the shipped types of the trace」で、appliesTo の無い設計、appliesTo.languages が空の設計、列挙に無い言語の設計、appliesTo の無い細かい決めが schema の失敗になり、file・doc・[ts, file] で実現する設計が成功する。 [test]
+- **TYPE-9-01**: In "the shipped types of the trace" of test/ssot/standard-contracts.test.ts, a design item without appliesTo, one with an empty appliesTo.languages, one with a language that is not listed and a decision without appliesTo fail by the schema, and design items that file, doc and [ts, file] realize pass. [test]
 
 ---
 
-## TRACE-1: check は speckeeper の設定の ssot から SSOT の Instance を ID 付きで読む
+## TRACE-1: check reads the Instances of the SSOT with their IDs from ssot of the speckeeper config
 
 **Derived from**: requirement | **Area**: TRACE
 
-speckeeper check は、speckeeper の設定（speckeeper.config.yaml・TS・JS）に ssot の欄が在ると、ssot.config.yaml の binding の Instance を読み、各 Instance を ID・型・関係の欄とともに照合に使う。speckeeper.config.yaml と ssot.config.yaml だけ（モデルの定義なし）で動く。
+When the speckeeper config (speckeeper.config.yaml, TS or JS) has the field ssot, speckeeper check reads the Instances of the bindings of ssot.config.yaml, and uses each Instance with its ID, its type and its relation fields. It runs with speckeeper.config.yaml and ssot.config.yaml only (no definition of a model).
 
 ### Acceptance Criteria
 
-- **TRACE-1-01**: test/core/ssot-fragments-check.test.ts の「the well-formed project (only speckeeper.config.yaml)」で、speckeeper.config.yaml と ssot.config.yaml だけの project の check が失敗無しで終わり、SSOT の要求の状態（FR-002・FR-003 の ID）を要約に出す。 [test]
+- **TRACE-1-01**: In "the well-formed project (only speckeeper.config.yaml)" of test/core/ssot-fragments-check.test.ts, check of a project with only speckeeper.config.yaml and ssot.config.yaml ends without a failure, and the summary has the states of the requirements of the SSOT (the IDs of FR-002 and FR-003). [test]
 
 ---
 
-## TRACE-2: 2 件の項目が持つ ID を失敗にする
+## TRACE-2: An ID that two items hold fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の欄が在る時、2 件の Instance（型が違っても）が同じ ID を持つ場合と、Instance の ID が受け入れ条件の ID と同じ場合に、check を失敗にし、その ID と、ID を持つ型と file を報告する。
+When the field ssot is there, check fails when two Instances (also of different types) have the same ID, and when the ID of an Instance is that of an acceptance criterion, and reports the ID, and the types and the files that hold it.
 
 ### Acceptance Criteria
 
-- **TRACE-2-01**: test/core/ssot-fragments-check.test.ts の「6. IDs that two items hold」で、型の違う 2 件の Instance の同じ ID と、受け入れ条件の ID を持つ Instance が、ID と型と file を挙げた失敗になる。 [test]
+- **TRACE-2-01**: In "6. IDs that two items hold" of test/core/ssot-fragments-check.test.ts, the same ID on two Instances of different types, and an Instance with the ID of an acceptance criterion, fail with the ID, the types and the files. [test]
 
 ---
 
-## TRACE-3: 断片の直前の行のコメントの @implements と @verifies を ID の一覧として読む
+## TRACE-3: @implements and @verifies in the line comments right before a fragment are read as a list of IDs
 
 **Derived from**: requirement | **Area**: TRACE
 
-ソースの断片の直前の行のコメント（`//`・`#`）に書いた `@implements <ID>…` と `@verifies <ID>…` を、空白かカンマで区切った ID の一覧として読み、断片と SSOT の項目の関係にする。一覧は次の注釈か文の終わりの句点で終わる。文書のコメントの中の文書の注釈（JSDoc の `@implements {型}` など）は注釈として読まない。
+`@implements <ID>…` and `@verifies <ID>…` in the line comments (`//` or `#`) right before a fragment of a source are read as a list of IDs separated by white space or commas, and tie the fragment to the items of the SSOT. The list ends at the next annotation or at the period that ends a sentence. An annotation of a doc comment (such as `@implements {Type}` of JSDoc) is not read as an annotation.
 
 ### Acceptance Criteria
 
-- **TRACE-3-01**: test/core/fragments/index.test.ts の「the IDs of the fragments」で、断片の直前の行のコメントの ID が読まれ、文書のコメントとブロックのコメントの ID は別に返る。 [test]
-- **TRACE-3-02**: test/core/ssot-annotations-settings.test.ts の「the list of an annotation」で、空白で並べた ID の全部が読まれ、次の注釈と文の終わりの句点で一覧が終わり、文書のコメントの中の文書の注釈は注釈として読まれない。 [test]
+- **TRACE-3-01**: In "the IDs of the fragments" of test/core/fragments/index.test.ts, the IDs of the line comments right before a fragment are read, and those of doc comments and block comments are returned apart. [test]
+- **TRACE-3-02**: In "the list of an annotation" of test/core/ssot-annotations-settings.test.ts, all IDs separated by white space are read, the list ends at the next annotation and at the period that ends a sentence, and an annotation of a doc comment is not read as an annotation. [test]
 
 ---
 
-## TRACE-4: 読まれない形のコメントに書いた注釈を失敗にする
+## TRACE-4: An annotation in a comment of a form that is not read fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-文書のコメント（JSDoc・`///`・docstring・PHPDoc）とブロックのコメントに書いた `@implements`・`@verifies` は ID として読まず、行のコメントに書くよう、check を file と行を挙げて失敗にする。
+`@implements` and `@verifies` in a doc comment (JSDoc, `///`, a docstring or PHPDoc) or in a block comment are not read as IDs. check fails with the file and the line, and asks to write them in a line comment.
 
 ### Acceptance Criteria
 
-- **TRACE-4-01**: test/core/ssot-fragments-check.test.ts の「fails for an annotation in a JSDoc comment, which is not read as the ID」で、JSDoc の中の注釈が file と行を挙げた失敗になる。 [test]
+- **TRACE-4-01**: In "fails for an annotation in a JSDoc comment, which is not read as the ID" of test/core/ssot-fragments-check.test.ts, an annotation in a JSDoc comment fails with the file and the line. [test]
 
 ---
 
-## TRACE-5: SSOT に無い ID を指す注釈を失敗にする
+## TRACE-5: An annotation that names an ID that the SSOT does not have fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-断片の注釈と、file の頭のコメントの注釈が、SSOT の Instance と受け入れ条件のどれも持たない ID を指す場合に、check を失敗にし、その ID と file と行を、ID と場所ごとに 1 回報告する。
+When an annotation of a fragment, or one in the head comments of a file, names an ID that no Instance and no acceptance criterion of the SSOT has, check fails and reports the ID, the file and the line, once for each ID and place.
 
 ### Acceptance Criteria
 
-- **TRACE-5-01**: test/core/ssot-fragments-check.test.ts の「2. IDs that the SSOT does not have, and IDs of a kind that the annotation may not name」で、知らない ID が file と行を挙げて 1 回だけ失敗になり、file の頭のコメントの知らない ID も失敗になる。 [test]
-- **TRACE-5-02**: test/core/ssot-annotations-settings.test.ts の「the lists of the annotations」で、空白の後の知らない ID と、ID の後の ID の形の語が、知らない ID の失敗になる。 [test]
+- **TRACE-5-01**: In "2. IDs that the SSOT does not have, and IDs of a kind that the annotation may not name" of test/core/ssot-fragments-check.test.ts, an unknown ID fails once with the file and the line, and so does an unknown ID in the head comments of a file. [test]
+- **TRACE-5-02**: In "the lists of the annotations" of test/core/ssot-annotations-settings.test.ts, an unknown ID after white space, and a word in the form of an ID after an ID, fail as unknown IDs. [test]
 
 ---
 
-## TRACE-6: 試験の @verifies が、試験してよい種類でない項目を指すと失敗にする
+## TRACE-6: A @verifies that names an item of a kind that a test may not name fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-試験の断片の `@verifies` は設計・細かい決め・要求と、要求と設計の受け入れ条件を指せる。説明・外部の物など、ほかの種類の Instance を指す場合に、check を、その ID と種類と file と行を挙げて失敗にする。
+`@verifies` of a test fragment may name design items, decisions and requirements, and the acceptance criteria of requirements and design items. When it names an Instance of another kind, such as an explanation or an external item, check fails with the ID, the kind, the file and the line.
 
 ### Acceptance Criteria
 
-- **TRACE-6-01**: test/core/ssot-fragments-check.test.ts の「2. IDs that the SSOT does not have, and IDs of a kind that the annotation may not name」で、設計・細かい決め・要求と両方の受け入れ条件を指す @verifies が成功し、説明と外部の物を指す @verifies が種類を挙げた失敗になる。 [test]
+- **TRACE-6-01**: In "2. IDs that the SSOT does not have, and IDs of a kind that the annotation may not name" of test/core/ssot-fragments-check.test.ts, a @verifies that names a design item, a decision, a requirement or an acceptance criterion of either passes, and one that names an explanation or an external item fails with the kind. [test]
 
 ---
 
-## TRACE-7: 注釈の一覧の、ID として読めない語を失敗にする
+## TRACE-7: A word that cannot be read as an ID in the list of an annotation fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-注釈の一覧に ID として読めない語が在る場合に、check を、その語と file と行を挙げて失敗にする（断片の注釈と、file の頭のコメントの注釈の両方）。
+When the list of an annotation holds a word that cannot be read as an ID, check fails with the word, the file and the line (for the annotations of fragments and for those in the head comments of a file).
 
 ### Acceptance Criteria
 
-- **TRACE-7-01**: test/core/ssot-annotations-settings.test.ts の「fails for a word that is no ID, in a fragment and in the head of a whole file」で、断片の注釈と file の頭の注釈の ID でない語が、語と file と行を挙げた失敗になる。 [test]
+- **TRACE-7-01**: In "fails for a word that is no ID, in a fragment and in the head of a whole file" of test/core/ssot-annotations-settings.test.ts, a word that is no ID in the annotation of a fragment and in that of the head of a file fails with the word, the file and the line. [test]
 
 ---
 
-## TRACE-8: 実装の断片のうち @implements の無い物を失敗にする
+## TRACE-8: An implementation fragment without @implements fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の fragments の sources の glob の file の、実装の断片（宣言・メソッド・文）のうち `@implements` の無い物を、check で、断片の種類と名前と file と行を挙げて失敗にし、要約の「設計に届かない物」に数える。
+check fails for each implementation fragment (declaration, method or statement) without `@implements` in a file of the sources globs of fragments of ssot, with its kind, its name, the file and the line, and counts it in the summary among the fragments that reach no design item.
 
 ### Acceptance Criteria
 
-- **TRACE-8-01**: test/core/ssot-fragments-check.test.ts の「fails for a declaration without @implements, and lists it as reaching no design item」で、@implements の無い宣言が file と行を挙げた失敗になり、reaching no design item の一覧に出る。 [test]
+- **TRACE-8-01**: In "fails for a declaration without @implements, and lists it as reaching no design item" of test/core/ssot-fragments-check.test.ts, a declaration without @implements fails with the file and the line, and is in the list of reaching no design item. [test]
 
 ---
 
-## TRACE-9: 試験の断片のうち @verifies の無い物を失敗にする
+## TRACE-9: A test fragment without @verifies fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の fragments の tests と testSupport の glob の file の試験の断片（試験の関数・describe・it・test など）のうち `@verifies` の無い物を、check で、試験の名前と file と行を挙げて失敗にする。試験の単位が 1 つも無い試験の file は、言語に依らず、最初の断片より前の行のコメントに `@verifies` が在る時、file 全体を 1 つの試験（名前は file の path）とし、中の宣言をその試験の補助として同じ ID に結ぶ。`@verifies` の無いシェルの試験の file は、1 つの試験として失敗にする。試験の単位が在る file で、頭の `@verifies` が試験の直前に無い場合は、置く所の誤りとして file と行を挙げて失敗にする。
+check fails for each test fragment (a test function, describe, it, test and the like) without `@verifies` in a file of the globs of tests of fragments and of testSupport of ssot, with the name of the test, the file and the line. A test file of any language without a single test unit is one test (its name is the path of the file) when the line comments before its first fragment have `@verifies`, and its declarations are helpers of that test, tied to the same IDs. A shell test file without `@verifies` fails as one test. In a file that has test units, a `@verifies` at the head that is not right before a test fails as misplaced, with the file and the line.
 
 ### Acceptance Criteria
 
-- **TRACE-9-01**: test/core/ssot-fragments-check.test.ts の「fails for a test without @verifies」と「fails for a Go test without @verifies」で、@verifies の無い TS と Go の試験が file と行を挙げた失敗になる。 [test]
-- **TRACE-9-02**: test/core/ssot-fragments-check.test.ts の「a shell test file without test functions is one test」で、試験の関数の無いシェルの試験の file が頭の @verifies で 1 つの試験に数えられ、@verifies の無い場合に失敗になる。 [test]
-- **TRACE-9-03**: test/core/ssot-fragments-check.test.ts の「a test file of any language without a test unit is one test, by the annotation at its head」の試験が成功する（ts・go・python・php・rust）。 [test]
+- **TRACE-9-01**: In "fails for a test without @verifies" and "fails for a Go test without @verifies" of test/core/ssot-fragments-check.test.ts, a TS test and a Go test without @verifies fail with the file and the line. [test]
+- **TRACE-9-02**: In "a shell test file without test functions is one test" of test/core/ssot-fragments-check.test.ts, a shell test file without test functions counts as one test by the @verifies at its head, and fails without @verifies. [test]
+- **TRACE-9-03**: The tests "a test file of any language without a test unit is one test, by the annotation at its head" of test/core/ssot-fragments-check.test.ts pass (ts, go, python, php and rust). [test]
 
 ---
 
-## TRACE-10: 要求に届かない実装の断片・試験・生成物を失敗にし、理由を書いて緩めた時だけ数える
+## TRACE-10: An implementation fragment, a test or a generated file that reaches no requirement fails, and is only counted when the check is relaxed with a reason
 
 **Derived from**: requirement | **Area**: TRACE
 
-実装の断片の `@implements` が指す設計（または細かい決めと、それが詳しくする設計）がどの要求も満たさない場合に、check を、断片の名前と file と行と、設計の derivedFrom を挙げて失敗にする。細かい決めが、在る設計に結ばれていない場合（refinesTargets が無いか、無い設計を指す）は、断片の名前と指す ID を挙げて失敗にする。files の file は、行の items と頭の `@implements` が指す物のどれも要求に届かない場合（外部の物・説明だけの場合を含む）に、file と items を挙げて失敗にする。同じく、試験は `@verifies` が指す物（受け入れ条件では、それを持つ項目）のどれも、testSupport の file の補助と generated の file は行の items のどれも要求に届かない場合に、試験は 1 件ずつ、testSupport と generated は file ごとに 1 件の失敗にする。自分のコードでない vendored と testData は、中の file と断片の 1 つずつには何も求めず、設定の行の items のどれも要求に届かない場合に、行ごとに 1 件の失敗にする。外部の物（speckeeper.external）は要求への関係を持たないので、その行には要求か設計の ID も並べる。ssot の requireRequirementTrace を書かない時も true の時も同じとする。`{ enforce: false, reason: <理由> }` を書いた時だけ、失敗にせずに数え、check の要約の最初の行に、要求への到達を失敗にしていない事と、届かない物の件数とその役ごとの内訳と、理由を毎回出す。理由が無いか空の場合と、単独の false は、設定の誤りにする。
+When the design item that `@implements` of an implementation fragment names (or the decision, and the design item that it refines) satisfies no requirement, check fails with the name of the fragment, the file and the line, and derivedFrom of the design item. When the decision is tied to no design item that is there (it has no refinesTargets, or it names a design item that is not there), check fails with the name of the fragment and the IDs that it names. A file of files fails with the file and the items when neither the items of its line nor what `@implements` at its head names reaches a requirement (external items and explanations only included). In the same way a test fails when nothing that its `@verifies` names (for an acceptance criterion, the item that holds it) reaches a requirement, and the helpers of a file of testSupport and a file of generated fail when no item of their line does. Tests fail one by one, and testSupport and generated once for each file. vendored and testData are no code of the project. Nothing is asked of each of their files and fragments, and the line of the config fails once when none of its items reaches a requirement. An external item (speckeeper.external) has no relation to a requirement, so its line names the ID of a requirement or a design item too. It is the same when requireRequirementTrace of ssot is left out and when it is true. Only with `{ enforce: false, reason: <reason> }` are they counted and do not fail, and the first line of the summary of check then says each time that reaching a requirement is not enforced, with the number of what reaches none, that number by role, and the reason. A setting without a reason or with an empty one, and false alone, are errors of the config.
 
 ### Acceptance Criteria
 
-- **TRACE-10-01**: test/core/ssot-fragments-check.test.ts の「fails the fragments that reach no requirement with requireRequirementTrace」と「fails a design item derived from a standard that satisfies no requirement with requireRequirementTrace, and counts it by its origin」で、要求を満たさない設計に届く断片が失敗になる。 [test]
-- **TRACE-10-02**: test/core/ssot-fragments-check.test.ts の「fails them by default, and only counts them with a reason, which the first line of the summary gives with their number」と「passes by default a project whose fragments all reach a requirement」「fails by default a fragment whose decision belongs to no design item that is there, and only counts it with a reason」「fails by default a file of files whose line names only items that reach no requirement, and only counts it with a reason」「fails by default a test, the helpers of testSupport and a generated file that reach no requirement, and only counts them with a reason」「fails by default each line of vendored and testData whose items reach no requirement, once for all its files, and only counts it with a reason」で、設定を書かない時に失敗になり、理由を書いて緩めた時に数えるだけになって、理由と件数が要約の最初の行に出る。 [test]
-- **TRACE-10-03**: test/core/ssot-annotations-settings.test.ts の「takes requireRequirementTrace as true, or as not enforced with a reason」で、単独の false と、理由の無い・空の設定が誤りになる。 [test]
+- **TRACE-10-01**: In "fails the fragments that reach no requirement with requireRequirementTrace" and "fails a design item derived from a standard that satisfies no requirement with requireRequirementTrace, and counts it by its origin" of test/core/ssot-fragments-check.test.ts, a fragment that reaches a design item that satisfies no requirement fails. [test]
+- **TRACE-10-02**: In "fails them by default, and only counts them with a reason, which the first line of the summary gives with their number", "passes by default a project whose fragments all reach a requirement", "fails by default a fragment whose decision belongs to no design item that is there, and only counts it with a reason", "fails by default a file of files whose line names only items that reach no requirement, and only counts it with a reason", "fails by default a test, the helpers of testSupport and a generated file that reach no requirement, and only counts them with a reason" and "fails by default each line of vendored and testData whose items reach no requirement, once for all its files, and only counts it with a reason" of test/core/ssot-fragments-check.test.ts, they fail without the setting, and are only counted when it is relaxed with a reason, and the first line of the summary has the reason and the number. [test]
+- **TRACE-10-03**: In "takes requireRequirementTrace as true, or as not enforced with a reason" of test/core/ssot-annotations-settings.test.ts, false alone and a setting without a reason or with an empty one are errors. [test]
 
 ---
 
-## TRACE-11: どの役の glob にも入らない、git で管理している file を失敗にする
+## TRACE-11: A file that git tracks and that is in no glob of a role fails
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の fragments の欄が在る時、git で管理している file のうち、ソースコード（断片の言語の file と、断片の言語でない言語の file。拡張子・file の名前と、拡張子の無い file の `#!` の行か実行の許可で決まる。FRAG-1）と、宣言の単位の無い種類の file（YAML・plist・Dockerfile・Containerfile・CI の workflow）で、fragments・files・generated・vendored・testSupport・testData のどの glob にも入らない物を、check で file を挙げて失敗にする。断片の言語でない言語の file には、それを決めた物（拡張子・file の名前・処理系の名前・実行の許可）と、files・vendored などの役に入れる事を示す。docs の glob に入る文書（断片の言語の file と、宣言の単位の無い種類の file を除く）は docs の検査が読むので、失敗にしない。ソースコードと分からない file は失敗にせず、要約に数える（TRACE-23）。SSOT 自身の file（Instance・ssot.config.yaml・speckeeper の設定・Contract と schema・generate の renderer）は対象から外す。
+When ssot has the field fragments, check fails, with the file, for each file that git tracks and that is source code (a file of a fragment language or of another language, told by its extension, its name, or, without an extension, its `#!` line or its permission to run; FRAG-1) or of a kind without declarations (YAML, plist, Dockerfile, Containerfile and the workflows of CI), and that is in no glob of fragments, files, generated, vendored, testSupport or testData. For a file of a language that is no fragment language, it says what told the language (the extension, the name of the file, the name of the interpreter or the permission to run) and to put the file in a role such as files or vendored. A document of the globs of docs (but no file of a fragment language or of a kind without declarations) does not fail, as the check of docs reads it. A file that is not known to be source code does not fail and is counted in the summary (TRACE-23). The files of the SSOT itself (the Instances, ssot.config.yaml, the speckeeper config, the Contracts and schemas, and the renderers of generate) are left out.
 
 ### Acceptance Criteria
 
-- **TRACE-11-01**: test/core/ssot-fragments-check.test.ts の「fails for tracked files of a fragment language or without declarations outside every glob, and passes over others」「fails for a script outside every glob whose interpreter is of no fragment language, and says how to give it a role」「fails for code outside every glob whose extension or name is of a language that is not read, and passes over documents and values」「takes a document of docs of any kind that is not read as code, and fails for the same kind outside docs」で、glob の外のソースコードと宣言の単位の無い file が失敗になり、ほかの file は失敗にならない。 [test]
-- **TRACE-11-02**: test/core/ssot-fragments-check.test.ts の「the files of the SSOT itself」で、contracts の folder の Contract と schema の file と generate の renderer の file が対象から外れ、それ以外の file と、どの binding も選ばない Instance の file は失敗になる。 [test]
+- **TRACE-11-01**: In "fails for tracked files of a fragment language or without declarations outside every glob, and passes over others", "fails for a script outside every glob whose interpreter is of no fragment language, and says how to give it a role", "fails for code outside every glob whose extension or name is of a language that is not read, and passes over documents and values" and "takes a document of docs of any kind that is not read as code, and fails for the same kind outside docs" of test/core/ssot-fragments-check.test.ts, source code and files without declarations outside the globs fail, and other files do not. [test]
+- **TRACE-11-02**: In "the files of the SSOT itself" of test/core/ssot-fragments-check.test.ts, the files of the Contracts and schemas in the folders of contracts and those of the renderers of generate are left out, and other files, and the file of an Instance that no binding selects, fail. [test]
 
 ---
 
-## TRACE-12: 宣言の単位の無い file は、頭のコメントの @implements で結ぶ
+## TRACE-12: A file without declarations is tied by the @implements of its head comments
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の files の glob の file（宣言の単位の無い file）は file 全体を 1 つの断片とし、その glob の行の items の ID と、頭のコメント（plist では XML の宣言と文書型の後）の `@implements` が指す ID に結ぶ。断片の言語の file を files に入れた場合を check の失敗にする。
+Each file of the globs of files of ssot (a file without declarations) is one fragment as a whole, tied to the IDs of items of its line and to those that `@implements` of its head comments (in a plist, after the XML declaration and the document type) names. check fails for a file of a fragment language in files.
 
 ### Acceptance Criteria
 
-- **TRACE-12-01**: test/core/ssot-fragments-check.test.ts の「fails for files on a file of a fragment language, and ties a whole file without @implements at its head to the items of its line」と「reads the head comments of a plist after its XML declaration」で、断片の言語の file が失敗になり、頭に @implements の無い file が行の items に結ばれ、plist の頭のコメントが読まれる。 [test]
+- **TRACE-12-01**: In "fails for files on a file of a fragment language, and ties a whole file without @implements at its head to the items of its line" and "reads the head comments of a plist after its XML declaration" of test/core/ssot-fragments-check.test.ts, a file of a fragment language fails, a file without @implements at its head is tied to the items of its line, and the head comments of a plist are read. [test]
 
 ---
 
-## TRACE-13: 生成物として断片の検査から外す file は、生成物である事を確かめる
+## TRACE-13: A file that is left out of the check of the fragments as a generated one is checked to be generated
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の generated の glob の file は、その行の items の ID に結んで断片の検査から外す。外すのは、頭の 10 行に `generated` と `do not edit` が同じ行に在る file（大文字・小文字を区別しない）、ssot.config.yaml の generate の出力、ssot-contracts compile-behaviors の registry が sha256 とともに挙げる file に限り、どれでもない file と、registry の sha256 と内容が合わない file を check の失敗にする。
+A file of the globs of generated of ssot is tied to the IDs of items of its line and left out of the check of the fragments. This holds only for a file that has `generated` and `do not edit` on one of its first 10 lines (upper or lower case), an output of generate of ssot.config.yaml, or a file that the registry of ssot-contracts compile-behaviors lists with its sha256. check fails for a file that is none of these and for one whose content is not that of the sha256 of the registry.
 
 ### Acceptance Criteria
 
-- **TRACE-13-01**: test/core/ssot-fragments-check.test.ts の「fails for a generated file without the mark that is no output of ssot-contracts」「takes an output of generate of ssot.config.yaml as generated」「takes a file that the registry of compile-behaviors lists with its sha256, and fails when the sha256 differs」で、印も出力でもない file と sha256 の合わない file が失敗になり、generate の出力と registry の file は生成物として受け付けられる。 [test]
-- **TRACE-13-02**: test/core/fragments/index.test.ts の「the mark of a generated file」で、頭の 10 行の 1 行に generated と do not edit が在る file だけが生成物の印を持つと判定される。 [test]
+- **TRACE-13-01**: In "fails for a generated file without the mark that is no output of ssot-contracts", "takes an output of generate of ssot.config.yaml as generated" and "takes a file that the registry of compile-behaviors lists with its sha256, and fails when the sha256 differs" of test/core/ssot-fragments-check.test.ts, a file that has no mark and is no output, and one whose sha256 differs, fail, and the outputs of generate and the files of the registry are taken as generated. [test]
+- **TRACE-13-02**: In "the mark of a generated file" of test/core/fragments/index.test.ts, only a file that has generated and do not edit on one of its first 10 lines is judged to have the mark of a generated file. [test]
 
 ---
 
-## TRACE-14: 役の行の items が指す ID は SSOT の Instance に在る
+## TRACE-14: The IDs in items of the lines of the roles are those of Instances of the SSOT
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の files・generated・vendored・testSupport・testData の各行は `{ files, items }` の形で、items に 1 件以上の ID を持つ。items の無い行と空の行、どの Instance も持たない ID を items に書いた行を、check で役と行の番号と ID を挙げて失敗にする。
+Each line of files, generated, vendored, testSupport and testData of ssot has the form `{ files, items }`, with one or more IDs in items. check fails, with the role, the number of the line and the ID, for a line without items or with an empty one, and for one that has an ID in items that no Instance has.
 
 ### Acceptance Criteria
 
-- **TRACE-14-01**: test/core/ssot-fragments-check.test.ts の「fails for a line of %s without items, and for one whose items are empty」と「fails for a line of %s that names an ID that no Instance has」で、5 つの役の各行が失敗になる。 [test]
+- **TRACE-14-01**: In "fails for a line of %s without items, and for one whose items are empty" and "fails for a line of %s that names an ID that no Instance has" of test/core/ssot-fragments-check.test.ts, such lines of the five roles fail. [test]
 
 ---
 
-## TRACE-15: 実装の断片を、届く先ごとに、断片 1 つずつ file と行で一覧にする
+## TRACE-15: The implementation fragments are listed by what they reach, one by one, with their file and line
 
 **Derived from**: requirement | **Area**: TRACE
 
-check の要約で、実装の断片を、要求に届く物（確認前の要求だけに届く物を別に数える）・要求を満たさない設計に届く物（設計の derivedFrom ごと）・設計に届かない物の 3 つに分けて数え、各群の断片を 1 つずつ `<file>:<行> <名前>` で一覧にする。1 つの file の 2 つの断片は別々に挙がる。
+The summary of check counts the implementation fragments in three groups, those that reach a requirement (those that reach only unconfirmed requirements are counted apart), those that reach a design item that satisfies no requirement (by derivedFrom of the design item) and those that reach no design item, and lists the fragments of each group one by one as `<file>:<line> <name>`. Two fragments of one file are listed apart.
 
 ### Acceptance Criteria
 
-- **TRACE-15-01**: test/core/ssot-fragments-check.test.ts の「passes, and counts the fragments by language and by trace and the requirements by state」で、src/a.ts の 3 つの断片（add・LIMIT・MODE）がそれぞれの届く先の群に別々の行で挙がる。 [test]
-- **TRACE-15-02**: test/core/ssot-fragments-check.test.ts の「3. counts」で、record・implementation の設計で要求を満たす物に届く断片が要求に届く物に、確認前の要求だけに届く断片が別の数に、要求を満たさない requirement の設計に届く断片が要求に届かない物に数えられる。 [test]
+- **TRACE-15-01**: In "passes, and counts the fragments by language and by trace and the requirements by state" of test/core/ssot-fragments-check.test.ts, the three fragments of src/a.ts (add, LIMIT and MODE) are on lines of their own in the groups of what they reach. [test]
+- **TRACE-15-02**: In "3. counts" of test/core/ssot-fragments-check.test.ts, a fragment that reaches a design item from a record or the implementation that satisfies a requirement counts as reaching a requirement, one that reaches only unconfirmed requirements counts in a number of its own, and one that reaches a design item from a requirement that satisfies none counts as reaching no requirement. [test]
 
 ---
 
-## TRACE-16: 要求を、確認・根拠・設計の有無の状態ごとに数える
+## TRACE-16: The requirements are counted by their state of confirmation, basis and design
 
 **Derived from**: requirement | **Area**: TRACE
 
-check の要約で、要求を、確認前（unconfirmed）の物・kind が decision の根拠の無い物・設計に満たされる物・どの設計にも満たされない物に分けて数え、確認前・根拠の無い物・設計の無い物は ID を挙げる。別の行で、basis の欄が無い（空を含む）要求と、basis の kind が none だけの要求を、別の数にして ID を挙げる（前者は根拠を書いていない要求、後者は探して見つからなかった要求）。
+The summary of check counts the requirements that are unconfirmed, those without a basis of the kind decision, those that a design item satisfies and those that no design item satisfies, and gives the IDs of the unconfirmed ones, of those without such a basis and of those without a design item. On another line, it counts the requirements without the field basis (an empty one included) and those whose basis has only the kind none in two numbers with their IDs (of the first, no basis is written, and for the second it was searched and not found).
 
 ### Acceptance Criteria
 
-- **TRACE-16-01**: test/core/ssot-fragments-check.test.ts の「passes, and counts the fragments by language and by trace and the requirements by state」と「counts no requirement in a state when each is confirmed, decided and satisfied」で、Requirement states の行が状態ごとの数と ID を出す。 [test]
-- **TRACE-16-02**: test/core/ssot-requirement-fields.test.ts の「counts apart the requirements without a basis and those whose basis is none, each with its ID」で、Requirement bases の行が 2 つの数と ID を別々に出す。 [test]
+- **TRACE-16-01**: In "passes, and counts the fragments by language and by trace and the requirements by state" and "counts no requirement in a state when each is confirmed, decided and satisfied" of test/core/ssot-fragments-check.test.ts, the line Requirement states has the number and the IDs of each state. [test]
+- **TRACE-16-02**: In "counts apart the requirements without a basis and those whose basis is none, each with its ID" of test/core/ssot-requirement-fields.test.ts, the line Requirement bases has the two numbers and their IDs apart. [test]
 
 ---
 
-## TRACE-17: SSOT の照合の結果は、終了コードで成否を返す
+## TRACE-17: The result of the checks of the SSOT is given by the exit code
 
 **Derived from**: requirement | **Area**: TRACE
 
-check の SSOT の照合（断片の一覧・カバレッジ・値・md）で error が 1 件でも在れば終了コードを 1 にし、無ければ 0 のままにする。照合は対話の入力を求めない。
+The exit code is 1 when the checks of the SSOT in check (the inventory of the fragments, the coverage, the values and the documents) have one or more errors, and stays 0 when they have none. The checks ask for no interactive input.
 
 ### Acceptance Criteria
 
-- **TRACE-17-01**: test/core/ssot-coverage.test.ts で、結果の名前が 2 つの断片に結ぶ project の check の終了コードが 1 になり、整った project の check（markers と results の両方）の終了コードが設定されない（0）。 [test]
+- **TRACE-17-01**: In test/core/ssot-coverage.test.ts, the exit code of check is 1 for a project where the name of a result ties to two fragments, and is not set (0) for a well-formed project, in both modes markers and results. [test]
 
 ---
 
-## FRAG-1: file の言語を、拡張子と `#!` の行で決める
+## FRAG-1: The language of a file is told by its extension and its `#!` line
 
 **Derived from**: requirement | **Area**: FRAG
 
-ソースの file の言語（ts・go・rust・shell・python・php・swift・c）を拡張子で決める。拡張子の無い file だけは、1 行目の `#!` の行の処理系（`/usr/bin/env -S` の形を含む。名前の末尾の版の数字（`python3.12`・`node20`）は除く）で決める。断片の言語でないソースコード（ほかの言語・script・画面の部品・データの定義・雛形・見た目・build の規則）は、決まった拡張子（.rb・.java・.ps1・.vue・.sql・.tf・.hbs・.tpl・.css・.html など）・file の名前（Makefile など）・処理系（ruby・perl・ksh など）と、拡張子も `#!` の行も無い file の実行の許可（git の mode）で分かり、中を断片に読まず、file 1 つで数える。文書・値の file（.md・.json・.toml・.csv など）は、ソースコードと見なさない。拡張子の在る file の `#!` の行は読まない（雛形（.sh.hbs など）や文書は、書く file や例の `#!` の行で始まる事が在る）。Rust の属性（`#![…]`）は `#!` の行と見なさない。
+The language of a source file (ts, go, rust, shell, python, php, swift or c) is told by its extension. Only for a file without an extension, it is told by the interpreter of the `#!` line on its first line (the form `/usr/bin/env -S` included, without the version number at the end of the name, `python3.12` or `node20`). Source code of a language that is no fragment language (other languages, scripts, components of a page, definitions of data, templates, styles and rules of a build) is told by a fixed list of extensions (such as .rb, .java, .ps1, .vue, .sql, .tf, .hbs, .tpl, .css and .html), names of files (such as Makefile) and interpreters (such as ruby, perl and ksh), and, for a file without an extension and without a `#!` line, by its permission to run (the mode of git). It is not read into fragments and is counted by the file. Files of documents and values (such as .md, .json, .toml and .csv) are not taken as source code. The `#!` line of a file with an extension is not read, as a template (such as .sh.hbs) or a document may begin with the `#!` line of the file that it writes or of an example. An attribute of Rust (`#![…]`) is not taken as a `#!` line.
 
 ### Acceptance Criteria
 
-- **FRAG-1-01**: test/core/fragments/index.test.ts の「the scanners of the languages」と「the language of a file」の試験が成功する。 [test]
+- **FRAG-1-01**: The tests "the scanners of the languages" and "the language of a file" of test/core/fragments/index.test.ts pass. [test]
 
 ---
 
-## FRAG-2: ソースを宣言・メソッド・文・試験の断片に分け、直前のコメントを断片に付ける
+## FRAG-2: A source is split into fragments of declarations, methods, statements and tests, with the comments right before each
 
 **Derived from**: requirement | **Area**: FRAG
 
-ソースの file を、一番外の宣言（declaration）・型の中のメソッド（method）・一番外の、読み込んだ時に動く文の連続（statement。空行かコメントで区切る）・試験の単位（test）の断片に分け、各断片に開始と終了の行と名前を付ける。import・再 export・package の宣言は断片にしない。断片の直前のコメント（空行で途切れる。属性・デコレータを挟んでよい）を、その断片のコメントとして付ける。試験の file では、試験の単位を test とし、ほかの断片も返す（試験の補助。TRACE-18）。
+A source file is split into the outermost declarations (declaration), the methods of a type (method), the runs of outermost statements that run when the file is loaded (statement, separated by a blank line or a comment) and the test units (test), and each fragment has its first line, its last line and its name. import, re-export and the declaration of the package are no fragments. The comments right before a fragment (a blank line ends them, and attributes and decorators may stand between) are the comments of that fragment. In a test file, the test units are test, and the other fragments are returned too (the helpers of the tests; TRACE-18).
 
 ### Acceptance Criteria
 
-- **FRAG-2-01**: test/core/fragments/common.test.ts の試験が成功する（直前のコメントの集め方と、属性と宣言の間のコメント・行末のコメントの扱いが全部の言語で同じになる）。 [test]
+- **FRAG-2-01**: The tests of test/core/fragments/common.test.ts pass (how the comments right before a fragment are collected, and how a comment between an attribute and a declaration and a comment at the end of a line are taken, is the same in all languages). [test]
 
 ---
 
-## FRAG-3: TypeScript と JavaScript の断片を、TypeScript の compiler API で読む
+## FRAG-3: The fragments of TypeScript and JavaScript are read by the compiler API of TypeScript
 
 **Derived from**: requirement | **Area**: FRAG
 
-ts の file（.ts・.tsx・.mts・.cts・.js・.jsx・.mjs・.cjs）を TypeScript の compiler API で読み、一番外の文とクラスのメンバーを断片にする。読み込むだけで動く import は statement に数える。試験の file では一番外の describe・it・test（.each・.skip・.only などの連鎖を含む）の呼び出しを、最初の引数の文字列を名前とする test にする。typescript が無い時と、入っている typescript に読み取りに要る API が無い時（7 系など。版の番号でなく API の有無で決める）は、見つかった版と、5 系か 6 系が要る事を挙げる誤りにする。入っている typescript が読めない構文の在る file は、断片を 1 つも数えず、最初の 1 件を、版と file と行を挙げて失敗にする（JavaScript の file と拡張子の無い script では、TypeScript だけの構文と、TypeScript が拒むが断片の切れ目を読み違えない書き方〔8 進数・`\033`・`089`・引数の decorator など〕は、失敗にせず読む）。試験の file で、describe・it・test でない一番外の呼び出しの文も、直前の行のコメントに `@verifies` が在る時は test にする（別の file の関数が試験を持つ形）。名前は、最初の引数が文字列ならその文字列、無ければ呼ぶ関数の名前（名前の無い関数は `<call>`）とする。`@verifies` の無い呼び出しは、試験の補助のままとする。`.each`・`.for` の付いた試験は、題名の中の値の差し込み（`%s` などの書式と `$name`・`$a.b`・`$#`）の前後の文字を、名前と別に持つ。最初の引数が文字列でない試験（変数・値を差し込むテンプレート）は、題名が分からない印を持つ。
+A file of ts (.ts, .tsx, .mts, .cts, .js, .jsx, .mjs or .cjs) is read by the compiler API of TypeScript, and its outermost statements and the members of its classes are fragments. An import that only loads a module counts as a statement. In a test file, an outermost call of describe, it or test (with chains such as .each, .skip and .only) is a test, named by the string of its first argument. Without typescript, and with an installed typescript without the API that the reading needs (such as version 7; the API tells it, and not the number of the version), it is an error that gives the version that was found and says that version 5 or 6 is needed. For a file with syntax that the installed typescript cannot read, no fragment is counted, and the first such syntax fails with the version, the file and the line (in a JavaScript file and in a script without an extension, syntax of TypeScript only, and what TypeScript refuses without a misreading of the ends of the fragments [octal numbers, `\033`, `089`, a decorator of an argument and the like], is read and does not fail). In a test file, an outermost call that is no describe, it or test is a test too when the line comments right before it have `@verifies` (a function of another file holds the tests). Its name is its first argument when that is a string, and else the name of the function that is called (`<call>` for a function without a name). A call without `@verifies` stays a helper of the tests. A test with `.each` or `.for` holds, besides its name, the texts of its title around the values that are put in (formats such as `%s`, and `$name`, `$a.b` and `$#`). A test whose first argument is no string (a variable, or a template with values) has a mark that its title is not known.
 
 ### Acceptance Criteria
 
-- **FRAG-3-01**: test/core/fragments/ts.test.ts の試験が成功する。 [test]
-- **FRAG-3-02**: test/core/fragments/index.test.ts の「the calls of shared tests in a TypeScript test file」の試験が成功する（`@verifies` の無い呼び出し・空行を挟んだ注釈・文書のコメントの注釈・呼び出しでない文・試験でない file は test にならない）。 [test]
-- **FRAG-3-03**: test/core/fragments/ts.test.ts の「tells how the titles of the results of a test differ from its name」で始まる試験が成功する。 [test]
-- **FRAG-3-04**: test/core/ssot-fragments-check.test.ts の「a file with syntax that the installed TypeScript cannot read」の試験が成功する。 [test]
+- **FRAG-3-01**: The tests of test/core/fragments/ts.test.ts pass. [test]
+- **FRAG-3-02**: The test "the calls of shared tests in a TypeScript test file" of test/core/fragments/index.test.ts passes (a call without `@verifies`, an annotation before a blank line, an annotation in a doc comment, a statement that is no call, and a file that is no test file make no test). [test]
+- **FRAG-3-03**: The tests of test/core/fragments/ts.test.ts whose names begin with "tells how the titles of the results of a test differ from its name" pass. [test]
+- **FRAG-3-04**: The test "a file with syntax that the installed TypeScript cannot read" of test/core/ssot-fragments-check.test.ts passes. [test]
 
 ---
 
-## FRAG-4: Go の断片を読む
+## FRAG-4: The fragments of Go are read
 
 **Derived from**: requirement | **Area**: FRAG
 
-Go の file の一番外の func（レシーバ付きは `Type.Method` の名前）・type・var・const（組は 1 断片）を declaration にし、`import _` を含む import を statement にする。文字列・rune・raw 文字列・コメントの中の語と括弧に惑わされない。`_test.go` では TestX・BenchmarkX・FuzzX・ExampleX だけを test にする。
+The outermost func (with a receiver, by the name `Type.Method`), type, var and const (a group is one fragment) of a Go file are declaration, and an import with `import _` is a statement. Words and brackets in strings, runes, raw strings and comments do not mislead it. In `_test.go`, only TestX, BenchmarkX, FuzzX and ExampleX are test.
 
 ### Acceptance Criteria
 
-- **FRAG-4-01**: test/core/fragments/go.test.ts の試験が成功する。 [test]
+- **FRAG-4-01**: The tests of test/core/fragments/go.test.ts pass. [test]
 
 ---
 
-## FRAG-5: Rust の断片を読む
+## FRAG-5: The fragments of Rust are read
 
 **Derived from**: requirement | **Area**: FRAG
 
-Rust の file の一番外の fn・struct・enum・union・trait・impl・const・static・type・macro_rules! を declaration に、impl と trait の中の fn を method（`Type.method`）にし、中身のある mod の中の項目を `x::item` の名前で一番外と同じに数える。use・extern crate・`mod x;` は断片にしない。`#[test]`（`…::test` を含む）の付いた fn は file の場所に依らず test にし、`#[cfg(test)]` の中の試験でない項目は返さない。
+The outermost fn, struct, enum, union, trait, impl, const, static, type and macro_rules! of a Rust file are declaration, a fn of an impl or a trait is a method (`Type.method`), and the items of a mod with a body count as outermost ones by the name `x::item`. use, extern crate and `mod x;` are no fragments. A fn with `#[test]` (`…::test` included) is test wherever the file is, and the items in `#[cfg(test)]` that are no test are not returned.
 
 ### Acceptance Criteria
 
-- **FRAG-5-01**: test/core/fragments/rust.test.ts の試験が成功する。 [test]
+- **FRAG-5-01**: The tests of test/core/fragments/rust.test.ts pass. [test]
 
 ---
 
-## FRAG-6: シェルの断片を読む
+## FRAG-6: The fragments of shell are read
 
 **Derived from**: requirement | **Area**: FRAG
 
-シェルの file を bash の文法で読み、一番外の関数の定義（`name() {`・`function name`）を declaration に、ほかの一番外の文を statement にする。ヒアドキュメント・引用符・`$( … )`・case・if などの入れ子を正しく飛ばす。試験の file では bats の `@test` の塊を、bats でない file では一番外の `test_*` の関数を test にする。
+A shell file is read by the grammar of bash, and the outermost definitions of functions (`name() {` and `function name`) are declaration, and the other outermost statements are statement. Nested here-documents, quotes, `$( … )`, case, if and the like are passed over correctly. In a test file, the blocks `@test` of bats are test, and in a file that is not of bats the outermost functions `test_*` are.
 
 ### Acceptance Criteria
 
-- **FRAG-6-01**: test/core/fragments/shell.test.ts の試験が成功する。 [test]
+- **FRAG-6-01**: The tests of test/core/fragments/shell.test.ts pass. [test]
 
 ---
 
-## FRAG-7: Python の断片を読む
+## FRAG-7: The fragments of Python are read
 
 **Derived from**: requirement | **Area**: FRAG
 
-Python の file の一番外の def・async def・class（デコレータを含む）と代入（左辺を名前とする）を declaration に、class の中の def を method にし、`if __name__ == '__main__':` などを statement にする。import は断片にしない。三重引用符の文字列を正しく飛ばす。試験の file では一番外の `def test_*` と `class Test*` の中の `def test_*`（`Class.method`）を test にする。
+The outermost def, async def and class (with their decorators) and assignments (named by the left side) of a Python file are declaration, a def in a class is a method, and `if __name__ == '__main__':` and the like are statement. import is no fragment. Strings in triple quotes are passed over correctly. In a test file, the outermost `def test_*` and `def test_*` in a `class Test*` (`Class.method`) are test.
 
 ### Acceptance Criteria
 
-- **FRAG-7-01**: test/core/fragments/python.test.ts の試験が成功する。 [test]
+- **FRAG-7-01**: The tests of test/core/fragments/python.test.ts pass. [test]
 
 ---
 
-## FRAG-8: PHP の断片を読む
+## FRAG-8: The fragments of PHP are read
 
 **Derived from**: requirement | **Area**: FRAG
 
-PHP の file の一番外の function・class・interface・trait・enum・const を declaration に、メソッドを method にする。`<?php`・namespace・use・declare・require/include の系統は断片にしない。ヒアドキュメント・nowdoc を飛ばす。試験の file では TestCase を継承するクラスの、名前が test で始まるか `#[Test]` の属性を持つメソッドを test にする。
+The outermost function, class, interface, trait, enum and const of a PHP file are declaration, and methods are method. `<?php`, namespace, use, declare and the forms of require and include are no fragments. Here-documents and nowdocs are passed over. In a test file, the methods of a class that extends TestCase whose names begin with test, or that have the attribute `#[Test]`, are test.
 
 ### Acceptance Criteria
 
-- **FRAG-8-01**: test/core/fragments/php.test.ts の試験が成功する。 [test]
+- **FRAG-8-01**: The tests of test/core/fragments/php.test.ts pass. [test]
 
 ---
 
-## FRAG-9: Swift の断片を読む
+## FRAG-9: The fragments of Swift are read
 
 **Derived from**: requirement | **Area**: FRAG
 
-Swift の file の一番外の func・class・struct・enum・protocol・extension・actor・let・var・typealias を declaration に、型と extension の中の func・init・subscript を method にする。試験の file では XCTestCase を継承するクラスの `func test*` と、`@Test` の付いた関数を test にする。
+The outermost func, class, struct, enum, protocol, extension, actor, let, var and typealias of a Swift file are declaration, and func, init and subscript in a type or an extension are method. In a test file, `func test*` of a class that extends XCTestCase, and a function with `@Test`, are test.
 
 ### Acceptance Criteria
 
-- **FRAG-9-01**: test/core/fragments/swift.test.ts の試験が成功する。 [test]
+- **FRAG-9-01**: The tests of test/core/fragments/swift.test.ts pass. [test]
 
 ---
 
-## FRAG-10: C の断片を読む
+## FRAG-10: The fragments of C are read
 
 **Derived from**: requirement | **Area**: FRAG
 
-C の file（.c・.h）の一番外の関数の定義と宣言・struct・union・enum・typedef・大域の変数・`#define` のマクロを declaration にし、`#if`・`#ifdef` の中の項目を外と同じに数える。`#include`・`#pragma`・include の防ぎは断片にしない。試験の file では一番外の、名前が `test_` で始まる関数を test にする。
+The outermost definitions and declarations of functions, struct, union, enum, typedef, global variables and macros of `#define` of a C file (.c or .h) are declaration, and what is in `#if` and `#ifdef` counts as what is outside. `#include`, `#pragma` and the guard against a second include are no fragments. In a test file, the outermost functions whose names begin with `test_` are test.
 
 ### Acceptance Criteria
 
-- **FRAG-10-01**: test/core/fragments/c.test.ts の試験が成功する。 [test]
+- **FRAG-10-01**: The tests of test/core/fragments/c.test.ts pass. [test]
 
 ---
 
-## FINGERPRINT-1: 断片のフィンガープリントは、コメントと空白を除いた字句の列の hash とする
+## FINGERPRINT-1: The fingerprint of a fragment is the hash of its tokens without the comments and the white space
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-断片の中身の同一は、その断片の字句（token）の列の sha256 で表す。字句は各言語の読み取り（FRAG-3〜FRAG-10）が渡し、hash の計算は src/core/fragments/common.ts の 1 か所で行う。コメント（`@implements`・`@verifies` の行を含む。次の段の物を除く）と、字句の間の空白と、意味の無い改行は列に入れない。文字列・雛形の文字列・ヒアドキュメント・正規表現・PHP の `?>` の外・JSX の文は、中の空白を含めて 1 つの字句とする。改行の符号（CRLF と LF）の違いは、取り出しの設定で替わるため、どこでも区別しない（読み取りの前に 1 つにそろえるので、断片の区切りにも効かない）。空白でだけ見分けられる別の字句の並び（`a+ ++b` と `a++ +b` など）は、別の列にする。
+The content of a fragment is identified by the sha256 of the sequence of its tokens. The reader of each language (FRAG-3 to FRAG-10) gives the tokens, and src/core/fragments/common.ts is the one place that computes the hash. Comments (the lines of `@implements` and `@verifies` included, those of the next paragraph aside), the white space between tokens and line breaks without a meaning are not in the sequence. A string, a template string, a here-document, a regular expression, what is outside `?>` of PHP and a text of JSX are one token each, with the white space inside. The line endings (CRLF and LF) are told apart nowhere, as they change with the settings of a checkout (they are made one before the reading, so they have no effect on the ends of the fragments either). Two sequences of tokens that only white space tells apart (such as `a+ ++b` and `a++ +b`) are different sequences.
 
-道具が動きを変えるコメントは、字句として列に入れる。Go の `//go:…`・`//export …`・`// +build …` と、試験の file の文書コメントにある PHPUnit の注釈（`@dataProvider`・`@depends`・`@requires`・`@test`・`@before` など、PHPUnit 11 までに在った、試験の選び方と動きを決める物）を、次に来る断片の字句とする。
+A comment that changes what a tool does is in the sequence as a token. `//go:…`, `//export …` and `// +build …` of Go, and the annotations of PHPUnit in the doc comments of a test file (those that PHPUnit had until version 11 and that decide which tests run and how, such as `@dataProvider`, `@depends`, `@requires`, `@test` and `@before`) are tokens of the fragment that comes next.
 
-意味を持つ配置は、字句でない印として列に入れる。
-- Go・TypeScript・shell・Python: 文の終わり。`;` と、文を終える改行は、同じ印とする（Go は自動の `;` の規則、TypeScript は構文木の文と型の部材の終わり、shell は読み取りがコマンドの終わりと判定した改行、Python は論理行の終わり）。TypeScript の型の部材の区切りの `,` も同じ印とし、`}` の前の終わりは入れない。shell の `;;` の前の終わりと、`case` の型の前の `(` も入れない。
-- Python: 字下げの段の増減と、クラスの中のメソッドの在る場所（欄とメソッドの順）。字下げの幅は区別しない。
-- C: 前処理の行の終わりと、引数の在るマクロの定義の始まり（`F(` と `F (` の別）。
-- Swift: 演算子が前置・後置・中置のどれか（空白で決まる）と、行の頭の `(`・`[` が前の式に続かない事。`;` は改行と同じとし、字句にしない。`#if` などの行は 1 つの字句とする。
-- Rust・PHP: 無い。PHP の予約語は、大文字と小文字を区別しない。
+A layout that has a meaning is in the sequence as a mark that is no token.
+- Go, TypeScript, shell and Python: the end of a statement. `;` and a line break that ends a statement are the same mark (in Go by the rule of the automatic `;`, in TypeScript by the ends of the statements and of the members of types in the syntax tree, in shell by the line breaks that the reader takes as the end of a command, and in Python by the end of a logical line). `,` between the members of a type of TypeScript is the same mark, and an end before `}` is left out. Of shell, the end before `;;` and the `(` before a pattern of `case` are left out too.
+- Python: each step of the indentation in or out, and the place of a method in its class (the order of the fields and the methods). The width of the indentation makes no difference.
+- C: the end of a line of the preprocessor, and the start of the definition of a macro with arguments (`F(` and `F (` are different).
+- Swift: whether an operator is a prefix, a postfix or an infix one (white space decides it), and that a `(` or `[` at the head of a line does not continue the expression before it. `;` is the same as a line break and is no token. A line such as `#if` is one token.
+- Rust and PHP: none. The reserved words of PHP are the same in upper and lower case.
 
-次の形は、分かっている限界である。
-- 書き方だけの変更で値が変わる: 末尾の `,` の有無、文字列の引用符の種類、Python の docstring と f-string の `{…}` の中の空白、`if a: b` と 2 行の別、行をまたぐ JSX の文の字下げ、shell の `$(( ))` と逆引用符の中の空白、Swift の `>>` と `> >`。
-- 中身の変更で値が変わらない: 道具が読むほかのコメント（TypeScript の `@jsx`・`webpackChunkName`、Python の符号の宣言、lint の指示）、マクロが字句の間の空白を文字列にする場合（C の `#x`、Rust の `stringify!`）、文字列の中の CRLF と LF。
+These are the known limits.
+- A change of the form alone changes the value: a trailing `,`, the kind of the quotes of a string, the white space in a docstring and in `{…}` of an f-string of Python, `if a: b` on one line or on two, the indentation of a text of JSX over several lines, the white space in `$(( ))` and in backquotes of shell, and `>>` and `> >` of Swift.
+- A change of the content does not change the value: other comments that a tool reads (`@jsx` and `webpackChunkName` of TypeScript, the declaration of the encoding of Python, and directives of a linter), the white space between tokens that a macro turns into a string (`#x` of C and `stringify!` of Rust), and CRLF and LF in a string.
 
-フィンガープリントは、読む時に計算する。review の文脈 ssot-trace の記録の hash（REVIEW-1215）は、判定する者に渡した本文の同一を表す別の値で、これを使わない。
+The fingerprint is computed when it is read. The hash of a record of the review context ssot-trace (REVIEW-1215) is another value, which identifies the text that was given to the judge, and does not use it.
 
 ### Acceptance Criteria
 
-- **FINGERPRINT-1-01**: test/core/fragments/fingerprint.test.ts の、言語ごと（8 言語）の「is the same after a change of %s only」（配置・コメント・改行の符号）の試験が成功する。 [test]
-- **FINGERPRINT-1-02**: test/core/fragments/fingerprint.test.ts の、言語ごと（8 言語）の「is another after a change of %s」「tells %j from %j」「is another after a change of any one token, taken at random」の試験が成功する（1 字句・文字列の中の空白・意味を持つ改行と字下げの変更で値が変わる）。 [test]
-- **FINGERPRINT-1-03**: test/core/fragments/fingerprint.test.ts の「takes as the same code」「tells apart」「reads the same fragments with the same values from CRLF」と、道具が読まないコメントが値を変えない事を見る試験が成功する。 [test]
+- **FINGERPRINT-1-01**: The tests "is the same after a change of %s only" (layout, comments and line endings) of each of the eight languages of test/core/fragments/fingerprint.test.ts pass. [test]
+- **FINGERPRINT-1-02**: The tests "is another after a change of %s", "tells %j from %j" and "is another after a change of any one token, taken at random" of each of the eight languages of test/core/fragments/fingerprint.test.ts pass (the value changes with a change of one token, of white space in a string, and of a line break or an indentation that has a meaning). [test]
+- **FINGERPRINT-1-03**: The tests "takes as the same code", "tells apart" and "reads the same fragments with the same values from CRLF" of test/core/fragments/fingerprint.test.ts, and the one that sees that a comment that no tool reads does not change the value, pass. [test]
 
 ---
 
-## FINGERPRINT-2: 断片の中の別の断片は、外側の断片のフィンガープリントに入れない
+## FINGERPRINT-2: A fragment inside another one is not in the fingerprint of the outer one
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-クラス・impl などの断片のフィンガープリントは、中のメソッドなど、それ自身が断片である部分の字句を除いて計算する。中の断片は自分のフィンガープリントを持つので、メソッドだけの変更ではメソッドの値だけが、フィールドだけの変更ではクラスの値だけが変わる。試験の単位が無く file 全体が 1 つの試験になる試験の file（TRACE-9）の値は、宣言（試験の補助）を除いた、文と import の字句から計算する。
+The fingerprint of a fragment such as a class or an impl is computed without the tokens of what is a fragment itself, such as its methods. The fragments inside have fingerprints of their own, so a change of a method alone changes the value of the method only, and a change of a field alone changes the value of the class only. The value of a test file that has no test unit and is one test as a whole (TRACE-9) is computed from the tokens of its statements and imports, without its declarations (the helpers of the test).
 
 ### Acceptance Criteria
 
-- **FINGERPRINT-2-01**: test/core/fragments/fingerprint.test.ts の「the fingerprint of a fragment that holds others」（ts・python・php・swift・rust）と「the fingerprint of a test file without a test」の試験が成功する。 [test]
+- **FINGERPRINT-2-01**: The tests "the fingerprint of a fragment that holds others" (ts, python, php, swift and rust) and "the fingerprint of a test file without a test" of test/core/fragments/fingerprint.test.ts pass. [test]
 
 ---
 
-## FINGERPRINT-3: 正規の JSON と hash の計算は 1 か所に置き、review の記録とフィンガープリントが共に使う
+## FINGERPRINT-3: The canonical JSON and the hash are computed in one place, which the records of review and the fingerprints both use
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-値を、対応の鍵を全部の段で並べ替えた JSON にする canonicalJson と、文字列の sha256 は src/utils/canonical.ts の 1 か所に置き、review の packet と記録（REVIEW-1202・REVIEW-1208）、断片のフィンガープリント（FINGERPRINT-1）、項目のフィンガープリント（FINGERPRINT-5）が共に使う。公開版 0.21.1 の review の記録の hash は変えない。
+canonicalJson, which turns a value into JSON with the keys of its maps sorted at every depth, and the sha256 of a string are in src/utils/canonical.ts only. The packets and the records of review (REVIEW-1202 and REVIEW-1208), the fingerprint of a fragment (FINGERPRINT-1) and the fingerprint of an item (FINGERPRINT-5) all use them. The hashes of the records of review of the published version 0.21.1 do not change.
 
 ### Acceptance Criteria
 
-- **FINGERPRINT-3-01**: test/utils/canonical.test.ts の試験が成功する（同じ値は鍵の順に依らず同じ文字列になり、値・型・一覧の順が違えば違う文字列になり、sha256 が既知の値と一致する）。 [test]
+- **FINGERPRINT-3-01**: The tests of test/utils/canonical.test.ts pass (the same value gives the same string whatever the order of its keys, another value, type or order of a list gives another string, and the sha256 is the known value). [test]
 
 ---
 
-## FINGERPRINT-4: 断片に分けて読まない file のフィンガープリントは、file の全文の hash とする
+## FINGERPRINT-4: The fingerprint of a file that is not read into fragments is the hash of its whole text
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-files の file（YAML・SQL・雛形・Dockerfile など）は中を読まず、何がコメントで、どの空白に意味が無いかを決められないため、全文の sha256 とする。取り除くのは改行の符号の違いだけとし、コメント・空白・末尾の改行の変更でも値が変わる。
+A file of files (YAML, SQL, a template, a Dockerfile and the like) is not read, and what is a comment in it and which white space has no meaning is not known, so its fingerprint is the sha256 of its whole text. Only the difference of the line endings is taken out, and a change of a comment, of white space or of the line break at the end changes the value.
 
 ### Acceptance Criteria
 
-- **FINGERPRINT-4-01**: test/core/fragments/fingerprint.test.ts の「the fingerprint of a file that is not read fragment by fragment」の試験が成功する。 [test]
+- **FINGERPRINT-4-01**: The test "the fingerprint of a file that is not read fragment by fragment" of test/core/fragments/fingerprint.test.ts passes. [test]
 
 ---
 
-## FINGERPRINT-5: 要求・設計・細かい決めは、約束の欄の単位ごとにフィンガープリントを持つ
+## FINGERPRINT-5: Requirements, design items and decisions have a fingerprint for each unit of their commitments
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-項目の単位は、文（要求は name と description、設計と細かい決めは statement）、受け入れ条件の 1 件ずつ、values、appliesTo とし、単位ごとに、値の正規の JSON の sha256 を計算する。欄の無い単位と空の values は値を持たない。title・rationale・notes・basis・confirmation・priority と関係の欄、受け入れ条件の evidence（確かめた後に書く記録）は、約束でないため入れない。受け入れ条件のほかの欄は、後から足す欄も含めて入れる。YAML の書き方（引用符・鍵の順・折り返し・コメント・block の書き方で付く末尾の改行）と、順に意味の無い一覧（languages・dialects・values）の順では変わらない。
+The units of an item are its text (name and description of a requirement, statement of a design item and of a decision), each of its acceptance criteria, values, appliesTo, and acceptsInput of a requirement when it is true, and the sha256 of the canonical JSON of the value is computed for each unit. A unit without a field and empty values have no value. title, rationale, notes, basis, confirmation, priority, type and the relation fields, and evidence of an acceptance criterion (the record that is written after the verification), are no commitments and are left out. The other fields of an acceptance criterion are in, also those that are added later. The value does not change with the way the YAML is written (quotes, the order of the keys, folding, comments, and the line break at the end that the form of a block adds) or with the order of the lists whose order has no meaning (languages, dialects and values).
 
 ### Acceptance Criteria
 
-- **FINGERPRINT-5-01**: test/core/ssot-fingerprints.test.ts の試験が成功する（書き方だけの変更で全部の単位が同じ値になり、約束の 1 か所の変更でその単位だけが変わる）。 [test]
+- **FINGERPRINT-5-01**: The tests of test/core/ssot-fingerprints.test.ts pass (after a change of the form alone all units have the same value, and after a change of one place of a commitment only that unit changes). [test]
 
 ---
 
-## FINGERPRINT-6: 断片が使う import を、名前で断片に結ぶ
+## FINGERPRINT-6: The imports that a fragment uses are tied to it by their names
 
 **Derived from**: requirement | **Area**: FINGERPRINT
 
-import は、どの断片の字句にも入らない。断片の字句が、import が結ぶ名前を持つ時、その名前と、それが指す物（module とその中の名前）を、断片の import とする。名前は、ts・go・python・rust・php の読み取りが、言語の import の全部の形（別名・一覧・入れ子）から取る。
+An import is in the tokens of no fragment. When the tokens of a fragment hold a name that an import binds, that name and what it stands for (the module and the name in it) are an import of the fragment. The readers of ts, go, python, rust and php take the names from all forms of import of the language (aliases, lists and nested ones).
 
-file の全体に掛かる行（`#!` の行、Go の `//go:build` と `// +build`）は、その file の全部の断片の import と同じに扱う。cgo の `import "C"` は、直前のコメントの C のコードを、指す物に含める。
+A line that holds for the whole file (the `#!` line, and `//go:build` and `// +build` of Go) is taken as an import of every fragment of the file. For `import "C"` of cgo, what it stands for includes the C code in the comment right before it.
 
-名前で結べない物は、断片の値では変更が分からない所として、file ごとに数える。`import *`・Rust の trait のように名前がコードに現れない import、package と namespace の宣言、別の file の再 export、C の #include と断片の外の前処理の行、Swift の import、Rust の mod の括弧が、これに当たる。
+What cannot be tied by a name is counted for each file, as places where the values of the fragments do not tell a change. These are an import whose names do not appear in the code (such as `import *` and a trait of Rust), the declarations of a package and a namespace, a re-export of another file, #include and the lines of the preprocessor outside the fragments of C, an import of Swift, and the braces of a mod of Rust.
 
 ### Acceptance Criteria
 
-- **FINGERPRINT-6-01**: test/core/fragments/imports.test.ts の「are those whose names it holds, and the rest is counted」（8 言語）で、断片ごとの import の一覧が、名前と指す物の両方で一致する。 [test]
-- **FINGERPRINT-6-02**: 同じ試験で、名前で結べない import と断片の外のコードの所の数が、手で数えた数と一致し、「are none that is not seen in a file whose code is all in fragments and in imports that they use」で 0 になる。「give the lines that are of the whole file to every fragment」の試験が成功する。 [test]
+- **FINGERPRINT-6-01**: In "are those whose names it holds, and the rest is counted" (eight languages) of test/core/fragments/imports.test.ts, the list of the imports of each fragment is right in both the names and what they stand for. [test]
+- **FINGERPRINT-6-02**: In the same test, the number of the imports that no name ties and of the places of code outside the fragments is that counted by hand, and it is 0 in "are none that is not seen in a file whose code is all in fragments and in imports that they use". The test "give the lines that are of the whole file to every fragment" passes. [test]
 
 ---
 
-## VERIFY-1: 検証の記録は、要求ごとに 1 つの file に、約束・コード・試験・import の値を持つ
+## VERIFY-1: A verification record is one file for each requirement, with the values of its commitments, code, tests and imports
 
 **Derived from**: requirement | **Area**: VERIFY
 
-記録は、`<review の置き場>/verification/<要求の ID>.yaml` に、要求 1 件ごとに 1 file で書く。値の単位は、要求と、それに届く設計・細かい決めの約束の単位（FINGERPRINT-5）、それらを名指す断片（files の file を含む）、試験とその補助の断片、それらの断片の file の頭（使う import と、file の全体に掛かる行。FINGERPRINT-6。file ごとに 1 つ）とする。断片の単位の名前には、その要求に届く項目の ID を入れ、名指す項目が替わった事も分かるようにする。行の番号は入れない。
+A record is written to `<folder of review>/verification/<ID of the requirement>.yaml`, one file for each requirement. The units of its values are the units of the commitments of the requirement and of the design items and decisions that reach it (FINGERPRINT-5), the fragments that name them, the fragments of the tests and of their helpers, each other file that a line gives to them by items (files, generated and vendored with the code, testData and the files of testSupport in no fragment language with the tests; a whole file is one unit), and the file header of each file of these fragments (the imports that they use and the lines that hold for the whole file; FINGERPRINT-6; one for each file). The name of the unit of a fragment has the IDs of the items that reach the requirement, so that a change of the item that it names is seen too. Line numbers are left out.
 
-書き出しは review の記録と同じ 1 か所（formatRecord）で、決まった並びで行う。道具の版と時刻も書くが、古さの判定には使わない。
+The documents of docs that implement an item by a mark (`<!-- @implements <ID> -->`) are no units. The summary gives their number.
+
+It is written in the one place that writes the records of review (formatRecord), in a fixed order. The version of the tool and the time are written too, but do not make a record stale.
 
 ### Acceptance Criteria
 
-- **VERIFY-1-01**: test/review/verification.test.ts の「holds the promises, the blocks, the tests with their helpers, and the imports of a requirement and of what reaches it」の試験が成功する。 [test]
+- **VERIFY-1-01**: The tests "holds the promises, the blocks, the tests with their helpers, and the imports of a requirement and of what reaches it", "fails for the requirement of the items of a file of %s that changed, is new or is gone, and names the file", "tells a change of a file whose bytes are no text, and passes over one that git tracks and the folder lacks" and "counts the documents that implement an item by a mark, whose changes no record tells" of test/review/verification.test.ts pass. [test]
 
 ---
 
-## VERIFY-2: 検証の状態は、記録と今の中身と、照らした署名から 1 か所で決める
+## VERIFY-2: The state of a verification is decided in one place, from the record, the current content and the checked signatures
 
 **Derived from**: requirement | **Area**: VERIFY
 
-要求の状態は、次の順で最初に当たる物とする。記録が無い（missing）、記録が手で直されている（damaged）、記録の時から何かが替わった（stale）、作成者の署名が照らせていない（unsigned）、作成者のどの鍵とも違う鍵の監査の署名・成功した試験・根拠のどれかが無い（unverified）、どれでもない（verified）。署名は、照合の済んだ物（ROLE-4）だけを受け取る。
+The state of a requirement is the first of these that holds. There is no record (missing), the record was changed by hand (damaged), something changed since the record (stale), the signature of the author is not checked (unsigned), a signature of an audit by a key other than those of the authors, a passed test or a basis is lacking (unverified), or none of these (verified). Only signatures that were checked (ROLE-4) are taken.
 
-古い時は、替わった物を、種類（約束・コード・試験・file の頭）と、替わった・増えた・消えたの別と、名前と場所で挙げる。約束が替わった時は、その項目に結ばれた断片と試験も挙げる。どれか 1 つの断片だけが替わった時は、その断片だけを挙げる。
+For a stale record, what changed is listed with its kind (commitment, code, test or file header), whether it was changed, added or removed, its name and its place. When a commitment changed, the fragments and the tests tied to that item are listed too. When one fragment alone changed, only that fragment is listed.
 
 ### Acceptance Criteria
 
-- **VERIFY-2-01**: test/review/verification.test.ts の「fails for the requirement whose record is another after a change of %s, and names it」「takes a record as current after a change of %s」「tells the state by the roles that are signed, and is verified with both, passed tests and a basis only」の試験が成功する。 [test]
+- **VERIFY-2-01**: The tests "fails for the requirement whose record is another after a change of %s, and names it", "takes a record as current after a change of %s" and "tells the state by the roles that are signed, and is verified with both, passed tests and a basis only" of test/review/verification.test.ts pass. [test]
 
 ---
 
-## VERIFY-3: 手で直した記録は失敗にする
+## VERIFY-3: A record that was changed by hand fails
 
 **Derived from**: requirement | **Area**: VERIFY
 
-記録は speckeeper が書いた形のままでなければならない。読んだ記録を書き直した結果が file と違う場合（並び・配置・コメント）、署名のほかの欄の全部が、その要約（digest）と合わない場合、別の要求の記録である場合、記録の形でない場合を、手で直した記録とする。改行の符号の違いは、取り出しの設定で替わるため、区別しない。
+A record has to stay as speckeeper wrote it. A record is taken as changed by hand when writing it again gives another text than the file (order, layout or comments), when all of its fields but the signatures do not match its digest, when it is the record of another requirement, and when it does not have the form of a record. The line endings are not told apart, as they change with the settings of a checkout.
 
-要約が見つけるのは誤りだけで、誰が記録を作ったかは示さない。それは署名（VERIFY-6）が示す。
+The digest finds mistakes only, and does not tell who made the record. The signatures (VERIFY-6) tell that.
 
 ### Acceptance Criteria
 
-- **VERIFY-3-01**: test/review/verification.test.ts の「fails for a record that was changed by hand」で始まる試験が成功する。 [test]
+- **VERIFY-3-01**: The tests of test/review/verification.test.ts whose names begin with "fails for a record that was changed by hand" pass. [test]
 
 ---
 
-## VERIFY-4: check は、ssot.verification を書いた時だけ、全部の要求の記録を照らす
+## VERIFY-4: check compares the records of all requirements, only when ssot.verification is set
 
 **Derived from**: requirement | **Area**: VERIFY
 
-設定に `ssot.verification` が在る時、check は毎回、全部の要求について、記録と今の中身を照らす。missing・damaged・stale の要求を、どの段（VERIFY-9）でも、1 件に 1 つの失敗（VERIFY-001〜VERIFY-003）にする。stale の文には、要求・設計・コード（試験を含む）のどの側が替わったかを書く。照らすコードが 1 つも無い場合は、失敗（VERIFY-005）にする。要約に状態ごとの件数と、記録では変更が分からない所の数を出し、`--format json` にも要求ごとの状態を出す。
+When the config has `ssot.verification`, check compares the record of every requirement with the current content each time. At every level (VERIFY-9), each requirement that is missing, damaged or stale fails once (VERIFY-001 to VERIFY-003). The message of a stale one says which side changed, the requirement, the design or the code (the tests included). It fails when there is no code at all to compare (VERIFY-005). The summary has the number of each state and the number of the places where a record does not tell a change, and `--format json` has the state of each requirement too.
 
-署名を照らす機能が入るまでは、記録に署名が書かれていても unsigned とし、検証済みに数えない。記録の file は speckeeper が書く物なので、断片の一覧の検査で、役の設定に入れる事を求めない。review の rebaseline・prune と、lint の review の検査は、この記録を扱わない。
+Until signatures can be checked, a requirement is unsigned and does not count as verified, also when its record has signatures written in it. speckeeper writes the record files, so the check of the inventory of the fragments does not ask to put them in a role. rebaseline and prune of review, and the check of review in lint, do not deal with these records.
 
 ### Acceptance Criteria
 
-- **VERIFY-4-01**: test/review/verification.test.ts の「fails for a requirement without a record, and for one without a signature, and passes neither as verified」「is left alone by rebaseline, by prune and by lint」「fails without code to record, and says nothing without the setting」の試験が成功する。 [test]
-- **VERIFY-4-02**: test/review/verification.test.ts の「gives the state of each requirement in the JSON, in the form of the contract」の試験が成功する。 [test]
+- **VERIFY-4-01**: The tests "fails for a requirement without a record, and for one without a signature, and passes neither as verified", "is left alone by rebaseline, by prune and by lint" and "fails without code to record, and says nothing without the setting" of test/review/verification.test.ts pass. [test]
+- **VERIFY-4-02**: The test "gives the state of each requirement in the JSON, in the form of the contract" of test/review/verification.test.ts passes. [test]
 
 ---
 
-## VERIFY-5: 記録の置き場は、project の外の絶対の path でもよい
+## VERIFY-5: The folder of the records may be an absolute path outside the project
 
 **Derived from**: requirement | **Area**: VERIFY
 
-review.dir は、project の根からの相対の path か、絶対の path とする。絶対の path は project の外でもよく、review の記録と検証の記録の両方をそこに書き、そこから読む。
+review.dir is a path relative to the root of the project, or an absolute path. An absolute path may be outside the project, and both the records of review and the verification records are written to it and read from it.
 
 ### Acceptance Criteria
 
-- **VERIFY-5-01**: test/review/verification.test.ts の「reads the records in a folder outside the project, by an absolute path」の試験が成功する。 [test]
+- **VERIFY-5-01**: The test "reads the records in a folder outside the project, by an absolute path" of test/review/verification.test.ts passes. [test]
 
 ---
 
-## VERIFY-6: 署名の欄の形と、署名の対象の文字列を決める
+## VERIFY-6: The form of the signatures and the text that they are over are fixed
 
 **Derived from**: requirement | **Area**: VERIFY
 
-記録の signatures は、役割（author: 作成、audit: 監査、change: 要求の変更の承認）・その役割の ID（roleId。speckeeper.role の Instance の ID で、省ける）・鍵の指紋・署名（ssh-keygen の armor）の一覧とする。名前は書かない。
+signatures of a record is a list of the role (author made it, audit audited it, and change approves a change of the requirement), the ID of that role (roleId; the ID of an Instance of speckeeper.role; it may be left out), the fingerprint of the key and the signature (the armor of ssh-keygen). No name is written.
 
-署名の対象は、役割（role）と、書いた時はその ID（roleId）と、署名の欄だけを除いた記録の全部（record）を並べた正規の JSON とする。欄を選んで並べないので、記録に欄を足しても、対象から漏れない。検査の ID・要求の ID・単位の値・書き換えの理由と根拠（VERIFY-7）の全部と、役割が入るので、署名を別の要求や別の役割に使い回せず、理由だけを替えても合わなくなる。記録の file だけから決まり、取り出している commit に依らないので、rebase と merge の後も有効である。署名を付ける機能と照らす機能は、この設計に含まない。
+A signature is over the canonical JSON of the role (role), its ID when it is written (roleId), and the whole record but its signatures (record). No fields are picked, so a field that is added to the record is covered too. It holds the ID of the check, the ID of the requirement, the values of the units, all reasons and bases of the changes (VERIFY-7) and the role, so a signature cannot be used again for another requirement or another role, and does not match when only a reason changes. It depends on the file of the record alone and not on the commit that is checked out, so it stays valid after a rebase and a merge. This design item does not include making or checking a signature.
 
 ### Acceptance Criteria
 
-- **VERIFY-6-01**: test/review/verification.test.ts の「gives a signature one text to be over, of the role and the whole record but its signatures」「writes the signatures in one order, and takes no name for a key」の試験が成功する。 [test]
+- **VERIFY-6-01**: The tests "gives a signature one text to be over, of the role and the whole record but its signatures" and "writes the signatures in one order, and takes no name for a key" of test/review/verification.test.ts pass. [test]
 
 ---
 
-## VERIFY-7: 要求の変更と削除は、理由と、コードの外の根拠を記録に書くまで失敗にする
+## VERIFY-7: A change or a removal of a requirement fails until its reason and a basis outside the code are recorded
 
 **Derived from**: requirement | **Area**: VERIFY
 
-記録の時から、要求その物の約束の単位（文、受け入れ条件など）が替わった・増えた・消えた要求を CHANGE-001、記録が在って SSOT に無い要求を CHANGE-002 の失敗にする。どちらも、理由と根拠が記録に入るまで続く。設計と細かい決めだけの変更は、設計の側の変更として分け、理由を求めない。要求が弱くなったかは判定しない。
+A requirement whose own units of commitments (its text, its acceptance criteria and the like) were changed, added or removed since the record fails by CHANGE-001, and a requirement that has a record and is no longer in the SSOT fails by CHANGE-002. Both fail until the reason and the basis are in the record. A change of the design items and decisions alone is told apart as a change of the design, and asks for no reason. Whether the requirement became weaker is not judged.
 
-理由と根拠は、記録の changes に、古い順に足す。1 件は rebaseline の記録と同じ欄（from・to・changedInputs・reason・at・gitHead・gitDirty）に、替わった側（side）と根拠（basis）を加えた形とする。根拠は要求の basis と同じ形で、kind の none は受けない。根拠の全部が、project のコード・試験・生成した file の path である時は受けない。要求を消した記録は、to を null とし、値を持たない。
+The reasons and the bases are added to changes of the record, the oldest first. An entry has the fields of a rebaseline of the records of review (from, to, changedInputs, reason, at, gitHead and gitDirty), with the side that changed (side) and the basis (basis). The basis has the form of basis of a requirement, and the kind none is not accepted. It is not accepted either when every entry of the basis is the path of code, a test, a helper of the tests or a generated file of the project, or a folder whose tracked files are all such files. The path is compared after it is resolved from the root of the project, so another way to write it (`src//a.ts`, an absolute path, `file:`, a line after it) makes no difference. A ref with a path among other words is not read as a path. The record of a removed requirement has null in to, and no values.
 
-要約と JSON に、監査で先に読む要求の一覧を、コードも替わった物・要求だけが替わった物・消えた物に分けて出す。監査の署名を照らす機能が入るまでは、理由を記録した後も一覧に残す。
+The summary and the JSON list the requirements that an audit reads first, in those whose code changed too, those that changed alone and those that are gone. Until the signatures of audits can be checked, they stay in the list after the reason is recorded.
 
-記録の file を消して作り直すと、変えた理由は求められない。署名は付け直しになり、確かめる人が、差と版の管理の履歴で見る。
+When the file of a record is deleted and made again, the reason of a change is not asked for. It has to be signed again, and the person who verifies it sees the change in the diff and in the history of the version control.
 
 ### Acceptance Criteria
 
-- **VERIFY-7-01**: test/review/verification-packets.test.ts の「asks for the reason and a basis of a requirement that was made weaker, whether its code changed or not」「asks for no reason of a change of the design, and tells it from the requirement」「fails for a criterion that is gone」の試験が成功する。 [test]
-- **VERIFY-7-02**: test/review/verification-packets.test.ts の「fails for a requirement that is gone, until the reason and the basis of its removal are recorded」の試験が成功する。 [test]
+- **VERIFY-7-01**: The tests "asks for the reason and a basis of a requirement that was made weaker, whether its code changed or not", "takes no basis that is only code of the project, in whatever way its path is written", "asks for no reason of a change of the design, and tells it from the requirement" and "fails for a criterion that is gone" of test/review/verification-packets.test.ts pass. [test]
+- **VERIFY-7-02**: The test "fails for a requirement that is gone, until the reason and the basis of its removal are recorded" of test/review/verification-packets.test.ts passes. [test]
 
 ---
 
-## VERIFY-8: 検証の記録は、review の --emit で出した物への答えから作る
+## VERIFY-8: The verification records are made from the answers to what --emit of review writes
 
 **Derived from**: requirement | **Area**: VERIFY
 
-ssot.verification の在る project では、`review --emit` が、記録の無い要求・記録の時から何かが替わった要求・消えた要求について、検査 verification の packet を書く。`--force` は記録の新しい要求も、`--target` と `--check` は選んだ物だけを書く。packet は、要求とそれに届く項目・コード・試験の本文と、替わった物と、答えの形を持つ。
+In a project with ssot.verification, `review --emit` writes a packet of the check verification for each requirement without a record, each one of which something changed since its record, and each one that is gone. `--force` writes those with a current record too, and `--target` and `--check` write only what they select. A packet has the text of the requirement and of the items, the code and the tests that reach it, what changed, and the form of the answer.
 
-答えは packetHash と、要求が替わった時の理由と根拠（VERIFY-7）だけを持つ。`review ingest` は、今の中身の hash が packetHash と同じ時だけ、今の中身から記録を作り、その記録に作成者が署名する文字列（VERIFY-6）を、答えの横の file に書く。packet の後に替わった物・手で直された記録・知らない欄の在る答えは受けない。記録は署名を持たないので、作った件数と、check が失敗にする事を知らせる。
+An answer has only packetHash, and the reason and the basis when the requirement changed (VERIFY-7). `review ingest` makes the record from the current content only when the hash of the current content is packetHash, and writes the text that the author of the record signs (VERIFY-6) to a file beside the answer. It refuses an answer when something changed after the packet, when the record was changed by hand, when the answer has an unknown field, and when the file is no YAML, and goes on with the others. The records have no signature, so it reports how many it made and that check fails for them.
 
-この検査を LLM は判定しない。`--emit` と `--show-packet` の外の review・rebaseline・prune・lint は扱わない。ID の verification は、ssot.verification の在る時だけ、どの段でも予約し、同じ ID の検査の宣言を設定の誤りにする。review の設定は要らない。
+No LLM judges this check. review without `--emit` and `--show-packet`, rebaseline, prune and lint do not deal with it. The ID verification is reserved only when ssot.verification is set, at every level, and a declaration of a check with the same ID is then an error of the config. The setting review is not needed.
 
 ### Acceptance Criteria
 
-- **VERIFY-8-01**: test/review/verification-packets.test.ts の「writes a packet for each requirement without a current record, with the text of the signature, and for no other」と「refuses an answer」で始まる試験が成功する。 [test]
-- **VERIFY-8-02**: test/review/verification-packets.test.ts の「judges no requirement, and leaves the records and the requirements alone in every other form of review」「takes the ID of its check with the setting only」「refuses a check of the same ID with the setting, in %s」の試験が成功する。 [test]
+- **VERIFY-8-01**: The test "writes a packet for each requirement without a current record, with the text of the signature, and for no other" and those whose names begin with "refuses an answer" of test/review/verification-packets.test.ts pass. [test]
+- **VERIFY-8-02**: The tests "judges no requirement, and leaves the records and the requirements alone in every other form of review", "takes the ID of its check with the setting only" and "refuses a check of the same ID with the setting, in %s" of test/review/verification-packets.test.ts pass. [test]
 
 ---
 
-## VERIFY-9: 記録に求める署名は、使う側が選んだ段で決める
+## VERIFY-9: The level that the user chooses decides which signatures a record needs
 
 **Derived from**: requirement | **Area**: VERIFY
 
-ssot.verification の値は、次の 3 つの段の名前とする。後の段は、前の段の全部を求める。ほかの値（true・false を含む）は、3 つの名前を挙げて設定の誤りにする。
+The value of ssot.verification is the name of one of these three levels. Each level asks for all that the ones before it ask for. Another value (true and false included) is an error of the config that names the three.
 
-- recorded: 記録と今の中身を照らすだけで、署名を求めない。
-- signed: 作成者の照合済みの署名を求める。無い記録を失敗（VERIFY-004）にする。
-- audited: 作成者のどの鍵とも違う鍵の、照合済みの監査の署名も求める。監査の署名が無い記録と、作成者の鍵だけで監査した記録を失敗（VERIFY-006）にする。
+- recorded: it only compares the records with the current content, and asks for no signature.
+- signed: it asks for a checked signature of the author. A record without one fails (VERIFY-004).
+- audited: it also asks for a checked signature of an audit by a key other than those of the authors. A record without a signature of an audit, and one that only a key of an author audited, fail (VERIFY-006).
 
-署名の無い記録を失敗にする事（FR-022-02）は、signed と audited の段で満たす。recorded を選んだ事が見えるように、要約の先頭の行に、段の名前・求める署名・作成者の署名の無い記録の件数を、どの段でも出す。JSON にも、段の名前と件数を出す。未署名の記録は、どの段でも検証済みに数えない。
+The levels signed and audited make a record without a signature fail (FR-022-02). To make the choice of recorded visible, the first line of the summary has, at every level, the name of the level, the signatures that it asks for, and the number of the records without the signature of the author. The JSON has the name of the level and the number too. An unsigned record does not count as verified at any level.
 
-1 つの欠けは、1 つの失敗にする。署名をする役割（ROLE-3）が在る project では、欠けた署名は SIGNER-002 が、兼ねてはいけない 2 つの役割を 1 つの鍵が持つ事は SIGNER-001 が挙げ、VERIFY-004 と VERIFY-006 では重ねて挙げない。署名を照らす機能が入るまでは、signed と audited は、記録の在る要求の全部で失敗になる。
+One lack is one failure. In a project with roles that sign (ROLE-3), SIGNER-002 reports a lacking signature and SIGNER-001 one key that holds two roles that one must not hold together, and VERIFY-004 and VERIFY-006 do not report them again. Until signatures can be checked, signed and audited fail for every requirement that has a record.
 
 ### Acceptance Criteria
 
-- **VERIFY-9-01**: test/review/verification-levels.test.ts の「asks a record %s for what the level names」「compares the records with what is there at every level」「compares the roles with the signatures at the levels that ask for them, with one failure for one lack」の試験が成功する。 [test]
-- **VERIFY-9-02**: test/review/verification-levels.test.ts の「says before the other counts which signatures the level asks for and how many records have none, and calls no unsigned record verified」「refuses the value %s, and names the levels」の試験が成功する。 [test]
+- **VERIFY-9-01**: The tests "asks a record %s for what the level names", "compares the records with what is there at every level" and "compares the roles with the signatures at the levels that ask for them, with one failure for one lack" of test/review/verification-levels.test.ts pass. [test]
+- **VERIFY-9-02**: The tests "says before the other counts which signatures the level asks for and how many records have none, and calls no unsigned record verified" and "refuses the value %s, and names the levels" of test/review/verification-levels.test.ts pass. [test]
 
 ---
 
-## COVER-1: 設計と細かい決めは、掛かる言語ごとに実装の断片と試験を持つ
+## COVER-1: A design item and a decision have an implementation fragment and a test in each language that they apply to
 
 **Derived from**: requirement | **Area**: COVER
 
-ssot の coverage の欄が在る時、各設計と各細かい決めについて、appliesTo の言語ごとに実装が在るかを数える（断片の言語では、その ID を `@implements` で指す断片。file では files の file、doc では docs の md）。断片の言語では、その ID かその受け入れ条件を `@verifies` で指す試験も求める（試験以外で確かめる項目には求めない。COVER-11）。欠けた言語を、check で項目の ID と言語と欠けた物を挙げて失敗にする。細かい決めの実装は、それが詳しくする設計の実装に数えない。試験の file の補助は、実装に数えない。
+When ssot has the field coverage, each design item and each decision is counted by whether it has an implementation in each language of appliesTo (in a fragment language, a fragment that names its ID by `@implements`; for file, a file of files; for doc, a document of docs). In a fragment language, a test that names its ID or one of its acceptance criteria by `@verifies` is asked for too (not for an item that is verified otherwise than by a test; COVER-11). check fails for a lacking language, with the ID of the item, the language and what is lacking. The implementation of a decision does not count for the design item that it refines. A helper of a test file does not count as an implementation.
 
 ### Acceptance Criteria
 
-- **COVER-1-01**: test/core/ssot-coverage.test.ts の「fails a design item without an implementation in one language; the implementation of its decision does not count for it」と「fails a decision without an implementation」で、実装の無い言語の設計と、実装の無い細かい決めが失敗になる。 [test]
+- **COVER-1-01**: In "fails a design item without an implementation in one language; the implementation of its decision does not count for it" and "fails a decision without an implementation" of test/core/ssot-coverage.test.ts, a design item with a language without an implementation, and a decision without an implementation, fail. [test]
 
 ---
 
-## COVER-2: 要求は、それを満たす設計を通して、言語ごとに実装と試験を持つ
+## COVER-2: A requirement has an implementation and a test in each language, through the design items that satisfy it
 
 **Derived from**: requirement | **Area**: COVER
 
-ssot の coverage の欄が在る時、各要求は、それを満たす derivedFrom が requirement の設計（とそれを詳しくする細かい決め）の言語ごとに、それらの実装の断片と、要求またはそれらを指す試験を持つ。要求を満たす設計が無い要求と、欠けた言語の在る要求を、check で要求の ID を挙げて失敗にする。
+When ssot has the field coverage, each requirement has, in each language of the design items with derivedFrom requirement that satisfy it (and of the decisions that refine them), an implementation fragment of theirs and a test that names the requirement or them. check fails, with the ID of the requirement, for a requirement that no design item satisfies and for one with a lacking language.
 
 ### Acceptance Criteria
 
-- **COVER-2-01**: test/core/ssot-coverage.test.ts の「fails a requirement that no design item satisfies, and an acceptance criterion without a test」と「negative control: fails a design item and its requirement whose go test names neither them nor their criteria」で、設計に満たされない要求と、試験の無い言語の要求が失敗になる。 [test]
+- **COVER-2-01**: In "fails a requirement that no design item satisfies, and an acceptance criterion without a test" and "negative control: fails a design item and its requirement whose go test names neither them nor their criteria" of test/core/ssot-coverage.test.ts, a requirement that no design item satisfies, and one of a language without a test, fail. [test]
 
 ---
 
-## COVER-3: 試験で確かめる受け入れ条件は、試験を持つ
+## COVER-3: An acceptance criterion verified by test has a test
 
 **Derived from**: requirement | **Area**: COVER
 
-ssot の coverage の欄が在る時、要求と設計の受け入れ条件のうち verificationMethod が test の物は、その ID を `@verifies` で指す試験（results の形では、結果が全部成功した試験）を持つ。受け入れ条件の試験は、その項目の試験にも数える。受け入れ条件を指す試験が、受け入れ条件の掛かる言語の全部を覆わない場合と、試験の無い受け入れ条件を、coverage の criteria が error（既定）の時に check の失敗にする（COVER-10）。
+When ssot has the field coverage, each acceptance criterion of a requirement or a design item whose verificationMethod is test has a test that names its ID by `@verifies` (in the mode results, a test whose results all passed). A test of an acceptance criterion counts as a test of its item too. When coverage has criteria error (the default), check fails for an acceptance criterion without a test, and for one whose tests do not cover all languages that it applies to (COVER-10).
 
 ### Acceptance Criteria
 
-- **COVER-3-01**: test/core/ssot-coverage.test.ts の「5. the acceptance criteria by language and the language of a test」で、5 言語の受け入れ条件が 3 言語と 2 言語の試験で満たされ、1 言語の試験の失敗と 1 言語の試験の欠けで満たされない。 [test]
+- **COVER-3-01**: In "5. the acceptance criteria by language and the language of a test" of test/core/ssot-coverage.test.ts, a test of three languages and one of two meet an acceptance criterion of five languages, and a failure of the test in one language, or the lack of a test in one language, leaves it unmet. [test]
 
 ---
 
-## COVER-4: results の形では、結果が全部成功した試験だけを数える
+## COVER-4: In the mode results, only a test whose results all passed counts
 
 **Derived from**: requirement | **Area**: COVER
 
-coverage の mode が results の時、試験は、results の結果の file の中に結ばれた結果が 1 件以上在り、全部が成功した時だけ数える。失敗した結果・失敗した子の試験・skip だけの結果・結果の無い試験は数えず、results の結果の file が無い場合と、知らない mode を check の失敗にする。
+When mode of coverage is results, a test counts only when one or more results of the result files of results tie to it and all of them passed. A failed result, a failed child test, results that are all skipped, and a test without a result do not count. check fails when there is no result file in results, and for an unknown mode.
 
 ### Acceptance Criteria
 
-- **COVER-4-01**: test/core/ssot-coverage.test.ts の「fails a test whose result failed, and a test whose subtest failed」「fails a test that was only skipped, and a test without results」「fails the mode results without a result file」「fails a mode that is not known」で、各場合が失敗になる。 [test]
+- **COVER-4-01**: In "fails a test whose result failed, and a test whose subtest failed", "fails a test that was only skipped, and a test without results", "fails the mode results without a result file" and "fails a mode that is not known" of test/core/ssot-coverage.test.ts, each case fails. [test]
 
 ---
 
-## COVER-5: 試験の結果を、試験の断片に結ぶ
+## COVER-5: The results of the tests tie to the test fragments
 
 **Derived from**: requirement | **Area**: COVER
 
-results の結果の file（vitest・jest の JSON、JUnit XML、go test -json）の各結果を、file（無ければ、JUnit XML の testsuite の名前が classname と同じで TypeScript・シェルの file の時、entry の tests の glob の試験の file のうち、その path の file か、その path で終わる file。それも無ければ entry の tests の glob の file）と、一番外の試験の名前（入れ子の suite の名前・子の試験の名前を含む）・Go の package・Rust の module のパス・Python の module で、試験の断片に結ぶ。1 つの名前が 2 つの断片に結ぶ場合を check の失敗にする。結ばれない結果は数え、その中に失敗の結果が 1 件でも在れば、落ちた試験の在る結果を成功と言わないために、check を失敗にする（`@verifies` の無いループの中の試験、fragments の対象の外の試験、試験の外の失敗を含む）。結果の file ごとに 1 件の失敗にまとめ、件数と、題名（一番外の題名ごとに 1 つ、10 件まで）と、結果が示す試験の file か package と、失敗の文の 1 行目（在れば）と、その結果の試験かもしれない候補を挙げる。結ばれない skip の結果は、その結果の file（無ければ、照らす対象の file）に候補が在る時だけ、結果の題名と候補の行を挙げて check の失敗にする（結果の一番外の題名ごとに 1 回）。候補は、`@verifies` が在って、題名が文字列でなく、自分の結果が 1 件も結ばれていない試験と、`@verifies` が在って試験の呼び出しを中に持つ一番外の文（ループ・if・const）と、`@verifies` の在る await の呼び出しとする。結果が file を示さない時は、その試験の file の結果がほかの結果の file に在っても、候補の試験が通った事を示さないので候補に残し、entry に tests が無ければ、results の `{ file, tests }` に書く事を文に添える。go test -json の結果は試験の関数の名前を示すので、候補を持たない。同じ file について、共有の試験の呼び出しか題名が値だけの `.each` の「決まらない」失敗を挙げた時は、skip を重ねて挙げず、失敗は挙げる。道具が失敗としない結果（node:test の、失敗した todo。Jest の file の status の focused と skipped）は skip と読む。流し直しの前の失敗の行が残る結果は、後の行が成功でも失敗とする。結果の file は 1 回だけ読む。共有の試験の呼び出し（FRAG-3）は、中の試験の題名が分からないので名前で結ばず、結果の file が示す試験の file が同じで、ほかの試験の断片に結ばれない結果の全部を結ぶ。1 つの file にこの呼び出しが 2 つ以上在る時は、同じ結果をその全部に結ぶ。結ばれる結果が無い呼び出しと、結ばれた結果に失敗か skip が 1 件でも在る呼び出しは、成功に数えない。試験の file を示さない結果は、呼び出しに結ばない。`.each`・`.for` の試験には、値の所を任意の文字列とした題名に合う結果を結ぶ。題名がそのまま合う試験が在ればそちらに、無ければ、題名の値でない文字の多い方に結び、同じ長さなら 2 つの断片に結ぶ名前として失敗にする。vitest・jest の JSON では、結果の一番外の題名だけを試験の題名と照らし、題名が 1 つずつ在る時（ancestorTitles）は全体の一致だけを採る。JUnit XML と全体の名前だけの JSON では、試験の題名で始まる名前も採り、2 つの題名で始まる時は長い方に結ぶ。Python の試験は、file が在っても classname のクラスまで照らす。file か Go の package が失敗で、その中に失敗の結果が 1 件も無い時（試験の外の失敗）は、その中の試験の全部に失敗を結び、その中に試験の断片が無ければ、結ばれない失敗とする。題名の合う試験が在る結果は、その試験に `@verifies` が無くても、共有の試験の呼び出しに結ばない。共有の試験の呼び出しの在る file に、題名が文字列でない試験、describe・it・test の呼び出しを中に持つ一番外の文（for・if・ブロックなど）、`@verifies` の無い一番外の呼び出し（beforeAll・afterAll・beforeEach・afterEach と、vi・jest のメンバーの呼び出しを除く）のどれかが在る時は、残りの結果がどの試験の物か決まらないので、呼び出しを成功に数えず、決まらない物とその行を挙げて失敗にする。題名が値の差し込みだけの `.each`・`.for`（`%s` など、どの題名にも合う物）で `@verifies` の在る物も、同じ file にこれらの物か共有の試験の呼び出しが在る時は、同じ失敗にし、結果を結ばない。共有の試験の呼び出しも、題名が値だけの `.each` が同じ file に在る時は決まらない。どちらも無い file では、失敗にしない。file 全体が 1 つの試験の file（TRACE-9）には、その file を示す結果の全部を結ぶ。結果が無い場合と、1 件でも失敗か skip が在る場合は、`@verifies(<言語>)` で挙げたどの言語でも成功に数えない。results の欄が在る時、設計・細かい決め・要求・受け入れ条件を直に指す試験の結果に失敗か skip が 1 件でも在れば、その試験の名前と指す ID と file と行を挙げて check を 1 回だけ失敗にする。項目の確かめ方、coverage の欄の有無と mode、要求への到達、同じ言語の別の試験の成功に依らない。結果を言語ごとに分けた試験（COVER-6）では、分けた後の結果を、項目の掛かる言語の全部で見る。項目の掛からない言語の失敗は、その項目の失敗にしない。`@verifies(<言語>)` の言語は、成功として数える言語だけを決め、失敗を見る言語を狭めない。要求の失敗とカバレッジの失敗は、同じ試験の失敗だけが理由の時は挙げず、件数と未達の ID にだけ数える。
+Each result of the result files of results (the JSON of vitest and jest, JUnit XML and go test -json) ties to a test fragment by its file (without one, when the name of the testsuite of the JUnit XML is the classname and that of a TypeScript or shell file, the test file of the globs of tests of the entry with that path, or whose path ends with it; without that too, the files of the globs of tests of the entry), and by the name of the outermost test (the names of nested suites and of child tests included), the package of Go, the path of the module of Rust or the module of Python. check fails when one name ties to two fragments. Results that tie to no test are counted, and when one or more of them failed, check fails, so that results with a failed test are not called a success (a test in a loop without `@verifies`, a test outside what fragments covers and a failure outside the tests included). They make one failure for each result file, with their number, their titles (one for each outermost title, up to 10), the test file or the package that the result gives, the first line of the failure message (when there is one), and the candidates that the result may be of. A skipped result that ties to no test makes check fail, with its title and the lines of the candidates, only when the file of the result (without one, the files that are compared) has a candidate (once for each outermost title of the results). A candidate is a test with `@verifies` whose title is no string and to which no result of its own ties, an outermost statement with `@verifies` that holds a call of a test (a loop, an if or a const), or an awaited call with `@verifies`. When the result gives no file, results of that test file in another result file do not show that the test of the candidate passed, so it stays a candidate, and when the entry has no tests, the message says to write `{ file, tests }` in results. A result of go test -json gives the name of the function of the test, so it has no candidate. When the failure "cannot be told" of a call of shared tests, or of a `.each` whose title is values only, was reported for the same file, a skip is not reported again, and a failure is. A result that the tool takes for no failure (a failed todo of node:test, and focused and skipped in the status of a file of Jest) is read as skipped. A result that keeps the line of a failure before a rerun is failed, also when a later line passed. Each result file is read once. A call of shared tests (FRAG-3) does not tie by a name, as the titles of the tests in it are not known, and takes all results whose test file is the same and that tie to no other test fragment. When one file has two or more such calls, the same results tie to all of them. A call without a result, and one with one or more failed or skipped results, does not count as passed. A result that gives no test file ties to no call. A test of `.each` or `.for` takes the results that match its title with any string in the place of the values. When there is a test whose title is the same as it is, the result ties to that one, and else to the one whose title has more characters outside the values, and with the same length it fails as a name that ties to two fragments. In the JSON of vitest and jest, only the outermost title of a result is compared with the title of a test, and when each title is given by itself (ancestorTitles), only the whole title matches. In JUnit XML, and in JSON with the full name only, a name that begins with the title of a test matches too, and one that begins with two titles ties to the longer one. For a test of Python, the class of classname is compared too, also when there is a file. When a file or a package of Go failed and none of its results did (a failure outside the tests), the failure ties to all tests in it, and is a failure that ties to no test when it has no test fragment. A result that matches the title of a test does not tie to a call of shared tests, also when that test has no `@verifies`. When a file with a call of shared tests has a test whose title is no string, an outermost statement that holds a call of describe, it or test (a for, an if, a block and the like), or an outermost call without `@verifies` (beforeAll, afterAll, beforeEach, afterEach and the calls of the members of vi and jest aside), it cannot be told of which test the other results are, so the call does not count as passed and fails, with what cannot be told and its line. A `.each` or `.for` with `@verifies` whose title is values only (such as `%s`, which matches any title) fails in the same way and takes no result when the same file has one of these or a call of shared tests. A call of shared tests cannot be told either when the same file has a `.each` whose title is values only. A file with neither does not fail. A file that is one test as a whole (TRACE-9) takes all results that give that file. Without a result, and with one or more failed or skipped ones, it does not count as passed in any language of `@verifies(<language>)`. When the field results is there, and one or more results of a test that names a design item, a decision, a requirement or an acceptance criterion directly failed or were skipped, check fails once, with the name of the test, the IDs that it names, the file and the line. This does not depend on how the item is verified, on whether the field coverage is there and its mode, on whether it reaches a requirement, or on another test of the same language that passed. For a test whose results are told apart by language (COVER-6), the results of each language are seen in all languages that the item applies to. A failure in a language that the item does not apply to is no failure of the item. The languages of `@verifies(<language>)` decide only in which languages a success counts, and do not narrow the languages in which a failure is seen. A failure of a requirement or of the coverage whose only reason is the failure of the same test is not reported, and only counts in the numbers and the unmet IDs.
 
 ### Acceptance Criteria
 
-- **COVER-5-01**: test/core/ssot-coverage.test.ts の「1. the ties of the test results to the test fragments」の試験が成功する（vitest の file・go test -json の package・JUnit の entry の tests・Rust の module のパス・Python の module・入れ子の suite で結び、2 つの断片に結ぶ名前を失敗にする）。 [test]
-- **COVER-5-02**: test/core/ssot-coverage.test.ts の「10. a call of tests that another file holds, with @verifies」の試験が成功する。 [test]
-- **COVER-5-03**: test/core/ssot-coverage.test.ts の「11. the results of a test of .each」の試験が成功する。 [test]
-- **COVER-5-06**: test/core/ssot-coverage.test.ts の「17. a test with a failed or skipped result fails the check, once」で、設計・細かい決め・要求・受け入れ条件を直に指す試験の失敗と skip が、coverage の 3 つの設定のどれでも 1 件の失敗になり、同じ試験が成功した時は失敗が無く、言語ごとに分けた結果では、項目の掛からない言語の skip が失敗にならず、印に無くても項目の掛かる言語の失敗と skip が失敗になる。 [test]
-- **COVER-5-05**: test/core/ssot-coverage.test.ts の「15. results that would pass, or fail, a test that they are not of」の試験が成功する。 [test]
-- **COVER-5-07**: test/core/ssot-coverage.test.ts の「a failed or skipped result that ties to no test」で、結ばれない失敗が、markers・results・coverage の欄の無い設定のどれでも、結果の file ごとに 1 件の失敗になる（候補の無い file、対象の外の file、`@verifies` の無いループ、Go の TestMain・bats の teardown_file・pytest の import・Vitest の file の読み込みの失敗を含む）。結ばれない skip は、題名が文字列でない試験か、試験を持つ文に `@verifies` が在る file でだけ失敗になり、「決まらない」失敗と重ならない。成功の結果と、道具が失敗としない結果（node:test の todo、Jest の focused・skipped、flakyFailure）は失敗にならない。 [test]
-- **COVER-5-04**: test/core/ssot-coverage.test.ts の「12. a test file without a test unit, one test by the annotation at its head」の試験が成功する。 [test]
+- **COVER-5-01**: The tests "1. the ties of the test results to the test fragments" of test/core/ssot-coverage.test.ts pass (results tie by the file of vitest, the package of go test -json, tests of the entry of JUnit, the path of the module of Rust, the module of Python and nested suites, and a name that ties to two fragments fails). [test]
+- **COVER-5-02**: The test "10. a call of tests that another file holds, with @verifies" of test/core/ssot-coverage.test.ts passes. [test]
+- **COVER-5-03**: The test "11. the results of a test of .each" of test/core/ssot-coverage.test.ts passes. [test]
+- **COVER-5-06**: In "17. a test with a failed or skipped result fails the check, once" of test/core/ssot-coverage.test.ts, a failure and a skip of a test that names a design item, a decision, a requirement or an acceptance criterion directly make one failure with each of the three settings of coverage, there is no failure when the same test passed, and with results told apart by language, a skip in a language that the item does not apply to does not fail, and a failure and a skip in a language that it applies to fail also when the annotation does not name it. [test]
+- **COVER-5-05**: The test "15. results that would pass, or fail, a test that they are not of" of test/core/ssot-coverage.test.ts passes. [test]
+- **COVER-5-07**: In "a failed or skipped result that ties to no test" of test/core/ssot-coverage.test.ts, failures that tie to no test make one failure for each result file with markers, with results and without the field coverage (a file without a candidate, a file outside what is compared, a loop without `@verifies`, and failures of TestMain of Go, teardown_file of bats, an import of pytest and the loading of a file of Vitest included). A skip that ties to no test fails only in a file with `@verifies` on a test whose title is no string or on a statement that holds tests, and is not reported beside the failure "cannot be told". Passed results, and results that the tool takes for no failure (todo of node:test, focused and skipped of Jest, and flakyFailure), do not fail. [test]
+- **COVER-5-04**: The test "12. a test file without a test unit, one test by the annotation at its head" of test/core/ssot-coverage.test.ts passes. [test]
 
 ---
 
-## COVER-6: 他の言語のコードを生成する glob の断片と生成物を、生成先の言語に数える
+## COVER-6: The fragments of a glob that generates the code of other languages, and the generated files, count for the languages of their targets
 
 **Derived from**: requirement | **Area**: COVER
 
-fragments の glob の targets に挙げた言語ごとに、その glob の断片を数え、generated の file を、その行の items の ID の、その file の言語の実装に数える。coverage の languageNames が在る時、言語ごとに 1 回ずつ動く試験の子の試験は、名前の語の並びが言語の名前（1 つか一覧）の 1 つに当たる言語に数え、動いていない言語・子が失敗した言語を成功にしない。
+The fragments of a glob of fragments count for each language in its targets, and a file of generated counts as an implementation, in the language of the file, of the IDs of items of its line. When coverage has languageNames, a child test of a test that runs once for each language counts for the language one of whose names (one name or a list) is a run of the words of its name, and a language whose child did not run or failed is not passed.
 
 ### Acceptance Criteria
 
-- **COVER-6-01**: test/core/ssot-coverage.test.ts の「3. targets, generated files and languageNames」の試験が成功する。 [test]
+- **COVER-6-01**: The test "3. targets, generated files and languageNames" of test/core/ssot-coverage.test.ts passes. [test]
 
 ---
 
-## COVER-7: 試験の @verifies の括弧の言語で、試験を数える言語を指定する
+## COVER-7: The languages in the parentheses of @verifies of a test tell the languages that it counts for
 
 **Derived from**: requirement | **Area**: COVER
 
-試験のうち `@verifies(<言語>) <ID>` の形の物は、その ID について、file の言語でなく括弧の言語に数える。1 つの ID の 2 つの印の言語は合わせる。括弧が言語を指さない場合と、空白の後・`@implements` の後の括弧は、ID でない語として失敗にする。
+A test with `@verifies(<language>) <ID>` counts for that ID in the languages in the parentheses, and not in the language of its file. The languages of two annotations of one ID are put together. Parentheses that name no language, and parentheses after white space or after `@implements`, fail as a word that is no ID.
 
 ### Acceptance Criteria
 
-- **COVER-7-01**: test/core/fragments/index.test.ts の「the language of @verifies」と、test/core/ssot-coverage.test.ts の「counts a test of a TypeScript file marked @verifies(go) for Go」「counts it for the language of the mark and not for the language of its file」「fails a mark whose parentheses name no language」の試験が成功する。 [test]
+- **COVER-7-01**: The tests "the language of @verifies" of test/core/fragments/index.test.ts and "counts a test of a TypeScript file marked @verifies(go) for Go", "counts it for the language of the mark and not for the language of its file" and "fails a mark whose parentheses name no language" of test/core/ssot-coverage.test.ts pass. [test]
 
 ---
 
-## COVER-8: カバレッジの数を、言語ごとに、満たした数と全体の数と未達の ID で出す
+## COVER-8: The numbers of the coverage are given by language, as the number met, the number of all and the unmet IDs
 
 **Derived from**: requirement | **Area**: COVER
 
-check の要約の 1 行目（requireRequirementTrace を緩めた時は、TRACE-10 の行の次）にカバレッジの mode を書き、設計・細かい決め・要求のそれぞれを言語ごとに `<満たした数>/<全体の数>` と未達の ID で、試験で確かめる受け入れ条件を同じ形で出し、DB（dialects）ごとには数えない事を 1 行で書く。binding の在る種類が Instance を 1 件も選ばない場合を失敗にし、binding の無い種類は `none (no instances)` と出す。満たした数には、試験以外で確かめる項目（COVER-11）を入れず、実装の揃ったその項目の ID を、「verified without a test」として未達の ID と分けて並べる。
+The first line of the summary of check (the one after the line of TRACE-10 when requireRequirementTrace is relaxed) has the mode of the coverage. Design items, decisions and requirements are given by language as `<number met>/<number of all>` with the unmet IDs, and the acceptance criteria verified by test in the same form, and one line says that nothing is counted by database (dialects). A kind that has a binding and selects no Instance fails, and a kind without a binding is given as `none (no instances)`. The number met leaves out the items that are verified otherwise than by a test (COVER-11), and the IDs of those whose implementations are complete are listed as "verified without a test", apart from the unmet IDs.
 
 ### Acceptance Criteria
 
-- **COVER-8-01**: test/core/ssot-coverage.test.ts の「passes the well-formed project in the mode markers, the mode the first line of the summary」「passes a kind that no binding of ssot.config.yaml binds, as none (no instances)」「negative control: fails a kind whose binding is there and selects no Instance」で、要約の 1 行目が mode、binding の無い種類が none、binding が在って何も選ばない種類が失敗になる。 [test]
+- **COVER-8-01**: In "passes the well-formed project in the mode markers, the mode the first line of the summary", "passes a kind that no binding of ssot.config.yaml binds, as none (no instances)" and "negative control: fails a kind whose binding is there and selects no Instance" of test/core/ssot-coverage.test.ts, the first line of the summary has the mode, a kind without a binding is none, and a kind with a binding that selects nothing fails. [test]
 
 ---
 
-## COVER-11: 受け入れ条件の全部を試験以外で確かめる項目には、試験を求めない
+## COVER-11: An item whose acceptance criteria are all verified otherwise than by a test is asked for no test
 
 **Derived from**: requirement | **Area**: COVER
 
-受け入れ条件が 1 つ以上在り、全部の verificationMethod が review・demo・inspection・analysis のどれかである要求・設計・細かい決めには、coverage の markers と results のどちらの mode でも試験を求めず、実装だけを求める。受け入れ条件の無い項目と、verificationMethod が test・無し・一覧に無い値の条件が 1 つでも在る項目には、試験を求める。file・doc だけに掛かり、verificationMethod が test の条件の無い項目にも、試験を求めない。試験を求める項目が 1 つも無い時は、試験の断片が 1 つも無い事と、verificationMethod が test の受け入れ条件が 1 つも無い事を失敗にしない。この判定は 1 か所で行い、項目と受け入れ条件（coverage の criteria）の失敗と集計の全部で使う。
+A requirement, a design item or a decision with one or more acceptance criteria whose verificationMethod are all review, demo, inspection or analysis is asked for no test in either mode of coverage, markers or results, and only for an implementation. An item without an acceptance criterion, and one with one or more criteria whose verificationMethod is test, missing or not in the list, is asked for a test. An item that applies to file and doc only and has no criterion with verificationMethod test is asked for no test either. When no item is asked for a test, it is no failure that there is no test fragment at all, nor that there is no acceptance criterion with verificationMethod test. This is judged in one place, which all failures and counts of the items and of the acceptance criteria (criteria of coverage) use.
 
 ### Acceptance Criteria
 
-- **COVER-11-01**: test/core/ssot-coverage.test.ts の「13. the items verified otherwise than by a test, and the records of their verification」のうち、「does not ask for a test of a design item whose only acceptance criterion is verified by %s」で 4 つの方法の項目が両方の mode で失敗にならず、「still asks for its implementation」と「negative control: asks for a test, as before, of a design item that %s」で実装と、条件の無い項目などの試験が求められ、「takes a requirement and a decision the same way」で要求と細かい決めも同じになり、「asks a project whose design items are all of documents for no test fragment」と「asks a project whose items ask for no test for no acceptance criterion verified by test, in the default setting of criteria」で、文書だけの設計の project が、試験の断片と test の受け入れ条件の無い事で失敗にならず、試験を求める項目が在ると失敗になる。 [test]
+- **COVER-11-01**: Of "13. the items verified otherwise than by a test, and the records of their verification" of test/core/ssot-coverage.test.ts, in "does not ask for a test of a design item whose only acceptance criterion is verified by %s" the items of the four methods do not fail in either mode, in "still asks for its implementation" and "negative control: asks for a test, as before, of a design item that %s" the implementation, and a test of an item such as one without a criterion, are asked for, in "takes a requirement and a decision the same way" requirements and decisions are the same, and in "asks a project whose design items are all of documents for no test fragment" and "asks a project whose items ask for no test for no acceptance criterion verified by test, in the default setting of criteria" a project of design items of documents only does not fail for having no test fragment and no acceptance criterion with test, and fails when an item is asked for a test. [test]
 
 ---
 
-## COVER-12: 試験以外で確かめた記録を照らし、確かめ方ごとの数を足し合わせずに出す
+## COVER-12: The records of a verification otherwise than by a test are checked, and the numbers of each way are given without adding them up
 
 **Derived from**: requirement | **Area**: COVER
 
-受け入れ条件の evidence（省ける。リポの file の path と、SSOT のほかの項目の ID の並び）を、試験以外で確かめた記録とする。git で管理していない path、どの項目にも無い ID、その条件の項目自身とその受け入れ条件の ID を、受け入れ条件の ID を挙げて失敗にし、記録に数えない。verificationMethod が test の条件の evidence は、数え方を替えない。check の要約に、設計・細かい決め・要求・受け入れ条件ごとに、試験で確かめた数、試験以外で確かめて記録の在る数と ID、まだの数と ID（試験が無い物と記録が無い物を分ける）を並べ、足し合わせない。mode が results の時は、試験で確かめた数を成功した結果の在る物の数と ID で出し、まだの物を、結果が失敗か skip の物・試験の印は在るが結ばれる結果が 1 件も無い物・試験が無い物に分ける。1 つの項目は 1 つにだけ数え、言語ごとに違う時は、失敗か skip、試験が無い、結果が無いの順で先に当たる物とする。項目の記録は、全部の受け入れ条件に記録が在る時に在るとする。記録が無い事は失敗にしない。項目を直に指す試験が在る時は、試験で確かめた物に数え、その試験の結果が失敗か skip の時は、記録が在っても、失敗か skip の物に数える（check の失敗は COVER-5）。
+evidence of an acceptance criterion (it may be left out; a list of paths of files of the repository and of IDs of other items of the SSOT) is the record of its verification otherwise than by a test. A path that git does not track, an ID that no item has, and the ID of the item of the criterion itself or of one of its acceptance criteria fail with the ID of the acceptance criterion, and are no record. evidence of a criterion with verificationMethod test does not change how it is counted. For design items, decisions, requirements and acceptance criteria each, the summary of check has the number verified by a test, the number and the IDs of those verified otherwise with a record, and the number and the IDs of those not yet verified (those without a test and those without a record apart), and does not add them up. When mode is results, the number verified by a test is that of those with a passed result, with their IDs, and those not yet verified are told apart into those with a failed or skipped result, those with an annotation of a test and no result that ties to it, and those without a test. Each item counts once, and when the languages differ, it is the first of failed or skipped, no test and no result that holds. An item has a record when all of its acceptance criteria have one. The lack of a record does not fail. An item with a test that names it directly counts as verified by a test, and when the result of that test failed or was skipped, it counts as failed or skipped also when it has a record (check fails by COVER-5).
 
 ### Acceptance Criteria
 
-- **COVER-12-01**: test/core/ssot-coverage.test.ts の「counts apart the items verified by a test, otherwise with a record, and not yet, and the acceptance criteria the same way」「counts such an item as verified by a test when a test names it, and not by the tests of what satisfies it」で 3 つの数が分かれて出て、「in the mode results, counts apart the items with a passed result, a failed or skipped one, a test and no result, and no test」で results の内訳が分かれて出て、「fails for %s in evidence, which is no record, whatever the method」「fails for %s in the evidence of a criterion, which is no record of it」で、無い file・管理していない file・無い ID・自分自身の ID が失敗になる。 [test]
-- **COVER-12-02**: test/ssot/standard-contracts.test.ts の「passes the evidence of an acceptance criterion: paths and IDs」と「negative control: evidence with %s」で、path と ID の一覧が契約に受け付けられ、一覧でない値と空の文字列が違反になる。 [test]
+- **COVER-12-01**: In "counts apart the items verified by a test, otherwise with a record, and not yet, and the acceptance criteria the same way" and "counts such an item as verified by a test when a test names it, and not by the tests of what satisfies it" of test/core/ssot-coverage.test.ts, the three numbers are given apart, in "in the mode results, counts apart the items with a passed result, a failed or skipped one, a test and no result, and no test" the parts of results are given apart, and in "fails for %s in evidence, which is no record, whatever the method" and "fails for %s in the evidence of a criterion, which is no record of it" a file that is not there or not tracked, an ID that no item has and the ID of the item itself fail. [test]
+- **COVER-12-02**: In "passes the evidence of an acceptance criterion: paths and IDs" and "negative control: evidence with %s" of test/ssot/standard-contracts.test.ts, the Contract accepts a list of paths and IDs, and a value that is no list and an empty string are violations. [test]
 
 ---
 
-## COVER-13: コードの在る要求と試験の在る要求の、件数と割合を出す
+## COVER-13: The number and the ratio of the requirements that have code and of those that have a test are given
 
 **Derived from**: requirement | **Area**: COVER
 
-check の要約に、全部の要求を分母として、コードが紐づく要求の件数と割合、試験が紐づく要求の件数と割合を 1 行で出す。受け入れ条件の全部を試験以外で確かめる要求は、その要求か受け入れ条件を直に指す試験が在る時だけ試験の在る要求に数え、無い時は数えずに件数を別に出す。割合は 0.1% の単位で切り捨て、全部の時だけ 100%、1 件も無い時だけ 0% とし、切り捨てて 0% になる物は 0.1% 未満と出す。要求が 1 件も無い時は、割合を出さない。
+The summary of check has one line with the number and the ratio of the requirements that have code, and of those that have a test, out of all requirements. A requirement whose acceptance criteria are all verified otherwise than by a test counts as one with a test only when a test names it or one of its acceptance criteria directly, and else it does not count and their number is given apart. A ratio is cut off to 0.1%. It is 100% only when it is all of them and 0% only when it is none, and what would be cut off to 0% is given as less than 0.1%. Without a requirement no ratio is given.
 
 ### Acceptance Criteria
 
-- **COVER-13-01**: test/core/ssot-coverage.test.ts の「16. the ratios of the requirements」で、件数と割合が出て、試験以外で確かめる要求が試験の割合に入らず、1000 件の内の 999 件が 100% にならず、3000 件の内の 1 件が 0% にならず、要求が 0 件でも割り算をしない。 [test]
+- **COVER-13-01**: In "16. the ratios of the requirements" of test/core/ssot-coverage.test.ts, the numbers and the ratios are given, the requirements verified otherwise than by a test are not in the ratio of the tests, 999 of 1000 are not 100%, 1 of 3000 is not 0%, and nothing is divided when there is no requirement. [test]
 
 ---
 
-## COVER-14: 別の commit の試験の結果と、何の結果かが分からない結果を、結果が無いのと同じに扱う
+## COVER-14: The test results of another commit, and results of which it is not known what they are of, are taken as no result
 
 **Derived from**: requirement | **Area**: COVER
 
-results の行（`{ file, tests }` の形）に testedCommit が在る時、その path の file（試験の job が結果の横に書く、commit の全桁の hash の 1 行）が HEAD と同じで、作業ツリーに未 commit の変更（変えた file・stage した file・git が無視しない新しい file。results の結果の file とその横の file は除く）が無い時だけ、その行の結果を読む。testedArtifact（`{ sha256, file }`）が在る時は、file の path の組んだ物の sha256 が、sha256 の path の file の 1 行（sha256sum の出力の形も採る）と同じ時だけ読み、commit と作業ツリーは見ない。違う時、横の file が無いか hash でない時、組んだ物が読めない時は、その行の結果の file を読まずに結果が無い物とし、理由を挙げて、行ごとに 1 回 check を失敗にする。古い結果の中の失敗は、直っている事が在るので挙げないが、行の失敗で check が失敗するので、成功には見えない。横の file が hash かどうか、組んだ物が今のソースから作られたかは、結果を作る job の責務で、check は照らさない。変更は利用者とリポの git の設定に依らずに見る（submodule の中の変更と別の commit、新しい file を隠す設定、file の監視の道具の答えを使わない）。人が git に見ないように印を付けた file（update-index の --assume-unchanged と --skip-worktree。sparse checkout の外の file を含む）の変更と、実行の許可を持てない file system（core.fileMode が false）での許可の変更は、git が出さないので見えない。どちらの欄も無い行と文字列の行の読み方は変えない。JUnit XML の property は読まない。
+When a line of results (of the form `{ file, tests }`) has testedCommit, the results of that line are read only when the file at that path (one line with the full hash of the commit, which the job of the tests writes beside the results) is the same as HEAD and the working tree has no change that is not committed (a changed file, a staged file, or a new file that git does not ignore; the result files of results and the files beside them aside). When it has testedArtifact (`{ sha256, file }`), they are read only when the sha256 of the artifact at the path file is that of the one line of the file at the path sha256 (the form of the output of sha256sum is accepted too), and the commit and the working tree are not looked at. When they differ, when the file beside the results is missing or holds no hash, and when the artifact cannot be read, the result files of that line are not read and count as no result, and check fails once for each line with the reason. The failures in the old results are not reported, as they may be fixed by now, but the failure of the line makes check fail, so it does not look like a success. Whether the file beside the results tells the truth and whether the artifact was built from the current sources is the responsibility of the job that makes the results, and check does not compare them. The changes are seen whatever the git settings of the user and of the repository are (the changes and the other commit of a submodule are seen, and a setting that hides new files and the answer of a tool that watches files are not used). A change of a file that a person marked so that git does not look at it (--assume-unchanged and --skip-worktree of update-index; the files outside a sparse checkout included), and a change of a permission on a file system that cannot hold the permission to run (core.fileMode is false), are not seen, as git does not report them. How a line without either field and a line that is a string are read does not change. The properties of JUnit XML are not read.
 
 ### Acceptance Criteria
 
-- **COVER-14-01**: test/core/ssot-result-target.test.ts の「of a commit」で、HEAD の結果だけが、変更の無い作業ツリーで数えられ、別の commit の結果・横の file の無い結果・hash でない横の file の結果・未 commit の変更が在る時の結果が、理由の在る 1 件の失敗になって数えられない。 [test]
-- **COVER-14-02**: test/core/ssot-result-target.test.ts の「of an artifact」で、sha256 の合う組んだ物の結果だけが、commit と作業ツリーに依らずに数えられる。 [test]
-- **COVER-14-03**: test/core/ssot-result-target.test.ts の「fails by the entry, and lists no failure of the old results」で、古い結果の失敗が挙がらずに check が失敗し、「reads the results as before without the fields」で、欄の無い行の結果が今までどおり数えられる。 [test]
+- **COVER-14-01**: In "of a commit" of test/core/ssot-result-target.test.ts, only the results of HEAD in a working tree without changes count, and the results of another commit, results without a file beside them, results whose file beside them holds no hash, and results with changes that are not committed make one failure with the reason and do not count. [test]
+- **COVER-14-02**: In "of an artifact" of test/core/ssot-result-target.test.ts, only the results of the artifact with the same sha256 count, whatever the commit and the working tree are. [test]
+- **COVER-14-03**: In "fails by the entry, and lists no failure of the old results" of test/core/ssot-result-target.test.ts, check fails without the failures of the old results, and in "reads the results as before without the fields" the results of a line without the fields count as before. [test]
 
 ---
 
-## COVER-15: 試験以外で確かめる受け入れ条件の記録を、設定で必須にし、確かめ方を複数書ける
+## COVER-15: A setting makes the record of an acceptance criterion verified otherwise than by a test required, and a criterion may have several methods
 
 **Derived from**: requirement | **Area**: COVER
 
-coverage の evidence が error の時、試験以外（inspection・analysis・review・demo）で確かめる受け入れ条件に記録（evidence）が無ければ、条件の ID と欠けた確かめ方を挙げて check を失敗にする。省いた時と count の時は、今までどおり数えるだけにする。試験の網羅の criteria とは別の値にする（criteria の既定は error なので、同じ値に従わせると、何も書いていない設定で失敗が増える）。受け入れ条件は、verificationMethod と evidence の代わりに verificationMethods に確かめ方を複数書ける。all は並べた全部を、any はどれか 1 つを求め、確かめ方ごとに、その記録を evidence に書く。all の中の test には試験を、ほかの確かめ方にはそれぞれの記録を求める。any に test が在る時は、試験か、ほかの確かめ方の記録のどちらか 1 つを求め、どちらも無い時は試験の無い条件として criteria の値に従う。試験の代わりになる記録は、書いてあるだけでなく、照らして在る物に限る（coverage の欄が無い時も同じ）。記録の file と ID の照らし方（COVER-12）は、書き方に依らず同じにする。verificationMethods と、verificationMethod か evidence の両方を書いた条件は、型の誤りにする。
+When evidence of coverage is error, check fails for an acceptance criterion verified otherwise than by a test (inspection, analysis, review or demo) without a record (evidence), with the ID of the criterion and the methods that lack one. Without the setting and with count, it is only counted, as before. It is another value than criteria, the one of the coverage by tests (criteria is error by default, so following the same value would add failures to a config that sets nothing). An acceptance criterion may have several methods in verificationMethods, in place of verificationMethod and evidence. all asks for each of those listed and any for one of them, and each method has its record in evidence. A test in all asks for a test, and each other method for its own record. When any has test, either a test or the record of another method is asked for, and with neither it is a criterion without a test, which follows the value of criteria. A record that stands in for a test has to be there when it is checked, and not only be written (also without the field coverage). The files and the IDs of the records are checked in the same way (COVER-12) whatever the form is. A criterion with verificationMethods and also verificationMethod or evidence is an error of the type.
 
 ### Acceptance Criteria
 
-- **COVER-15-01**: test/core/ssot-verification-ways.test.ts の「the records that coverage.evidence asks for」で、4 つの確かめ方のどれでも、記録の無い条件が evidence が error の時だけ失敗になり、記録の在る条件と試験で確かめる条件が失敗にならない。 [test]
-- **COVER-15-02**: test/core/ssot-verification-ways.test.ts の「a criterion of several methods」で、all は 1 つ欠けても失敗になり、any は 1 つで満たされる。 [test]
-- **COVER-15-03**: test/ssot/standard-contracts.test.ts の「passes an acceptance criterion of several methods, all of them or one, each with the evidence of its own」と「negative control: several methods with %s」で、all と any の形だけが型に合う。 [test]
+- **COVER-15-01**: In "the records that coverage.evidence asks for" of test/core/ssot-verification-ways.test.ts, for each of the four methods, a criterion without a record fails only when evidence is error, and a criterion with a record and one verified by test do not fail. [test]
+- **COVER-15-02**: In "a criterion of several methods" of test/core/ssot-verification-ways.test.ts, all fails when one is lacking, and one is enough for any. [test]
+- **COVER-15-03**: In "passes an acceptance criterion of several methods, all of them or one, each with the evidence of its own" and "negative control: several methods with %s" of test/ssot/standard-contracts.test.ts, only the forms of all and any match the type. [test]
 
 ---
 
-## COVER-9: 要求の実装と試験を、要求を満たす設計を通して数える
+## COVER-9: The implementations and the tests of a requirement are counted through the design items that satisfy it
 
 **Derived from**: requirement | **Area**: COVER
 
-ssot の欄が在る時、check の要求の要約（実装の在る要求・試験の在る要求の数）は、fragments の欄の有無に依らず、要求を直に指す注釈に加え、要求を満たす設計と細かい決めを `@implements`・`@verifies` で指す断片と annotation の source の注釈を、その要求の実装・試験に数える。実装には、カバレッジと同じく、断片のほか files の file・docs の文書・generated の生成物も数える。実装の無い要求と試験の無い要求を、要求の ID を挙げて失敗にする。試験以外で確かめる要求（COVER-11）と、file・doc の設計だけに満たされて試験で確かめる受け入れ条件の無い要求には、試験を求めない。results の欄も在る時は、coverage の mode に依らず、coverage の欄が無い時も、要求の試験の結果（1 件も無い・失敗か skip）を、試験の断片に結んだ結果（COVER-5）で、要求と受け入れ条件、要求を満たす設計と細かい決めを指す試験を通して決め、結果の題名の中の ID は使わない。1 つの題名が 2 つの試験に合う等で、結果がどの試験の物か決まらない事も、mode に依らず失敗にする。試験が在って結果が 1 件も結ばれない要求を失敗にする。失敗か skip の結果は、試験の失敗として挙げる（COVER-5）。coverage の欄が在り、カバレッジの失敗が同じ要求の同じ欠けを挙げている時は、要求の側では挙げない。fragments の無い設定では、結果の題名の中の ID で決める（TRACE-22）。
+When the field ssot is there, the summary of the requirements of check (the numbers of those with an implementation and with a test) counts as implementations and tests of a requirement, besides the annotations that name it directly, the fragments that name a design item or a decision that satisfies it by `@implements` or `@verifies`, and the annotations of a source annotation, with or without the field fragments. As in the coverage, the implementations are not only fragments, but also the files of files, the documents of docs and the generated files of generated. A requirement without an implementation and one without a test fail with the ID of the requirement. A requirement verified otherwise than by a test (COVER-11), and one that only design items of file and doc satisfy and that has no acceptance criterion verified by test, are asked for no test. When the field results is there too, whatever mode of coverage is and also without the field coverage, the result of the tests of a requirement (none, or failed or skipped) is told by the results that tie to the test fragments (COVER-5), through the tests that name the requirement, its acceptance criteria, or the design items and decisions that satisfy it, and the IDs in the titles of the results are not used. That it cannot be told of which test a result is, such as when one title matches two tests, fails whatever the mode is. A requirement that has a test and no result that ties to it fails. A failed or skipped result is reported as the failure of the test (COVER-5). When the field coverage is there and a failure of the coverage reports the same lack of the same requirement, it is not reported on the side of the requirements. In a config without fragments, the IDs in the titles of the results decide (TRACE-22).
 
 ### Acceptance Criteria
 
-- **COVER-9-02**: test/core/ssot-coverage.test.ts の「14. the results of each requirement, by the tests that they tie to」の試験が成功する。 [test]
-- **COVER-9-01**: test/core/ssot-annotations-settings.test.ts の「3. the requirements implemented and tested through the design items」で、fragments の在る設定ではどの設計にも満たされない要求だけが失敗になり、fragments の無い設定では、要求か、要求を満たす設計を指す注釈の無い要求の全部が失敗になる。 [test]
+- **COVER-9-02**: The test "14. the results of each requirement, by the tests that they tie to" of test/core/ssot-coverage.test.ts passes. [test]
+- **COVER-9-01**: In "3. the requirements implemented and tested through the design items" of test/core/ssot-annotations-settings.test.ts, only a requirement that no design item satisfies fails in a config with fragments, and in a config without fragments every requirement without an annotation that names it or a design item that satisfies it fails. [test]
 
 ---
 
-## VALUE-1: 同じ対象の同じ性質に、重なる範囲で違う値を書いた 2 件を失敗にする
+## VALUE-1: Two items with different values of one property of one subject in ranges that overlap fail
 
 **Derived from**: requirement | **Area**: VALUE
 
-ssot の values が true の時、設計と細かい決めの values のうち、subject と property が同じで、language と dialect が重なる（省いた欄は全部の言語・DB と重なる）2 件の value が違う場合に、check を、両方の ID と file と範囲を挙げて失敗にする。見た value が 0 件の場合も失敗にする。
+When values of ssot is true, check fails, with both IDs, files and ranges, when two entries of values of the design items and decisions have the same subject and property, their language and dialect overlap (a field that is left out overlaps with every language or database) and their value differs. It fails too when it saw no value.
 
 ### Acceptance Criteria
 
-- **VALUE-1-01**: test/core/ssot-values-docs.test.ts の「1. values」で、重なる範囲で一致する値が成功し、重なる範囲で違う値が両方の ID と file を挙げた失敗になり、言語か DB が別の値は失敗にならず、値が 0 件の場合が失敗になり、values の無い設定では比べない。 [test]
+- **VALUE-1-01**: In "1. values" of test/core/ssot-values-docs.test.ts, values that agree in ranges that overlap pass, values that differ there fail with both IDs and files, values of other languages or databases do not fail, no value at all fails, and nothing is compared in a config without values. [test]
 
 ---
 
-## VALUE-2: 設計に書いたエラーの名前を、その設計を実装する断片に求める
+## VALUE-2: The name of an error that a design item has is asked for in the fragments that implement it
 
 **Derived from**: requirement | **Area**: VALUE
 
-ssot の values が true の時、設計と細かい決めの values の property が error の value（エラーの名前）が、その項目を `@implements` で指す断片の本文のどれにも書かれていない場合に、check を、エラーの名前と項目の ID を挙げて失敗にする。名前は書いたとおりの文字列で探し、意味は読まない。
+When values of ssot is true, check fails, with the name of the error and the ID of the item, when a value of the property error (the name of an error) in values of a design item or a decision is written in the text of none of the fragments that name the item by `@implements`. The name is looked for as it is written, and its meaning is not read.
 
 ### Acceptance Criteria
 
-- **VALUE-2-01**: test/core/ssot-values-docs.test.ts の「fails for the name of an error that no fragment naming the item holds」と「fails for the name of an error that only a fragment of another item holds」で、項目を実装する断片に無いエラーの名前が失敗になる。 [test]
+- **VALUE-2-01**: In "fails for the name of an error that no fragment naming the item holds" and "fails for the name of an error that only a fragment of another item holds" of test/core/ssot-values-docs.test.ts, the name of an error that is not in a fragment that implements the item fails. [test]
 
 ---
 
-## DOCS-1: embedoc の部品 ssot_text で、SSOT の項目の文を md に差し込む
+## DOCS-1: The text of an item of the SSOT is embedded in a document by the embedoc renderer ssot_text
 
 **Derived from**: requirement | **Area**: DOCS
 
-embedoc の部品 ssot_text は、`<!--@embedoc:ssot_text id="<ID>" field="<欄>"-->` の印に、root（既定は作業の folder）の SSOT の、その ID の Instance の欄の文を書く。field を省くと、説明は text を、ほかの項目は statement を書く。1 回の build で、1 つの root の Instance は 1 回だけ読む。
+The embedoc renderer ssot_text writes, into the marker `<!--@embedoc:ssot_text id="<ID>" field="<field>"-->`, the text of the field of the Instance with that ID of the SSOT of root (by default the working directory). Without field, it writes text of an explanation and statement of any other item. In one build, the Instances of one root are read once.
 
 ### Acceptance Criteria
 
-- **DOCS-1-01**: test/embedoc/ssot-text.test.ts の「ssot_text writes a text field of an Instance」と「does not depend on embedoc at run time」の試験が成功する。 [test]
+- **DOCS-1-01**: The tests "ssot_text writes a text field of an Instance" and "does not depend on embedoc at run time" of test/embedoc/ssot-text.test.ts pass. [test]
 
 ---
 
-## DOCS-2: ssot_text の印が SSOT と合わない場合は embedoc の build を失敗にする
+## DOCS-2: A ssot_text marker that does not match the SSOT makes the build of embedoc fail
 
 **Derived from**: requirement | **Area**: DOCS
 
-ssot_text の印に id が無い場合、その ID の Instance が無い場合、指定した欄が無いか文字列でない場合に、印の在る md を挙げて embedoc の build を失敗にする。
+When a ssot_text marker has no id, when no Instance has its ID, and when the named field is missing or no string, the build of embedoc fails with the document of the marker.
 
 ### Acceptance Criteria
 
-- **DOCS-2-01**: test/embedoc/ssot-text.test.ts の「ssot_text fails the build of embedoc」の試験が成功する。 [test]
+- **DOCS-2-01**: The test "ssot_text fails the build of embedoc" of test/embedoc/ssot-text.test.ts passes. [test]
 
 ---
 
-## DOCS-3: embedoc の差し込みの印の外の文を失敗にする
+## DOCS-3: Text outside the embedoc markers fails
 
 **Derived from**: requirement | **Area**: DOCS
 
-ssot の docs の glob の md で、embedoc の差し込みの印の塊の外に在る、見出しでも空行でも印でも実装の印（DOCS-8）でもない行を、check で md と行と文を挙げて失敗にする。docs の glob がどの md も選ばない場合も失敗にする。
+In a document of the globs of docs of ssot, check fails, with the document, the line and the text, for each line outside the marker blocks of embedoc that is no heading, no blank line, no marker and no implementation mark (DOCS-8). It fails too when the globs of docs select no document.
 
 ### Acceptance Criteria
 
-- **DOCS-3-01**: test/core/ssot-values-docs.test.ts の「2. documents」で、見出し・空行・印の塊だけの md が成功し、印の外の行が md と行を挙げた失敗になり、md を選ばない glob が失敗になり、docs の無い設定では md を読まない。 [test]
+- **DOCS-3-01**: In "2. documents" of test/core/ssot-values-docs.test.ts, a document of headings, blank lines and marker blocks only passes, a line outside the markers fails with the document and the line, a glob that selects no document fails, and no document is read in a config without docs. [test]
 
 ---
 
-## DOCS-4: 機械が読む md と生成物の md を、印の外の文の検査から外す
+## DOCS-4: Documents that machines read and generated documents are left out of the check of the text outside the markers
 
 **Derived from**: requirement | **Area**: DOCS
 
-docs の検査は、`!` で始まる glob が選ぶ md と、generated の glob の md を読まず、md の頭の front matter を印の外の文に数えない（CRLF の改行を含む）。
+The check of docs does not read the documents that a glob that begins with `!` selects, nor those of the globs of generated, and does not count the front matter at the head of a document as text outside the markers (with CRLF line endings too).
 
 ### Acceptance Criteria
 
-- **DOCS-4-01**: test/core/ssot-values-docs.test.ts の「takes the documents of a pattern of ! out of the check, and reads them without the pattern」「does not read a generated document, and reads the same document when generated does not hold it」「passes over the front matter of a document with CRLF line endings, and fails for the line after it」の試験が成功する。 [test]
+- **DOCS-4-01**: The tests "takes the documents of a pattern of ! out of the check, and reads them without the pattern", "does not read a generated document, and reads the same document when generated does not hold it" and "passes over the front matter of a document with CRLF line endings, and fails for the line after it" of test/core/ssot-values-docs.test.ts pass. [test]
 
 ---
 
-## DOCS-5: 差し込みの印は、embedoc と同じ規則で読む
+## DOCS-5: The embedding markers are read by the same rules as in embedoc
 
 **Derived from**: requirement | **Area**: DOCS
 
-印の塊は embedoc の読み方と同じ規則で読む。front matter の後の印だけを読み、code block の中の印は印にせず、終わりの印の無い始まりの印は塊を始めず、塊は入れ子にしない（始まりの後の最初の終わりの印で閉じる）。印のコメントの形は embedoc.config.yaml の、md に当たる最初の target の comment_style（既定は html）で決め、知らない comment_style を失敗にする。
+The marker blocks are read by the same rules as embedoc reads them. Only markers after the front matter are read, a marker in a code block is none, a start marker without an end marker starts no block, and blocks do not nest (the first end marker after the start closes one). The form of the comment of a marker is comment_style (html by default) of the first target of embedoc.config.yaml that matches the document, and an unknown comment_style fails.
 
 ### Acceptance Criteria
 
-- **DOCS-5-01**: test/core/docs-check.test.ts の試験と、test/core/ssot-values-docs.test.ts の「reads the markers in the comment style of the target of embedoc.config.yaml」「fails for an unknown comment style of embedoc.config.yaml」の試験が成功する。 [test]
+- **DOCS-5-01**: The tests of test/core/docs-check.test.ts, and the tests "reads the markers in the comment style of the target of embedoc.config.yaml" and "fails for an unknown comment style of embedoc.config.yaml" of test/core/ssot-values-docs.test.ts, pass. [test]
 
 ---
 
-## REVIEW-1214: review の文脈 ssot-trace は、項目と、それに結ばれた断片と試験の本文を渡す
+## REVIEW-1214: The review context ssot-trace gives the item, and the text of the fragments and the tests tied to it
 
 **Derived from**: requirement | **Area**: REVIEW
 
-speckeeper review の文脈 ssot-trace は、対象の各項目（SSOT の Instance）を YAML で、その ID を `@implements` で指す断片と、その ID かその受け入れ条件を `@verifies` で指す試験を、file のパスと断片の名前（同じ file に同じ名前の断片がある時は何番目か）と本文とともに渡し、ほかの項目の断片は渡さない。行の番号は渡さない。
+The context ssot-trace of speckeeper review gives each target item (an Instance of the SSOT) in YAML, with the fragments that name its ID by `@implements` and the tests that name its ID or one of its acceptance criteria by `@verifies`, each with the path of its file, the name of the fragment (and, when the file has several fragments of that name, which one it is) and its text, and gives no fragment of another item. Line numbers are not given.
 
 ### Acceptance Criteria
 
-- **REVIEW-1214-01**: test/review/ssot-trace-context.test.ts の「holds the item, its fragment and its test with their files, names and texts, and not the fragment of another item」「tells two fragments of one name in a file by their order among the fragments of the item」と「reads the registry of the specs of the config without ssot, with no fragment」の試験が成功する。 [test]
+- **REVIEW-1214-01**: The tests "holds the item, its fragment and its test with their files, names and texts, and not the fragment of another item", "tells two fragments of one name in a file by their order among the fragments of the item" and "reads the registry of the specs of the config without ssot, with no fragment" of test/review/ssot-trace-context.test.ts pass. [test]
 
 ---
 
-## REVIEW-1215: ssot-trace の review の記録は、項目・断片・試験の本文が変わると古くなる
+## REVIEW-1215: A record of a review with ssot-trace is stale when the text of the item, a fragment or a test changes
 
 **Derived from**: requirement | **Area**: REVIEW
 
-ssot-trace の文脈は断片と試験の本文を packet に含めるので、review の記録は、対象の項目、それを実装する断片、それを確かめる試験の本文のどれかが変わると、review の gate（REVIEW-001）で古い記録として失敗になり、項目が変わった時はその項目を、断片か試験が変わった時は、変わった断片か試験の file と名前と、それが結ばれた項目と要求を挙げる。ほかの項目の断片だけが変わった場合と、断片の位置だけがずれた場合は古くならない。
+The context ssot-trace has the text of the fragments and the tests in the packet, so when the text of the target item, of a fragment that implements it or of a test that verifies it changes, the record of the review fails as stale in the gate of review (REVIEW-001). When the item changed, it names the item, and when a fragment or a test changed, it names the file and the name of that fragment or test, and the item and the requirement that it is tied to. A record is not stale when only a fragment of another item changed, or when only the places of the fragments moved.
 
 ### Acceptance Criteria
 
-- **REVIEW-1215-01**: test/review/ssot-trace-context.test.ts の「takes the record as fresh while nothing changed, and while only a fragment of another item changed」「takes the record as stale after a change of the text of the fragment of the item」「takes the record as stale after a change of the text of the test of the item」「takes the record as stale after a change of the item, naming the item as the changed input」「names the block of code or test that changed and the requirement that its item satisfies」「takes the record as fresh after a line is added before the fragments and the tests」「takes the record as fresh after the fragment of another item before it has more lines」の試験と、test/review/fingerprints.test.ts の「names the side that changed, after a change of %s only」の試験が成功する。 [test]
+- **REVIEW-1215-01**: The tests "takes the record as fresh while nothing changed, and while only a fragment of another item changed", "takes the record as stale after a change of the text of the fragment of the item", "takes the record as stale after a change of the text of the test of the item", "takes the record as stale after a change of the item, naming the item as the changed input", "names the block of code or test that changed and the requirement that its item satisfies", "takes the record as fresh after a line is added before the fragments and the tests" and "takes the record as fresh after the fragment of another item before it has more lines" of test/review/ssot-trace-context.test.ts, and the tests "names the side that changed, after a change of %s only" of test/review/fingerprints.test.ts, pass. [test]
 
 ---
 
-## SCOPE-005: DO-178C・LOBSTER と同じ水準の追跡と検証は、規格への適合を表さない
+## SCOPE-005: Traceability and verification at the level of DO-178C and LOBSTER claim no conformance to a standard
 
 **Derived from**: requirement | **Area**: SCOPE
 
-NFR-001 の DO-178C・LOBSTER と同じ水準の追跡と検証は、CR-003 の制約の下で行い、規格への適合を表さない。speckeeper で出来るのは、追跡と網羅の確認と、その記録までとする。
+The traceability and the verification at the level of DO-178C and LOBSTER of NFR-001 are done under the constraint CR-003, and claim no conformance to a standard. What speckeeper can do goes as far as checking traceability and coverage, and recording it.
 
 ### Rationale
 
-提案（確認前）。この版は、NFR-001 の水準をまだ満たしていない
+Proposed (unconfirmed). This version does not meet the level of NFR-001 yet
 
 ### Acceptance Criteria
 
-- **SCOPE-005-01**: test/design/repo-invariants.test.ts の「SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user」で、src/・templates/・contracts/・ssot/standard/ の file と、cli-contract.yaml・README.md・CLI の説明書に、NFR-001 が挙げる規格と道具の名前が 1 つも無い。 [test]
+- **SCOPE-005-01**: In "SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user" of test/design/repo-invariants.test.ts, the files of src/, templates/, contracts/ and ssot/standard/, and cli-contract.yaml, README.md and the reference of the CLI, do not have the names of the standard and the tool that NFR-001 lists. [test]
 
 ---
 
-## REVIEW-1216: 不一致の解消に要る見直しの記録を、要求の変更とコードの変更で別にする
+## REVIEW-1216: The record of the review that settles a mismatch is another one for a change of the requirement and for a change of the code
 
 **Derived from**: requirement | **Area**: REVIEW
 
-要求とコードの不一致の解消に要る見直しの記録は、要求の変更による物とコードの変更による物で別にする。コードの側の変更による不一致は、要求の文の更新では解消されない。
+The record of the review that settles a mismatch between a requirement and the code is another one for a change of the requirement and for a change of the code. A mismatch from a change on the side of the code is not settled by updating the text of the requirement.
 
 ### Acceptance Criteria
 
-- **REVIEW-1216-01**: test/review/verification-packets.test.ts の「tells a change of the code from one of the requirement, and does not settle the one by the other」の試験が成功する。 [test]
+- **REVIEW-1216-01**: The test "tells a change of the code from one of the requirement, and does not settle the one by the other" of test/review/verification-packets.test.ts passes. [test]
 
 ---
 
-## TYPE-10: 互いに排他と宣言した項目が同時に有効である事を失敗にする
+## TYPE-10: Items declared to exclude each other that are in force at the same time fail
 
 **Derived from**: requirement | **Area**: TYPE
 
-要求・設計・細かい決めは、同時には成り立たない同じ種別の項目の ID を excludesTargets に書ける（どちらか片方に書けばよい）。check は、書いた 2 件が同時に有効である時、両方の ID と file と重なる範囲を挙げて失敗にする（1 組に 1 回）。有効とは SSOT に在る事で、確認前（confirmation が unconfirmed）の要求は提案なので有効としない。設計と細かい決めは、appliesTo の言語と DB（dialects。省いた欄は全部）が両方とも重なる時に、同時に有効とする。存在しない ID と、ほかの種別の項目を指す事は、ssot-contracts validate の失敗にする。関係の種別（impact がたどる影響の向き）には加えない。
+A requirement, a design item and a decision may list in excludesTargets the IDs of items of the same kind that cannot hold at the same time (it is enough to write it on one side). check fails, once for each pair, with both IDs, their files and the range that overlaps, when both are in force at the same time. An item is in force when it is in the SSOT, but an unconfirmed requirement (confirmation is unconfirmed) is a proposal and is not. Design items and decisions are in force at the same time when both the languages and the databases (dialects; a field that is left out is all of them) of appliesTo overlap. ssot-contracts validate fails for an ID that does not exist and for an item of another kind. It is not added to the relation types (the directions of impact that impact follows).
 
 ### Rationale
 
-今の関係の種別（implements・satisfies ほか）と relationNotes（文の注記）には、排他を表す物が無い。設計と細かい決めは、関係の欄をそもそも持たない。欄を 1 つだけ足し、有効かどうかは今の confirmation と appliesTo で決める
+None of the current relation types (implements, satisfies and the others) and relationNotes (notes in words) expresses an exclusion. Design items and decisions do not have those relation fields at all. Only one field is added, and the current confirmation and appliesTo decide whether an item is in force
 
 ### Acceptance Criteria
 
-- **TYPE-10-01**: test/core/ssot-exclusions.test.ts で、確認済みの要求の組と、言語・DB の重なる設計・細かい決めの組が、どちらに書いても 1 件の失敗になり、確認前の要求を含む組と、重ならない組が失敗にならない。 [test]
-- **TYPE-10-02**: test/ssot/standard-contracts.test.ts で、存在しない ID を指す排他と、ほかの種別を指す排他が relation の失敗になる。 [test]
+- **TYPE-10-01**: In test/core/ssot-exclusions.test.ts, a pair of confirmed requirements, and pairs of design items and of decisions whose languages and databases overlap, make one failure whichever side has it, and a pair with an unconfirmed requirement and a pair that does not overlap do not fail. [test]
+- **TYPE-10-02**: In test/ssot/standard-contracts.test.ts, an exclusion of an ID that does not exist and one of another kind fail by the relation. [test]
 
 ---
 
-## VALUE-3: ソースコードと SSOT の矛盾に、項目の値・エラーの名前とコードの食い違いを含める
+## VALUE-3: A contradiction between the code and the SSOT includes a value or an error name of an item that the code does not agree with
 
 **Derived from**: requirement | **Area**: VALUE
 
-ソースコードと SSOT の矛盾には、項目に書いた値とエラーの名前が、その項目に結ばれたコードと食い違う事を含める。エラーの名前は VALUE-2 で照らす。値は、ssot の values が true で、values の行に inCode が true と書いた物だけを照らす。その値の言語（無ければ項目の言語。その項目のコードが在る言語に限る）ごとに、項目を `@implements` で指す断片の字句（コメントを除く）のどれかに、同じ値の定数（数は書き方〔16 進・桁の区切り・型の接尾辞〕に依らず同じ値、真偽は語、文字列は語の途中でない一致。文字列の字句の中も見る）が在る事を求め、無ければ項目の ID・値・言語を挙げて check を失敗にする。コードが計算する値・設定から読む値・別の項目の断片に在る定数は、字句では分からないので、inCode を書かない。同じ値の別の定数が断片に在る時は、食い違いを見つけられない。
+A contradiction between the source code and the SSOT includes that a value or an error name of an item does not agree with the code tied to the item. VALUE-2 checks the names of errors. A value is checked only when values of ssot is true and its entry of values has inCode true. For each language of the value (without one, the languages of the item, limited to those in which the item has code; file and doc aside), one of the tokens (comments aside) of the fragments that name the item by `@implements` has to be a literal of the same value (a number of the same value in any form [hexadecimal, digit separators, type suffixes], and not the first parts of a version such as 1.5.2, a boolean as its word, and a string that is not a part of a longer word, also inside a string token). Without one, check fails with the ID of the item, the value and the language. The files of files and the documents have no tokens that tell a value from a comment, so inCode of a value that is only of file or doc fails as a mistake of the entry (VALUES-005). A value that the code computes, one that it reads from a config, and a literal in a fragment of another item cannot be told by the tokens, so inCode is not written for them. When a fragment has another literal of the same value, the mismatch is not found.
 
 ### Rationale
 
-全部の値に字句を求めると、計算した値や別の断片の定数を使う正しいコードが失敗になる。書いた人が「コードに定数が在る」と言った値だけに掛ける
+If every value needed a token, correct code that computes a value or uses a literal of another fragment would fail. It applies only to the values that their author says the code has as a literal
 
 ### Acceptance Criteria
 
-- **VALUE-3-01**: test/core/ssot-code-values.test.ts で、SSOT の値だけを変えた時と、1 つの言語のコードの値だけを変えた時が、値と言語を挙げた失敗になり、コメントの中の値を数えず、inCode の無い値・計算した値・コードの無い言語が失敗にならない。 [test]
-- **VALUE-3-02**: test/core/ssot-code-values.test.ts の「finds %j as a literal of its value」で、数・文字列・真偽の書き方ごとに、同じ値の字句だけが見つかる。 [test]
+- **VALUE-3-01**: In test/core/ssot-code-values.test.ts, a change of the value in the SSOT alone and one of the value in the code of one language alone fail with the value and the language, a value in a comment does not count, inCode of a value of file or doc only fails, and a value without inCode, a computed value and a language without code do not fail. [test]
+- **VALUE-3-02**: In "finds %j as a literal of its value" of test/core/ssot-code-values.test.ts, only the tokens of the same value are found for each form of numbers, strings and booleans. [test]
 
 ---
 
-## ROLE-1: 役割をエージェントに割り当てる仕組みは、役割ごとの依頼の形と結果の受け渡しの形を持つ
+## ROLE-1: The means to assign roles to agents has the form of the request and the form of handing over the result for each role
 
 **Derived from**: requirement | **Area**: ROLE
 
-役割をエージェントに割り当てて動かすための仕組みは、役割ごとの依頼の形と、結果の受け渡しの形を持つ。
+The means to assign roles to agents and run them has, for each role, the form of its request and the form of handing over its result.
 
 ### Rationale
 
-提案（確認前）。この版には実装が無い
+Proposed (unconfirmed). This version has no implementation
 
 
 
 ---
 
-## ROLE-2: 役割と、1 人が兼ねてはいけない役割の組は、標準の型 speckeeper.role の Instance に書く
+## ROLE-2: Roles, and the pairs of roles that one must not hold together, are Instances of the standard type speckeeper.role
 
 **Derived from**: requirement | **Area**: ROLE
 
-役割は、標準の型 speckeeper.role の Instance 1 件に、名前・説明・担う者（heldBy。agent か、人だけの human）・兼ねてはいけない役割（separatedFrom）・検証の記録に付ける署名の種類（signsAs。作成の author か、監査の audit）で書く。
+A role is one Instance of the standard type speckeeper.role, with its name, its description, who holds it (heldBy, agent, or human for people only), the roles that one must not hold with it (separatedFrom), and the kind of signature that it makes on the verification records (signsAs, author for who made it or audit for who audited it).
 
-どの役割を置き、どの組を分けるかは使う側が決める。型にもコードにも、既定の役割と組を持たせない。組はどちらか片方に書けば足りる。
+The user decides which roles there are and which pairs are kept apart. Neither the type nor the code has a default role or a default pair. It is enough to write a pair on one side.
 
 ### Acceptance Criteria
 
-- **ROLE-2-01**: test/review/roles.test.ts の「takes the roles of the example, with those that one must not hold together and the one of people only」の試験が成功する。 [test]
-- **ROLE-2-02**: test/review/roles.test.ts の「negative control」で始まる試験が成功する。 [test]
+- **ROLE-2-01**: The test "takes the roles of the example, with those that one must not hold together and the one of people only" of test/review/roles.test.ts passes. [test]
+- **ROLE-2-02**: The tests of test/review/roles.test.ts whose names begin with "negative control" pass. [test]
 
 ---
 
-## ROLE-3: check は、照合の済んだ署名の鍵の指紋を、役割の宣言と照らす
+## ROLE-3: check compares the fingerprints of the keys of the checked signatures with the declared roles
 
 **Derived from**: requirement | **Area**: ROLE
 
-役割の Instance が 1 件でも在る時、check は、要求ごとの検証の記録に付いた照合済みの署名を役割と照らす。1 つの鍵が、兼ねてはいけない 2 つの役割の署名をした記録を失敗（SIGNER-001）にする。signsAs の在る役割の署名が欠けた記録を、欠けた役割を挙げて失敗（SIGNER-002）にする。署名をする役割が 1 つでも在れば、作成の署名は、それをする役割が無くても求める。同じ種類の署名をする役割が複数在る時は、その種類の署名が 1 つ在れば足りる。記録が無い・手で直された・古い要求は、その失敗（VERIFY-001〜VERIFY-003）が先に在るので、欠けた役割を挙げない。署名をする役割が在るのに、設定に `ssot.verification` が無く記録を読まない時も失敗（SIGNER-003）にする。段（VERIFY-9）が recorded の時は、署名を求めないと決めた設定なので、役割を署名と照らさず、その事を要約に出す。audited の時は、監査をする役割が無くても、監査の署名を求める。
+When there is one or more Instances of a role, check compares the checked signatures of the verification record of each requirement with the roles. A record fails when one key signed it as two roles that one must not hold together (SIGNER-001), and when it lacks the signature of a role with signsAs, with the roles that are lacking (SIGNER-002). When one or more roles sign, the signature of the author is asked for also when no role makes it. When several roles make the same kind of signature, one signature of that kind is enough. A requirement that has no record, a record changed by hand or a stale one already fails for that (VERIFY-001 to VERIFY-003), so the lacking roles are not reported. It fails too when a role signs and the config has no `ssot.verification`, so that no record is read (SIGNER-003). At the level recorded (VERIFY-9), the config has chosen to ask for no signature, so the roles are not compared with the signatures, and the summary says so. At the level audited, the signature of an audit is asked for also when no role makes it.
 
-者の別は、鍵の指紋だけで数える。名前・エージェント・model・adapter の違いは、別の者の根拠にしない。2 つとも同じ種類の署名をする組は、署名に役割の ID（VERIFY-6 の roleId）が在る時だけ確かめる。役割の ID の在る署名は、その役割の署名とだけ数える。片方が署名しない組と、役割の ID の無い署名が在る同じ種類の組は、記録からは確かめられないので、要約に数と名前を出す。人だけが担う役割も、鍵からは人とエージェントを区別できないので、数だけを出す。
+Who is who is told by the fingerprint of the key alone. Another name, agent, model or adapter is no sign of another one. A pair of roles that make the same kind of signature is checked only when the signature has the ID of the role (roleId of VERIFY-6). A signature with the ID of a role counts for that role only. A pair of which one does not sign, and a pair of the same kind with a signature without the ID of a role, cannot be checked from the records, so the summary gives their number and names. A key does not tell a person from an agent, so of the roles that only people hold just the number is given.
 
 ### Acceptance Criteria
 
-- **ROLE-3-01**: test/review/roles.test.ts の「fails for one key that signed as two roles to be held apart, written on %s」「fails for the key that holds both, whoever else signed」「passes two keys, one key as two roles that may be one, and one key on two records」の試験が成功する。 [test]
-- **ROLE-3-02**: test/review/roles.test.ts の「fails for a record without the signature of a role, and names the roles」「tells two roles of one kind of signature by the roles that the signatures name, and a role of another kind by its name when there is one」「asks no signature of a record that is %s, which fails for that」「fails when the roles sign and no record is read」の試験が成功する。 [test]
-- **ROLE-3-03**: test/review/roles.test.ts の「says how many pairs the keys tell, and which they do not」「says nothing without a role」の試験が成功する。 [test]
+- **ROLE-3-01**: The tests "fails for one key that signed as two roles to be held apart, written on %s", "fails for the key that holds both, whoever else signed" and "passes two keys, one key as two roles that may be one, and one key on two records" of test/review/roles.test.ts pass. [test]
+- **ROLE-3-02**: The tests "fails for a record without the signature of a role, and names the roles", "tells two roles of one kind of signature by the roles that the signatures name, and a role of another kind by its name when there is one", "asks no signature of a record that is %s, which fails for that" and "fails when the roles sign and no record is read" of test/review/roles.test.ts pass. [test]
+- **ROLE-3-03**: The tests "says how many pairs the keys tell, and which they do not" and "says nothing without a role" of test/review/roles.test.ts pass. [test]
 
 ---
 
-## ROLE-4: 役割の検査は、照合の済んだ署名だけを受け取る
+## ROLE-4: The check of the roles takes checked signatures only
 
 **Derived from**: requirement | **Area**: ROLE
 
-役割の検査が受け取る署名は、照合の済んだ署名の型（CheckedSignature）だけとし、記録に書かれた署名の欄（役割と鍵の指紋）は渡せない形にする。この型の値を作るのは 1 か所（src/review/signatures.ts）だけとし、検証の状態（VERIFY-2）も同じ物を受け取る。記録の欄は書いた者の自己申告なので、役割の署名に数えない。署名を照らす機能が入るまでは、照合の済んだ署名を 0 件として検査するため、署名をする役割の在る project の今の記録は、段が signed か audited の時、署名が書かれていても全部が失敗（SIGNER-002）になる。
+The check of the roles takes only the type of the checked signatures (CheckedSignature), and the signatures written in a record (the role and the fingerprint of the key) cannot be passed to it. Only one place (src/review/signatures.ts) makes a value of this type, and the state of a verification (VERIFY-2) takes the same one. What a record says is a statement of who wrote it, so it does not count as the signature of a role. Until signatures can be checked, the check runs with no checked signature, so at the levels signed and audited every current record of a project with roles that sign fails (SIGNER-002), also when signatures are written in it.
 
 ### Acceptance Criteria
 
-- **ROLE-4-01**: test/review/roles.test.ts の「fails for the roles whose signatures are only written in the record」「says nothing of the roles to a project without one」の試験が成功する。 [test]
+- **ROLE-4-01**: The tests "fails for the roles whose signatures are only written in the record" and "says nothing of the roles to a project without one" of test/review/roles.test.ts pass. [test]
 
 ---
 
-## DOCS-6: API の説明を、型情報とコメントから機械的に生成して差し込む
+## DOCS-6: The reference of the API is generated from the types and the comments, and embedded
 
 **Derived from**: requirement | **Area**: DOCS
 
-人が読む文書（README を含む）の API の説明は、ソースの型情報とコメントから機械的に生成し、embedoc の差し込みで文書に書く。手で書いた API の説明を文書に置かない。
+The reference of the API in the documents that people read (README included) is generated from the types and the comments of the source, and written into the documents by embedoc. No reference of the API written by hand is in the documents.
 
 ### Rationale
 
-提案（依頼者の返事待ち）
+Proposed (awaiting an answer of the owner)
 
 ### Acceptance Criteria
 
-- **DOCS-6-01**: test/docs/embeds.test.ts の「the API of a module from its types and comments」で、interface の欄の名前・型・コメントと、module の公開の値とコメントの 1 文目が表に出て、宣言の無い型を指す印が build の失敗になる。 [test]
+- **DOCS-6-01**: In "the API of a module from its types and comments" of test/docs/embeds.test.ts, the table has the names, the types and the comments of the fields of an interface, and the exported values of a module with the first sentence of their comments, and a marker that names a type without a declaration makes the build fail. [test]
 
 ---
 
-## DOCS-7: 文書の例のコードを、試験の file の区間から差し込む
+## DOCS-7: The code of the examples in the documents is embedded from regions of the test files
 
 **Derived from**: requirement | **Area**: DOCS
 
-人が読む文書（README を含む）の例のコードは、試験の file の `#region <名前>` から `#endregion` までの区間を、embedoc の部品 test_example（`src/embedoc/index.ts` の testExample）で差し込んで書く。区間の行は共通の字下げを除き、file の言語の code block にする。区間が無い・閉じない・2 回宣言された場合と、参照する file が無い場合は、embedoc の build を失敗にする。
+The code of the examples in the documents that people read (README included) is the region from `#region <name>` to `#endregion` of a test file, embedded by the embedoc renderer test_example (testExample of `src/embedoc/index.ts`). The common indentation of the lines of the region is taken out, and they are a code block of the language of the file. The build of embedoc fails when the region is missing, is not closed or is declared twice, and when the file is missing.
 
 ### Rationale
 
-提案（依頼者の返事待ち）
+Proposed (awaiting an answer of the owner)
 
 ### Acceptance Criteria
 
-- **DOCS-7-01**: test/docs/readme.test.ts の試験が成功する（README の例の全部が、試験の動かす file の区間である）。 [test]
+- **DOCS-7-01**: The tests of test/docs/readme.test.ts pass (every example of README is a region of a file that the tests run). [test]
 
 ---
 
-## TRACE-18: 試験の file の補助は、同じ file の試験が確かめる ID に結ぶ
+## TRACE-18: The helpers of a test file are tied to the IDs that the tests of the same file verify
 
 **Derived from**: requirement | **Area**: TRACE
 
-試験の file（fragments の tests と testSupport の glob の file）の、試験の単位でない断片（試験の補助）は、その file の試験が `@verifies` で指す ID（testSupport の file では、その行の items の ID）に結び、補助自身の注釈を要らない。tests の file で、`@verifies` を持つ試験が 1 つも無い file の補助を、check で補助の名前と file と行を挙げて失敗にする。fragments の tests と testSupport の両方の glob に入る file は testSupport の file とし、補助をその行の items の ID に結ぶ。その file の試験には、ほかの試験と同じく `@verifies` を求め、tests の glob の targets をそのまま使う。行の集計（file と断片の数）にも、その file を数える。testSupport の、断片の言語でない file（.sql など）は、file 全体を 1 つの補助とし、行の items の ID に結ぶ。
+A fragment of a test file (a file of the globs of tests of fragments and of testSupport) that is no test unit (a helper of the tests) is tied to the IDs that the tests of the file name by `@verifies` (in a file of testSupport, to the IDs of items of its line), and needs no annotation of its own. check fails, with the name of the helper, the file and the line, for the helpers of a file of tests without a single test with `@verifies`. A file in the globs of both tests of fragments and testSupport is a file of testSupport, and its helpers are tied to the IDs of items of that line. Its tests need `@verifies` as other tests do, and targets of the glob of tests applies as it is. The counts of the line (files and fragments) include the file too. A file of testSupport that is of no fragment language (such as .sql) is one helper as a whole, tied to the IDs of items of its line.
 
 ### Acceptance Criteria
 
-- **TRACE-18-01**: test/core/ssot-fragments-check.test.ts の「1d. the helpers of a test file belong to the IDs that its tests verify, the same in each language」で、各言語の試験の file の補助が試験の ID に結ばれ、ID を指す試験の無い file の補助が失敗になる。 [test]
-- **TRACE-18-02**: test/core/ssot-fragments-check.test.ts の「the files of testSupport that the globs of tests select too」の試験が成功する。 [test]
+- **TRACE-18-01**: In "1d. the helpers of a test file belong to the IDs that its tests verify, the same in each language" of test/core/ssot-fragments-check.test.ts, the helpers of a test file of each language are tied to the IDs of its tests, and the helpers of a file without a test that names an ID fail. [test]
+- **TRACE-18-02**: The test "the files of testSupport that the globs of tests select too" of test/core/ssot-fragments-check.test.ts passes. [test]
 
 ---
 
-## TRACE-19: 実装の断片の @implements は、設計・細かい決め・要求を指せる
+## TRACE-19: @implements of an implementation fragment may name design items, decisions and requirements
 
 **Derived from**: requirement | **Area**: TRACE
 
-実装の断片の `@implements` は、設計・細かい決め・要求を指せる。要求を直に指す断片は、その要求に届く物として数える。説明・外部の物・受け入れ条件など、ほかの種類を指す場合を、check でその ID と種類と file と行を挙げて失敗にする。
+`@implements` of an implementation fragment may name design items, decisions and requirements. A fragment that names a requirement directly counts as reaching that requirement. check fails, with the ID, the kind, the file and the line, when it names another kind, such as an explanation, an external item or an acceptance criterion.
 
 ### Acceptance Criteria
 
-- **TRACE-19-01**: test/core/ssot-fragments-check.test.ts の「passes for @implements of a requirement, and counts the fragment as reaching it (before the change it failed)」で、要求を指す @implements が成功し、要求に届く断片に数えられる。 [test]
+- **TRACE-19-01**: In "passes for @implements of a requirement, and counts the fragment as reaching it (before the change it failed)" of test/core/ssot-fragments-check.test.ts, an @implements that names a requirement passes, and counts among the fragments that reach a requirement. [test]
 
 ---
 
-## TYPE-11: 型が宣言していない欄を失敗にする
+## TYPE-11: A field that a type does not declare fails
 
 **Derived from**: requirement | **Area**: TYPE
 
-要素（要求・ユースケース・用語ほか）・設計・細かい決め・説明・外部の物の型は、schema に宣言の無い欄を ssot-contracts validate の失敗にする（additionalProperties が false。利用者の Contract が子の型で足した欄は宣言に入る）。
+For the types of the elements (requirements, use cases, terms and others), design items, decisions, explanations and external items, ssot-contracts validate fails for a field that the schema does not declare (additionalProperties is false; a field that a Contract of the user adds in a child type is declared).
 
 ### Acceptance Criteria
 
-- **TYPE-11-01**: test/ssot/standard-contracts.test.ts の「a field that the Contract of an item does not declare」で、要求・用語・ユースケース・設計・細かい決め・説明・外部の物の綴りを誤った欄が失敗になり、利用者の Contract が足した欄は成功する。 [test]
+- **TYPE-11-01**: In "a field that the Contract of an item does not declare" of test/ssot/standard-contracts.test.ts, a misspelled field of a requirement, a term, a use case, a design item, a decision, an explanation and an external item fails, and a field that a Contract of the user adds passes. [test]
 
 ---
 
-## COVER-10: 受け入れ条件の網羅を、失敗にするか数えるだけにするかを設定で選ぶ
+## COVER-10: A setting chooses whether the coverage of the acceptance criteria fails or is only counted
 
 **Derived from**: requirement | **Area**: COVER
 
-coverage の criteria が error（既定）の時は、試験の無い受け入れ条件を check の失敗にし、count の時は数えるだけにする。どちらでも、種類ごとの行に、網羅されていて試験の無い受け入れ条件を持つ項目を、ID を挙げて数える。count は項目の網羅の失敗を消さない。
+When criteria of coverage is error (the default), check fails for an acceptance criterion without a test, and when it is count, they are only counted. With either, the line of each kind counts, with their IDs, the items that are covered and have an acceptance criterion without a test. count does not take away the failures of the coverage of the items.
 
 ### Acceptance Criteria
 
-- **COVER-10-01**: test/core/ssot-coverage.test.ts の「8. the acceptance criteria, a check apart from the items」で、既定では試験の無い受け入れ条件が失敗になり、criteria が count の時は数えるだけになり、count でも項目の失敗は残る。 [test]
+- **COVER-10-01**: In "8. the acceptance criteria, a check apart from the items" of test/core/ssot-coverage.test.ts, an acceptance criterion without a test fails by default, is only counted when criteria is count, and the failure of an item stays with count too. [test]
 
 ---
 
-## DOCS-8: md の実装の印を、その md が実装する ID として読む
+## DOCS-8: An implementation mark in a document is read as the ID that the document implements
 
 **Derived from**: requirement | **Area**: DOCS
 
-ssot の docs の md の、差し込みの印の塊の外に在る、`@implements` と ID だけを持つ 1 つのコメントの行（実装の印。`<!-- @implements <ID> -->`）を、その md が実装する ID として読み、ssot_text の印の id とともに、言語 doc のカバレッジの実装に数える。実装の印は印の外の文に数えず、SSOT に無い ID を指す実装の印は check の失敗にする。
+In a document of docs of ssot, a line outside the marker blocks that is one comment with `@implements` and IDs only (an implementation mark, `<!-- @implements <ID> -->`) is read as the IDs that the document implements, and counts with the ids of the ssot_text markers as an implementation in the coverage of the language doc. An implementation mark is no text outside the markers, and check fails for one that names an ID that the SSOT does not have.
 
 ### Acceptance Criteria
 
-- **DOCS-8-01**: test/core/ssot-values-docs.test.ts の「does not count an implementation mark (<!-- @implements <ID> -->) as text, the same line that the coverage of doc reads」と「fails for an implementation mark that names an ID that the SSOT does not have, as for any annotation」の試験が成功する。 [test]
+- **DOCS-8-01**: The tests "does not count an implementation mark (<!-- @implements <ID> -->) as text, the same line that the coverage of doc reads" and "fails for an implementation mark that names an ID that the SSOT does not have, as for any annotation" of test/core/ssot-values-docs.test.ts pass. [test]
 
 ---
 
-## CONFIG-1: ssot の設定の知らない欄と、違う形の値を失敗にする
+## CONFIG-1: An unknown field, and a value of another form, in the setting ssot fail
 
 **Derived from**: implementation | **Area**: CONFIG
 
-speckeeper の設定（YAML・JSON・TypeScript・JavaScript）の `ssot` の欄の中の知らない欄と、違う形の値を、欄の名前（`ssot.fragments[0].source` のような道筋）を挙げて失敗にする。`ssot` の外の知らない欄は無視する。
+An unknown field and a value of another form in `ssot` of the speckeeper config (YAML, JSON, TypeScript or JavaScript) fail with the name of the field (a path such as `ssot.fragments[0].source`). An unknown field outside `ssot` is ignored.
 
 ### Acceptance Criteria
 
-- **CONFIG-1-01**: test/core/ssot-annotations-settings.test.ts の「the form of the settings ssot」の試験と、test/utils/config-fields.test.ts の、`ssot` の中の知らない欄が失敗になり、`ssot` の外の知らない欄が無視される試験が成功する。 [test]
+- **CONFIG-1-01**: The tests "the form of the settings ssot" of test/core/ssot-annotations-settings.test.ts, and the tests of test/utils/config-fields.test.ts in which an unknown field in `ssot` fails and one outside `ssot` is ignored, pass. [test]
 
 ---
 
-## CHECK-606: annotation の source は、コメントの注釈から spec ID を読む
+## CHECK-606: A source annotation reads spec IDs from the annotations in comments
 
 **Derived from**: record | **Area**: CHECK
 
-`annotation` の source は、`@verifies`・`@implements`・`@traces` の後の spec ID を、コメントの形（`//`・`#`・`--`・`/* */`・`<!-- -->`）に依らず、空白かカンマで区切った一覧として file と行とともに読む。ID は全体を読み（`FR-1.2` は `FR-1` でない）、spec ID でない `.` を含む語で一覧を終える。source の contentPatterns が在ると既定の形に代えてそれで読み、exclude の file は読まない。
+A source `annotation` reads the spec IDs after `@verifies`, `@implements` and `@traces`, in a comment of any form (`//`, `#`, `--`, `/* */` or `<!-- -->`), as a list separated by white space or commas, with the file and the line. An ID is read whole (`FR-1.2` is not `FR-1`), and a word with a `.` that is no spec ID ends the list. When the source has contentPatterns, they are used in place of the default forms, and the files of exclude are not read.
 
 ### Acceptance Criteria
 
-- **CHECK-606-01**: test/unit/annotation-checker.test.ts の試験が成功する。 [test]
+- **CHECK-606-01**: The tests of test/unit/annotation-checker.test.ts pass. [test]
 
 ---
 
-## CHECK-607: check --coverage は、関係をたどる網羅と閾値で成否を決める
+## CHECK-607: check --coverage passes or fails by the coverage that follows the relations and by the threshold
 
 **Derived from**: record | **Area**: CHECK
 
-`check --coverage` は、source に在る spec を直接の網羅とし、coverage.transitiveRelations の関係で自分を指す spec の全部が網羅された spec を、段を重ねて網羅に数える。この割合とモデルの coverageChecker の割合を、丸めずに coverage.threshold（既定 80）と比べ、下回ると失敗にする。設定に無い種類を指した場合と、relationCoverage の targetModel が登録したモデルでも spec のモデルでもない場合も失敗にし、spec の無い登録済みのモデルは 100% とする。
+`check --coverage` takes a spec that is in a source as covered directly, and counts as covered too, step by step, a spec when all specs that point to it by the relations of coverage.transitiveRelations are covered. It compares this ratio, and those of coverageChecker of the models, without rounding, with coverage.threshold (80 by default), and fails when one is below it. It fails too when a type that is not in the config is named, and when targetModel of relationCoverage is neither a registered model nor a model of the specs. A registered model without a spec is 100%.
 
 ### Acceptance Criteria
 
-- **CHECK-607-01**: test/core/dsl/checkers.test.ts の「computeTransitiveCoverage」の試験が成功する。 [test]
-- **CHECK-607-02**: test/cli/check-sources.test.ts の「check --coverage fails when it measures nothing or too little」と、test/cli/verification.test.ts の CHECK-604 の試験（丸めない比較・targetModel・source の無い場合）が成功する。 [test]
+- **CHECK-607-01**: The test "computeTransitiveCoverage" of test/core/dsl/checkers.test.ts passes. [test]
+- **CHECK-607-02**: The tests "check --coverage fails when it measures nothing or too little" of test/cli/check-sources.test.ts, and the tests of CHECK-604 of test/cli/verification.test.ts (the comparison without rounding, targetModel, and no source), pass. [test]
 
 ---
 
-## CHECK-608: モデルの lookupKeys で、source の種類ごとに探す名前を変える
+## CHECK-608: lookupKeys of a model changes the name that is looked for in each type of source
 
 **Derived from**: record | **Area**: CHECK
 
-モデルの lookupKeys が在る source の種類では、spec の ID でなく、その名前で source を探し、見つかった物を元の spec の ID の一致として報告と深い検査に渡す。lookupKeys の無い種類では ID で探す。同じ名前を持つ spec が複数在る時は、一致を全部の spec に数える。
+For a type of source that lookupKeys of the model has, the sources are searched for that name and not for the ID of the spec, and what is found is given to the report and to the deep validation as a match of the ID of the spec. For a type without lookupKeys, the ID is searched for. When several specs have the same name, a match counts for all of them.
 
 ### Acceptance Criteria
 
-- **CHECK-608-01**: test/core/dsl/checkers.test.ts の「runGlobalScan with lookupKeyMap」と、test/cli/verification.test.ts の「specs that share a lookup key」の試験が成功する。 [test]
+- **CHECK-608-01**: The tests "runGlobalScan with lookupKeyMap" of test/core/dsl/checkers.test.ts and "specs that share a lookup key" of test/cli/verification.test.ts pass. [test]
 
 ---
 
-## CHECK-609: check は、text と同じ判定を JSON でも出す
+## CHECK-609: check gives the same judgment as in text in JSON too
 
 **Derived from**: requirement | **Area**: CHECK
 
-`check --format json` は、契約（cli-contract.yaml の components.schemas.CheckReport）の形の JSON の文書 1 つだけを標準出力に出す。実行の見出しと知らせは標準エラーに出し、project の設定やモデルのコードが標準出力に書く物も、標準エラーに向ける。失敗と警告、件数、終了コードは text の時と同じ判定から作り、別に数え直さない。`--coverage` で閾値を下回った網羅率は、text が要約の後に書く失敗なので、網羅率ごとに 1 件の error とし（`--strict` で、覆われない物が在るだけの時は 1 件の warning）、覆われない物は 1 件ずつの警告にせず、coverage に全部を並べる。`--format` を書かない時と text の出力は変えない。
+`check --format json` writes to standard output only one JSON document, in the form of the contract (components.schemas.CheckReport of cli-contract.yaml). The heading of the run and the notices go to standard error, and so does what the config of the project and the code of its models write to standard output. The failures, the warnings, the numbers and the exit code are made from the same judgment as in text, and are not counted again. A coverage of `--coverage` below the threshold is a failure that the text writes after the summary, so it is one error for each coverage (with `--strict`, one warning when there are only uncovered items), and the uncovered items are not one warning each and are all listed in coverage. The output without `--format` and that of text do not change.
 
-頭には、道具の版と commit（取り出している commit と、それに入っていない変更の file の数。git のリポの外では null）を置く。失敗と警告は 1 件ごとに、見つけた物・重大度・code・ID・欄・文と、場所（文が挙げる file と行。無い時は、その ID が書かれている file と行）を別の欄に分ける。
+Its head has the version of the tool and the commit (the commit that is checked out and the number of files with changes that are not in it, or null outside a git repository). Each failure and warning has separate fields for what found it, its severity, code, ID, field and message, and its places (the file and the line that the message names, and without one, the file and the line where its ID is written).
 
-ssot の欄が在る時は、数え方の段（coverage.mode。coverage を書かない時は none）、coverage.criteria と coverage.evidence の値、requireRequirementTrace を緩めている時の理由と届かない物の件数、種類と言語ごとの件数と割合、要求 1 件ごとの判定を出す。割合は丸めず（0 は 1 件も無い時だけ、100 は全部の時だけになる。text は COVER-13 のとおり 0.1% の単位で書く）、数える物が無い時は null とする。Contract の binding の無い種類は `bound: false` とし、0 件が満たされた物と区別する。
+When the field ssot is there, it has how the coverage is counted (coverage.mode, or none without coverage), the values of coverage.criteria and coverage.evidence, the reason and the number of what reaches none when requireRequirementTrace is relaxed, the numbers and the ratios by kind and by language, and the judgment of each requirement. The ratios are not rounded (0 is only none and 100 only all; text writes them in 0.1% as in COVER-13), and are null when there is nothing to count. A kind without a binding of a Contract has `bound: false`, so that it is told from one where all of 0 are met.
 
-要求の判定は 3 つとする。met（済み）は、実装が在り、求める試験（results を読む時は成功した結果）か、試験以外で確かめる要求では全部の受け入れ条件の記録が在り、coverage を書いた時はそれが掛かる全部の言語で揃い、criteria が error なら試験で確かめる受け入れ条件の全部に試験が、evidence が error なら求める記録の全部が在る物。none（無し）は、実装も試験も記録も無い物。partial（一部）は、その間の物。
+There are three judgments of a requirement. met is one that has an implementation, and the test that it asks for (with results, a passed one) or, for a requirement verified otherwise than by a test, a record of every acceptance criterion, and, with coverage, has them in every language that it applies to, with a test of every acceptance criterion verified by test when criteria is error, and with every record that is asked for when evidence is error. none is one without an implementation, a test and a record. partial is what is between them.
 
 ### Acceptance Criteria
 
-- **CHECK-609-01**: test/cli/check-json.test.ts の「says what the text says, in the form of the contract」で、ssot の無い設定・coverage の無い設定・markers・results・知らない mode の全部で、標準出力が契約の形の JSON だけになり、失敗の行と件数と終了コードが text と一致する。「is one JSON document when the config of the project writes to stdout, whose text goes to stderr」「says a coverage below the threshold as one error, lists every item that is not covered, and counts what the text counts」の試験が成功する。 [test]
-- **CHECK-609-02**: test/cli/check-json.test.ts の「gives the verdict of each requirement, with its languages and its criteria」「counts by the results in the mode results, and by the annotations without coverage」「takes a language and a criterion without a test into the verdict, and the criterion only when it fails」「gives a share that is 0 for none only and 100 for all only」「gives the methods of a criterion with several, and takes a record that one asks for into the verdict only when its lack fails」の試験が成功する。 [test]
-- **CHECK-609-03**: test/cli/check-json.test.ts の「gives the commit and the number of the files that changed after it, and null outside a repository」の試験が成功する。 [test]
-- **CHECK-609-04**: test/cli/check-json.test.ts の「gives the places of an issue as fields」で始まる試験が成功する。 [test]
+- **CHECK-609-01**: In "says what the text says, in the form of the contract" of test/cli/check-json.test.ts, for a config without ssot, one without coverage, markers, results and an unknown mode, standard output is only JSON in the form of the contract, and the lines of the failures, the numbers and the exit code are those of text. The tests "is one JSON document when the config of the project writes to stdout, whose text goes to stderr" and "says a coverage below the threshold as one error, lists every item that is not covered, and counts what the text counts" pass. [test]
+- **CHECK-609-02**: The tests "gives the verdict of each requirement, with its languages and its criteria", "counts by the results in the mode results, and by the annotations without coverage", "takes a language and a criterion without a test into the verdict, and the criterion only when it fails", "gives a share that is 0 for none only and 100 for all only" and "gives the methods of a criterion with several, and takes a record that one asks for into the verdict only when its lack fails" of test/cli/check-json.test.ts pass. [test]
+- **CHECK-609-03**: The test "gives the commit and the number of the files that changed after it, and null outside a repository" of test/cli/check-json.test.ts passes. [test]
+- **CHECK-609-04**: The tests of test/cli/check-json.test.ts whose names begin with "gives the places of an issue as fields" pass. [test]
 
 ---
 
-## COMMON-108: scaffold は、Markdown の Mermaid の flowchart を読む
+## COMMON-108: scaffold reads the Mermaid flowcharts of Markdown
 
 **Derived from**: record | **Area**: COMMON
 
-scaffold は Markdown の mermaid の code block から flowchart を取り出し、向き・node の ID と題（題の無い初出の node は後の題を採る。二重引用符で囲んだ題は、`]` や矢印を含む任意の文字を、引用符を除いて読む）・題付きの単方向と双方向の辺・classDef・class の割り当てを読む。node の ID と class の名前の文字の規則に合わない class の行は読まない。引用符の無い題の `]` は、Mermaid と同じく題の終わりと読み、題の続きが在る時は、node の ID と直し方を挙げて警告する。flowchart の無い Markdown は無しを返す。
+scaffold takes the flowcharts out of the mermaid code blocks of a Markdown file, and reads the direction, the IDs and the labels of the nodes (a node without a label where it comes first takes a later one; a label in double quotes is read with any characters, `]` and arrows included, without the quotes), the edges in one direction and in both with their labels, classDef, and the classes that are assigned. A line of class whose node ID or class name does not follow the rule of their characters is not read. `]` in a label without quotes ends the label, as in Mermaid, and when the label goes on after it, scaffold warns with the ID of the node and how to fix it. A Markdown file without a flowchart gives none.
 
 ### Acceptance Criteria
 
-- **COMMON-108-01**: test/scaffold/mermaid-parser.test.ts の試験が成功する。 [test]
+- **COMMON-108-01**: The tests of test/scaffold/mermaid-parser.test.ts pass. [test]
 
 ---
 
-## COMMON-109: scaffold は、辺の題を関係の種別に読み替え、合わない辺を警告する
+## COMMON-109: scaffold turns the label of an edge into a relation type, and warns for an edge that does not fit
 
 **Derived from**: record | **Area**: COMMON
 
-scaffold は、辺の題を大文字と小文字を区別せずに関係の種別に読み替え、管理する node に掛かる辺の題がどの種別にも当たらない時は警告して relatedTo とする。管理しない node どうしの辺の題は検査しない。verifiedBy の先が試験の node（class・ID・題のどれかが試験を表す物）でない場合も警告する。
+scaffold turns the label of an edge into a relation type, in upper or lower case, and warns and takes relatedTo when the label of an edge at a managed node is that of no type. The label of an edge between nodes that are not managed is not checked. It also warns when verifiedBy does not lead to a node of a test (one whose class, ID or label says that it is a test).
 
 ### Acceptance Criteria
 
-- **COMMON-109-01**: test/scaffold/edge-vocabulary.test.ts の「category helpers」「normalizeLabel」「resolveEdges」の試験が成功する。 [test]
+- **COMMON-109-01**: The tests "category helpers", "normalizeLabel" and "resolveEdges" of test/scaffold/edge-vocabulary.test.ts pass. [test]
 
 ---
 
-## COMMON-110: scaffold は、subgraph の題から model のレベルを決める
+## COMMON-110: scaffold takes the level of a model from the title of its subgraph
 
 **Derived from**: record | **Area**: COMMON
 
-scaffold は、node の在る一番内の subgraph の題の語（大文字と小文字を区別しない）から model のレベルを L0〜L3 に決める。題に当たる語が無い時は subgraph の ID の語から決め、subgraph が無いかどちらの語も当たらない時は L0 とする。model の ID の接頭辞は node の ID を大文字と小文字のまま使う。
+scaffold takes the level of a model, L0 to L3, from the words of the title of the innermost subgraph that holds the node (in upper or lower case). When no word of the title matches, the words of the ID of the subgraph decide, and when there is no subgraph or no word of either matches, it is L0. The ID prefix of the model is the ID of the node in the same upper and lower case.
 
 ### Acceptance Criteria
 
-- **COMMON-110-01**: test/scaffold/template-registry.test.ts の「subgraph level inference」「idPrefix derivation」「inferLevelFromSubgraph」と、test/scaffold/mermaid-parser.test.ts の「the level of the nodes of a subgraph (section 3 of the specification)」の試験が成功する。 [test]
+- **COMMON-110-01**: The tests "subgraph level inference", "idPrefix derivation" and "inferLevelFromSubgraph" of test/scaffold/template-registry.test.ts and "the level of the nodes of a subgraph (section 3 of the specification)" of test/scaffold/mermaid-parser.test.ts pass. [test]
 
 ---
 
-## COMMON-111: scaffold は、--format の形で spec の data の file を書く
+## COMMON-111: scaffold writes the data files of the specs in the form of --format
 
 **Derived from**: record | **Area**: COMMON
 
-`scaffold --format yaml` は、spec の data を YAML の file に、入口の index.ts を loadYamlDir で読む形に書く。既定の ts では TypeScript の data と import の index.ts を書く。model の定義はどちらでも TypeScript で書く。
+`scaffold --format yaml` writes the data of the specs to YAML files, and an entry index.ts that reads them by loadYamlDir. The default ts writes data in TypeScript and an index.ts with imports. The definitions of the models are TypeScript with either.
 
 ### Acceptance Criteria
 
-- **COMMON-111-01**: test/scaffold/yaml-format.test.ts の試験が成功する。 [test]
+- **COMMON-111-01**: The tests of test/scaffold/yaml-format.test.ts pass. [test]
 
 ---
 
-## COMMON-112: new は、次の番号の ID を持つ要素の file を 1 つ作る
+## COMMON-112: new makes one file of an element with the ID of the next number
 
 **Derived from**: record | **Area**: COMMON
 
-`speckeeper new <model の ID>` は、model の接頭辞と、同じ形の既存の ID の最大の番号の次の番号（桁は最大の ID に合わせる。無ければ 001）で ID を決め、そのまま compile できる TypeScript の要素を書く。--name は要素の名前にする。登録の無い model の ID と、既に在る file は失敗にし、上書きしない。
+`speckeeper new <model ID>` makes the ID from the prefix of the model and the number after the highest one among the existing IDs of the same form (with as many digits as the highest ID, or 001 when there is none), and writes an element in TypeScript that compiles as it is. --name becomes the name of the element. It fails for the ID of a model that is not registered and for a file that is already there, which it does not overwrite.
 
 ### Acceptance Criteria
 
-- **COMMON-112-01**: test/cli/new.test.ts の試験が成功する。 [test]
+- **COMMON-112-01**: The tests of test/cli/new.test.ts pass. [test]
 
 ---
 
-## COMMON-113: 契約に合わない引数の組み合わせを、command を動かす前に失敗にする
+## COMMON-113: A combination of arguments that does not match the contract fails before the command runs
 
 **Derived from**: record | **Area**: COMMON
 
-CLI は、契約に無い option、余分な引数、必須の引数か option の不足、同時に使えない option の組を、command を動かす前に契約の入力の誤りの終了コード（2 を宣言した command は 2、ほかは 1）で終える。ssot の command は誤りを JSON で出す。繰り返しの option は、続けて書いた値と、繰り返して書いた値を、書いた順に全部受け取る。
+For an option that is not in the contract, an extra argument, a missing required argument or option, and options that cannot be used together, the CLI ends before the command runs with the exit code of an input error of the contract (2 for a command that declares 2, and 1 for the others). The ssot commands write the error in JSON. A repeatable option takes all values written after it and all values of its repetitions, in the order in which they are written.
 
 ### Acceptance Criteria
 
-- **COMMON-113-01**: test/cli/declared-values.test.ts の「options the contract does not declare」「invocations that leave out or combine what the contract constrains」「several values after one repeated option」の試験が成功する。 [test]
+- **COMMON-113-01**: The tests "options the contract does not declare", "invocations that leave out or combine what the contract constrains" and "several values after one repeated option" of test/cli/declared-values.test.ts pass. [test]
 
 ---
 
-## CONFIG-2: 設定の中の相対の path は、設定の file の folder から読む
+## CONFIG-2: A relative path in the config is read from the folder of the config file
 
 **Derived from**: record | **Area**: CONFIG
 
-設定の file は作業の folder から上へ探し、設定の中の相対の path（designDir・docsDir・specsDir・sources ほか）は、見つけた file の folder から読む。--config で file を指した時と、設定の file が無い時は、作業の folder から読む。命令行の path（--config・--output・insights の --project-root など）は作業の folder から読み、insights の --config は --project-root から読む。
+The config file is looked for from the working directory upwards, and a relative path in it (designDir, docsDir, specsDir, sources and the others) is read from the folder of the file that was found. When --config names a file, and when there is no config file, it is read from the working directory. A path of the command line (--config, --output, --project-root of insights and the like) is read from the working directory, and --config of insights from --project-root.
 
 ### Acceptance Criteria
 
-- **CONFIG-2-01**: test/utils/config-loader.test.ts の「the folder the paths of a config are relative to」と、test/cli/config-load.test.ts の「a command run in a folder below the config file」の試験が成功する。 [test]
+- **CONFIG-2-01**: The tests "the folder the paths of a config are relative to" of test/utils/config-loader.test.ts and "a command run in a folder below the config file" of test/cli/config-load.test.ts pass. [test]
 
 ---
 
-## CONFIG-3: 在るのに読めない設定の file を失敗にする
+## CONFIG-3: A config file that is there and cannot be read fails
 
 **Derived from**: implementation | **Area**: CONFIG
 
-設定の file を YAML・JSON・TypeScript・JavaScript から読み、書いていない欄を既定で補う。構文の誤り・読み込み中の例外・解決できない import・object でない中身・知らない拡張子の設定は、既定に置き換えずに command の失敗にする。
+The config is read from YAML, JSON, TypeScript or JavaScript, and the fields that it does not have take their defaults. A syntax error, an exception while it loads, an import that cannot be resolved, a content that is no object and an unknown extension make the command fail, and are not replaced by the defaults.
 
 ### Acceptance Criteria
 
-- **CONFIG-3-01**: test/utils/config-loader.test.ts の「loadConfig rejects a config that exists but cannot be loaded」と、test/cli/config-load.test.ts の、読めない設定で lint が失敗する試験が成功する。 [test]
+- **CONFIG-3-01**: The test "loadConfig rejects a config that exists but cannot be loaded" of test/utils/config-loader.test.ts, and the tests of test/cli/config-load.test.ts in which lint fails for a config that cannot be read, pass. [test]
 
 ---
 
-## DEPLOYABILITY-011: bin の bundle は、任意の依存の無い folder でも動く
+## DEPLOYABILITY-011: The bundle of the bin runs in a folder without the optional dependencies too
 
 **Derived from**: record | **Area**: DEPLOYABILITY
 
-配布する `speckeeper` の bin（dist/speckeeper.bundle.mjs）は、任意の依存（@aaac/runtime）を導入していない folder でも起動し、LLM を呼ばない機能（--version・--show-prompt）が動く。
+The shipped bin of `speckeeper` (dist/speckeeper.bundle.mjs) starts in a folder without the optional dependency (@aaac/runtime) too, and what calls no LLM (--version and --show-prompt) runs.
 
 ### Acceptance Criteria
 
-- **DEPLOYABILITY-011-01**: test/bundle/isolation.test.ts の「starts without @aaac/runtime installed」と「constructs LLM prompt from isolated directory (--show-prompt)」の試験が成功する。 [test]
+- **DEPLOYABILITY-011-01**: The tests "starts without @aaac/runtime installed" and "constructs LLM prompt from isolated directory (--show-prompt)" of test/bundle/isolation.test.ts pass. [test]
 
 ---
 
-## IMPACT-704: insights は、spec の関係を ExternalInsight の JSON で出す
+## IMPACT-704: insights gives the relations of the specs in the JSON of ExternalInsight
 
 **Derived from**: record | **Area**: IMPACT
 
-`speckeeper insights` と `speckeeper/insight-provider` の SpeckeeperInsightProvider は、spec の関係を、種別・影響の伝わる向き・根拠の file と行を持つ辺と、spec の ID と file の対応にして ExternalInsight の形で出す。changedFiles か artifactIds を渡すと、それに掛かる辺だけに絞る。
+`speckeeper insights` and SpeckeeperInsightProvider of `speckeeper/insight-provider` give the relations of the specs in the form of ExternalInsight, as edges with their type, the direction in which an impact goes, and the file and the line that they are based on, and as the files of the IDs of the specs. With changedFiles or artifactIds, only the edges at these are given.
 
 ### Acceptance Criteria
 
-- **IMPACT-704-01**: test/cli/insights.test.ts と test/external/insight-provider.test.ts の試験が成功する。 [test]
+- **IMPACT-704-01**: The tests of test/cli/insights.test.ts and test/external/insight-provider.test.ts pass. [test]
 
 ---
 
-## IMPACT-705: impact は、SSOT の要求の関係と、結ばれたコードと試験の場所を出す
+## IMPACT-705: impact gives the relations of the requirements of the SSOT, and the places of the code and the tests tied to them
 
 **Derived from**: requirement | **Area**: IMPACT
 
-設定に ssot の欄が在る時、`speckeeper impact <ID>` は、SSOT の Instance の関係もたどって影響する項目を挙げ、対象と影響する項目の ID（受け入れ条件の ID を含む）を名指す注釈の file と行を、実装か試験かの別とともに出す。ssot.fragments などの役の設定がある時は、check が読む断片と役の行から、その ID に結ばれたコードの断片（役 files と generated の file を含む）と試験の file と最初の行を出し、受け入れ条件を指す試験は、その条件を持つ項目の試験として出す。コードの場所と試験の名前から要求を引く向きは IMPACT-706 で定める。`--format json` の時は、project の設定や scanner のコードが標準出力に書く物を、標準エラーに向ける。
+When the config has the field ssot, `speckeeper impact <ID>` follows the relations of the Instances of the SSOT too to list the impacted items, and gives the file and the line of the annotations that name the IDs of the target and the impacted items (the IDs of their acceptance criteria included), with whether each is an implementation or a test. With the settings of the roles such as ssot.fragments, it gives, from the fragments and the lines of the roles that check reads, the file and the first line of the code fragments (the files of files and generated included) and of the tests tied to the ID, and a test that names an acceptance criterion is given as a test of the item that holds it. The way from a place in the code and from the name of a test to the requirements is IMPACT-706. With `--format json`, what the config of the project and the code of its scanners write to standard output goes to standard error.
 
 ### Acceptance Criteria
 
-- **IMPACT-705-01**: test/cli/check-ssot.test.ts の「impact lists the requirements that depend on the target and where annotations name them」と「impact keeps the relations of an Instance whose ID a spec of a model also has」の試験と、test/cli/impact.test.ts の「FR-018-01 lists the code and the tests of a requirement and of its design items, with ssot.fragments only」「lists each place once when sources read the same annotations」の試験が成功する。 [test]
-- **IMPACT-705-02**: test/utils/stdout.test.ts の「is the document alone in %s, and holds the text of the project without it」の試験が、impact で成功する。 [test]
+- **IMPACT-705-01**: The tests "impact lists the requirements that depend on the target and where annotations name them" and "impact keeps the relations of an Instance whose ID a spec of a model also has" of test/cli/check-ssot.test.ts, and "FR-018-01 lists the code and the tests of a requirement and of its design items, with ssot.fragments only" and "lists each place once when sources read the same annotations" of test/cli/impact.test.ts, pass. [test]
+- **IMPACT-705-02**: The test "is the document alone in %s, and holds the text of the project without it" of test/utils/stdout.test.ts passes for impact. [test]
 
 ---
 
-## IMPACT-706: impact は、コードの場所と試験の名前からも、紐づく要求を出す
+## IMPACT-706: impact gives the requirements tied to a place in the code and to the name of a test too
 
 **Derived from**: requirement | **Area**: IMPACT
 
-ssot.fragments などの役の設定が在る時、`speckeeper impact` は、ID のほかに、コードの場所（`<file>:<行>`）と試験の名前を受ける。check が読む断片から、その行を含む一番内側の断片（クラスよりメソッドを先にし、直前のコメントの行を含む。files と generated の file は全体で 1 つ）か、その名前の試験を引き、名指す ID と、設計・細かい決め・受け入れ条件を通して届く要求の全部を、経由した ID とともに出す。その ID から先の影響は、ID を指定した時と同じく --depth と --direction に従って挙げる。
+With the settings of the roles such as ssot.fragments, `speckeeper impact` takes, besides an ID, a place in the code (`<file>:<line>`) and the name of a test. Among the fragments that check reads, it finds the innermost one with that line (a method before its class, with the lines of the comments right before it; a file of files and generated is one as a whole), or the tests of that name, and gives the IDs that it names and all requirements that it reaches through design items, decisions and acceptance criteria, with the IDs on the way. The impact from these IDs follows --depth and --direction, as it does for an ID.
 
-引き当ての順は、ID、コードの場所、試験の名前とする。ID を先にするのは、今までの指定の結果を変えないためである。ID と同じ題名の試験は、場所で指定する。file は今のフォルダからの相対の path と、出力に出る project の根からの path のどちらでもよい。
+An ID comes first, then a place in the code, then the name of a test. An ID comes first so that what was given before gives the same result. A test whose title is an ID is given by its place. The file may be a path relative to the current directory or the path from the root of the project that the outputs have.
 
-試験の名前は、一番外の題名か関数の名前（`Class.method` を含む）の全体の一致を先に見る。無い時は、実行の道具が書く形（`外の題名 > 中の題名`）の題名を外から順に見て、最初に当たった 1 つを使い、次に Go の `TestX/case` の関数、最後にクラスや module を省いた名前で引く。同じ名前の試験が 2 つ以上在る時は、全部を出す。
+The name of a test is compared first with the whole outermost title or name of the function (`Class.method` included). Without a match, the titles in the form that a runner writes (`outer title > inner title`) are looked at from the outermost, and the first match is taken, then the function of `TestX/case` of Go, and last the name without its class or module. When two or more tests have the same name, all of them are given.
 
-どれにも当たらない時は終了コードを 1 にし、file が無い・check が読まない file である・行がどの断片にも入らない・その名前の試験が無い、の別を示す。役の設定の無い project では、ID だけを受ける。
+When nothing matches, the exit code is 1, and it says whether there is no such file, check does not read the file, the line is in no fragment, or no test has that name. In a project without the settings of the roles, only an ID is taken.
 
 ### Acceptance Criteria
 
-- **IMPACT-706-01**: test/cli/impact-code.test.ts の「FR-018-02 lists the requirements of the block at %s」「takes a path relative to the current directory, and the path from the root that the outputs write」「follows the relations from the items of the block, as deep and in the direction that is asked for」「writes the block and its requirements in the text, and a label that is no ID in the diagram」の試験が成功する。 [test]
-- **IMPACT-706-02**: test/cli/impact-code.test.ts の「lists the requirements of the tests of the name %s」「takes an ID before the name of a test, and keeps what it gives for an ID」の試験が成功する。 [test]
-- **IMPACT-706-03**: test/cli/impact-code.test.ts の「says why a target is not found」「gives the message of an ID only, as before, in a project whose code is not read by fragments」の試験が成功する。 [test]
+- **IMPACT-706-01**: The tests "FR-018-02 lists the requirements of the block at %s", "takes a path relative to the current directory, and the path from the root that the outputs write", "follows the relations from the items of the block, as deep and in the direction that is asked for" and "writes the block and its requirements in the text, and a label that is no ID in the diagram" of test/cli/impact-code.test.ts pass. [test]
+- **IMPACT-706-02**: The tests "lists the requirements of the tests of the name %s" and "takes an ID before the name of a test, and keeps what it gives for an ID" of test/cli/impact-code.test.ts pass. [test]
+- **IMPACT-706-03**: The tests "says why a target is not found" and "gives the message of an ID only, as before, in a project whose code is not read by fragments" of test/cli/impact-code.test.ts pass. [test]
 
 ---
 
-## LINT-403: lint は、結果を text・json・github の形で出す
+## LINT-403: lint gives its results in the forms text, json and github
 
 **Derived from**: record | **Area**: LINT
 
-`lint --format json` は、件数と全部の結果を 1 つの JSON の文書で、pipe に大きな結果を書く時も途中で切らずに出す。`--format github` は、1 件を 1 行の workflow command にし、文と ID の `%`・CR・LF を escape する。`--format json` の時は、project の設定やモデルのコードが標準出力に書く物を、標準エラーに向ける。
+`lint --format json` gives the numbers and all results in one JSON document, and does not cut a large result when it writes to a pipe. `--format github` makes each result one workflow command on one line, and escapes `%`, CR and LF in the message and the ID. With `--format json`, what the config of the project and the code of its models write to standard output goes to standard error.
 
 ### Acceptance Criteria
 
-- **LINT-403-01**: test/cli/lint.test.ts の「lint --format github writes one workflow command a finding」と、test/cli/config-load.test.ts の「writes the whole -f json report into a pipe when lint fails」の試験が成功する。 [test]
-- **LINT-403-02**: test/utils/stdout.test.ts の「is the document alone in %s, and holds the text of the project without it」の試験が、lint で成功する。 [test]
+- **LINT-403-01**: The tests "lint --format github writes one workflow command a finding" of test/cli/lint.test.ts and "writes the whole -f json report into a pipe when lint fails" of test/cli/config-load.test.ts pass. [test]
+- **LINT-403-02**: The test "is the document alone in %s, and holds the text of the project without it" of test/utils/stdout.test.ts passes for lint. [test]
 
 ---
 
-## LINT-404: 登録したモデルの spec が 1 件も無い事を知らせる
+## LINT-404: It is reported when the registered models have no spec at all
 
 **Derived from**: record | **Area**: LINT
 
-lint と check は、登録したモデルのどれにも spec が無い時、その事を stderr に知らせる。失敗にも警告の数にも入れず、check は source の検査を続ける。
+lint and check report on stderr when none of the registered models has a spec. It is no failure and does not count as a warning, and check goes on with the check of the sources.
 
 ### Acceptance Criteria
 
-- **LINT-404-01**: test/cli/verification.test.ts の「a project whose registered models have no spec」の試験が成功する。 [test]
+- **LINT-404-01**: The test "a project whose registered models have no spec" of test/cli/verification.test.ts passes. [test]
 
 ---
 
-## LLM-1105: LLM の command は、設定と入力の誤りを終了コード 2 で終える
+## LLM-1105: The LLM commands end with exit code 2 for an error of the config or the input
 
 **Derived from**: record | **Area**: LLM
 
-LLM の command は、無い設定の file・読めない設定・spec に無い ID を、LLM を呼ぶ前に終了コード 2 で終える。
+The LLM commands end with exit code 2, before they call the LLM, for a config file that is not there, a config that cannot be read and an ID that no spec has.
 
 ### Acceptance Criteria
 
-- **LLM-1105-01**: test/cli/llm-commands.test.ts の「the LLM commands end a configuration error with the exit 2 the contract declares」と「rejects a spec ID no spec has with the input-error exit 2 and names it」の試験が成功する。 [test]
+- **LLM-1105-01**: The tests "the LLM commands end a configuration error with the exit 2 the contract declares" and "rejects a spec ID no spec has with the input-error exit 2 and names it" of test/cli/llm-commands.test.ts pass. [test]
 
 ---
 
-## LLM-1106: 入力の全部が prompt に在る LLM の command は、道具を渡さない
+## LLM-1106: An LLM command whose whole input is in the prompt gives no tools
 
 **Derived from**: record | **Area**: LLM
 
-audit-requirements・propose-acceptance-criteria・explain-impact は LLM に道具を渡さず、外部の成果物を読む propose-trace-links だけが Read・Glob・Grep を渡す。
+audit-requirements, propose-acceptance-criteria and explain-impact give the LLM no tools. Only propose-trace-links, which reads external artifacts, gives Read, Glob and Grep.
 
 ### Acceptance Criteria
 
-- **LLM-1106-01**: test/cli/llm-commands.test.ts の「a task whose input is all in its prompt gets no tool」の試験が成功する。 [test]
+- **LLM-1106-01**: The test "a task whose input is all in its prompt gets no tool" of test/cli/llm-commands.test.ts passes. [test]
 
 ---
 
-## SSOT-1301: speckeeper 自身の設計を、ssot-contracts で検査する
+## SSOT-1301: The design of speckeeper itself is checked by ssot-contracts
 
 **Derived from**: requirement | **Area**: SSOT
 
-この repository の要求と設計は ssot/ の Contract と Instance で書き、`ssot validate` が error なしで終わり、`ssot generate --check` が差分なしで終わる。Instance の file は全部 binding に結び、文書に出すモデルの一覧は Contract の定める内容と一致させる。Instance に入れた誤りは、記録した違反のとおりに報告される。
+The requirements and the design of this repository are written as Contracts and Instances in ssot/. `ssot validate` ends without an error, and `ssot generate --check` without a difference. Every Instance file has a binding, and the list of the models that the documents have is the one that the Contracts give. An error that is put into an Instance is reported as the violation that was recorded.
 
 ### Acceptance Criteria
 
-- **SSOT-1301-01**: test/ssot/ssot-contracts.test.ts の試験が成功する。 [test]
-- **SSOT-1301-02**: test/ssot/ssot-baseline.test.ts の試験が成功する。 [test]
+- **SSOT-1301-01**: The tests of test/ssot/ssot-contracts.test.ts pass. [test]
+- **SSOT-1301-02**: The tests of test/ssot/ssot-baseline.test.ts pass. [test]
 
 ---
 
-## SSOT-1302: この repository の設計の、機械が読む形を specs/ に生成して package に含める
+## SSOT-1302: The design of this repository in the form for machines is generated into specs/ and shipped in the package
 
 **Derived from**: record | **Area**: SSOT
 
-この repository の要求と設計の機械が読む形（全部の項目と関係の図の specs/index.json と、エンティティごとの JSON Schema の specs/schemas/entities/<ID>.json）を、SSOT の Instance から `ssot generate` で書き、package に含める。`ssot generate --check` は、Instance と合わない file を失敗にする。
+`ssot generate` writes the requirements and the design of this repository in the form for machines (specs/index.json, the graph of all items and relations, and specs/schemas/entities/<ID>.json, the JSON Schema of each entity) from the Instances of the SSOT, and they are shipped in the package. `ssot generate --check` fails for a file that does not match the Instances.
 
 ### Acceptance Criteria
 
-- **SSOT-1302-01**: test/ssot/ssot-contracts.test.ts の「the files ssot-contracts generate writes are up to date」の試験が成功する。 [test]
-- **SSOT-1302-02**: test/design/package.test.ts の「the machine-readable design in the packed package」の試験が成功する。 [test]
+- **SSOT-1302-01**: The test "the files ssot-contracts generate writes are up to date" of test/ssot/ssot-contracts.test.ts passes. [test]
+- **SSOT-1302-02**: The test "the machine-readable design in the packed package" of test/design/package.test.ts passes. [test]
 
 ---
 
-## TRACE-20: 要求がユースケースを名指すことを、設定で求める
+## TRACE-20: A setting asks each requirement to name a use case
 
 **Derived from**: implementation | **Area**: TRACE
 
-ssot の requireUsecase が true の時、satisfiesTargets にユースケースを 1 件も持たず、derived（目的から来ない要求の印）も true でない要求を、要求の ID と file を挙げて check の失敗にする。ユースケースを名指さず derived が true の要求に derivedRationale（その訳）が無いか空白だけの時も、失敗にする。ユースケースを名指す要求には、derived を書いても訳を求めない（目的がその訳になる）。ユースケースを名指す要求の数と、名指さず derived の要求の数と ID を要約に出す。要求が 1 件も無い場合も失敗にする。設定の無い時は、どれも見ない。
+When requireUsecase of ssot is true, check fails, with the ID and the file of the requirement, for a requirement that names no use case in satisfiesTargets and whose derived (the mark of a requirement that comes from no purpose) is not true either. It fails too when a requirement that names no use case and has derived true has no derivedRationale (the reason) or only white space in it. A requirement that names a use case is asked for no reason, also with derived (the purpose is its reason). The summary has the number of the requirements that name a use case, and the number and the IDs of those that name none and are derived. It fails too when there is no requirement at all. Without the setting, none of this is looked at.
 
 ### Acceptance Criteria
 
-- **TRACE-20-01**: test/core/ssot-values-docs.test.ts の「3. use cases」の試験が成功する。 [test]
-- **TRACE-20-02**: test/core/ssot-requirement-fields.test.ts の「derived, with requireUsecase」で、訳の在る derived の要求が失敗にならずに一覧に出て、ユースケースも derived も無い要求と、ユースケースを名指さず訳の無い derived の要求が失敗になり、ユースケースを名指す derived の要求は訳が無くても失敗にならない。 [test]
+- **TRACE-20-01**: The test "3. use cases" of test/core/ssot-values-docs.test.ts passes. [test]
+- **TRACE-20-02**: In "derived, with requireUsecase" of test/core/ssot-requirement-fields.test.ts, a derived requirement with a reason does not fail and is in the list, a requirement with neither a use case nor derived and a derived one that names no use case and has no reason fail, and a derived requirement that names a use case does not fail without a reason. [test]
 
 ---
 
-## TRACE-21: 役の glob は、1 つの file に 1 つの役を与え、何も選ばない glob を失敗にする
+## TRACE-21: The globs of the roles give one role to each file, and a glob that selects nothing fails
 
 **Derived from**: implementation | **Area**: TRACE
 
-ssot の役の glob のうち、2 つの役が選ぶ file（sources と tests の両方が選ぶ file は tests、tests と testSupport の両方が選ぶ file は testSupport とし、この失敗に数えない）、git で管理する file を 1 つも選ばない glob、その一覧から 1 つも file を外さない `!` の glob を check の失敗にする。`!` の glob は、file をその一覧の役からだけ外す。断片と試験が 1 件も無い場合も失敗にする。
+Of the globs of the roles of ssot, check fails for a file that two roles select (a file that both sources and tests select is of tests, and one that both tests and testSupport select is of testSupport, and these do not count here), for a glob that selects no file that git tracks, and for a glob of `!` that takes no file out of its list. A glob of `!` takes a file out of the role of its list only. It fails too when there is no fragment or no test at all.
 
 ### Acceptance Criteria
 
-- **TRACE-21-01**: test/core/ssot-fragments-check.test.ts の「fails for a file that globs of two roles select」「a file of the globs of both sources and tests is a test」「a pattern of ! takes files out of the role of its list」「fails for a glob that selects no tracked file」「fails when the sources have no annotated fragment and no test fragment」の試験が成功する。 [test]
+- **TRACE-21-01**: The tests "fails for a file that globs of two roles select", "a file of the globs of both sources and tests is a test", "a pattern of ! takes files out of the role of its list", "fails for a glob that selects no tracked file" and "fails when the sources have no annotated fragment and no test fragment" of test/core/ssot-fragments-check.test.ts pass. [test]
 
 ---
 
-## TRACE-22: fragments の無い設定では、annotation の source と試験の結果で要求を照合する
+## TRACE-22: In a config without fragments, the requirements are compared with the annotation sources and the test results
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の欄が在り fragments の無い時、check は、annotation の source の注釈を、要求とその受け入れ条件と、要求を満たす設計・細かい決めとその受け入れ条件を通して要求に結び、fragments の在る時と同じ数え方（COVER-9）で、実装の在る要求・試験の在る要求を数える。results が在れば、名前がこれらの ID を挙げる試験の結果も、その要求の結果として照らし、失敗か skip の結果、当たる結果の file が無い事、試験が在って結果の無い要求を失敗にする。どの項目も持たない ID の注釈と、実装か試験の無い要求も失敗にする。受け入れ条件の全部を試験以外で確かめる要求には、試験と結果を求めず、要求自身か受け入れ条件を指す試験だけを、試験の在る要求に数える。ssot の欄が無い時は、注釈の知らない ID を失敗にしない。
+When the field ssot is there without fragments, check ties the annotations of the annotation sources to the requirements, through the requirements and their acceptance criteria and through the design items and decisions that satisfy them and their acceptance criteria, and counts the requirements with an implementation and with a test in the same way as with fragments (COVER-9). With results, the results of the tests whose names have these IDs are compared as results of the requirement too, and a failed or skipped result, no result file that matches, and a requirement with a test and without a result fail. An annotation of an ID that no item has, and a requirement without an implementation or a test, fail too. A requirement whose acceptance criteria are all verified otherwise than by a test is asked for no test and no result, and counts as one with a test only by a test that names the requirement itself or one of its acceptance criteria. Without the field ssot, an unknown ID of an annotation does not fail.
 
 ### Acceptance Criteria
 
-- **TRACE-22-01**: test/cli/check-ssot.test.ts の check の試験が成功する。 [test]
-- **TRACE-22-02**: test/core/ssot-annotations-settings.test.ts の「without fragments, by the annotations of the sources」で、設計と細かい決めを指す注釈が要求の実装と試験に数えられ、設計が在って注釈の無い要求が失敗になり、試験以外で確かめる要求では要求自身を指す試験だけが数えられ、結果の名前の設計・細かい決めの ID も要求の結果になる。 [test]
+- **TRACE-22-01**: The tests of check in test/cli/check-ssot.test.ts pass. [test]
+- **TRACE-22-02**: In "without fragments, by the annotations of the sources" of test/core/ssot-annotations-settings.test.ts, annotations that name a design item or a decision count as implementations and tests of the requirement, a requirement with a design item and without an annotation fails, for a requirement verified otherwise than by a test only a test that names the requirement itself counts, and the ID of a design item or a decision in the name of a result is a result of the requirement too. [test]
 
 ---
 
-## TRACE-23: ソースコードと分からない file を、要約で種類ごとに数える
+## TRACE-23: The files that are not known to be source code are counted by kind in the summary
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の fragments の欄が在る時、git で管理している file のうち、どの役の glob にも docs の glob にも入らず、ソースコードとも（FRAG-1）宣言の単位の無い種類とも分からない物を、check の要約の 1 行に、件数と、拡張子（拡張子の無い file は名前）ごとの件数で出す（多い順、同数は名前の順。例は `Not checked (no known source type)` の後に続く `.json 7, .csv 2, LICENSE 1`）。失敗にはしない。check の --verbose では file の一覧も出す。SSOT 自身の file は数えず、該当の file が無い時は行を出さない。
+When ssot has the field fragments, the files that git tracks, that are in no glob of a role or of docs, and that are known neither as source code (FRAG-1) nor as a kind without declarations, are given on one line of the summary of check, with their number and the number for each extension (for a file without an extension, its name), the most first and by name when equal (such as `.json 7, .csv 2, LICENSE 1` after `Not checked (no known source type)`). They do not fail. --verbose of check lists the files too. The files of the SSOT itself are not counted, and without such a file there is no line.
 
 ### Acceptance Criteria
 
-- **TRACE-23-01**: test/core/ssot-fragments-check.test.ts の「the files that nothing tells to be source code」の試験が成功する。 [test]
+- **TRACE-23-01**: The test "the files that nothing tells to be source code" of test/core/ssot-fragments-check.test.ts passes. [test]
 
 ---
 
-## TRACE-24: SSOT の照合の失敗は、種類ごとに決まった code を持ち、code ごとの見本で必ず見つかる
+## TRACE-24: Each kind of failure of the checks of the SSOT has a fixed code, and a sample of each code is always found
 
 **Derived from**: requirement | **Area**: TRACE
 
-check の SSOT の照合の失敗は、種類ごとに 1 つの code（群の名前と 3 桁の番号。例は SOURCE-003）を持つ。code・意味・重大度は 1 つの一覧で宣言し、一覧に無い code の失敗と code の無い失敗は型の誤りになる。check は code を、失敗が指す ID の後、文の前に出す。code は版が変わっても同じ種類の失敗を指し、無くした種類の番号を別の種類に使わない。正しい project に 1 か所だけ誤りを入れた見本を code ごとに 1 件以上持ち、毎回の試験で、その code の失敗が 1 件だけ出る事を確かめる。
+Each kind of failure of the checks of the SSOT in check has one code (the name of a group and a number of three digits, such as SOURCE-003). The code, its meaning and its severity are declared in one list, and a failure with a code that is not in the list and one without a code are type errors. check writes the code after the ID that the failure names and before the message. A code names the same kind of failure in every version, and the number of a kind that is gone is not used for another one. For each code there is one or more samples, a right project with one fault put into it, and every run of the tests makes sure that the failure of that code comes exactly once.
 
 ### Acceptance Criteria
 
-- **TRACE-24-01**: test/core/ssot-issues.test.ts の「writes the code before the message, after the ID that the failure is of」で、ID の在る失敗と無い失敗の行に、ID の後、文の前に code が出る。 [test]
-- **TRACE-24-02**: test/core/ssot-issues.test.ts の見本の表（SAMPLES）の全部の行で、その行の code の失敗が 1 件だけ出て、行に書いた避けられない連れのほかの code が出ず、終了コードが 1 になる。誤りを入れない project では、見本が使う 3 通りの設定のどれでも失敗が 0 件になる。 [test]
-- **TRACE-24-03**: test/core/ssot-issues.test.ts の「has a sample for each code」で、一覧の code のうち見本の無い物が 0 件になる。 [test]
+- **TRACE-24-01**: In "writes the code before the message, after the ID that the failure is of" of test/core/ssot-issues.test.ts, the lines of a failure with an ID and of one without have the code after the ID and before the message. [test]
+- **TRACE-24-02**: For every row of the table of samples (SAMPLES) of test/core/ssot-issues.test.ts, the failure of the code of the row comes exactly once, no other code comes but those that the row lists as unavoidable, and the exit code is 1. A project without a fault has no failure with any of the three settings that the samples use. [test]
+- **TRACE-24-03**: In "has a sample for each code" of test/core/ssot-issues.test.ts, no code of the list is without a sample. [test]
 
 ---
 
-## TRACE-25: 入力を受ける要求に、正常でない入力の受け入れ条件を求める
+## TRACE-25: A requirement that takes input is asked for an acceptance criterion of input that is not normal
 
 **Derived from**: requirement | **Area**: TRACE
 
-要求の acceptsInput が true の時、kind が robust の受け入れ条件が 1 件も無ければ、要求の ID と file を挙げて check の失敗にする。設定は要らず、欄が無い要求と false の要求には求めない。どの要求が入力を受けるかは、要求を書く人が決め、check は推し量らない。
+When acceptsInput of a requirement is true and it has no acceptance criterion whose kind is robust, check fails with the ID and the file of the requirement. No setting is needed, and a requirement without the field, and one with false, are not asked for one. Who writes the requirement decides which requirements take input, and check does not guess.
 
 ### Acceptance Criteria
 
-- **TRACE-25-01**: test/core/ssot-requirement-fields.test.ts の「acceptsInput」で、機能要件・非機能要件・制約のどれでも、robust の条件の無い要求が失敗になり、欄の無い要求と false の要求が失敗にならない。 [test]
+- **TRACE-25-01**: In "acceptsInput" of test/core/ssot-requirement-fields.test.ts, a functional requirement, a nonfunctional requirement and a constraint without a robust criterion fail, and a requirement without the field and one with false do not. [test]
 
 ---
 
-## TRACE-26: 共通の物を持つのに関係を決めていない要求の組を、手がかりごとに数える
+## TRACE-26: The pairs of requirements that have something in common and no decided relation are counted by clue
 
 **Derived from**: requirement | **Area**: TRACE
 
-ssot の fragments の欄が在る時、check の要約の 1 行に、共通の物を持つのに関係を決めていない 2 件の要求の組の数を、手がかりごとに別々に出す。手がかりは、その 2 件だけに届くコード（試験でない断片か files の file。3 件以上に届くコードと試験は、共通の組が多すぎて手がかりにならないので使わない）・満たす設計か細かい決めの values の同じ subject・名前と説明と受け入れ条件の文に在る同じ用語（speckeeper.term の用語・英語名・略語・同義語）の 3 つとする。どちらか一方が、もう一方を、種別を問わず関係の欄か excludesTargets に書くか、relationFindings に矛盾か関係なし（none）と書いた時に、決めた物とし、候補から除く。関係なしと決めた組の数も同じ行に出す。関係の張り忘れの候補を示す物で、決めるまで残し、失敗にはしない。check の --verbose では、コードと値の組を、共通の物を 2 つまでと残りの数で一覧に出す。用語は弱い手がかりなので、数だけを出す。
+When ssot has the field fragments, one line of the summary of check has the number of the pairs of two requirements that have something in common and whose relation is not decided, one number for each clue. There are three clues, code that reaches only the two (a fragment that is no test, or a file of files; code that reaches three or more, and tests, give too many pairs to be a clue and are not used), the same subject in values of the design items or decisions that satisfy them, and the same term in the text of their names, descriptions and acceptance criteria (the term, its English name, its abbreviation and its synonyms of speckeeper.term). A pair is decided, and is no candidate, when one of the two names the other in a relation field of any type or in excludesTargets, or has a contradiction or no relation (none) with it in relationFindings. The number of the pairs decided to have no relation is on the same line. It shows candidates of relations that were forgotten, keeps them until they are decided, and does not fail. --verbose of check lists the pairs by code and by value, with up to two of the things in common and the number of the others. A term is a weak clue, so only its number is given.
 
 ### Acceptance Criteria
 
-- **TRACE-26-01**: test/core/relation-candidates.test.ts で、3 つの手がかりごとに仕込んだ組が別々の数に出て、試験と 3 件以上に届くコードの組が数に出ず、どちらの向きの関係か、矛盾・関係なしの記録の在る組が候補から消え、組が在っても check が失敗しない。 [test]
+- **TRACE-26-01**: In test/core/relation-candidates.test.ts, the pairs prepared for each of the three clues are in separate numbers, pairs by tests and by code that reaches three or more are in none, a pair with a relation in either direction, or with a record of a contradiction or of no relation, is no candidate any more, and check does not fail when there are pairs. [test]
 
 ---
 
-## TRACE-28: 要求どうしの文の矛盾を読んだ結果を記録し、解消の記録が無い間は失敗にする
+## TRACE-28: What was read as a contradiction between the texts of two requirements is recorded, and fails until its resolution is recorded
 
 **Derived from**: requirement | **Area**: TRACE
 
-要求は、ほかの要求との文を読み比べた結果を relationFindings（相手の ID・結果・読んだ内容の注記）に書ける。どちらの要求に書いてもよい。結果は、矛盾（contradiction）か関係なし（none）とする。矛盾に解消の記録（resolution）が無い間、check を、2 件の ID と file と注記を挙げて失敗にする（1 組に 1 回）。同じ組に記録が 2 つ以上在る時は、全部に解消の記録が要る。要求の確認の状態と設定に依らない。解消の記録は矛盾だけに書ける。存在しない要求を相手にした記録は、ssot-contracts validate の失敗にする。矛盾を見つける事と、解消が正しいかの判断は、文を読む者の仕事で、check は文を読まない。
+A requirement may have in relationFindings what a reader found when comparing its text with that of another requirement (the ID of the other, the finding, and a note of what was read). Either requirement may have it. The finding is a contradiction (contradiction) or no relation (none). While a contradiction has no record of its resolution (resolution), check fails, once for each pair, with the two IDs, their files and the note. When a pair has two or more records, all of them need a resolution. This does not depend on the state of confirmation of the requirements or on the config. Only a contradiction may have a resolution. ssot-contracts validate fails for a record with a requirement that does not exist. To find a contradiction and to judge whether a resolution is right is the work of who reads the texts, and check does not read them.
 
 ### Rationale
 
-今の関係の欄では書けない。relatedToTargets は関係が在る事だけを示し、relationNotes は種別が決まっていて、説明は自由な文なので、矛盾か・解消したかを機械で読めない。excludesTargets は、同時には成り立たないと決めて宣言する物で、確認前の要求では失敗にならない。矛盾と関係なしは、どちらも 2 件を読んだ結果なので、1 つの欄にまとめる
+The current relation fields cannot express it. relatedToTargets says only that there is a relation, and relationNotes has a fixed type and a description in free words, so a machine cannot read whether it is a contradiction and whether it is resolved. excludesTargets is a declaration, after a decision, that two items cannot hold at the same time, and does not fail for an unconfirmed requirement. A contradiction and no relation are both what was found by reading two requirements, so they are in one field
 
 ### Acceptance Criteria
 
-- **TRACE-28-01**: test/core/ssot-contradictions.test.ts で、解消の記録の無い矛盾がどちらに書いても 1 件の失敗になって 2 件の要求と注記を挙げ、解消の記録を付けると消える。 [test]
-- **TRACE-28-02**: test/ssot/standard-contracts.test.ts の「the findings of a reader of two requirements」で、矛盾・解消・関係なしの記録が型に合い、存在しない要求を相手にした記録・注記の無い記録・関係なしに付けた解消の記録が失敗になる。 [test]
+- **TRACE-28-01**: In test/core/ssot-contradictions.test.ts, a contradiction without a resolution makes one failure whichever requirement has it, with both requirements and the note, and is gone when the resolution is recorded. [test]
+- **TRACE-28-02**: In "the findings of a reader of two requirements" of test/ssot/standard-contracts.test.ts, records of a contradiction, of a resolution and of no relation match the type, and a record with a requirement that does not exist, one without a note and a resolution of no relation fail. [test]
 
 ---
 
-## TRACE-27: Contract と schema の file を、path で名指した時だけ、設計の実装に数える
+## TRACE-27: The files of Contracts and schemas count as an implementation of a design item only when they are named by their path
 
 **Derived from**: requirement | **Area**: TRACE
 
-SSOT 自身の file は役の glob で数えない（TRACE-11）。ただし、ssot の files の行が、contracts の folder の Contract と schema の file の path をそのまま書いた時は、その file をその行の file（言語 file の 1 つの断片）に数え、items の設計の実装とする。glob の記号を使った書き方と、files のほかの役では数えない。Instance の file・ssot.config.yaml・speckeeper の設定は、path を書いても数えない（Instance は約束の側なので、それ自身の実装にしない）。
+The files of the SSOT itself are not counted by the globs of the roles (TRACE-11). But when a line of files of ssot has the path of a file of a Contract or a schema in the folders of contracts as it is, that file counts among the files of the line (one fragment of the language file), and is an implementation of the design items in items. A path with the characters of a glob, and a role other than files, do not count it. The files of the Instances, ssot.config.yaml and the speckeeper config do not count by their path either (an Instance is on the side of the commitments, so it is no implementation of itself).
 
 ### Acceptance Criteria
 
-- **TRACE-27-01**: test/core/ssot-fragments-check.test.ts の「a Contract as the implementation of what it promises」で、path で名指した Contract と schema の file だけが行の file に数えられ、glob・ほかの役・Instance の file・設定の file では何も選ばない glob の失敗になる。 [test]
+- **TRACE-27-01**: In "a Contract as the implementation of what it promises" of test/core/ssot-fragments-check.test.ts, only files of Contracts and schemas that are named by their path count among the files of the line, and a glob, another role, a file of Instances and a config file fail as a glob that selects nothing. [test]
 
 ---
 
-## TYPE-12: 要求・ユースケース・用語は、意味を持つ欄だけを必須にする
+## TYPE-12: Only the fields that carry the meaning of a requirement, a use case and a term are required
 
 **Derived from**: implementation | **Area**: TYPE
 
-ユースケースは name・description・actor・mainFlow、用語は term・definition・category だけを、id と level に加えて必須とし、ほかの欄は省ける。level は binding の compose の defaults で省ける。要求の受け入れ条件は、kind（normal・robust）を任意の欄に、verificationMethod（analysis を含む一覧）を持ち、要求は derived と derivedRationale を任意の欄に持つ。一覧に無い値と、欠けた必須の欄を ssot-contracts validate の失敗にする。
+Besides id and level, a use case requires only name, description, actor and mainFlow, and a term only term, definition and category, and the other fields may be left out. level may be left out with defaults of compose of the binding. An acceptance criterion of a requirement has the optional field kind (normal or robust) and verificationMethod (a list that includes analysis), and a requirement has the optional fields derived and derivedRationale. ssot-contracts validate fails for a value that is not in the list and for a required field that is missing.
 
 ### Acceptance Criteria
 
-- **TYPE-12-01**: test/ssot/standard-contracts.test.ts の「the optional fields of a requirement」と「a use case and a term need only their meaningful fields」の試験が成功する。 [test]
+- **TYPE-12-01**: The tests "the optional fields of a requirement" and "a use case and a term need only their meaningful fields" of test/ssot/standard-contracts.test.ts pass. [test]
 
 ---
 
-## COMMON-114: 共通の語彙の型を公開する（優先度とリンクは schema も）
+## COMMON-114: The types of the common vocabulary are exported (for the priority and the link, the schema too)
 
 **Derived from**: implementation | **Area**: COMMON
 
-優先度（must・should・could・wont）と、ほかの要素へのリンク（種別・ID・表示名）は型と schema を、検査の結果（重大度・code・文・ID・候補）と、種類ごとのモデルの一覧は型だけを、package の入口から公開する。
+The entry of the package exports the type and the schema of the priority (must, should, could and wont) and of the link to another element (its type, its ID and its display name), and only the type of a result of a check (severity, code, message, ID and suggestions) and of the lists of the models by kind.
 
 
 
 ---
 
-## LINT-405: TypeScript で書いた spec を、モデルの schema で検査する
+## LINT-405: A spec written in TypeScript is checked by the schema of its model
 
 **Derived from**: record | **Area**: LINT
 
-lint は、TypeScript で書いた spec がモデルの schema に合わない時、規則 schema の error にし、その spec をモデルの lintRules に渡さない。規則が見る data は、書いたままの物で、schema の変換の結果ではない。YAML と JSON の spec は、読み込む時に検査する。
+When a spec written in TypeScript does not match the schema of its model, lint gives an error of the rule schema, and does not give that spec to lintRules of the model. The data that the rules see is what was written, and not the result of the transforms of the schema. A spec of YAML and JSON is checked when it is loaded.
 
 
 
 ---
 
-## CONFIG-4: 利用者の TypeScript を、事前の build なしに読む
+## CONFIG-4: The TypeScript of the user is read without a build before it
 
 **Derived from**: record | **Area**: CONFIG
 
-命令は、利用者の speckeeper.config.ts と、そこから読む設計の TypeScript を、事前の build なしに ES module として読む。利用者の package.json の type の欄に依らず、`import { defineConfig } from 'speckeeper'` が解決する。読む仕組みは、利用者の module を読む命令が動く時にだけ登録し、ssot の命令では登録しない。
+The commands read speckeeper.config.ts of the user, and the TypeScript of the design that it reads, as ES modules, without a build before it. Whatever the field type of package.json of the user is, `import { defineConfig } from 'speckeeper'` resolves. The hook that reads it is registered only when a command that reads modules of the user runs, and not in the ssot commands.
 
 
 
 ---
 
-## LLM-1107: agents は、解決した agent の定義を出力する
+## LLM-1107: agents writes the resolved definitions of the agents
 
 **Derived from**: record | **Area**: LLM
 
-`speckeeper agents` は、LLM の命令が使う agent・task・handoff の解決済みの定義を、--format の形（yaml か json。既定は yaml）で標準出力に書く。
+`speckeeper agents` writes the resolved definitions of the agents, the tasks and the handoffs that the LLM commands use to standard output, in the form of --format (yaml or json, and yaml by default).
 
 
 
 ---
 
-## BUILD-303: 製品が動かす検査と雛形を、契約から事前に生成する
+## BUILD-303: The checks and the templates that the product runs are generated from the contracts in advance
 
 **Derived from**: record | **Area**: BUILD
 
-lint の共通の検査（contracts/ の Contract）と、scaffold が書く file の雛形（renderers/scaffold/ の Renderer Contract）は、`npm run ssot:generate` で src/ssot/generated と src/scaffold/generated に生成して package に含め、動かす時に Contract を解釈しない。`npm run ssot:check` は、生成物が Contract と合わない時に失敗にする。契約に書けない処理（入出力と外部の命令、外部の処理系の呼び出し、再帰と収束するまでの反復、型が実行時まで決まらない値の走査、実行時の値に対する正規表現、契約の言語で計算量が悪くなる処理、契約の言語に語彙の無い処理）だけを TypeScript に置く。
+The common checks of lint (the Contracts of contracts/) and the templates of the files that scaffold writes (the Renderer Contracts of renderers/scaffold/) are generated by `npm run ssot:generate` into src/ssot/generated and src/scaffold/generated and shipped in the package, and no Contract is interpreted at run time. `npm run ssot:check` fails when what is generated does not match the Contracts. Only what cannot be written in a contract is in TypeScript (input, output and external commands, calls of external runtimes, recursion and repetition until nothing changes, walking a value whose type is not known before run time, regular expressions on values of the run time, work whose cost grows too much in the language of the contracts, and work for which that language has no words).
 
 ### Acceptance Criteria
 
-- **BUILD-303-01**: npm run ssot:check が差分なしで終わる。 [demo]
+- **BUILD-303-01**: npm run ssot:check ends without a difference. [demo]
 
 ---
 
-## BUILD-304: 内容の変わった file だけを書き、作成・更新・変更なしを数える
+## BUILD-304: Only files whose content changed are written, and those created, updated and unchanged are counted
 
 **Derived from**: implementation | **Area**: BUILD
 
-生成する file は、folder が無ければ作り、同じ内容の file が在る時は書かない。書いた結果を、作成・更新・変更なしの別と、その件数で返す。
+For a file that is generated, its folder is made when it is not there, and a file with the same content is not written. The result says which files were created, updated and unchanged, with their numbers.
 
 
 
 ---
 
-## DEPLOYABILITY-012: 版の番号は、package.json の version だけから取る
+## DEPLOYABILITY-012: The version number comes only from version of package.json
 
 **Derived from**: record | **Area**: DEPLOYABILITY
 
---version・init が書く package.json の依存の版・insights の sourceVersion は、package.json の version を build の時に埋め込んだ値を使い、置いた場所に依らず同じ版を示す。
+--version, the version of the dependency in the package.json that init writes, and sourceVersion of insights use the value of version of package.json that the build embeds, and give the same version wherever they are placed.
 
 
 
 ---
 
-## DEPLOYABILITY-013: 依存の脆弱性の更新が、新しい脆弱性を入れない事を確かめる
+## DEPLOYABILITY-013: An update of dependencies for a vulnerability is checked to bring in no new vulnerability
 
 **Derived from**: implementation | **Area**: DEPLOYABILITY
 
-依存の更新の workflow は、repository の全部の lockfile の脆弱性を、更新の前と後で advisory の ID と lockfile の組で比べ、更新で増えた物が在れば失敗にし、残る物を一覧にする。
+The workflow that updates the dependencies compares the vulnerabilities of all lockfiles of the repository before and after the update, by the pairs of the ID of an advisory and a lockfile, fails when the update added one, and lists those that remain.
 
 
 
 ---
 
-## PORTABILITY-004: path の pattern を、1 つの規則で file に展開する
+## PORTABILITY-004: The patterns of paths are expanded into files by one set of rules
 
 **Derived from**: record | **Area**: PORTABILITY
 
-設定・spec・呼び出し元の path の pattern（`*`・`?`・`[…]`・`**`・`{a,b}`）を、1 つの規則で file と folder に展開し、`/` 区切りの path を並べて返す。中身を読む呼び出し（sources の paths、ssot の results、試験の file の検索）では、当たった folder を除く。file が 1 つも残らない pattern は、file の無い pattern として扱う。`.` で始まる名前は、pattern がその名前で `.` から始まる時だけ当たる。大文字と小文字は macOS と Windows で区別しない。拡張の glob（`@(…)` など）・`{1..3}`・`\` の escape は、文字のまま比べずに誤りにする。
+A pattern of paths of the config, of a spec or of a caller (`*`, `?`, `[…]`, `**` and `{a,b}`) is expanded into files and folders by one set of rules, and the paths are returned in order with `/` as the separator. A call that reads the content (paths of sources, results of ssot, and the search for test files) leaves the folders that match out. A pattern that leaves no file is taken as a pattern without files. A name that begins with `.` matches only when the pattern begins with `.` in that name. Upper and lower case are the same on macOS and Windows. An extended glob (such as `@(…)`), `{1..3}` and an escape by `\` are errors, and are not compared as they are.
 
 ### Acceptance Criteria
 
-- **PORTABILITY-004-01**: test/cli/check-sources.test.ts の「a pattern of sources that also names folders」で、file と folder の両方に当たる pattern が folder を除いて成功し、folder だけに当たる pattern が失敗になる。 [test]
+- **PORTABILITY-004-01**: In "a pattern of sources that also names folders" of test/cli/check-sources.test.ts, a pattern that matches files and folders passes without the folders, and one that matches only folders fails. [test]
 
 ---
 
-## TESTABILITY-018: ソースを eslint の規則で検査する
+## TESTABILITY-018: The sources are checked by the rules of eslint
 
 **Derived from**: record | **Area**: TESTABILITY
 
-ソース・試験・設定の TypeScript と JavaScript を、eslint と typescript-eslint の推奨の規則で検査し（`npm run lint`）、生成物・build の出力・script は対象から外す。
+The TypeScript and the JavaScript of the sources, the tests and the config are checked by the recommended rules of eslint and typescript-eslint (`npm run lint`), without what is generated, the output of the build and the scripts.
 
 ### Acceptance Criteria
 
-- **TESTABILITY-018-01**: npm run lint が失敗なしで終わる。 [demo]
+- **TESTABILITY-018-01**: npm run lint ends without a failure. [demo]
 
 ---
 
-## DOCS-14: 差し込んだ SSOT の文が、SSOT の今の文と違う md を失敗にする
+## DOCS-14: A document whose embedded text of the SSOT is not the current text of the SSOT fails
 
 **Derived from**: requirement | **Area**: DOCS
 
-ssot の docs の md の、部品 ssot_text の印の塊の中の文が、SSOT の今の文（部品が書く文。DOCS-1）と違う時、check を、md と行と項目の ID を挙げて失敗にする。印の ID を持つ Instance が無い時と、欄が無いか文でない時も、その理由を挙げて失敗にする。部品が書く文を決める所は、部品と検査で 1 つにする。改行の種類と、終わりの印の前の字下げの違いは見ない。設定の SSOT でない root の印と、front matter の変数を属性に使う印は見ない。ほかの部品の中身は照らさない（embedoc build の差分で見る）。
+When the text in a block of the renderer ssot_text in a document of docs of ssot is not the current text of the SSOT (the text that the renderer writes; DOCS-1), check fails with the document, the line and the ID of the item. It fails with the reason too when no Instance has the ID of the marker and when the field is missing or no text. The renderer and the check take the text that is to be written from one place. A difference in the kind of the line endings and in the indentation before the end marker is not looked at. A marker with a root that is not the SSOT of the config, and one with a variable of the front matter in an attribute, are not looked at. The content of other renderers is not compared (the difference after embedoc build shows it).
 
 ### Rationale
 
-embedoc に照らすだけの命令は無く、build --dry-run は project の部品のコードを全部動かす。部品 ssot_text の文は speckeeper が決めているので、読み込み済みの md と SSOT を比べれば足りる
+embedoc has no command that only compares, and build --dry-run runs all code of the renderers of the project. speckeeper decides the text of the renderer ssot_text, so it is enough to compare the documents and the SSOT that are already loaded
 
 ### Acceptance Criteria
 
-- **DOCS-14-01**: test/core/ssot-values-docs.test.ts の「the text of a ssot_text block beside the one of the SSOT」で、古い文・足した文・空の塊・別の欄の文が md と行と ID を挙げた失敗になり、今の文の塊は書き方に依らず失敗にならない。 [test]
+- **DOCS-14-01**: In "the text of a ssot_text block beside the one of the SSOT" of test/core/ssot-values-docs.test.ts, an old text, an added text, an empty block and the text of another field fail with the document, the line and the ID, and a block with the current text does not fail in whatever form it is written. [test]
 
 ---
 
-## DOCS-9: 生成した SSOT の節を、embedoc で文書に差し込む
+## DOCS-9: The generated sections of the SSOT are embedded in the documents by embedoc
 
 **Derived from**: record | **Area**: DOCS
 
-embedoc の部品 ssot_output は、ssot-contracts generate が書いた file（ssot/generated/）の中身を、文書の印の中にそのまま書く。file を指定しない場合と、file が無い場合は embedoc の build を失敗にする。
+The embedoc renderer ssot_output writes the content of a file that ssot-contracts generate wrote (ssot/generated/) into the marker of a document as it is. The build of embedoc fails when no file is given and when the file is missing.
 
 
 
 ---
 
-## DOCS-10: file の行の範囲を、embedoc で文書に差し込む
+## DOCS-10: A range of lines of a file is embedded in the documents by embedoc
 
 **Derived from**: implementation | **Area**: DOCS
 
-embedoc の部品 code_snippet は、file の start 行から end 行までを、拡張子で決まる言語の code block にして文書の印の中に書く。題と、出どころの file と行の範囲を添えられる。file が無い場合は embedoc の build を失敗にする。
+The embedoc renderer code_snippet writes the lines from start to end of file into the marker of a document, as a code block of the language that the extension tells. A title, and the file and the range of the lines that it comes from, can be added. The build of embedoc fails when the file is missing.
 
 
 
 ---
 
-## DOCS-11: 命令の表を、命令の仕様から生成して文書に差し込む
+## DOCS-11: The tables of the commands are generated from the specs of the commands and embedded in the documents
 
 **Derived from**: requirement | **Area**: DOCS
 
-embedoc の部品 command_table は、`ids` に並べた命令（speckeeper.cli-command の Instance）の使い方（命令と引数）と説明を、部品 command_exit_codes は、1 つの命令の終了コードと意味を、ssot/instances/cli-command.yaml から読んで文書の印の中に表で書く。ID を持つ命令が無い場合は embedoc の build を失敗にする。
+From ssot/instances/cli-command.yaml, the embedoc renderer command_table writes the usage (the command and its arguments) and the description of the commands listed in `ids` (Instances of speckeeper.cli-command), and the renderer command_exit_codes the exit codes of one command with their meanings, as tables into the marker of a document. The build of embedoc fails when no command has the ID.
 
 ### Acceptance Criteria
 
-- **DOCS-11-01**: test/docs/embeds.test.ts の「the commands from their specifications」の試験が成功する。 [test]
+- **DOCS-11-01**: The test "the commands from their specifications" of test/docs/embeds.test.ts passes. [test]
 
 ---
 
-## DOCS-12: 文書に出す項目の並びと組は契約の操作が決め、雛形は文章の組み立てだけをする
+## DOCS-12: The operations of the contract decide the order and the groups of the items of the documents, and the templates only put the text together
 
 **Derived from**: record | **Area**: DOCS
 
-SSOT から生成する文書（docs/design・ssot/generated）の項目の並び・組・対象の選び方は、仕様全体の Contract（speckeeper.design）の操作が決める。雛形（ssot/renderers の Handlebars）は、見出し・箇条書き・表の罫線などの文章の組み立てだけを行い、どの項目がどの節に入るかなどの規則を持たない。
+The operations of the Contract of the whole spec (speckeeper.design) decide the order, the groups and the selection of the items of the documents that are generated from the SSOT (docs/design and ssot/generated). The templates (the Handlebars of ssot/renderers) only put the text together, such as headings, lists and the lines of tables, and hold no rule such as which item is in which section.
 
 ### Acceptance Criteria
 
-- **DOCS-12-01**: test/ssot/ssot-contracts.test.ts の「the templates of the documents hold no rule」の試験で、ssot.config.yaml の generate の全部の行が Contract の操作の値を入力に取り、雛形の式が値の差し込みと each・if・unless だけで、比べる値と項目の ID を持たない。 [test]
+- **DOCS-12-01**: In the test "the templates of the documents hold no rule" of test/ssot/ssot-contracts.test.ts, every line of generate of ssot.config.yaml takes the value of an operation of a Contract as its input, and the expressions of the templates only put in values and use each, if and unless, and hold no value to compare and no ID of an item. [test]
 
 ---
 
-## DOCS-13: 章の間の区切り線を、embedoc の部品で書く
+## DOCS-13: The rule between two chapters is written by an embedoc renderer
 
 **Derived from**: implementation | **Area**: DOCS
 
-embedoc の部品 thematic_break は、文書の印の中に、章の間の区切り線（`---`）の 1 行だけを書く。引数を取らず、SSOT の項目と file を読まない。
+The embedoc renderer thematic_break writes only the one line of the rule between two chapters (`---`) into the marker of a document. It takes no argument, and reads no item of the SSOT and no file.
 
 ### Acceptance Criteria
 
-- **DOCS-13-01**: test/docs/embeds.test.ts の「the rule between two chapters」の試験で、部品の出力が区切り線の 1 行だけである。 [test]
+- **DOCS-13-01**: In the test "the rule between two chapters" of test/docs/embeds.test.ts, the output of the renderer is only the one line of the rule. [test]
+
+---
+
+## DOCS-15: Keep the texts of the repository in English, with links to public repositories only
+
+**Derived from**: record | **Area**: DOCS
+
+Every text file that git tracks, the lockfiles aside, is in English. A file that holds Japanese text on purpose is in a list in the test, with its reason. The documents and the SSOT link on GitHub only to the public repositories in a list in the test. No file holds the path of a person's home folder.
+
+### Acceptance Criteria
+
+- **DOCS-15-01**: The tests of "the texts of the repository" in test/docs/readme.test.ts pass. [test]

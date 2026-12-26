@@ -35,7 +35,7 @@ function violationsOf(...behaviors: string[]) {
 
 const CLI_TEST_DIR = 'test/cli';
 
-/** まだ実装の無い要求の受け入れ条件 */
+/** The acceptance criteria of the requirements that are not implemented yet */
 const CRITERIA_WITHOUT_A_TEST = [
   'FR-005-04',
   'FR-019-01',

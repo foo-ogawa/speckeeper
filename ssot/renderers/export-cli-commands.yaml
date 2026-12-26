@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-cli-commands
-description: docs/design/cli-commands.md。
+description: docs/design/cli-commands.md.
 renderer:
   engine: handlebars
   template:

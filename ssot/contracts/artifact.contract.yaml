@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: Artifact
 extends: speckeeper.element@1.0.0
 authority: |
-  speckeeper が管理する成果物（モデル artifact）。
+  An artifact that speckeeper manages (model artifact).
 schema:
   required: [name, category, location, purpose, driftTarget]
   properties:
@@ -18,7 +18,7 @@ schema:
 behaviors:
   hasPurpose:
     kind: invariant
-    description: purpose が空でない（speckeeper の has-purpose）。
+    description: purpose is not empty (speckeeper's has-purpose).
     source: |
       @behavior static hasPurpose(self: Self): Verdict {
         return Std.matches(self.purpose, "\\S")
@@ -27,7 +27,7 @@ behaviors:
       }
   artifactIdFormat:
     kind: invariant
-    description: ID が ART-NNN の形式である（speckeeper の artifact-id-format）。
+    description: The ID has the form ART-NNN (speckeeper's artifact-id-format).
     source: |
       @behavior static artifactIdFormat(self: Self): Verdict {
         return Std.matches(self.id, "^ART-\\d+$")
@@ -37,7 +37,7 @@ behaviors:
   artifactGeneratedFromValid:
     kind: invariant
     severity: warning
-    description: 生成物の生成元が成果物の ID である（speckeeper の artifact-generated-from-valid。生成元が無い場合は対象外）。
+    description: The source of a generated artifact is the ID of an artifact (speckeeper's artifact-generated-from-valid; an artifact without a source is not covered).
     source: |
       @behavior static artifactGeneratedFromValid(self: Self): Verdict {
         return Std.matches(self.generatedFrom ?? "ART-", "^ART-")

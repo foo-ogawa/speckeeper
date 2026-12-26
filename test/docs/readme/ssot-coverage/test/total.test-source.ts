@@ -4,16 +4,16 @@ import { expect, it } from 'vitest';
 import { total } from '../src/total';
 import { totalSuite } from './total-suite';
 
-// 試験を持つ関数の呼び出し: このファイルの結果のうち、ほかの試験に結ばれない物が結ばれる
+// A call of a function that holds tests: the results of this file that are linked to no other test are linked to it
 // @verifies DS-2
 totalSuite(total);
 
-// it.each: 値の部分がどの文字列でも、題名の合う結果がすべて結ばれる
+// it.each: every result whose title fits is linked, whatever strings are in the places of the values
 // @verifies FR-001-01
 it.each([
   { prices: [100], sum: 100 },
   { prices: [100, 250], sum: 350 },
-])('$prices の合計は $sum', ({ prices, sum }) => {
+])('$prices add up to $sum', ({ prices, sum }) => {
   expect(total(prices)).toBe(sum);
 });
 // #endregion

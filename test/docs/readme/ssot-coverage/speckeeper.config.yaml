@@ -7,11 +7,11 @@ ssot:
   fragments:
     - sources: ['src/**']
       tests: ['test/**/*.test.ts']
-    - tests: ['scripts/*.sh']      # 1 つのスクリプトが、Go と Rust を確かめる
+    - tests: ['scripts/*.sh']      # one script verifies Go and Rust
       targets: [go, rust]
   testSupport:
     - { files: ['test/total-suite.ts'], items: [DS-2] }
   coverage:
     mode: results
-    languageNames: { go: go, rust: rust }  # 結果の名前の中の、言語の名前
+    languageNames: { go: go, rust: rust }  # the names of the languages in the names of the results
 # #endregion

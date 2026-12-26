@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-entity-schema
-description: specs/schemas/entities/<ID>.json（エンティティの JSON Schema）。
+description: specs/schemas/entities/<ID>.json (the JSON Schema of an entity).
 renderer:
   engine: json
 output:

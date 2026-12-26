@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: actor-list-human
-description: 人のアクターの一覧（embedoc の model_data actor list include=human と同じ出力）。
+description: The list of the human actors (the same output as embedoc's model_data actor list include=human).
 renderer:
   engine: handlebars
   template:

@@ -9,9 +9,9 @@
 | UC-010 | Check Design Consistency | UC-ACTOR-SYS-001 |
 | UC-011 | Detect Drift | UC-ACTOR-SYS-001 |
 | UC-012 | Check Contract Consistency | UC-ACTOR-SYS-001 |
-| UC-013 | 変更で生じた食い違いと、作り残し・確かめ残しを、出荷の前に見つける | UC-ACTOR-003 |
-| UC-014 | 作った者と別の者が確かめた事を、後から第三者に示す | UC-ACTOR-005 |
-| UC-015 | 文書を読む人に、今の仕様と同じ内容を渡す | UC-ACTOR-001 |
+| UC-013 | Find mismatches caused by a change, and what is still not implemented or not verified, before release | UC-ACTOR-003 |
+| UC-014 | Show a third party later that someone other than the author verified the work | UC-ACTOR-005 |
+| UC-015 | Give the readers of the documents the same content as the current specifications | UC-ACTOR-001 |
 
 ---
 
@@ -116,40 +116,40 @@
 
 ---
 
-## UC-013: 変更で生じた食い違いと、作り残し・確かめ残しを、出荷の前に見つける
+## UC-013: Find mismatches caused by a change, and what is still not implemented or not verified, before release
 
 **Actor**: UC-ACTOR-003
 
 ### Main Flow
 
-1. 開発者が、要求・コード・試験のどれかを変える
-2. 開発者か CI が検査を実行する
-3. 食い違う箇所、見直しの要る箇所、コードか試験の無い要求、要求に紐づかないコードを、位置と ID で示す
-4. 開発者が、示された箇所を直すか見直し、もう一度検査を実行する
+1. A developer changes a requirement, code or a test
+2. A developer or CI runs the check
+3. Shows, with their positions and IDs, the places that do not match, the places that need a review, the requirements without code or without a test, and the code that is linked to no requirement
+4. The developer fixes or reviews the places shown, and runs the check again
 
 ---
 
-## UC-014: 作った者と別の者が確かめた事を、後から第三者に示す
+## UC-014: Show a third party later that someone other than the author verified the work
 
 **Actor**: UC-ACTOR-005
 
 ### Main Flow
 
-1. 作った者とは別の者が、変更の内容を確かめ、結果を記録する
-2. 品質に責任を持つ人か CI が検査を実行する
-3. 確かめた記録の無い内容、記録の後に変わった内容、作った者が自分で確かめた内容を示す（この版には、この検査が無い）
-4. 品質に責任を持つ人が、残った記録を、確かめた事の説明に使う
+1. A party other than the author verifies the content of the change and records the result
+2. A person responsible for quality or CI runs the check
+3. Shows the content without a record of verification, the content that changed after it was recorded, and the content that its author verified (this version does not have this check)
+4. The person responsible for quality uses the remaining records to explain that the content was verified
 
 ---
 
-## UC-015: 文書を読む人に、今の仕様と同じ内容を渡す
+## UC-015: Give the readers of the documents the same content as the current specifications
 
 **Actor**: UC-ACTOR-001
 
 ### Main Flow
 
-1. 文書を保守する人が、SSOT の項目の文を直す
-2. 文書を保守する人が、文書を作り直す
-3. 項目を差し込んだ文書の全部が、直した文になる
+1. A person who maintains the documents fixes the text of an item of the SSOT
+2. A person who maintains the documents generates the documents again
+3. All the documents that embed the item have the fixed text
 
 ---

@@ -3,8 +3,8 @@ version: 1.0.0
 typeName: Entity
 extends: speckeeper.element@1.0.0
 authority: |
-  概念モデルのエンティティ（モデル entity）。
-  implementsDesignItems・refinesDesignItems は、エンティティが実装・詳細化する設計（speckeeper.design-item）。設計は speckeeper.element を継承しないため、要素の関係と別の欄で持つ。
+  An entity of the conceptual model (model entity).
+  implementsDesignItems and refinesDesignItems hold the design items (speckeeper.design-item) that the entity implements and refines. A design item does not extend speckeeper.element, so they are held in fields apart from the relations of the elements.
 schema:
   required: [name, description, attributes, isAggregateRoot, softDelete, auditable]
   properties:
@@ -53,7 +53,7 @@ behaviors:
   attributesMin1:
     kind: invariant
     severity: warning
-    description: attributes が 1 件以上ある（speckeeper の attributes-min-1）。
+    description: attributes has at least one entry (speckeeper's attributes-min-1).
     source: |
       @behavior static attributesMin1(self: Self): Verdict {
         return self.attributes.length > 0
@@ -63,7 +63,7 @@ behaviors:
   documentedInArtifact:
     kind: invariant
     severity: warning
-    description: エンティティが、traces で ART- で始まる成果物を参照している（speckeeper の Entity の coverageChecker）。
+    description: The entity references, by traces, an artifact whose ID starts with ART- (the coverageChecker of speckeeper's Entity).
     source: |
       @behavior static documentedInArtifact(self: Self): Verdict {
         return Std.anyMatches((self.tracesTargets ?? []), "^ART-")
@@ -72,7 +72,7 @@ behaviors:
       }
   jsonSchema:
     kind: operation
-    description: specs/schemas/entities/<ID>.json の本文（このエンティティの JSON Schema）。
+    description: The body of specs/schemas/entities/<ID>.json (the JSON Schema of this entity).
     source: |
       @behavior static jsonSchema(self: Self): { [key: string]: WireValue } {
         // The members of a property are written in this order: type, format, items, enum, $comment, description and the constraints (a

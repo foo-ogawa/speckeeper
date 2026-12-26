@@ -1918,7 +1918,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Requirement 'DOCS-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -2512,7 +2512,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13"
+        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13, DOCS-15"
       }
     ]
   },
@@ -4473,7 +4473,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Requirement 'DOCS-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -5067,7 +5067,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13"
+        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13, DOCS-15"
       }
     ]
   },
@@ -5087,7 +5087,7 @@
       },
       {
         "contract": "speckeeper.design-item@1.0.0",
-        "file": "ssot/instances/design-item.yaml[227]",
+        "file": "ssot/instances/design-item.yaml[228]",
         "instance": "COMMON-9001",
         "kind": "schema",
         "keyword": "required",
@@ -5267,7 +5267,7 @@
         "kind": "relation",
         "severity": "error",
         "relation": "designItems",
-        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[227] violates its Schema"
+        "reason": "the referenced Instance 'COMMON-9001' in ssot/instances/design-item.yaml[228] violates its Schema"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -7193,7 +7193,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Requirement 'DOCS-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -9917,7 +9917,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Requirement 'DOCS-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -10547,7 +10547,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13"
+        "reason": "no Container implements the design items: CONVERSION-1104, ROLE-1, DOCS-13, DOCS-15"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -12497,7 +12497,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "testSourceHasNoWarning",
-        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Test result file not readable: test-results/all.json"
+        "reason": "Requirement 'DOCS-7' not mentioned in test file(s), Requirement 'DOCS-15' not mentioned in test file(s), Test result file not readable: test-results/all.json"
       },
       {
         "contract": "speckeeper.test-ref@1.0.0",
@@ -13091,7 +13091,7 @@
         "kind": "invariant",
         "severity": "error",
         "behavior": "coverageAboveThreshold",
-        "reason": "coverage below the threshold: container → design-item 0% (0/199)"
+        "reason": "coverage below the threshold: container → design-item 0% (0/200)"
       },
       {
         "contract": "speckeeper.design@1.0.0",
@@ -13100,7 +13100,7 @@
         "kind": "invariant",
         "severity": "warning",
         "behavior": "designItemsImplementedByContainer",
-        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, FINGERPRINT-1, FINGERPRINT-2, FINGERPRINT-3, FINGERPRINT-4, FINGERPRINT-5, FINGERPRINT-6, VERIFY-1, VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-5, VERIFY-6, VERIFY-7, VERIFY-8, VERIFY-9, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-14, COVER-15, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, ROLE-2, ROLE-3, ROLE-4, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, CHECK-609, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, IMPACT-706, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, SSOT-1302, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TRACE-24, TRACE-25, TRACE-26, TRACE-28, TRACE-27, TYPE-12, COMMON-114, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-14, DOCS-9, DOCS-10, DOCS-11, DOCS-12, DOCS-13"
+        "reason": "no Container implements the design items: COMMON-100, COMMON-101, COMMON-102, COMMON-104, COMMON-105, COMMON-106, COMMON-107, MODEL-200, MODEL-201, BUILD-300, BUILD-301, BUILD-302, LINT-400, LINT-401, LINT-402, DRIFT-500, CHECK-600, CHECK-601, CHECK-602, CHECK-603, CHECK-604, CHECK-605, IMPACT-700, IMPACT-701, IMPACT-702, IMPACT-703, EXPORT-800, CHECK-1000, CHECK-1001, CHECK-1002, CHECK-1003, CHECK-1004, CHECK-1005, CHECK-1006, CHECK-1007, CHECK-1008, CHECK-1009, CHECK-1010, CHECK-1011, CHECK-1012, CHECK-1013, CHECK-1014, CHECK-1015, CHECK-1016, CHECK-1017, CHECK-1018, CHECK-1019, LLM-1100, LLM-1101, LLM-1102, LLM-1103, CONVERSION-1104, REVIEW-1200, REVIEW-1201, REVIEW-1202, REVIEW-1203, REVIEW-1204, REVIEW-1205, REVIEW-1206, REVIEW-1207, REVIEW-1208, REVIEW-1209, REVIEW-1210, LLM-1211, REVIEW-1212, REVIEW-1213, SSOT-1300, TYPE-1, TYPE-2, TYPE-3, TYPE-4, TYPE-5, TYPE-6, TYPE-7, TYPE-8, TYPE-9, TRACE-1, TRACE-2, TRACE-3, TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-17, FRAG-1, FRAG-2, FRAG-3, FRAG-4, FRAG-5, FRAG-6, FRAG-7, FRAG-8, FRAG-9, FRAG-10, FINGERPRINT-1, FINGERPRINT-2, FINGERPRINT-3, FINGERPRINT-4, FINGERPRINT-5, FINGERPRINT-6, VERIFY-1, VERIFY-2, VERIFY-3, VERIFY-4, VERIFY-5, VERIFY-6, VERIFY-7, VERIFY-8, VERIFY-9, COVER-1, COVER-2, COVER-3, COVER-4, COVER-5, COVER-6, COVER-7, COVER-8, COVER-11, COVER-12, COVER-13, COVER-14, COVER-15, COVER-9, VALUE-1, VALUE-2, DOCS-1, DOCS-2, DOCS-3, DOCS-4, DOCS-5, REVIEW-1214, REVIEW-1215, REVIEW-1216, TYPE-10, VALUE-3, ROLE-1, ROLE-2, ROLE-3, ROLE-4, DOCS-6, DOCS-7, TRACE-18, TRACE-19, TYPE-11, COVER-10, DOCS-8, CONFIG-1, CHECK-606, CHECK-607, CHECK-608, CHECK-609, COMMON-108, COMMON-109, COMMON-110, COMMON-111, COMMON-112, COMMON-113, CONFIG-2, CONFIG-3, IMPACT-704, IMPACT-705, IMPACT-706, LINT-403, LINT-404, LLM-1105, LLM-1106, SSOT-1301, SSOT-1302, TRACE-20, TRACE-21, TRACE-22, TRACE-23, TRACE-24, TRACE-25, TRACE-26, TRACE-28, TRACE-27, TYPE-12, COMMON-114, LINT-405, CONFIG-4, LLM-1107, BUILD-303, BUILD-304, DOCS-14, DOCS-9, DOCS-10, DOCS-11, DOCS-12, DOCS-13, DOCS-15"
       }
     ]
   },
@@ -13108,27 +13108,27 @@
     "exit": 1,
     "files": {
       "ssot/generated/usecase-phase-workflow.md": "sha256:a76f84b14f2a9ef4a137255cd653b396b9fa611859c3ff2141bc7be982e997cc (17 lines)",
-      "ssot/generated/term-spec-terms.md": "sha256:9aee94e7dfb072b37c1e4f73b96e04d9ad67db54e673ce3f9af55290dc4c928d (11 lines)",
-      "ssot/generated/requirement-spec-chapter.md": "sha256:219c23986252a7774e9216a1475877ed26969c0d0e5cd4d3212f685387b51534 (949 lines)",
-      "ssot/generated/requirement-nfr-chapter.md": "sha256:c893313112ba62612403bce604f1ace94fa4afba1dd404c304f868d863011941 (117 lines)",
+      "ssot/generated/term-spec-terms.md": "sha256:ddc8898c6e04e2776cded0bcb5443e71874610468cfff85c3a5625614ee80958 (11 lines)",
+      "ssot/generated/requirement-spec-chapter.md": "sha256:815f4a3f2136463c83516ecc477ecb0c0566a0a90e8dd717f45ab178e5bd85af (949 lines)",
+      "ssot/generated/requirement-nfr-chapter.md": "sha256:b5d98745b415b2394034d5d7c1ff6d743ae92b4c1212dbe99ec91482306ad795 (117 lines)",
       "ssot/generated/cli-command-ci-list.md": "sha256:fae2be952005b9e2a65138977ebda2f87232f8fe3980555b93069a7b4f8d0371 (6 lines)",
-      "ssot/generated/artifact-table.md": "sha256:a4c80fb535c42bdca0982371d85860bb3fdf828c2b22b04c77ae3cd2d1ada33c (7 lines)",
-      "ssot/generated/artifact-directory-tree.md": "sha256:291e85de6574c2499a7878bf3c31202e7793f740a66438fb0cebd8f804ed8944 (30 lines)",
+      "ssot/generated/artifact-table.md": "sha256:5b467b5bd505269c624a89f94bfb67d293225156080f068e63a11e2b722b8e16 (7 lines)",
+      "ssot/generated/artifact-directory-tree.md": "sha256:1d940de8f742f50bc73bb64bd2abb616b110821f6823a0d17817ee7411d0d768 (46 lines)",
       "ssot/generated/actor-list-human.md": "sha256:5354cdfc29422ea1bef2acb465cfbab670db5674c66a3bdf21277bd4b7f4594f (6 lines)",
       "ssot/generated/models-full-table.md": "sha256:77bea6fd2a286185effcbed20ce7115d188f6b6658a1df8d382cacf3cb8152f5 (20 lines)",
       "docs/design/actors.md": "sha256:0fa8c958c53d945493e3f4a5a380fa035efbd68d5a2d62f6e7affd74f3b2b2d6 (72 lines)",
       "docs/design/arch-actors.md": "sha256:766cfe10599235087a756c59f03cf877f1c3ce0563f31b8c727cba64ffc6506b (43 lines)",
-      "docs/design/artifacts.md": "sha256:f15e406ccfe0ef62a68b932f80c78f5063f6f00193847f963d16107915927de0 (70 lines)",
+      "docs/design/artifacts.md": "sha256:759bc40b65bdfdf6bec86cdd5e04c1812fc41a119df1c8fe6131c5244f5592ee (70 lines)",
       "docs/design/cli-commands.md": "sha256:d19b1ef89319a73f42bd80367d681b83eb7cf9b4a1830792785bb60f70d782a0 (897 lines)",
-      "docs/design/design-items.md": "sha256:dbc66d8f4f73675c1f42f2e07adc045e852555210b9895072493e894134f4b13 (3434 lines)",
+      "docs/design/design-items.md": "sha256:f4d00f97b747266e119627dd7ddb4fb61a3445108cd8698d1558688995d53e0f (3449 lines)",
       "docs/design/containers.md": "sha256:aef6757e6e2a790cb9bdbde1bb7e578f544f1fbaae8329ed37d568a3309ec770 (107 lines)",
       "docs/design/entities.md": "sha256:bc93c58ce36bbd698c1466a43a0424b5b8e20bbdbc0c13fa10f1f205b75287c9 (162 lines)",
       "docs/design/external-systems.md": "sha256:2a4b2c28af092ce5f0c29e258b4e4d7b4e8d6ad7f17bdafd00737c4056f8f3aa (43 lines)",
       "docs/design/glossary.md": "sha256:30e8b207913753b7872d4a7ee53fa45c30a5b7c2a697a0c4c53b92fb889d0c4a (242 lines)",
-      "docs/design/test-refs.md": "sha256:5d76e8e99ebbdd067900b33e020ab69af0fbc2b102c3ffe447b4c65877bb64e2 (2871 lines)",
-      "docs/design/usecases.md": "sha256:13f15c5c452a6d77793564a4ef9bc3c2e3f3a69b774aaba5b14eb5be474b921b (155 lines)",
-      "docs/directory-entries.md": "sha256:8afe2d32675cfdaea814c4d30226ead61b7259840f502c82883cc77efd3f6aff (26 lines)",
-      "specs/index.json": "sha256:b2ace4c29dfbbf2c958e3faa75fc666b5e8291b06dfec90c63d2c8715ee93c1e (4804 lines)",
+      "docs/design/test-refs.md": "sha256:01b7a19a8f9edc2912a942074654d5cc6a92dc4069ad2bcec41313d6aeb2dc02 (2873 lines)",
+      "docs/design/usecases.md": "sha256:39152ee6be8fd5226e499ca16ee6bfd20786aa64f0ffae0b7375c4d1cf8270af (155 lines)",
+      "docs/directory-entries.md": "sha256:aebc54881c589f9e4e6aa513dd50557f545ede69cda22b66858cd2557659911b (42 lines)",
+      "specs/index.json": "sha256:c20e8b2aa98c473c6ec4e09c428189988d4ec8a56492ba89fabbc424e036da05 (4813 lines)",
       "specs/schemas/entities/E-001.json": "sha256:5695b57c12e957d2ad37e90d9ad762d4b73ed3a4d1f26f167218971504a0b304 (52 lines)",
       "specs/schemas/entities/E-010.json": "sha256:77f1e4f9c3606c476c0777bda6b41ae77eb1a396af6202ab6926e9d03173c28b (50 lines)",
       "specs/schemas/entities/E-011.json": "sha256:0d9679bf10986ab173b8615b735a6d20cab2350e664073e87aeea4c46175b61b (35 lines)",

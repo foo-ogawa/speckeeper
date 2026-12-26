@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: requirement-spec-chapter
-description: 群が functional の領域の設計の章（docs/framework_requirements_spec.md の 8 章に差し込む）。
+description: The chapter of the design items of the areas whose group is functional (embedded in chapter 8 of docs/framework_requirements_spec.md).
 renderer:
   engine: handlebars
   template:

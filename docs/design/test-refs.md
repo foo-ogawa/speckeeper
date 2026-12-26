@@ -81,7 +81,7 @@
 | TEST-114 | The bundle of the CLI in a folder without the optional packages | vitest | 2 |
 | TEST-115 | The design of speckeeper checked by ssot-contracts | vitest | 3 |
 | TEST-116 | The records of the violations and the generated files of the design of speckeeper | vitest | 1 |
-| TEST-117 | The examples of the README | vitest | 1 |
+| TEST-117 | The examples of the README | vitest | 2 |
 | TEST-118 | The embed test_example | vitest | 1 |
 | TEST-119 | The records of the review as the fingerprints of the requirements, their code and their tests | vitest | 4 |
 | TEST-120 | The npm package, and the checks and the templates generated from the contracts | vitest | 6 |
@@ -2208,6 +2208,7 @@
 ### Verified Requirements
 
 - DOCS-7
+- DOCS-15
 
 ### Test Case Patterns
 
@@ -2215,6 +2216,7 @@
 |------------------------|---------|-------------|
 | FR-005-01 | `passes the check of the fragments, the documents, the values and the coverage` | - |
 | DOCS-7-01 | `the examples of the SSOT of the README` | - |
+| DOCS-15-01 | `the texts of the repository` | - |
 
 ---
 

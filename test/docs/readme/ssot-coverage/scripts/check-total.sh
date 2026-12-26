@@ -3,7 +3,7 @@
 # scripts/check-total.sh
 # @verifies DS-1, FR-001-01
 
-# 結果の名前に言語の名前を、file 属性にこのファイルのパスを書く
+# Writes the name of the language in the name of the result, and the path of this file in the file attribute
 result() {
   if grep -q "$3" "$2"; then failure=''; else failure='<failure/>'; fi
   echo "<testcase name=\"$1 total\" file=\"scripts/check-total.sh\">$failure</testcase>"

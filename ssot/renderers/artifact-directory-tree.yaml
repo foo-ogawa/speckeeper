@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: artifact-directory-tree
-description: ディレクトリ構成の木（embedoc の model_data artifact directory-tree と同じ出力）。
+description: The tree of the directory structure (the same output as embedoc's model_data artifact directory-tree).
 renderer:
   engine: handlebars
   template:

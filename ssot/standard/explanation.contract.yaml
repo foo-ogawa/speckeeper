@@ -3,9 +3,9 @@ version: 1.0.0
 typeName: Explanation
 extends: speckeeper.trace-item@1.0.0
 authority: |
-  説明（文書に差し込む文）。本文を text に持ち、describesTargets で要求・設計・細かい決め・外部の物・使う場面・用語の 1 件以上に結ぶ。
-  参照先の 6 つの種類に共通の祖先が無いため、同じ describesTargets を参照先の Contract ごとの関係で読み、全部の ID がどれかに解決した事を describesKnownTargets で判定する。
-  参照先が自分の Contract に違反している Instance は解決した参照に入らないため、その ID も describesKnownTargets の違反に挙がる（参照先の違反を直すと消える）。
+  An explanation (a text that is embedded in the documents). text holds the body, and describesTargets links it to at least one requirement, design item, decision, external item, use case or term.
+  The six kinds that it can reference have no common ancestor, so the same describesTargets is read by a relation for each Contract that it can reference, and describesKnownTargets decides whether every ID was resolved by one of them.
+  An Instance that violates its own Contract is not among the resolved references, so its ID is also listed in the violation of describesKnownTargets (it disappears when the violation of the referenced Instance is fixed).
 schema:
   required: [text, describesTargets]
   properties:
@@ -45,7 +45,7 @@ relations:
 behaviors:
   hasBody:
     kind: invariant
-    description: text が空白だけでない。
+    description: text is not only white space.
     modifiers: [override]
     source: |
       @behavior static hasBody(self: Self): Verdict {
@@ -55,7 +55,7 @@ behaviors:
       }
   describesKnownTargets:
     kind: invariant
-    description: describesTargets の全部の ID が、要求・設計・細かい決め・外部の物・使う場面・用語のどれかの、自分の Contract に適合する Instance を指す。
+    description: Every ID of describesTargets names an Instance of a requirement, design item, decision, external item, use case or term that conforms to its own Contract.
     source: |
       @behavior static describesKnownTargets(self: Self, describesRequirements: Requirement[], describesDesignItems: DesignItem[], describesDecisions: Decision[], describesExternals: External[], describesUseCases: UseCase[], describesTerms: Term[]): Verdict {
         const known: string[] = [...describesRequirements.map((t) => t.id), ...describesDesignItems.map((t) => t.id), ...describesDecisions.map((t) => t.id), ...describesExternals.map((t) => t.id), ...describesUseCases.map((t) => t.id), ...describesTerms.map((t) => t.id)];

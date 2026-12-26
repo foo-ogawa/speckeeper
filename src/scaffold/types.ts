@@ -11,7 +11,7 @@ export type ArrowDirection = 'forward' | 'bidirectional';
 export interface MermaidNode {
   /** Node ID (e.g. 'SR', 'FR', 'API') */
   id: string;
-  /** Display label (e.g. 'システム要求', 'API仕様 openapi SSoT') */
+  /** Display label (e.g. 'System Requirement', 'API Spec openapi SSoT') */
   label: string | undefined;
   /** CSS classes applied (e.g. ['speckeeper']) */
   classes: string[];

@@ -3,9 +3,9 @@ version: 1.0.0
 typeName: UseCase
 extends: speckeeper.element@1.0.0
 authority: |
-  ユースケース（モデル usecase。業務の流れ）。必須は名前・説明・使う人（actor）・主な流れ（mainFlow）だけで、ほかの欄は省ける。
-  ユースケースを満たす機能要件は、機能要件の側の satisfiesTargets だけに書く（反対側は satisfyingFunctionalRequirements が引く）。
-  level は L0 に決まっており、binding に compose: { defaults: true } を書くと省ける。
+  A use case (model usecase; a business flow). Only the name, the description, the user (actor) and the main flow (mainFlow) are required, and the other fields can be omitted.
+  A functional requirement that satisfies a use case is written only in satisfiesTargets on the side of the functional requirement (satisfyingFunctionalRequirements looks it up from the other side).
+  level is fixed to L0, and can be omitted when the binding has compose: { defaults: true }.
 schema:
   required: [name, description, actor, mainFlow]
   properties:
@@ -81,7 +81,7 @@ inverseRelations:
 behaviors:
   mainFlowMin1:
     kind: invariant
-    description: mainFlow が 1 件以上ある（speckeeper の mainFlow-min-1）。
+    description: mainFlow has at least one entry (speckeeper's mainFlow-min-1).
     source: |
       @behavior static mainFlowMin1(self: Self): Verdict {
         return self.mainFlow.length > 0
@@ -90,7 +90,7 @@ behaviors:
       }
   hasActor:
     kind: invariant
-    description: actor が空でない（speckeeper の has-actor）。
+    description: actor is not empty (speckeeper's has-actor).
     source: |
       @behavior static hasActor(self: Self): Verdict {
         return Std.matches(self.actor, "\\S")
@@ -100,7 +100,7 @@ behaviors:
   satisfiedByFunctionalRequirement:
     kind: invariant
     severity: warning
-    description: ユースケースを、いずれかの機能要件が satisfies で参照している（speckeeper の機能要件の coverageChecker）。非機能要件と制約は参照元に含めない。
+    description: The use case is referenced by satisfies of some functional requirement (the coverageChecker of speckeeper's functional requirements). Non-functional requirements and constraints are not among the items that reference it.
     source: |
       @behavior static satisfiedByFunctionalRequirement(self: Self, satisfyingFunctionalRequirements: FunctionalRequirement[]): Verdict {
         return satisfyingFunctionalRequirements.length > 0

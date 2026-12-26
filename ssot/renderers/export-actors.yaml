@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-actors
-description: docs/design/actors.md。
+description: docs/design/actors.md.
 renderer:
   engine: handlebars
   template:

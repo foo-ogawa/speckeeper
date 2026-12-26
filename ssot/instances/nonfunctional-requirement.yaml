@@ -1,23 +1,23 @@
 id: NFR-001
 level: L1
-name: DO-178C と LOBSTER と同じ水準の追跡と検証ができる
-description: DO-178C が求める要求・コード・試験の追跡と検証の独立性、および LOBSTER が提供する要求・コード・試験の追跡と網羅の報告と、同じ水準の検証が speckeeper でできる。規格の認証は求めない。
+name: Tracing and verification are possible at the same level as DO-178C and LOBSTER
+description: speckeeper makes verification possible at the same level as the tracing of requirements, code and tests and the independence of verification that DO-178C requires, and as the tracing of requirements, code and tests and the coverage reports that LOBSTER provides. Certification to the standard is not sought.
 type: non-functional
 priority: must
 confirmation: unconfirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:12"
-    note: DO-178C・LOBSTER と同じ水準の検証を求める旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:12 JST"
+    note: An instruction that asks for verification at the same level as DO-178C and LOBSTER
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: 追跡・署名・フィンガープリントの方針をおおむね受け入れた旨の返答
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: A reply that broadly accepts the policy for tracing, signatures and fingerprints
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:20"
-    note: 規格の認証のような物は要らない旨の返答
+    ref: "the owner's instruction, 2026-12-26 00:20 JST"
+    note: A reply that something like certification to the standard is not needed
 acceptanceCriteria:
   - id: NFR-001-01
-    description: DO-178C の追跡と検証の独立性の項目、および LOBSTER の追跡と網羅の機能の各項目に対し、speckeeper の対応する要求の ID を並べた対照の表を作り、対応の無い項目が無い事を確認する。
+    description: Make a comparison table that lists the IDs of the corresponding requirements of speckeeper for each item of tracing and independence of verification of DO-178C and for each item of the features of tracing and coverage of LOBSTER, and confirm that no item is without a counterpart.
     verificationMethod: analysis
 satisfiesTargets:
   - UC-013
@@ -25,18 +25,18 @@ satisfiesTargets:
 ---
 id: NFR-002
 level: L1
-name: 検査は人の判断を介さずに実行でき、成否を機械で判定できる
-description: 本書の検査（紐付け・カバレッジ・矛盾・フィンガープリント・署名）は、人の判断を介さずに実行でき、成否を機械で判定できる結果を返す。
+name: The checks can run without human judgment, and a machine can decide whether they pass or fail
+description: The checks of this document (links, coverage, contradictions, fingerprints and signatures) can run without human judgment and return a result from which a machine can decide whether they pass or fail.
 type: non-functional
 priority: must
 confirmation: unconfirmed
 basis:
   - kind: decision
-    ref: "依頼者の指示 2026-12-26 00:18"
-    note: フィンガープリントを導入し、機械で検査する旨の指示
+    ref: "the owner's instruction, 2026-12-26 00:18 JST"
+    note: An instruction to introduce fingerprints and to check by machine
 acceptanceCriteria:
   - id: NFR-002-01
-    description: 検査を対話の入力なしに実行でき、失敗が 1 件でも在れば失敗の結果を、無ければ成功の結果を、機械で読める形で返す。
+    description: The checks can run without interactive input. They return a result of failure when there is even one failure, and otherwise a result of success, in a machine-readable form.
     verificationMethod: test
 satisfiesTargets:
   - UC-010

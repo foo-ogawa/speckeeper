@@ -2,14 +2,14 @@ id: speckeeper.trace-item
 version: 1.0.0
 typeName: TraceItem
 authority: |
-  設計・細かい決め・説明の共通の親。ID の空間を 3 つの子（speckeeper.design-item・speckeeper.decision・speckeeper.explanation）で共有する。
-  speckeeper.element を継承しない（element の relationLevel は refines の対象を L0・L1 に限り、祖先の不変条件は子でも実行されるため）。
-  関係の欄は <種別>Targets の形で持ち、関係ごとに参照先の Contract を固定する（向きの誤りは参照先の型の不一致になる）。
-  本文の欄（hasBody）は子が定めるため、親は抽象で Instance を持たない。
-  appliesTo.languages は約束を実現する物の一覧（1 件以上。両方で実現する時は両方を書く。例 [ts, file]）。values の language も同じ値を取る。
-  values の inCode が true の値は、その項目を実装するコードに、同じ値の定数（数・文字列・真偽）が書かれている（speckeeper の check が見る）。
-  値の意味と列挙は language.schema.yaml の 1 か所で定める（ts・go などはその言語のソース、file は設定の files の役の file、doc は設定の docs の md）。
-  schema に宣言の無い欄は誤りである（additionalProperties: false。子の Contract が足した欄は宣言に入る）。
+  The common parent of design items, decisions and explanations. The three children (speckeeper.design-item, speckeeper.decision and speckeeper.explanation) share one space of IDs.
+  It does not extend speckeeper.element, because relationLevel of element limits the targets of refines to L0 and L1, and the invariants of an ancestor also run for its children.
+  The fields of the relations have the form <type>Targets, and each relation has a fixed Contract that it references (a wrong direction becomes a mismatch of the type of the reference).
+  The children define the field of the body (hasBody), so the parent is abstract and has no Instances.
+  appliesTo.languages is the list of what fulfils the commitment (at least one entry; when both fulfil it, both are written, for example [ts, file]). language of values takes the same values.
+  A value of values whose inCode is true is written as a constant with the same value (a number, a string or a boolean) in the code that implements the item (check of speckeeper looks at this).
+  The meaning and the enumeration of the values are defined in one place, language.schema.yaml (ts, go and so on are the source of that language, file is the files of the role files of the settings, and doc is the Markdown of docs of the settings).
+  A field that the schema does not declare is an error (additionalProperties: false; the fields that a child Contract adds are part of the declaration).
 schema:
   type: object
   required: [id, title]
@@ -61,13 +61,13 @@ relations:
 behaviors:
   hasBody:
     kind: invariant
-    description: 本文（設計・決めは statement、説明は text）が空白だけでない。本文の欄は子が定める。
+    description: The body (statement of a design item or a decision, text of an explanation) is not only white space. The children define the field of the body.
     modifiers: [abstract]
     source: |
       @behavior static hasBody(self: Self): Verdict;
   dependsOnNoCycle:
     kind: invariant
-    description: dependsOnTargets を推移的にたどって自分に戻らない（自分自身への参照を含む）。
+    description: Following dependsOnTargets transitively does not lead back to the item itself (including a reference to itself).
     source: |
       @behavior static dependsOnNoCycle(self: Self, dependsOnClosure: TraceItem[]): Verdict {
         return dependsOnClosure.some((t) => t.id === self.id)

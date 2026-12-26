@@ -2,8 +2,8 @@ id: speckeeper.model-catalog
 version: 1.0.0
 typeName: ModelCatalog
 authority: |
-  model の一覧の集約の Instance（ID は models）。文書の一覧表は、段階（L0 から L3）の順に model を並べる。
-  ssot/models に手で保守する Instance にする。
+  The Instance that collects the list of the models (its ID is models). The table in the documents lists the models in the order of their levels (L0 to L3).
+  It is an Instance in ssot/models that is maintained by hand.
 schema:
   type: object
   required: [id, models]
@@ -19,7 +19,7 @@ relations:
 behaviors:
   modelTable:
     kind: operation
-    description: model を段階の順に並べる（embedoc の models の full-table の入力）。
+    description: Lists the models in the order of their levels (the input of full-table of embedoc's models).
     source: |
       @behavior static modelTable(self: Self, models: ModelSummary[]): { models: { id: string; name: string; idPrefix: string; level?: string; description: string; externalSsotType: string; hasLint: boolean; hasExporter: boolean; hasExternalChecker: boolean; hasCoverageChecker: boolean }[] } {
         const rows = models.map((m) => ({

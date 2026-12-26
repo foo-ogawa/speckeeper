@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: usecase-phase-workflow
-description: ユースケースを段階ごとに並べた一覧（speckeeper の embedoc の model_data usecase phase-workflow と同じ出力）。
+description: The list of the use cases by phase (the same output as model_data usecase phase-workflow of speckeeper's embedoc).
 renderer:
   engine: handlebars
   template:

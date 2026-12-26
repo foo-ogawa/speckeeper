@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: Term
 extends: speckeeper.element@1.0.0
 authority: |
-  用語（モデル term。用語集）。必須は用語・定義・分類（category）だけで、ほかの欄は省ける。level は L0 に決まっており、binding に compose: { defaults: true } を書くと省ける。
+  A term (model term; the glossary). Only the term, the definition and the category (category) are required, and the other fields can be omitted. level is fixed to L0, and can be omitted when the binding has compose: { defaults: true }.
 schema:
   required: [term, definition, category]
   properties:
@@ -50,7 +50,7 @@ schema:
 behaviors:
   hasDefinition:
     kind: invariant
-    description: definition が空でない（speckeeper の has-definition）。
+    description: definition is not empty (speckeeper's has-definition).
     source: |
       @behavior static hasDefinition(self: Self): Verdict {
         return Std.matches(self.definition, "\\S")
@@ -60,7 +60,7 @@ behaviors:
   termAcronymHasExpandedForm:
     kind: invariant
     severity: warning
-    description: 略語の用語に展開形がある（speckeeper の term-acronym-has-expanded-form）。
+    description: A term that is an acronym has its expanded form (speckeeper's term-acronym-has-expanded-form).
     source: |
       @behavior static termAcronymHasExpandedForm(self: Self): Verdict {
         return self.category !== "acronym" || (self.expandedForm ?? "").length > 0

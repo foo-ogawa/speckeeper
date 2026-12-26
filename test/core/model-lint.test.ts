@@ -47,7 +47,7 @@ class UnlintedModel extends Model<typeof TaskSchema> {
   readonly schema = TaskSchema;
 }
 
-const clean: Task = { id: 'LT-001', name: 'Ship it', owner: 'ogawa', estimate: 3 };
+const clean: Task = { id: 'LT-001', name: 'Ship it', owner: 'alice', estimate: 3 };
 
 // @verifies COMMON-104-03, EXTENSIBILITY-006-01
 describe('COMMON-104, COMMON-104-03: model-specific lint rules', () => {
@@ -88,8 +88,8 @@ describe('COMMON-104, COMMON-104-03: model-specific lint rules', () => {
   it('COMMON-104-03 runs the declared rules across every spec', () => {
     const specs: Task[] = [
       clean,
-      { id: 'LT-003', name: 'A name that is definitely too long', owner: 'ogawa', estimate: 5 },
-      { id: 'LT-004', name: 'Late', owner: 'ogawa', estimate: -1 },
+      { id: 'LT-003', name: 'A name that is definitely too long', owner: 'alice', estimate: 5 },
+      { id: 'LT-004', name: 'Late', owner: 'alice', estimate: -1 },
     ];
 
     expect(new LintedModel().lintAll(specs)).toEqual([

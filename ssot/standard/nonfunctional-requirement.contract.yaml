@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: NonFunctionalRequirement
 extends: speckeeper.requirement@1.0.0
 authority: |
-  非機能要件（モデル nonfunctional-requirement、ID の接頭辞 NFR）。親の網羅性の検査（coverageChecker）を持たない（親は網羅性の検査を持たず、必要な子だけが持つ）。
+  A non-functional requirement (model nonfunctional-requirement, ID prefix NFR). It does not have the coverage check of the parent (coverageChecker) (the parent has no coverage check, and only the children that need it have one).
 schema:
   properties:
     id: { type: string }
@@ -11,7 +11,7 @@ behaviors:
   reqIdFormat:
     kind: invariant
     severity: warning
-    description: ID が NFR-NNN または NFR-NNNN の形式である（speckeeper の req-id-format）。
+    description: The ID has the form NFR-NNN or NFR-NNNN (speckeeper's req-id-format).
     modifiers: [override]
     source: |
       @behavior static reqIdFormat(self: Self): Verdict {

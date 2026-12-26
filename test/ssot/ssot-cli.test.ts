@@ -100,15 +100,15 @@ describe('SSOT-1300-01 speckeeper ssot validate gives what ssot-contracts valida
   it('SSOT-1300-01 validate reports the design of this repository', () => same(['validate'], 0));
   it('SSOT-1300-01 validate --strict fails the run for the violations of severity warning (exit 1)', () => same(['validate', '--strict'], 1));
   it('SSOT-1300-01 validate --contract validates the Instances of one Contract', () => same(['validate', '--contract', 'speckeeper.design-item@1.0.0'], 0));
-  it('SSOT-1300-01 validate --contract は未定義の Contract を拒否する', () => same(['validate', '--contract', 'speckeeper.no-such-contract'], 2));
+  it('SSOT-1300-01 validate --contract refuses a Contract that is not defined', () => same(['validate', '--contract', 'speckeeper.no-such-contract'], 2));
   it('SSOT-1300-01 validate of a design with a violation of severity error fails the run (exit 1)', () => same(['validate'], 1, violating()));
   it('SSOT-1300-01 validate of an ssot.config.yaml of the wrong form ends with the input error (exit 2)', () =>
     same(['validate'], 2, project((directory) => writeFileSync(join(directory, 'ssot.config.yaml'), 'contracts: 5\n'))));
 });
 
 // @verifies SSOT-1300-01
-describe('SSOT-1300-01 事前生成した Behavior の選択と終了コード', { timeout: 120_000 }, () => {
-  it('behaviors を省略すると従来どおり契約を実行する', () =>
+describe('SSOT-1300-01 the choice of the Behaviors generated in advance, and the exit codes', { timeout: 120_000 }, () => {
+  it('runs the Contracts at run time as before when behaviors is omitted', () =>
     same(
       ['validate', '--contract', 'speckeeper.model-catalog'],
       0,
@@ -119,7 +119,7 @@ describe('SSOT-1300-01 事前生成した Behavior の選択と終了コード',
     { command: 'validate', path: '../outside', code: 'path-outside-root' },
     { command: 'generate', path: 'missing', code: 'behaviors-unreadable' },
     { command: 'validate', path: 'ssot/behaviors', code: 'behaviors-stale' },
-  ])('$command は $code を報告し、実行時に再生成しない', async ({ command, path, code }) => {
+  ])('$command reports $code and does not generate again at run time', async ({ command, path, code }) => {
     const root = project((directory) => {
       if (code === 'behaviors-stale') {
         replaceInFile(directory, 'ssot/contracts/actor.contract.yaml', 'description must not be empty', 'description is empty');
@@ -165,13 +165,13 @@ describe('SSOT-1300-01 speckeeper ssot generate gives what ssot-contracts genera
 // @verifies SSOT-1300-01
 describe('SSOT-1300-01 speckeeper ssot impact gives what ssot-contracts impact gives', { timeout: 120_000 }, () => {
   it('SSOT-1300-01 impact --target lists the affected Instances', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-100'], 0));
-  it('SSOT-1300-01 impact --relation は指定された Relation をたどる', async () => {
+  it('SSOT-1300-01 impact --relation follows the given Relation', async () => {
     const { ssotContracts: expected, speckeeper: actual } = await both(['impact', '--target', 'speckeeper.design-item:COMMON-104', '--relation', 'dependsOnTargets']);
     expect(actual).toEqual(expected);
     expect(actual.status).toBe(0);
     expect(JSON.parse(actual.stdout).impacted.length).toBeGreaterThan(0);
   });
-  it('SSOT-1300-01 impact --relation は未定義の Relation を拒否する', () =>
+  it('SSOT-1300-01 impact --relation refuses a Relation that is not defined', () =>
     same(['impact', '--target', 'speckeeper.design-item:COMMON-100', '--relation', 'satisfies'], 2));
   it('SSOT-1300-01 impact --file names the document that holds the target', () => same(['impact', '--target', 'speckeeper.design-item:COMMON-100', '--file', locationOfCommon100()], 0));
   it('SSOT-1300-01 impact without --target ends with the usage error (exit 2)', async () => {

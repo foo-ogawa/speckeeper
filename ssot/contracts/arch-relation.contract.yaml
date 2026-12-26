@@ -3,7 +3,7 @@ version: 1.0.0
 typeName: ArchRelation
 extends: speckeeper.element@1.0.0
 authority: |
-  アーキテクチャの要素どうしの関係（モデル relation。ID の接頭辞 REL）。speckeeper の汎用の関係（relations）とは別のモデルである。
+  A relation between elements of the architecture (model relation; ID prefix REL). It is a different model from the general relations of speckeeper (relations).
 schema:
   required: [from, to, label, async]
   properties:
@@ -18,7 +18,7 @@ schema:
 behaviors:
   relationFromToDifferent:
     kind: invariant
-    description: from と to が異なる（speckeeper の relation-from-to-different）。
+    description: from and to are different (speckeeper's relation-from-to-different).
     source: |
       @behavior static relationFromToDifferent(self: Self): Verdict {
         return self.from !== self.to

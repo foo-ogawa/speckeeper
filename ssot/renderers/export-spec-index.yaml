@@ -1,7 +1,7 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: export-spec-index
-description: specs/index.json（全仕様の参照グラフ）。
+description: specs/index.json (the reference graph of all the specifications).
 renderer:
   engine: handlebars
   template:

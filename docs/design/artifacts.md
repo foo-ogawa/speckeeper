@@ -4,7 +4,7 @@
 
 | ID | Name | Location | Purpose | Drift Target |
 |----|------|----------|---------|--------------|
-| ART-001 | SSOT | `design/` | TypeScript models (source of truth) = requirement/design definitions | No |
+| ART-001 | SSOT | `ssot/` | YAML specifications and their Contracts (source of truth) = requirement/design definitions | No |
 
 ## Human-readable artifacts
 
@@ -28,11 +28,11 @@
 
 ## ART-001: SSOT
 
-**Category**: ssot | **Location**: `design/` | **Drift Target**: No
+**Category**: ssot | **Location**: `ssot/` | **Drift Target**: No
 
 ### Purpose
 
-TypeScript models (source of truth) = requirement/design definitions
+YAML specifications and their Contracts (source of truth) = requirement/design definitions
 
 ---
 

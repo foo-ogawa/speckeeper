@@ -529,6 +529,10 @@
       "model": "design-item"
     },
     {
+      "id": "DOCS-15",
+      "model": "design-item"
+    },
+    {
       "id": "DOCS-2",
       "model": "design-item"
     },
@@ -4513,6 +4517,11 @@
       "from": "TEST-116",
       "type": "verifies",
       "to": "SSOT-1301"
+    },
+    {
+      "from": "TEST-117",
+      "type": "verifies",
+      "to": "DOCS-15"
     },
     {
       "from": "TEST-117",

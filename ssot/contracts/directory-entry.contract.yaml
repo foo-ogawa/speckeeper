@@ -3,8 +3,8 @@ version: 1.0.0
 typeName: DirectoryEntry
 extends: speckeeper.element@1.0.0
 authority: |
-  プロジェクトのディレクトリの構成（モデル directory-entry）。children は入れ子で、JSON Schema は再帰を表せないため、深さ 4 までの Schema を展開する
-  （変換のスクリプトは、これより深い入れ子を拒否する）。
+  The directory structure of the project (model directory-entry). children is nested. JSON Schema cannot express recursion, so the Schema is expanded to a depth of 4
+  (the conversion script refuses a deeper nesting).
 schema:
   required: [path, description, children]
   properties:
@@ -50,7 +50,7 @@ schema:
 behaviors:
   dirHasDescription:
     kind: invariant
-    description: description が空でない（speckeeper の has-description）。
+    description: description is not empty (speckeeper's has-description).
     source: |
       @behavior static dirHasDescription(self: Self): Verdict {
         return Std.matches(self.description, "\\S")
@@ -60,7 +60,7 @@ behaviors:
   dirPathEndsWithSlash:
     kind: invariant
     severity: warning
-    description: path が / で終わる（filePattern が有る場合を除く。speckeeper の dir-path-ends-with-slash）。
+    description: path ends with / (except when filePattern is present; speckeeper's dir-path-ends-with-slash).
     source: |
       @behavior static dirPathEndsWithSlash(self: Self): Verdict {
         return Std.matches(self.path, "/$") || (self.filePattern ?? "").length > 0
@@ -70,7 +70,7 @@ behaviors:
   dirHasArtifactOrChildren:
     kind: invariant
     severity: info
-    description: artifactId か children がある（speckeeper の dir-has-artifact-or-children）。
+    description: artifactId or children is present (speckeeper's dir-has-artifact-or-children).
     source: |
       @behavior static dirHasArtifactOrChildren(self: Self): Verdict {
         return (self.artifactId ?? "").length > 0 || self.children.length > 0
