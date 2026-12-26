@@ -11500,7 +11500,7 @@
       "docs/design/arch-actors.md": "sha256:766cfe10599235087a756c59f03cf877f1c3ce0563f31b8c727cba64ffc6506b (43 lines)",
       "docs/design/artifacts.md": "sha256:f15e406ccfe0ef62a68b932f80c78f5063f6f00193847f963d16107915927de0 (70 lines)",
       "docs/design/cli-commands.md": "sha256:2b7e466e06b5cf2e8185233a3dfc27abf546e2d205203b2bc3f2512a48934903 (894 lines)",
-      "docs/design/design-items.md": "sha256:b46349b9871354a8bfa6505ff96d5b477387118961cf67ff7d1464922eeb4c80 (2967 lines)",
+      "docs/design/design-items.md": "sha256:fa624a8179f6cdd04e1730113ecaec4042e23aff82796a9c3784cb576a9a2f28 (2983 lines)",
       "docs/design/containers.md": "sha256:aef6757e6e2a790cb9bdbde1bb7e578f544f1fbaae8329ed37d568a3309ec770 (107 lines)",
       "docs/design/entities.md": "sha256:bc93c58ce36bbd698c1466a43a0424b5b8e20bbdbc0c13fa10f1f205b75287c9 (162 lines)",
       "docs/design/external-systems.md": "sha256:2a4b2c28af092ce5f0c29e258b4e4d7b4e8d6ad7f17bdafd00737c4056f8f3aa (43 lines)",

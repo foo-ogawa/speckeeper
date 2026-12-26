@@ -34,7 +34,7 @@ artifacts:
     type: generated-code
     description: >-
       What ssot-contracts writes from the design: the sections placed into docs/ by the ssot_output embed,
-      docs/design, docs/directory-entries.md and specs/; and the Behaviors that `ssot-contracts compile-behaviors`
+      docs/design, docs/directory-entries.md and specs/; and the Behaviors that scripts/compile-contracts.mjs
       writes from the Contracts (ssot/behaviors).
     authority: generated
     path_patterns:

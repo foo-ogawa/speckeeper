@@ -71,7 +71,7 @@ describe('the API of a module from its types and comments', () => {
   });
 });
 
-// @verifies DOCS-11-01, FR-027
+// @verifies DOCS-11-01
 describe('the commands from their specifications', () => {
   it('writes the usage and the description of each command', async () => {
     const { content } = await render(commandTable, { ids: 'CMD-IMPACT,CMD-REVIEW-INGEST' });

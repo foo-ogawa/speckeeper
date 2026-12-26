@@ -87,7 +87,7 @@ export default {
       { files: ['ssot/behaviors/speckeeper.cli-command@*.js'], items: ['TESTABILITY-014'] },
       // The declarations of the Contracts: the fields that each type has and the ones that it requires. The Contracts themselves are files of
       // the SSOT, which no role of files takes
-      { files: ['ssot/behaviors/speckeeper.{design-item,decision}@*.d.ts'], items: ['TYPE-3', 'TYPE-9', 'TYPE-11'] },
+      { files: ['ssot/behaviors/speckeeper.{design-item,decision}@*.d.ts'], items: ['TYPE-9', 'TYPE-11'] },
       { files: ['ssot/behaviors/speckeeper.{functional-requirement,nonfunctional-requirement,constraint,usecase,term}@*.d.ts'], items: ['TYPE-11', 'TYPE-12'] },
       { files: ['ssot/behaviors/speckeeper.explanation@*.d.ts'], items: ['TYPE-11'] },
     ],

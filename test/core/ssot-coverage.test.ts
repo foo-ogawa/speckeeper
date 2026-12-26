@@ -2183,6 +2183,44 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect((await judged([['DS-1', 'ts']], { ...files, 'build/v.json': vitest('test/a.test.ts', []) }, { fragments: { sources: ['src/**'] } })).text).toContain('may be of a test whose title is not known: Foo (test/a.test.ts:2)');
     });
 
+    it.each([
+      ['a loop', 'for (const n of [1]) it(`t${n}`, () => {});'],
+      ['a title that is no string', 'it(title, () => {});'],
+    ])('takes no skip that names no file for one of %s, when another result file has results of its test file', async (_, statement) => {
+      const file = 'test/a.test.ts';
+      const skipped = "The skipped result \"pytest > test_z\" (build/a.xml) ties to no test, and may be of a test whose title is not known: ";
+      const of = async (reports: Record<string, string>) => {
+        const files = { [file]: `// @verifies DS-1\nit('own', () => {});\n\n// @verifies DS-1\n${statement}\n`, ...reports };
+        const { text } = await judged([['DS-1', 'ts']], files, { fragments: { sources: ['src/**'] }, results: Object.keys(reports) });
+        return { exit: process.exitCode, lines: text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim()) };
+      };
+      const python = xml(['pytest', [['test_z', 'skipped']], 'tests.test_z']);
+      const passes = { exit: undefined, lines: [] };
+      const fails = { exit: 1, lines: [expect.stringContaining(skipped)] };
+      // the file of pytest is read first: what the results of all files name is known before
+      expect(await of({ 'build/a.xml': python, 'build/v.json': vitest(file, [['own', 'passed'], ['t1', 'passed']]) })).toEqual(passes);
+      expect(await of({ 'build/a.xml': python, 'build/v.xml': xml([file, [['own'], ['t1']]]) })).toEqual(passes);
+      // negative control: no result names the file of the test, or one of another file only
+      expect(await of({ 'build/a.xml': python, 'build/o.xml': junit([{ name: 'own' }, { name: 't1' }]) })).toEqual(fails);
+      expect(await of({ 'build/a.xml': python, 'build/o.xml': junit([{ name: 'own' }]), 'build/v.json': vitest('other/b.test.ts', [['x', 'passed']]) })).toEqual(fails);
+      // and a skip that names the file is still one that may be of the test
+      const named = await of({ 'build/a.xml': python, 'build/v.json': vitest(file, [['own', 'passed'], ['t1', 'skipped']]) });
+      expect(named).toEqual({ exit: 1, lines: [expect.stringContaining('The skipped result "t1" (build/v.json) ties to no test')] });
+    });
+
+    it('takes no result of go test -json for one of a test of another language whose title is not known', async () => {
+      const files = {
+        'test/a.test.ts': "// @verifies DS-1\nit('own', () => {});\n\n// @verifies DS-1\nit(title, () => {});\n",
+        'build/o.xml': junit([{ name: 'own' }]),
+      };
+      const options = { fragments: { sources: ['src/**'] } };
+      const { text } = await judged([['DS-1', 'ts']], { ...files, 'build/g.json': goEvents('example.com/other', [['TestX', 'skip']]) }, options);
+      expect(text).not.toContain('ties to no test');
+      expect(process.exitCode).toBeUndefined();
+      const failed = await judged([['DS-1', 'ts']], { ...files, 'build/g.json': goEvents('example.com/other', [['TestX', 'fail']]) }, options);
+      expect(failed.text).toMatch(/1 failed result ties to no test \(build\/g\.json\): "TestX" \(package example\.com\/other\)$/m);
+    });
+
     it('compares a title of many values with a long name in no time', async () => {
       const test = { 'test/a.test.ts': "// @verifies DS-1\nit.each([])('f(%s, %s, %s, %s, %s, %s) returns', () => {});\n" };
       const values = (count: number) => Array.from({ length: count }, (_, i) => i).join(', ');
