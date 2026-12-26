@@ -33,7 +33,7 @@ import { annotationsIn } from './fragments/index.js';
 import { docsMatcher, generatedMatcher, trackedFiles, tracedFragments, type SsotInventory } from './ssot-inventory.js';
 import { REQUIREMENT_CONTRACTS, ssotRootOf } from './ssot-names.js';
 import { ssotTextOf } from './ssot-text.js';
-import { codeOfItems, languagesWithout } from './ssot-values.js';
+import { codeOfItems, languagesWithout, onlyInFiles } from './ssot-values.js';
 import { reporterOf, type Report } from './ssot-issues.js';
 import type { SsotIssue, SsotItem, SsotSettings, SsotSpecs, SsotValue } from './ssot-specs.js';
 
@@ -133,6 +133,12 @@ function checkValues(specs: SsotSpecs, inventory: SsotInventory | undefined, err
   const codeOf = codeOfItems(inCode.length > 0 ? inventory : undefined);
   let lacking = 0;
   for (const { id, item, value } of inCode) {
+    const files = onlyInFiles(item, value);
+    if (files.length > 0) {
+      lacking++;
+      error('VALUES-005', `The ${value.property} of ${value.subject} in ${id} (${item.file}) has inCode, which is checked in the code of fragments only, and it is a value of ${files.join(', ')}: leave inCode out, or give the value the language of the code that holds it`, id);
+      continue;
+    }
     const languages = languagesWithout(item, value, codeOf(id));
     if (languages.length === 0) continue;
     lacking++;

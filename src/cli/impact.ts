@@ -10,7 +10,7 @@ import { relative, resolve } from 'node:path';
 import { loadConfig, type LoadedConfig } from '../utils/config-loader.js';
 import { withStdoutOnStderr } from '../utils/stdout.js';
 import { toPosixPath } from '../core/paths.js';
-import { runGlobalScan } from '../core/global-scanner.js';
+import { requirePaths, runGlobalScan } from '../core/global-scanner.js';
 import { checkSsotInventory, takesInventory, type SsotInventory } from '../core/ssot-inventory.js';
 import { codeAt, testsNamed, type CodeMatch } from '../core/ssot-lookup.js';
 import { loadSsotSpecs, withSsotSpecs, type SsotSpecs } from '../core/ssot-specs.js';
@@ -192,6 +192,7 @@ function locationsOf(ids: string[], config: LoadedConfig, ssot: SsotSpecs): NonN
   for (const requirement of ssot.requirements) {
     if (wanted.has(requirement.id)) for (const criterion of requirement.criteria) wanted.set(criterion, requirement.id);
   }
+  requirePaths(config.sources ?? []);
   const { matches } = runGlobalScan(config.sources ?? [], [...wanted.keys()], config.rootDir);
   return [...wanted].flatMap(([id, owner]) =>
     (matches.get(id) ?? []).map((match) => ({ id: owner, relation: match.relation, location: match.location })),

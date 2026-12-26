@@ -4,8 +4,10 @@
  *
  * The check finds a value that is in no literal: the value of the SSOT or the one of the code was changed alone. It does not find a changed value
  * where another literal of the item has the same value, and it does not read a value that the code computes, takes from a configuration or from code
- * of another item: the author of the item leaves `inCode` out there.
+ * of another item: the author of the item leaves `inCode` out there. A file of `files` and a document have no tokens that tell a value from a comment, so
+ * `inCode` of a value that is of these only is a mistake of the setting (`onlyInFiles`).
  */
+import { WHOLE_LANGUAGES } from './ssot-coverage.js';
 import type { SsotInventory } from './ssot-inventory.js';
 import type { SsotItem, SsotValue } from './ssot-specs.js';
 
@@ -16,8 +18,10 @@ const NUMBER = /(?<![\w.])(0[xX][\da-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|(?:\d[\d_]
 /** The token holds the value: a number as a literal of the same number, a truth value as its word, a text between characters that are of no word */
 // @implements VALUE-3
 export function tokenHolds(token: string, value: unknown): boolean {
-  // the sign of a number is a token of its own
-  if (typeof value === 'number') return [...token.matchAll(NUMBER)].some(([, literal]) => Number(literal!.replaceAll('_', '')) === Math.abs(value));
+  // the sign of a number is a token of its own; a number that goes on with another part (`1.5.2`) is a version, and no number
+  if (typeof value === 'number') {
+    return [...token.matchAll(NUMBER)].some(({ 0: literal, index }) => !/^\.\d/.test(token.slice(index + literal.length)) && Number(literal.replaceAll('_', '')) === Math.abs(value));
+  }
   if (typeof value === 'boolean') return token.toLowerCase() === String(value);
   const text = String(value);
   const isWord = (character: string | undefined): boolean => character !== undefined && /[\p{L}\p{N}_]/u.test(character);
@@ -27,7 +31,7 @@ export function tokenHolds(token: string, value: unknown): boolean {
   return false;
 }
 
-/** The tokens of the code of each item, by its languages: the fragments of the sources, and the whole files (`file`) by their lines that are no comment */
+/** The tokens of the code of each item, by its languages: the fragments of the sources */
 // @implements VALUE-3
 export type CodeOfItems = (id: string) => ReadonlyMap<string, readonly (() => readonly string[])[]>;
 
@@ -45,8 +49,18 @@ export function codeOfItems(inventory: SsotInventory | undefined): CodeOfItems {
     if (source.test) continue;
     for (const fragment of source.fragments) if (fragment.kind !== 'test') add(fragment.implements, source.targets ?? [source.language], fragment.tokens);
   }
-  for (const { implements: ids, content } of inventory?.wholeFiles ?? []) add(ids, ['file'], () => content.split('\n').filter((line) => !/^\s*#/.test(line)));
   return (id) => byItem.get(id) ?? new Map<string, (() => readonly string[])[]>();
+}
+
+/** The languages of a value: its own, or those of its item */
+// @implements VALUE-3
+const languagesOf = (item: SsotItem, value: SsotValue): string[] => (value.language !== undefined ? [value.language] : item.languages);
+
+/** The languages of a value that is of files and documents only, in which no code is read for it; none when it has another language, or no language at all */
+// @implements VALUE-3
+export function onlyInFiles(item: SsotItem, value: SsotValue): string[] {
+  const languages = languagesOf(item, value);
+  return languages.every((language) => WHOLE_LANGUAGES.includes(language)) ? languages : [];
 }
 
 /**
@@ -55,7 +69,8 @@ export function codeOfItems(inventory: SsotInventory | undefined): CodeOfItems {
  */
 // @implements VALUE-3
 export function languagesWithout(item: SsotItem, value: SsotValue, code: ReturnType<CodeOfItems>): string[] {
-  const asked = value.language !== undefined ? [value.language] : item.languages.length > 0 ? item.languages : [...code.keys()];
+  const languages = languagesOf(item, value).filter((language) => !WHOLE_LANGUAGES.includes(language));
+  const asked = languages.length > 0 ? languages : [...code.keys()];
   const withCode = asked.filter((language) => code.has(language));
   if (withCode.length === 0) return asked.length > 0 ? asked : ['any language'];
   return withCode.filter((language) => !code.get(language)!.some((tokens) => tokens().some((token) => tokenHolds(token, value.value))));

@@ -9,7 +9,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename, extname, join, posix, resolve } from 'node:path';
 import { globMatcher } from '../utils/glob.js';
 import {
@@ -61,6 +61,8 @@ export interface SsotInventory {
    * coverage and the values (`ssot-rules.ts`)
    */
   wholeFiles: WholeFile[];
+  /** The other files that are not read fragment by fragment, with the IDs of the `items` of their lines: for the records of the verification */
+  itemFiles: ItemFile[];
 }
 
 /** The roles that have to reach a requirement (`requireRequirementTrace`): each but `docs` */
@@ -88,6 +90,16 @@ export interface WholeFile {
   path: string;
   implements: string[];
   content: string;
+}
+
+/** A file of `generated`, `vendored` or `testData`, or one of `testSupport` in no fragment language */
+// @implements VERIFY-1
+export interface ItemFile {
+  path: string;
+  role: 'generated' | 'vendored' | 'testData' | 'testSupport';
+  items: string[];
+  /** Reads the file and gives its hash: that of a whole file of `files`, or of its bytes when they are no text */
+  fingerprint: () => string;
 }
 
 /** A fragment of a source, or a whole file of `files`, that names IDs with an annotation (`implements` or `verifies`), with its text */
@@ -126,6 +138,23 @@ export function tracedFragments(inventory: SsotInventory): TracedFragment[] {
     fragments.push({ path: file.path, ...lines, name: '<file>', implements: file.implements, verifies: [], text, fingerprint: () => wholeFileFingerprint(file.content), imports: () => [] });
   }
   return fragments;
+}
+
+/** A block of the records of the verification: a fragment without its text */
+// @implements VERIFY-1
+export type RecordedFragment = Omit<TracedFragment, 'text' | 'endLine'>;
+
+/**
+ * What the records of the verification hold: the fragments, and each of the other files that a line gives to items as one block, whose text no other check
+ * reads. What is made or taken for the code implements the items of its line, and what the tests read belongs to their tests.
+ */
+// @implements VERIFY-1
+export function recordedFragments(inventory: SsotInventory): RecordedFragment[] {
+  const files = inventory.itemFiles.map(({ path, role, items, fingerprint }): RecordedFragment => {
+    const ofTests = role === 'testData' || role === 'testSupport';
+    return { path, line: 1, name: '<file>', implements: ofTests ? [] : items, verifies: ofTests ? items : [], fingerprint, imports: () => [] };
+  });
+  return [...tracedFragments(inventory), ...files];
 }
 
 // @implements TRACE-13, COVER-6
@@ -275,7 +304,7 @@ const OUTPUT_PLACEHOLDER = /\{[^{}]*\}/g;
 
 // @implements TRACE-4, TRACE-5, TRACE-6, TRACE-7, TRACE-8, TRACE-9, TRACE-10, TRACE-11, TRACE-12, TRACE-13, TRACE-14, TRACE-15, TRACE-16, TRACE-18, TRACE-19, TRACE-21, TRACE-27
 export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, settings: SsotSettings, configFile?: string, records?: string): Promise<SsotInventory> {
-  const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], unchecked: [] };
+  const inventory: SsotInventory = { issues: [], unknown: [], unreached: { sources: 0, files: 0, tests: 0, testSupport: 0, generated: 0, vendored: 0, testData: 0 }, summary: [], scanned: [], generated: [], wholeFiles: [], itemFiles: [], unchecked: [] };
   const error = reporterOf(inventory.issues);
   const ssotRoot = ssotRootOf(rootDir, settings);
 
@@ -445,9 +474,12 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     for (const line of fileLines) line.files++;
     // A file that is not read fragment by fragment is one fragment
     const oneFragment = (): void => fileLines.forEach((line) => line.fragments++);
+    const itemFile = (role: ItemFile['role']): void => void inventory.itemFiles.push({ path, role, items, fingerprint: () => fileFingerprint(join(rootDir, path)) });
     if (role === 'vendored' || role === 'testData') {
       if (role === 'vendored') vendoredFiles++;
       oneFragment();
+      // it is read for the records only; one that git tracks and the folder lacks is gone
+      if (existsSync(join(rootDir, path))) itemFile(role);
       continue;
     }
     const content = read(path);
@@ -457,6 +489,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       if (language === undefined && role === 'testSupport') {
         // a file that is not read is one helper of the tests, of the items of its line
         oneFragment();
+        itemFile(role);
         reaches('testSupport', items, (id) => instanceIds.has(id), 'The file of testSupport belongs to', ` (${path}:1)`);
       } else if (language === undefined) error('SOURCE-005', `The file of ${role} is of no fragment language (${path}:1)`);
       else {
@@ -489,6 +522,7 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
       generatedFiles++;
       oneFragment();
       inventory.generated.push({ path, items, ...(language === undefined ? {} : { language }) });
+      itemFile('generated');
       reaches('generated', items, (id) => instanceIds.has(id), 'The generated file belongs to', ` (${path}:1)`);
       const registered = registeredHash(path, trackedSet, registries, read);
       const hash = registered === undefined ? undefined : createHash('sha256').update(content).digest('hex');
@@ -656,6 +690,14 @@ export async function checkSsotInventory(specs: SsotSpecs, rootDir: string, sett
     'The coverage is counted by language, not by database (dialects).',
   );
   return inventory;
+}
+
+/** The hash of a whole file: of its text (`wholeFileFingerprint`), or of its bytes when they are no text, as two of them may be read as one text */
+// @implements VERIFY-1, FINGERPRINT-4
+function fileFingerprint(path: string): string {
+  const bytes = readFileSync(path);
+  const text = bytes.toString('utf-8');
+  return Buffer.from(text, 'utf-8').equals(bytes) ? wholeFileFingerprint(text) : `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 }
 
 /** The number of the files of each extension, or of each name without one: the most first, then by the name (`.json 7, .csv 2, .toml 2, LICENSE 1`) */

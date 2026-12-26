@@ -459,6 +459,7 @@ const SAMPLES: Sample[] = [
   { code: 'VALUES-002', fault: 'a decision with another value than its design item', says: 'is 10 in DS-1', change: (p) => { (item(p, 'DS-1-1').values as { value: unknown }[])[0]!.value = 20; } },
   { code: 'VALUES-003', fault: 'another name of the error in the code', says: '"LimitExceeded" of DS-1', change: (p) => edit(p, 'src/order.ts', 'LimitExceeded', 'TooMany') },
   { code: 'VALUES-004', fault: 'a limit changed in the code alone', says: '[DS-1] VALUES-004 The max of order.lines is 10 in DS-1 (design.yaml), and no code of ts', change: (p) => { (item(p, 'DS-1').values as { inCode?: boolean }[])[0]!.inCode = true; edit(p, 'src/order.ts', '> 10', '> 20'); } },
+  { code: 'VALUES-005', fault: 'inCode of a value of files', says: '[DS-1] VALUES-005 The max of order.lines in DS-1 (design.yaml) has inCode', change: (p) => { Object.assign((item(p, 'DS-1').values as object[])[0]!, { inCode: true, language: 'file' }); } },
 
   // The records of the verification
   { code: 'VERIFY-001', fault: 'a requirement without a record', says: '[FR-001] VERIFY-001', change: (p) => { p.settings.verification = 'signed'; } },

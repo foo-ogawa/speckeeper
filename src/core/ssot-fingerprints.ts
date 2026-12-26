@@ -1,13 +1,13 @@
 /**
  * The fingerprints of what an item of the SSOT promises: a hash of each unit of a requirement, a design item or a decision that its code and its tests
- * have to keep. The fields that explain the item (`title`, `rationale`, `notes`, `basis`, `confirmation`) and its relations are in none.
+ * have to keep. The fields that explain the item (`title`, `rationale`, `notes`, `basis`, `confirmation`, `priority`, `type`) and its relations are in none.
  */
 import { canonicalJson, sha256 } from '../utils/canonical.js';
 import { DECISION_CONTRACT, DESIGN_CONTRACT, REQUIREMENT_CONTRACTS } from './ssot-names.js';
 
 /**
  * The fingerprints of an Instance by its units: `statement` (the name and the description of a requirement, the statement of a design item and of
- * a decision), the ID of each acceptance criterion, `values` and `appliesTo`. A unit whose field is absent or empty has none, and so has an Instance
+ * a decision), the ID of each acceptance criterion, `values`, `appliesTo`, and `acceptsInput` of a requirement when it is true. A unit whose field is absent or empty has none, and so has an Instance
  * of another Contract. They are made of the values, so another way to write the same YAML does not change them.
  */
 // @implements FINGERPRINT-5
@@ -29,6 +29,8 @@ export function itemFingerprints(contract: string, item: Readonly<Record<string,
   if (appliesTo !== undefined) {
     add('appliesTo', Object.fromEntries(Object.entries(appliesTo).map(([field, value]) => [field, Array.isArray(value) ? unordered(value) : value])));
   }
+  // it asks for an acceptance criterion of the robustness; false is what a field left out says
+  if (requirement && item['acceptsInput'] === true) add('acceptsInput', true);
   return units;
 }
 

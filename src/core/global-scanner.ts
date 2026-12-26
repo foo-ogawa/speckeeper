@@ -449,6 +449,15 @@ export interface GlobalScanOutput {
 // @implements CHECK-608
 export type LookupKeyMap = Map<string, Record<string, string>>;
 
+/** Throws for one of the `scanned` sources that would be read and has no `paths`, by its place in the `sources` of the config */
+// @implements CHECK-602
+export function requirePaths(sources: SourceConfig[], scanned: SourceConfig[] = sources): void {
+  for (const source of scanned) {
+    if (getScannerForSource(source) === null || (source.paths as string[] | null | undefined) != null) continue;
+    throw new Error(`sources[${sources.indexOf(source)}] of the config (type: ${source.type}) has no paths: write the list of its files or globs, such as paths: ["src/**/*.ts"]`);
+  }
+}
+
 /**
  * Run global scan across all configured sources.
  * Returns a map of specId -> matches for all spec IDs found.

@@ -70,14 +70,30 @@ describe('the values that the code of an item holds', { timeout: 60_000 }, () =>
   });
 
   it('fails after a change of the SSOT alone, and after one of the code of one language alone', async () => {
-    expect(await check([{ ...LIMIT, value: 20 }])).toEqual({ errors: [failure(20, 'ts, go, file')], summary: expect.stringContaining('values that the code holds: 1 (missing 1)') });
+    expect(await check([{ ...LIMIT, value: 20 }])).toEqual({ errors: [failure(20, 'ts, go')], summary: expect.stringContaining('values that the code holds: 1 (missing 1)') });
     expect((await check([LIMIT], { go: GO.replace('10', '20') })).errors).toEqual([failure(10, 'go')]);
-    expect((await check([LIMIT], { yaml: YAML.replace('10', '20') })).errors).toEqual([failure(10, 'file')]);
+    // the files of `files` are not read for a value
+    expect((await check([LIMIT], { yaml: YAML.replace('10', '20') })).errors).toEqual([]);
     expect((await check([LIMIT], { ts: TS.replace('10', '20') })).errors).toEqual([failure(10, 'ts')]);
   });
 
   it('does not take a value in a comment for one of the code', async () => {
-    expect((await check([{ ...LIMIT, value: 99 }])).errors).toEqual([failure(99, 'ts, go, file')]);
+    expect((await check([{ ...LIMIT, value: 99 }])).errors).toEqual([failure(99, 'ts, go')]);
+  });
+
+  it.each<[string, object, string[], string]>([
+    ['a value of file', { language: 'file' }, ['ts', 'file'], 'file'],
+    ['a value of an item of files only', {}, ['file'], 'file'],
+    ['a value of an item of files and documents only', {}, ['file', 'doc'], 'file, doc'],
+    ['a value of doc', { language: 'doc' }, ['ts', 'doc'], 'doc'],
+  ])('fails for inCode of %s, as only the code of fragments is read, whatever the file holds', async (_what, more, languages, named) => {
+    const wrong = `✗ [DS-1] VALUES-005 The max of query.limit in DS-1 (design.yaml) has inCode, which is checked in the code of fragments only, and it is a value of ${named}: leave inCode out, or give the value the language of the code that holds it`;
+    // the value in a comment of the file, in a comment of another style, and as it is: none of them is a check
+    for (const yaml of ['# at most 10\nmax: 20\n', '/* 10 */\nmax: 20\n', YAML]) {
+      const { errors, summary } = await check([{ ...LIMIT, ...more }], { languages, yaml });
+      expect(errors).toEqual([wrong]);
+      expect(summary).toContain('values that the code holds: 1 (missing 1)');
+    }
   });
 
   it('reads the code of the language of the value only, and none of a fragment of another item', async () => {
@@ -98,7 +114,7 @@ describe('the values that the code of an item holds', { timeout: 60_000 }, () =>
   it('does not take a value of a helper of the tests for one of the code', async () => {
     write('test/a.test.ts', "// @implements DS-1\nexport const LIMIT = 20;\n\n// @verifies DS-1\nit('a', () => {});\n");
     const fragments = [{ sources: ['src/**'], tests: ['test/**'] }];
-    expect((await check([{ ...LIMIT, value: 20 }], { ssot: { fragments } })).errors).toEqual([failure(20, 'ts, go, file')]);
+    expect((await check([{ ...LIMIT, value: 20 }], { ssot: { fragments } })).errors).toEqual([failure(20, 'ts, go')]);
   });
 
   it('fails for a value of an item without any code', async () => {
@@ -112,6 +128,8 @@ describe('the values that the code of an item holds', { timeout: 60_000 }, () =>
   it.each<[unknown, string[], string[]]>([
     [10, ['10', '1_0', '10.0', '1e1', '0xA', '0b1010', '0o12', '10n', '10usize', "'LIMIT 10'", '10;'], ['100', '110', '1.10', 'v10', '"10.5"', '0x10', 'ten']],
     [0.5, ['0.5', '.5', '5e-1'], ['5', '10.5']],
+    [1.5, ['1.5', '"1.5"', "'1.5.'", '1.5f'], ['"1.5.2"', '"^1.5.10"', '"0.1.5"', '1.50.1']],
+    [1, ['1', '1..5'], ['"1.2"', '"1.2.3"']],
     [-1, ['1'], ['11']],
     [true, ['true', 'True', 'TRUE'], ['trueish', '"is true"']],
     ['BIGINT', ['BIGINT', "'BIGINT'", '"CAST(x AS BIGINT)"'], ['BIGINTS', 'MY_BIGINT', '"bigint"']],

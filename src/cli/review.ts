@@ -250,13 +250,19 @@ export async function reviewIngestCommand(
     const resultDir = resolve(environment.cwd, dir);
     if (!existsSync(resultDir)) throw new ReviewConfigError(`review ingest: ${resultDir} does not exist`);
     for (const { check, target, path } of listCheckFiles(resultDir, '.result.yaml')) {
+      let result: unknown;
+      try {
+        result = parseYaml(readFileSync(path, 'utf-8'));
+      } catch (error) {
+        rejected.push(`${path}: it is no YAML: ${(error as Error).message.split('\n', 1)[0]}`);
+        continue;
+      }
       const requirement = check === VERIFICATION_CHECK ? requirements.get(target) : undefined;
       if (requirement !== undefined) {
         const at = (environment.now?.() ?? new Date()).toISOString();
         const { ssot, inventory } = context.verification!;
-        const code = new Set([...(inventory?.scanned ?? []), ...(inventory?.wholeFiles ?? []), ...(inventory?.generated ?? [])].map(file => file.path));
         const git = gitState(setup.rootDir, [ssot.items.get(target)?.file ?? relative(setup.rootDir, requirement.recordFile)]);
-        const answer = answerRecord(requirement, parseYaml(readFileSync(path, 'utf-8')), { at, git, code });
+        const answer = answerRecord(requirement, result, { at, git, rootDir: setup.rootDir, inventory });
         if ('problem' in answer) rejected.push(`${path}: ${answer.problem}`);
         else {
           writeRecord(requirement.recordFile, answer.record);
@@ -271,7 +277,7 @@ export async function reviewIngestCommand(
         rejected.push(`${path}: check "${check}" has no target "${target}"`);
         continue;
       }
-      const file = ResultFileSchema.safeParse(parseYaml(readFileSync(path, 'utf-8')));
+      const file = ResultFileSchema.safeParse(result);
       if (!file.success) {
         rejected.push(`${path}: ${z.prettifyError(file.error)}`);
         continue;

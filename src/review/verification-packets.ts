@@ -5,7 +5,9 @@
  * It writes no requirement, design, code or test, and it does not judge whether a change makes a requirement weaker: it asks for the reason and the basis of
  * every change of one, and records them. It signs nothing, so every record that it makes is one without a signature.
  */
+import { resolve } from 'node:path';
 import { z } from 'zod';
+import { projectPath } from '../core/ssot-names.js';
 import type { SsotInventory } from '../core/ssot-inventory.js';
 import type { SsotSpecs } from '../core/ssot-specs.js';
 import { ssotTraceContext } from './context.js';
@@ -112,8 +114,9 @@ function packetText(id: string, hash: string, context: string | undefined, recor
 export interface ChangeContext {
   at: string;
   git: { gitHead: string | null; gitDirty: boolean | null };
-  /** The files that the inventory reads as code, tests or generated files */
-  code: ReadonlySet<string>;
+  /** The folder that a path of a basis is relative to */
+  rootDir: string;
+  inventory: SsotInventory | undefined;
 }
 
 /**
@@ -121,7 +124,7 @@ export interface ChangeContext {
  * the code at the same time its own reason: a new text of the requirement does not settle a change of the code.
  */
 // @implements VERIFY-7, VERIFY-8, REVIEW-1216
-export function answerRecord(target: VerificationTarget, value: unknown, { at, git, code }: ChangeContext): { record: VerificationRecord } | { problem: string } {
+export function answerRecord(target: VerificationTarget, value: unknown, { at, git, rootDir, inventory }: ChangeContext): { record: VerificationRecord } | { problem: string } {
   const id = target.target.id;
   const parsed = VerificationAnswerSchema.safeParse(value);
   if (!parsed.success) return { problem: z.prettifyError(parsed.error) };
@@ -139,7 +142,7 @@ export function answerRecord(target: VerificationTarget, value: unknown, { at, g
     return { problem: `the requirement was ${target.removed ? 'removed' : 'changed'} since its record (${own.join('; ')}): requirementChange has to give the reason and the basis` };
   }
   if (!requirementChanged && requirementChange !== undefined) return { problem: 'requirementChange is given, and the requirement is what its record says' };
-  if (requirementChange?.basis.every(({ ref }) => code.has(pathOf(ref)))) {
+  if (requirementChange !== undefined && requirementChange.basis.every(onlyCode(rootDir, inventory))) {
     return { problem: `the basis of the change is only code or tests of the project (${requirementChange.basis.map(({ ref }) => ref).join(', ')}): name where the decision is written` };
   }
   if (requirementChanged && codeChanged && codeChange === undefined) return { problem: 'the code changed as well as the requirement: codeChange has to give the reason of the change of the code' };
@@ -156,6 +159,22 @@ export function answerRecord(target: VerificationTarget, value: unknown, { at, g
   return { record: verificationRecord(id, target.current, at, [...(before?.changes ?? []), ...added]) };
 }
 
-/** The path that a reference names: without a line, an anchor or a leading `./` */
+/**
+ * Whether a basis names only code of the project: a file that the inventory reads as code, tests, a helper of the tests or a generated file, or a folder of
+ * which each tracked file is one, however the path is written. A path among other words is not read as one.
+ */
 // @implements VERIFY-7
-const pathOf = (ref: string): string => ref.trim().replace(/^\.\//, '').replace(/#.*$/, '').replace(/:\d+(?:[-:]\d+)?$/, '');
+function onlyCode(rootDir: string, inventory: SsotInventory | undefined): (basis: { ref: string }) => boolean {
+  const helpers = (inventory?.itemFiles ?? []).filter(({ role }) => role === 'testSupport' || role === 'generated');
+  const code = new Set([...(inventory?.scanned ?? []), ...(inventory?.wholeFiles ?? []), ...helpers].map(({ path }) => path));
+  return ({ ref }) => {
+    const path = projectPath(rootDir, resolve(rootDir, pathOf(ref)));
+    const inside = [...(inventory?.tracked ?? [])].filter((file) => file.startsWith(`${path}/`));
+    return code.has(path) || (inside.length > 0 && inside.every((file) => code.has(file)));
+  };
+}
+
+/** The path that a reference names: without the scheme `file:`, an anchor, or the lines after it (`:2`, `:2-4`, `:L2`) */
+// @implements VERIFY-7
+const pathOf = (ref: string): string =>
+  ref.trim().replace(/^file:(?:\/\/(?=\/))?/i, '').replace(/#.*$/, '').replace(/:L?\d+(?:[-:]L?\d+)?$/i, '').replaceAll('\\', '/');

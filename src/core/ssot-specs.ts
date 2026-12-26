@@ -501,7 +501,7 @@ export function checkSsotSpecs(
   rootDir: string,
   settings: SsotSettings,
   inventory?: SsotInventory,
-): { issues: SsotIssue[]; summary: string; details: string[]; report: () => SsotReport } {
+): { issues: SsotIssue[]; summary: string; details: string[]; markedDocuments: number; report: () => SsotReport } {
   // the documents of docs, read once for the check of the documents and the coverage; the IDs of their implementation marks are annotations
   const documents = settings.docs === undefined ? undefined : readDocuments(rootDir, settings, inventory?.tracked);
   const known = new Set(idsOf(specs));
@@ -626,7 +626,7 @@ export function checkSsotSpecs(
       requirements,
     };
   };
-  return { issues, summary: lines.join('\n  '), details: candidates?.details ?? [], report };
+  return { issues, summary: lines.join('\n  '), details: candidates?.details ?? [], markedDocuments: (documents?.documents ?? []).filter(({ marks }) => marks.length > 0).length, report };
 }
 
 /** What the check found of a requirement, as its errors tell it */

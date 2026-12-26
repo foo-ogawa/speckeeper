@@ -167,6 +167,45 @@ describe('PORTABILITY-004: a pattern of sources that also names folders', () => 
   });
 });
 
+// @verifies CHECK-602
+describe('CHECK-602: a source without paths', () => {
+  let directory: string;
+  let stderr: string[];
+  beforeEach(() => {
+    vi.clearAllMocks();
+    directory = mkdtempSync(join(tmpdir(), 'speckeeper-check-no-paths-'));
+    writeFileSync(join(directory, 'a.ts'), '// @implements SPEC-001\n');
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    stderr = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => void stderr.push(args.join(' ')));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.exitCode = undefined;
+    rmSync(directory, { recursive: true, force: true });
+  });
+  const GOOD = { type: 'annotation', paths: ['a.ts'], relation: 'implements' };
+  const check = async (sources: object[], type?: string) => {
+    stderr.length = 0;
+    process.exitCode = undefined;
+    const model = createMockModel();
+    mockedLoadConfig.mockResolvedValue({ rootDir: directory, models: [model], specs: [{ model, data: [{ id: 'SPEC-001' }] }], sources } as unknown as Awaited<ReturnType<typeof loadConfig>>);
+    await checkCommand(type, {});
+    return { exit: process.exitCode, error: stderr.join('\n') };
+  };
+
+  it('ends with an error that names the entry and the field (before the change, a TypeError of the code)', async () => {
+    const says = (index: number, type: string) => `sources[${index}] of the config (type: ${type}) has no paths: write the list of its files or globs, such as paths: ["src/**/*.ts"]`;
+    // the exit code is 1, as it was with the TypeError
+    expect(await check([{ type: 'annotation', relation: 'implements' }])).toEqual({ exit: 1, error: expect.stringContaining(says(0, 'annotation')) });
+    expect(await check([GOOD, { type: 'openapi', relation: 'implements', paths: null }])).toEqual({ exit: 1, error: expect.stringContaining(says(1, 'openapi')) });
+    expect(await check([GOOD, { type: 'openapi', relation: 'implements' }], 'openapi')).toEqual({ exit: 1, error: expect.stringContaining(says(1, 'openapi')) });
+    // negative control: the entry of another type is not read, and one with a type that no scanner reads is a warning as before
+    expect((await check([GOOD, { type: 'openapi', relation: 'implements' }], 'annotation')).exit).toBeUndefined();
+    expect((await check([GOOD, { type: 'other', relation: 'implements' }])).exit).toBeUndefined();
+  });
+});
+
 // @verifies CHECK-1003-01, CHECK-1010-01, CHECK-1013-01
 describe('CHECK-1003, CHECK-1010, CHECK-1013: check warns about spec IDs absent from a source', () => {
   let tempDir: string;

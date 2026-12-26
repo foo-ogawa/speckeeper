@@ -125,6 +125,17 @@ id: DS-1
   });
 });
 
+// @verifies FINGERPRINT-5-01
+it('has a unit for acceptsInput of a requirement when it is true, which asks for a criterion of its robustness, and for no field that explains the requirement', () => {
+  const asked = `${requirement}acceptsInput: true\n`;
+  expect([...units(REQUIREMENT, asked).keys()]).toEqual(['statement', 'FR-1-01', 'acceptsInput']);
+  expect(changed(REQUIREMENT, asked, 'acceptsInput: true\n', '')).toEqual(['acceptsInput']);
+  expect(changed(REQUIREMENT, asked, 'acceptsInput: true', 'acceptsInput: false')).toEqual(['acceptsInput']);
+  // false is what a field left out says
+  expect(changed(REQUIREMENT, `${requirement}acceptsInput: false\n`, 'acceptsInput: false\n', '')).toEqual([]);
+  expect(changed(REQUIREMENT, `${requirement}type: security\n`, 'type: security', 'type: quality')).toEqual([]);
+});
+
 // @verifies FINGERPRINT-1-01, FINGERPRINT-1-02, FINGERPRINT-2-01, FINGERPRINT-4-01
 describe('the fingerprints of the code that names an ID', () => {
   const FILES: Record<string, string> = {

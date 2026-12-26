@@ -93,7 +93,7 @@ const FILE = 'file';
 // @implements COVER-1
 const DOC = 'doc';
 // @implements COVER-1
-const WHOLE_LANGUAGES: readonly string[] = [FILE, DOC];
+export const WHOLE_LANGUAGES: readonly string[] = [FILE, DOC];
 // @implements COVER-1
 const IMPLEMENTATION_GAPS: Readonly<Record<string, string>> = { [FILE]: 'no file of files names it', [DOC]: 'no document of docs names it' };
 /** What an item lacks of a test, in the errors */

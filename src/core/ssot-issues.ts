@@ -106,6 +106,7 @@ export const SSOT_ISSUES = {
   'VALUES-002': { severity: 'error', meaning: 'two items give one property two values' },
   'VALUES-003': { severity: 'error', meaning: 'the name of an error is written in no fragment of its item' },
   'VALUES-004': { severity: 'error', meaning: 'the code of an item does not hold a value that the item says it holds' },
+  'VALUES-005': { severity: 'error', meaning: 'an item says that code holds a value that is of files or documents only' },
 
   // The records of the verification of the requirements
   'VERIFY-001': { severity: 'error', meaning: 'a requirement has no record of its verification' },

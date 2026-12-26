@@ -1278,6 +1278,15 @@ describe('REVIEW-1210 manual review emit and ingest', () => {
     expect(ingested.findings[0].message).toBe('checked REQ-001');
     expect(existsSync(recordFile('req-verifiability', 'REQ-002'))).toBe(false);
     expect(stdout()).toContain('REQ-002.result.yaml: answers packet');
+
+    // a result that is no YAML is refused by its path, and the others are recorded (before the change, it ended the command)
+    writeFileSync(join(project.dir, 'packets', index.packets[0].result), 'packetHash: [\n');
+    expect(await reviewCommand({ emit: 'packets', target: ['REQ-002'] }, environment(fakeJudge(noFindings)))).toBe(0);
+    const again = YAML.parse(readFileSync(join(project.dir, 'packets', 'index.yaml'), 'utf-8')) as typeof index;
+    writeFileSync(join(project.dir, 'packets', again.packets[0].result), YAML.stringify({ packetHash: again.packets[0].packetHash, output: { findings: [] } }));
+    expect(await reviewIngestCommand(join(project.dir, 'packets'), {}, { cwd: project.dir })).toBe(1);
+    expect(stdout()).toContain('REQ-001.result.yaml: it is no YAML:');
+    expect(existsSync(recordFile('req-verifiability', 'REQ-002'))).toBe(true);
   });
 });
 

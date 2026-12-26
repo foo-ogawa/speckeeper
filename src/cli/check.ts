@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { loadConfig } from '../utils/config-loader.js';
 import { getSpecsFromConfig, buildRegistryFromConfig, type SpecEntry, type CoverageResult } from '../core/model.js';
-import { runGlobalScan, runDeepValidation, findUnknownAnnotationIds, type LookupKeyMap } from '../core/global-scanner.js';
+import { requirePaths, runGlobalScan, runDeepValidation, findUnknownAnnotationIds, type LookupKeyMap } from '../core/global-scanner.js';
 import { idsOf, projectPath } from '../core/ssot-names.js';
 import { loadSsotSpecs, checkSsotSpecs } from '../core/ssot-specs.js';
 import { checkSsotInventory, takesInventory } from '../core/ssot-inventory.js';
@@ -166,6 +166,7 @@ async function runCheck(type: string | undefined, options: CheckCommandOptions):
     }
 
     // Run global scan (with lookup key overrides); without sources it matches nothing
+    requirePaths(sources, filteredSources);
     const { matches, diagnostics: scanDiagnostics } = runGlobalScan(
       filteredSources, scanIds, config.rootDir,
       lookupKeyMap.size > 0 ? lookupKeyMap : undefined,
@@ -255,7 +256,7 @@ async function runCheck(type: string | undefined, options: CheckCommandOptions):
     const inventory = ssot !== undefined && takesInventory(config.ssot!) ? await checkSsotInventory(ssot, config.rootDir, config.ssot!, config.configFile, records) : undefined;
     const ssotResult = ssot === undefined ? undefined : checkSsotSpecs(ssot, matches, [...unknown.values()], config.rootDir, config.ssot!, inventory);
     const passed = (): Set<string> => new Set(ssotResult!.report().requirements.filter((requirement) => requirement.result === 'passed').map((requirement) => requirement.id));
-    const verification = level === undefined || reviewDir === undefined ? undefined : checkVerification(ssot!, inventory, { rootDir: config.rootDir, dir: reviewDir, level, passed, rolesSign: rolesSign(ssot!) });
+    const verification = level === undefined || reviewDir === undefined ? undefined : checkVerification(ssot!, inventory, { rootDir: config.rootDir, dir: reviewDir, level, passed, rolesSign: rolesSign(ssot!), markedDocuments: ssotResult!.markedDocuments });
     const roles = ssot === undefined ? undefined : checkRoles(ssot, verification?.requirements, verification?.signatures ?? [], level);
     // one key as the author and the audit is one failure: the roles say it (SIGNER-001) where they are to be held apart
     const byRoles = new Set(roles?.issues.filter((issue) => issue.code === 'SIGNER-001').map((issue) => issue.specId));

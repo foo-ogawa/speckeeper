@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compareStrings } from '../core/model.js';
 import { itemFingerprints } from '../core/ssot-fingerprints.js';
-import { tracedFragments, type SsotInventory, type TracedFragment } from '../core/ssot-inventory.js';
+import { recordedFragments, type RecordedFragment, type SsotInventory } from '../core/ssot-inventory.js';
 import { reachingItems } from '../core/ssot-coverage.js';
 import { reporterOf } from '../core/ssot-issues.js';
 import { projectPath } from '../core/ssot-names.js';
@@ -46,7 +46,7 @@ export interface CurrentUnits {
 export function verificationUnits(ssot: SsotSpecs, inventory: SsotInventory | undefined): Map<string, CurrentUnits> {
   const instances = new Map(ssot.entries.flatMap(({ data }) => (data as { id: string }[]).map((instance) => [instance.id, instance as Record<string, unknown>] as const)));
   const reaching = reachingItems(ssot);
-  const fragments = inventory === undefined ? [] : tracedFragments(inventory);
+  const fragments = inventory === undefined ? [] : recordedFragments(inventory);
   // The blocks by the items that they name, so that each requirement asks for its own only
   const naming = new Map<string, number[]>();
   const named = fragments.map((fragment) => new Set([...fragment.implements, ...fragment.verifies].map((id) => ssot.criteria.get(id) ?? id)));
@@ -79,7 +79,7 @@ export function verificationUnits(ssot: SsotSpecs, inventory: SsotInventory | un
 }
 
 // @implements VERIFY-1
-const isTest = (fragment: TracedFragment): boolean => fragment.verifies.length > 0;
+const isTest = (fragment: RecordedFragment): boolean => fragment.verifies.length > 0;
 
 /** A record of a requirement as it is now, without a signature, with the changes that it was renewed for */
 // @implements VERIFY-1, VERIFY-7
@@ -251,13 +251,13 @@ export const isWithdrawn = ({ units, changes }: VerificationRecord): boolean => 
 /**
  * Compare the record of each requirement with what it is now. A requirement without a record, with one that was changed by hand or that is stale fails, each once, and so
  * does one without a signature that the `level` asks for: at `recorded` none, at `signed` that of the author, at `audited` that of an audit by another key too. A requirement that was itself changed or removed since its record fails for its reason and its basis too. `passed` are the requirements whose tests
- * have results that all passed. With `rolesSign`, the check of the roles says which signatures are missing (SIGNER-002), and this one does not say it again.
+ * have results that all passed, and `markedDocuments` is the number of the documents that implement an item by a mark, which no record holds. With `rolesSign`, the check of the roles says which signatures are missing (SIGNER-002), and this one does not say it again.
  */
 // @implements VERIFY-4, VERIFY-7, VERIFY-9
 export function checkVerification(
   ssot: SsotSpecs,
   inventory: SsotInventory | undefined,
-  { rootDir, dir, level, passed, rolesSign }: { rootDir: string; dir: string; level: VerificationLevel; passed: () => ReadonlySet<string>; rolesSign: boolean },
+  { rootDir, dir, level, passed, rolesSign, markedDocuments }: { rootDir: string; dir: string; level: VerificationLevel; passed: () => ReadonlySet<string>; rolesSign: boolean; markedDocuments: number },
 ): VerificationReport {
   const issues: SsotIssue[] = [];
   const error = reporterOf(issues);
@@ -319,7 +319,7 @@ export function checkVerification(
   const summary =
     `Verification: requirements ${requirements.length}; verified ${of('verified')}, not verified yet (no audit, no passed test or no basis) ${of('unverified')}, without a signature ${of('unsigned')}, ` +
     `awaiting review ${of('stale')}, changed by hand ${of('damaged')}, without a record ${of('missing')}\n` +
-    `  Code that no record tells a change of (outside the blocks, and imports that no name ties to one): ${unseen.places} places in ${unseen.files} files\n` +
+    `  Code that no record tells a change of (outside the blocks, and imports that no name ties to one): ${unseen.places} places in ${unseen.files} files${markedDocuments === 0 ? '' : `; documents that implement an item by a mark: ${markedDocuments}`}\n` +
     `  To be read first by an audit: requirements changed together with their code ${counted(readFirst.withCode)}, changed without it ${counted(readFirst.alone)}, removed ${counted(readFirst.removed)}`;
   const unsigned = [...history.values()].filter((record) => !signaturesOf(record, signatures).author).length;
   const head = `Verification level: ${level} (${ASKED[level]}: ${unsigned} of ${requirements.length} requirements have a record without the signature of its author)`;
