@@ -1123,12 +1123,16 @@ A requirement also rests on the items that it or its design names in `dependsOnT
 **This version does not find these changes** of what a requirement rests on. Link the code to the requirement too when a change of it has to be seen:
 
 - external packages and lock files, generators and their inputs, configuration files, snapshots, and the environment of the tests
-- a file that is read by a path in a variable (`readFileSync(path)`), and a process that is started by a command in a variable (`spawnSync(command)`). The summary shows the number of these places. A file is found once it is listed under `testData`
-- a file named by one bare word that a function of your own is given (`load('x.json')`). It is found when written as `'./x.json'`
+- a file that is read by a path in a variable (`readFileSync(path)`), and a process whose command or script is in a variable (`spawnSync(command)`, `spawnSync('node', [script])`). The summary shows the number of these places. A file is found once it is listed under `testData`
+- a file named by one bare word that a function of your own or of a package is given (`load('x.json')`, `execa('node', ['cli.mjs'])`). It is found when written as `'./x.json'`
 - what a process runs that is started by a name (`npm run build`, `make`), or by one bare word in a command (`node cli.mjs` in one string)
 - the files that the settings of a test tool name (`setupFiles` of vitest)
 - a file outside the folder of the config that is imported (`../../shared/b`). The summary counts it with the paths in a variable
 - in a requirement without a test: what `for…of`, `...x` or `` `${x}` `` calls on a value of an interface, and a function that is given for a parameter of a function type
+- in a requirement without a test: a method that a function adds to the class that it is given (a mixin), when another class fits the interface too
+- the methods of an instance in a public field of a class that goes to a package, when the class of the instance does not say `implements`
+- a method whose name is in a constant (`{ [KEY]() {} }`), when it is called by its written name
+- what a file does when it is loaded, when only types are imported from it by `import { type T }` and `verbatimModuleSyntax` is on
 - the statements inside a `namespace`, and a getter that is only read when a file is loaded
 - the callers of the linked code. A requirement that is linked to `requireAuth` does not change when `app.use(requireAuth)` is removed. Link the place that registers it as well, or a test that goes through it
 - what a method calls in truth when a declaration of a package is wrong, or when a method is replaced while the program runs

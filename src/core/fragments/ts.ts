@@ -23,7 +23,7 @@ const DOC_COMMENT = /^\/\/(?:\/(?!\/)|!)|^\/\*\*(?!\/)/;
  */
 // @implements FRAG-3
 const API = [
-  'LanguageVariant', 'ModuleDetectionKind', 'ModuleKind', 'ModuleResolutionKind', 'ObjectFlags', 'ScriptKind', 'ScriptTarget', 'SymbolFlags', 'SyntaxKind', 'TypeFlags', 'canHaveDecorators', 'createCompilerHost', 'createModuleResolutionCache', 'createProgram', 'createScanner', 'createSourceFile',
+  'LanguageVariant', 'ModuleDetectionKind', 'ModuleKind', 'ModuleResolutionKind', 'NodeFlags', 'ObjectFlags', 'ScriptKind', 'ScriptTarget', 'SymbolFlags', 'SyntaxKind', 'TypeFlags', 'canHaveDecorators', 'createCompilerHost', 'createModuleResolutionCache', 'createProgram', 'createScanner', 'createSourceFile',
   'flattenDiagnosticMessageText', 'forEachChild', 'getDecorators', 'getLeadingCommentRanges', 'getModeForUsageLocation',
   'isArrowFunction', 'isAsExpression', 'isBinaryExpression', 'isBlock', 'isBindingElement', 'isClassLike', 'isClassStaticBlockDeclaration', 'isComputedPropertyName', 'isElementAccessExpression', 'isExternalModuleReference',
   'isFunctionLike', 'isImportTypeNode', 'isJsxAttribute', 'isJsxExpression', 'isJsxOpeningLikeElement', 'isLiteralTypeNode', 'isMethodSignature', 'isNamespaceImport', 'isNewExpression', 'isNoSubstitutionTemplateLiteral', 'isObjectBindingPattern', 'isParameter',
@@ -32,7 +32,7 @@ const API = [
   'resolveModuleName', 'sys',
   'isAwaitExpression', 'isCallExpression', 'isClassDeclaration', 'isConstructorDeclaration', 'isDecorator', 'isEmptyStatement', 'isEnumDeclaration',
   'isExportAssignment', 'isExportDeclaration', 'isExpressionStatement', 'isFunctionDeclaration', 'isGetAccessorDeclaration',
-  'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isNamedImports', 'isInterfaceDeclaration', 'isMethodDeclaration',
+  'isIdentifier', 'isImportDeclaration', 'isImportEqualsDeclaration', 'isImportSpecifier', 'isNamedImports', 'isInterfaceDeclaration', 'isMethodDeclaration',
   'isModuleDeclaration', 'isNamespaceExportDeclaration', 'isNumericLiteral', 'isOmittedExpression', 'isPropertyAccessExpression',
   'isSetAccessorDeclaration', 'isStringLiteral', 'isStringLiteralLike', 'isTaggedTemplateExpression', 'isTypeAliasDeclaration',
   'isVariableStatement', 'version',

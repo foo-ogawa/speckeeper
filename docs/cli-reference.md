@@ -5131,7 +5131,7 @@ Type: `object`
 | `verification.premises.widened[].line` | `integer` | Yes |  |
 | `verification.premises.widened[].to` | `"name" \| "file" \| "folder" \| "all"` | Yes |  |
 | `verification.premises.widened[].by` | `enum(10 values)` | Yes |  |
-| `verification.premises.undecided` | `object[]` | Yes | Each place that is not decided and for which no range is taken: a file that is read by a path in a variable, and a process that is started by a command in a variable. A change of what is used there is not told. |
+| `verification.premises.undecided` | `object[]` | Yes | Each place that is not decided and for which no range is taken: a file that is read by a path in a variable, and a process whose command or script is in a variable. A change of what is used there is not told. |
 | `verification.premises.undecided[].file` | `string` | Yes |  |
 | `verification.premises.undecided[].line` | `integer` | Yes |  |
 | `verification.premises.undecided[].what` | `"read" \| "call" \| "process"` | Yes |  |
@@ -5815,7 +5815,7 @@ Type: `object`
             },
             "undecided": {
               "type": "array",
-              "description": "Each place that is not decided and for which no range is taken: a file that is read by a path in a variable, and a process that is started by a command in a variable. A change of what is used there is not told.",
+              "description": "Each place that is not decided and for which no range is taken: a file that is read by a path in a variable, and a process whose command or script is in a variable. A change of what is used there is not told.",
               "items": {
                 "type": "object",
                 "required": [

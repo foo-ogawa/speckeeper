@@ -2257,8 +2257,8 @@ components:
                   type: array
                   description: >-
                     Each place that is not decided and for which no range is taken:
-                    a file that is read by a path in a variable, and a process that
-                    is started by a command in a variable. A change of what is used
+                    a file that is read by a path in a variable, and a process whose
+                    command or script is in a variable. A change of what is used
                     there is not told.
                   items:
                     type: object

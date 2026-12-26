@@ -245,7 +245,7 @@ function premiseLines({ precision, undecided, premiseOfNone, withoutTsconfig, un
   return [
     `  Premises: ${languages.map(([language, { blocks, inRange, widened, places }]) => `${language} ${inRange} of ${blocks} blocks, ${widened} of them widened at ${places} places`).join('; ')}`,
     ...(unreadLanguages.length === 0 ? [] : [`  Languages whose uses are not read, so that a requirement with a block of them rests on all files: ${unreadLanguages.join(', ')}`]),
-    ...(undecided.length === 0 ? [] : [`  Places that are not decided, and that no premise tells: files read by a path in a variable ${said('read')}, processes started by a command in a variable ${said('process')}`]),
+    ...(undecided.length === 0 ? [] : [`  Places that are not decided, and that no premise tells: files read by a path in a variable ${said('read')}, processes whose command or script is in a variable ${said('process')}`]),
     `  Files that are a premise of no requirement: ${premiseOfNone.length}`,
     ...(withoutTsconfig ? ['  There is no tsconfig.json: more of the types may be unknown, and the premises wider'] : []),
   ];

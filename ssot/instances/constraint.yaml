@@ -44,6 +44,9 @@ acceptanceCriteria:
   - id: CR-003-01
     description: Confirm that the documents and the output of speckeeper contain no text that states that certification to a standard was obtained or that states conformity.
     verificationMethod: inspection
+    evidence:
+      - README.md
+      - docs/design/design-items.md
 satisfiesTargets:
   - UC-014
 ---

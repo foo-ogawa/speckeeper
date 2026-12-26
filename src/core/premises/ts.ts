@@ -57,7 +57,7 @@ const SYSTEM = new Set(['path', 'url', 'fs', 'fs/promises', 'child_process', 'wo
 // @implements FINGERPRINT-8
 const MADE = '\0';
 
-/** A function of Node.js: its module without `node:`, and its name there */
+/** A function of Node.js: its module without `node:`, and its name there, which is empty for the module itself */
 // @implements FINGERPRINT-8
 interface SystemFunction {
   module: string;
@@ -737,6 +737,20 @@ class TsReader implements LanguageReader {
   }
 }
 
+/** A module of Node.js whose functions make, read or run a path, also by the name of a package that has the same functions */
+// @implements FINGERPRINT-8
+function systemModule(name: string): SystemFunction | undefined {
+  const module = name.replace(/^node:/, '').replace(/^(?:graceful-fs|fs-extra)$/, 'fs').replace(/^path\/(?:posix|win32)$/, 'path');
+  return SYSTEM.has(module) ? { module, name: '' } : undefined;
+}
+
+/** A member of a module of Node.js: a function of it, or one of its parts that have the functions of a module */
+// @implements FINGERPRINT-8
+function memberOfSystem(of: SystemFunction | undefined, name: string): SystemFunction | undefined {
+  if (of === undefined || of.name !== '' || name === 'default' || name === 'posix' || name === 'win32') return of;
+  return name === 'promises' ? { module: 'fs/promises', name: '' } : { ...of, name };
+}
+
 /** The use of an import that leads to no file of the project; a package that is not installed is an error, as the types would be others after the installation */
 // @implements FINGERPRINT-8
 function unresolved(module: Exclude<Resolved, { file: string }>, line: number): Use[] {
@@ -1057,6 +1071,9 @@ class BlockReader {
     // a process: its command, and each text that it is given
     const command = args[0] === undefined ? undefined : this.textOf(args[0]);
     if (command !== undefined && command.text.split(MADE).every((part) => /^[\s/]*$/.test(part))) this.found.undecided.push({ line, what: 'process' });
+    // and its script: the first of its arguments that is no option
+    const script = args[1] !== undefined && api.isArrayLiteralExpression(args[1]) ? args[1].elements.map((element) => this.textOf(element)).find(({ text }) => !text.startsWith('-')) : undefined;
+    if (script !== undefined) this.found.paths.push(this.writtenPath(script, line, 'process'));
     const each = (value: TS.Node): void => {
       if (api.isArrayLiteralExpression(value)) value.elements.forEach(each);
       else if (api.isObjectLiteralExpression(value)) value.properties.forEach((property) => { if (api.isPropertyAssignment(property)) each(property.initializer); });
@@ -1100,54 +1117,65 @@ class BlockReader {
       return { text: parts.map(({ text }) => text).join(''), ...(folder === undefined ? {} : { folder }) };
     }
     const own = node.getText();
-    if (/^(?:__dirname|import\.meta\.(?:dirname|url)|process\.cwd\(\))$/.test(own)) return { text: '.' };
-    if (/^(?:__filename|import\.meta\.filename)$/.test(own)) return { text: './_' };
+    if (/^(?:__dirname|import\.meta\.dirname|process\.cwd\(\))$/.test(own)) return { text: '.' };
+    if (/^(?:__filename|import\.meta\.(?:filename|url))$/.test(own)) return { text: './_' };
     if (api.isCallExpression(node) || api.isNewExpression(node)) {
       const called = this.systemFunction(node.expression);
       const args = node.arguments ?? [];
       if (called?.module === 'url') return args[0] === undefined ? { text: MADE } : this.textOf(args[0], depth + 1);
-      if (called?.module === 'path' && called.name === 'dirname') return { ...this.joined(args, depth), text: `${this.joined(args, depth).text}/..`.replace(/^\.\/\.\.$/, '.') };
+      if (called?.module === 'path' && called.name === 'dirname') return { ...this.joined(args, depth), text: `${this.joined(args, depth).text}/..` };
       return called?.module === 'path' ? this.joined(args, depth) : { text: MADE };
     }
     const name = api.isPropertyAccessExpression(node) ? node.name : node;
     if (!api.isIdentifier(name)) return { text: MADE };
     const declaration = this.types.throughImports(checker.getSymbolAtLocation(name))?.declarations?.[0];
     const path = declaration === undefined ? undefined : this.modules.pathOf(declaration.getSourceFile());
-    if (path === undefined || !(api.isVariableDeclaration(declaration!) || api.isPropertyAssignment(declaration!)) || declaration.initializer === undefined) return { text: MADE };
-    return { folder: posix.dirname(path), ...this.textOf(declaration.initializer, depth + 1) };
+    if (path === undefined || !(api.isVariableDeclaration(declaration!) || api.isParameter(declaration!) || api.isPropertyAssignment(declaration!)) || declaration.initializer === undefined) return { text: MADE };
+    const value = { folder: posix.dirname(path), ...this.textOf(declaration.initializer, depth + 1) };
+    if (api.isPropertyAssignment(declaration!) || (declaration!.parent.flags & api.NodeFlags.Const) !== 0) return value;
+    // a parameter, and a variable that is not constant, may have another value by then: this one is taken, and the path is not known
+    this.found.paths.push(this.writtenPath(value, this.lineOf(node)));
+    return { text: MADE };
   }
 
-  /** The function of a module of Node.js that is called: by an import, by `require`, by a member of the module, or as a global */
+  /**
+   * The function of a module of Node.js that an expression is, or the module itself (without a name): by an import, by `require`, by a member, as a global, or by another name that one of these has
+   * (`const { readFile } = fs.promises`), also when it gives a promise or is bound (`promisify(exec)`)
+   */
   // @implements FINGERPRINT-7, FINGERPRINT-8
-  private systemFunction(callee: TS.Expression): SystemFunction | undefined {
+  private systemFunction(node: TS.Expression, depth = 0): SystemFunction | undefined {
     const { api, checker } = this;
-    let root: TS.Expression = callee;
-    let name = '';
-    let within = '';
-    while (api.isPropertyAccessExpression(root)) {
-      if (name === '') name = root.name.text;
-      else if (root.name.text === 'promises') within = '/promises';
-      root = root.expression;
+    if (depth > 12) return undefined;
+    if (api.isAwaitExpression(node) || api.isParenthesizedExpression(node) || api.isAsExpression(node)) return this.systemFunction(node.expression, depth + 1);
+    if (api.isPropertyAccessExpression(node)) return memberOfSystem(this.systemFunction(node.expression, depth + 1), node.name.text);
+    if (api.isCallExpression(node)) {
+      const [first] = node.arguments;
+      if (this.isLoad(node)) return first !== undefined && api.isStringLiteralLike(first) ? systemModule(first.text) : undefined;
+      const { expression: callee } = node;
+      const called = api.isPropertyAccessExpression(callee) ? callee.name.text : api.isIdentifier(callee) ? callee.text : '';
+      if (called === 'bind' && api.isPropertyAccessExpression(callee)) return this.systemFunction(callee.expression, depth + 1);
+      return called === 'promisify' && first !== undefined ? this.systemFunction(first, depth + 1) : undefined;
     }
-    const of = (module: string, own: string): SystemFunction | undefined => {
-      const known = module.replace(/^node:/, '').replace(/^(?:graceful-fs|fs-extra)$/, 'fs').replace(/^path\/(?:posix|win32)$/, 'path');
-      return SYSTEM.has(known) ? { module: `${known}${within}`, name: name === '' ? own : name } : undefined;
-    };
-    if (api.isCallExpression(root)) return this.isLoad(root) && root.arguments[0] !== undefined && api.isStringLiteralLike(root.arguments[0]) ? of(root.arguments[0].text, '') : undefined;
-    if (!api.isIdentifier(root)) return undefined;
-    const declaration = checker.getSymbolAtLocation(root)?.declarations?.[0];
-    if (declaration === undefined || this.modules.pathOf(declaration.getSourceFile()) === undefined) return root.text === 'URL' ? { module: 'url', name: 'URL' } : root.text === 'Worker' ? { module: 'worker_threads', name: 'Worker' } : undefined;
-    const own = (declaration as { propertyName?: TS.Node }).propertyName?.getText() ?? root.text;
-    let around: TS.Node | undefined = declaration;
-    while (around !== undefined && !api.isImportDeclaration(around) && !api.isVariableDeclaration(around)) around = around.parent;
-    if (around === undefined) return undefined;
-    if (api.isImportDeclaration(around)) return api.isStringLiteral(around.moduleSpecifier) ? of(around.moduleSpecifier.text, own) : undefined;
-    let value: TS.Expression | undefined = around.initializer;
-    while (value !== undefined && (api.isAwaitExpression(value) || api.isParenthesizedExpression(value) || api.isPropertyAccessExpression(value))) {
-      if (api.isPropertyAccessExpression(value) && value.name.text === 'promises') within = '/promises';
-      value = value.expression;
-    }
-    return value !== undefined && api.isCallExpression(value) && this.isLoad(value) && value.arguments[0] !== undefined && api.isStringLiteralLike(value.arguments[0]) ? of(value.arguments[0].text, own) : undefined;
+    if (!api.isIdentifier(node)) return undefined;
+    const symbol = checker.getSymbolAtLocation(node);
+    // a name of the project that another file gives on, or that of the import itself when it is of a package
+    const declaration = this.types.throughImports(symbol)?.declarations?.[0] ?? symbol?.declarations?.[0];
+    const imported = symbol?.declarations?.[0];
+    let statement: TS.Node | undefined = imported;
+    while (statement !== undefined && !api.isImportDeclaration(statement)) statement = statement.parent;
+    const module = statement !== undefined && api.isStringLiteral(statement.moduleSpecifier) ? systemModule(statement.moduleSpecifier.text) : undefined;
+    if (module !== undefined) return api.isImportSpecifier(imported!) ? memberOfSystem(module, (imported.propertyName ?? imported.name).text) : module;
+    if (declaration === undefined || this.modules.pathOf(declaration.getSourceFile()) === undefined) return node.text === 'URL' ? { module: 'url', name: 'URL' } : node.text === 'Worker' ? { module: 'worker_threads', name: 'Worker' } : undefined;
+    if (api.isBindingElement(declaration)) return memberOfSystem(this.valueBound(declaration, depth), (declaration.propertyName ?? declaration.name).getText());
+    return api.isVariableDeclaration(declaration) && declaration.initializer !== undefined ? this.systemFunction(declaration.initializer, depth + 1) : undefined;
+  }
+
+  /** What an element of `const { … } = value` is taken out of, also when that is itself taken out of another one */
+  // @implements FINGERPRINT-7, FINGERPRINT-8
+  private valueBound(node: TS.BindingElement, depth: number): SystemFunction | undefined {
+    const { parent } = node.parent;
+    if (this.api.isBindingElement(parent)) return memberOfSystem(this.valueBound(parent, depth), (parent.propertyName ?? parent.name).getText());
+    return this.api.isVariableDeclaration(parent) && parent.initializer !== undefined ? this.systemFunction(parent.initializer, depth + 1) : undefined;
   }
 
   /** Whether a function is one of the object of the test tool that takes the place of modules (`vi`, `jest`, `mock`): it takes the name of a module of any form */
@@ -1161,7 +1189,7 @@ class BlockReader {
   private mocked(name: string): void {
     const module = this.modules.resolve(this.path, name);
     if ('file' in module) this.found.uses.push(this.types.wholeModule(module.file));
-    const place = ('file' in module ? posix.join(posix.dirname(module.file), '__mocks__', posix.basename(module.file)) : `__mocks__/${name}`).replace(/\.\w+$/, '');
+    const place = ('file' in module ? posix.join(posix.dirname(module.file), '__mocks__', posix.basename(module.file)) : `__mocks__/${name.replace(/^node:/, '')}`).replace(/\.\w+$/, '');
     for (const path of this.project.below(posix.dirname(place))) if (path.replace(/\.\w+$/, '') === place) this.found.uses.push(this.project.sources.has(path) ? this.types.wholeModule(path) : { files: [path] });
   }
 

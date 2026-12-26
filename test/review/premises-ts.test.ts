@@ -329,6 +329,28 @@ const ROWS: Row[] = [
     keeps: { 'a file of the same name elsewhere': ['far/one.json', '[7]', '[8]'] },
   })),
   ...([
+    ['a promise of a function that runs a file', "import { execFile } from 'node:child_process'; import { promisify } from 'node:util';", "promisify(execFile)", "use('node', ['one.json'])"],
+    ['a function of the promises of fs', "import fs from 'node:fs';", 'fs.promises.readFile', "use('one.json')"],
+    ['the promises of fs', "import * as fs from 'node:fs';", 'fs.promises', "use.readFile('one.json')"],
+    ['a function that is bound', "import fs from 'node:fs';", 'fs.readFileSync.bind(fs)', "use('one.json')"],
+  ] as const).map(([what, imports, value, call]): Row => ({
+    title: `the test reads a file by another name for ${what}`,
+    files: { 'src/a.ts': main('return 1;'), 'one.json': '[1]\n', 'far/one.json': '[7]\n', 'test/a.test.ts': `${imports}\n\nconst use = ${value};\n\n// @verifies FR-1-01\nit('reads', () => ${call});\n` },
+    changes: { 'the file': ['one.json', '[1]', '[2]'] },
+    keeps: { 'a file of the same name elsewhere': ['far/one.json', '[7]', '[8]'] },
+  })),
+  ...([
+    ['taken out of the promises of fs', "import fs from 'node:fs'; import path from 'node:path';", "{\n  const { readFile } = fs.promises;\n  const { join } = path;\n  readFile(join(__dirname, 'one.json'));\n}"],
+    ['from the path of the test file, with the steps to its folder', "import { readFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { fileURLToPath } from 'node:url';\nconst ROOT = resolve(fileURLToPath(import.meta.url), '../..');", "readFileSync(resolve(ROOT, 'test', 'one.json'))"],
+    ['from the path of the test file, with one step', "import { readFileSync } from 'node:fs'; import { resolve } from 'node:path'; import { fileURLToPath } from 'node:url';", "readFileSync(resolve(fileURLToPath(import.meta.url), '../one.json'))"],
+    ['from the folder above that of the test', "import { readFileSync } from 'node:fs'; import { dirname, join } from 'node:path';\nconst ROOT = dirname(__dirname);", "readFileSync(join(ROOT, 'test/one.json'))"],
+  ] as const).map(([what, imports, call]): Row => ({
+    title: `the test reads a file ${what}`,
+    files: { 'src/a.ts': main('return 1;'), 'test/one.json': '[1]\n', 'test/two.json': '[7]\n', 'test/a.test.ts': `${imports}\n\n// @verifies FR-1-01\nit('reads', () => ${call});\n` },
+    changes: { 'the file': ['test/one.json', '[1]', '[2]'] },
+    keeps: { 'a file beside it': ['test/two.json', '[7]', '[8]'] },
+  })),
+  ...([
     ['a script', './b.js', 'src/b'], ['a module script', './b.mjs', 'src/b', 'mjs', 'd.mts'], ['the index of a folder', './lib', 'src/lib/index'],
   ] as const).map(([what, from, base, script = 'js', types = 'd.ts']): Row => ({
     title: `the types of ${what} are in a file beside it`,
@@ -385,6 +407,12 @@ const ROWS: Row[] = [
     options: { requirements: [requirement('FR-1', {}, 'inspection'), requirement('FR-2')] },
     changes: { 'the setter': ['src/b.ts', '+ 5', '+ 6'] },
     keeps: { 'a method of the class': ['src/b.ts', 'return 7', 'return 8'] },
+  },
+  {
+    title: 'L7 the test takes the mock of a module of Node.js',
+    files: { 'src/a.ts': main('return 1;'), '__mocks__/fs.cjs': 'exports.readFileSync = () => 5;\n', '__mocks__/path.cjs': 'exports.join = () => 7;\n', 'test/a.test.ts': "import { main } from '../src/a';\n\nvi.mock('node:fs');\n\n// @verifies FR-1-01\nit('works', () => main());\n" },
+    changes: { 'the mock': ['__mocks__/fs.cjs', '=> 5', '=> 6'] },
+    keeps: { 'the mock of another module': ['__mocks__/path.cjs', '=> 7', '=> 8'] },
   },
   ...([['by its path', '../src/b'], ['by an alias', '@/b']] as const).map(([what, name]): Row => ({
     title: `L7 the test takes the mock of a module, ${what}`,
@@ -543,6 +571,24 @@ describe('what the summary has of the premises', () => {
   ])('a variable path that is read by %s is such a place', async (_what, path, imports, call) => {
     const { undecided } = await make({ [path]: main(`return ${call};`, imports === '' ? "'use strict';" : imports, 'main(path)') }, { requirements: [requirement('FR-1', {}, 'inspection')] }).states();
     expect(undecided).toEqual([{ file: path, line: 5, what: 'read' }]);
+  });
+
+  it.each([
+    ['the script of a process', 'process', "import { spawnSync } from 'node:child_process';", "spawnSync('node', [script])"],
+    ['the script of a process, in a folder that is not known', 'process', "import { execFileSync } from 'node:child_process'; import { join } from 'node:path';", "execFileSync('node', ['--no-warnings', join(script, 'run.mjs')])"],
+    ['the command of a function that promises', 'process', "import { exec } from 'node:child_process'; import { promisify } from 'node:util'; const run = promisify(exec);", 'run(script)'],
+    ['a path that has another value later', 'read', "import { readFileSync } from 'node:fs'; let file = 'one.json'; export const use = (other: string) => { file = other; };", 'readFileSync(file)'],
+    ['a path that a parameter has when none is given', 'read', "import { readFileSync } from 'node:fs'; const read = (file = 'one.json') => readFileSync(file);", 'read(script)', 1],
+  ] as const)('%s in a variable is such a place', async (_what, what, imports, call, line = 5) => {
+    const it = make({ 'src/a.ts': main(`return ${call};`, imports, 'main(script: string)'), 'one.json': '[1]\n' }, { requirements: [requirement('FR-1', {}, 'inspection')] });
+    expect((await it.states()).undecided).toEqual([{ file: 'src/a.ts', line, what }]);
+    // the value that is written is read all the same
+    if (what === 'read') expect(await it.alters(['one.json', '[1]', '[2]'])).toBe('both');
+  });
+
+  it('the script of a process that is written is decided', async () => {
+    const files = { 'src/a.ts': main("return [spawnSync('node', ['tools/run.mjs', name]), execFileSync('git', ['status'])];", "import { execFileSync, spawnSync } from 'node:child_process';", 'main(name: string)'), 'tools/run.mjs': 'console.log(1);\n' };
+    expect((await make(files, { requirements: [requirement('FR-1', {}, 'inspection')] }).states()).undecided).toEqual([]);
   });
 
   it('a path or a command that a constant holds is decided', async () => {
