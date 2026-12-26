@@ -2186,26 +2186,30 @@ describe('check: the coverage by language and the ties of the test results', { t
     it.each([
       ['a loop', 'for (const n of [1]) it(`t${n}`, () => {});'],
       ['a title that is no string', 'it(title, () => {});'],
-    ])('takes no skip that names no file for one of %s, when another result file has results of its test file', async (_, statement) => {
+    ])('fails for a skip that names no file, which may be of %s, whatever the other results are, until the entry of the result file names its tests', async (_, statement) => {
       const file = 'test/a.test.ts';
-      const skipped = "The skipped result \"pytest > test_z\" (build/a.xml) ties to no test, and may be of a test whose title is not known: ";
-      const of = async (reports: Record<string, string>) => {
+      const HINT = ', or write the entry of the result file in results as { file, tests }, with the globs of the test files that it is of';
+      const skip = (title: string, hint = HINT, report = 'build/a.xml') =>
+        expect.stringMatching(new RegExp(`^✗ The skipped result "${title}" \\(${report}\\) ties to no test, and may be of .* in a test at the outermost level${hint.replace(/[{}]/g, '\\$&')}$`));
+      const of = async (reports: Record<string, string>, entry: unknown = 'build/a.xml') => {
         const files = { [file]: `// @verifies DS-1\nit('own', () => {});\n\n// @verifies DS-1\n${statement}\n`, ...reports };
-        const { text } = await judged([['DS-1', 'ts']], files, { fragments: { sources: ['src/**'] }, results: Object.keys(reports) });
+        const results = Object.keys(reports).map((path) => (path === 'build/a.xml' ? entry : path));
+        const { text } = await judged([['DS-1', 'ts']], files, { fragments: { sources: ['src/**'] }, results });
         return { exit: process.exitCode, lines: text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim()) };
       };
+      // the test was skipped in a run whose report names no file; the results of its file in another report do not show that it passed
+      const skipped = junit([{ name: 'own' }, { name: 't1', status: 'skipped' }]);
+      expect(await of({ 'build/a.xml': skipped, 'build/v.json': vitest(file, [['own', 'passed']]) })).toEqual({ exit: 1, lines: [skip('s > t1')] });
+      expect(await of({ 'build/a.xml': skipped, 'build/v.xml': xml([file, [['own']]]) })).toEqual({ exit: 1, lines: [skip('s > t1')] });
+      // a skip of another runner cannot be told from it by the report alone, also when the results of the file all passed
       const python = xml(['pytest', [['test_z', 'skipped']], 'tests.test_z']);
-      const passes = { exit: undefined, lines: [] };
-      const fails = { exit: 1, lines: [expect.stringContaining(skipped)] };
-      // the file of pytest is read first: what the results of all files name is known before
-      expect(await of({ 'build/a.xml': python, 'build/v.json': vitest(file, [['own', 'passed'], ['t1', 'passed']]) })).toEqual(passes);
-      expect(await of({ 'build/a.xml': python, 'build/v.xml': xml([file, [['own'], ['t1']]]) })).toEqual(passes);
-      // negative control: no result names the file of the test, or one of another file only
-      expect(await of({ 'build/a.xml': python, 'build/o.xml': junit([{ name: 'own' }, { name: 't1' }]) })).toEqual(fails);
-      expect(await of({ 'build/a.xml': python, 'build/o.xml': junit([{ name: 'own' }]), 'build/v.json': vitest('other/b.test.ts', [['x', 'passed']]) })).toEqual(fails);
-      // and a skip that names the file is still one that may be of the test
-      const named = await of({ 'build/a.xml': python, 'build/v.json': vitest(file, [['own', 'passed'], ['t1', 'skipped']]) });
-      expect(named).toEqual({ exit: 1, lines: [expect.stringContaining('The skipped result "t1" (build/v.json) ties to no test')] });
+      const passed = vitest(file, [['own', 'passed'], ['t1', 'passed']]);
+      expect(await of({ 'build/a.xml': python, 'build/v.json': passed })).toEqual({ exit: 1, lines: [skip('pytest > test_z')] });
+      // the tests of its entry tell it: it is of another file, or, with the glob of the file, still one that may be of the test
+      expect(await of({ 'build/a.xml': python, 'build/v.json': passed }, { file: 'build/a.xml', tests: ['python/**'] })).toEqual({ exit: undefined, lines: [] });
+      expect(await of({ 'build/a.xml': skipped, 'build/v.json': passed }, { file: 'build/a.xml', tests: ['test/**'] })).toEqual({ exit: 1, lines: [skip('s > t1', '')] });
+      // a result that names its file asks for no tests of the entry
+      expect(await of({ 'build/v.json': vitest(file, [['own', 'passed'], ['t1', 'skipped']]) })).toEqual({ exit: 1, lines: [skip('t1', '', 'build/v.json')] });
     });
 
     it('takes no result of go test -json for one of a test of another language whose title is not known', async () => {
