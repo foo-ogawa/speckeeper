@@ -139,7 +139,7 @@ text: |-
   | `IaCRef` | CloudFormation/Terraform | Resource existence, type consistency |
   | `BatchRef` | Step Functions/EventBridge | Definition existence, schedule consistency |
 
-  > [External SSOT Reference Details](model-guide.md#10-external-ssot-reference)
+  > [External SSOT Validation](../README.md#external-ssot-validation-check)
 describesTargets:
   - MODEL-200
 ---
@@ -1012,15 +1012,17 @@ text: |-
 
   試験のファイルは、結果の `file` か、JUnit XML の `testsuite` の名前（`classname` と同じ場合だけ。Vitest・bats）で決めます。名前のファイルは、`results` の `tests` の glob の中から探します。どちらもない場合は、その glob のファイルすべてから探します。
 
-  結ばれない結果は、失敗にせず件数だけを出します。長い題名と短い題名の両方に合う結果は、長い方に結びます。同じ長さの 2 つの試験に合う場合は、どちらの結果かが決まらないので失敗になります。
+  長い題名と短い題名の両方に合う結果は、長い方に結びます。同じ長さの 2 つの試験に合う場合は、どちらの結果かが決まらないので失敗になります。
 
-  試験の外の失敗（`afterAll` の例外、Go の `TestMain` など）でファイルかパッケージだけが失敗した場合は、その中の試験をどれも成功に数えません。題名が決まらない試験は、次のように結びます。
+  どの試験にも結ばれない結果に失敗が 1 件でもあると、`check` は失敗します。`fragments` の対象の外の試験の失敗も含みます。結ばれない成功と skip は、件数だけを出します。流し直しで成功した試験も、前の失敗の行が残っていれば失敗になるので、`results` には最後の結果だけを渡します。わざと失敗させる見本の結果は、`results` の glob に入れないでください。
+
+  試験の外の失敗（`afterAll` の例外、Go の `TestMain` など）は、結ばれない失敗として `check` の失敗になります。結果がファイルかパッケージだけの失敗を示す場合は、その中の試験をどれも成功に数えません。題名が決まらない試験は、次のように結びます。
 
   - **`it.each`・`it.for`**: 題名の値の部分（`%i`・`$name` など）をどの文字列とも見て、合う結果をすべて結びます。
   - **共有の試験の呼び出し**（試験を持つ関数の呼び出し）: 同じファイルの結果のうち、ほかの試験に結ばれない物をすべて結びます。結果には、試験のファイルのパスが必要です。
   - 1 件でも失敗か skip があると、その試験は成功に数えません。
   - 共有の試験の呼び出しと、題名が値だけの `it.each`（`'%s'` など）は、同じファイルに、題名が文字列でない試験やループの中の試験があると、どちらの結果かが決まらないので失敗になります。題名に固定の文字を入れるか、ファイルを分けます。
-  - `it(title, …)` のように題名が文字列でない試験は、結果を結べません。`@verifies` の付いたこの形の試験があるファイルで、どの試験にも結ばれない失敗か skip があると、`check` は失敗します。題名は文字列で書きます。
+  - `it(title, …)` のように題名が文字列でない試験と、一番外のループ・`if`・`const`・`await` の中の試験は、結果を結べません。`@verifies` の付いたこの形の試験があるファイルでは、どの試験にも結ばれない skip があるだけでも、`check` は失敗します。題名は文字列で、試験は一番外に書きます。pytest などの、試験のファイルを示さない結果の skip で失敗する場合は、`results` にその結果を `{ file, tests }` の形で書き、`tests` に結果が示す試験の glob を並べます。
 describesTargets:
   - COVER-5
 ---
@@ -1569,3 +1571,724 @@ title: License
 text: MIT
 describesTargets:
   - FR-027
+---
+id: SCAFFOLD-101
+title: What the input specification of scaffold defines
+text: |-
+  The `speckeeper scaffold` command takes a mermaid flowchart describing a specification metamodel as input and auto-generates skeleton code for `design/_models/` and spec data files.
+
+  This document defines the format, constraints, and vocabulary of the mermaid flowchart accepted by scaffold.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-102
+title: The Markdown file and the flowchart that scaffold reads
+text: |-
+  A Markdown file processed by scaffold must contain one or more mermaid code blocks. scaffold processes the first `flowchart` block found.
+
+      ```mermaid
+      flowchart TB
+        Node definitions
+        Edge definitions
+        classDef / class definitions
+      ```
+
+  - The direction specifier (`TB`, `LR`, etc.) is optional and does not affect scaffold behavior.
+  - The `graph` keyword is treated equivalently to `flowchart`.
+  - Lines starting with `%%` are ignored as comments.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-103
+title: The syntax of a node
+text: |-
+  ```
+  ID[Label]
+  ```
+
+  | Element | Required | Description |
+  |---------|----------|-------------|
+  | `ID` | Required | Alphanumeric characters and underscores. Must start with a letter or underscore |
+  | `[Label]` | Optional | Display text enclosed in square brackets. May contain any characters. If omitted, the ID is used as the label |
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-104
+title: Where a node may be declared
+text: |-
+  Nodes may first appear within edge definitions. When the same ID appears multiple times, the first definition with a label takes precedence.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-105
+title: The model level that a subgraph gives
+text: |-
+  Subgraphs determine the model level (L0–L3) for all nodes contained within them. The level is inferred from the subgraph label using keyword matching (case-insensitive).
+
+  | Subgraph Label Pattern | Inferred Level |
+  |------------------------|----------------|
+  | `L0`, `Business`, `Domain` | L0 |
+  | `L1`, `Requirements` | L1 |
+  | `L2`, `Design`, `Architecture` | L2 |
+  | `L3`, `Implementation`, `External` | L3 |
+  | (no subgraph) | L0 (default) |
+describesTargets:
+  - UC-001
+  - TERM-004
+---
+id: SCAFFOLD-106
+title: The model level in nested subgraphs
+text: |-
+  Nested subgraphs are supported; the innermost subgraph determines the level.
+describesTargets:
+  - UC-001
+  - TERM-004
+---
+id: SCAFFOLD-107
+title: The nodes that speckeeper manages
+text: |-
+  scaffold generates model files only for nodes explicitly declared as **speckeeper-managed** via `classDef` + `class`.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-108
+title: The lines that declare the managed nodes
+text: |-
+  | Line | Required | Description |
+  |------|----------|-------------|
+  | `classDef speckeeper ...` | Required | CSS style definition. Style values are arbitrary |
+  | `class ID1,ID2,... speckeeper` | Required | Comma-separated list of speckeeper-managed node IDs |
+
+  - The class name must be `speckeeper`. scaffold filters by this class name.
+  - Nodes not listed in the `class` line are treated as "external nodes" and no model files are generated for them.
+  - In every `class` line, the node IDs follow the node ID rule (§2.1) and the class name consists of letters, digits, underscores and hyphens, starting with a letter or underscore. A `class` line that does not fit is not a class assignment and is ignored.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-109
+title: The artifact class of a node
+text: |-
+  In addition to the `speckeeper` class, nodes can be assigned an **artifact class** that determines how they are grouped into model files.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-110
+title: What the artifact class controls
+text: |-
+  The artifact class controls three things:
+
+  1. **Model name**: PascalCase of the class name (e.g., `requirement` → `Requirement`)
+  2. **File name**: kebab-case of the class name (e.g., `acceptanceTest` → `acceptance-test.ts`)
+  3. **Node grouping**: Multiple nodes assigned the same class are consolidated into a single model file
+
+  Any class name that follows the class name rule (§4.1) is valid — there is no fixed registry. All artifact classes use the same base template (schema, lint rule stubs, exporter stubs).
+
+  If a speckeeper-managed node has no artifact class assigned, scaffold derives a default class from the node ID (lowercased).
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-111
+title: The classes of the external nodes
+text: |-
+  Classes on external (non-speckeeper) nodes describe the external artifact in the diagram. scaffold generates no checker from them: which external SSOT `speckeeper check` reads is declared under `sources` in `speckeeper.config.ts` (see [Source configuration](../README.md#source-configuration)).
+
+  The one class scaffold reads on an external node is a test class: a node with the class `test`, `unit-test`, `integration-test`, `e2e-test` or any class that contains `test` is a test node for the `verifiedBy` check of §8.
+
+  | External Class | Matching entry under `sources` |
+  |----------------|--------------------------------|
+  | `openapi` | `{ type: 'openapi', paths: [...], relation: 'implements' }` |
+  | `sqlschema` | `{ type: 'ddl', paths: [...], relation: 'implements' }` |
+  | `test` | `{ type: 'annotation', paths: [...], relation: 'verifiedBy' }` |
+describesTargets:
+  - UC-001
+  - TERM-003
+---
+id: SCAFFOLD-112
+title: The syntax of an edge
+text: |-
+  ```
+  SourceID -->|Label| TargetID[Label]
+  SourceID <-->|Label| TargetID[Label]
+  ```
+
+  | Arrow | Name | Direction |
+  |-------|------|-----------|
+  | `-->` | Unidirectional | forward |
+  | `<-->` | Bidirectional | bidirectional |
+  | `--->`, `---->` | Unidirectional (long) | forward |
+  | `<--->`, `<---->` | Bidirectional (long) | bidirectional |
+  | `-.->` | Dotted unidirectional | forward |
+  | `==>` | Thick unidirectional | forward |
+
+  Labels (`|...|`) are optional, but since scaffold determines the type of generated code based on labels, **labeling is strongly recommended**. Edges without labels are excluded from scaffold generation.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-113
+title: The basic rules of the edge labels
+text: |-
+  Labels on edges involving speckeeper-managed nodes (where at least one of source or target is speckeeper-managed) must be **strings matching speckeeper's `RELATION_TYPES`**.
+
+  Edges **between non-managed nodes only** may use any free-form label text.
+describesTargets:
+  - UC-001
+  - FR-002
+---
+id: SCAFFOLD-114
+title: The labels of the edges and what lint and check do with them
+text: |-
+  **Category A: Lint (speckeeper ↔ speckeeper reference integrity)**
+
+  | Label | Arrow | Description |
+  |-------|-------|-------------|
+  | `refines` | `-->` | The lower-level source refines the higher-level target. Lint checks target existence + level constraint (source.level > target.level, target L0 or L1) |
+  | `relatedTo` | `<-->` | Bidirectional association. Lint checks target existence |
+  | `uses` | `-->` | Reference / dependency. Lint checks target existence |
+  | `dependsOn` | `-->` | Dependency. Lint checks target existence + level constraint (source.level >= target.level) |
+  | `satisfies` | `-->` | Satisfies a requirement. Lint checks target existence + level constraint (source.level >= target.level, target L0 or L1) |
+  | `includes` | `-->` | Parent contains child. Lint checks target existence + level constraint (source.level = target.level) |
+  | `traces` | `-->` | Derives target from source. Lint checks target existence |
+
+  **Category B: Check (speckeeper → external)**
+
+  | Label | Arrow | Description |
+  |-------|-------|-------------|
+  | `implements` | `-->` | Spec implemented as external artifact. `speckeeper check` scans it through a matching entry under `sources` (§7) |
+  | `verifiedBy` | `-->` | Spec verified by external test code. `speckeeper check` scans it through a matching entry under `sources` (§7) |
+
+  **Category C: External (no checker generated)**
+
+  | Label | Arrow | Description |
+  |-------|-------|-------------|
+  | `verifies` | `-->` | Test verifies implementation. Used between external nodes (external→external). No checker is generated |
+describesTargets:
+  - UC-001
+  - FR-002
+---
+id: SCAFFOLD-115
+title: The labels between nodes that speckeeper does not manage
+text: |-
+  Edges between non-managed nodes may use any labels. scaffold does not validate these edges.
+
+  Commonly used external labels:
+
+  | Label | Example Usage |
+  |-------|---------------|
+  | `generate` | Auto-generation by external tools |
+  | `apply` | Application to external systems |
+  | `deploy` | Deployment |
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-116
+title: The normalization of an edge label
+text: |-
+  For edges involving speckeeper-managed nodes, labels with modifiers are normalized using the following logic:
+
+  1. **Exact match**: Label matches a RelationType exactly (case-insensitive)
+  2. **Suffix match**: Label ends with a RelationType (longest match wins)
+  3. **Substring match**: Label contains a RelationType (longest match wins)
+  4. **Fallback**: If none of the above match, a warning is emitted and reference integrity lint is still applied
+describesTargets:
+  - UC-001
+  - FR-002
+---
+id: SCAFFOLD-117
+title: The checker binding of a model and what each check validates
+text: |-
+  When scaffold detects `implements` or `verifiedBy` edges from speckeeper-managed nodes to external nodes, it emits **checker binding guidance as a comment** in the generated model file: the edges of the model, and a reminder to declare a matching entry under `sources` in `speckeeper.config.ts` — its `type`, `paths` and `relation` — so that `speckeeper check` scans that external SSOT for the model's spec IDs. No separate `_checkers/` directory is generated, and no checker code is generated.
+
+  The check of each source is the global scan of `speckeeper check` (see [External SSOT Validation (check)](../README.md#external-ssot-validation-check)):
+
+  | Edge | Target | Entry under `sources` | What the check validates |
+  |------|--------|-----------------------|--------------------------|
+  | `implements` | OpenAPI document | `type: 'openapi'` | Existence (operationId, path segment, schema name, `x-spec-id`); with the model's `deepValidation`, structural (HTTP method) and type (parameter and response property types) |
+  | `implements` | DDL | `type: 'ddl'` | Existence (table name); with the model's `deepValidation`, structural (column names) and type (column type containment) |
+  | `verifiedBy` | Test code | `type: 'annotation'` | Existence (`@verifies` annotations in the test files) |
+  | `implements` / `verifiedBy` | Other artifact | A custom `type` with a `scanner` plugin | What the scanner finds |
+describesTargets:
+  - UC-006
+---
+id: SCAFFOLD-118
+title: The validation of the flowchart
+text: |-
+  At execution time, scaffold validates the mermaid diagram's consistency and emits diagnostic messages (warning/error).
+
+  | Rule | Severity | Condition |
+  |------|----------|-----------|
+  | Invalid label | warning | Edge label involving a speckeeper-managed node cannot be normalized to a RelationType |
+  | Arrow direction mismatch | warning | `relatedTo` written with `-->`, or `refines` etc. written with `<-->` |
+  | `implements` between speckeeper nodes | warning | `implements` used between speckeeper → speckeeper (recommend `refines` etc.) |
+  | `verifiedBy` between speckeeper nodes | warning | `verifiedBy` used between speckeeper → speckeeper (should target external test nodes) |
+  | `verifiedBy` target is not a test node | warning | The target of `verifiedBy` has no test class (§4.3), its ID is none of `UT`, `IT`, `DUT`, `E2ET` and does not contain `TEST`, and its label does not contain `test` |
+  | No speckeeper-managed node declaration | error | No `class ... speckeeper` line exists |
+
+  Edges between non-managed nodes are not validated.
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-119
+title: The files that scaffold generates
+text: |-
+  Files generated by scaffold:
+
+  | Path | Generation Condition | Content |
+  |------|---------------------|---------|
+  | `_models/<class>.ts` | Per artifact class (deduplicated) | Base model: schema, lint rule stubs (`requireField`), exporter stubs. Checker binding comments for `implements`/`verifiedBy` edges |
+  | `_models/index.ts` | Always | Re-exports all models + `allModels` array |
+  | `<class>.ts` | Per artifact class | Spec data file with `defineSpecs()` |
+  | `index.ts` | Always | Entry point with `mergeSpecs()` |
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-120
+title: The files that scaffold generates from the complete example
+text: |-
+  From this diagram, scaffold generates the following:
+
+  **_models/**
+  - `term.ts` — TERM (level: L0)
+  - `entity.ts` — CDM, LDM (levels: L0, L2). Contains the checker binding comment for `implements → DDL`
+  - `system-requirement.ts` — SR (level: L1)
+  - `requirement.ts` — FR, NFR (level: L1). Contains the checker binding comment for `verifiedBy → UT (Unit Test)`
+  - `use-case.ts` — UC (level: L1). Contains the checker binding comment for `implements → API (API Spec)`
+  - `acceptance-test.ts` — AT (level: L2). Contains the checker binding comment for `verifiedBy → E2ET (E2E Test)`
+  - `index.ts`
+
+  **Spec data files:**
+  - `term.ts`, `entity.ts`, `system-requirement.ts`, `requirement.ts`, `use-case.ts`, `acceptance-test.ts` — each with `defineSpecs()` calls
+  - `index.ts` — entry point with `mergeSpecs()`
+describesTargets:
+  - UC-001
+---
+id: SCAFFOLD-121
+title: The options of scaffold
+text: |-
+  ```
+  speckeeper scaffold --source <path> [--output <dir>] [--force] [--dry-run] [--format <ts|yaml>]
+  ```
+
+  | Option | Required | Default | Description |
+  |--------|----------|---------|-------------|
+  | `--source`, `-s` | Required | - | Path to the Markdown file containing a mermaid flowchart |
+  | `--output`, `-o` | Optional | `design/` | Output directory |
+  | `--force`, `-F` | Optional | false | Overwrite existing files |
+  | `--dry-run` | Optional | false | Print generated content to stdout without writing files |
+  | `--format` | Optional | `ts` | Format of the spec data files: `ts`, or `yaml`, which writes `<class>.yaml` and an `index.ts` that loads them. The model files are TypeScript in both |
+describesTargets:
+  - UC-001
+---
+id: SPEC-101
+title: The date and the version of the framework specification
+text: |-
+  Created: 2026-02-03  
+  Version: 0.1
+describesTargets:
+  - FR-026
+---
+id: SPEC-102
+title: Background and purpose of the framework
+text: |-
+  To maximize consistency and review quality in requirements definition, architecture design, and high-level design (upstream), upstream artifacts are managed with **TypeScript models as SSOT**, and review documents/diagrams are **automatically generated from TS**. Additionally, artifacts managed by existing tools/formats (OpenAPI, DDL, etc.) are treated as **external SSOT**, and **consistency checks** are performed with TS models.
+
+  Specifically:
+
+  - **Requirements definition** is maintained as structured data in TypeScript, generating Markdown
+  - **Logical architecture** is modeled in TypeScript, generating **Mermaid C4**
+  - **Conceptual model** (main entities/relations) is modeled in TypeScript, generating **Mermaid erDiagram**
+  - **Screen specifications** (screen list/transitions/forms/states) are modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
+  - **API specifications** (OpenAPI), **DB definitions** (DDL), etc. are directly managed as external SSOT, with **consistency checks** against TS models
+
+  Design artifacts (API specifications, screen specifications, DB schemas, etc.) and requirements are linked by ID, establishing a state where **artifact existence and consistency** can be mechanically checked.
+describesTargets:
+  - TERM-001
+  - TERM-002
+  - TERM-012
+---
+id: SPEC-103
+title: Goals of the framework
+text: |-
+  - Requirements definition and design core can be managed with **TypeScript** as the source of truth (Single Source of Truth)
+  - **Logical architecture** can be modeled in TypeScript, generating **Mermaid C4 diagrams**
+  - **Conceptual model** (Entity/Relation/key attributes) can be modeled in TypeScript, generating **Mermaid erDiagram**
+  - **Screen specifications** (screen list/transitions/forms/states) can be modeled in TypeScript, generating **Mermaid flowchart/stateDiagram**
+  - Generated Markdown/Mermaid is **always reproducible from TS**, and CI fails if manual edits are mixed in
+  - **Consistency can be automatically checked** between **external SSOT** (OpenAPI, DDL, IaC, etc.) and TS models
+  - Traceability from requirements → design artifacts (HLD: API specs/logical architecture/conceptual model/screen specs, LLD: schemas, etc.) can be reliably linked by ID
+  - **TBD allowance/prohibition** gates can be enforced according to phase (REQ/HLD/LLD/OPS)
+  - Requirements in areas prone to omission, such as monitoring requirements (CloudWatch) and data model requirements, can be **made mandatory through types** and inspected
+  - Object types for modeling targets (monitoring, conceptual model, screen specifications, security, etc.) are **extensible by designers**
+  - **Existing artifact formats** (OpenAPI, DDL, Terraform, etc.) can be leveraged, coexisting with the ecosystem
+describesTargets:
+  - TERM-001
+  - TERM-002
+  - TERM-012
+  - TERM-013
+---
+id: SPEC-104
+title: Non-goals of the framework
+text: |-
+  - Automatic "creation" of requirements (text generation) is not the primary purpose (input is done by humans)
+  - Formal verification of all logic specifications (model checking with TLA+/Alloy, etc.) is not a mandatory requirement (future extension is possible)
+  - Completely replacing requirements management tools (Jama/DOORS, etc.)
+    - However, **export to ReqIF, etc.** will be considered in the future (for audit, baseline, collaboration with external partners)
+  - Complete management of review/approval workflows and audit trails (substituted by PR-based operations)
+describesTargets:
+  - TERM-001
+  - SCOPE-003
+---
+id: SPEC-105
+title: The overall pipeline of the expected workflow
+text: |-
+  ```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ 1) SSOT (ssot/: YAML Instances and their Contracts)             │
+  │    ssot/instances/ (one file per model)                         │
+  │    - *-requirement, constraint  : Requirements                  │
+  │    - design-item                : Design items                  │
+  │    - usecase, actor             : Use cases/actors              │
+  │    - container, boundary, layer,                                │
+  │      actor-component, relation,                                 │
+  │      external-system            : Logical architecture          │
+  │    - entity                     : Conceptual model              │
+  │    - term                       : Glossary/abbreviations        │
+  │    - artifact, directory-entry  : Artifacts/directory structure │
+  │    - cli-command                : CLI command specifications    │
+  │    - test-ref                   : Test definitions/linkage      │
+  │    - explanation                : Texts of the documents        │
+  │    ssot/contracts/, ssot/standard/ : Schemas, relations, checks │
+  │    ssot/renderers/   : Templates of the generated documents     │
+  │    ssot.config.yaml  : Bindings and the list of the outputs     │
+  └─────────────────────────────────────────────────────────────────┘
+                                ↓ npm run ci
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ 2) CI Pipeline (3 phases)                                       │
+  ├─────────────────────────────────────────────────────────────────┤
+  │ Phase 1: ci:validate (Validation)                               │
+  │   ① tsc --noEmit            : Type checking                     │
+  │   ② eslint                  : Source code quality               │
+  │   ③ tsup                    : Build (dist/ generation)          │
+  │   ④ esbuild.bundle.mjs      : Bundle of the CLI                 │
+  │   ⑤ ssot-contracts validate : Design consistency and coverage   │
+  │      - TestRef → acceptance criteria (testCasePatterns)         │
+  │      - Container → design items (implementsDesignItems)         │
+  │   ⑥ vitest run              : Tests                             │
+  ├─────────────────────────────────────────────────────────────────┤
+  │ Phase 2: ci:generate (Generation)                               │
+  │   ⑦ compile-contracts.mjs   : Code compiled from the Contracts  │
+  │   ⑧ ssot-contracts generate : docs/design/, ssot/generated/,    │
+  │                               docs/directory-entries.md, specs/ │
+  │   ⑨ embedoc build           : Marker sections of README.md,     │
+  │                               docs/ and ssot/README.md          │
+  ├─────────────────────────────────────────────────────────────────┤
+  │ Phase 3: ci:verify (Reconciliation)                             │
+  │   ⑩ ssot-contracts generate --check,                            │
+  │      compile-contracts.mjs --check : No drift from the SSOT     │
+  │   ⑪ git diff --exit-code    : README.md, docs/, ssot/, specs/   │
+  │                               are committed as generated        │
+  └─────────────────────────────────────────────────────────────────┘
+             ↓ Reference                        ↓ Consistency check
+  ┌────────────────────────────────┐  ┌────────────────────────────────┐
+  │ 3a) Generated artifacts (docs/)│  │ 3b) External SSOT               │
+  │   - Markdown (updated by embedoc) │  │   - OpenAPI (YAML/JSON)        │
+  │   - Mermaid diagrams           │  │   - DDL / Prisma               │
+  │   → Texts come from ssot/      │  │   - CloudFormation / Terraform │
+  └────────────────────────────────┘  └────────────────────────────────┘
+                                ↓
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ 4) Implementation (src/)                                         │
+  │    - Implement by referencing external SSOT (OpenAPI/DDL, etc.)  │
+  │    - Link via TestRef which requirement/command corresponds to   │
+  │    - Declare which requirement is implemented via relations      │
+  └─────────────────────────────────────────────────────────────────┘
+  ```
+describesTargets:
+  - UC-006
+  - UC-010
+  - UC-011
+---
+id: SPEC-106
+title: The implementation code in the directory structure
+text: |-
+  > **Note**: See constraint requirement SCOPE-003. speckeeper does not generate implementation code.
+describesTargets:
+  - SCOPE-003
+---
+id: SPEC-107
+title: What generates the implementation code
+text: |-
+  > **Note**: speckeeper does not generate implementation code. Implementation code is generated from external SSOT by micro-contracts (API contracts) or ORM (DB connections).
+describesTargets:
+  - SCOPE-003
+---
+id: SPEC-108
+title: What the chapter of the functional requirements defines
+text: |-
+  This chapter defines the **common system functionality** that the speckeeper framework (`src/`) should implement.
+
+  > **Note**: For specific field definitions and usage examples of individual models (Requirement, Entity, Screen, etc.),
+  > see **[Model Definition Examples](model-guide.md)**.
+describesTargets:
+  - FR-026
+  - TERM-004
+---
+id: SPEC-109
+title: Security requirements
+text: |-
+  - Secrets embedded in repository are prohibited
+  - External links such as Runbook URLs are allowed, but must not include authentication information
+  - Care must be taken to prevent sensitive information from appearing in CI logs (configure to avoid exposing template contents)
+describesTargets:
+  - TERM-010
+---
+id: SPEC-110
+title: How the acceptance criteria are verified
+text: |-
+  Refer to `acceptanceCriteria` defined in each requirement (FR-*, NFR-*, CR-*).
+
+  Verification of acceptance criteria is automated with `speckeeper check --coverage`,
+  which confirms that acceptance criteria with `verificationMethod: test` are covered by `TestRef`.
+
+  ```bash
+  # Check acceptance criteria coverage
+  npx speckeeper check --coverage
+  ```
+
+  ---
+
+  End of Document
+describesTargets:
+  - UC-006
+  - FR-009
+---
+id: GUIDE-101
+title: What the model definition guide is for
+text: |-
+  In the speckeeper model system, you define project-specific models by extending the `Model` base class. All models under `design/_models/` (Requirement, Entity, Component, etc.) are defined within the project.
+describesTargets:
+  - TERM-004
+  - TERM-015
+---
+id: GUIDE-102
+title: What a model definition enables
+text: |-
+  Defining a model enables the following capabilities:
+
+  - Define project-specific spec entities (Requirement, Entity, UseCase, RetryPolicy, Runbook, etc.)
+  - Type-safe validation with Zod schemas
+  - Validation through custom lint rules
+  - Automatic documentation generation (Markdown, Mermaid diagrams)
+  - Consistency checking with external SSOT (OpenAPI, DDL, etc.)
+  - Traceability through model relations
+describesTargets:
+  - TERM-004
+---
+id: GUIDE-103
+title: The structure of the model system
+text: |-
+  The speckeeper model system is designed with the following structure:
+
+  ```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ Model (Model Class): design/_models/                            │
+  │ = Defines the "type" of specifications                          │
+  │                                                                  │
+  │ ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  │
+  │ │ RequirementModel│  │ UseCaseModel    │  │ EntityModel     │  │
+  │ │ - schema        │  │ - schema        │  │ - schema        │  │
+  │ │ - lintRules     │  │ - lintRules     │  │ - lintRules     │  │
+  │ │ - exporters     │  │ - exporters     │  │ - exporters     │  │
+  │ │ - modelLevel    │  │ - modelLevel    │  │ - modelLevel    │  │
+  │ └─────────────────┘  └─────────────────┘  └─────────────────┘  │
+  └─────────────────────────────────────────────────────────────────┘
+
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ Spec (Spec Instance): design/                                   │
+  │ = Concrete specification data based on models                   │
+  │                                                                  │
+  │ ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐  │
+  │ │ FR-001          │  │ UC-001          │  │ E-001           │  │
+  │ │ FR-002          │  │ UC-002          │  │ E-010           │  │
+  │ │ ...             │  │ ...             │  │ ...             │  │
+  │ └─────────────────┘  └─────────────────┘  └─────────────────┘  │
+  └─────────────────────────────────────────────────────────────────┘
+  ```
+describesTargets:
+  - TERM-004
+---
+id: GUIDE-104
+title: Where the examples of the model definitions come from
+text: |-
+  Below are examples of models of the example projects that the tests of speckeeper run (`test/docs/readme/validation` and `test/fixtures/project`).
+describesTargets:
+  - TERM-015
+---
+id: GUIDE-105
+title: The registration of a model
+text: |-
+  After adding a model, register it in the `allModels` array in `design/_models/index.ts`:
+describesTargets:
+  - TERM-015
+---
+id: GUIDE-106
+title: The base class of the models
+text: |-
+  All models extend the `Model` base class from `src/core/model.ts`.
+describesTargets:
+  - TERM-004
+---
+id: GUIDE-107
+title: The levels of the models
+text: |-
+  Defines the abstraction level of a model:
+
+  | Level | Name | Description | Examples |
+  |-------|------|-------------|----------|
+  | `L0` | Business + Domain | Why / Problem space | UseCase, Actor, Term |
+  | `L1` | Requirements | What | Requirement, Constraint |
+  | `L2` | Design | How / Strategy | Component, Entity, Layer |
+  | `L3` | Detailed Design / Implementation | How to build | Screen, APIRef, TableRef |
+describesTargets:
+  - TERM-004
+---
+id: GUIDE-108
+title: The levels that a relation allows
+text: |-
+  Each relation type allows only some levels for its source and target, and `speckeeper lint` reports a relation that joins other levels (`relation-level`). The levels each type allows are listed in the README's [Relation Types](../README.md#relation-types).
+describesTargets:
+  - TERM-004
+  - FR-002
+---
+id: GUIDE-109
+title: The example of a coverage checker
+text: |-
+  An example of a coverage checker. The existence of the tests is checked by a source of the type `annotation` (see [Source configuration](../README.md#source-configuration)):
+describesTargets:
+  - TERM-015
+---
+id: GUIDE-110
+title: Notes on the definition of a model
+text: |-
+  1. **ID Uniqueness**: Ensure the model's `id` does not duplicate other models
+  2. **Schema Validation**: Strict Zod schema definitions are recommended
+  3. **Model Level**: Set `modelLevel` appropriately to enable relation constraint validation
+  4. **Lint Rule Severity**: `error` requires a fix, `warning` is recommended, `info` is informational
+  5. **File Placement**: Model classes go in `design/_models/`, spec instances go in `design/`
+  6. **Model Registration**: Add to the `allModels` array in `design/_models/index.ts` to make it available in CLI and embedoc
+describesTargets:
+  - TERM-015
+---
+id: CATALOG-101
+title: The date and the version of the model entity catalog
+text: |-
+  Created: 2026-02-03  
+  Version: 0.5
+describesTargets:
+  - SSOT-1301
+---
+id: CATALOG-102
+title: What the model entity catalog lists
+text: |-
+  This document is a catalog of models defined in speckeeper and registered in the framework.
+describesTargets:
+  - SSOT-1301
+---
+id: CATALOG-103
+title: The registered models
+text: |-
+  Models defined as Contracts in `ssot/contracts/` and `ssot/standard/`:
+describesTargets:
+  - SSOT-1301
+  - TERM-004
+---
+id: CATALOG-104
+title: The types of the SSOT
+text: |-
+  Each entity has a clear SSOT (Single Source of Truth) type indicating where it should be managed.
+
+  | SSOT Type | Description | Example |
+  |---------|------|-----|
+  | **TS-SSOT** | Managed in this framework's TypeScript models | Requirements, concept model, screen specs |
+  | **External SSOT** | Managed directly in existing tools/formats. TS only references them | OpenAPI, DDL, IaC |
+  | **TS-Ref** | TS holds only reference information (ID, path, etc.) and links to external SSOT | APIRef, TableRef |
+describesTargets:
+  - TERM-001
+  - TERM-002
+  - TERM-003
+---
+id: CATALOG-105
+title: The levels of the models of the catalog
+text: |-
+  Models are classified by abstraction level:
+
+  | Level | Name | Description | Examples |
+  |-------|------|-------------|----------|
+  | L0 | Business + Domain | Why / Problem space - Goals, business flows, actors, terms, business rules | UseCase, Actor, Term |
+  | L1 | Requirements | What - Functional/non-functional requirements, constraints, acceptance criteria | Requirement |
+  | L2 | Design | How (approach) - Architecture, component decomposition, domain model, main sequences | Component, Entity, Layer, Boundary |
+  | L3 | Detailed Design / Implementation | How to build - Screen/API/DB definitions, external SSOT references | Artifact, DirectoryEntry, CLICommand, TestRef |
+
+  ---
+
+  End of document
+describesTargets:
+  - TERM-004
+---
+id: SSOTDIR-101
+title: The files of the design of speckeeper
+text: |-
+  The specifications of speckeeper (requirements, use cases, architecture, artifacts, CLI commands, test references, ...) are [ssot-contracts](https://www.npmjs.com/package/ssot-contracts) Instances (a development dependency, published version only). `ssot-contracts validate` checks them and `ssot-contracts generate` writes the documents and machine-readable files from them.
+
+  | Path | Role | Edited by |
+  | --- | --- | --- |
+  | `ssot/instances/<model>.yaml` | The specifications of one model (one YAML document each): the source of truth | hand |
+  | `ssot/contracts/` | One Contract per model: the schema, the relations and the checks (invariants) of the specifications | hand |
+  | `cli-contract.yaml` | Its commands are bound as Instances of `speckeeper.declared-command` (`ssot.config.yaml`); the specification of a command is compared with its declaration through a Relation | hand |
+  | `test-results/**/*.json`, `ssot/models/test-report-none.json` | Bound as Instances of `speckeeper.test-report`; a test reference reads the report its `source.resultPath` names (a path from the root under `test-results/`). The second file is an empty report that keeps the binding valid when no run has left one | test run / hand |
+  | `ssot/behaviors/` | `validate` と `generate` が読み込む事前生成済みの Behavior | `npm run ssot:generate`（`scripts/compile-contracts.mjs`）で生成 |
+  | `ssot/renderers/` | Renderer Contracts and Handlebars templates (the layout of every generated Markdown document) | hand |
+  | `ssot/models/model-summary.yaml`, `model-catalog.yaml` | The list of models that `docs/model_entity_catalog.md` shows (checked against the Contracts by `test/ssot/ssot-contracts.test.ts`) | hand |
+  | `ssot/models/design.yaml` | The Instance of the whole design: it holds `coverageThreshold` and `areas` (the areas of the IDs of the design items: their order, their groups and the titles of their sections); its Contract takes every Instance of each model through a Relation with `all: true` | hand |
+  | `ssot/generated/` | Sections written by `generate`; the `ssot_output` embed (`embeds/ssot-output.ts`) places them into `docs/` | generated |
+  | `docs/design/`, `docs/directory-entries.md`, `specs/` | Written by `generate` | generated |
+  | `ssot.config.yaml` | Binds the Instance files to their Contracts and lists the files `generate` writes | hand |
+describesTargets:
+  - SSOT-1301
+  - FR-026
+---
+id: SSOTDIR-102
+title: The commands of the design of speckeeper
+text: |-
+  ```bash
+  npm run ssot:generate   # Behavior と、文書・specs の生成物を書く。Contract・Instance・生成元の版を変更したときに実行し、差分を commit する
+  npm run ssot:validate   # ssot-contracts validate: the lint, check and check --coverage of the design
+  npm run ssot:check      # the files that ssot:generate writes are up to date
+  npm run docs            # generate, then embedoc build
+  ```
+describesTargets:
+  - SSOT-1301
+---
+id: SSOTDIR-103
+title: How the design of speckeeper is validated
+text: |-
+  `ssot-contracts validate` exits with 1 for a violation of severity error (and, with `--strict`, warning). Without `--strict` it ends with 0 on the warnings of the external checks (a test result file that is not there before the tests ran) and on the items that no test covers.
+
+  An Instance file under `ssot/instances/` that no binding of `ssot.config.yaml` selects takes part in no check; `test/ssot/ssot-contracts.test.ts` fails for it. A relation is written in its `<type>Targets`; `relationNotes` is optional and holds a note for some relations only, and a note whose type and target are not in the `<type>Targets` of its type is a violation (`relationNotesAgree`). A field that the Contract of an item does not declare is a violation of its schema.
+
+  The Contracts have no Leaf of their own: the checks and the ordering and grouping of the documents are written in the Behaviors, with the standard Leaves `Std.matches` (a value against a pattern), `Std.cycleClosingEdges` (the search for the relations that close a cycle), `Std.anyMatches` (the patterns that are data) and `Std.jsonText` (the quoted defaults in a message). Orders that need a comparison of strings are those of UTF-16 code units.
+describesTargets:
+  - SSOT-1301
+---
+id: SSOTDIR-104
+title: The Contracts that the package ships, and the generated files
+text: |-
+  `ssot/standard/` holds the Contracts that the package ships: requirements, terms and use cases, and the items of the trace (design items, decisions and explanations, under the abstract `speckeeper.trace-item`) and external items, which other projects read with `contracts: [node_modules/speckeeper/ssot/standard]`. They use no Leaf except the standard `Std.matches`; a check that needs the design of speckeeper belongs to `speckeeper.design`.
+
+  One binding of `generate` (`forEach: instance` with the operation `jsonSchema` of `speckeeper.entity`) writes `specs/schemas/entities/<ID>.json` for every entity Instance. When an entity is deleted, delete the file of its ID too: `generate` does not remove it.
+
+  `behaviors` の指定がある場合、`speckeeper ssot validate` と `speckeeper ssot generate` はそのディレクトリの生成物を使う。読み込めない場合や契約と一致しない場合は終了コード 2 を返す。指定を省くと従来どおり実行時に生成する。CI は `npm run ssot:check` で生成物の差分を検査する。
+
+  CI validates, and fails when `generate --check` finds a difference or `npm run docs` changes `README.md`, `docs/`, `ssot/` or `specs/`.
+describesTargets:
+  - SSOT-1301
+  - SSOT-1302

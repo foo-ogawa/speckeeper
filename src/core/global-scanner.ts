@@ -404,7 +404,7 @@ function getScannerForSource(source: SourceConfig): SourceScanner | null {
  * Read a source file and turn it into the content its scanner expects.
  * Throws when the file cannot yield a usable document; the caller reports it.
  */
-// @implements CHECK-1001, CHECK-1008
+// @implements CHECK-1001, CHECK-1008, SCOPE-004
 function loadFileContent(filePath: string, sourceType: string): unknown {
   const content = readFileSync(filePath, 'utf-8');
 
@@ -459,7 +459,7 @@ export type LookupKeyMap = Map<string, Record<string, string>>;
  * @param lookupKeyMap - Optional per-spec, per-source-type key overrides
  * @param onContent - Receives the content of each file that was loaded
  */
-// @implements CHECK-1000, CHECK-1007, CHECK-1014, CHECK-1016, CHECK-608
+// @implements CHECK-1000, CHECK-1007, CHECK-1014, CHECK-1016, CHECK-608, PERFORMANCE-001, SCOPE-004
 export function runGlobalScan(
   sources: SourceConfig[],
   specIds: string[],

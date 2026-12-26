@@ -20,6 +20,8 @@ acceptanceCriteria:
   - id: CR-002-02
     description: 要求だけを変えた場合と、コードだけを変えた場合で、検査の報告がどちらの側の変更かを示す。
     verificationMethod: test
+satisfiesTargets:
+  - UC-013
 ---
 id: CR-003
 level: L1
@@ -36,3 +38,5 @@ acceptanceCriteria:
   - id: CR-003-01
     description: speckeeper の文書と出力に、規格の認証の取得や適合を表明する文が無い事を確認する。
     verificationMethod: inspection
+satisfiesTargets:
+  - UC-014

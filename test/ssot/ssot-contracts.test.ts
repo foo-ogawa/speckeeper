@@ -14,6 +14,9 @@
  *    Method: derive the level and the kinds of checks of each model from its resolved Contract and compare. Negative control: a changed field is reported.
  *  - Question 4: are the files that `generate` writes up to date, and does every entity Instance have the file of its JSON Schema? Method:
  *    `generate --check` exits with 0; the files it reports are compared with the entity Instances. Negative control: an entity Instance without a file is reported.
+ *  - Question 5: do the Contracts, and not the templates, decide the order and the groups of the items of the documents? Source: the design item DOCS-12.
+ *    Method: each document takes the value of an operation; the expressions of each template are the values and the blocks each, if and unless of one value,
+ *    and its text holds the ID of no item. Negative control: a comparison, a helper that selects and an ID are reported.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -183,5 +186,40 @@ describe('the files ssot-contracts generate writes are up to date', { timeout: 1
 
   it('negative control: an entity Instance without a file is reported', () => {
     expect(entitiesWithoutFile([...entityIds(), 'E-999'], written.map((f) => f.path))).toEqual(['E-999']);
+  });
+});
+
+// @verifies DOCS-12-01
+describe('the templates of the documents hold no rule', () => {
+  /** What a template may hold: a value of the input, and the blocks that repeat or leave out text by one value of it, without a value to compare it with */
+  const EXPRESSION = /^\{\{(?:#(?:each|if|unless) @?[A-Za-z.]+|\/(?:each|if|unless)|else|@?[A-Za-z.]+)\}\}$|^\{\{\{json [A-Za-z]+\}\}\}$/;
+  const instances = (file: string): { id?: string }[] => parseAllDocuments(readFileSync(join(repoRoot, file), 'utf8')).map((document) => document.toJSON() as { id?: string });
+  const ids = (): string[] => config().instances.flatMap(({ files }) => files.filter((file) => file.startsWith('ssot/instances/')).flatMap(instances)).flatMap(({ id }) => (id === undefined ? [] : [id]));
+
+  /** The expressions of a template that may hold a rule, and the IDs of items in its text */
+  function rulesIn(template: string, itemIds: string[]): string[] {
+    const expressions = template.match(/\{\{+[^}]*\}+/g) ?? [];
+    return [...expressions.filter((expression) => !EXPRESSION.test(expression)), ...itemIds.filter((id) => new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(template))];
+  }
+
+  it('every generated document takes the value of an operation of a Contract', () => {
+    const { generate } = config();
+    expect(generate.length).toBeGreaterThan(0);
+    expect(generate.filter(({ input }) => input.operation === undefined).map(({ output }) => output)).toEqual([]);
+  });
+
+  it('every template only writes the values of its input, in their order', () => {
+    const templates = readdirSync(join(repoRoot, 'ssot', 'renderers')).filter((file) => file.endsWith('.hbs'));
+    expect(templates.length).toBeGreaterThan(0);
+    expect(ids().length).toBeGreaterThan(0);
+    expect(templates.flatMap((file) => rulesIn(readFileSync(join(repoRoot, 'ssot', 'renderers', file), 'utf8'), ids()).map((rule) => `${file}: ${rule}`))).toEqual([]);
+  });
+
+  it.each([
+    ['a value to compare with', '{{#if (eq phase "REQ")}}\n{{/if}}', '{{#if (eq phase "REQ")}}'],
+    ['a helper that selects', '{{#each (sort specs "id")}}{{/each}}', '{{#each (sort specs "id")}}'],
+    ['the ID of an item', '- UC-001 comes first\n', 'UC-001'],
+  ])('negative control: %s is reported', (_, template, rule) => {
+    expect(rulesIn(template, ids())).toEqual([rule]);
   });
 });

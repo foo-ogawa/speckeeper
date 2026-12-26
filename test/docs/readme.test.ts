@@ -8,6 +8,8 @@
  *    workflows) run there with the built CLI. Criterion: the exit codes, the outputs that the README shows line by line, and for the
  *    annotations and the checks a negative control (the same project with one mistake fails, naming the file and the line).
  *  - Question: do the TypeScript examples pass the type check against the published types? Method: `tsc` on the projects. Criterion: no error.
+ *  - Question: is the whole text of the README written by embedoc? Source: the requirement FR-027. Method: the README as the check of `ssot.docs` reads
+ *    it (`readEmbeds`). Criterion: no line outside the marker blocks but the headings. Negative control: a paragraph written by hand is reported.
  */
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -16,6 +18,7 @@ import { join } from 'node:path';
 import { createMarkdownHelper } from 'embedoc';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { readEmbeds } from '../../src/core/docs-check.ts';
 import { testExample } from '../../src/embedoc/index.ts';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
@@ -101,7 +104,7 @@ function steps(folder: string, file: string, select: RegExp): string {
   return Object.values(workflow.jobs).flatMap((job) => job.steps.flatMap((step) => (select.test(step.run ?? '') ? [step.run!] : []))).join('\n');
 }
 
-// @verifies DOCS-7-01, FR-027
+// @verifies DOCS-7-01
 describe('the Quick Start of the README', { timeout: 120_000 }, () => {
   it('scaffolds the models and validates the specs', async () => {
     const folder = await quickStart();
@@ -134,7 +137,7 @@ describe('the Quick Start of the README', { timeout: 120_000 }, () => {
   });
 });
 
-// @verifies DOCS-7-01, FR-027
+// @verifies DOCS-7-01
 describe('the examples of the validation of the README', { timeout: 120_000 }, () => {
   it.each(['check', 'coverage'])('prints the output of %s that the README shows', async (name) => {
     const { command, output } = await shown(name);
@@ -184,7 +187,7 @@ export default defineConfig({ models: design.models, specs: design.specs });
   });
 });
 
-// @verifies DOCS-7-01, FR-027
+// @verifies DOCS-7-01
 describe('the example of the review of the README', { timeout: 120_000 }, () => {
   it('runs every command without credentials, judging nothing', async () => {
     const { status, output } = run(example('review'), await region('review/commands.sh', 'run'));
@@ -197,7 +200,7 @@ describe('the example of the review of the README', { timeout: 120_000 }, () => 
   });
 });
 
-// @verifies DOCS-7-01, FR-027, FR-005-01
+// @verifies DOCS-7-01, FR-005-01
 describe('the examples of the SSOT of the README', { timeout: 120_000 }, () => {
   /** The project of the example, tracked by git, with its document built and the results of its tests */
   function ssotProject(): string {
@@ -268,7 +271,7 @@ describe('the examples of the SSOT of the README', { timeout: 120_000 }, () => {
   });
 });
 
-// @verifies DOCS-7-01, FR-027
+// @verifies DOCS-7-01
 describe('the example of the coverage of the README', { timeout: 120_000 }, () => {
   /** The project of the example, tracked by git, with the results of its tests and of its script */
   function coverageProject(change: (folder: string) => void = () => {}): string {
@@ -351,7 +354,7 @@ describe('the example of the coverage of the README', { timeout: 120_000 }, () =
   });
 });
 
-// @verifies DOCS-7-01, FR-027
+// @verifies DOCS-7-01
 it('the TypeScript examples of the README pass the type check', { timeout: 120_000 }, async () => {
   const folder = emptyProject();
   cpSync(await quickStart(), join(folder, 'quick-start'), { recursive: true, filter: (path) => !path.endsWith('node_modules') });
@@ -362,4 +365,20 @@ it('the TypeScript examples of the README pass the type check', { timeout: 120_0
   );
 
   expect(run(folder, 'npx tsc --noEmit -p .')).toEqual({ status: 0, output: '' });
+});
+
+// @verifies FR-027
+describe('the text of the README', () => {
+  const readme = readFileSync(join(repoRoot, 'README.md'), 'utf-8');
+
+  it('is written by the embeds of embedoc, but for the headings', () => {
+    const { blocks, outside } = readEmbeds(readme);
+    expect(blocks.length).toBeGreaterThan(100);
+    expect(outside).toEqual([]);
+  });
+
+  it('negative control: a paragraph written by hand is reported with its line', () => {
+    const { outside } = readEmbeds(readme.replace('\n## Installation\n', '\n## Installation\n\nInstall it.\n'));
+    expect(outside).toEqual([{ line: readme.slice(0, readme.indexOf('\n## Installation\n')).split('\n').length + 3, text: 'Install it.' }]);
+  });
 });

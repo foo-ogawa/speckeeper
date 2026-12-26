@@ -297,6 +297,10 @@ const SAMPLES: Sample[] = [
   },
   { code: 'REACH-006', fault: 'a line of vendored of a use case', says: 'vendored[0]', change: (p) => { p.settings.vendored![0]!.items = ['UC-1']; } },
   { code: 'REACH-006', fault: 'a line of testData of a use case', says: 'testData[0]', change: (p) => { p.settings.testData![0]!.items = ['UC-1']; } },
+  {
+    code: 'REACH-007', fault: 'a fragment of a decision whose design item is not there', says: '"round" implements items that reach no requirement (DS-9-1) (src/format.ts:5)', base: 'traced',
+    change: (p) => { p.instances['decision.yaml']!.push({ id: 'DS-9-1', appliesTo: { languages: ['ts'] }, refinesTargets: ['DS-9'] }); p.files['src/format.ts'] += '\n// @implements DS-9-1\nexport const round = Math.round;\n'; },
+  },
 
   // The Instances
   { code: 'INSTANCE-001', fault: 'a use case with the ID of an acceptance criterion', says: 'The ID "FR-001-02" is held by 2 items', change: (p) => p.instances['usecase.yaml']!.push({ id: 'FR-001-02' }) },
@@ -373,7 +377,18 @@ const SAMPLES: Sample[] = [
   { code: 'RESULT-004', fault: 'two tests of one title', says: '"twice"', change: (p) => { addTest(p, 'twice', '// @verifies DS-1'); addTest(p, 'twice', '// @verifies DS-1'); p.results.pop(); } },
   { code: 'RESULT-005', fault: 'a call of shared tests beside a test whose title is not known', says: 'of the call "suite"', change: (p) => { p.files['test/shared.test.ts'] = `// @verifies DS-1\nsuite(make);\n\n${TITLED_LATER}`; } },
   { code: 'RESULT-005', fault: 'an it.each of values only beside a test whose title is not known', says: 'of the test "%s"', change: (p) => { p.files['test/each.test.ts'] = `// @verifies DS-1\nit.each([])('%s', () => {});\n\n${TITLED_LATER}`; } },
-  { code: 'RESULT-006', fault: 'a failed result beside a test whose title is not known', says: '"later" (build/results.json)', change: (p) => { p.files['test/later.test.ts'] = TITLED_LATER; p.results.push(['test/later.test.ts', 'later', 'failed']); } },
+  { code: 'RESULT-006', fault: 'a skipped result beside a test whose title is not known', says: 'The skipped result "later" (build/results.json)', change: (p) => { p.files['test/later.test.ts'] = TITLED_LATER; p.results.push(['test/later.test.ts', 'later', 'skipped']); } },
+  {
+    code: 'RESULT-006', fault: 'a skipped result beside a loop of tests with @verifies', says: `for (const n of [1]) it(\`case \${n}\`, () => {}); (${TESTS}:15)`,
+    change: (p) => { p.files[TESTS] += '\n// @verifies DS-1\nfor (const n of [1]) it(`case ${n}`, () => {});\n'; p.results.push([TESTS, 'case 1', 'skipped']); },
+  },
+  { code: 'RESULT-007', fault: 'a failed result of a test that is in no glob', says: '1 failed result ties to no test (build/results.json): "adds" (other/a.test.ts)', change: (p) => void p.results.push(['other/a.test.ts', 'adds', 'failed']) },
+  { code: 'RESULT-007', fault: 'a failed result beside a test whose title is not known', says: 'may be of a test whose title is not known: title (test/later.test.ts:2)', change: (p) => { p.files['test/later.test.ts'] = TITLED_LATER; p.results.push(['test/later.test.ts', 'later', 'failed']); } },
+  { code: 'RESULT-007', fault: 'a failed result, without the coverage', says: '"adds" (other/a.test.ts)', base: 'traced', change: (p) => void p.results.push(['other/a.test.ts', 'adds', 'failed']) },
+  {
+    code: 'RESULT-007', fault: 'a test file that could not be loaded, in which no test is known', says: '(Cannot find module x)',
+    change: (p) => { p.reports['build/more.json'] = JSON.stringify({ testResults: [{ name: 'other/a.test.ts', status: 'failed', message: 'Cannot find module x', assertionResults: [] }] }); p.settings.results!.push('build/more.json'); },
+  },
 
   // The values
   { code: 'VALUES-001', fault: 'items without values', says: 'No value', change: (p) => { for (const id of ['DS-1', 'DS-1-1']) delete item(p, id).values; } },

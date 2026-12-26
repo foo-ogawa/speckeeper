@@ -1,5 +1,5 @@
 /**
- * CHECK-605, PORTABILITY-002, PORTABILITY-003, COMPATIBILITY-008, TESTABILITY-015, TESTABILITY-018: repository-level facts the
+ * CHECK-605, PORTABILITY-002, PORTABILITY-003, COMPATIBILITY-008, TESTABILITY-015, TESTABILITY-018, SCOPE-005: repository-level facts the
  * requirements state — the retired checker locations, the runtimes and operating
  * systems the suites run on, the TypeScript compilation settings, the rules of eslint, and the wiring
  * that keeps the existing test suites running.
@@ -20,6 +20,7 @@ import {
   repoFiles,
   repoRoot,
   designItem,
+  instancesOf,
 } from './design-data.ts';
 
 /** Directory name the retired checker architecture used. */
@@ -248,5 +249,21 @@ describe('TESTABILITY-018: the sources are checked by the rules of eslint', { ti
 
   it('is what npm run lint runs', () => {
     expect(packageJson().scripts['lint']).toBe('eslint');
+  });
+});
+
+// @verifies SCOPE-005-01
+describe('SCOPE-005: the level of the verification is no claim of a standard', () => {
+  it('SCOPE-005 names the standard and the tool of NFR-001 in no message, no command and no page of the user', () => {
+    const requirement = instancesOf<{ id: string; name: string }>('nonfunctional-requirement').find(({ id }) => id === 'NFR-001')!;
+    const names = requirement.name.match(/[A-Z][A-Z0-9-]{3,}/g);
+    expect(names).toEqual(['DO-178C', 'LOBSTER']);
+
+    // What the user of the package reads or runs: the sources with their messages, what init and scaffold write, the Contracts, the commands and their pages
+    const files = repoFiles(['src/**', 'templates/**', 'renderers/**', 'contracts/**', 'dsl/**', 'ssot/standard/**', 'cli-contract.yaml', 'README.md', 'docs/cli-reference.md'], []);
+    expect(files).toEqual(expect.arrayContaining(['README.md', 'cli-contract.yaml', 'docs/cli-reference.md', 'src/core/ssot-specs.ts']));
+
+    const naming = files.filter((file) => names!.some((name) => readFileSync(join(repoRoot, file), 'utf-8').toUpperCase().includes(name)));
+    expect(naming).toEqual([]);
   });
 });

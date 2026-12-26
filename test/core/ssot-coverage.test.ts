@@ -87,7 +87,8 @@
  *  - Question 15: is a result never counted for a test that it is not of, and a failure never lost? Source: the findings of a review of the ties,
  *    each shown by a run: a title that begins with the one of another test, a failure outside the tests of a file or a package, the failure of a
  *    test itself beside children of languages, a failed test of an item with a record, classes of one file, files of one name, long titles, and a
- *    failure that ties to no test beside a test whose title is not known.
+ *    failure or a skip that ties to no test: the requirement FR-009 takes a passed result for a verification, and results that hold a failed test are
+ *    none; what a runner takes for no failure (a test to be done, a test that did not run, a rerun that passed) is none here.
  *    Method: for each, the reports of the runner with and without the failure. Criterion: the line of the design items by their results, no
  *    error of a name of 2 tests, and the time for the long title.
  *
@@ -100,6 +101,9 @@
  *    acceptance criterion FR-009-02. Method: a number of requirements of which some have code, a test or a criterion verified by inspection; 999
  *    of 1000 and 1 of 3000; no requirement. Criterion: the line of the ratios; no ratio of 100% that is not all, none of 0% that is some, and
  *    the requirements verified otherwise than by a test in no ratio of the tests.
+ *  - Question 18: can the design items be listed apart from the requirements? Source: the acceptance criterion FR-029-02. Method: a project of three
+ *    requirements and three design items, of which one has a passed result, one has no test and one is verified by a review, in the mode results.
+ *    Criterion: the line of the design items holds the IDs of all of them and no other ID, and so does the line of the requirements.
  *
  * The Contracts are written here with their IDs only: the check tells the kinds by the ID of the Contract and reads the fields `appliesTo`,
  * `derivedFrom`, `satisfiesTargets`, `refinesTargets` and `acceptanceCriteria`.
@@ -179,7 +183,7 @@ const RESULTS = ['build/vitest.json', 'build/go.json'];
 type Status = 'passed' | 'failed' | 'skipped' | 'pending';
 
 // @verifies COVER-1-01, COVER-2-01, COVER-3-01, COVER-4-01, COVER-5-01, COVER-5-02, COVER-6-01, COVER-7-01, COVER-8-01, COVER-10-01, DOCS-8
-// @verifies COVER-5-03, COVER-5-04, COVER-5-05, COVER-5-06, COVER-5-07, COVER-13-01, FR-009-02, COVER-9-02, COVER-11-01, COVER-12-01, TRACE-17-01, FR-009-01, FR-009-03, NFR-002-01
+// @verifies COVER-5-03, COVER-5-04, COVER-5-05, COVER-5-06, COVER-5-07, COVER-13-01, FR-009-02, FR-029-02, COVER-9-02, COVER-11-01, COVER-12-01, TRACE-17-01, FR-009-01, FR-009-03, NFR-002-01
 describe('check: the coverage by language and the ties of the test results', { timeout: 180_000 }, () => {
   let directory: string;
   let output: string[];
@@ -290,18 +294,18 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(process.exitCode).toBeUndefined();
     });
 
-    it('counts the results that tie to no fragment without failing: another file, another package, another name', async () => {
+    it('counts the results that tie to no fragment, without failing when none of them failed: another file, another package, another name', async () => {
       project({ ssot: results() });
       write(
         'build/vitest.json',
         JSON.stringify({
           testResults: [
-            { name: join(directory, 'test/add.test.ts'), status: 'passed', assertionResults: [{ fullName: 'add sums', status: 'passed' }, { fullName: 'orders', status: 'passed' }, { fullName: 'unknown', status: 'failed' }] },
+            { name: join(directory, 'test/add.test.ts'), status: 'passed', assertionResults: [{ fullName: 'add sums', status: 'passed' }, { fullName: 'orders', status: 'passed' }, { fullName: 'unknown', status: 'skipped' }] },
             { name: join(directory, 'test/other.test.ts'), status: 'passed', assertionResults: [{ fullName: 'add sums', status: 'passed' }] },
           ],
         }),
       );
-      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]) + '\n' + goEvents('example.com/other', [['TestAdd', 'fail']]));
+      write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]) + '\n' + goEvents('example.com/other', [['TestAdd', 'skip']]));
       const text = await check();
       expect(text).toContain('Test results: 2 files, 6 results, tied to a test 3, tied to none 3');
       expect(text).not.toContain('✗');
@@ -1203,7 +1207,7 @@ describe('check: the coverage by language and the ties of the test results', { t
     it('negative control: does not fail for the same statements in a file without a call with @verifies', async () => {
       const loop = 'for (const n of [1]) it(`case ${n}`, () => {});\nsuite(other);\n';
       project({ ssot: results(), sources: { ...SOURCES, 'test/add.test.ts': `${SOURCES['test/add.test.ts']}\n${loop}` } });
-      write('build/vitest.json', vitest('test/add.test.ts', [['add > sums', 'passed'], ['orders', 'passed'], ['case 1', 'failed']]));
+      write('build/vitest.json', vitest('test/add.test.ts', [['add > sums', 'passed'], ['orders', 'passed'], ['case 1', 'skipped']]));
       write('build/go.json', goEvents('example.com/m/go', [['TestAdd', 'pass']]));
       const text = await check();
       expect(text).toContain('Test results: 2 files, 4 results, tied to a test 3, tied to none 1');
@@ -1776,7 +1780,7 @@ describe('check: the coverage by language and the ties of the test results', { t
   });
   describe('15. results that would pass, or fail, a test that they are not of', () => {
     /** Design items of a language, each implemented, with the test files and the result files given; only the lines of the design items are looked at */
-    const judged = async (items: [id: string, language: string, more?: object][], files: Record<string, string>, options: { coverage?: object; fragments?: object; results?: unknown[] } = {}) => {
+    const judged = async (items: [id: string, language: string, more?: object][], files: Record<string, string>, options: { coverage?: object; fragments?: object; results?: unknown[]; ssot?: object } = {}) => {
       output.length = 0;
       process.exitCode = undefined;
       const implementations: Record<string, [string, (id: string, i: number) => string]> = {
@@ -1795,13 +1799,14 @@ describe('check: the coverage by language and the ties of the test results', { t
           fragments: [{ sources: ['src/**', 'lib/**'], tests: ['test/**'], ...options.fragments }],
           vendored: undefined,
           ...results(options.results ?? ['build/*'], { criteria: 'count', ...options.coverage }),
+          ...options.ssot,
         },
         instances: { 'fr.yaml': [{ id: 'FR-001' }], 'design.yaml': items.map(([id, language, more]) => ({ ...design(id, [language], ['FR-001']), acceptanceCriteria: [], ...more })) },
         sources: { ...sources, ...Object.fromEntries(Object.entries(files).filter(([path]) => !path.startsWith('build/'))) },
       });
       for (const [path, content] of Object.entries(files)) if (path.startsWith('build/')) write(path, content);
       const text = await check();
-      return { text, line: /Verification of design items: (.*)/.exec(text)![1]! };
+      return { text, line: /Verification of design items: (.*)/.exec(text)?.[1] ?? '' };
     };
     const xml = (...suites: [name: string, cases: [name: string, status?: 'failure' | 'skipped'][], classname?: string, file?: string][]) =>
       `<?xml version="1.0"?>\n<testsuites>${suites
@@ -1978,53 +1983,141 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(await of(`// @verifies DS-1\nit('own', () => {});\n\nit.each([1])('%i', () => {});\nfor (const x of [1]) it(\`t\${x}\`, () => {});\n`, [['own', 'passed'], ['1', 'passed']])).toContain(passed);
     });
 
-    describe('a failed or skipped result that ties to no test, beside tests with @verifies whose titles are no strings', () => {
+    describe('a failed or skipped result that ties to no test', () => {
       const file = 'test/a.test.ts';
       const OWN = "// @verifies DS-1\nit('own', () => {});\n";
       const UNTITLED = "\n// @verifies DS-1\nit(title, () => {});\n\n// @verifies DS-1\ndescribe(`the ${name}`, () => {});\n";
-      const settings: [string, object][] = [['in the mode markers', { coverage: { mode: 'markers' } }], ['in the mode results', {}]];
-      const failuresOf = async (test: string, reports: Record<string, string>, options: object = {}) => {
-        const { text } = await judged([['DS-1', 'ts']], { [file]: test, ...reports }, { fragments: { sources: ['src/**'] }, ...options });
+      const settings: [string, object][] = [
+        ['in the mode markers', { coverage: { mode: 'markers' } }],
+        ['in the mode results', {}],
+        ['without coverage', { ssot: { coverage: undefined } }],
+      ];
+      const PASSES = { exit: undefined, lines: [] };
+      const failuresOf = async (test: string, reports: Record<string, string>, options: object = {}, language = 'ts', path = file) => {
+        const { text } = await judged([['DS-1', language]], { [path]: test, ...reports }, { fragments: { sources: language === 'ts' ? ['src/**'] : ['lib/**'] }, results: Object.keys(reports), ...options });
         return { exit: process.exitCode, lines: text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim()) };
       };
-      const failure = (title: string, report = 'build/v.json') =>
-        `✗ RESULT-006 The failed or skipped result "${title}" (${report}) ties to no test, and may be of a test whose title is not known: title (test/a.test.ts:5), \`the \${name}\` (test/a.test.ts:8); write the title of each as a string`;
+      const OWNERS = 'title (test/a.test.ts:5), `the ${name}` (test/a.test.ts:8)';
+      const skip = (title: string, report = 'build/v.json', owners = OWNERS) =>
+        `✗ RESULT-006 The skipped result "${title}" (${report}) ties to no test, and may be of a test whose title is not known: ${owners}; write the title of each as a string, in a test at the outermost level`;
+      const failed = (count: number, titles: string, report = 'build/v.json', owners = '') =>
+        `✗ RESULT-007 ${count} failed result${count === 1 ? ' ties' : 's tie'} to no test (${report}): ${titles}${owners === '' ? '' : `; of these, some may be of a test whose title is not known: ${owners}`}`;
 
-      it.each(settings)('fails for it, once for each outermost title, %s (before the change, it was in a count only)', async (_, options) => {
-        for (const status of ['failed', 'skipped'] as const) {
-          const results: [string, Status][] = [['own', 'passed'], ['foo', status], ['the store > a', status], ['the store > b', status]];
-          expect(await failuresOf(OWN + UNTITLED, { 'build/v.json': vitest(file, results) }, options)).toEqual({ exit: 1, lines: [failure('foo'), failure('the store > a')] });
-        }
+      it.each(settings)('beside tests whose titles are no strings, fails for a skip once for each outermost title, and for the failures of a file once, %s', async (_, options) => {
+        const of = (status: Status): Record<string, string> => ({ 'build/v.json': vitest(file, [['own', 'passed'], ['foo', status], ['the store > a', status], ['the store > b', status]]) });
+        expect(await failuresOf(OWN + UNTITLED, of('skipped'), options)).toEqual({ exit: 1, lines: [skip('foo'), skip('the store > a')] });
+        expect(await failuresOf(OWN + UNTITLED, of('failed'), options)).toEqual({
+          exit: 1,
+          lines: [failed(3, '"foo" (test/a.test.ts), "the store > a" (test/a.test.ts)', 'build/v.json', OWNERS)],
+        });
         // a report without the file of the result: the files of its entry
         const report = junit([{ name: 'own' }, { name: 'foo', status: 'failure' }, { name: 'bar', status: 'skipped' }]);
         expect(await failuresOf(OWN + UNTITLED, { 'build/v.xml': report }, { ...options, results: [{ file: 'build/v.xml', tests: ['test/**'] }] })).toEqual({
           exit: 1,
-          lines: [failure('s > foo', 'build/v.xml'), failure('s > bar', 'build/v.xml')],
+          lines: [failed(1, '"s > foo"', 'build/v.xml', OWNERS), skip('s > bar', 'build/v.xml')],
         });
       });
 
-      it('negative control: only counts a passed one, one in a file without such a test, and one beside a test without @verifies', async () => {
-        const passes = { exit: undefined, lines: [] };
-        expect(await failuresOf(OWN + UNTITLED, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'passed']]) })).toEqual(passes);
-        expect(await failuresOf(OWN, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'failed']]) })).toEqual(passes);
-        const other = vitestFiles([[file, [['own', 'passed']]], ['test/other.test.ts', [['foo', 'failed']]]]);
-        expect(await failuresOf(OWN + UNTITLED, { 'build/v.json': other })).toEqual(passes);
-        // a test without @verifies is an error of its own, and no owner of the failure
-        const unnamed = await failuresOf(`${OWN}\nit(title, () => {});\n`, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'failed']]) });
-        expect(unnamed.lines).toEqual(['✗ ANNOTATION-008 The test "title" has no @verifies (test/a.test.ts:4)']);
+      it.each(settings)('fails for a failure wherever it is, and only counts a skip that is of no test with @verifies, %s (before the change, both were in a count only)', async (_, options) => {
+        const places: [string, (status: Status) => string][] = [
+          // another title of the file, a test of a file outside the globs, a loop without @verifies
+          [OWN, (status) => vitest(file, [['own', 'passed'], ['foo', status]])],
+          [OWN + UNTITLED, (status) => vitestFiles([[file, [['own', 'passed']]], ['other/a.test.ts', [['foo', status]]]])],
+          [`${OWN}\nfor (const x of ['foo']) it(x, () => {});\n`, (status) => vitest(file, [['own', 'passed'], ['foo', status]])],
+        ];
+        for (const [i, [test, report]] of places.entries()) {
+          expect(await failuresOf(test, { 'build/v.json': report('failed') }, options)).toEqual({ exit: 1, lines: [failed(1, `"foo" (${i === 1 ? 'other/a.test.ts' : file})`)] });
+          for (const status of ['skipped', 'passed'] as const) expect(await failuresOf(test, { 'build/v.json': report(status) }, options)).toEqual(PASSES);
+        }
+      });
+
+      it.each([
+        ['a loop', 'for (const x of [1]) {\n  it(`t${x}`, () => {});\n}', 'for (const x of [1]) {'],
+        ['a condition', "if (process.env) { it('t1', () => {}); }", "if (process.env) { it('t1', () => {}); }"],
+        ['a constant', "const t = it('t1', () => {});", "const t = it('t1', () => {});"],
+        ['an awaited call', 'await suite(1);', 'await suite(1);'],
+      ])('fails for the failed or skipped result that may be of %s with @verifies, though another test of the item passed (before the change, it passed)', async (_, statement, text) => {
+        const of = (status: Status) => ({ 'build/v.json': vitest(file, [['own', 'passed'], ['t1', status]]) });
+        const owner = `${text} (test/a.test.ts:5)`;
+        const marked = `${OWN}\n// @verifies DS-1\n${statement}\n`;
+        expect(await failuresOf(marked, of('failed'))).toEqual({ exit: 1, lines: [failed(1, '"t1" (test/a.test.ts)', 'build/v.json', owner)] });
+        expect(await failuresOf(marked, of('skipped'))).toEqual({ exit: 1, lines: [skip('t1', 'build/v.json', owner)] });
+        expect(await failuresOf(marked, of('passed'))).toEqual(PASSES);
+        // negative control: a hook that is awaited, and a constant that holds no test, are no such statement
+        const other = `${OWN}\n// @verifies DS-1\nconst n = [1].length;\n\n// @verifies DS-1\nawait vi.importActual('x');\n`;
+        expect(await failuresOf(other, of('skipped'))).toEqual(PASSES);
+      });
+
+      it('fails for a failure outside the tests, in the form in which each runner writes it (before the change, it was in a count only)', async () => {
+        const go = 'package test\n\n// @verifies DS-1\nfunc TestOwn(t *testing.T) {}\n';
+        const pkg = 'example.com/m/test';
+        // gotestsum: a TestMain that failed; its message is the text when there is no attribute
+        const main = `<testsuites><testsuite name="${pkg}"><testcase classname="" name="TestMain"><failure>\n  boom\nmore</failure></testcase><testcase classname="${pkg}" name="TestOwn"/></testsuite></testsuites>`;
+        expect(await failuresOf(go, { 'build/a.xml': main }, {}, 'go', 'test/a_test.go')).toEqual({ exit: 1, lines: [failed(1, `"${pkg} > TestMain" (boom)`, 'build/a.xml')] });
+        // go test -json: a package without a test that is known, which failed as a whole; and a test of it that failed, with its subtest
+        const events = (...more: string[]) => [goEvents(pkg, [['TestOwn', 'pass']]), ...more].join('\n');
+        const broken = JSON.stringify({ Action: 'fail', Package: 'example.com/m/other' });
+        expect((await failuresOf(go, { 'build/a.json': events(broken) }, {}, 'go', 'test/a_test.go')).lines).toEqual([failed(1, '"package example.com/m/other"', 'build/a.json')]);
+        const sub = goEvents('example.com/m/other', [['TestX/a', 'fail'], ['TestX', 'fail']]);
+        expect((await failuresOf(go, { 'build/a.json': events(sub, broken) }, {}, 'go', 'test/a_test.go')).lines).toEqual([failed(2, '"TestX/a" (package example.com/m/other)', 'build/a.json')]);
+        // bats: teardown_file is one more test of the file
+        const bats = xml(['test/a.bats', [['own'], ['teardown_file failed', 'failure']]]);
+        expect((await failuresOf('# @verifies DS-1\n@test "own" {\n  true\n}\n', { 'build/a.xml': bats }, {}, 'shell', 'test/a.bats')).lines).toEqual([failed(1, '"teardown_file failed" (test/a.bats)', 'build/a.xml')]);
+        // pytest: a file that cannot be imported
+        const python = '<testsuites><testsuite name="pytest"><testcase classname="test.test_a" name="test_own"/><testcase classname="" name="test.test_b"><error message="collection failure">ImportError</error></testcase></testsuite></testsuites>';
+        expect((await failuresOf('# @verifies DS-1\ndef test_own():\n    pass\n', { 'build/a.xml': python }, {}, 'python', 'test/test_a.py')).lines).toEqual([failed(1, '"pytest > test.test_b" (collection failure)', 'build/a.xml')]);
+      });
+
+      it('fails for a file that Vitest could not load, which has no test (before the change, it was in no count)', async () => {
+        const loaded = JSON.parse(vitestFiles([[file, [['own', 'passed']]], ['other/b.test.ts', []]])) as { testResults: object[] };
+        Object.assign(loaded.testResults[1]!, { status: 'failed', message: '\u001b[31mCannot find module x\u001b[39m\n at y' });
+        expect((await failuresOf(OWN, { 'build/v.json': JSON.stringify(loaded) })).lines).toEqual([failed(1, '"other/b.test.ts" (Cannot find module x)')]);
+      });
+
+      it('passes what a runner takes for no failure: a test to be done of node:test, a file of Jest of which some tests did not run, and a rerun that passed', async () => {
+        const todo = (name: string) => `<testsuites><testcase name="own" file="${file}"/><testcase name="${name}" classname="test" file="${file}" failure="x"><skipped type="todo" message="later"/><failure type="testCodeFailure" message="x">x</failure></testcase></testsuites>`;
+        expect(await failuresOf(OWN, { 'build/n.xml': todo('later') })).toEqual(PASSES);
+        // of a test with @verifies, it is a skip as before
+        expect((await failuresOf(OWN, { 'build/n.xml': todo('own') })).lines).toEqual(['✗ RESULT-003 The test "own" failed or was skipped: it verifies DS-1 (test/a.test.ts:2)']);
+        // the status `focused`: some tests did not run and none failed (before the change, it failed each test of the file)
+        const focused = (cases: [string, Status][]) => vitestStatus('focused', file, cases);
+        expect(await failuresOf(OWN, { 'build/v.json': focused([['own', 'passed'], ['x', 'pending']]) })).toEqual(PASSES);
+        const other = JSON.parse(vitestFiles([[file, [['own', 'passed']]], ['other/b.test.ts', [['x', 'pending']]], ['other/c.test.ts', []]])) as { testResults: { status: string }[] };
+        other.testResults[1]!.status = 'focused';
+        other.testResults[2]!.status = 'skipped';
+        expect(await failuresOf(OWN, { 'build/v.json': JSON.stringify(other) })).toEqual(PASSES);
+        const flaky = `<testsuites><testcase name="own" file="${file}"/><testcase name="x" file="${file}"><flakyFailure message="x">x</flakyFailure></testcase></testsuites>`;
+        expect(await failuresOf(OWN, { 'build/f.xml': flaky })).toEqual(PASSES);
+      });
+
+      it('lists the first titles of the failures of a file, each with what the report says of it, and the number of the others', async () => {
+        const cases = Array.from({ length: 12 }, (_, i): [string, Status] => [`t${i}`, 'failed']);
+        const report = JSON.parse(vitest('other/a.test.ts', cases)) as { testResults: { assertionResults: object[] }[] };
+        Object.assign(report.testResults[0]!.assertionResults[0]!, { failureMessages: ['\nError: no order\n    at a.ts:1'] });
+        const { lines } = await failuresOf(OWN, { 'build/v.json': JSON.stringify(report), 'build/w.json': vitest(file, [['own', 'passed'], ['x', 'failed']]) });
+        const titles = ['"t0" (other/a.test.ts: Error: no order)', ...Array.from({ length: 9 }, (_, i) => `"t${i + 1}" (other/a.test.ts)`), 'and 2 more'];
+        expect(lines).toEqual([failed(12, titles.join(', ')), failed(1, '"x" (test/a.test.ts)', 'build/w.json')]);
+      });
+
+      it('says no other failure of a test that a result ties to, or that has no @verifies', async () => {
+        // a test without @verifies is an error of its own
+        const unnamed = await failuresOf(`${OWN}\nit('foo', () => {});\n`, { 'build/v.json': vitest(file, [['own', 'passed'], ['foo', 'failed']]) });
+        expect(unnamed.lines).toEqual(['✗ ANNOTATION-008 The test "foo" has no @verifies (test/a.test.ts:4)']);
         // the title of a class is its name, to which the result ties
         const named = await failuresOf(`${OWN}\n// @verifies DS-1\ndescribe(Store, () => {});\n`, { 'build/v.json': vitest(file, [['own', 'passed'], ['Store > x', 'failed']]) });
         expect(named.lines).toEqual(['✗ RESULT-003 The test "Store" failed or was skipped: it verifies DS-1 (test/a.test.ts:5)']);
       });
 
-      it('does not say it again beside a call or a .each whose results cannot be told from those of the test', async () => {
+      it('beside a call or a .each whose results cannot be told from those of the test, says a failure, and not a skip again', async () => {
         for (const test of ["import { suite } from './s.js';\n// @verifies DS-1\nsuite(1);\n", "// @verifies DS-1\nit.each([])('%s', () => {});\n"]) {
-          const { lines } = await failuresOf(`${test}\n// @verifies DS-1\nit(title, () => {});\n`, { 'build/v.json': vitest(file, [['foo', 'failed']]) }, { coverage: { mode: 'markers' } });
-          expect(lines.filter((line) => line.includes('cannot be told from'))).toHaveLength(1);
-          expect(lines.filter((line) => line.includes('ties to no test'))).toEqual([]);
+          for (const status of ['failed', 'skipped'] as const) {
+            const { lines } = await failuresOf(`${test}\n// @verifies DS-1\nit(title, () => {});\n`, { 'build/v.json': vitest(file, [['foo', status]]) }, { coverage: { mode: 'markers' } });
+            expect(lines.filter((line) => line.includes('cannot be told from'))).toHaveLength(1);
+            expect(lines.filter((line) => line.includes('to no test'))).toEqual(status === 'failed' ? [failed(1, '"foo" (test/a.test.ts)')] : []);
+          }
         }
-        // a .each without @verifies is no such error: the failure is said
-        const { lines } = await failuresOf("// @verifies DS-1\nit(title, () => {});\n\nit.each([])('%s', () => {});\n", { 'build/v.json': vitest(file, [['foo', 'failed']]) }, { coverage: { mode: 'markers' } });
+        // a .each without @verifies is no such error: the skip is said
+        const { lines } = await failuresOf("// @verifies DS-1\nit(title, () => {});\n\nit.each([])('%s', () => {});\n", { 'build/v.json': vitest(file, [['foo', 'skipped']]) }, { coverage: { mode: 'markers' } });
         expect(lines.filter((line) => line.includes('ties to no test'))).toHaveLength(1);
       });
     });
@@ -2088,6 +2181,48 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(process.exitCode).toBeUndefined();
       // negative control: without a result of its own, the failure may be of it
       expect((await judged([['DS-1', 'ts']], { ...files, 'build/v.json': vitest('test/a.test.ts', []) }, { fragments: { sources: ['src/**'] } })).text).toContain('may be of a test whose title is not known: Foo (test/a.test.ts:2)');
+    });
+
+    it.each([
+      ['a loop', 'for (const n of [1]) it(`t${n}`, () => {});'],
+      ['a title that is no string', 'it(title, () => {});'],
+    ])('fails for a skip that names no file, which may be of %s, whatever the other results are, until the entry of the result file names its tests', async (_, statement) => {
+      const file = 'test/a.test.ts';
+      const HINT = ', or write the entry of the result file in results as { file, tests }, with the globs of the test files that it is of';
+      const skip = (title: string, hint = HINT, report = 'build/a.xml') =>
+        expect.stringMatching(new RegExp(`^✗ RESULT-006 The skipped result "${title}" \\(${report}\\) ties to no test, and may be of .* in a test at the outermost level${hint.replace(/[{}]/g, '\\$&')}$`));
+      const of = async (reports: Record<string, string>, entry: unknown = 'build/a.xml') => {
+        const files = { [file]: `// @verifies DS-1\nit('own', () => {});\n\n// @verifies DS-1\n${statement}\n`, ...reports };
+        const results = Object.keys(reports).map((path) => (path === 'build/a.xml' ? entry : path));
+        const { text } = await judged([['DS-1', 'ts']], files, { fragments: { sources: ['src/**'] }, results });
+        return { exit: process.exitCode, lines: text.split('\n').filter((line) => /[✗⚠]/.test(line)).map((line) => line.trim()) };
+      };
+      // the test was skipped in a run whose report names no file; the results of its file in another report do not show that it passed
+      const skipped = junit([{ name: 'own' }, { name: 't1', status: 'skipped' }]);
+      expect(await of({ 'build/a.xml': skipped, 'build/v.json': vitest(file, [['own', 'passed']]) })).toEqual({ exit: 1, lines: [skip('s > t1')] });
+      expect(await of({ 'build/a.xml': skipped, 'build/v.xml': xml([file, [['own']]]) })).toEqual({ exit: 1, lines: [skip('s > t1')] });
+      // a skip of another runner cannot be told from it by the report alone, also when the results of the file all passed
+      const python = xml(['pytest', [['test_z', 'skipped']], 'tests.test_z']);
+      const passed = vitest(file, [['own', 'passed'], ['t1', 'passed']]);
+      expect(await of({ 'build/a.xml': python, 'build/v.json': passed })).toEqual({ exit: 1, lines: [skip('pytest > test_z')] });
+      // the tests of its entry tell it: it is of another file, or, with the glob of the file, still one that may be of the test
+      expect(await of({ 'build/a.xml': python, 'build/v.json': passed }, { file: 'build/a.xml', tests: ['python/**'] })).toEqual({ exit: undefined, lines: [] });
+      expect(await of({ 'build/a.xml': skipped, 'build/v.json': passed }, { file: 'build/a.xml', tests: ['test/**'] })).toEqual({ exit: 1, lines: [skip('s > t1', '')] });
+      // a result that names its file asks for no tests of the entry
+      expect(await of({ 'build/v.json': vitest(file, [['own', 'passed'], ['t1', 'skipped']]) })).toEqual({ exit: 1, lines: [skip('t1', '', 'build/v.json')] });
+    });
+
+    it('takes no result of go test -json for one of a test of another language whose title is not known', async () => {
+      const files = {
+        'test/a.test.ts': "// @verifies DS-1\nit('own', () => {});\n\n// @verifies DS-1\nit(title, () => {});\n",
+        'build/o.xml': junit([{ name: 'own' }]),
+      };
+      const options = { fragments: { sources: ['src/**'] } };
+      const { text } = await judged([['DS-1', 'ts']], { ...files, 'build/g.json': goEvents('example.com/other', [['TestX', 'skip']]) }, options);
+      expect(text).not.toContain('ties to no test');
+      expect(process.exitCode).toBeUndefined();
+      const failed = await judged([['DS-1', 'ts']], { ...files, 'build/g.json': goEvents('example.com/other', [['TestX', 'fail']]) }, options);
+      expect(failed.text).toMatch(/1 failed result ties to no test \(build\/g\.json\): "TestX" \(package example\.com\/other\)$/m);
     });
 
     it('compares a title of many values with a long name in no time', async () => {
@@ -2250,6 +2385,35 @@ describe('check: the coverage by language and the ties of the test results', { t
       expect(await check()).toContain('Of all 0 requirements, with code: 0 (no ratio); with a test: 0 (no ratio); verified otherwise than by a test (not counted as with a test): 0');
     });
   });
+  describe('18. the design items and the requirements, listed apart', () => {
+    it('lists every design item and every requirement by its ID, each on the lines of its own kind', async () => {
+      const requirements = ['FR-001', 'FR-002', 'FR-003'];
+      const designs = ['DS-1', 'DS-2', 'DS-3'];
+      project({
+        ssot: results(),
+        instances: {
+          ...INSTANCES,
+          'fr.yaml': requirements.map(requirement),
+          // one with a passed result, one without a test and one that is verified by a review: each state has its list
+          'design.yaml': [
+            ...INSTANCES['design.yaml']!,
+            design('DS-2', ['ts'], ['FR-002']),
+            { ...design('DS-3', ['ts'], ['FR-003']), acceptanceCriteria: [{ id: 'DS-3-01', description: 'd', verificationMethod: 'review' }] },
+          ],
+        },
+      });
+      passingResults();
+      const lines = (await check()).split('\n');
+      const listed = (kind: string): string[] => {
+        const found = lines.filter((line) => line.trim().startsWith(`Verification of ${kind}:`));
+        expect(found, kind).toHaveLength(1);
+        return found[0]!.match(/[A-Z]+-\d+/g) ?? [];
+      };
+      expect(listed('design items').sort()).toEqual(designs);
+      expect(listed('requirements').sort()).toEqual(requirements);
+    });
+  });
+
   describe('4. without coverage', () => {
     it('reports none of the findings of the coverage and none of its lines, and ties the results for the requirements only', async () => {
       // in the coverage, DS-1 has no implementation in go, and DS-1-01 no result in ts

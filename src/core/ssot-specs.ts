@@ -393,7 +393,7 @@ export function withSsotSpecs(specEntries: SpecEntry[] | undefined, ssot: SsotSp
  * name and no Instance join `scanned`, once for each ID and place.
  * With `coverage` of the settings, the coverage by language (`checkSsotCoverage`) is added: its mode is the first line of the summary.
  */
-// @implements TRACE-2, TRACE-5, TRACE-22, COVER-9
+// @implements TRACE-2, TRACE-5, TRACE-22, COVER-9, SCOPE-005
 export function checkSsotSpecs(
   specs: SsotSpecs,
   matches: GlobalScanResult,

@@ -244,7 +244,7 @@ export interface Renderer<T> {
  * 
  * @template TSchema - Zod schema type
  */
-// @implements COMMON-104, EXTENSIBILITY-004
+// @implements COMMON-100, COMMON-104, EXTENSIBILITY-004
 export abstract class Model<TSchema extends ZodType> {
   /** Singleton instance storage (per subclass) */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -868,7 +868,7 @@ const EXPORTER_FILE_EXTENSIONS: Record<Exporter<never>['format'], string> = {
 };
 
 /** Absolute paths of the output trees a build writes into */
-// @implements BUILD-300
+// @implements BUILD-300, SCOPE-003
 export interface ExporterOutputRoots {
   /** Human-readable artifacts root (docsDir) */
   docs: string;
@@ -964,7 +964,7 @@ export type BuildableModel = Pick<Model<any>, 'id' | 'name' | 'getExporters' | '
  * exporter plus the cross-model reference graph. `build` writes this set and
  * `drift` compares it against the files on disk, so both see the same files.
  */
-// @implements BUILD-300, BUILD-302, DRIFT-500, EXPORT-800
+// @implements BUILD-300, BUILD-302, DRIFT-500, EXPORT-800, PERFORMANCE-001
 export function planBuildOutputs(
   models: BuildableModel[],
   specs: SpecEntry[] | undefined,

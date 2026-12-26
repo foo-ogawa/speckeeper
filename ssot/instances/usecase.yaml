@@ -319,3 +319,80 @@ relatedScreens: []
 relatedProcessFlows: []
 alternativeFlows: []
 exceptions: []
+---
+# 提案。依頼者の確認前。要求の文の根拠になっている指示（2026-12-26 00:12・00:18・00:25・00:28）を読んで書き分けた設計で、依頼者がこの目的を決めた物ではない
+id: UC-013
+level: L0
+name: 変更で生じた食い違いと、作り残し・確かめ残しを、出荷の前に見つける
+description: 開発者が、要求・コード・試験のどれかを変えた後に、合わせて見直す箇所と、まだ作っていない要求・まだ確かめていない要求・理由の分からないコードを知り、出荷の前に直すために使う。レビューする人は、変更の影響がどこまで及ぶかを、同じ関係を辿って知る。（提案。依頼者の確認前）
+actor: UC-ACTOR-003
+secondaryActors:
+  - UC-ACTOR-005
+  - UC-ACTOR-SYS-001
+preconditions:
+  - 要求が SSOT に書かれ、コードと試験が要求の ID を指している
+postconditions:
+  - 見直しの済んでいない変更と、コードか試験の無い要求が残っていれば、検査が失敗している
+mainFlow:
+  - stepNumber: 1
+    type: user_action
+    description: 開発者が、要求・コード・試験のどれかを変える
+  - stepNumber: 2
+    type: user_action
+    description: 開発者か CI が検査を実行する
+  - stepNumber: 3
+    type: system_response
+    description: 食い違う箇所、見直しの要る箇所、コードか試験の無い要求、要求に紐づかないコードを、位置と ID で示す
+  - stepNumber: 4
+    type: user_action
+    description: 開発者が、示された箇所を直すか見直し、もう一度検査を実行する
+---
+# 提案。依頼者の確認前。要求の文の根拠になっている指示（2026-12-26 00:12・00:18・00:25）を読んで書き分けた設計で、依頼者がこの目的を決めた物ではない
+id: UC-014
+level: L0
+name: 作った者と別の者が確かめた事を、後から第三者に示す
+description: 品質に責任を持つ人が、どの内容を、作った者とは別の誰が確かめたかを、記録だけから後で示すために使う。作業にエージェントを使う時も、確かめる役を省いた変更や、確かめた後に書き換えた変更を、そのまま出荷しない。（提案。依頼者の確認前）
+actor: UC-ACTOR-005
+secondaryActors:
+  - UC-ACTOR-003
+  - UC-ACTOR-SYS-001
+preconditions:
+  - 作る役と確かめる役が、別の者に割り当てられている
+postconditions:
+  - 確かめた内容と確かめた者の記録が、リポに残っている
+mainFlow:
+  - stepNumber: 1
+    type: user_action
+    description: 作った者とは別の者が、変更の内容を確かめ、結果を記録する
+  - stepNumber: 2
+    type: user_action
+    description: 品質に責任を持つ人か CI が検査を実行する
+  - stepNumber: 3
+    type: system_response
+    description: 確かめた記録の無い内容、記録の後に変わった内容、作った者が自分で確かめた内容を示す（この版には、この検査が無い）
+  - stepNumber: 4
+    type: user_action
+    description: 品質に責任を持つ人が、残った記録を、確かめた事の説明に使う
+---
+# 提案。依頼者の確認前。要求の文の根拠になっている指示（2026-12-25 23:54・2026-12-26 00:32）を読んで書き分けた設計で、依頼者がこの目的を決めた物ではない
+id: UC-015
+level: L0
+name: 文書を読む人に、今の仕様と同じ内容を渡す
+description: 文書を保守する人が、仕様を 1 か所で直すだけで、README などの人が読む文書を今の仕様に合わせるために使う。文書を読む利用者は、書き直し忘れた古い説明で製品を使い間違えずに済む。（提案。依頼者の確認前）
+actor: UC-ACTOR-001
+secondaryActors:
+  - UC-ACTOR-003
+preconditions:
+  - 文書の本文が、SSOT の項目を ID で差し込む形で書かれている
+postconditions:
+  - 文書の本文が、SSOT の今の文と一致している
+mainFlow:
+  - stepNumber: 1
+    type: user_action
+    description: 文書を保守する人が、SSOT の項目の文を直す
+  - stepNumber: 2
+    type: user_action
+    description: 文書を保守する人が、文書を作り直す
+  - stepNumber: 3
+    type: system_response
+    description: 項目を差し込んだ文書の全部が、直した文になる

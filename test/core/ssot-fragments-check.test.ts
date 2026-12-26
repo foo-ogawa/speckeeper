@@ -1304,6 +1304,46 @@ describe('check: the fragments of the sources and the IDs they name', { timeout:
       expect(process.exitCode).toBeUndefined();
     });
 
+    it('fails by default a fragment whose decision belongs to no design item that is there, and only counts it with a reason', async () => {
+      const { requireRequirementTrace: _, ...byDefault } = inventory({ files: [{ files: ['deploy/app.yaml'], items: ['DS-1'] }], vendored: TIED });
+      const { refinesTargets: __, ...unrefined } = decision('DS-1-3', 'DS-1');
+      project({
+        ssot: byDefault,
+        instances: {
+          ...INSTANCES,
+          'design.yaml': [design('DS-1', 'requirement', ['FR-001', 'FR-002', 'FR-003']), design('DS-2', 'record', ['FR-003']), design('DS-3', 'implementation', ['FR-003'])],
+          // the first refines a design item that no Instance has, the second names none
+          'decision.yaml': [decision('DS-1-1', 'DS-1'), decision('DS-1-2', 'DS-9'), unrefined],
+        },
+      });
+      write('src/c.ts', [
+        '// @implements DS-1-2', 'export const a = 1;', '', // 1 to 3
+        '// @implements DS-1-3', 'export const b = 2;', '', // 4 to 6
+        '// @implements DS-1-2, DS-1', 'export const c = 3;', '', // 7 to 9
+        // an ID that is not there is the error of its annotation, once
+        '// @implements DS-99', 'export const d = 4;', '', // 10 to 12
+      ].join('\n'));
+      const text = await check();
+      // before the change, the first two were only listed as reaching no design item
+      expect(text.split('\n').filter((line) => line.includes('✗') && !line.includes('DS-99')).map((line) => line.trim())).toEqual([
+        '✗ REACH-007 "a" implements items that reach no requirement (DS-1-2) (src/c.ts:2)',
+        '✗ REACH-007 "b" implements items that reach no requirement (DS-1-3) (src/c.ts:5)',
+      ]);
+      expect(text.split('\n').filter((line) => line.includes('✗') && line.includes('DS-99'))).toHaveLength(1);
+      expect(process.exitCode).toBe(1);
+
+      output.length = 0;
+      write('src/c.ts', '// @implements DS-1-2\nexport const a = 1;\n\n// @implements DS-1-3\nexport const b = 2;\n');
+      process.exitCode = undefined;
+      settings({ ...byDefault, requireRequirementTrace: { enforce: false, reason: 'later' } });
+      git('add', '-A');
+      await checkCommand(undefined, {});
+      const counted = output.join('\n');
+      expect(counted).toContain(`${NOT_ENFORCED}2; sources 2, files 0, tests 0, testSupport 0, generated 0, vendored 0, testData 0): later`);
+      expect(counted).not.toContain('✗');
+      expect(process.exitCode).toBeUndefined();
+    });
+
     it('fails by default a test, the helpers of testSupport and a generated file that reach no requirement, and only counts them with a reason', async () => {
       const { requireRequirementTrace: _, ...byDefault } = inventory({
         generated: [{ files: ['gen/out.ts'], items: ['DS-1'] }, { files: ['gen/design.ts'], items: ['DS-3'] }, { files: ['gen/ext.ts'], items: ['EXT-1'] }],

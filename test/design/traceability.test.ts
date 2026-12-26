@@ -51,7 +51,6 @@ const CRITERIA_WITHOUT_A_TEST = [
   'FR-022-02',
   'FR-023-01',
   'FR-026-01',
-  'FR-029-02',
 ];
 
 /** Command names the requirement scopes, cross-checked against the CLI contract. */

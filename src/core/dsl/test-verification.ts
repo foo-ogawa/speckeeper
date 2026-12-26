@@ -87,6 +87,8 @@ export interface TestCaseResult {
   passed: boolean;
   /** It did not pass because it did not run */
   skipped?: true;
+  /** The first line of what the report says of the failure, when it says something */
+  reason?: string;
 }
 
 // @implements COMMON-107, COVER-5
@@ -102,7 +104,8 @@ interface FrameworkResultFile {
   testResults?: Array<{
     name?: string;
     status?: string;
-    assertionResults?: Array<{ ancestorTitles?: string[]; title?: string; fullName?: string; status?: string }>;
+    message?: string;
+    assertionResults?: Array<{ ancestorTitles?: string[]; title?: string; fullName?: string; status?: string; failureMessages?: string[] }>;
   }>;
 }
 
@@ -147,6 +150,25 @@ class TestReportFormError extends Error {
   }
 }
 
+/** The first line with a text of the message of a failure, without its colors, for `reason` of a result */
+// @implements COVER-5
+export function reasonOf(message: string | undefined): { reason?: string } {
+  if (typeof message !== 'string') return {};
+  // eslint-disable-next-line no-control-regex
+  const line = message.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((each) => each.trim()).find((each) => each !== '');
+  return line === undefined ? {} : { reason: line };
+}
+
+/**
+ * How a status of Vitest and Jest ended: what neither passed nor failed did not run (`skipped`, `pending`, `todo`; of a file in Jest, `skipped`,
+ * and `focused` when tests of it did not run and none failed)
+ */
+// @implements COMMON-107, COVER-5
+function outcomeOf(status: string | undefined, message: string | undefined): Pick<TestCaseResult, 'passed' | 'skipped' | 'reason'> {
+  if (status === 'passed') return { passed: true };
+  return status === 'failed' ? { passed: false, ...reasonOf(message) } : { passed: false, skipped: true };
+}
+
 /** The entries of a list of a report, empty when the report has none; a value that is no list and a null entry are no report */
 // @implements COMMON-107, COVER-5
 function entriesOf<T>(list: T[] | null | undefined, field: string, resultPath: string): T[] {
@@ -175,7 +197,7 @@ export function readTestReport(resultPath: string): TestReport {
   if (report === null) throw new TestReportFormError(resultPath, 'the file holds null');
   const cases: TestCaseResult[] = [];
   for (const suite of entriesOf(report.testResults, 'testResults', resultPath)) {
-    cases.push({ file: suite.name ?? '', passed: suite.status === 'passed' });
+    cases.push({ file: suite.name ?? '', ...outcomeOf(suite.status, suite.message) });
     for (const assertion of entriesOf(suite.assertionResults, 'assertionResults', resultPath)) {
       const name = assertion.fullName ?? '';
       // a report without the titles of the suites names the test by its full name only
@@ -185,8 +207,7 @@ export function readTestReport(resultPath: string): TestReport {
         name,
         path,
         ...(assertion.ancestorTitles === undefined ? {} : { titled: true as const }),
-        passed: assertion.status === 'passed',
-        ...(assertion.status === 'passed' || assertion.status === 'failed' ? {} : { skipped: true as const }),
+        ...outcomeOf(assertion.status, assertion.failureMessages?.[0]),
       });
     }
   }

@@ -54,6 +54,7 @@ export const SSOT_ISSUES = {
   'REACH-004': { severity: 'error', meaning: 'the helpers of testSupport belong to items that reach no requirement' },
   'REACH-005': { severity: 'error', meaning: 'a generated file belongs to items that reach no requirement' },
   'REACH-006': { severity: 'error', meaning: 'a line of vendored or testData names items that reach no requirement' },
+  'REACH-007': { severity: 'error', meaning: 'an implementation fragment implements items that reach no requirement' },
 
   // The Instances themselves
   'INSTANCE-001': { severity: 'error', meaning: 'two items hold one ID' },
@@ -89,7 +90,8 @@ export const SSOT_ISSUES = {
   'RESULT-003': { severity: 'error', meaning: 'a result of a test failed or was skipped' },
   'RESULT-004': { severity: 'error', meaning: 'a result ties to two tests' },
   'RESULT-005': { severity: 'error', meaning: 'the results of a test cannot be told from those of the others of its file' },
-  'RESULT-006': { severity: 'error', meaning: 'a failed or skipped result may be of a test whose title is not known' },
+  'RESULT-006': { severity: 'error', meaning: 'a skipped result may be of a test whose title is not known' },
+  'RESULT-007': { severity: 'error', meaning: 'failed results tie to no test' },
 
   // The values of the design items and decisions
   'VALUES-001': { severity: 'error', meaning: 'there is no value to compare' },

@@ -26,7 +26,7 @@
 ### 新しい機能
 
 - 設定に `ssot` を書くと、`check` が `ssot.config.yaml` の要件を注釈と試験の結果に照らします。存在しない ID の注釈、2 件の項目が持つ同じ ID、失敗か skip の結果が 1 件でも在る試験、実装か試験の無い要件は失敗になります。注釈と結果の題名は、要件の ID のほか、要件を満たす設計・細かい決めの ID でも要件に結ばれます。受け入れ条件の全部を試験以外で確かめる要件には、試験を求めません。要約に、全部の要件のうちコードの在る要件と試験の在る要件の件数と割合を出します。
-- `ssot.results` に試験の結果の file（JUnit XML、Vitest・Jest の JSON、`go test -json` の出力）を書くと、`check` は要件ごとの試験の結果を照らし、結果の無い要件を失敗にします。`fragments` も書いた時は、結果の題名に在る ID ではなく、`@verifies` を書いた試験に結び付いた結果で決めます。題名が文字列でない試験（`it(title, …)`）には結果を結べないため、`@verifies` を書いたこの形の試験が在る file で、どの試験にも結ばれない失敗か skip の結果は失敗になります。
+- `ssot.results` に試験の結果の file（JUnit XML、Vitest・Jest の JSON、`go test -json` の出力）を書くと、`check` は要件ごとの試験の結果を照らし、結果の無い要件を失敗にします。`fragments` も書いた時は、結果の題名に在る ID ではなく、`@verifies` を書いた試験に結び付いた結果で決めます。どの試験にも結ばれない失敗の結果が 1 件でも在れば、`fragments` の対象の外の試験の失敗や、Go の `TestMain` のような試験の外の失敗でも、`check` は失敗になります。題名が文字列でない試験（`it(title, …)`）と、一番外のループや `if` の中の試験には結果を結べないため、`@verifies` を書いたこの形の試験が在る file では、どの試験にも結ばれない skip の結果も失敗になります。
 - `ssot` を書くと、`impact` が `ssot.config.yaml` の項目の関係もたどり、注釈の位置を出力します（`--format json` では `locations`）。`ssot.fragments` が在れば、項目に結ばれたコードの断片・`files` と `generated` の file・試験の位置を出力します。
 - `ssot.fragments` を書くと、`check` がソースを宣言・メソッド・試験の単位（断片）で読み、`@implements` の無い実装、`@verifies` の無い試験、どの役にも入らない file を失敗にします。対象は TypeScript・JavaScript・Go・Rust・shell・Python・PHP・Swift・C です。ほかのソースコード（`.rb`・`.java`・`.ps1`・`.vue`・`.sql`・`.prisma`・`.tf`・`.hbs`・`.tpl`・`.css`・`.html`・`Makefile` などと、拡張子の無い、`#!` の行の処理系が ruby・perl などの file や実行の許可の付いた file）も、どの役にも入らない時は失敗になります。中は読まないので、`files` などの glob に入れて要件に結んでください。
 - `ssot.fragments` を書いた project では、どの役にも入らず、ソースコードとも分からない file（`.json`・`.toml`・`LICENSE` など）の件数を、種類ごとに `check` の要約の 1 行（`Not checked (no known source type)`）に出します。失敗にはしません。`check --verbose` では file の一覧も出します。検査に入れる時は、`files` などの行に書いてください。
@@ -62,7 +62,8 @@
 - `verifyTests`・`parseTestResults` は、JUnit XML の試験の題名に書いた ID（`FR-001 stores the order`、`adds the order [FR-001]`）も読みます。前の版は、関数名の形（`test_fr_001`）の ID だけを読み、題名の ID を `notFound` にしていました。
   - 引数・副試験名・データセット名の中の ID は、前の版と同じく数えません（`test_login[FR-001]`、`TestLogin/FR-001`、`testLogin with data set "FR-001"`）。
   - 題名に ID を書いた試験が失敗か skip だと、前の版で合格だった ID が `failed` に替わる事があります。
-- `docs/scaffold-mermaid-spec.md` の、存在しない checker の関数を使う説明を、設定の `sources` に書く説明に直しました。
+- `docs/scaffold-mermaid-spec.md` の、存在しない checker の関数を使う説明を、設定の `sources` に書く説明に直しました。`scaffold` の option（`-F`・`--format`）、関係の種別ごとの水準の制約、その制約に合わない例も直しました。
+- `docs/` の古い説明を、今の動きに合わせました。`model-guide.md` の例を、非推奨の `externalChecker` から `deepValidation` に替え、`framework_requirements_spec.md` の全体の流れの図とリンク、`model_entity_catalog.md` のモデルの置き場を直しました。
 
 ## 0.21.1
 

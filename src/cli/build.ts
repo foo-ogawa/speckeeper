@@ -30,7 +30,7 @@ export interface BuildCommandOptions {
 // Build Command
 // ============================================================================
 
-// @implements BUILD-300
+// @implements BUILD-300, SCOPE-003
 export async function buildCommand(options: BuildCommandOptions): Promise<void> {
   console.log(chalk.blue('speckeeper build'));
   console.log('');

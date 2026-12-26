@@ -65,7 +65,7 @@ export default {
     ],
     // Each line: the place, the command that writes it (the comment) and the items
     generated: [
-      // `npm run contract:generate` (cli-contracts generate)
+      // `npm run contract:generate` (cli-contracts generate, and scripts/mark-cli-reference.mjs for the mark of the document)
       { files: ['src/generated/{types,schemas,contract,index,policy,program}.ts', 'docs/cli-reference.md'], items: ['TESTABILITY-014'] },
       // `npm run dsl:generate` (agent-runtime generate)
       { files: ['src/generated/dsl/*.ts'], items: ['LLM-1211'] },
@@ -75,7 +75,7 @@ export default {
       // `npm run ssot:generate` (ssot-contracts generate)
       { files: ['ssot/generated/*.md', 'docs/design/*.md', 'docs/directory-entries.md'], items: ['SSOT-1301'] },
       { files: ['specs/index.json', 'specs/schemas/entities/*.json'], items: ['SSOT-1302'] },
-      // `npx ssot-contracts compile-behaviors`: every Contract of ssot.config.yaml, and by its item the checks that a Contract defines
+      // `npm run ssot:generate` (scripts/compile-contracts.mjs): every Contract of ssot.config.yaml, and by its item the checks that a Contract defines
       { files: ['ssot/behaviors/**'], items: ['SSOT-1301'] },
       { files: ['ssot/behaviors/speckeeper.design@*.js'], items: ['DOCS-12'] },
       { files: ['ssot/behaviors/speckeeper.{functional-requirement,nonfunctional-requirement,constraint}@*.js'], items: ['TYPE-1'] },
@@ -83,8 +83,13 @@ export default {
       { files: ['ssot/behaviors/speckeeper.{design-item,decision,explanation}@*.js'], items: ['TYPE-4'] },
       { files: ['ssot/behaviors/speckeeper.element@*.js'], items: ['TYPE-5', 'TYPE-7'] },
       { files: ['ssot/behaviors/speckeeper.explanation@*.js'], items: ['TYPE-8'] },
-      { files: ['ssot/behaviors/speckeeper.test-ref@*.js'], items: ['TESTABILITY-013'] },
+      { files: ['ssot/behaviors/speckeeper.test-ref@*.js'], items: ['TESTABILITY-011', 'TESTABILITY-012', 'TESTABILITY-013'] },
       { files: ['ssot/behaviors/speckeeper.cli-command@*.js'], items: ['TESTABILITY-014'] },
+      // The declarations of the Contracts: the fields that each type has and the ones that it requires. The Contracts themselves are files of
+      // the SSOT, which no role of files takes
+      { files: ['ssot/behaviors/speckeeper.{design-item,decision}@*.d.ts'], items: ['TYPE-9', 'TYPE-11'] },
+      { files: ['ssot/behaviors/speckeeper.{functional-requirement,nonfunctional-requirement,constraint,usecase,term}@*.d.ts'], items: ['TYPE-11', 'TYPE-12'] },
+      { files: ['ssot/behaviors/speckeeper.explanation@*.d.ts'], items: ['TYPE-11'] },
     ],
     vendored: [
       // The runtime files that cli-contracts copies next to the program that it generates

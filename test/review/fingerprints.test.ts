@@ -14,13 +14,16 @@
  *    every command of cli-contract.yaml runs in the project of the CLI baseline with such a difference. Criterion: the files that hold the
  *    requirements are the same, byte by byte, after each command. `init --force` runs last and replaces the TypeScript design of the example
  *    by its template, as asked, so after it the file of the SSOT is compared.
+ *  - Question 5: does any command generate or change code, or a source that another tool owns (OpenAPI, DDL, CloudFormation, Terraform)? Source:
+ *    SCOPE-003-01, SCOPE-004-01, SCOPE-004-02 and SCOPE-004-03. Method: the run of question 3, in a project that has each of them. Criterion: the folders
+ *    that hold them have the same files with the same content after each command, `init --force` too.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse, stringify } from 'yaml';
-import { repoRoot, runCli, temporaryBase } from '../support/baseline.js';
+import { repoRoot, runCli, temporaryBase, tree } from '../support/baseline.js';
 import { replaceInFile } from '../support/ssot-project.js';
 
 const requirement = (id: string, description: string) => ({
@@ -196,20 +199,22 @@ const COMMANDS: [command: string, line: string, stdin?: string][] = [
   ['init', 'init --force'],
 ];
 
-// @verifies CR-002-01
-describe('no command changes a requirement whose code differs from the record', { timeout: 180_000 }, () => {
+// @verifies CR-002-01, SCOPE-003-01, SCOPE-004-01, SCOPE-004-02, SCOPE-004-03
+describe('no command changes a requirement whose code differs from the record, the code or an external source', { timeout: 180_000 }, () => {
   it('runs every command of cli-contract.yaml', () => {
     const contract = parse(readFileSync(join(repoRoot, 'cli-contract.yaml'), 'utf8')) as { command_sets: Record<string, { commands: object }> };
     expect(COMMANDS.map(([command]) => command).sort()).toEqual(Object.values(contract.command_sets).flatMap((set) => Object.keys(set.commands)).sort());
   });
 
-  it('leaves the files of the requirements as they are', async () => {
+  it('leaves the files of the requirements, the code and the external sources as they are', async () => {
     const directory = join(base, 'commands');
     for (const part of ['app', 'ssot', 'scaffold']) cpSync(join(fixtures, part), directory, { recursive: true });
     writeTrace(directory, ['contracts'], [{ files: ['instances/items.yaml'], contract: 'baseline.item@1.0.0' }]);
     symlinkSync(join(repoRoot, 'node_modules', 'zod'), join(directory, 'node_modules', 'zod'));
     replaceInFile(directory, 'speckeeper.config.ts', "projectName: 'baseline',", `projectName: 'baseline',\n  ${SETTINGS},`);
     replaceInFile(directory, 'speckeeper.config.ts', 'checks: [', `checks: [${CHECK}, `);
+    write(directory, 'infra/template.yaml', 'AWSTemplateFormatVersion: "2010-09-09"\nResources:\n  Queue: { Type: AWS::SQS::Queue }\n');
+    write(directory, 'infra/main.tf', 'resource "aws_sqs_queue" "queue" {}\n');
     git(directory);
     await record(directory);
     replaceInFile(directory, 'src/total.ts', 'price, 0', 'price, 1');
@@ -218,6 +223,9 @@ describe('no command changes a requirement whose code differs from the record', 
     const contents = (files: string[]) => Object.fromEntries(files.map((file) => [file, readFileSync(join(directory, file), 'utf8')]));
     const before = contents(['requirements.yaml', ...design]);
     expect(before['requirements.yaml']).toBe(REQUIREMENTS);
+    const others = () => Object.fromEntries(['src', 'test', 'tests', 'api', 'db', 'infra'].map((folder) => [folder, Object.fromEntries(tree(join(directory, folder)))]));
+    const owned = others();
+    expect(Object.values(owned).flatMap(Object.keys)).toEqual(expect.arrayContaining(['total.ts', 'orders.yaml', 'schema.sql', 'template.yaml', 'main.tf']));
 
     for (const [command, line, stdin] of COMMANDS) {
       const { exit, stdout, stderr } = await run(directory, line, stdin);
@@ -226,6 +234,7 @@ describe('no command changes a requirement whose code differs from the record', 
       if (command === 'review.rebaseline') expect(stdout).toContain('Rebaselined 1 record(s)');
       if (command === 'init') expect(contents(['requirements.yaml'])).toEqual({ 'requirements.yaml': REQUIREMENTS });
       else expect(contents(Object.keys(before)), command).toEqual(before);
+      expect(others(), command).toEqual(owned);
     }
   });
 });
